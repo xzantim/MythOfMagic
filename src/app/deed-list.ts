@@ -1,17 +1,14 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
-import { DEEDS } from './deeds.data';
+import { DEEDS, Deed } from './deeds.data';
 import { GameService } from './game.service';
 import { PrestigeService } from './prestige.service';
 
-/** The deeds: goals beside the story that give folios. The ones still to do come first. */
+/** The deeds: goals beside the story that give small bonuses or folios. The done ones fold away. */
 @Component({
   imports: [AmountPipe],
   selector: 'app-deed-list',
   styles: `
-    h2 {
-      margin-top: 2rem;
-    }
     ul {
       display: grid;
       gap: 0.5rem;
@@ -32,39 +29,87 @@ import { PrestigeService } from './prestige.service';
     li span:nth-of-type(n + 2) {
       color: var(--muted);
     }
+    li span:nth-of-type(odd) {
+      text-align: right;
+    }
+    li .reward {
+      color: #cfa8ff;
+    }
     .done {
       border-color: var(--accent);
     }
     .done strong {
       color: var(--accent);
     }
+    summary {
+      min-height: 44px;
+      align-content: center;
+      cursor: pointer;
+    }
   `,
   template: `
-    <h2>Deeds: {{ prestige.deedsDone().length }} of {{ deeds().length }}</h2>
-    <p class="hint">Each one gives folios, once. The quick ones count from your next rewrite.</p>
+    <h2>Deeds: {{ prestige.deedsDone().length }} done</h2>
+    <p class="hint">
+      Each one gives its reward once, and you keep it for ever, through every rewriting.
+      @if (prestige.rewrites() === 0) {
+        Harder ones appear after you first rewrite the myth.
+      } @else {
+        The quick ones count from your next rewrite.
+      }
+    </p>
     <ul>
-      @for (deed of deeds(); track deed.id) {
-        <li [class.done]="deed.done">
+      @for (deed of toDo(); track deed.id) {
+        <li>
           <strong>{{ deed.name }}</strong>
-          <span>{{ deed.folios }} {{ deed.folios === 1 ? 'folio' : 'folios' }}</span>
+          <span class="reward">{{ reward(deed) }}</span>
           <span>{{ deed.description }}</span>
-          <span>{{
-            deed.done ? 'Done' : (deed.have | amount) + ' / ' + (deed.goal | amount)
-          }}</span>
+          <span>{{ have(deed) | amount }} / {{ deed.goal | amount }}</span>
         </li>
       }
     </ul>
+    @if (done().length > 0) {
+      <details [open]="showDone">
+        <summary>Done</summary>
+        <ul>
+          @for (deed of done(); track deed.id) {
+            <li class="done">
+              <strong>{{ deed.name }}</strong>
+              <span class="reward">{{ reward(deed) }}</span>
+              <span>{{ deed.description }}</span>
+            </li>
+          }
+        </ul>
+      </details>
+    }
   `,
 })
 export class DeedList {
   private readonly game = inject(GameService);
   protected readonly prestige = inject(PrestigeService);
-  protected readonly deeds = computed(() => {
-    const state = this.game.deedState();
-    return DEEDS.map((deed) => ({
-      ...deed,
-      done: this.prestige.deedsDone().includes(deed.id),
-      have: Math.min(deed.goal, deed.have(state)),
-    })).sort((a, b) => Number(a.done) - Number(b.done));
-  });
+  /** Opens the list of done deeds for a player who came to see a new one. */
+  protected readonly showDone = this.prestige.hasNewDeeds();
+
+  /** The newest first. */
+  protected readonly done = computed(() =>
+    [...this.prestige.deedsDone()].reverse().map((id) => DEEDS.find((deed) => deed.id === id)!),
+  );
+  /** The deeds with folios wait for the first rewrite, because folios are no use before it. */
+  protected readonly toDo = computed(() =>
+    DEEDS.filter(
+      ({ id, bonus }) =>
+        !this.prestige.deedsDone().includes(id) && (bonus || this.prestige.rewrites() > 0),
+    ),
+  );
+
+  constructor() {
+    effect(() => this.prestige.deedsSeen.set(this.prestige.deedsDone().length));
+  }
+
+  protected have(deed: Deed): number {
+    return Math.min(deed.goal, deed.have(this.game.deedState()));
+  }
+
+  protected reward({ bonus, folios }: Deed): string {
+    return bonus?.text ?? (folios === 1 ? '1 folio' : `${folios} folios`);
+  }
 }

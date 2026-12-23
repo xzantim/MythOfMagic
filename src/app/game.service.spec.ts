@@ -350,7 +350,7 @@ describe('GameService', () => {
     expect(game.isEquipped(item('staff1'))).toBe(true);
     expect(game.itemName(item('staff1'))).toBe('Pine staff +1');
     expect(game.enchantmentName(item('staff1'))).toBe('Power 1');
-    expect(game.xp().woodcutting).toBe(3_620);
+    expect(game.xp().woodcutting).toBeCloseTo(3_620 * 1.01 ** 2); // two deeds add 1% each
     expect(game.awayReport()?.levels[0].name).toBe('Woodcutting');
   });
 
@@ -498,7 +498,7 @@ describe('GameService', () => {
     vi.mocked(Math.random).mockReturnValue(0);
     game.save();
     reopenAfter(10_000_000); // 1,000 loops
-    expect(game.amounts().amber).toBe(41);
+    expect(game.amounts().amber).toBe(43); // 4%, and a deed makes that 4.2%
   });
 
   it('should use up materials on every refining loop, but often fail', () => {
@@ -521,7 +521,7 @@ describe('GameService', () => {
     expect(game.amounts()).toMatchObject({ ore1: 1, metalEssence1: 1 });
     expect(game.xp().refining).toBe(18);
     expect(game.activeTask()).toBe(null);
-    expect(game.log()[0]).toContain('Stopped: Refine copper');
+    expect(game.log().join()).toContain('Stopped: Refine copper');
   });
 
   it('should sometimes refine a rare material instead of essence', () => {
@@ -1041,7 +1041,9 @@ describe('GameService', () => {
     reach(LEVEL_55, 6);
     game.rewrite('enchanter');
     expect(prestige().pathsDone()).toEqual(['smith']);
-    expect(game.craftCost(staff).mana).toBeCloseTo(staff.cost.mana! * 0.9);
+    expect(game.craftCost(staff).mana).toBeCloseTo(
+      Math.ceil(staff.cost.mana! * 0.9 * 0.98 * 0.97), // two deeds about improving items
+    );
     giveEverything();
     game.craft(staff);
     game.enchant(staff, enchantment('power'));
@@ -1330,13 +1332,44 @@ describe('GameService', () => {
     expect(folios).toBe(0);
     const before = prestige().folios();
     vi.advanceTimersByTime(1_000);
-    expect(prestige().deedsDone()).toEqual(['rewrite1']);
+    expect(prestige().deedsDone()).toContain('rewrite1');
     expect(prestige().folios()).toBe(before + 1);
-    expect(game.log().join()).toContain('Deed done: Once more, for 1 folio.');
+    expect(game.log().join()).toMatch(/\d+ deeds done/); // reach() finishes several at once
 
     game.save();
     reopenAfter(10_000);
     expect(prestige().folios()).toBe(before + 1);
+  });
+
+  it('should give a small bonus for an early deed, for ever', () => {
+    const speed = () => game.multipliers().taskSpeed;
+    game.toggleTask(game.tasks[0]);
+    vi.advanceTimersByTime(100_500);
+    expect(prestige().deedsDone()).toEqual(['gather10']);
+    expect(prestige().hasNewDeeds()).toBe(true);
+    expect(game.log().join()).toContain('Deed done: A full pocket, for +2% gathered.');
+    expect(game.taskYield(game.tasks[0])).toBeCloseTo(1.02);
+    expect(speed()).toBe(1);
+
+    reach(LEVEL_55, 5);
+    vi.advanceTimersByTime(1_000);
+    expect(speed()).toBeCloseTo(1.01 ** 3);
+    game.rewrite();
+    expect(speed()).toBeCloseTo(1.01 ** 3);
+
+    game.save();
+    reopenAfter(1_000);
+    expect(speed()).toBeCloseTo(1.01 ** 3);
+  });
+
+  it('should see what the player wears and has enchanted for the deeds', () => {
+    const rich = Object.fromEntries(game.resources.map(({ id }) => [id, 1e15]));
+    game.amounts.set(rich as Record<ResourceId, number>);
+    for (const id of ['staff1', 'hood1', 'robe1', 'boots1']) game.craft(item(id as ItemId));
+    expect(game.deedState()).toMatchObject({ slotsFilled: 4, outfitTier: 0 });
+    game.craft(item('ring1'));
+    game.enchant(item('ring1'), enchantment('power'));
+    expect(game.deedState()).toMatchObject({ slotsFilled: 5, outfitTier: 1, enchantmentKinds: 1 });
   });
 
   it('should only give a quick deed in a run that it has timed from the start', () => {
@@ -1367,6 +1400,13 @@ describe('GameService', () => {
       boostRanks: BOOSTS.length * MAX_BOOST_RANK,
       studyLevels: STUDIES.length * MAX_STUDY_LEVEL,
       lowestLevel: SEALS.at(-1)!.levelCap,
+      highestLevel: SEALS.at(-1)!.levelCap,
+      mostRare: 100,
+      leastRare: 100,
+      bestImprovement: 10,
+      enchantmentKinds: game.enchantments.length,
+      slotsFilled: game.slots.length,
+      outfitTier: 11,
       runSeconds: 0,
     };
     for (const deed of DEEDS) expect(deed.have(everything)).toBeGreaterThanOrEqual(deed.goal);

@@ -1,13 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
-import { DeedList } from './deed-list';
 import { GameService } from './game.service';
 import { UNLOCKS } from './index.data';
 import { PrestigeService } from './prestige.service';
 
-/** The Index: the unlocks that the player buys with folios, and the deeds that earn more. */
+/** The Index: the unlocks that the player buys with folios, where deeds earn more. */
 @Component({
-  imports: [AmountPipe, DeedList],
+  imports: [AmountPipe],
   selector: 'app-folio-index',
   template: `
     <h2>The Index: {{ prestige.folios() | amount }} folios</h2>
@@ -17,7 +16,7 @@ import { PrestigeService } from './prestige.service';
       <p class="hint">
         Everything here lasts for ever, and works from the moment you buy it. Each telling is worth
         words, from the skill XP you earn in it. It keeps up to {{ prestige.foliosKept() }} of them
-        as folios. The rest become footnotes, for the studies.
+        as folios. The rest become footnotes, for the studies. Some deeds give folios too.
       </p>
       <div class="cards">
         @for (unlock of unlocks; track unlock.id) {
@@ -37,7 +36,6 @@ import { PrestigeService } from './prestige.service';
           </button>
         }
       </div>
-      <app-deed-list />
     }
   `,
 })

@@ -1,4 +1,5 @@
-import { Totals } from './totals.service';
+import { Effects } from './paths.data';
+import { TotalId, Totals } from './totals.service';
 
 /** Everything that a deed can look at. */
 export interface DeedState {
@@ -11,16 +12,37 @@ export interface DeedState {
   /** All the levels of all the studies together. */
   studyLevels: number;
   lowestLevel: number;
+  highestLevel: number;
+  /** What the player has of the rare material that they have most of, and least of. */
+  mostRare: number;
+  leastRare: number;
+  /** The most improvements on one item. */
+  bestImprovement: number;
+  /** How many different enchantments the player's items have. */
+  enchantmentKinds: number;
+  /** How many slots have an item in them. */
+  slotsFilled: number;
+  /** The tier of the lowest item that the player wears, or 0 if a slot is empty. */
+  outfitTier: number;
   /** How long this run has lasted, or Infinity if that isn't known. */
   runSeconds: number;
 }
 
-/** A goal beside the story. Doing it once gives some folios. */
+/** A small bonus for ever, from one of the early deeds. */
+export interface DeedBonus {
+  effect: keyof Effects;
+  factor: number;
+  text: string;
+}
+
+/** A goal beside the story. Doing it once gives a small bonus or some folios. */
 export interface Deed {
   id: string;
   name: string;
   description: string;
+  /** Only the deeds for after the first rewrite have folios. The others have a bonus. */
   folios: number;
+  bonus?: DeedBonus;
   goal: number;
   /** How far the player is. The deed is done when this reaches the goal. */
   have: (state: DeedState) => number;
@@ -38,7 +60,61 @@ function quickDeed(name: string, level: number, hours: number, folios: number): 
   };
 }
 
+/** Makes a deed that gives a small bonus. The player can do these from the first minute. */
+function earlyDeed(
+  id: string,
+  name: string,
+  description: string,
+  goal: number,
+  have: Deed['have'],
+  effect: keyof Effects,
+  percent: number,
+  text: string,
+): Deed {
+  // For a price, less is better: 2% less is 0.98 times as much.
+  const isPrice = effect === 'itemCost' || effect === 'researchCost';
+  const factor = isPrice ? 1 - percent / 100 : 1 + percent / 100;
+  const bonus = { effect, factor, text: `${isPrice ? '−' : '+'}${percent}% ${text}` };
+  return { id, name, description, goal, have, folios: 0, bonus };
+}
+
+/** Looks at how much the player has ever made or done of one thing. */
+const total =
+  (id: TotalId): Deed['have'] =>
+  ({ totals }) =>
+    totals[id];
+
+/** The deeds for the first telling, about in the order that a new player does them. */
+// prettier-ignore
+const EARLY_DEEDS: Deed[] = [
+  earlyDeed('gather10', 'A full pocket', 'Gather 10 materials', 10, total('gathered'), 'gathering', 2, 'gathered'),
+  earlyDeed('buy10', 'Company in the dark', 'Buy 10 upgrades or buildings', 10, total('bought'), 'magic', 3, 'mana from Magic'),
+  earlyDeed('empower1', 'Twice as bright', 'Empower something', 1, total('empowered'), 'magic', 3, 'mana from Magic'),
+  earlyDeed('rare1', 'Finders keepers', 'Find a rare material', 1, ({ mostRare }) => mostRare, 'rareFinds', 5, 'rare finds'),
+  earlyDeed('process10', 'Sawdust', 'Process 10 materials', 10, total('processed'), 'processing', 2, 'processed'),
+  earlyDeed('craft1', 'Made by hand', 'Craft an item', 1, total('crafted'), 'xp', 1, 'skill XP'),
+  earlyDeed('refine1', 'What is left', 'Refine a drop of essence', 1, total('refined'), 'refining', 2, 'essence'),
+  earlyDeed('research1', 'A first question', 'Learn a rank of research', 1, total('researched'), 'xp', 1, 'skill XP'),
+  earlyDeed('every5', 'A bit of everything', 'Get every skill to level 5', 5, ({ lowestLevel }) => lowestLevel, 'taskSpeed', 1, 'task speed'),
+  earlyDeed('slots5', 'Dressed for it', 'Wear something in every slot', 5, ({ slotsFilled }) => slotsFilled, 'xp', 2, 'skill XP'),
+  earlyDeed('enchant1', 'A word in the wood', 'Enchant an item', 1, total('enchanted'), 'enchanting', 2, 'from enchantments'),
+  earlyDeed('buy100', 'A hundred lights', 'Buy 100 upgrades or buildings', 100, total('bought'), 'buildings', 5, 'from buildings'),
+  earlyDeed('level20', 'Getting good', 'Get a skill to level 20', 20, ({ highestLevel }) => highestLevel, 'taskSpeed', 1, 'task speed'),
+  earlyDeed('improve5', 'Better than new', 'Improve an item to +5', 5, ({ bestImprovement }) => bestImprovement, 'itemCost', 2, 'on the price of items'),
+  earlyDeed('gather1000', 'Heavy baskets', 'Gather 1,000 materials', 1_000, total('gathered'), 'gathering', 3, 'gathered'),
+  earlyDeed('research20', 'Ink on your fingers', 'Learn 20 ranks of research', 20, total('researched'), 'researchCost', 2, 'on the price of research'),
+  earlyDeed('empower10', 'Bright enough to read by', 'Empower things 10 times', 10, total('empowered'), 'magic', 3, 'mana from Magic'),
+  earlyDeed('outfit3', 'All of a kind', 'Wear items of tier 3 or higher in every slot', 3, ({ outfitTier }) => outfitTier, 'xp', 2, 'skill XP'),
+  earlyDeed('kinds5', 'A row of runes', 'Have 5 different enchantments on your items', 5, ({ enchantmentKinds }) => enchantmentKinds, 'enchanting', 3, 'from enchantments'),
+  earlyDeed('refine300', 'Still at the crucible', 'Refine 300 drops of essence', 300, total('refined'), 'refining', 3, 'essence'),
+  earlyDeed('every30', 'Steady all round', 'Get every skill to level 30', 30, ({ lowestLevel }) => lowestLevel, 'taskSpeed', 1, 'task speed'),
+  earlyDeed('improve10', 'As good as it gets', 'Improve an item to +10', 10, ({ bestImprovement }) => bestImprovement, 'itemCost', 3, 'on the price of items'),
+  earlyDeed('rare50', 'A small hoard', 'Have 50 of each rare material at once', 50, ({ leastRare }) => leastRare, 'rareFinds', 10, 'rare finds'),
+  earlyDeed('outfit5', 'Dressed for a legend', 'Wear items of tier 5 or higher in every slot', 5, ({ outfitTier }) => outfitTier, 'xp', 2, 'skill XP'),
+];
+
 export const DEEDS: Deed[] = [
+  ...EARLY_DEEDS,
   {
     id: 'rewrite1',
     name: 'Once more',

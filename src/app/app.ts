@@ -66,6 +66,8 @@ export class App {
     this.activeTab.set('Story');
   }
 
+  protected readonly hasNewDeeds = this.prestige.hasNewDeeds;
+
   /** What the folded panel on a phone says about what is inside. */
   protected readonly panelSummary = computed(() => {
     const parts: string[] = [];

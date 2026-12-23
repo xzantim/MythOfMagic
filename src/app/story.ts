@@ -1,5 +1,7 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { CHAPTERS, PROLOGUE } from './story.data';
+import { DeedList } from './deed-list';
+import { PrestigeService } from './prestige.service';
 import { StudyCards } from './study-cards';
 import { Rewrite } from './rewrite';
 import { StoryService } from './story.service';
@@ -10,7 +12,7 @@ import { StoryArea, ViewState } from './view-state';
 
 /** The Story tab: the chapters so far, newest first, and the areas for rewriting the myth. */
 @Component({
-  imports: [StudyCards, Rewrite, Switch, TotalsList, FolioIndex],
+  imports: [DeedList, StudyCards, Rewrite, Switch, TotalsList, FolioIndex],
   selector: 'app-story',
   styles: `
     article {
@@ -31,11 +33,13 @@ import { StoryArea, ViewState } from './view-state';
   `,
   template: `
     <app-switch
-      label="Chapters, rewriting, the Index or studies"
-      [options]="areas"
+      label="Chapters, deeds, rewriting, the Index or studies"
+      [options]="areas()"
       [(value)]="view.storyArea"
     />
-    @if (view.storyArea() === 'rewrite') {
+    @if (view.storyArea() === 'deeds') {
+      <app-deed-list />
+    } @else if (view.storyArea() === 'rewrite') {
       <app-rewrite />
     } @else if (view.storyArea() === 'index') {
       <app-folio-index />
@@ -66,12 +70,15 @@ import { StoryArea, ViewState } from './view-state';
 export class Story {
   private readonly story = inject(StoryService);
   protected readonly view = inject(ViewState);
-  protected readonly areas: { id: StoryArea; name: string }[] = [
-    { id: 'chapters', name: 'Chapters' },
+  private readonly prestige = inject(PrestigeService);
+  /** A dot marks the areas that have something new. */
+  protected readonly areas = computed<{ id: StoryArea; name: string }[]>(() => [
+    { id: 'chapters', name: this.story.hasNew() ? 'Chapters •' : 'Chapters' },
+    { id: 'deeds', name: this.prestige.hasNewDeeds() ? 'Deeds •' : 'Deeds' },
     { id: 'rewrite', name: 'Rewrite' },
     { id: 'index', name: 'Index' },
     { id: 'studies', name: 'Studies' },
-  ];
+  ]);
   protected readonly prologue = PROLOGUE;
 
   /** The finished chapters, newest first. */

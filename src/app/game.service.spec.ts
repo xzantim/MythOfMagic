@@ -12,6 +12,7 @@ import {
 } from './game.data';
 import { GameService } from './game.service';
 import { SAVE_KEY } from './save.service';
+import { TotalsService } from './totals.service';
 
 describe('GameService', () => {
   let game: GameService;
@@ -579,4 +580,90 @@ describe('GameService', () => {
       'amulet4',
     ]);
   });
+
+  const totals = () => TestBed.inject(TotalsService).totals();
+
+  it('should count everything made, even after it is spent', () => {
+    earnTwentyMana();
+    game.buy(game.upgrades[0]);
+    vi.advanceTimersByTime(10_000);
+    expect(totals()).toMatchObject({ gathered: 4, bought: 1 });
+    expect(totals().mana).toBeCloseTo(25);
+
+    game.save();
+    reopenAfter(10_000);
+    expect(totals().mana).toBeCloseTo(30);
+    game.reset();
+    expect(totals()).toMatchObject({ gathered: 0, mana: 0 });
+  });
+
+  it('should count processing, refining, crafting and research', () => {
+    giveEverything();
+    vi.mocked(Math.random).mockReturnValue(0.85); // refining works, without a rare find
+    for (const id of ['refine.ore1', 'process.ore1'] as TaskId[]) {
+      game.toggleTask(task(id));
+      vi.advanceTimersByTime(6_500);
+    }
+    const staff = item('staff1');
+    game.craft(staff);
+    game.improve(staff);
+    game.enchant(staff, enchantment('power'));
+    game.learn(game.research[0]);
+    expect(totals()).toMatchObject({
+      refined: 1,
+      processed: 1,
+      crafted: 1,
+      improved: 1,
+      enchanted: 1,
+      researched: 1,
+    });
+  });
+
+  it('should work out totals for a save from before they were kept', () => {
+    openSave({
+      version: 2,
+      savedAt: Date.now(),
+      amounts: { mana: 100, plant1: 5, bar1: 2, amber: 9 },
+      owned: { wisp: 2, garden1: 1 },
+      research: { herbLore: 1 },
+      crafted: ['staff1'],
+      improvements: { staff1: 1 },
+      enchanted: { staff1: { id: 'power', level: 1 } },
+    });
+    expect(totals()).toEqual({
+      mana: 100 + 33 + 50 + 150 + 150 + 45 + 300,
+      gathered: 5 + 10,
+      processed: 2 + 5 + 6 + 3,
+      refined: 3,
+      bought: 3,
+      empowered: 0,
+      researched: 1,
+      crafted: 1,
+      improved: 1,
+      enchanted: 1,
+    });
+  });
+
+  it('should bring back a game from a backup', () => {
+    earnTwentyMana();
+    game.buy(game.upgrades[0]);
+    const backup = game.backup();
+    game.reset();
+    expect(game.owned().wisp).toBe(0);
+
+    expect(game.restore(backup)).toBe(true);
+    expect(game.owned().wisp).toBe(1);
+    expect(totals()).toMatchObject({ gathered: 4, bought: 1 });
+    reopenAfter(0);
+    expect(game.owned().wisp).toBe(1);
+  });
+
+  it.each(['', 'null', '7', '{}', '{"version":3,"amounts":{}}', '{"version":2,"amounts":null}'])(
+    'should refuse a file that is not a backup: %s',
+    (text) => {
+      earnTwentyMana();
+      expect(game.restore(text)).toBe(false);
+      expect(game.amounts().mana).toBe(20);
+    },
+  );
 });

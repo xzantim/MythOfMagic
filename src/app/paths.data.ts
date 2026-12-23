@@ -1,10 +1,12 @@
-/** What a path or a challenge changes. Each number multiplies something, so 1 means no change. */
+/** What a path, a challenge or an unlock changes. Each number multiplies something, so 1 means no change. */
 export interface Effects {
   /** Mana from herbs and essence. */
   herbalism: number;
   /** Mana from Magic upgrades. */
   magic: number;
   buildings: number;
+  /** Materials from gathering. */
+  gathering: number;
   taskSpeed: number;
   xp: number;
   /** What it costs to make and improve items. */
@@ -20,6 +22,7 @@ export const NO_EFFECTS: Effects = {
   herbalism: 1,
   magic: 1,
   buildings: 1,
+  gathering: 1,
   taskSpeed: 1,
   xp: 1,
   itemCost: 1,

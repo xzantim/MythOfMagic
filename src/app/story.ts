@@ -4,11 +4,12 @@ import { Rewrite } from './rewrite';
 import { StoryService } from './story.service';
 import { Switch } from './switch';
 import { TotalsList } from './totals-list';
+import { VerseIndex } from './verse-index';
 import { StoryArea, ViewState } from './view-state';
 
-/** The Story tab: the chapters so far, newest first, and the area for rewriting the myth. */
+/** The Story tab: the chapters so far, newest first, and the areas for rewriting the myth. */
 @Component({
-  imports: [Rewrite, Switch, TotalsList],
+  imports: [Rewrite, Switch, TotalsList, VerseIndex],
   selector: 'app-story',
   styles: `
     article {
@@ -28,9 +29,15 @@ import { StoryArea, ViewState } from './view-state';
     }
   `,
   template: `
-    <app-switch label="Chapters or rewriting" [options]="areas" [(value)]="view.storyArea" />
+    <app-switch
+      label="Chapters, rewriting or the Index"
+      [options]="areas"
+      [(value)]="view.storyArea"
+    />
     @if (view.storyArea() === 'rewrite') {
       <app-rewrite />
+    } @else if (view.storyArea() === 'index') {
+      <app-verse-index />
     } @else {
       @for (chapter of chapters(); track chapter.number) {
         <article>
@@ -59,6 +66,7 @@ export class Story {
   protected readonly areas: { id: StoryArea; name: string }[] = [
     { id: 'chapters', name: 'Chapters' },
     { id: 'rewrite', name: 'Rewrite' },
+    { id: 'index', name: 'Index' },
   ];
   protected readonly prologue = PROLOGUE;
 

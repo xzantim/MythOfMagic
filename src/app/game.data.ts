@@ -1041,18 +1041,27 @@ export interface LevelProgress {
   xpNeeded: number | null;
 }
 
+/** The experience from this level to the next: 10% more than the last, or 8% more past level 99. */
+export function xpToNext(level: number): number {
+  const steep = Math.min(level, STEEP_LEVELS) - 1;
+  const late = Math.max(0, level - STEEP_LEVELS);
+  return Math.round(FIRST_LEVEL_XP * LEVEL_XP_GROWTH ** steep * LATE_LEVEL_XP_GROWTH ** late);
+}
+
+/** The total experience that a skill needs to reach a level. */
+export function xpForLevel(level: number): number {
+  let xp = 0;
+  for (let each = 1; each < level; each++) xp += xpToNext(each);
+  return xp;
+}
+
 /**
- * Works out a skill's level from its total experience, up to the highest level allowed. Each level
- * needs 10% more than the last, or 8% more past level 99.
+ * Works out a skill's level from its total experience, up to the highest level allowed.
  */
 export function levelProgress(xp: number, levelCap: number): LevelProgress {
   let xpIntoLevel = xp;
   for (let level = 1; level < levelCap; level++) {
-    const steep = Math.min(level, STEEP_LEVELS) - 1;
-    const late = Math.max(0, level - STEEP_LEVELS);
-    const xpNeeded = Math.round(
-      FIRST_LEVEL_XP * LEVEL_XP_GROWTH ** steep * LATE_LEVEL_XP_GROWTH ** late,
-    );
+    const xpNeeded = xpToNext(level);
     if (xpIntoLevel < xpNeeded) return { level, xpIntoLevel, xpNeeded };
     xpIntoLevel -= xpNeeded;
   }

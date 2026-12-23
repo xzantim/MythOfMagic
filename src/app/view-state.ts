@@ -11,7 +11,7 @@ export type Batch = '1' | '10' | 'max';
 /** How many upgrades one tap buys. 'double' buys up to the next empowerment. */
 export type BuyAmount = '1' | '10' | 'double' | 'max';
 export type LevelAmount = '1' | 'max';
-export type TapMode = 'start' | 'queue';
+export type TapMode = 'start' | 'queue' | 'side';
 export type CelebrationChoice = 'all' | 'big' | 'off';
 export type QueueLoops = '10' | '100' | '1000' | 'all';
 
@@ -63,8 +63,8 @@ export class ViewState {
     'index',
     'studies',
   ]);
-  /** Whether tapping a task starts it now or adds it to the queue. */
-  readonly tapMode = this.remember<TapMode>('tapMode', ['start', 'queue']);
+  /** Whether tapping a task starts it now, adds it to the queue or makes it the side task. */
+  readonly tapMode = this.remember<TapMode>('tapMode', ['start', 'queue', 'side']);
   readonly queueLoops = this.remember<QueueLoops>('queueLoops', ['100', '10', '1000', 'all']);
   /** How many times one tap on an action card repeats it. */
   readonly batch = this.remember<Batch>('batch', ['1', '10', 'max']);

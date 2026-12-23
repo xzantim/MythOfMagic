@@ -23,6 +23,8 @@ import { MAX_MASTERY, masteryLevel, workForMastery } from './mastery.data';
 import { MATERIALS, MasteryService } from './mastery.service';
 import { PATHS } from './paths.data';
 import { BOOSTS, MAX_BOOST_RANK, SEALS } from './prestige.data';
+import { LEVELS_PER_WISDOM, PERKS, PerkId } from './perks.data';
+import { PerkService } from './perk.service';
 import { PrestigeService } from './prestige.service';
 import { MAX_STUDY_LEVEL, STUDIES, StudyId, footnotesSpentOn, recalledAt } from './studies.data';
 import { SAVE_KEY } from './save.service';
@@ -1613,6 +1615,192 @@ describe('GameService', () => {
       expect(familiarLevel(travelForLevel(level) - 1)).toBe(level - 1);
     }
     expect(familiarLevel(1e12)).toBe(MAX_FAMILIAR_LEVEL);
+  });
+
+  const mastery = () => TestBed.inject(MasteryService);
+  const perks = () => TestBed.inject(PerkService);
+  /** Masters every material, which pays for every perk, and learns some of them. */
+  function learn(...ids: PerkId[]): void {
+    mastery().load(Object.fromEntries(MATERIALS.map((id) => [id, workForMastery(MAX_MASTERY)])));
+    for (const id of ids) perks().learn(PERKS.find((perk) => perk.id === id)!);
+  }
+
+  it('should price all the perks at what full mastery gives', () => {
+    const total = PERKS.reduce((sum, { cost }) => sum + cost, 0);
+    expect(total).toBe((MATERIALS.length * MAX_MASTERY) / LEVELS_PER_WISDOM);
+    learn(...PERKS.map(({ id }) => id));
+    expect(perks().learned().length).toBe(PERKS.length);
+    expect(perks().wisdom()).toBe(0);
+  });
+
+  it('should learn perks with wisdom, and choose again once after a rewrite', () => {
+    mastery().load({ plant1: workForMastery(50), plant2: workForMastery(50) });
+    expect(perks().wisdom()).toBe(2);
+    perks().learn(PERKS[1]); // costs 3
+    expect(perks().learned()).toEqual([]);
+    perks().learn(PERKS[0]);
+    perks().learn(PERKS[0]);
+    expect(perks().learned()).toEqual(['nothingWasted']);
+    expect(perks().wisdom()).toBe(0);
+    perks().forget(); // not before a rewrite
+    expect(perks().wisdom()).toBe(0);
+
+    reach(LEVEL_55, 5);
+    game.rewrite();
+    game.save();
+    reopenAfter(0);
+    expect(perks().has('nothingWasted')).toBe(true);
+    perks().forget();
+    expect(perks().wisdom()).toBe(2);
+    expect(perks().canForget()).toBe(false);
+  });
+
+  it('should make the player wiser every 50 mastery levels', () => {
+    mastery().load({ plant2: workForMastery(49), plant1: workForMastery(1) - 10 });
+    expect(perks().wisdom()).toBe(0);
+    game.toggleTask(task('gather.plant1'));
+    vi.advanceTimersByTime(10_500);
+    expect(perks().wisdom()).toBe(1);
+    expect(game.log().join()).toContain('You have 1 wisdom');
+  });
+
+  it('should ignore perks in a save that the wisdom could not pay for', () => {
+    perks().load({ learned: ['oldHand'] });
+    expect(perks().learned()).toEqual([]);
+    perks().load({ learned: 'all' as never });
+    expect(perks().learned()).toEqual([]);
+  });
+
+  it('should give back half of what a failed loop used, and go on with it', () => {
+    give({ plant1: 100 });
+    game.toggleTask(task('refine.plant1')); // Math.random() gives 0, so a single loop always fails
+    const used = task('refine.plant1').cost!.plant1!;
+    vi.advanceTimersByTime(task('refine.plant1').seconds * 1_000 + 500);
+    expect(game.amounts().plant1).toBe(100 - used);
+    game.toggleTask(task('refine.plant1'));
+
+    learn('nothingWasted');
+    give({ plant1: used });
+    game.toggleTask(task('refine.plant1'));
+    vi.advanceTimersByTime(task('refine.plant1').seconds * 1_000 + 500);
+    expect(game.amounts().plant1).toBe(Math.floor(used / 2));
+  });
+
+  it('should run a slow side task that waits for its materials', () => {
+    const chop = task('gather.log1');
+    game.toggleSideTask(chop);
+    expect(game.sideTask()).toBe(null); // needs the perk
+    learn('sideWork');
+    game.toggleSideTask(chop);
+    game.toggleTask(task('gather.plant1'));
+    const loop = game.loopSeconds(chop) * 1_000;
+    vi.advanceTimersByTime(loop * 4.8);
+    expect(game.amounts().log1).toBe(0);
+    vi.advanceTimersByTime(loop * 0.4);
+    expect(game.amounts().log1).toBeGreaterThan(0);
+    expect(game.activeTaskId()).toBe('gather.plant1');
+
+    game.toggleSideTask(task('process.log1'));
+    give({ log1: 0, mana: 1e6 });
+    vi.advanceTimersByTime(60_000);
+    expect(game.sideElapsed()).toBe(0);
+    expect(game.sideTaskId()).toBe('process.log1');
+    give({ log1: 100, mana: 1e6 });
+    game.save();
+    reopenAfter(600_000);
+    expect(game.sideTaskId()).toBe('process.log1');
+    expect(game.amounts().plank1).toBeGreaterThan(0);
+  });
+
+  it('should keep the tasks, an item and some materials through a rewrite with the perks', () => {
+    learn('standingOrders', 'heirloom', 'fullShelves', 'sideWork');
+    reach(LEVEL_55, 5);
+    const rich = Object.fromEntries(game.resources.map(({ id }) => [id, 1e15]));
+    game.amounts.set(rich as Record<ResourceId, number>);
+    for (const id of ['staff1', 'hood1'] as ItemId[]) game.craft(item(id));
+    game.improve(item('staff1'), 3);
+    game.enchant(item('staff1'), enchantment('power'));
+    game.toggleTask(task('gather.plant2'));
+    game.addToQueue(task('gather.log1'), 100);
+    game.toggleSideTask(task('gather.ore1'));
+
+    game.rewrite(null, null, 'staff1');
+    expect(game.crafted()).toEqual(['staff1']);
+    expect(game.isEquipped(item('staff1'))).toBe(true);
+    expect(game.improvements().staff1).toBe(3);
+    expect(game.enchantmentName(item('staff1'))).toBe('Power 1');
+    expect(game.amounts().plant1).toBe(200);
+    expect(game.amounts().cloth1).toBe(0);
+    expect(game.sideTaskId()).toBe('gather.ore1');
+    vi.advanceTimersByTime(1_000);
+    expect(game.activeTaskId()).toBe('gather.log1'); // plant2 waits for its level
+    expect(game.queue().map(({ taskId }) => taskId)).toEqual(['gather.plant2']);
+  });
+
+  it('should keep nothing extra through a rewrite without the perks', () => {
+    learn();
+    reach(LEVEL_55, 5);
+    const rich = Object.fromEntries(game.resources.map(({ id }) => [id, 1e15]));
+    game.amounts.set(rich as Record<ResourceId, number>);
+    game.craft(item('staff1'));
+    game.toggleTask(task('gather.plant2'));
+    game.rewrite(null, null, 'staff1');
+    expect(game.crafted()).toEqual([]);
+    expect(game.queue()).toEqual([]);
+    expect(game.amounts().plant1).toBe(0);
+  });
+
+  it('should bring brighter wisps, longer rituals and a second familiar with the perks', () => {
+    learn('brighterLure', 'slowWax', 'secondFamiliar');
+    TestBed.inject(WispService).waiting.set(1);
+    expect(game.catchWisp()).toBe('+50 Mana');
+    TestBed.inject(WispService).pass(1e6);
+    expect(TestBed.inject(WispService).waiting()).toBe(4);
+
+    prestige().rewrites.set(1);
+    game.perform(ritual('hourglass'));
+    expect(prestige().ritualSeconds().hourglass).toBe(900);
+
+    familiars().load({ found: ['hedgehog', 'squirrel', 'bat'], companion: 'hedgehog' });
+    const toggle = (id: string) => familiars().toggle(FAMILIARS.find((each) => each.id === id)!);
+    toggle('squirrel');
+    expect(familiars().secondId()).toBe('squirrel');
+    expect(familiars().effects().gathering).toBeCloseTo(1.01);
+    expect(familiars().effects().processing).toBeCloseTo(1.005);
+    familiars().travel(480);
+    expect(familiars().level('hedgehog')).toBe(2);
+    expect(familiars().level('squirrel')).toBe(2);
+    toggle('bat');
+    expect(familiars().secondId()).toBe('bat');
+    toggle('hedgehog'); // the second one takes its place
+    expect(familiars().companionId()).toBe('bat');
+    expect(familiars().secondId()).toBe(null);
+  });
+
+  it('should never fail with a mastered material, except in the Brittle glass challenge', () => {
+    learn('secondNature');
+    expect(game.successChance(task('refine.plant1'))).toBe(1);
+    expect(game.successChance(task('process.log1'))).toBe(1);
+    prestige().challenge.set('brittleGlass');
+    expect(game.successChance(task('refine.plant1'))).toBe(0.5);
+    expect(game.successChance(task('process.log1'))).toBe(1);
+  });
+
+  it('should teach about another material of the same kind once one is mastered', () => {
+    learn('oldHand');
+    const left = { ...mastery().save(), plant2: 0, plant3: 0, berry1: 0 };
+    mastery().load(left);
+    game.xp.update((xp) => ({ ...xp, foraging: xpForLevel(5) })); // plant2, but not plant3
+    game.toggleTask(task('gather.plant1'));
+    vi.advanceTimersByTime(60_000);
+    expect(mastery().save().plant2).toBeGreaterThan(0);
+    expect(mastery().save().plant3).toBe(undefined);
+    expect(mastery().save().berry1).toBe(undefined);
+  });
+
+  it('should give less XP from the later tasks', () => {
+    expect(task('gather.plant6').xp).toBe(160);
+    expect(task('gather.plant7').xp).toBe(Math.round(260 * 0.45));
   });
 
   it('should only give a quick deed in a run that it has timed from the start', () => {

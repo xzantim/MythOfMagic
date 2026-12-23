@@ -13,6 +13,7 @@ import { Magic } from './magic';
 import { PrestigeService } from './prestige.service';
 import { ResourceLine } from './resource-line';
 import { Settings } from './settings';
+import { SideTask } from './side-task';
 import { RitualBar } from './ritual-bar';
 import { Story } from './story';
 import { StoryGoal } from './story-goal';
@@ -38,6 +39,7 @@ const TIERS_SHOWN = 2;
     ResourceLine,
     Settings,
     RitualBar,
+    SideTask,
     Story,
     StoryGoal,
     TabIcon,

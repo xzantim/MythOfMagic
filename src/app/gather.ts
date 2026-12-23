@@ -7,6 +7,7 @@ import { GameService } from './game.service';
 import { MAX_MASTERY, materialOf } from './mastery.data';
 import { MasteryPanel } from './mastery-panel';
 import { MasteryService } from './mastery.service';
+import { PerkService } from './perk.service';
 import { Switch } from './switch';
 import { TaskQueue } from './task-queue';
 import { GatherArea, QueueLoops, ViewState } from './view-state';
@@ -21,6 +22,7 @@ export class Gather {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
   protected readonly mastery = inject(MasteryService);
+  protected readonly perks = inject(PerkService);
   protected readonly maxMastery = MAX_MASTERY;
   protected readonly materialOf = materialOf;
   protected readonly names = RESOURCE_NAMES;
@@ -33,6 +35,14 @@ export class Gather {
 
   /** Whether tapping a task adds it to the queue. Otherwise it starts straight away. */
   protected readonly queueing = computed(() => this.view.tapMode() === 'queue');
+  /** Whether tapping a task makes it the side task. That needs a perk. */
+  protected readonly aside = computed(
+    () => this.view.tapMode() === 'side' && this.perks.has('sideWork'),
+  );
+  /** The task whose card stands out: the one that a tap would stop. */
+  protected readonly chosenId = computed(() =>
+    this.aside() ? this.game.sideTaskId() : this.game.activeTaskId(),
+  );
   protected readonly loopChoices: { id: QueueLoops; name: string }[] = [
     { id: '10', name: '×10' },
     { id: '100', name: '×100' },
@@ -64,6 +74,10 @@ export class Gather {
   });
 
   protected tap(task: Task): void {
+    if (this.aside()) {
+      this.game.toggleSideTask(task);
+      return;
+    }
     if (!this.queueing()) {
       this.game.toggleTask(task);
       return;
@@ -74,6 +88,9 @@ export class Gather {
 
   /** What tapping a task does, for the bottom of its card. */
   protected hint(task: Task): string {
+    if (this.aside()) {
+      return task.id === this.game.sideTaskId() ? 'Tap to stop' : 'Tap to do beside it';
+    }
     if (this.queueing()) {
       return this.game.canQueue(task) ? 'Tap to queue' : 'The queue is full';
     }
@@ -82,6 +99,7 @@ export class Gather {
 
   /** A task can always be stopped, but starting needs the level and the materials. */
   protected canTap(task: Task): boolean {
+    if (this.aside()) return this.game.isUnlocked(task);
     if (this.queueing()) return this.game.canQueue(task);
     return task.id === this.game.activeTaskId() || this.game.canStart(task);
   }

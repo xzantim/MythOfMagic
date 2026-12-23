@@ -53,12 +53,11 @@ export class MasteryService {
     return this.level(materialOf(task)) >= EXTRA_MASTERY ? 1 + MASTERY_EXTRA : 1;
   }
 
-  /** Counts some finished loops of a task. Loops that failed teach as much as the others. */
-  practise(task: Task, loops: number): void {
-    const id = materialOf(task);
+  /** Counts some work on a material, in seconds before any bonus to speed. */
+  practise(id: MaterialId, seconds: number): void {
     // Work past the highest level counts for nothing, so leave the signal alone.
     if (this.level(id) === MAX_MASTERY) return;
-    this.work.update((work) => ({ ...work, [id]: (work[id] ?? 0) + loops * task.seconds }));
+    this.work.update((work) => ({ ...work, [id]: (work[id] ?? 0) + seconds }));
   }
 
   save(): MasteryData {

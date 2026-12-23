@@ -78,7 +78,7 @@ describe('App', () => {
     await fixture.whenStable();
     [...compiled.querySelectorAll<HTMLButtonElement>('nav .tab')][1].click();
     await fixture.whenStable();
-    const names = [...compiled.querySelectorAll('app-gather .card-name')].map((name) =>
+    const names = [...compiled.querySelectorAll('app-gather > .cards .card-name')].map((name) =>
       name.textContent?.trim(),
     );
     expect(names).toEqual([

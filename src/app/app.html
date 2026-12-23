@@ -43,8 +43,8 @@
   <section class="active-task" aria-label="Active task">
     @if (game.activeTask(); as task) {
       <span class="task-name">
-        @if (familiars.companion(); as companion) {
-          <span class="companion" [title]="companion.name">{{ companion.picture }}</span>
+        @for (each of familiars.party(); track each.familiar.id) {
+          <span class="companion" [title]="each.familiar.name">{{ each.familiar.picture }}</span>
         }
         {{ task.name }}
         @if (game.loopsLeft(); as left) {
@@ -69,6 +69,7 @@
       <span class="idle">No active task</span>
     }
   </section>
+  <app-side-task />
 </div>
 
 <app-welcome-back />

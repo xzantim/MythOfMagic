@@ -2,10 +2,12 @@ import { Component, inject, signal } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { CHALLENGES, CHALLENGES_CHAPTER, CHALLENGE_LEVEL, ChallengeId } from './challenges.data';
 import { ChoiceCards } from './choice-cards';
+import { ItemId } from './game.data';
 import { GameService } from './game.service';
 import { PATHS, PATHS_CHAPTER, PathId } from './paths.data';
 import { BOOSTS, MAX_BOOST_RANK, SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
+import { PerkService } from './perk.service';
 import { StoryService } from './story.service';
 
 /** The Rewrite area: the seals, the button that starts a new run, and the glyph shop. */
@@ -19,6 +21,7 @@ export class Rewrite {
   protected readonly game = inject(GameService);
   protected readonly prestige = inject(PrestigeService);
   protected readonly story = inject(StoryService);
+  protected readonly perks = inject(PerkService);
   protected readonly seals = SEALS;
   protected readonly boosts = BOOSTS;
   protected readonly maxRank = MAX_BOOST_RANK;
@@ -30,11 +33,14 @@ export class Rewrite {
   protected readonly challengesChapter = CHALLENGES_CHAPTER;
   protected readonly challengeLevel = CHALLENGE_LEVEL;
   protected readonly chosenChallenge = signal<ChallengeId | null>(null);
+  /** The item that the player wants to keep, if they have that perk. */
+  protected readonly heirloom = signal<ItemId | null>(null);
   /** True after the first tap on Rewrite, so that one stray tap can't end the run. */
   protected readonly confirming = signal(false);
 
   protected rewrite(): void {
-    this.game.rewrite(this.chosenPath(), this.chosenChallenge());
+    this.game.rewrite(this.chosenPath(), this.chosenChallenge(), this.heirloom());
+    this.heirloom.set(null);
     this.chosenChallenge.set(null);
     this.chosenPath.set(null);
     this.confirming.set(false);

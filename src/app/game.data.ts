@@ -560,6 +560,12 @@ export const RESOURCE_NAMES = Object.fromEntries(
   RESOURCES.map(({ id, name }) => [id, name]),
 ) as Record<ResourceId, string>;
 
+/** Tasks from this level on give less XP, so that the later tellings last a little longer. */
+const LATE_TASK_LEVEL = 55;
+const LATE_TASK_XP = 0.45;
+const taskXp = (xp: number, level: number): number =>
+  level >= LATE_TASK_LEVEL ? Math.round(xp * LATE_TASK_XP) : xp;
+
 export const TASKS: Task[] = [
   ...forEachMaterial<Task>((family, tier, name) => ({
     id: `gather.${rawId(family, tier)}`,
@@ -567,7 +573,7 @@ export const TASKS: Task[] = [
     family: family.id,
     skill: family.skill,
     level: TIER_LEVELS[tier - 1],
-    xp: GATHER_XP[tier - 1],
+    xp: taskXp(GATHER_XP[tier - 1], TIER_LEVELS[tier - 1]),
     seconds: GATHER_SECONDS[tier - 1],
     produces: rawId(family, tier),
     successChance: family.skill === 'mining' ? MINE_SUCCESS : undefined,
@@ -580,7 +586,7 @@ export const TASKS: Task[] = [
     skill: 'refining',
     level: TIER_LEVELS[tier - 1],
     cost: { [rawId(family, tier)]: RAW_COST },
-    xp: REFINE_XP[tier - 1],
+    xp: taskXp(REFINE_XP[tier - 1], TIER_LEVELS[tier - 1]),
     seconds: REFINE_SECONDS[tier - 1],
     produces: essenceId(family, tier),
     successChance: REFINE_SUCCESS,
@@ -593,7 +599,7 @@ export const TASKS: Task[] = [
     skill: 'processing',
     level: TIER_LEVELS[tier - 1],
     cost: { [rawId(family, tier)]: RAW_COST, mana: manaPrice(5, 5, tier) },
-    xp: PROCESS_XP[tier - 1],
+    xp: taskXp(PROCESS_XP[tier - 1], TIER_LEVELS[tier - 1]),
     seconds: PROCESS_SECONDS[tier - 1],
     produces: processedId(family, tier),
     successChance: PROCESS_SUCCESS,
@@ -604,7 +610,7 @@ export const TASKS: Task[] = [
     family: family.id,
     skill: family.skill,
     level: SECOND_LEVELS[tier - 1],
-    xp: SECOND_XP[tier - 1],
+    xp: taskXp(SECOND_XP[tier - 1], SECOND_LEVELS[tier - 1]),
     seconds: GATHER_SECONDS[tier - 1] + SECOND_EXTRA_SECONDS,
     produces: secondId(family, tier),
     successChance: family.skill === 'mining' ? MINE_SUCCESS : undefined,

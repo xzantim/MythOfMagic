@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import type { DeedState } from './deeds.data';
 import {
   FAMILIARS,
@@ -12,7 +12,9 @@ import {
   travelForLevel,
 } from './familiars.data';
 import { SkillId } from './game.data';
-import type { Effects } from './paths.data';
+import { Effects, combineEffects } from './paths.data';
+import { PerkService } from './perk.service';
+import { SECOND_FAMILIAR_SHARE } from './perks.data';
 
 type SecondsEach = Partial<Record<FamiliarId, number>>;
 
@@ -20,6 +22,7 @@ type SecondsEach = Partial<Record<FamiliarId, number>>;
 export interface FamiliarData {
   found: FamiliarId[];
   companion: FamiliarId | null;
+  second: FamiliarId | null;
   travelled: SecondsEach;
   tracked: SecondsEach;
   seen: number;
@@ -28,13 +31,31 @@ export interface FamiliarData {
 /** The creatures that the player has found. They stay when the player rewrites the myth. */
 @Injectable({ providedIn: 'root' })
 export class FamiliarService {
+  private readonly perks = inject(PerkService);
+
   /** In the order that the player found them. */
   readonly found = signal<FamiliarId[]>([]);
-  /** The one that travels with the player. Only this one helps, and learns. */
+  /** The one that travels with the player. It helps, and learns. */
   readonly companionId = signal<FamiliarId | null>(null);
   readonly companion = computed(
     () => FAMILIARS.find(({ id }) => id === this.companionId()) ?? null,
   );
+  /** The second one that travels along, for a player with that perk. */
+  private readonly chosenSecond = signal<FamiliarId | null>(null);
+  readonly secondId = computed(() =>
+    this.perks.has('secondFamiliar') ? this.chosenSecond() : null,
+  );
+  /** Everyone who travels with the player, and how much of their bonus counts. */
+  readonly party = computed(() => {
+    const party: { familiar: Familiar; share: number }[] = [];
+    const add = (wanted: FamiliarId | null, share: number) => {
+      const familiar = FAMILIARS.find(({ id }) => id === wanted);
+      if (familiar) party.push({ familiar, share });
+    };
+    add(this.companionId(), 1);
+    add(this.secondId(), SECOND_FAMILIAR_SHARE);
+    return party;
+  });
   /** How many of them the player has seen in the list. */
   readonly seen = signal(0);
   readonly hasNew = computed(() => this.found().length > this.seen());
@@ -48,22 +69,22 @@ export class FamiliarService {
     return new Map(FAMILIARS.map(({ id }) => [id, familiarLevel(travelled[id] ?? 0)]));
   });
   readonly highestLevel = computed(() => Math.max(0, ...this.found().map((id) => this.level(id))));
-  private readonly companionLevel = computed(() => {
-    const id = this.companionId();
-    return id ? this.level(id) : 0;
-  });
 
-  /** What the companion changes. */
-  readonly effects = computed<Partial<Effects>>(() => {
+  /** What everyone who travels along changes. */
+  readonly effects = computed(() =>
+    combineEffects(this.party().map(({ familiar, share }) => this.effectsOf(familiar, share))),
+  );
+
+  private effectsOf(familiar: Familiar, share: number): Partial<Effects> {
     const effects: Partial<Effects> = {};
-    for (const trait of this.companion()?.traits ?? []) {
-      const factor = 1 + this.traitBonus(this.companion()!, trait, this.companionLevel());
+    for (const trait of familiar.traits) {
+      const factor = 1 + share * this.traitBonus(familiar, trait, this.level(familiar.id));
       // A price goes down instead: +25% means 1 / 1.25, which is 20% off.
       const isPrice = trait.effect === 'itemCost' || trait.effect === 'researchCost';
       effects[trait.effect] = isPrice ? 1 / factor : factor;
     }
     return effects;
-  });
+  }
 
   level(id: FamiliarId): number {
     return this.levels().get(id)!;
@@ -87,20 +108,34 @@ export class FamiliarService {
     return home ? (this.tracked()[id] ?? 0) / home.seconds : 0;
   }
 
-  /** Takes a familiar along, or leaves it at home if it is the companion already. */
+  /** Takes a familiar along, or leaves it at home if it travels with the player already. */
   toggle({ id }: Familiar): void {
     if (!this.found().includes(id)) return;
-    this.companionId.update((companion) => (companion === id ? null : id));
+    if (id === this.companionId()) {
+      // The second one takes its place.
+      this.companionId.set(this.secondId());
+      this.chosenSecond.set(null);
+    } else if (id === this.secondId()) {
+      this.chosenSecond.set(null);
+    } else if (this.companionId() && this.perks.has('secondFamiliar')) {
+      this.chosenSecond.set(id);
+    } else {
+      this.companionId.set(id);
+      this.chosenSecond.set(null);
+    }
   }
 
-  /** Lets the companion learn from some work. Returns it if it reached a new level. */
-  travel(seconds: number): Familiar | null {
-    const companion = this.companion();
-    if (!companion || this.companionLevel() === MAX_FAMILIAR_LEVEL) return null;
-    const { id } = companion;
-    const before = this.companionLevel();
-    this.travelled.update((all) => ({ ...all, [id]: (all[id] ?? 0) + seconds }));
-    return this.companionLevel() > before ? companion : null;
+  /** Lets everyone who travels along learn from some work. Returns the ones with a new level. */
+  travel(seconds: number): Familiar[] {
+    const grown: Familiar[] = [];
+    for (const { familiar, share } of this.party()) {
+      const { id } = familiar;
+      const before = this.level(id);
+      if (before === MAX_FAMILIAR_LEVEL) continue;
+      this.travelled.update((all) => ({ ...all, [id]: (all[id] ?? 0) + seconds * share }));
+      if (this.level(id) > before) grown.push(familiar);
+    }
+    return grown;
   }
 
   /** Looks for familiars that live near some work. Returns the ones that the player finds. */
@@ -144,6 +179,7 @@ export class FamiliarService {
     return {
       found: this.found(),
       companion: this.companionId(),
+      second: this.chosenSecond(),
       travelled: this.travelled(),
       tracked: this.tracked(),
       seen: this.seen(),
@@ -158,6 +194,8 @@ export class FamiliarService {
       [...new Set(found)].filter((id) => ids.includes(id as FamiliarId)) as FamiliarId[],
     );
     this.companionId.set(this.found().find((id) => id === saved?.companion) ?? null);
+    const second = this.found().find((id) => id === saved?.second);
+    this.chosenSecond.set(second && second !== this.companionId() ? second : null);
     this.travelled.set(readSeconds(saved?.travelled));
     this.tracked.set(readSeconds(saved?.tracked));
     const seen = saved?.seen;

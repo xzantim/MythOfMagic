@@ -37,7 +37,10 @@ export const SIDE_SPEED = 0.2;
 /** How much the second familiar helps and learns, next to the first. */
 export const SECOND_FAMILIAR_SHARE = 0.5;
 
-/** All of them together cost exactly as much wisdom as the highest mastery of everything gives. */
+/**
+ * All of them together cost exactly as much wisdom as the highest mastery of everything gives. With
+ * the wisdom from challenges, a player can have them all without mastering everything.
+ */
 export const PERKS: Perk[] = [
   {
     id: 'nothingWasted',

@@ -28,8 +28,8 @@ import { LEVELS_PER_WISDOM, PERKS } from './perks.data';
     <h2>Perks: {{ perks.wisdom() }} wisdom to spend</h2>
     <p class="hint">
       Every {{ levels }} mastery levels, of any materials, make you 1 wiser. The next is
-      {{ perks.levelsToNext() }} away. Perks stay when you rewrite the myth, and each rewrite lets
-      you choose again once.
+      {{ perks.levelsToNext() }} away. The harder ranks of challenges give wisdom too. Perks stay
+      when you rewrite the myth, and each rewrite lets you choose again once.
     </p>
     <div class="cards">
       @for (perk of all; track perk.id) {

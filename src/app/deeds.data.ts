@@ -7,6 +7,8 @@ export interface DeedState {
   rewrites: number;
   pathsDone: number;
   challengesDone: number;
+  /** All the finished ranks of all the challenges together. */
+  challengeRanks: number;
   /** All the ranks of all the glyph boosts together. */
   boostRanks: number;
   /** All the levels of all the studies together. */
@@ -265,6 +267,14 @@ export const DEEDS: Deed[] = [
     folios: 5,
     goal: 12,
     have: ({ familiars }) => familiars,
+  },
+  {
+    id: 'ranks20',
+    name: 'The hard way',
+    description: 'Finish all five ranks of every challenge',
+    folios: 5,
+    goal: 20,
+    have: ({ challengeRanks }) => challengeRanks,
   },
   {
     id: 'notes21',

@@ -1,12 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
+import { DeedList } from './deed-list';
 import { GameService } from './game.service';
 import { UNLOCKS } from './index.data';
 import { PrestigeService } from './prestige.service';
 
-/** The Index: the unlocks that the player buys with verses. */
+/** The Index: the unlocks that the player buys with verses, and the deeds that earn more. */
 @Component({
-  imports: [AmountPipe],
+  imports: [AmountPipe, DeedList],
   selector: 'app-verse-index',
   template: `
     <h2>The Index: {{ prestige.verses() | amount }} verses</h2>
@@ -36,6 +37,7 @@ import { PrestigeService } from './prestige.service';
           </button>
         }
       </div>
+      <app-deed-list />
     }
   `,
 })

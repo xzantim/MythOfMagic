@@ -16,8 +16,7 @@ import { PrestigeService } from './prestige.service';
       <p class="hint">
         Everything here lasts for ever, and works from the moment you buy it. Each telling is worth
         words, from the skill XP you earn in it. It keeps up to {{ prestige.versesKept() }} of them
-        as verses. The rest become echoes, which wait for the refrains. You have
-        {{ prestige.echoesEarned() | amount }} of them.
+        as verses. The rest become echoes, for the refrains.
       </p>
       <div class="cards">
         @for (unlock of unlocks; track unlock.id) {

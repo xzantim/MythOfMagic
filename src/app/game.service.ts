@@ -260,6 +260,7 @@ export class GameService {
     totals.buildings *= boosts.resonance;
     const effects = this.prestige.effects();
     totals.xp *= effects.xp;
+    totals.rareFinds *= effects.rareFinds;
     totals.taskSpeed *= effects.taskSpeed;
     totals.magic *= effects.magic;
     totals.herbalism *= effects.herbalism;
@@ -570,13 +571,14 @@ export class GameService {
   /** The same, before the boost from glyphs. */
   private baseYield({ skill }: Task): number {
     const bonuses = this.multipliers();
-    if (skill === 'refining') return bonuses.refining;
+    const effects = this.prestige.effects();
+    if (skill === 'refining') return bonuses.refining * effects.refining;
     if (skill === 'processing') {
       const fromLevel = EXTRA_PER_PROCESSING_LEVEL * (this.levels().processing.level - 1);
-      return bonuses.processing + fromLevel;
+      return (bonuses.processing + fromLevel) * effects.processing;
     }
     // Both start at 1, so count that once.
-    return (bonuses[skill] + bonuses.gathering - 1) * this.prestige.effects().gathering;
+    return (bonuses[skill] + bonuses.gathering - 1) * effects.gathering;
   }
 
   /** The chance of a rare material in each loop that works. It can't pass 100%. */
@@ -606,9 +608,10 @@ export class GameService {
 
   /** Takes a discount off a cost. */
   private discounted(cost: Amounts, discount: 'itemDiscount' | 'researchDiscount'): Amounts {
-    const path = discount === 'itemDiscount' ? this.prestige.effects().itemCost : 1;
+    const { itemCost, researchCost } = this.prestige.effects();
+    const factor = discount === 'itemDiscount' ? itemCost : researchCost;
     const share = 1 - Math.min(MAX_DISCOUNT, this.multipliers()[discount] - 1);
-    return scaleAmounts(cost, share * path);
+    return scaleAmounts(cost, share * factor);
   }
 
   isCrafted(item: Item): boolean {
@@ -969,8 +972,7 @@ export class GameService {
     // The clock can also be set back, and time must never run backwards.
     const now = Date.now();
     const seconds = Math.max(0, now - this.lastTick) / 1000;
-    this.produce(seconds);
-    this.work(seconds);
+    this.advance(seconds);
     this.autoBuy();
     this.lastTick = now;
     if (this.story.finished() > this.chaptersLogged) {
@@ -978,6 +980,19 @@ export class GameService {
       this.addLog(`Chapter ${this.chaptersLogged} is written. Read it on the Story tab.`);
     }
     return seconds;
+  }
+
+  /** Plays through some time, stopping each time a refrain wakes up, because that changes the rest. */
+  private advance(seconds: number): void {
+    let left = seconds;
+    do {
+      // Never less than a millisecond, so that rounding can't make this go on for ever.
+      const step = Math.min(left, Math.max(0.001, this.prestige.secondsToWake()));
+      this.produce(step);
+      this.work(step);
+      this.prestige.pass(step);
+      left -= step;
+    } while (left > 0);
   }
 
   /** Moves the active task on, and then the queue if there is time left. */

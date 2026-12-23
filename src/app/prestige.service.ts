@@ -10,7 +10,7 @@ import {
   VERSES_PER_MEMORY,
   wordsFor,
 } from './index.data';
-import { PATHS, PATHS_CHAPTER, PathId, combineEffects } from './paths.data';
+import { Effects, PATHS, PATHS_CHAPTER, PathId, combineEffects } from './paths.data';
 import {
   BOOSTS,
   Boost,
@@ -22,6 +22,20 @@ import {
   boostCost,
   glyphsFor,
 } from './prestige.data';
+import {
+  LEAD_FACTOR,
+  REFRAINS,
+  REFRAIN_STEP,
+  Refrain,
+  RefrainId,
+  MAX_REFRAIN_LEVEL,
+  VOICES,
+  VoiceId,
+  awakeLevel,
+  echoesSpentOn,
+  refrainCost,
+  wakesAt,
+} from './refrains.data';
 import { StoryService } from './story.service';
 import { TotalsService } from './totals.service';
 
@@ -40,12 +54,19 @@ export interface PrestigeData {
   versesEarned: number;
   echoesEarned: number;
   unlocks: Record<UnlockId, number>;
+  runSeconds: number;
+  refrains: Record<RefrainId, number>;
+  leading: VoiceId[];
 }
 
 /** What every rank of every unlock costs together. */
 const INDEX_COST = UNLOCKS.flatMap(({ costs }) => costs).reduce((sum, cost) => sum + cost, 0);
 const START_UNLOCKS = Object.fromEntries(UNLOCKS.map(({ id }) => [id, 0])) as Record<
   UnlockId,
+  number
+>;
+const START_REFRAINS = Object.fromEntries(REFRAINS.map(({ id }) => [id, 0])) as Record<
+  RefrainId,
   number
 >;
 const START_BOOSTS: Record<BoostId, number> = { insight: 0, resonance: 0, haste: 0, bounty: 0 };
@@ -70,7 +91,7 @@ export class PrestigeService {
 
   /** All the verses from every telling so far, spent or not. */
   readonly versesEarned = signal(0);
-  /** The words that were too many to keep as verses. Refrains will use them. */
+  /** The words that were too many to keep as verses, spent or not. */
   readonly echoesEarned = signal(0);
   /** How many ranks of each unlock in the Index the player has bought. */
   readonly unlocks = signal(START_UNLOCKS);
@@ -86,6 +107,33 @@ export class PrestigeService {
   readonly versesKept = computed(
     () => FIRST_VERSES_KEPT + VERSES_PER_MEMORY * this.unlocks().memory,
   );
+
+  /** How long this run has lasted, also while the game was closed. */
+  readonly runSeconds = signal(0);
+  /** The level of each refrain, awake or not. */
+  readonly refrains = signal(START_REFRAINS);
+  /** The voices that lead, the newest last. */
+  readonly leading = signal<VoiceId[]>([VOICES[0].id]);
+  readonly echoes = computed(() => {
+    const spent = REFRAINS.map(({ id }) => echoesSpentOn(this.refrains()[id]));
+    return this.echoesEarned() - spent.reduce((sum, each) => sum + each, 0);
+  });
+  private readonly highestRefrain = computed(() => Math.max(...Object.values(this.refrains())));
+  /** Refrains work up to this level now. It goes up during the run. */
+  readonly awake = computed(() => awakeLevel(this.runSeconds()));
+  /** How long until a level that the player has bought wakes up, or Infinity if they all have. */
+  readonly secondsToWake = computed(() =>
+    this.awake() < this.highestRefrain() ? wakesAt(this.awake() + 1) - this.runSeconds() : Infinity,
+  );
+  /** What the refrains that are awake change. */
+  private readonly refrainEffects = computed(() => {
+    const effects: Partial<Effects> = {};
+    for (const refrain of REFRAINS) {
+      const factor = 1 + this.refrainBonus(refrain);
+      effects[refrain.effect] = refrain.isCost ? 1 / factor : factor;
+    }
+    return effects;
+  });
 
   /** The path of this run, if the player picked one. */
   readonly path = signal<PathId | null>(null);
@@ -113,6 +161,7 @@ export class PrestigeService {
     combineEffects([
       this.currentPath()?.effects ?? {},
       this.currentChallenge()?.effects ?? {},
+      this.refrainEffects(),
       { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },
       ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ reward }) => reward),
     ]),
@@ -186,6 +235,7 @@ export class PrestigeService {
     this.seals.update((seals) => seals + this.sealsReady(lowestLevel));
     this.glyphsEarned.update((earned) => earned + this.glyphsWaiting());
     this.rewrites.update((rewrites) => rewrites + 1);
+    this.runSeconds.set(0);
     const path = this.path();
     if (path && !this.pathsDone().includes(path)) this.pathsDone.update((done) => [...done, path]);
     this.path.set(null);
@@ -222,6 +272,59 @@ export class PrestigeService {
     this.boosts.update((ranks) => ({ ...ranks, [boost.id]: ranks[boost.id] + 1 }));
   }
 
+  /** Lets some time of the run go by. */
+  pass(seconds: number): void {
+    this.runSeconds.update((passed) => passed + seconds);
+  }
+
+  leads(voice: VoiceId): boolean {
+    return this.leading().includes(voice);
+  }
+
+  /** Lets a voice lead. If that is one too many, the one that has led the longest stops. */
+  lead(voice: VoiceId): void {
+    if (this.leads(voice)) return;
+    const most = 1 + this.unlocks().secondVoice;
+    this.leading.update((leading) => [...leading, voice].slice(-most));
+  }
+
+  /** How much a refrain adds now: 0.1 means 10% more. */
+  refrainBonus({ id, voice }: Refrain): number {
+    const level = Math.min(this.refrains()[id], this.awake());
+    return REFRAIN_STEP * level * (this.leads(voice) ? LEAD_FACTOR : 1);
+  }
+
+  /** The echoes that the next level of a refrain costs, or null after the last one. */
+  raiseCost({ id }: Refrain): number | null {
+    const level = this.refrains()[id];
+    return level < MAX_REFRAIN_LEVEL ? refrainCost(level) : null;
+  }
+
+  canRaise(refrain: Refrain): boolean {
+    const cost = this.raiseCost(refrain);
+    return this.unlocks().refrains > 0 && cost !== null && cost <= this.echoes();
+  }
+
+  raise(refrain: Refrain): void {
+    if (!this.canRaise(refrain)) return;
+    this.refrains.update((levels) => ({ ...levels, [refrain.id]: levels[refrain.id] + 1 }));
+  }
+
+  /** The refrain with the lowest level. It is also the cheapest to raise. */
+  private lowestRefrain(): Refrain {
+    const levels = this.refrains();
+    return REFRAINS.reduce((lowest, each) => (levels[each.id] < levels[lowest.id] ? each : lowest));
+  }
+
+  canRaiseLowest(): boolean {
+    return this.canRaise(this.lowestRefrain());
+  }
+
+  /** Spends the echoes on the lowest refrain again and again, until there are too few left. */
+  raiseLowest(): void {
+    while (this.canRaiseLowest()) this.raise(this.lowestRefrain());
+  }
+
   /** The verses that the next rank of an unlock costs, or null after the last one. */
   unlockCost({ id, costs }: Unlock): number | null {
     return costs.at(this.unlocks()[id]) ?? null;
@@ -253,6 +356,9 @@ export class PrestigeService {
       versesEarned: this.versesEarned(),
       echoesEarned: this.echoesEarned(),
       unlocks: this.unlocks(),
+      runSeconds: this.runSeconds(),
+      refrains: this.refrains(),
+      leading: this.leading(),
     };
   }
 
@@ -276,6 +382,15 @@ export class PrestigeService {
     for (const { id, costs } of UNLOCKS)
       unlocks[id] = readCount(saved?.unlocks?.[id], costs.length);
     this.unlocks.set(unlocks);
+    const { runSeconds } = saved ?? {};
+    this.runSeconds.set(Number.isFinite(runSeconds) ? Math.max(0, runSeconds!) : 0);
+    const refrains = { ...START_REFRAINS };
+    for (const { id } of REFRAINS) {
+      refrains[id] = readCount(saved?.refrains?.[id], MAX_REFRAIN_LEVEL);
+    }
+    this.refrains.set(refrains);
+    this.leading.set([VOICES[0].id]);
+    for (const id of readIds(VOICES, saved?.leading)) this.lead(id);
     // A save from before verses gets the words for each open seal, as if that run had only just
     // reached the seal's goal.
     if (saved && saved.versesEarned === undefined) {

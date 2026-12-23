@@ -33,11 +33,38 @@ describe('App', () => {
     const game = TestBed.inject(GameService);
     game.toggleTask(game.tasks[0]);
     const tabs = compiled.querySelectorAll<HTMLButtonElement>('.tab');
-    expect(tabs.length).toBe(5);
+    expect(tabs.length).toBe(6);
     for (const tab of tabs) {
       tab.click();
       await fixture.whenStable();
       expect(activeTask()).toContain('Forage for herbs');
     }
+  });
+
+  it('should craft an item in Crafting and equip it in Equipment', async () => {
+    const fixture = TestBed.createComponent(App);
+    const game = TestBed.inject(GameService);
+    game.amounts.update((amounts) => ({ ...amounts, mana: 150, pineLogs: 10 }));
+    const compiled = fixture.nativeElement as HTMLElement;
+    const text = () => compiled.querySelector('main')?.textContent;
+    const click = async (name: string, within = 'main') => {
+      const buttons = [...compiled.querySelectorAll<HTMLButtonElement>(`${within} button`)];
+      buttons.find((button) => button.textContent?.includes(name))!.click();
+      await fixture.whenStable();
+    };
+    await fixture.whenStable();
+    await click('Equipment', 'nav');
+    expect(text()).toContain('Hand: empty');
+
+    await click('Crafting');
+    await click('Pine staff');
+    await click('Magic', 'nav');
+    await click('Equipment', 'nav');
+    expect(text()).toContain('Enchant'); // still on Crafting after leaving the tab
+
+    await click('Equipment');
+    expect(text()).toContain('Hand: Pine staff');
+    await click('Pine staff');
+    expect(text()).toContain('Hand: empty');
   });
 });

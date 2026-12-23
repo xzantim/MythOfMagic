@@ -23,7 +23,7 @@
     @if (game.activeTask(); as task) {
       <span class="task-name">{{ task.name }}</span>
       <span class="task-reward">
-        +{{ task.producesAmount }} {{ task.produces }} in {{ secondsLeft() }}s
+        +{{ task.producesAmount }} {{ names[task.produces] }} in {{ secondsLeft() }}s
       </span>
       <progress
         aria-label="Active task progress"
@@ -40,11 +40,13 @@
 <div class="layout">
   <aside>
     <h2>Resources</h2>
-    @for (resource of game.resources; track resource.id) {
+    @for (resource of resources(); track resource.id) {
       <div class="resource">
         <span>{{ resource.name }}</span>
         <span>{{ floor(game.amounts()[resource.id]) | number }}</span>
-        <span class="rate">+{{ game.rate(resource.id) | number: '1.1-1' }}/s</span>
+        <span class="rate" [class.zero]="game.rate(resource.id) === 0"
+          >+{{ game.rate(resource.id) | number: '1.1-2' }}/s</span
+        >
       </div>
     }
   </aside>
@@ -52,57 +54,75 @@
   <main>
     @if (activeTab() === 'Magic') {
       <h2>Actions</h2>
-      <div class="cards">
-        @for (action of game.actions; track action.id) {
-          <button
-            type="button"
-            class="card"
-            [disabled]="!game.canDo(action)"
-            (click)="game.do(action)"
-          >
-            <span>{{ action.name }}</span>
-            <span>-{{ action.usesAmount }} {{ action.uses }}</span>
-            <span>+{{ action.producesAmount }} {{ action.produces }}</span>
-          </button>
-        }
-      </div>
+      <app-action-cards area="magic" />
 
       <h2>Upgrades</h2>
-      <div class="cards">
-        @for (upgrade of game.upgrades; track upgrade.id) {
-          <button
-            type="button"
-            class="card"
-            [disabled]="!game.canAfford(upgrade)"
-            (click)="game.buy(upgrade)"
-          >
-            <span>{{ upgrade.name }} ({{ game.owned()[upgrade.id] }})</span>
-            <span>{{ game.cost(upgrade) | number }} Mana</span>
-            <span>+{{ upgrade.perSecond }} {{ upgrade.produces }}/s</span>
-          </button>
-        }
-      </div>
+      <app-upgrade-cards [upgrades]="game.upgrades" />
     } @else if (activeTab() === 'Gather') {
-      <h2>Tasks</h2>
+      @for (skill of game.skills; track skill.id) {
+        @let progress = game.levels()[skill.id];
+        <h2>{{ skill.name }}: level {{ progress.level }}</h2>
+        <div class="skill">
+          <progress
+            [attr.aria-label]="skill.name + ' progress to the next level'"
+            [value]="progress.xpIntoLevel"
+            [max]="progress.xpNeeded"
+          ></progress>
+          <span>
+            {{ floor(progress.xpIntoLevel) | number }} / {{ progress.xpNeeded | number }} XP
+          </span>
+        </div>
+        <div class="cards">
+          @for (task of tasksFor(skill.id); track task.id) {
+            <button
+              type="button"
+              class="card"
+              [class.active]="task.id === game.activeTaskId()"
+              [attr.aria-pressed]="task.id === game.activeTaskId()"
+              [disabled]="!game.isUnlocked(task)"
+              (click)="game.toggleTask(task)"
+            >
+              <span class="card-name">{{ task.name }}</span>
+              <span>
+                +{{ task.producesAmount }} {{ names[task.produces] }} /
+                {{ game.loopSeconds(task) | number: '1.0-1' }}s
+              </span>
+              <span> {{ game.rareChance(task) | percent: '1.0-1' }} {{ names[skill.rare] }} </span>
+              @if (!game.isUnlocked(task)) {
+                <span>Needs level {{ task.level }}</span>
+              } @else {
+                <span>{{ task.id === game.activeTaskId() ? 'Tap to stop' : 'Tap to start' }}</span>
+              }
+            </button>
+          }
+        </div>
+      }
+    } @else if (activeTab() === 'Buildings') {
+      <app-upgrade-cards [upgrades]="game.buildings" />
+    } @else if (activeTab() === 'Equipment') {
+      <app-equipment [(area)]="equipmentArea" />
+    } @else if (activeTab() === 'Research') {
       <div class="cards">
-        @for (task of game.tasks; track task.id) {
+        @for (research of game.research; track research.id) {
           <button
             type="button"
             class="card"
-            [class.active]="task.id === game.activeTaskId()"
-            [attr.aria-pressed]="task.id === game.activeTaskId()"
-            (click)="game.toggleTask(task)"
+            [class.active]="game.isResearched(research)"
+            [disabled]="game.isResearched(research) || !game.canAfford(research.cost)"
+            (click)="game.learn(research)"
           >
-            <span>{{ task.name }}</span>
-            <span>+{{ task.producesAmount }} {{ task.produces }} / {{ task.seconds }}s</span>
-            <span>{{ task.id === game.activeTaskId() ? 'Tap to stop' : 'Tap to start' }}</span>
+            <span class="card-name">{{ research.name }}</span>
+            <span>+{{ research.bonus.amount | percent }} {{ bonusNames[research.bonus.id] }}</span>
+            @if (game.isResearched(research)) {
+              <span>Researched</span>
+            } @else {
+              <app-cost [cost]="research.cost" />
+            }
           </button>
         }
       </div>
     } @else if (activeTab() === 'Settings') {
       <app-settings />
-    } @else {
-      <p>{{ activeTab() }} is coming soon.</p>
     }
   </main>
 </div>

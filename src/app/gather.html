@@ -88,8 +88,20 @@
         @if (task.cost; as cost) {
           <app-cost [cost]="cost" />
         }
+        <span class="mastery">
+          @let material = materialOf(task);
+          @let level = mastery.level(material);
+          Mastery {{ level }}
+          @if (level < maxMastery) {
+            <progress
+              aria-label="Progress to the next mastery level"
+              [value]="mastery.progress(material)"
+            ></progress>
+          }
+        </span>
         <span class="tap">{{ hint(task) }}</span>
       }
     </button>
   }
 </div>
+<app-mastery-panel />

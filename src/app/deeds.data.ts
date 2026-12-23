@@ -24,6 +24,8 @@ export interface DeedState {
   slotsFilled: number;
   /** The tier of the lowest item that the player wears, or 0 if a slot is empty. */
   outfitTier: number;
+  /** The mastery levels of all the materials together. */
+  masteryLevels: number;
   /** How long this run has lasted, or Infinity if that isn't known. */
   runSeconds: number;
 }
@@ -108,6 +110,7 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('outfit3', 'All of a kind', 'Wear items of tier 3 or higher in every slot', 3, ({ outfitTier }) => outfitTier, 'xp', 2, 'skill XP'),
   earlyDeed('kinds5', 'A row of runes', 'Have 5 different enchantments on your items', 5, ({ enchantmentKinds }) => enchantmentKinds, 'enchanting', 3, 'from enchantments'),
   earlyDeed('refine300', 'Still at the crucible', 'Refine 300 drops of essence', 300, total('refined'), 'refining', 3, 'essence'),
+  earlyDeed('mastery100', 'Old friends', 'Have 100 levels of mastery in all', 100, ({ masteryLevels }) => masteryLevels, 'gathering', 5, 'gathered'),
   earlyDeed('every30', 'Steady all round', 'Get every skill to level 30', 30, ({ lowestLevel }) => lowestLevel, 'taskSpeed', 1, 'task speed'),
   earlyDeed('improve10', 'As good as it gets', 'Improve an item to +10', 10, ({ bestImprovement }) => bestImprovement, 'itemCost', 3, 'on the price of items'),
   earlyDeed('wisp25', 'They know you now', 'Catch 25 wandering wisps', 25, total('caught'), 'rareFinds', 5, 'rare finds'),
@@ -231,6 +234,14 @@ export const DEEDS: Deed[] = [
     folios: 5,
     goal: 15,
     have: ({ rewrites }) => rewrites,
+  },
+  {
+    id: 'mastery1500',
+    name: 'Knows every leaf',
+    description: 'Have 1,500 levels of mastery in all',
+    folios: 5,
+    goal: 1_500,
+    have: ({ masteryLevels }) => masteryLevels,
   },
   quickDeed('In one sitting', 160, 16, 5),
   {

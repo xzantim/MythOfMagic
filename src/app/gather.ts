@@ -4,19 +4,25 @@ import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
 import { FAMILIES, RESOURCE_NAMES, SkillId, Task } from './game.data';
 import { GameService } from './game.service';
+import { MAX_MASTERY, materialOf } from './mastery.data';
+import { MasteryPanel } from './mastery-panel';
+import { MasteryService } from './mastery.service';
 import { Switch } from './switch';
 import { TaskQueue } from './task-queue';
 import { GatherArea, QueueLoops, ViewState } from './view-state';
 
 /** The Gather tab: collect raw materials, refine them into essence, or process them. */
 @Component({
-  imports: [AmountPipe, Cost, DecimalPipe, PercentPipe, Switch, TaskQueue],
+  imports: [AmountPipe, Cost, DecimalPipe, MasteryPanel, PercentPipe, Switch, TaskQueue],
   selector: 'app-gather',
   templateUrl: './gather.html',
 })
 export class Gather {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
+  protected readonly mastery = inject(MasteryService);
+  protected readonly maxMastery = MAX_MASTERY;
+  protected readonly materialOf = materialOf;
   protected readonly names = RESOURCE_NAMES;
   protected readonly families = FAMILIES;
   protected readonly areas: { id: GatherArea; name: string }[] = [

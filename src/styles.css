@@ -92,6 +92,20 @@ button:active:enabled {
   color: #cfa8ff;
 }
 
+.mastery {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mastery progress {
+  width: 2.5rem;
+  height: 0.375rem;
+  accent-color: #cfa8ff;
+}
+
 .card-name {
   font-weight: 600;
 }

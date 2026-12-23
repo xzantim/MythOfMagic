@@ -25,7 +25,7 @@
       >
         <app-tab-icon [tab]="tab" />
         <span>{{ tab }}</span>
-        @if (tab === 'Story' && story.hasNew()) {
+        @if (tab === 'Story' && (story.hasNew() || hasNewDeeds())) {
           <span class="new">New</span>
         }
       </button>

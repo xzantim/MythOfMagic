@@ -6,7 +6,7 @@ export type MagicArea = 'actions' | 'upgrades';
 export type GatherArea = 'gather' | 'refine' | 'process';
 export type EquipmentArea = 'equipment' | 'crafting';
 export type CraftingArea = 'make' | 'improve' | 'enchant';
-export type StoryArea = 'chapters' | 'rewrite' | 'index' | 'studies';
+export type StoryArea = 'chapters' | 'deeds' | 'rewrite' | 'index' | 'studies';
 export type Batch = '1' | '10' | 'max';
 /** How many upgrades one tap buys. 'double' buys up to the next empowerment. */
 export type BuyAmount = '1' | '10' | 'double' | 'max';
@@ -53,6 +53,7 @@ export class ViewState {
   ]);
   readonly storyArea = this.remember<StoryArea>('storyArea', [
     'chapters',
+    'deeds',
     'rewrite',
     'index',
     'studies',

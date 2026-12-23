@@ -69,6 +69,7 @@ export interface PrestigeData {
   candles: number;
   ritualSeconds: Record<RitualId, number>;
   deedsDone: string[];
+  deedsSeen: number;
   knowsRunStart: boolean;
 }
 
@@ -129,8 +130,11 @@ export class PrestigeService {
   readonly runSeconds = signal(0);
   /** Whether runSeconds counts from the start. Not in a run from before the game kept count. */
   readonly knowsRunStart = signal(false);
-  /** The ids of the deeds that have given their folios. */
+  /** The ids of the deeds that have given their reward. */
   readonly deedsDone = signal<string[]>([]);
+  /** How many of them the player has seen on the Story tab. */
+  readonly deedsSeen = signal(0);
+  readonly hasNewDeeds = computed(() => this.deedsDone().length > this.deedsSeen());
   /** The level of each study, recalled or not. */
   readonly studies = signal(START_STUDIES);
   /** The schools that the player has a pact with, the newest last. */
@@ -211,6 +215,15 @@ export class PrestigeService {
     return this.challengesDone().includes(challenge);
   }
 
+  /** The small bonuses from the early deeds. */
+  private readonly deedEffects = computed(() =>
+    combineEffects(
+      DEEDS.filter(({ id }) => this.deedsDone().includes(id)).map(({ bonus }) =>
+        bonus ? { [bonus.effect]: bonus.factor } : {},
+      ),
+    ),
+  );
+
   /** Everything that this run's path and challenge change, and the finished paths. */
   readonly effects = computed(() =>
     combineEffects([
@@ -219,6 +232,7 @@ export class PrestigeService {
       this.studyEffects(),
       ...this.ritualEffects(),
       { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },
+      this.deedEffects(),
       ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ reward }) => reward),
     ]),
   );
@@ -279,7 +293,7 @@ export class PrestigeService {
     return { folios, footnotes: words - folios };
   }
 
-  /** Marks a deed as done and gives its folios, or footnotes if the Index needs no more folios. */
+  /** Marks a deed as done, which gives its bonus. It also gives its folios, or footnotes if the Index needs no more folios. */
   finishDeed({ id, folios }: Deed): void {
     if (this.deedsDone().includes(id)) return;
     this.deedsDone.update((done) => [...done, id]);
@@ -449,6 +463,7 @@ export class PrestigeService {
       candles: this.candles(),
       ritualSeconds: this.ritualSeconds(),
       deedsDone: this.deedsDone(),
+      deedsSeen: this.deedsSeen(),
       knowsRunStart: this.knowsRunStart(),
     };
   }
@@ -480,6 +495,8 @@ export class PrestigeService {
     for (const { id } of RITUALS) rituals[id] = readSeconds(saved?.ritualSeconds?.[id]);
     this.ritualSeconds.set(rituals);
     this.deedsDone.set(readIds(DEEDS, saved?.deedsDone));
+    // Older saves didn't keep this, so there it counts every deed as seen.
+    this.deedsSeen.set(readCount(saved?.deedsSeen ?? this.deedsDone().length));
     this.knowsRunStart.set(saved?.knowsRunStart === true);
     const studies = { ...START_STUDIES };
     for (const { id } of STUDIES) {

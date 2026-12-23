@@ -144,6 +144,7 @@ const MAX_LOG_LINES = 50;
 /** Being away for less than this, such as to answer a message, is not worth a report. */
 const AWAY_SECONDS = 5 * 60;
 const QUEUE_PLACES = 3;
+const MAX_DEED_LINES = 3;
 
 const START_AMOUNTS = zeroForEach(RESOURCES);
 const START_OWNED = zeroForEach(UPGRADES);
@@ -250,11 +251,24 @@ export class GameService {
   });
   /** What rewriting the myth now would give in folios and footnotes. */
   readonly wordsWaiting = computed(() => this.prestige.shareWords(this.runXp()));
+  /** What the deeds look at on the player's items. */
+  private readonly itemState = computed(() => {
+    const worn = this.items.filter((item) => this.isEquipped(item));
+    const enchanted = Object.values(this.enchanted()).map(({ id }) => id);
+    return {
+      bestImprovement: Math.max(...Object.values(this.improvements())),
+      enchantmentKinds: new Set(enchanted).size,
+      slotsFilled: worn.length,
+      outfitTier: worn.length === this.slots.length ? Math.min(...worn.map(({ tier }) => tier)) : 0,
+    };
+  });
   /** What the deeds look at. */
   readonly deedState = computed<DeedState>(() => {
     const { rewrites, pathsDone, challengesDone, boosts, studies } = this.prestige;
     const sum = (values: Record<string, number>) =>
       Object.values(values).reduce((total, each) => total + each, 0);
+    const { feyDew, amber, roughGems } = this.amounts();
+    const rares = [feyDew, amber, roughGems];
     return {
       totals: this.totals.totals(),
       rewrites: rewrites(),
@@ -263,6 +277,10 @@ export class GameService {
       boostRanks: sum(boosts()),
       studyLevels: sum(studies()),
       lowestLevel: this.lowestLevel(),
+      highestLevel: Math.max(...this.skills.map(({ id }) => this.levels()[id].level)),
+      mostRare: Math.max(...rares),
+      leastRare: Math.min(...rares),
+      ...this.itemState(),
       runSeconds: this.prestige.knowsRunStart() ? this.prestige.runSeconds() : Infinity,
     };
   });
@@ -1141,11 +1159,18 @@ export class GameService {
     const done = this.prestige.deedsDone();
     if (done.length === DEEDS.length) return;
     const state = this.deedState();
-    for (const deed of DEEDS) {
-      if (done.includes(deed.id) || deed.have(state) < deed.goal) continue;
-      this.prestige.finishDeed(deed);
-      const folios = deed.folios === 1 ? '1 folio' : `${deed.folios} folios`;
-      this.addLog(`Deed done: ${deed.name}, for ${folios}.`);
+    const reached = DEEDS.filter(
+      (deed) => !done.includes(deed.id) && deed.have(state) >= deed.goal,
+    );
+    for (const deed of reached) this.prestige.finishDeed(deed);
+    if (reached.length > MAX_DEED_LINES) {
+      // An older save can finish many at once.
+      this.addLog(`${reached.length} deeds done. See them on the Story tab.`);
+      return;
+    }
+    for (const { name, folios, bonus } of reached) {
+      const reward = bonus?.text ?? (folios === 1 ? '1 folio' : `${folios} folios`);
+      this.addLog(`Deed done: ${name}, for ${reward}.`);
     }
   }
 

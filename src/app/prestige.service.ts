@@ -1,5 +1,15 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { CHALLENGES, CHALLENGES_CHAPTER, CHALLENGE_LEVEL, ChallengeId } from './challenges.data';
+import { SKILLS, xpForLevel } from './game.data';
+import {
+  FIRST_VERSES_KEPT,
+  GATHERING_PER_ARMS,
+  UNLOCKS,
+  Unlock,
+  UnlockId,
+  VERSES_PER_MEMORY,
+  wordsFor,
+} from './index.data';
 import { PATHS, PATHS_CHAPTER, PathId, combineEffects } from './paths.data';
 import {
   BOOSTS,
@@ -27,8 +37,17 @@ export interface PrestigeData {
   challengesDone: ChallengeId[];
   autoEquip: boolean;
   autoBuy: boolean;
+  versesEarned: number;
+  echoesEarned: number;
+  unlocks: Record<UnlockId, number>;
 }
 
+/** What every rank of every unlock costs together. */
+const INDEX_COST = UNLOCKS.flatMap(({ costs }) => costs).reduce((sum, cost) => sum + cost, 0);
+const START_UNLOCKS = Object.fromEntries(UNLOCKS.map(({ id }) => [id, 0])) as Record<
+  UnlockId,
+  number
+>;
 const START_BOOSTS: Record<BoostId, number> = { insight: 0, resonance: 0, haste: 0, bounty: 0 };
 
 /**
@@ -48,6 +67,25 @@ export class PrestigeService {
   readonly glyphsEarned = signal(0);
   /** How many ranks of each boost the player has bought. */
   readonly boosts = signal(START_BOOSTS);
+
+  /** All the verses from every telling so far, spent or not. */
+  readonly versesEarned = signal(0);
+  /** The words that were too many to keep as verses. Refrains will use them. */
+  readonly echoesEarned = signal(0);
+  /** How many ranks of each unlock in the Index the player has bought. */
+  readonly unlocks = signal(START_UNLOCKS);
+  readonly verses = computed(() => {
+    const ranks = this.unlocks();
+    let spent = 0;
+    for (const { id, costs } of UNLOCKS) {
+      for (const cost of costs.slice(0, ranks[id])) spent += cost;
+    }
+    return this.versesEarned() - spent;
+  });
+  /** The most verses that one telling can keep. */
+  readonly versesKept = computed(
+    () => FIRST_VERSES_KEPT + VERSES_PER_MEMORY * this.unlocks().memory,
+  );
 
   /** The path of this run, if the player picked one. */
   readonly path = signal<PathId | null>(null);
@@ -75,6 +113,7 @@ export class PrestigeService {
     combineEffects([
       this.currentPath()?.effects ?? {},
       this.currentChallenge()?.effects ?? {},
+      { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },
       ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ reward }) => reward),
     ]),
   );
@@ -123,8 +162,27 @@ export class PrestigeService {
     return lowestLevel >= SEALS[0].level && this.story.finished() >= SEALS[0].chapter;
   }
 
+  /** Shares the words of a telling out: verses up to the limit, and echoes for the rest. */
+  shareWords(xp: number): { verses: number; echoes: number } {
+    const words = wordsFor(xp);
+    // Once the player has enough verses for the whole Index, the rest are worth more as echoes.
+    const verses = Math.min(
+      words,
+      this.versesKept(),
+      Math.max(0, INDEX_COST - this.versesEarned()),
+    );
+    return { verses, echoes: words - verses };
+  }
+
+  private earnWords(xp: number): void {
+    const { verses, echoes } = this.shareWords(xp);
+    this.versesEarned.update((earned) => earned + verses);
+    this.echoesEarned.update((earned) => earned + echoes);
+  }
+
   /** Gives the player what the run was worth. GameService then starts the next one. */
-  collect(lowestLevel: number): void {
+  collect(lowestLevel: number, xp: number): void {
+    this.earnWords(xp);
     this.seals.update((seals) => seals + this.sealsReady(lowestLevel));
     this.glyphsEarned.update((earned) => earned + this.glyphsWaiting());
     this.rewrites.update((rewrites) => rewrites + 1);
@@ -164,6 +222,21 @@ export class PrestigeService {
     this.boosts.update((ranks) => ({ ...ranks, [boost.id]: ranks[boost.id] + 1 }));
   }
 
+  /** The verses that the next rank of an unlock costs, or null after the last one. */
+  unlockCost({ id, costs }: Unlock): number | null {
+    return costs.at(this.unlocks()[id]) ?? null;
+  }
+
+  canUnlock(unlock: Unlock): boolean {
+    const cost = this.unlockCost(unlock);
+    return cost !== null && cost <= this.verses();
+  }
+
+  unlock(unlock: Unlock): void {
+    if (!this.canUnlock(unlock)) return;
+    this.unlocks.update((ranks) => ({ ...ranks, [unlock.id]: ranks[unlock.id] + 1 }));
+  }
+
   /** What to write in the save. */
   save(): PrestigeData {
     return {
@@ -177,6 +250,9 @@ export class PrestigeService {
       challengesDone: this.challengesDone(),
       autoEquip: this.autoEquip(),
       autoBuy: this.autoBuy(),
+      versesEarned: this.versesEarned(),
+      echoesEarned: this.echoesEarned(),
+      unlocks: this.unlocks(),
     };
   }
 
@@ -194,6 +270,19 @@ export class PrestigeService {
     this.challengesDone.set(readIds(CHALLENGES, saved?.challengesDone));
     this.autoEquip.set(saved?.autoEquip !== false);
     this.autoBuy.set(saved?.autoBuy !== false);
+    this.versesEarned.set(readCount(saved?.versesEarned));
+    this.echoesEarned.set(readCount(saved?.echoesEarned));
+    const unlocks = { ...START_UNLOCKS };
+    for (const { id, costs } of UNLOCKS)
+      unlocks[id] = readCount(saved?.unlocks?.[id], costs.length);
+    this.unlocks.set(unlocks);
+    // A save from before verses gets the words for each open seal, as if that run had only just
+    // reached the seal's goal.
+    if (saved && saved.versesEarned === undefined) {
+      for (const { level } of SEALS.slice(0, this.seals())) {
+        this.earnWords(SKILLS.length * xpForLevel(level));
+      }
+    }
   }
 }
 

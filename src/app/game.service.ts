@@ -53,9 +53,11 @@ import {
   Upgrade,
   UpgradeId,
   levelProgress,
+  xpForLevel,
   listAmounts,
   scaleAmounts,
 } from './game.data';
+import { LEVELS_PER_HEAD_START, Unlock } from './index.data';
 import { PathId } from './paths.data';
 import { PrestigeData, PrestigeService, readIds } from './prestige.service';
 import { convertVersion1 } from './save-conversion';
@@ -203,6 +205,18 @@ export class GameService {
   readonly maxTier = this.prestige.maxTier;
   /** Whether there are seals left, so levels can still go higher in a later run. */
   readonly moreSeals = computed(() => this.prestige.nextSeal() !== null);
+  /** The XP that every skill has at the start of a run. */
+  private readonly startXp = computed(() =>
+    xpForLevel(LEVELS_PER_HEAD_START * this.prestige.unlocks().headStart),
+  );
+  /** The XP that the player has earned in this run. What Head start gave doesn't count. */
+  private readonly runXp = computed(() => {
+    const start = this.startXp();
+    const earned = this.skills.map(({ id }) => Math.max(0, this.xp()[id] - start));
+    return earned.reduce((sum, xp) => sum + xp, 0);
+  });
+  /** What rewriting the myth now would give in verses and echoes. */
+  readonly wordsWaiting = computed(() => this.prestige.shareWords(this.runXp()));
   readonly canRewrite = computed(() => this.prestige.canRewrite(this.lowestLevel()));
 
   /**
@@ -352,23 +366,38 @@ export class GameService {
 
     const sealsBefore = this.prestige.seals();
     const glyphs = this.prestige.glyphsWaiting();
-    this.prestige.collect(this.lowestLevel());
+    const { verses, echoes } = this.wordsWaiting();
+    this.prestige.collect(this.lowestLevel(), this.runXp());
     this.prestige.pickPath(path);
     this.prestige.pickChallenge(challenge);
     this.clearRun();
     const opened = this.prestige.seals() - sealsBefore;
     const seals = opened === 0 ? '' : opened === 1 ? ' and a seal' : ` and ${opened} seals`;
-    this.addLog(`You rewrite the myth, for ${formatAmount(glyphs)} glyphs${seals}.`);
+    this.addLog(
+      `You rewrite the myth, for ${formatAmount(glyphs)} glyphs, ${verses} verses, ${formatAmount(echoes)} echoes${seals}.`,
+    );
     this.save();
   }
 
   /** Sets everything back to how a new game starts, for ever. */
   private clear(): void {
+    this.prestige.load(null); // first, because it decides what a run starts with
     this.clearRun();
     this.totals.totals.set(START_TOTALS);
     this.story.read.set(0);
     this.chaptersLogged = 0;
-    this.prestige.load(null);
+  }
+
+  /** Buys something from the Index. */
+  unlock(unlock: Unlock): void {
+    this.prestige.unlock(unlock);
+    this.applyUnlocks();
+  }
+
+  /** Gives the player what the Index says every run has at least. */
+  private applyUnlocks(): void {
+    this.xp.update((xp) => atLeast(xp, this.startXp()));
+    this.ranks.update((ranks) => atLeast(ranks, this.prestige.unlocks().keptNotes));
   }
 
   /** Sets back only what belongs to one run. */
@@ -382,6 +411,7 @@ export class GameService {
     this.queuePaused.set(false);
     this.xp.set(START_XP);
     this.ranks.set(START_RANKS);
+    this.applyUnlocks();
     this.crafted.set([]);
     this.equipped.set(START_EQUIPPED);
     this.improvements.set(START_IMPROVEMENTS);
@@ -545,7 +575,8 @@ export class GameService {
       const fromLevel = EXTRA_PER_PROCESSING_LEVEL * (this.levels().processing.level - 1);
       return bonuses.processing + fromLevel;
     }
-    return bonuses[skill] + bonuses.gathering - 1; // both start at 1, so count that once
+    // Both start at 1, so count that once.
+    return (bonuses[skill] + bonuses.gathering - 1) * this.prestige.effects().gathering;
   }
 
   /** The chance of a rare material in each loop that works. It can't pass 100%. */
@@ -1074,6 +1105,13 @@ function roll(average: number): number {
 /** Makes the starting values: { mana: 0, herbs: 0, ... }. */
 function zeroForEach<K extends string>(list: { id: K }[]): Record<K, number> {
   return Object.fromEntries(list.map(({ id }) => [id, 0])) as Record<K, number>;
+}
+
+/** Copies some values, and raises the ones that are below a minimum. */
+function atLeast<K extends string>(values: Record<K, number>, minimum: number): Record<K, number> {
+  const raised = { ...values };
+  for (const key of Object.keys(values) as K[]) raised[key] = Math.max(values[key], minimum);
+  return raised;
 }
 
 /** Describes amounts in words, such as "50 Mana, 15 Pine logs". */

@@ -28,7 +28,9 @@
   </p>
 } @else {
   <p>
-    Rewriting now gives you <strong>{{ prestige.glyphsWaiting() | amount }} glyphs</strong>
+    @let words = game.wordsWaiting();
+    Rewriting now gives you <strong>{{ prestige.glyphsWaiting() | amount }} glyphs</strong>,
+    <strong>{{ words.verses }} verses</strong>, <strong>{{ words.echoes | amount }} echoes</strong>
     @if (ready > 0) {
       and opens <strong>{{ ready === 1 ? 'a seal' : ready + ' seals' }}</strong>.
     } @else {
@@ -53,6 +55,7 @@
         <ul>
           <li>Seals</li>
           <li>Glyphs and boosts</li>
+          <li>Verses, echoes and the Index</li>
           <li>The story</li>
           <li>Everything you have ever made, as totals</li>
         </ul>

@@ -10,8 +10,10 @@ import {
   TIER_LEVELS,
   TaskId,
   levelProgress,
+  xpForLevel,
 } from './game.data';
 import { GameService } from './game.service';
+import { UNLOCKS, UnlockId, wordsFor } from './index.data';
 import { BOOSTS, SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
 import { SAVE_KEY } from './save.service';
@@ -771,6 +773,8 @@ describe('GameService', () => {
   });
 
   /** Gets the run to where the first seals can open: every skill at a level, and the chapters. */
+  const unlock = (id: UnlockId) => UNLOCKS.find((each) => each.id === id)!;
+
   function reach(xp: number, chapters: number): void {
     game.xp.set({ foraging: xp, woodcutting: xp, mining: xp, refining: xp, processing: xp });
     const counts = TestBed.inject(TotalsService);
@@ -1026,5 +1030,60 @@ describe('GameService', () => {
     }));
     game.learn(baskets);
     expect(game.taskYield(herbs)).toBeCloseTo(1.1);
+  });
+
+  it('should keep up to ten words of a telling as verses, and turn the rest into echoes', () => {
+    reach(xpForLevel(89), 7);
+    const words = wordsFor(5 * xpForLevel(89));
+    expect(words).toBe(30);
+    expect(game.wordsWaiting()).toEqual({ verses: 10, echoes: 20 });
+    game.rewrite();
+    expect(prestige().verses()).toBe(10);
+    expect(prestige().echoesEarned()).toBe(20);
+
+    game.unlock(unlock('memory'));
+    expect(prestige().verses()).toBe(6);
+    expect(prestige().versesKept()).toBe(14);
+    game.save();
+    reopenAfter(0);
+    expect(prestige().save()).toMatchObject({ versesEarned: 10, echoesEarned: 20 });
+    expect(prestige().versesKept()).toBe(14);
+  });
+
+  it('should use unlocks from the Index straight away and in every later run', () => {
+    prestige().versesEarned.set(100);
+    for (let i = 0; i < 2; i++) game.unlock(unlock('headStart'));
+    game.unlock(unlock('keptNotes'));
+    game.unlock(unlock('wideArms'));
+    expect(prestige().verses()).toBe(100 - 3 - 5 - 4 - 4);
+    expect(game.lowestLevel()).toBe(10);
+    expect(game.ranks().herbLore).toBe(1);
+    expect(game.taskYield(task('gather.ore1'))).toBeCloseTo((1 + 0.05 + 0.1) * 1.25);
+    // What the Index gave isn't worth words again.
+    expect(game.wordsWaiting()).toEqual({ verses: 0, echoes: 0 });
+
+    reach(LEVEL_55, 5);
+    game.rewrite();
+    expect(game.lowestLevel()).toBe(10);
+    expect(game.ranks().herbLore).toBe(1);
+    game.reset();
+    expect(game.lowestLevel()).toBe(1);
+    expect(game.ranks().herbLore).toBe(0);
+  });
+
+  it('should turn every word into an echo once the whole Index is paid for', () => {
+    prestige().versesEarned.set(1_000);
+    expect(prestige().shareWords(1e9).verses).toBe(0);
+    expect(prestige().shareWords(1e9).echoes).toBe(wordsFor(1e9));
+  });
+
+  it('should give older saves the words for the seals they have opened', () => {
+    openSave({ version: 2, prestige: { rewrites: 2, seals: 2 } });
+    // Level 55 is worth 9 words and level 89 is worth 30.
+    expect(prestige().versesEarned()).toBe(19);
+    expect(prestige().echoesEarned()).toBe(20);
+    game.save();
+    reopenAfter(0);
+    expect(prestige().versesEarned()).toBe(19); // only once
   });
 });

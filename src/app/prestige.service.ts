@@ -361,8 +361,9 @@ export class PrestigeService {
   /** Lets some time go by. */
   pass(seconds: number): void {
     this.runSeconds.update((passed) => passed + seconds);
+    // Trips can bring more than the player can hold. Those stay, but no new ones come until then.
     this.candles.update((candles) =>
-      Math.min(this.maxCandles(), candles + seconds / CANDLE_SECONDS),
+      Math.max(candles, Math.min(this.maxCandles(), candles + seconds / CANDLE_SECONDS)),
     );
     if (this.activeRituals()) {
       this.ritualSeconds.update((rituals) => {
@@ -375,7 +376,18 @@ export class PrestigeService {
 
   /** Adds a part of a candle, up to what the player can hold. */
   addCandle(share: number): void {
-    this.candles.update((candles) => Math.min(this.maxCandles(), candles + share));
+    this.candles.update((candles) =>
+      Math.max(candles, Math.min(this.maxCandles(), candles + share)),
+    );
+  }
+
+  /** Adds candles from a trip, also past what the player can hold. */
+  bringCandles(candles: number): void {
+    this.candles.update((have) => have + candles);
+  }
+
+  bringFootnotes(footnotes: number): void {
+    this.footnotesEarned.update((earned) => earned + footnotes);
   }
 
   canPerform(): boolean {
@@ -502,7 +514,7 @@ export class PrestigeService {
     this.unlocks.set(unlocks);
     this.runSeconds.set(readSeconds(saved?.runSeconds));
     // Older saves have no candles yet, so they start with as much as they can hold.
-    this.candles.set(Math.min(this.maxCandles(), readSeconds(saved?.candles, this.maxCandles())));
+    this.candles.set(readSeconds(saved?.candles, this.maxCandles()));
     const rituals = { ...START_RITUALS };
     for (const { id } of RITUALS) rituals[id] = readSeconds(saved?.ritualSeconds?.[id]);
     this.ritualSeconds.set(rituals);

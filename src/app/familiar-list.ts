@@ -8,11 +8,13 @@ import {
   Trait,
 } from './familiars.data';
 import { FamiliarService } from './familiar.service';
+import { WayfaringPanel } from './wayfaring-panel';
+import { WayfaringService } from './wayfaring.service';
 import { GameService } from './game.service';
 
 /** The familiars: the ones that the player has found, and clues to the others. */
 @Component({
-  imports: [PercentPipe],
+  imports: [PercentPipe, WayfaringPanel],
   selector: 'app-familiar-list',
   styles: `
     .picture {
@@ -41,6 +43,9 @@ import { GameService } from './game.service';
     }
   `,
   template: `
+    @if (familiars.found().length > 0) {
+      <app-wayfaring-panel />
+    }
     <h2>Familiars: {{ familiars.found().length }} of {{ total }}</h2>
     <p class="hint">
       You meet them while you work. One travels with you: it helps, and learns while you have a
@@ -49,6 +54,7 @@ import { GameService } from './game.service';
     <div class="cards">
       @for (familiar of found(); track familiar.id) {
         @let level = familiars.level(familiar.id);
+        @let isAway = wayfaring.isAway(familiar.id);
         @let isSecond = familiar.id === familiars.secondId();
         @let isCompanion = familiar.id === familiars.companionId() || isSecond;
         <button
@@ -56,6 +62,7 @@ import { GameService } from './game.service';
           class="card"
           [class.active]="isCompanion"
           [attr.aria-pressed]="isCompanion"
+          [disabled]="isAway"
           (click)="familiars.toggle(familiar)"
         >
           <span class="picture" aria-hidden="true">{{ familiar.picture }}</span>
@@ -82,11 +89,13 @@ import { GameService } from './game.service';
           }
           <span class="later">{{ familiar.description }}</span>
           <span>{{
-            isSecond
-              ? 'Comes along, helps half as much'
-              : isCompanion
-                ? 'Travels with you'
-                : 'Tap to take along'
+            isAway
+              ? 'On a trip'
+              : isSecond
+                ? 'Comes along, helps half as much'
+                : isCompanion
+                  ? 'Travels with you'
+                  : 'Tap to take along'
           }}</span>
         </button>
       }
@@ -104,6 +113,7 @@ import { GameService } from './game.service';
 export class FamiliarList {
   private readonly game = inject(GameService);
   protected readonly familiars = inject(FamiliarService);
+  protected readonly wayfaring = inject(WayfaringService);
   protected readonly total = FAMILIARS.length;
   protected readonly maxLevel = MAX_FAMILIAR_LEVEL;
   protected readonly secondLevel = SECOND_TRAIT_LEVEL;

@@ -189,6 +189,11 @@ select {
   background: var(--chosen);
 }
 
+/* A familiar's emoji, turned gold. */
+.companion {
+  filter: grayscale(1) sepia(1) saturate(2.5);
+}
+
 /* On phones, two cards side by side. */
 @media (max-width: 600px) {
   .cards {

@@ -1,0 +1,152 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { FAMILIARS, Familiar, FamiliarId } from './familiars.data';
+import { FamiliarService } from './familiar.service';
+import {
+  FINDS_PER_LEVEL,
+  LIKED_BONUS,
+  MAX_WAYFARING,
+  PLACES,
+  Place,
+  PlaceId,
+  TRIP_HOURS,
+  TRIP_LEARNING,
+  TRIP_LEVELS,
+  TripHours,
+  tripsForLevel,
+  wayfaringLevel,
+} from './wayfaring.data';
+
+/** A familiar on its way. At 0 seconds left it waits at the door with what it found. */
+export interface Trip {
+  familiar: FamiliarId;
+  place: PlaceId;
+  hours: TripHours;
+  secondsLeft: number;
+}
+
+/** What a save holds about Wayfaring. */
+export interface WayfaringData {
+  seconds: number;
+  trips: Trip[];
+  /** How many notes the player has from each place. */
+  notes: Partial<Record<PlaceId, number>>;
+}
+
+/** The trips of the familiars that stay at home. They go on through rewrites and while the game is closed. */
+@Injectable({ providedIn: 'root' })
+export class WayfaringService {
+  private readonly familiars = inject(FamiliarService);
+
+  readonly trips = signal<Trip[]>([]);
+  /** The time of all the finished trips together. */
+  private readonly seconds = signal(0);
+  readonly notes = signal<Partial<Record<PlaceId, number>>>({});
+
+  readonly level = computed(() => wayfaringLevel(this.seconds()));
+  /** How far the player is towards the next level, from 0 to 1. */
+  readonly progress = computed(() => {
+    const level = this.level();
+    if (level === MAX_WAYFARING) return 1;
+    const start = tripsForLevel(level);
+    return (this.seconds() - start) / (tripsForLevel(level + 1) - start);
+  });
+  /** How many can be on their way at once. */
+  readonly most = computed(() => TRIP_LEVELS.filter((level) => this.level() >= level).length);
+  /** The level that allows one more, or null after the last. */
+  readonly nextTripLevel = computed(() => TRIP_LEVELS.at(this.most()) ?? null);
+  readonly waiting = computed(() => this.trips().filter(({ secondsLeft }) => secondsLeft === 0));
+  readonly noteCount = computed(() =>
+    Object.values(this.notes()).reduce((sum, count) => sum + count, 0),
+  );
+  /** The familiars that could go: found, not travelling with the player, and not away already. */
+  readonly atHome = computed(() =>
+    FAMILIARS.filter(
+      ({ id }) =>
+        this.familiars.found().includes(id) &&
+        !this.familiars.party().some(({ familiar }) => familiar.id === id) &&
+        !this.isAway(id),
+    ),
+  );
+
+  isAway(id: FamiliarId): boolean {
+    return this.trips().some(({ familiar }) => familiar === id);
+  }
+
+  /** What the finds of a trip are multiplied by. */
+  bonus({ id }: Familiar, { likedBy }: Place): number {
+    const fromLevel = 1 + FINDS_PER_LEVEL * (this.level() - 1);
+    return fromLevel * (likedBy.includes(id) ? 1 + LIKED_BONUS : 1);
+  }
+
+  /** Sends a familiar on its way. Returns false if it can't go. */
+  send(familiar: Familiar, place: Place, hours: TripHours): boolean {
+    const canGo =
+      this.trips().length < this.most() &&
+      this.level() >= place.level &&
+      this.atHome().includes(familiar);
+    if (!canGo) return false;
+    const trip = { familiar: familiar.id, place: place.id, hours, secondsLeft: hours * 3_600 };
+    this.trips.update((trips) => [...trips, trip]);
+    return true;
+  }
+
+  /** Lets some time go by. Returns the familiars that have just come home. */
+  pass(seconds: number): Familiar[] {
+    // Leave the signal alone when nobody is on the road, so nothing else has to be worked out.
+    const away = this.trips().filter(({ secondsLeft }) => secondsLeft > 0);
+    if (away.length === 0) return [];
+    this.trips.update((trips) =>
+      trips.map((trip) => ({ ...trip, secondsLeft: Math.max(0, trip.secondsLeft - seconds) })),
+    );
+    const back = away.filter(({ secondsLeft }) => secondsLeft <= seconds);
+    return FAMILIARS.filter(({ id }) => back.some(({ familiar }) => familiar === id));
+  }
+
+  /** Lets a familiar in that waits at the door. Returns the note that it brought, if it is a new one. */
+  welcomeHome(trip: Trip): string | null {
+    this.trips.update((trips) => trips.filter((each) => each !== trip));
+    const seconds = trip.hours * 3_600;
+    this.seconds.update((total) => total + seconds);
+    this.familiars.learn(trip.familiar, seconds * TRIP_LEARNING);
+    const have = this.notes()[trip.place] ?? 0;
+    const note = PLACES.find(({ id }) => id === trip.place)!.notes.at(have);
+    if (!note) return null;
+    this.notes.update((notes) => ({ ...notes, [trip.place]: have + 1 }));
+    return note;
+  }
+
+  save(): WayfaringData {
+    return { seconds: this.seconds(), trips: this.trips(), notes: this.notes() };
+  }
+
+  /** Reads a save, after the familiars. Older ones have nothing here. */
+  load(saved: Partial<WayfaringData> | null | undefined): void {
+    const seconds: unknown = saved?.seconds;
+    this.seconds.set(isAmount(seconds) ? seconds : 0);
+    const notes: Partial<Record<PlaceId, number>> = {};
+    for (const place of PLACES) {
+      const count: unknown = saved?.notes?.[place.id];
+      if (isAmount(count)) notes[place.id] = Math.min(Math.floor(count), place.notes.length);
+    }
+    this.notes.set(notes);
+    this.trips.set([]);
+    for (const trip of Array.isArray(saved?.trips) ? saved.trips : []) {
+      const familiar = this.atHome().find(({ id }) => id === trip?.familiar);
+      const place = PLACES.find(({ id }) => id === trip?.place);
+      const hours = TRIP_HOURS.find((each) => each === trip?.hours);
+      if (!familiar || !place || !hours || !this.send(familiar, place, hours)) continue;
+      const left = isAmount(trip.secondsLeft) ? trip.secondsLeft : 0;
+      this.trips.update((trips) =>
+        trips.map((each) =>
+          each.familiar === familiar.id
+            ? { ...each, secondsLeft: Math.min(left, each.secondsLeft) }
+            : each,
+        ),
+      );
+    }
+  }
+}
+
+function isAmount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+}

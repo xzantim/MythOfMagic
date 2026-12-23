@@ -60,6 +60,9 @@ const MATERIALS_SHOWN = 4;
         @for (name of report.familiars; track name) {
           <p class="bonus">{{ name }} found you: a new familiar, on the Equipment tab.</p>
         }
+        @for (name of report.travellers; track name) {
+          <p class="bonus">{{ name }} is back from a trip and waits on the Equipment tab.</p>
+        }
         <ul>
           @for (level of report.levels; track level.name) {
             <li>

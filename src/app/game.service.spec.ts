@@ -33,6 +33,15 @@ import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
 import { Totals, TotalsService } from './totals.service';
 import { ViewState } from './view-state';
+import {
+  ALL_NOTES,
+  MAX_WAYFARING,
+  PLACES,
+  PlaceId,
+  tripsForLevel,
+  wayfaringLevel,
+} from './wayfaring.data';
+import { WayfaringService } from './wayfaring.service';
 import { WispService } from './wisp.service';
 
 describe('GameService', () => {
@@ -757,6 +766,7 @@ describe('GameService', () => {
       enchanted: 1,
       performed: 0,
       caught: 0,
+      trips: 0,
     });
   });
 
@@ -1803,6 +1813,103 @@ describe('GameService', () => {
     expect(task('gather.plant7').xp).toBe(Math.round(260 * 0.45));
   });
 
+  const wayfaring = () => TestBed.inject(WayfaringService);
+  const familiar = (id: string) => FAMILIARS.find((each) => each.id === id)!;
+  const place = (id: PlaceId) => PLACES.find((each) => each.id === id)!;
+  const findFamiliars = () =>
+    familiars().load({ found: ['hedgehog', 'squirrel', 'bat'], companion: 'hedgehog', seen: 3 });
+
+  it('should send a familiar on a trip, and let it wait at the door with its finds', () => {
+    findFamiliars();
+    game.sendOnTrip(familiar('hedgehog'), place('orchard'), 1); // it travels with the player
+    game.sendOnTrip(familiar('squirrel'), place('hills'), 1); // needs level 5
+    expect(wayfaring().trips()).toEqual([]);
+    game.sendOnTrip(familiar('squirrel'), place('orchard'), 1);
+    game.sendOnTrip(familiar('bat'), place('orchard'), 1); // only one at a time
+    expect(wayfaring().trips().length).toBe(1);
+    game.welcomeHome(wayfaring().trips()[0]); // not back yet
+    expect(wayfaring().trips().length).toBe(1);
+
+    game.save();
+    reopenAfter(24 * 3_600_000);
+    expect(game.awayReport()?.travellers).toEqual(['Squirrel']);
+    expect(game.amounts().plant1).toBe(0);
+    const [trip] = wayfaring().trips();
+    game.welcomeHome(trip);
+    game.welcomeHome(trip); // a second tap brings nothing more
+    expect(game.amounts().plant1).toBe(Math.ceil((3_600 * 0.08 * 1.01) / 10)); // 1% from the hedgehog
+    expect(wayfaring().trips()).toEqual([]);
+    expect(wayfaring().level()).toBe(4);
+    expect(familiars().level('squirrel')).toBe(familiarLevel(1_800));
+    expect(game.lastTrip()?.note).toBe(place('orchard').notes[0]);
+    expect(totals().trips).toBe(1);
+  });
+
+  it('should bring more from a place that the familiar likes, and at a higher level', () => {
+    findFamiliars();
+    const bonus = () => wayfaring().bonus(familiar('squirrel'), place('hills'));
+    expect(bonus()).toBe(1.5);
+    expect(wayfaring().bonus(familiar('bat'), place('hills'))).toBe(1);
+    wayfaring().load({ seconds: tripsForLevel(21) });
+    expect(bonus()).toBeCloseTo(1.8);
+    expect(wayfaring().most()).toBe(2);
+    wayfaring().load({ seconds: tripsForLevel(50) });
+    expect(wayfaring().most()).toBe(3);
+  });
+
+  it('should bring something useful from every place', () => {
+    findFamiliars();
+    prestige().rewrites.set(1);
+    game.owned.update((owned) => ({ ...owned, wisp: 2 }));
+    wayfaring().load({ seconds: tripsForLevel(MAX_WAYFARING) });
+    const candles = prestige().candles();
+    for (const each of PLACES) {
+      game.sendOnTrip(familiar('bat'), each, 8);
+      wayfaring().pass(8 * 3_600);
+      game.welcomeHome(wayfaring().trips()[0]);
+      expect(game.lastTrip()?.finds).toMatch(/^\d/);
+    }
+    expect(prestige().candles()).toBeCloseTo(candles + 2 * 1.59); // more than the player can hold
+    vi.advanceTimersByTime(1_000);
+    expect(prestige().candles()).toBeCloseTo(candles + 2 * 1.59);
+    expect(prestige().footnotesEarned()).toBe(12);
+    expect(wayfaring().noteCount()).toBe(PLACES.length);
+  });
+
+  it('should go on with a trip through a rewrite, and forget it after a reset', () => {
+    findFamiliars();
+    game.sendOnTrip(familiar('bat'), place('orchard'), 8);
+    reach(LEVEL_55, 5);
+    game.rewrite();
+    expect(wayfaring().trips().length).toBe(1);
+    game.reset();
+    expect(wayfaring().trips()).toEqual([]);
+  });
+
+  it('should ignore a damaged save of the trips', () => {
+    findFamiliars();
+    const trip = { familiar: 'bat', place: 'orchard', hours: 4, secondsLeft: 60 };
+    const load = (saved: unknown) => wayfaring().load(saved as never);
+    load({
+      seconds: 'long',
+      notes: { orchard: 99, moon: 2 },
+      trips: [null, { ...trip, familiar: 'hedgehog' }, { ...trip, hours: 5 }, trip, trip],
+    });
+    expect(wayfaring().level()).toBe(1);
+    expect(wayfaring().noteCount()).toBe(3);
+    expect(wayfaring().trips()).toEqual([trip]);
+    load({ trips: 7 });
+    expect(wayfaring().trips()).toEqual([]);
+  });
+
+  it('should level Wayfaring up to the highest level', () => {
+    for (const level of [2, 20, MAX_WAYFARING]) {
+      expect(wayfaringLevel(tripsForLevel(level))).toBe(level);
+      expect(wayfaringLevel(tripsForLevel(level) - 1)).toBe(level - 1);
+    }
+    expect(wayfaringLevel(1e12)).toBe(MAX_WAYFARING);
+  });
+
   it('should only give a quick deed in a run that it has timed from the start', () => {
     prestige().rewrites.set(1);
     reach(LEVEL_55, 5);
@@ -1841,6 +1948,7 @@ describe('GameService', () => {
       masteryLevels: MATERIALS.length * MAX_MASTERY,
       familiars: FAMILIARS.length,
       familiarLevel: MAX_FAMILIAR_LEVEL,
+      notes: ALL_NOTES,
       runSeconds: 0,
     };
     for (const deed of DEEDS) expect(deed.have(everything)).toBeGreaterThanOrEqual(deed.goal);

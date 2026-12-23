@@ -18,6 +18,7 @@ import {
   BonusId,
   EMPOWERMENTS,
   ENCHANTMENTS,
+  FAMILIES,
   Enchanted,
   Enchantment,
   EXTRA_PER_PROCESSING_LEVEL,
@@ -90,6 +91,17 @@ import {
   WispGift,
   WispService,
 } from './wisp.service';
+import {
+  CANDLES_PER_HOUR,
+  FOOTNOTES_PER_HOUR,
+  MANA_SHARE,
+  Place,
+  PLACES,
+  RARE_SHARE,
+  TRIP_SHARE,
+  TripHours,
+} from './wayfaring.data';
+import { Trip, WayfaringData, WayfaringService } from './wayfaring.service';
 import { START_TOTALS, Totals, TotalsService, totalOf } from './totals.service';
 
 /** What is written to local storage. */
@@ -124,6 +136,7 @@ interface SaveData {
   mastery: MasteryData;
   familiars: FamiliarData;
   perks: PerkData;
+  wayfaring: WayfaringData;
   sideTaskId: TaskId | null;
   sideElapsed: number;
 }
@@ -144,6 +157,8 @@ export interface AwayReport {
   chapters: number;
   /** The names of the familiars that the player found. */
   familiars: string[];
+  /** The names of the familiars that came home from a trip. */
+  travellers: string[];
   /** The task that was going when the player left, if any, and how it went. */
   task: { name: string; stillWorking: boolean; idleSeconds: number } | null;
 }
@@ -156,6 +171,7 @@ interface Departure {
   levels: Record<SkillId, LevelProgress>;
   chapters: number;
   familiars: number;
+  waiting: number;
   task: Task | null;
 }
 
@@ -204,6 +220,7 @@ export class GameService {
   private readonly mastery = inject(MasteryService);
   private readonly familiars = inject(FamiliarService);
   private readonly perks = inject(PerkService);
+  private readonly wayfaring = inject(WayfaringService);
   private readonly celebrations = inject(CelebrationService);
 
   readonly resources = RESOURCES;
@@ -330,6 +347,7 @@ export class GameService {
       masteryLevels: this.mastery.total(),
       familiars: this.familiars.found().length,
       familiarLevel: this.familiars.highestLevel(),
+      notes: this.wayfaring.noteCount(),
       runSeconds: this.prestige.knowsRunStart() ? this.prestige.runSeconds() : Infinity,
     };
   });
@@ -396,6 +414,9 @@ export class GameService {
     }
     return rates;
   });
+
+  /** What the last familiar brought home, to show on the Familiars screen. */
+  readonly lastTrip = signal<{ name: string; finds: string; note: string | null } | null>(null);
 
   /** When the game last saved, in milliseconds since 1970. */
   readonly lastSaved = signal<number | null>(null);
@@ -469,6 +490,7 @@ export class GameService {
       mastery: this.mastery.save(),
       familiars: this.familiars.save(),
       perks: this.perks.save(),
+      wayfaring: this.wayfaring.save(),
       sideTaskId: this.chosenSideId(),
       sideElapsed: this.sideElapsed(),
     };
@@ -567,6 +589,8 @@ export class GameService {
     this.perks.load(null);
     this.wisps.load(null);
     this.familiars.load(null);
+    this.wayfaring.load(null);
+    this.lastTrip.set(null);
     this.clearRun();
     this.totals.totals.set(START_TOTALS);
     this.story.read.set(0);
@@ -630,6 +654,81 @@ export class GameService {
       gifts.push({ kind: 'candle', amount: WISP_CANDLE });
     }
     return gifts[Math.floor(Math.random() * gifts.length)];
+  }
+
+  /** Whether familiars can go to a place yet. */
+  canVisit({ level, needsRewrite }: Place): boolean {
+    return this.wayfaring.level() >= level && (!needsRewrite || this.prestige.rewrites() > 0);
+  }
+
+  sendOnTrip(familiar: Familiar, place: Place, hours: TripHours): void {
+    if (!this.canVisit(place) || !this.wayfaring.send(familiar, place, hours)) return;
+    this.addLog(`${familiar.name} leaves for ${hours === 1 ? 'an hour' : `${hours} hours`}.`);
+  }
+
+  /** Lets a familiar in that is back from a trip, and takes what it found. */
+  welcomeHome(trip: Trip): void {
+    if (trip.secondsLeft > 0 || !this.wayfaring.trips().includes(trip)) return;
+    const familiar = FAMILIARS.find(({ id }) => id === trip.familiar)!;
+    const place = PLACES.find(({ id }) => id === trip.place)!;
+    const finds = this.takeFinds(place, trip.hours * this.wayfaring.bonus(familiar, place));
+    const levelBefore = this.wayfaring.level();
+    const note = this.wayfaring.welcomeHome(trip);
+    this.totals.count('trips');
+    this.lastTrip.set({ name: familiar.name, finds, note });
+    this.addLog(`${familiar.name} brought ${finds}.`);
+    const level = this.wayfaring.level();
+    if (level > levelBefore) {
+      this.addLog(`Wayfaring is now level ${level}.`);
+      const opened = PLACES.filter((each) => each.level > levelBefore && each.level <= level);
+      const names = opened.map(({ name }) => name).join(', ');
+      const text = names && `New: ${names}`;
+      this.celebrate('wayfaring', `Wayfaring level ${level}`, text, opened.length > 0);
+    }
+  }
+
+  /**
+   * Gives the player what a trip found, and describes it. `hours` has the bonuses in it already.
+   * Like the gifts of wisps, it grows with what the player can do now.
+   */
+  private takeFinds({ goal }: Place, hours: number): string {
+    const seconds = hours * 3_600;
+    if (goal.kind === 'candles') {
+      const candles = hours * CANDLES_PER_HOUR;
+      this.prestige.bringCandles(candles);
+      return `${formatAmount(candles)} ${candles === 1 ? 'candle' : 'candles'}`;
+    }
+    if (goal.kind === 'footnotes') {
+      const footnotes = Math.floor(hours * FOOTNOTES_PER_HOUR);
+      this.prestige.bringFootnotes(footnotes);
+      return `${footnotes} ${footnotes === 1 ? 'footnote' : 'footnotes'}`;
+    }
+
+    const finds: Amounts = {};
+    if (goal.kind === 'mana') {
+      finds.mana = Math.ceil(this.rate('mana') * seconds * MANA_SHARE);
+    } else {
+      // The best four tasks of a family, or for the market the best one of each family.
+      const gathering = this.tasks
+        .filter((task) => !task.cost && this.isUnlocked(task))
+        .sort((a, b) => b.level - a.level);
+      const tasks =
+        goal.kind === 'materials'
+          ? gathering.filter(({ family }) => family === goal.family).slice(0, 4)
+          : FAMILIES.map(({ id }) => gathering.find(({ family }) => family === id)!);
+      const share = goal.kind === 'materials' ? TRIP_SHARE : RARE_SHARE;
+      for (const task of tasks) {
+        const loops =
+          ((seconds * share) / tasks.length / this.loopSeconds(task)) * this.successChance(task);
+        if (goal.kind === 'materials') {
+          finds[task.produces] = Math.ceil(loops * this.taskYield(task));
+        } else if (task.rare) {
+          finds[task.rare.id] = Math.ceil(loops * this.rareChance(task));
+        }
+      }
+    }
+    this.make(finds);
+    return describeAmounts(finds) || 'nothing but a story';
   }
 
   /** Gives the player what the Index says every run has at least. */
@@ -1148,6 +1247,7 @@ export class GameService {
     this.perks.load(data.perks); // mastery pays for them, so after that
     this.wisps.load(data.wisps);
     this.familiars.load(data.familiars);
+    this.wayfaring.load(data.wayfaring); // only familiars that the player has can travel
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
     const empowered = readNumbers(START_OWNED, data.empowered);
@@ -1226,6 +1326,7 @@ export class GameService {
       levels: this.levels(),
       chapters: this.story.finished(),
       familiars: this.familiars.found().length,
+      waiting: this.wayfaring.waiting().length,
       task: this.activeTask(),
     };
     this.idleSeconds = 0;
@@ -1264,6 +1365,12 @@ export class GameService {
         .found()
         .slice(left.familiars)
         .map((id) => FAMILIARS.find((each) => each.id === id)!.name),
+      travellers:
+        this.wayfaring.waiting().length > left.waiting
+          ? this.wayfaring
+              .waiting()
+              .map(({ familiar }) => FAMILIARS.find(({ id }) => id === familiar)!.name)
+          : [],
       task: left.task && {
         name: left.task.name,
         stillWorking: this.activeTask() !== null,
@@ -1380,6 +1487,10 @@ export class GameService {
   /** Plays through some time, stopping whenever the player recalls a level or a ritual ends. */
   private advance(seconds: number): void {
     this.wisps.pass(seconds);
+    for (const { id, name, picture } of this.wayfaring.pass(seconds)) {
+      this.addLog(`${name} is back from a trip. It waits on the Equipment tab.`);
+      this.celebrate(`trip.${id}`, `${picture} ${name} is back`, 'See what it found.', true);
+    }
     let left = seconds;
     do {
       // Never less than a millisecond, so that rounding can't make this go on for ever.

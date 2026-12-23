@@ -29,6 +29,8 @@ export interface DeedState {
   /** How many familiars the player has found, and the level of the best one. */
   familiars: number;
   familiarLevel: number;
+  /** How many notes from the road the player has. */
+  notes: number;
   /** How long this run has lasted, or Infinity if that isn't known. */
   runSeconds: number;
 }
@@ -100,6 +102,7 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('process10', 'Sawdust', 'Process 10 materials', 10, total('processed'), 'processing', 2, 'processed'),
   earlyDeed('craft1', 'Made by hand', 'Craft an item', 1, total('crafted'), 'xp', 1, 'skill XP'),
   earlyDeed('familiar1', 'Not alone', 'Find a familiar', 1, ({ familiars }) => familiars, 'xp', 1, 'skill XP'),
+  earlyDeed('trip1', 'Safe home', 'Send a familiar on a trip and back', 1, total('trips'), 'rareFinds', 5, 'rare finds'),
   earlyDeed('refine1', 'What is left', 'Refine a drop of essence', 1, total('refined'), 'refining', 2, 'essence'),
   earlyDeed('research1', 'A first question', 'Learn a rank of research', 1, total('researched'), 'xp', 1, 'skill XP'),
   earlyDeed('every5', 'A bit of everything', 'Get every skill to level 5', 5, ({ lowestLevel }) => lowestLevel, 'taskSpeed', 1, 'task speed'),
@@ -262,6 +265,14 @@ export const DEEDS: Deed[] = [
     folios: 5,
     goal: 12,
     have: ({ familiars }) => familiars,
+  },
+  {
+    id: 'notes21',
+    name: 'Everything the road said',
+    description: 'Collect all 21 notes from the road',
+    folios: 4,
+    goal: 21,
+    have: ({ notes }) => notes,
   },
   quickDeed('In one sitting', 160, 16, 5),
   {

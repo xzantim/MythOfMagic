@@ -75,21 +75,20 @@
       </button>
     }
     <h2>Resources</h2>
-    <div class="resource mana">
-      <span>Mana</span>
-      <span>{{ floor(game.amounts().mana) | amount }}</span>
-      <span class="rate">+{{ game.rate('mana') | amount }}/s</span>
-    </div>
+    <app-resource-line class="mana" [resource]="mana" />
     @for (group of groups(); track group.id) {
       <details [open]="startOpen">
         <summary>{{ group.name }}</summary>
         @for (resource of group.resources; track resource.id) {
-          @let rate = game.rate(resource.id);
-          <div class="resource">
-            <span>{{ resource.name }}</span>
-            <span>{{ floor(game.amounts()[resource.id]) | amount }}</span>
-            <span class="rate">{{ rate > 0 ? '+' + (rate | amount) + '/s' : '' }}</span>
-          </div>
+          <app-resource-line [resource]="resource" />
+        }
+        @if (group.older.length > 0) {
+          <details class="older">
+            <summary>Older tiers</summary>
+            @for (resource of group.older; track resource.id) {
+              <app-resource-line [resource]="resource" />
+            }
+          </details>
         }
       </details>
     }

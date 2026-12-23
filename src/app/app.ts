@@ -4,16 +4,20 @@ import { AmountPipe } from './amount.pipe';
 import { Buildings } from './buildings';
 import { Cost } from './cost';
 import { Equipment } from './equipment';
-import { BONUS_NAMES, FAMILIES, RESOURCE_NAMES } from './game.data';
+import { BONUS_NAMES, FAMILIES, RESOURCE_NAMES, Resource } from './game.data';
 import { GameService } from './game.service';
 import { Gather } from './gather';
 import { Magic } from './magic';
+import { ResourceLine } from './resource-line';
 import { Settings } from './settings';
 import { Story } from './story';
 import { StoryGoal } from './story-goal';
 import { StoryService } from './story.service';
 import { Tab, TabIcon } from './tab-icon';
 import { ViewState } from './view-state';
+
+/** How many tiers each group of the resource list shows. The older ones fold away. */
+const TIERS_SHOWN = 2;
 
 @Component({
   imports: [
@@ -24,6 +28,7 @@ import { ViewState } from './view-state';
     Gather,
     Magic,
     PercentPipe,
+    ResourceLine,
     Settings,
     Story,
     StoryGoal,
@@ -63,16 +68,23 @@ export class App {
     return Math.ceil(left * this.game.loopSeconds(task));
   });
 
+  protected readonly mana = this.game.resources[0];
   /** The resource list, in groups that open and close. Empty groups are left out. */
   protected readonly groups = computed(() =>
     [...FAMILIES, { id: 'rare', name: 'Rare' }]
-      .map(({ id, name }) => ({
-        id,
-        name,
-        resources: this.game.resources.filter(
+      .map(({ id, name }) => {
+        const shown = this.game.resources.filter(
           (resource) => resource.group === id && this.game.isShown(resource),
-        ),
-      }))
+        );
+        const highest = Math.max(...shown.map(({ tier }) => tier ?? 0));
+        const isOld = ({ tier }: Resource) => !!tier && tier <= highest - TIERS_SHOWN;
+        return {
+          id,
+          name,
+          resources: shown.filter((resource) => !isOld(resource)),
+          older: shown.filter(isOld),
+        };
+      })
       .filter(({ resources }) => resources.length > 0),
   );
   /** Phones start with the groups closed, so the resources don't fill the screen. */

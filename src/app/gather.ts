@@ -52,9 +52,9 @@ export class Gather {
 
   /** The tiers that the player has reached, and the next one. */
   protected readonly tasks = computed(() => {
-    const tasks = this.game.tasks.filter(
-      ({ family, skill }) => family === this.family().id && skill === this.skill().id,
-    );
+    const tasks = this.game.tasks
+      .filter(({ family, skill }) => family === this.family().id && skill === this.skill().id)
+      .sort((a, b) => a.level - b.level); // each tier's second material comes after its first
     const reached = tasks.filter((task) => this.game.isUnlocked(task)).length;
     return tasks.slice(0, reached + 1);
   });

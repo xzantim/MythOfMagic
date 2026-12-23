@@ -42,7 +42,12 @@
   <!-- Outside the tab content, so it shows whichever tab is open. -->
   <section class="active-task" aria-label="Active task">
     @if (game.activeTask(); as task) {
-      <span class="task-name">{{ task.name }}</span>
+      <span class="task-name">
+        {{ task.name }}
+        @if (game.loopsLeft(); as left) {
+          ({{ left | amount }} left)
+        }
+      </span>
       <span class="task-reward">
         {{ names[task.produces] }} in {{ secondsLeft() }}s
         @if (game.lastResult(); as result) {

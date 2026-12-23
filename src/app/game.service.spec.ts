@@ -685,4 +685,71 @@ describe('GameService', () => {
     game.reset();
     expect(TestBed.inject(StoryService).finished()).toBe(0);
   });
+
+  it('should work through the queue, passing on the time that is left', () => {
+    give({ mana: 100 });
+    game.addToQueue(task('gather.log1'), 10); // nothing is going on, so it starts
+    expect(game.activeTask()?.id).toBe('gather.log1');
+    game.addToQueue(task('process.log1'), 3); // no logs yet, but they will be there in time
+    game.addToQueue(task('gather.ore1'), null);
+    expect(game.queue().length).toBe(2);
+    game.save();
+
+    reopenAfter(100_000 + 12_000 + 30_500); // 10 logs, 3 planks, then 3 loops of mining
+    expect(game.amounts()).toMatchObject({ log1: 4, plank1: 2, ore1: 2, mana: 85 });
+    expect(game.activeTask()?.id).toBe('gather.ore1');
+    expect(game.loopsLeft()).toBe(null);
+    expect(game.queue()).toEqual([]);
+  });
+
+  it('should hold three tasks, and drop one that the player removes', () => {
+    const herbs = task('gather.plant1');
+    game.toggleTask(herbs);
+    for (let i = 0; i < 5; i++) game.addToQueue(herbs, 10 + i);
+    game.addToQueue(task('gather.plant2'), 10); // needs level 5
+    game.removeFromQueue(1);
+    expect(game.queue().map(({ loops }) => loops)).toEqual([10, 12]);
+  });
+
+  it('should pause the queue when the player stops, until they start it again', () => {
+    const herbs = task('gather.plant1');
+    game.toggleTask(herbs);
+    game.addToQueue(task('gather.log1'), 10);
+    game.toggleTask(herbs);
+    vi.advanceTimersByTime(20_000);
+    expect(game.activeTask()).toBe(null);
+    game.startQueue();
+    expect(game.activeTask()?.id).toBe('gather.log1');
+  });
+
+  it('should repeat the queue for as long as the player is away', () => {
+    give({ mana: 1e6 });
+    game.repeatQueue.set(true);
+    game.addToQueue(task('gather.log1'), 10);
+    game.addToQueue(task('process.log1'), 100); // runs out after 5
+    game.save();
+    reopenAfter(10 * 120_000); // each round is 100 seconds of chopping and 20 of sawing
+    expect(game.xp().woodcutting).toBe(100 * 10);
+    expect(totals().gathered).toBe(100);
+    expect(game.amounts().log1).toBeLessThan(10);
+  });
+
+  it('should wait for materials when nothing in a repeating queue can start', () => {
+    game.repeatQueue.set(true);
+    game.addToQueue(task('refine.log1'), null);
+    vi.advanceTimersByTime(5_000);
+    expect(game.activeTask()).toBe(null);
+    give({ log1: 2 });
+    vi.advanceTimersByTime(200);
+    expect(game.activeTask()?.id).toBe('refine.log1');
+  });
+
+  it('should ignore a damaged queue', () => {
+    openSave({
+      version: 2,
+      amounts: {},
+      queue: [null, { taskId: 'x' }, { taskId: 'gather.log1', loops: -1 }],
+    });
+    expect(game.activeTask()?.id ?? game.queue()[0].taskId).toBe('gather.log1');
+  });
 });

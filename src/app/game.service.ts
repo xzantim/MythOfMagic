@@ -75,6 +75,17 @@ interface SaveData {
   enchanted: EnchantedItems;
   totals: Totals;
   chaptersRead: number;
+  activeLoops: number | null;
+  loopsDone: number;
+  queue: QueuedTask[];
+  repeatQueue: boolean;
+  queuePaused: boolean;
+}
+
+/** A task that waits for its turn, and how many loops to do. null means no limit. */
+export interface QueuedTask {
+  taskId: TaskId;
+  loops: number | null;
 }
 
 /** The item in each slot, or null if the slot is empty. */
@@ -86,6 +97,7 @@ type EnchantedItems = Partial<Record<ItemId, Enchanted>>;
 const TICK_MS = 100;
 const AUTOSAVE_MS = 10_000;
 const MAX_LOG_LINES = 50;
+const QUEUE_PLACES = 3;
 
 const START_AMOUNTS = zeroForEach(RESOURCES);
 const START_OWNED = zeroForEach(UPGRADES);
@@ -131,6 +143,21 @@ export class GameService {
   );
   /** How much of the active task's current loop is done, from 0 up to the task's `seconds`. */
   readonly taskElapsed = signal(0);
+  /** How many loops the active task should do, or null if there is no limit. */
+  private readonly activeLoops = signal<number | null>(null);
+  private readonly loopsDone = signal(0);
+  /** How many loops the active task still has to do, or null if there is no limit. */
+  readonly loopsLeft = computed(() => {
+    const loops = this.activeLoops();
+    return loops === null ? null : loops - this.loopsDone();
+  });
+  /** The tasks that start by themselves, one after another, when the active one ends. */
+  readonly queue = signal<QueuedTask[]>([]);
+  readonly queuePlaces = signal(QUEUE_PLACES).asReadonly();
+  /** Whether a task goes back to the end of the queue when it is done. */
+  readonly repeatQueue = signal(false);
+  /** True after the player presses Stop, so that the queue doesn't start again by itself. */
+  private readonly queuePaused = signal(false);
   /** What the last finished loop gave, such as "+1 Herbs" or "failed". */
   readonly lastResult = signal<string | null>(null);
   /** Total experience in each skill. */
@@ -244,6 +271,11 @@ export class GameService {
       enchanted: this.enchanted(),
       totals: this.totals.totals(),
       chaptersRead: this.story.read(),
+      activeLoops: this.activeLoops(),
+      loopsDone: this.loopsDone(),
+      queue: this.queue(),
+      repeatQueue: this.repeatQueue(),
+      queuePaused: this.queuePaused(),
     };
   }
 
@@ -279,9 +311,10 @@ export class GameService {
     this.amounts.set(START_AMOUNTS);
     this.owned.set(START_OWNED);
     this.empowered.set(START_OWNED);
-    this.activeTaskId.set(null);
-    this.taskElapsed.set(0);
-    this.lastResult.set(null);
+    this.setActive(null);
+    this.queue.set([]);
+    this.repeatQueue.set(false);
+    this.queuePaused.set(false);
     this.xp.set(START_XP);
     this.ranks.set(START_RANKS);
     this.crafted.set([]);
@@ -581,10 +614,56 @@ export class GameService {
     const stopping = this.activeTaskId() === task.id;
     if (!stopping && !this.canStart(task)) return;
 
-    this.activeTaskId.set(stopping ? null : task.id);
+    this.setActive(stopping ? null : task.id);
+    this.queuePaused.set(stopping);
+    this.addLog(`${stopping ? 'Stopped' : 'Started'}: ${task.name}.`);
+  }
+
+  /** Makes a task the active one, from its first loop. */
+  private setActive(id: TaskId | null, loops: number | null = null): void {
+    this.activeTaskId.set(id);
+    this.activeLoops.set(loops);
+    this.loopsDone.set(0);
     this.taskElapsed.set(0);
     this.lastResult.set(null);
-    this.addLog(`${stopping ? 'Stopped' : 'Started'}: ${task.name}.`);
+  }
+
+  /** The materials can still arrive before the task's turn, so only the level matters here. */
+  canQueue(task: Task): boolean {
+    return this.isUnlocked(task) && this.queue().length < this.queuePlaces();
+  }
+
+  /** Adds a task to the queue. If nothing else is going on, it starts straight away. */
+  addToQueue(task: Task, loops: number | null): void {
+    if (!this.canQueue(task)) return;
+
+    this.queue.update((queue) => [...queue, { taskId: task.id, loops }]);
+    if (!this.activeTask()) this.startQueue();
+  }
+
+  removeFromQueue(index: number): void {
+    this.queue.update((queue) => queue.filter((_, each) => each !== index));
+  }
+
+  startQueue(): void {
+    this.queuePaused.set(false);
+    this.startNext();
+  }
+
+  /** Starts the first task in the queue that can start. Returns false if none can. */
+  private startNext(): boolean {
+    const queue = this.queue();
+    const index = queue.findIndex(({ taskId }) => {
+      const task = this.tasks.find(({ id }) => id === taskId);
+      return !!task && this.canStart(task);
+    });
+    if (index === -1) return false;
+
+    const { taskId, loops } = queue[index];
+    // The ones before it have no materials. They keep their places and get another chance later.
+    this.removeFromQueue(index);
+    this.setActive(taskId, loops);
+    return true;
   }
 
   /** Loads the saved game, if there is one, then plays through the time the player was away. */
@@ -635,7 +714,17 @@ export class GameService {
     if (task && this.isUnlocked(task)) {
       this.activeTaskId.set(task.id);
       this.taskElapsed.set(readNumber(data.taskElapsed, 0) % task.seconds);
+      this.activeLoops.set(readLoops(data.activeLoops));
+      this.loopsDone.set(Math.floor(readNumber(data.loopsDone, 0)));
     }
+    this.queue.set(
+      (Array.isArray(data.queue) ? data.queue : [])
+        .filter((entry) => this.tasks.some(({ id }) => id === entry?.taskId))
+        .map(({ taskId, loops }) => ({ taskId, loops: readLoops(loops) }))
+        .slice(0, this.queuePlaces()),
+    );
+    this.repeatQueue.set(data.repeatQueue === true);
+    this.queuePaused.set(data.queuePaused === true);
 
     // Saves from before the game kept totals start from what they must have made, at least.
     this.totals.totals.set(
@@ -736,24 +825,47 @@ export class GameService {
     return seconds;
   }
 
-  /** Moves the active task on. */
+  /** Moves the active task on, and then the queue if there is time left. */
   private work(seconds: number): void {
-    const task = this.activeTask();
-    if (!task) return;
+    let left = seconds;
+    // Each turn either uses up the time or ends a task. One that has just run out of materials
+    // can't start again, so this always comes to an end.
+    while (this.activeTask() || (!this.queuePaused() && this.startNext())) {
+      const task = this.activeTask()!;
+      const speed = this.taskSpeed(task);
+      // One tick can finish several loops, for example after the player was away.
+      // Faster work makes this count up quicker, so changing equipment keeps the progress.
+      const before = this.taskElapsed();
+      const elapsed = before + left * speed;
+      const affordable = this.affordableTimes(task.cost ?? {});
+      const possible = Math.min(affordable, this.loopsLeft() ?? Infinity);
+      const loops = Math.min(Math.floor(elapsed / task.seconds), possible);
+      if (loops > 0) this.finishLoops(task, loops);
+      this.loopsDone.update((done) => done + loops);
+      if (loops < possible) {
+        this.taskElapsed.set(elapsed % task.seconds);
+        return;
+      }
 
-    // One tick can finish several loops, for example after the player was away.
-    // Faster work makes this count up quicker, so changing equipment keeps the progress.
-    const elapsed = this.taskElapsed() + seconds * this.taskSpeed(task);
-    const cost = task.cost ?? {};
-    const affordable = this.affordableTimes(cost);
-    const loops = Math.min(Math.floor(elapsed / task.seconds), affordable);
-    if (loops > 0) this.finishLoops(task, loops);
-    this.taskElapsed.set(elapsed % task.seconds);
+      // The task is over. Whatever it didn't need of the time goes to the next one.
+      left -= Math.max(0, (loops * task.seconds - before) / speed);
+      this.endTask(task, loops === affordable);
+    }
+  }
 
-    if (loops === affordable) {
-      this.activeTaskId.set(null);
-      this.taskElapsed.set(0);
-      this.addLog(`Stopped: ${task.name}. There aren't enough materials for another loop.`);
+  /** Ends the active task, and puts it back in the queue if the queue repeats. */
+  private endTask(task: Task, ranOut: boolean): void {
+    const loops = this.activeLoops();
+    this.setActive(null);
+    if (this.repeatQueue()) {
+      // No log line here: a short task could fill the log in a minute.
+      this.queue.update((queue) => [...queue, { taskId: task.id, loops }]);
+    } else {
+      this.addLog(
+        ranOut
+          ? `Stopped: ${task.name}. There aren't enough materials for another loop.`
+          : `Finished: ${task.name}.`,
+      );
     }
   }
 
@@ -868,6 +980,11 @@ function readIds<K extends string>(list: { id: K }[], saved: unknown): K[] {
 /** Returns the value if it is a sensible number, or the fallback if it isn't. */
 function readNumber(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback;
+}
+
+/** Reads a number of loops. Anything that isn't a whole number above 0 means no limit. */
+function readLoops(value: unknown): number | null {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
 }
 
 /** Copies the start values, replacing each one that the save has a sensible number for. */

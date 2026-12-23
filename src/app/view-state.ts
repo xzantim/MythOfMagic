@@ -6,6 +6,8 @@ export type GatherArea = 'gather' | 'refine' | 'process';
 export type EquipmentArea = 'equipment' | 'crafting';
 export type CraftingArea = 'make' | 'improve' | 'enchant';
 export type Batch = '1' | '10' | 'max';
+export type TapMode = 'start' | 'queue';
+export type QueueLoops = '10' | '100' | '1000' | 'all';
 
 /**
  * Remembers what the player last looked at. Angular destroys a tab's component when the player
@@ -19,6 +21,9 @@ export class ViewState {
   readonly buildingLine = signal<BuildingLineId>('garden');
   readonly equipmentArea = signal<EquipmentArea>('equipment');
   readonly craftingArea = signal<CraftingArea>('make');
+  /** Whether tapping a task starts it now or adds it to the queue. */
+  readonly tapMode = signal<TapMode>('start');
+  readonly queueLoops = signal<QueueLoops>('100');
   /** How many times one tap on an action card repeats it. */
   readonly batch = signal<Batch>('1');
 }

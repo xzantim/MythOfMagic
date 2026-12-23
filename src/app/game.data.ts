@@ -16,7 +16,11 @@ export type ResourceId =
   | 'silverOre'
   | 'copperBars'
   | 'ironBars'
-  | 'silverBars';
+  | 'silverBars'
+  | 'feyDew'
+  | 'amber'
+  | 'roughGems'
+  | 'arcaneDust';
 export type SkillId = 'foraging' | 'woodcutting' | 'mining';
 export type UpgradeId =
   | 'wisp'
@@ -33,7 +37,8 @@ export type ActionId =
   | 'consume.emberroot'
   | 'smelt.copper'
   | 'smelt.iron'
-  | 'smelt.silver';
+  | 'smelt.silver'
+  | 'grind.dust';
 export type TaskId =
   | 'forage.herbs'
   | 'forage.moonpetals'
@@ -57,8 +62,10 @@ export type ItemId =
   | 'copperRing'
   | 'silverAmulet';
 
-/** The things that equipment and research can improve. */
-export type BonusId = 'magic' | 'herbalism' | 'gatherSpeed' | 'xp' | 'buildings';
+export type EnchantmentId = 'power' | 'swiftness' | 'insight' | 'fortune';
+
+/** The things that equipment, enchantments and research can improve. */
+export type BonusId = 'magic' | 'herbalism' | 'gatherSpeed' | 'xp' | 'buildings' | 'rareFinds';
 
 /** Amounts of some resources, such as a cost. Partial means it doesn't have to list them all. */
 export type Amounts = Partial<Record<ResourceId, number>>;
@@ -73,6 +80,8 @@ export interface Resource {
 export interface Skill {
   id: SkillId;
   name: string;
+  /** What the player sometimes finds while using this skill. */
+  rare: ResourceId;
 }
 
 /** Something the player can buy again and again, which then produces a resource by itself. */
@@ -94,6 +103,8 @@ export interface Upgrade {
 export interface Action {
   id: ActionId;
   name: string;
+  /** Where the player finds it: the Magic tab, or Crafting in the Equipment tab. */
+  area: 'magic' | 'crafting';
   cost: Amounts;
   produces: ResourceId;
   producesAmount: number;
@@ -111,6 +122,8 @@ export interface Task {
   skill: SkillId;
   /** The skill level needed to start. */
   level: number;
+  /** The chance of also finding the skill's rare material in each loop, so 0.04 means 4%. */
+  rareChance: number;
   /** Experience in the skill for each loop, before bonuses. */
   xp: number;
   /** How long one loop takes, before bonuses. */
@@ -144,7 +157,24 @@ export interface Item {
   name: string;
   slot: SlotId;
   cost: Amounts;
+  /** The base trait. Improving the item makes it stronger. */
   bonus: Bonus;
+}
+
+/** An extra bonus that the player can put on any item, whatever its base trait. */
+export interface Enchantment {
+  id: EnchantmentId;
+  name: string;
+  /** The cost of level 1. */
+  baseCost: Amounts;
+  /** What each level adds. */
+  bonus: Bonus;
+}
+
+/** The enchantment on an item. */
+export interface Enchanted {
+  id: EnchantmentId;
+  level: number;
 }
 
 export const RESOURCES: Resource[] = [
@@ -161,16 +191,29 @@ export const RESOURCES: Resource[] = [
   { id: 'copperBars', name: 'Copper bars' },
   { id: 'ironBars', name: 'Iron bars', unlock: { skill: 'mining', level: 5 } },
   { id: 'silverBars', name: 'Silver bars', unlock: { skill: 'mining', level: 12 } },
+  { id: 'feyDew', name: 'Fey dew', unlock: { skill: 'foraging', level: 3 } },
+  { id: 'amber', name: 'Amber', unlock: { skill: 'woodcutting', level: 3 } },
+  { id: 'roughGems', name: 'Rough gems', unlock: { skill: 'mining', level: 3 } },
+  { id: 'arcaneDust', name: 'Arcane dust', unlock: { skill: 'foraging', level: 3 } },
 ];
+
+/** Looks up a resource's name from its id, such as RESOURCE_NAMES['pineLogs']. */
+export const RESOURCE_NAMES = Object.fromEntries(
+  RESOURCES.map(({ id, name }) => [id, name]),
+) as Record<ResourceId, string>;
 
 export const SKILLS: Skill[] = [
-  { id: 'foraging', name: 'Foraging' },
-  { id: 'woodcutting', name: 'Woodcutting' },
-  { id: 'mining', name: 'Mining' },
+  { id: 'foraging', name: 'Foraging', rare: 'feyDew' },
+  { id: 'woodcutting', name: 'Woodcutting', rare: 'amber' },
+  { id: 'mining', name: 'Mining', rare: 'roughGems' },
 ];
 
-// Each tier costs 10 to 12 times the last and produces 4 to 5 times as much. So a new tier is a big
-// step up, but takes longer to pay for itself: 30 seconds for a Wisp, 7 minutes for a Ley line.
+// How prices rise. Many games of this kind use the same patterns:
+// - Buying another of the same thing costs 15% more each time (costGrowth).
+// - A new tier of Magic costs 8 to 9 times the last and produces 4 to 5 times as much, so it is a
+//   step up that takes longer to pay for itself: 30 seconds for a Wisp, 3 minutes for a Ley line.
+// - Buildings and research take about 3 times as much mana as the one before.
+// - Items and smelting take 10 times as much mana for each tier, but only a few more materials.
 export const MAGIC_UPGRADES: Upgrade[] = [
   {
     id: 'wisp',
@@ -184,7 +227,7 @@ export const MAGIC_UPGRADES: Upgrade[] = [
   {
     id: 'lantern',
     name: 'Spirit lantern',
-    baseCost: { mana: 150 },
+    baseCost: { mana: 120 },
     costGrowth: 1.15,
     produces: 'mana',
     perSecond: 2,
@@ -193,7 +236,7 @@ export const MAGIC_UPGRADES: Upgrade[] = [
   {
     id: 'runeCircle',
     name: 'Rune circle',
-    baseCost: { mana: 1_800 },
+    baseCost: { mana: 1_000 },
     costGrowth: 1.15,
     produces: 'mana',
     perSecond: 10,
@@ -202,7 +245,7 @@ export const MAGIC_UPGRADES: Upgrade[] = [
   {
     id: 'leyLine',
     name: 'Ley line',
-    baseCost: { mana: 22_000 },
+    baseCost: { mana: 9_000 },
     costGrowth: 1.15,
     produces: 'mana',
     perSecond: 50,
@@ -210,14 +253,13 @@ export const MAGIC_UPGRADES: Upgrade[] = [
   },
 ];
 
-// Buildings gather slowly without the player. Their cost grows faster than magic's, because
-// materials matter for longer.
+// Buildings gather slowly without the player.
 export const BUILDINGS: Upgrade[] = [
   {
     id: 'herbGarden',
     name: 'Herb garden',
     baseCost: { mana: 50, pineLogs: 15 },
-    costGrowth: 1.2,
+    costGrowth: 1.15,
     produces: 'herbs',
     perSecond: 0.05,
     boostedBy: 'buildings',
@@ -225,8 +267,8 @@ export const BUILDINGS: Upgrade[] = [
   {
     id: 'lumberCamp',
     name: 'Lumber camp',
-    baseCost: { mana: 200, pineLogs: 25, copperBars: 2 },
-    costGrowth: 1.2,
+    baseCost: { mana: 150, pineLogs: 20, copperBars: 2 },
+    costGrowth: 1.15,
     produces: 'pineLogs',
     perSecond: 0.05,
     boostedBy: 'buildings',
@@ -234,8 +276,8 @@ export const BUILDINGS: Upgrade[] = [
   {
     id: 'copperMine',
     name: 'Copper mine',
-    baseCost: { mana: 500, pineLogs: 40, copperBars: 5 },
-    costGrowth: 1.2,
+    baseCost: { mana: 500, pineLogs: 25, copperBars: 4 },
+    costGrowth: 1.15,
     produces: 'copperOre',
     perSecond: 0.05,
     boostedBy: 'buildings',
@@ -243,8 +285,8 @@ export const BUILDINGS: Upgrade[] = [
   {
     id: 'mageTower',
     name: 'Mage tower',
-    baseCost: { mana: 5_000, oakLogs: 30, ironBars: 5 },
-    costGrowth: 1.2,
+    baseCost: { mana: 1_500, oakLogs: 25, ironBars: 5 },
+    costGrowth: 1.15,
     produces: 'mana',
     perSecond: 25,
     boostedBy: 'buildings',
@@ -255,6 +297,7 @@ export const ACTIONS: Action[] = [
   {
     id: 'consume.herbs',
     name: 'Consume herbs',
+    area: 'magic',
     cost: { herbs: 1 },
     produces: 'mana',
     producesAmount: 5,
@@ -263,6 +306,7 @@ export const ACTIONS: Action[] = [
   {
     id: 'consume.moonpetals',
     name: 'Steep moonpetals',
+    area: 'magic',
     cost: { moonpetals: 1 },
     produces: 'mana',
     producesAmount: 40,
@@ -271,6 +315,7 @@ export const ACTIONS: Action[] = [
   {
     id: 'consume.emberroot',
     name: 'Burn emberroot',
+    area: 'magic',
     cost: { emberroot: 1 },
     produces: 'mana',
     producesAmount: 300,
@@ -279,6 +324,7 @@ export const ACTIONS: Action[] = [
   {
     id: 'smelt.copper',
     name: 'Smelt copper',
+    area: 'crafting',
     cost: { copperOre: 2, mana: 10 },
     produces: 'copperBars',
     producesAmount: 1,
@@ -286,15 +332,25 @@ export const ACTIONS: Action[] = [
   {
     id: 'smelt.iron',
     name: 'Smelt iron',
-    cost: { ironOre: 2, mana: 80 },
+    area: 'crafting',
+    cost: { ironOre: 2, mana: 100 },
     produces: 'ironBars',
     producesAmount: 1,
   },
   {
     id: 'smelt.silver',
     name: 'Smelt silver',
-    cost: { silverOre: 2, mana: 600 },
+    area: 'crafting',
+    cost: { silverOre: 2, mana: 1_000 },
     produces: 'silverBars',
+    producesAmount: 1,
+  },
+  {
+    id: 'grind.dust',
+    name: 'Grind herbs',
+    area: 'crafting',
+    cost: { herbs: 5, mana: 50 },
+    produces: 'arcaneDust',
     producesAmount: 1,
   },
 ];
@@ -306,6 +362,7 @@ export const TASKS: Task[] = [
     name: 'Forage for herbs',
     skill: 'foraging',
     level: 1,
+    rareChance: 0.04,
     xp: 10,
     seconds: 10,
     produces: 'herbs',
@@ -316,6 +373,7 @@ export const TASKS: Task[] = [
     name: 'Pick moonpetals',
     skill: 'foraging',
     level: 5,
+    rareChance: 0.06,
     xp: 20,
     seconds: 15,
     produces: 'moonpetals',
@@ -326,6 +384,7 @@ export const TASKS: Task[] = [
     name: 'Dig up emberroot',
     skill: 'foraging',
     level: 12,
+    rareChance: 0.08,
     xp: 35,
     seconds: 20,
     produces: 'emberroot',
@@ -336,6 +395,7 @@ export const TASKS: Task[] = [
     name: 'Chop pine',
     skill: 'woodcutting',
     level: 1,
+    rareChance: 0.04,
     xp: 10,
     seconds: 10,
     produces: 'pineLogs',
@@ -346,6 +406,7 @@ export const TASKS: Task[] = [
     name: 'Chop oak',
     skill: 'woodcutting',
     level: 5,
+    rareChance: 0.06,
     xp: 20,
     seconds: 15,
     produces: 'oakLogs',
@@ -356,6 +417,7 @@ export const TASKS: Task[] = [
     name: 'Chop ash',
     skill: 'woodcutting',
     level: 12,
+    rareChance: 0.08,
     xp: 35,
     seconds: 20,
     produces: 'ashLogs',
@@ -366,6 +428,7 @@ export const TASKS: Task[] = [
     name: 'Mine copper',
     skill: 'mining',
     level: 1,
+    rareChance: 0.04,
     xp: 10,
     seconds: 10,
     produces: 'copperOre',
@@ -376,6 +439,7 @@ export const TASKS: Task[] = [
     name: 'Mine iron',
     skill: 'mining',
     level: 5,
+    rareChance: 0.06,
     xp: 20,
     seconds: 15,
     produces: 'ironOre',
@@ -386,6 +450,7 @@ export const TASKS: Task[] = [
     name: 'Mine silver',
     skill: 'mining',
     level: 12,
+    rareChance: 0.08,
     xp: 35,
     seconds: 20,
     produces: 'silverOre',
@@ -397,19 +462,19 @@ export const RESEARCH: Research[] = [
   {
     id: 'herbLore',
     name: 'Herb lore',
-    cost: { mana: 100, herbs: 10 },
+    cost: { mana: 150, herbs: 10 },
     bonus: { id: 'herbalism', amount: 0.5 },
   },
   {
     id: 'steadyHands',
     name: 'Steady hands',
-    cost: { mana: 500, pineLogs: 20 },
+    cost: { mana: 500, pineLogs: 15 },
     bonus: { id: 'gatherSpeed', amount: 0.1 },
   },
   {
     id: 'attunement',
     name: 'Attunement',
-    cost: { mana: 2_000, moonpetals: 15 },
+    cost: { mana: 1_500, moonpetals: 15 },
     bonus: { id: 'magic', amount: 0.25 },
   },
   {
@@ -421,7 +486,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'deepStudy',
     name: 'Deep study',
-    cost: { mana: 25_000, emberroot: 10, silverBars: 3 },
+    cost: { mana: 15_000, emberroot: 15, silverBars: 5 },
     bonus: { id: 'xp', amount: 0.25 },
   },
 ];
@@ -438,66 +503,106 @@ export const ITEMS: Item[] = [
     id: 'pineStaff',
     name: 'Pine staff',
     slot: 'hand',
-    cost: { mana: 50, pineLogs: 10 },
+    cost: { mana: 150, pineLogs: 10 },
     bonus: { id: 'magic', amount: 0.25 },
   },
   {
     id: 'copperTools',
     name: 'Copper tools',
     slot: 'hand',
-    cost: { pineLogs: 10, copperBars: 5 },
+    cost: { mana: 150, pineLogs: 10, copperBars: 4 },
     bonus: { id: 'gatherSpeed', amount: 0.2 },
   },
   {
     id: 'oakStaff',
     name: 'Oak staff',
     slot: 'hand',
-    cost: { mana: 1_500, oakLogs: 20, ironBars: 3 },
+    cost: { mana: 1_500, oakLogs: 15, ironBars: 3 },
     bonus: { id: 'magic', amount: 0.6 },
   },
   {
     id: 'ironTools',
     name: 'Iron tools',
     slot: 'hand',
-    cost: { oakLogs: 10, ironBars: 8 },
+    cost: { mana: 1_500, oakLogs: 15, ironBars: 6 },
     bonus: { id: 'gatherSpeed', amount: 0.45 },
   },
   {
     id: 'ashStaff',
     name: 'Ash staff',
     slot: 'hand',
-    cost: { mana: 20_000, ashLogs: 25, silverBars: 5 },
+    cost: { mana: 15_000, ashLogs: 20, silverBars: 5 },
     bonus: { id: 'magic', amount: 1.2 },
   },
   {
     id: 'barkRobe',
     name: 'Barkweave robe',
     slot: 'body',
-    cost: { herbs: 15, pineLogs: 15 },
+    cost: { mana: 150, herbs: 15, pineLogs: 10 },
     bonus: { id: 'xp', amount: 0.15 },
   },
   {
     id: 'moonRobe',
     name: 'Moonpetal robe',
     slot: 'body',
-    cost: { mana: 1_500, moonpetals: 25 },
+    cost: { mana: 1_500, moonpetals: 20, oakLogs: 15 },
     bonus: { id: 'xp', amount: 0.35 },
   },
   {
     id: 'copperRing',
     name: 'Copper ring',
     slot: 'charm',
-    cost: { mana: 100, copperBars: 4 },
+    cost: { mana: 150, copperBars: 4 },
     bonus: { id: 'gatherSpeed', amount: 0.1 },
   },
   {
     id: 'silverAmulet',
     name: 'Silver amulet',
     slot: 'charm',
-    cost: { mana: 10_000, silverBars: 6 },
+    cost: { mana: 15_000, silverBars: 6 },
     bonus: { id: 'magic', amount: 0.4 },
   },
 ];
+
+/** An item can be improved this many times. */
+export const MAX_IMPROVEMENTS = 10;
+/** Each improvement adds this share of the item's base trait, so +10 doubles it. */
+export const IMPROVEMENT_STEP = 0.1;
+/** The first improvement costs this share of what the item cost to make. */
+export const IMPROVEMENT_COST = 0.5;
+export const IMPROVEMENT_COST_GROWTH = 1.15;
+
+// Each enchantment needs the rare material from one skill, and Fortune needs all three.
+export const ENCHANTMENTS: Enchantment[] = [
+  {
+    id: 'power',
+    name: 'Power',
+    baseCost: { mana: 500, roughGems: 1, arcaneDust: 2 },
+    bonus: { id: 'magic', amount: 0.1 },
+  },
+  {
+    id: 'swiftness',
+    name: 'Swiftness',
+    baseCost: { mana: 500, amber: 1, arcaneDust: 2 },
+    bonus: { id: 'gatherSpeed', amount: 0.05 },
+  },
+  {
+    id: 'insight',
+    name: 'Insight',
+    baseCost: { mana: 500, feyDew: 1, arcaneDust: 2 },
+    bonus: { id: 'xp', amount: 0.1 },
+  },
+  {
+    id: 'fortune',
+    name: 'Fortune',
+    baseCost: { mana: 500, feyDew: 1, amber: 1, roughGems: 1, arcaneDust: 2 },
+    bonus: { id: 'rareFinds', amount: 0.25 },
+  },
+];
+
+export const MAX_ENCHANTMENT_LEVEL = 3;
+/** Steeper than other prices, because there are only three levels. */
+export const ENCHANTMENT_COST_GROWTH = 1.5;
 
 /** What each bonus is called on screen. */
 export const BONUS_NAMES: Record<BonusId, string> = {
@@ -506,6 +611,7 @@ export const BONUS_NAMES: Record<BonusId, string> = {
   gatherSpeed: 'gathering speed',
   xp: 'skill XP',
   buildings: 'building output',
+  rareFinds: 'chance of rare finds',
 };
 
 const FIRST_LEVEL_XP = 80;
@@ -526,6 +632,13 @@ export function levelProgress(xp: number): {
     xpNeeded = Math.round(FIRST_LEVEL_XP * LEVEL_XP_GROWTH ** (level - 1));
   }
   return { level, xpIntoLevel, xpNeeded };
+}
+
+/** Multiplies every amount in a cost, and rounds up to whole numbers. */
+export function scaleAmounts(amounts: Amounts, factor: number): Amounts {
+  const scaled: Amounts = {};
+  for (const { id, amount } of listAmounts(amounts)) scaled[id] = Math.ceil(amount * factor);
+  return scaled;
 }
 
 /** Turns amounts such as { herbs: 1 } into a list that a template can loop over. */

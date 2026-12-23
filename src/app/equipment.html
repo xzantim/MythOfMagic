@@ -1,26 +1,45 @@
-<p>Each slot holds one item, and an item only helps while it is equipped.</p>
+<div class="switch" role="group" aria-label="Equipment or crafting">
+  @for (name of areas; track name) {
+    <button
+      type="button"
+      [class.active]="name === area()"
+      [attr.aria-pressed]="name === area()"
+      (click)="area.set(name)"
+    >
+      {{ name }}
+    </button>
+  }
+</div>
 
-@for (slot of game.slots; track slot.id) {
-  <h2>{{ slot.name }}: {{ equippedIn(slot.id)?.name ?? 'empty' }}</h2>
-  <div class="cards">
-    @for (item of itemsFor(slot.id); track item.id) {
-      <button
-        type="button"
-        class="card"
-        [class.active]="game.isEquipped(item)"
-        [disabled]="!game.isCrafted(item) && !game.canAfford(item.cost)"
-        (click)="use(item)"
-      >
-        <span class="card-name">{{ item.name }}</span>
-        <span>+{{ item.bonus.amount | percent }} {{ bonusNames[item.bonus.id] }}</span>
-        @if (game.isEquipped(item)) {
-          <span>Tap to take off</span>
-        } @else if (game.isCrafted(item)) {
-          <span>Tap to equip</span>
-        } @else {
-          <app-cost [cost]="item.cost" />
-        }
-      </button>
-    }
-  </div>
+@if (area() === 'Crafting') {
+  <app-crafting />
+} @else {
+  @for (slot of game.slots; track slot.id) {
+    @let equipped = equippedIn(slot.id);
+    <h2>{{ slot.name }}: {{ equipped ? game.itemName(equipped) : 'empty' }}</h2>
+    <div class="cards">
+      @for (item of craftedFor(slot.id); track item.id) {
+        @let trait = game.itemBonus(item);
+        @let extra = game.enchantmentBonus(item);
+        <button
+          type="button"
+          class="card"
+          [class.active]="game.isEquipped(item)"
+          (click)="game.toggleEquipped(item)"
+        >
+          <span class="card-name">{{ game.itemName(item) }}</span>
+          <span>+{{ trait.amount | percent: '1.0-1' }} {{ bonusNames[trait.id] }}</span>
+          @if (extra) {
+            <span class="enchantment">
+              {{ game.enchantmentName(item) }}: +{{ extra.amount | percent }}
+              {{ bonusNames[extra.id] }}
+            </span>
+          }
+          <span>{{ game.isEquipped(item) ? 'Tap to take off' : 'Tap to equip' }}</span>
+        </button>
+      } @empty {
+        <p class="hint">Nothing for this slot yet. You can make something in Crafting.</p>
+      }
+    </div>
+  }
 }

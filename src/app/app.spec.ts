@@ -41,22 +41,30 @@ describe('App', () => {
     }
   });
 
-  it('should craft and equip an item from the Equipment tab', async () => {
+  it('should craft an item in Crafting and equip it in Equipment', async () => {
     const fixture = TestBed.createComponent(App);
     const game = TestBed.inject(GameService);
-    game.amounts.update((amounts) => ({ ...amounts, mana: 50, pineLogs: 10 }));
+    game.amounts.update((amounts) => ({ ...amounts, mana: 150, pineLogs: 10 }));
     const compiled = fixture.nativeElement as HTMLElement;
-    const button = (text: string) =>
-      [...compiled.querySelectorAll('button')].find((b) => b.textContent?.includes(text))!;
+    const text = () => compiled.querySelector('main')?.textContent;
+    const click = async (name: string, within = 'main') => {
+      const buttons = [...compiled.querySelectorAll<HTMLButtonElement>(`${within} button`)];
+      buttons.find((button) => button.textContent?.includes(name))!.click();
+      await fixture.whenStable();
+    };
     await fixture.whenStable();
-    button('Equipment').click();
-    await fixture.whenStable();
-    expect(compiled.querySelector('main')?.textContent).toContain('Hand: empty');
-    expect(button('Copper tools').disabled).toBe(true);
+    await click('Equipment', 'nav');
+    expect(text()).toContain('Hand: empty');
 
-    button('Pine staff').click();
-    await fixture.whenStable();
-    expect(compiled.querySelector('main')?.textContent).toContain('Hand: Pine staff');
-    expect(button('Pine staff').textContent).toContain('Tap to take off');
+    await click('Crafting');
+    await click('Pine staff');
+    await click('Magic', 'nav');
+    await click('Equipment', 'nav');
+    expect(text()).toContain('Enchant'); // still on Crafting after leaving the tab
+
+    await click('Equipment');
+    expect(text()).toContain('Hand: Pine staff');
+    await click('Pine staff');
+    expect(text()).toContain('Hand: empty');
   });
 });

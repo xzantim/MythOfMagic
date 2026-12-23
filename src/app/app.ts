@@ -1,14 +1,15 @@
 import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { ActionCards } from './action-cards';
 import { Cost } from './cost';
-import { Equipment } from './equipment';
-import { BONUS_NAMES, RESOURCES, ResourceId, SkillId, Task } from './game.data';
+import { Equipment, EquipmentArea } from './equipment';
+import { BONUS_NAMES, RESOURCE_NAMES, SkillId, Task } from './game.data';
 import { GameService } from './game.service';
 import { Settings } from './settings';
 import { UpgradeCards } from './upgrade-cards';
 
 @Component({
-  imports: [Cost, DecimalPipe, Equipment, PercentPipe, Settings, UpgradeCards],
+  imports: [ActionCards, Cost, DecimalPipe, Equipment, PercentPipe, Settings, UpgradeCards],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -19,6 +20,8 @@ export class App {
 
   protected readonly tabs = ['Magic', 'Gather', 'Buildings', 'Equipment', 'Research', 'Settings'];
   protected readonly activeTab = signal('Magic');
+  /** Kept here, because Angular destroys the Equipment component when the player leaves its tab. */
+  protected readonly equipmentArea = signal<EquipmentArea>('Equipment');
 
   /** Whole seconds until the active task pays out. */
   protected readonly secondsLeft = computed(() => {
@@ -34,19 +37,8 @@ export class App {
     this.game.resources.filter((resource) => this.game.isRevealed(resource)),
   );
 
-  /** The actions that only use resources the player has met. */
-  protected readonly actions = computed(() => {
-    const known = this.resources().map(({ id }) => id);
-    return this.game.actions.filter((action) =>
-      (Object.keys(action.cost) as ResourceId[]).every((id) => known.includes(id)),
-    );
-  });
-
   protected readonly bonusNames = BONUS_NAMES;
-  /** Looks up a resource's name from its id, such as names['pineLogs']. */
-  protected readonly names = Object.fromEntries(
-    RESOURCES.map(({ id, name }) => [id, name]),
-  ) as Record<ResourceId, string>;
+  protected readonly names = RESOURCE_NAMES;
 
   protected tasksFor(skill: SkillId): Task[] {
     return this.game.tasks.filter((task) => task.skill === skill);

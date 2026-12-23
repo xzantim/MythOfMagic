@@ -54,22 +54,7 @@
   <main>
     @if (activeTab() === 'Magic') {
       <h2>Actions</h2>
-      <div class="cards">
-        @for (action of actions(); track action.id) {
-          <button
-            type="button"
-            class="card"
-            [disabled]="!game.canAfford(action.cost)"
-            (click)="game.do(action)"
-          >
-            <span class="card-name">{{ action.name }}</span>
-            <span>
-              +{{ game.actionOutput(action) | number: '1.0-1' }} {{ names[action.produces] }}
-            </span>
-            <app-cost [cost]="action.cost" />
-          </button>
-        }
-      </div>
+      <app-action-cards area="magic" />
 
       <h2>Upgrades</h2>
       <app-upgrade-cards [upgrades]="game.upgrades" />
@@ -102,6 +87,7 @@
                 +{{ task.producesAmount }} {{ names[task.produces] }} /
                 {{ game.loopSeconds(task) | number: '1.0-1' }}s
               </span>
+              <span> {{ game.rareChance(task) | percent: '1.0-1' }} {{ names[skill.rare] }} </span>
               @if (!game.isUnlocked(task)) {
                 <span>Needs level {{ task.level }}</span>
               } @else {
@@ -114,7 +100,7 @@
     } @else if (activeTab() === 'Buildings') {
       <app-upgrade-cards [upgrades]="game.buildings" />
     } @else if (activeTab() === 'Equipment') {
-      <app-equipment />
+      <app-equipment [(area)]="equipmentArea" />
     } @else if (activeTab() === 'Research') {
       <div class="cards">
         @for (research of game.research; track research.id) {

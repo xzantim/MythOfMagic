@@ -30,11 +30,28 @@
 
   <main>
     @if (activeTab() === 'Magic') {
-      <div class="upgrades">
+      <h2>Actions</h2>
+      <div class="cards">
+        @for (action of game.actions; track action.id) {
+          <button
+            type="button"
+            class="card"
+            [disabled]="!game.canDo(action)"
+            (click)="game.do(action)"
+          >
+            <span>{{ action.name }}</span>
+            <span>-{{ action.usesAmount }} {{ action.uses }}</span>
+            <span>+{{ action.producesAmount }} {{ action.produces }}</span>
+          </button>
+        }
+      </div>
+
+      <h2>Upgrades</h2>
+      <div class="cards">
         @for (upgrade of game.upgrades; track upgrade.id) {
           <button
             type="button"
-            class="upgrade"
+            class="card"
             [disabled]="!game.canAfford(upgrade)"
             [title]="'Each produces ' + upgrade.perSecond + ' ' + upgrade.produces + ' per second'"
             (click)="game.buy(upgrade)"
@@ -44,6 +61,23 @@
           </button>
         }
       </div>
+    } @else if (activeTab() === 'Gather') {
+      <button
+        type="button"
+        class="card"
+        [class.active]="game.foraging()"
+        [attr.aria-pressed]="game.foraging()"
+        (click)="game.toggleForaging()"
+      >
+        <span>Forage for herbs</span>
+        <span>+{{ forageHerbs }} herbs / {{ forageSeconds }}s</span>
+        <progress
+          aria-label="Foraging progress"
+          [value]="game.forageElapsed()"
+          [max]="forageSeconds"
+        ></progress>
+        <span>{{ game.foraging() ? 'Click to stop' : 'Click to start' }}</span>
+      </button>
     } @else {
       <p>{{ activeTab() }} is coming soon.</p>
     }

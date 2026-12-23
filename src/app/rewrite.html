@@ -14,9 +14,14 @@
 }
 @if (prestige.currentChallenge(); as challenge) {
   <p>
-    This telling is the <strong>{{ challenge.name }}</strong> challenge.
-    {{ challenge.description }} Get every skill to level {{ challengeLevel }}, then rewrite, to earn
-    the reward: {{ challenge.rewardText }}.
+    This telling is the <strong>{{ challenge.name }}</strong> challenge, rank {{ challenge.rank }}.
+    {{ challenge.description }}
+    @if (challengesMastered().includes(challenge.id)) {
+      You have done every rank, so this one is only for fun.
+    } @else {
+      Get every skill to level {{ challengeLevel }}, then rewrite, to earn the reward:
+      {{ rewardFor(challenge.rank === 1 ? challenge.rewardText : null) }}.
+    }
   </p>
 }
 
@@ -99,11 +104,11 @@
       <h3>Take on a challenge, if you like</h3>
       <p class="hint">
         Get every skill to level {{ challengeLevel }} before you rewrite again, and the reward is
-        yours.
+        yours. Then the next rank opens, which is harder and gives wisdom.
       </p>
       <app-choice-cards
-        [choices]="challenges"
-        [done]="prestige.challengesDone()"
+        [choices]="challengeChoices()"
+        [done]="challengesMastered()"
         [(chosen)]="chosenChallenge"
       />
     } @else {

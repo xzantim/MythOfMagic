@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CelebrationService } from './celebration.service';
-import { CHALLENGES } from './challenges.data';
+import { ChallengeService } from './challenge.service';
+import { CHALLENGES, MAX_CHALLENGE_RANK, WISDOM_PER_RANK } from './challenges.data';
 import { DEEDS } from './deeds.data';
 import { FAMILIARS, MAX_FAMILIAR_LEVEL, familiarLevel, travelForLevel } from './familiars.data';
 import { FamiliarService } from './familiar.service';
@@ -926,6 +927,7 @@ describe('GameService', () => {
     }
   }
   const prestige = () => TestBed.inject(PrestigeService);
+  const challenges = () => TestBed.inject(ChallengeService);
   const LEVEL_55 = 137_000;
 
   it('should not rewrite the myth before every skill and the story are ready', () => {
@@ -1087,15 +1089,62 @@ describe('GameService', () => {
     expect(game.multipliers().buildings).toBe(0);
     reach(LEVEL_55, 8);
     game.rewrite(null, 'wildLands'); // too early, so there is no reward
-    expect(prestige().challengesDone()).toEqual([]);
+    expect(challenges().done()).toEqual([]);
 
     reach(LEVEL_90, 8);
     game.save();
     reopenAfter(0);
     game.rewrite();
-    expect(prestige().challengesDone()).toEqual(['wildLands']);
+    expect(challenges().done()).toEqual(['wildLands']);
     expect(prestige().challenge()).toBe(null);
     expect(game.queuePlaces()).toBe(5);
+  });
+
+  it('should make each rank of a challenge harder, and give wisdom from rank 2 on', () => {
+    const LEVEL_90 = 4e6;
+    reach(LEVEL_90, 8);
+    for (let rank = 1; rank <= MAX_CHALLENGE_RANK; rank++) {
+      game.rewrite(null, 'wildLands');
+      expect(prestige().currentChallenge()?.rank).toBe(rank);
+      expect(challenges().ranks().wildLands).toBe(rank - 1);
+      expect(perks().earned()).toBe(Math.max(0, rank - 2) * WISDOM_PER_RANK);
+      reach(LEVEL_90, 8);
+    }
+    expect(prestige().currentChallenge()?.effects.gathering).toBe(0.4);
+    game.rewrite(null, 'wildLands');
+    expect(game.log().join()).toContain('Wild lands: rank 5 done. You have 4 wisdom');
+
+    reach(LEVEL_90, 8);
+    game.rewrite(); // once more, only for fun
+    expect(challenges().ranks().wildLands).toBe(MAX_CHALLENGE_RANK);
+    expect(perks().earned()).toBe(4);
+    perks().learn(PERKS.find(({ id }) => id === 'brighterLure')!);
+    game.save();
+    reopenAfter(0);
+    expect(challenges().ranks().wildLands).toBe(MAX_CHALLENGE_RANK);
+    expect(perks().has('brighterLure')).toBe(true);
+    game.reset();
+    expect(challenges().total()).toBe(0);
+  });
+
+  it('should make every rank of every challenge harder than the one before', () => {
+    for (const { ranks } of CHALLENGES) {
+      expect(ranks.length).toBe(MAX_CHALLENGE_RANK);
+      const strength = ranks.map(({ effects }) =>
+        Object.values(effects).reduce((sum, factor) => sum + factor, 0),
+      );
+      for (let i = 1; i < strength.length; i++) {
+        expect(strength[i]).toBeLessThan(strength[i - 1]);
+      }
+    }
+  });
+
+  it('should count a challenge from an older save as rank 1, and ignore ranks that make no sense', () => {
+    challenges().load(undefined, ['bareHands']);
+    expect(challenges().ranks()).toMatchObject({ bareHands: 1, wildLands: 0 });
+    expect(challenges().wisdom()).toBe(0);
+    challenges().load({ bareHands: 99, silentTower: -1, wildLands: 'x' as never }, []);
+    expect(challenges().ranks()).toMatchObject({ bareHands: 5, silentTower: 0, wildLands: 0 });
   });
 
   it('should weaken items and refining in the other challenges', () => {
@@ -1113,7 +1162,7 @@ describe('GameService', () => {
     give({ mana: 2_000 });
     vi.advanceTimersByTime(200);
     expect(game.owned().wisp).toBe(0);
-    prestige().challengesDone.set(['silentTower']);
+    challenges().load(undefined, ['silentTower']);
     vi.advanceTimersByTime(200);
     expect(game.owned().wisp).toBe(2); // 15 and 18, and the third costs 20
     prestige().autoBuy.set(false);
@@ -1125,7 +1174,7 @@ describe('GameService', () => {
   it('should put on the best items for each task by itself', () => {
     giveEverything();
     for (const id of ['staff1', 'tools1', 'hood1', 'circlet1'] as ItemId[]) game.craft(item(id));
-    prestige().challengesDone.set(['bareHands']);
+    challenges().load(undefined, ['bareHands']);
     game.toggleTask(task('refine.log1'));
     expect(game.equipped()).toMatchObject({ hand: 'tools1', head: 'circlet1', body: null });
     game.toggleTask(task('refine.log1'));
@@ -1133,7 +1182,7 @@ describe('GameService', () => {
   });
 
   it('should let refining reach 95% after Brittle glass', () => {
-    prestige().challengesDone.set(['brittleGlass']);
+    challenges().load(undefined, ['brittleGlass']);
     game.xp.update((xp) => ({ ...xp, refining: 1e12 }));
     game.ranks.update((ranks) => ({ ...ranks, distillation: 9 }));
     expect(game.successChance(task('refine.ore1'))).toBe(0.95);
@@ -1935,6 +1984,7 @@ describe('GameService', () => {
       rewrites: 100,
       pathsDone: PATHS.length,
       challengesDone: CHALLENGES.length,
+      challengeRanks: CHALLENGES.length * MAX_CHALLENGE_RANK,
       boostRanks: BOOSTS.length * MAX_BOOST_RANK,
       studyLevels: STUDIES.length * MAX_STUDY_LEVEL,
       lowestLevel: SEALS.at(-1)!.levelCap,

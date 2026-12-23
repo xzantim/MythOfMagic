@@ -1,6 +1,7 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { formatAmount } from './amount.pipe';
 import { CelebrationService } from './celebration.service';
+import { ChallengeService } from './challenge.service';
 import {
   AUTO_BUY_SHARE,
   ChallengeId,
@@ -221,6 +222,7 @@ export class GameService {
   private readonly familiars = inject(FamiliarService);
   private readonly perks = inject(PerkService);
   private readonly wayfaring = inject(WayfaringService);
+  private readonly challenges = inject(ChallengeService);
   private readonly celebrations = inject(CelebrationService);
 
   readonly resources = RESOURCES;
@@ -327,7 +329,7 @@ export class GameService {
   });
   /** What the deeds look at. */
   readonly deedState = computed<DeedState>(() => {
-    const { rewrites, pathsDone, challengesDone, boosts, studies } = this.prestige;
+    const { rewrites, pathsDone, boosts, studies } = this.prestige;
     const sum = (values: Record<string, number>) =>
       Object.values(values).reduce((total, each) => total + each, 0);
     const { feyDew, amber, roughGems } = this.amounts();
@@ -336,7 +338,8 @@ export class GameService {
       totals: this.totals.totals(),
       rewrites: rewrites(),
       pathsDone: pathsDone().length,
-      challengesDone: challengesDone().length,
+      challengesDone: this.challenges.done().length,
+      challengeRanks: this.challenges.total(),
       boostRanks: sum(boosts()),
       studyLevels: sum(studies()),
       lowestLevel: this.lowestLevel(),
@@ -534,6 +537,8 @@ export class GameService {
     const sealsBefore = this.prestige.seals();
     const glyphs = this.prestige.glyphsWaiting();
     const { folios, footnotes } = this.wordsWaiting();
+    const tried = this.prestige.currentChallenge();
+    const ranksBefore = this.challenges.total();
     this.prestige.collect(this.lowestLevel(), this.runXp());
     this.prestige.pickPath(path);
     this.prestige.pickChallenge(challenge);
@@ -546,6 +551,13 @@ export class GameService {
     const gains = `${formatAmount(glyphs)} glyphs, ${folios} folios, ${formatAmount(footnotes)} footnotes${seals}`;
     this.addLog(`You rewrite the myth, for ${gains}.`);
     this.celebrate('rewrite', 'You rewrite the myth', `You gain ${gains}.`, true);
+    if (tried && this.challenges.total() > ranksBefore) {
+      const title = `${tried.name}: rank ${tried.rank} done`;
+      const reward =
+        tried.rank === 1 ? tried.rewardText : `You have ${this.perks.wisdom()} wisdom for perks`;
+      this.addLog(`${title}. ${reward}.`);
+      this.celebrate('challenge', title, reward, true);
+    }
     this.save();
   }
 

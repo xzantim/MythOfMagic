@@ -5,11 +5,12 @@ import { Cost } from './cost';
 import { FAMILIES, RESOURCE_NAMES, SkillId, Task } from './game.data';
 import { GameService } from './game.service';
 import { Switch } from './switch';
-import { GatherArea, ViewState } from './view-state';
+import { TaskQueue } from './task-queue';
+import { GatherArea, QueueLoops, TapMode, ViewState } from './view-state';
 
 /** The Gather tab: collect raw materials, refine them into essence, or process them. */
 @Component({
-  imports: [AmountPipe, Cost, DecimalPipe, PercentPipe, Switch],
+  imports: [AmountPipe, Cost, DecimalPipe, PercentPipe, Switch, TaskQueue],
   selector: 'app-gather',
   templateUrl: './gather.html',
 })
@@ -22,6 +23,17 @@ export class Gather {
     { id: 'gather', name: 'Gather' },
     { id: 'refine', name: 'Refine' },
     { id: 'process', name: 'Process' },
+  ];
+
+  protected readonly tapModes: { id: TapMode; name: string }[] = [
+    { id: 'start', name: 'Start now' },
+    { id: 'queue', name: 'Add to queue' },
+  ];
+  protected readonly loopChoices: { id: QueueLoops; name: string }[] = [
+    { id: '10', name: '×10' },
+    { id: '100', name: '×100' },
+    { id: '1000', name: '×1,000' },
+    { id: 'all', name: 'No limit' },
   ];
 
   protected readonly family = computed(
@@ -47,8 +59,26 @@ export class Gather {
     return tasks.slice(0, reached + 1);
   });
 
+  protected tap(task: Task): void {
+    if (this.view.tapMode() === 'start') {
+      this.game.toggleTask(task);
+      return;
+    }
+    const loops = this.view.queueLoops();
+    this.game.addToQueue(task, loops === 'all' ? null : Number(loops));
+  }
+
+  /** What tapping a task does, for the bottom of its card. */
+  protected hint(task: Task): string {
+    if (this.view.tapMode() === 'queue') {
+      return this.game.canQueue(task) ? 'Tap to queue' : 'The queue is full';
+    }
+    return task.id === this.game.activeTaskId() ? 'Tap to stop' : 'Tap to start';
+  }
+
   /** A task can always be stopped, but starting needs the level and the materials. */
-  protected canToggle(task: Task): boolean {
+  protected canTap(task: Task): boolean {
+    if (this.view.tapMode() === 'queue') return this.game.canQueue(task);
     return task.id === this.game.activeTaskId() || this.game.canStart(task);
   }
 

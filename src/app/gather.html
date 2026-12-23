@@ -1,6 +1,14 @@
 <app-switch label="Gather, refine or process" [options]="areas" [(value)]="view.gatherArea" />
 <app-switch label="Kind of material" [options]="families" [(value)]="view.family" />
 
+<app-switch label="What tapping a task does" [options]="tapModes" [(value)]="view.tapMode" />
+@if (view.tapMode() === 'queue') {
+  <app-switch label="How many loops" [options]="loopChoices" [(value)]="view.queueLoops" />
+}
+@if (view.tapMode() === 'queue' || game.queue().length > 0) {
+  <app-task-queue />
+}
+
 @let current = progress();
 <h2>{{ skill().name }}: level {{ current.level }}</h2>
 <div class="skill">
@@ -34,8 +42,8 @@
       class="card"
       [class.active]="task.id === game.activeTaskId()"
       [attr.aria-pressed]="task.id === game.activeTaskId()"
-      [disabled]="!canToggle(task)"
-      (click)="game.toggleTask(task)"
+      [disabled]="!canTap(task)"
+      (click)="tap(task)"
     >
       <span class="card-name">{{ task.name }}</span>
       @if (!game.isUnlocked(task)) {
@@ -56,9 +64,7 @@
         @if (task.cost; as cost) {
           <app-cost [cost]="cost" />
         }
-        <span class="tap">
-          {{ task.id === game.activeTaskId() ? 'Tap to stop' : 'Tap to start' }}
-        </span>
+        <span class="tap">{{ hint(task) }}</span>
       }
     </button>
   }

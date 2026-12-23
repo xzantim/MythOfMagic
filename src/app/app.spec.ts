@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { GameService } from './game.service';
 import { TotalsService } from './totals.service';
+import { VIEW_KEY, ViewState } from './view-state';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -115,5 +116,28 @@ describe('App', () => {
     expect(older?.textContent).toContain('Herbs');
     expect(older?.textContent).toContain('Fieldcaps');
     expect(older?.textContent).not.toContain('Moonpetals');
+  });
+
+  it('should open on the tab and area that the player last looked at', async () => {
+    let fixture = TestBed.createComponent(App);
+    const main = () => (fixture.nativeElement as HTMLElement).querySelector('main')?.textContent;
+    const view = TestBed.inject(ViewState);
+    view.activeTab.set('Gather');
+    view.gatherArea.set('refine');
+    await fixture.whenStable();
+    expect(main()).toContain('Refining: level 1');
+
+    TestBed.resetTestingModule();
+    fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    expect(main()).toContain('Refining: level 1');
+  });
+
+  it('should ignore a damaged view', async () => {
+    localStorage.setItem(VIEW_KEY, '{"activeTab":"Nowhere","batch":7}');
+    expect(TestBed.inject(ViewState).activeTab()).toBe('Magic');
+    TestBed.resetTestingModule();
+    localStorage.setItem(VIEW_KEY, 'null');
+    expect(TestBed.inject(ViewState).batch()).toBe('1');
   });
 });

@@ -8,6 +8,7 @@ import { BONUS_NAMES, FAMILIES, RESOURCE_NAMES, Resource } from './game.data';
 import { GameService } from './game.service';
 import { Gather } from './gather';
 import { Magic } from './magic';
+import { PrestigeService } from './prestige.service';
 import { ResourceLine } from './resource-line';
 import { Settings } from './settings';
 import { RitualBar } from './ritual-bar';
@@ -45,6 +46,7 @@ const TIERS_SHOWN = 2;
 export class App {
   protected readonly game = inject(GameService);
   protected readonly story = inject(StoryService);
+  private readonly prestige = inject(PrestigeService);
   protected readonly title = signal('Myth of Magic');
 
   /** The tabs in the bar. Settings has a button beside the title instead, to leave room. */
@@ -56,13 +58,28 @@ export class App {
     'Research',
     'Story',
   ];
-  protected readonly activeTab = signal<Tab>('Magic');
+  protected readonly view = inject(ViewState);
+  protected readonly activeTab = this.view.activeTab;
 
-  private readonly view = inject(ViewState);
   protected openRewrite(): void {
     this.view.storyArea.set('rewrite');
     this.activeTab.set('Story');
   }
+
+  /** What the folded panel on a phone says about what is inside. */
+  protected readonly panelSummary = computed(() => {
+    const parts: string[] = [];
+    const next = this.story.next();
+    if (next) {
+      const percent = Math.floor((100 * next.have) / next.goal.amount);
+      parts.push(`Chapter ${next.number}: ${percent}%`);
+    }
+    if (this.prestige.rewrites() > 0) {
+      const candles = Math.floor(this.prestige.candles());
+      parts.push(`Candles: ${candles}/${this.prestige.maxCandles()}`);
+    }
+    return parts.join(' · ') || 'Resources';
+  });
 
   /** Whole seconds until the active task pays out. */
   protected readonly secondsLeft = computed(() => {

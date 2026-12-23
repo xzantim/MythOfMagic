@@ -69,6 +69,11 @@
 <div class="layout">
   <aside>
     <app-story-goal />
+    @if (game.sealsReady() > 0) {
+      <button type="button" class="special seal" (click)="openRewrite()">
+        A seal is ready to open
+      </button>
+    }
     <h2>Resources</h2>
     <div class="resource mana">
       <span>Mana</span>

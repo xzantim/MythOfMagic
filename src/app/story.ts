@@ -1,11 +1,14 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { CHAPTERS, PROLOGUE } from './story.data';
+import { Rewrite } from './rewrite';
 import { StoryService } from './story.service';
+import { Switch } from './switch';
 import { TotalsList } from './totals-list';
+import { StoryArea, ViewState } from './view-state';
 
-/** The Story tab: the chapters so far, newest first, and the player's totals. */
+/** The Story tab: the chapters so far, newest first, and the area for rewriting the myth. */
 @Component({
-  imports: [TotalsList],
+  imports: [Rewrite, Switch, TotalsList],
   selector: 'app-story',
   styles: `
     article {
@@ -25,28 +28,38 @@ import { TotalsList } from './totals-list';
     }
   `,
   template: `
-    @for (chapter of chapters(); track chapter.number) {
+    <app-switch label="Chapters or rewriting" [options]="areas" [(value)]="view.storyArea" />
+    @if (view.storyArea() === 'rewrite') {
+      <app-rewrite />
+    } @else {
+      @for (chapter of chapters(); track chapter.number) {
+        <article>
+          <h2>Chapter {{ chapter.number }}: {{ chapter.title }}</h2>
+          @for (paragraph of chapter.text; track $index) {
+            <p>{{ paragraph }}</p>
+          }
+        </article>
+      }
       <article>
-        <h2>Chapter {{ chapter.number }}: {{ chapter.title }}</h2>
-        @for (paragraph of chapter.text; track $index) {
+        <h2>The blank book</h2>
+        @for (paragraph of prologue; track $index) {
           <p>{{ paragraph }}</p>
         }
       </article>
+      <details>
+        <summary>Everything you have ever made</summary>
+        <app-totals-list />
+      </details>
     }
-    <article>
-      <h2>The blank book</h2>
-      @for (paragraph of prologue; track $index) {
-        <p>{{ paragraph }}</p>
-      }
-    </article>
-    <details>
-      <summary>Everything you have ever made</summary>
-      <app-totals-list />
-    </details>
   `,
 })
 export class Story {
   private readonly story = inject(StoryService);
+  protected readonly view = inject(ViewState);
+  protected readonly areas: { id: StoryArea; name: string }[] = [
+    { id: 'chapters', name: 'Chapters' },
+    { id: 'rewrite', name: 'Rewrite' },
+  ];
   protected readonly prologue = PROLOGUE;
 
   /** The finished chapters, newest first. */
@@ -57,8 +70,10 @@ export class Story {
   );
 
   constructor() {
-    // An effect runs again whenever a signal that it reads changes. While this tab is open, the
+    // An effect runs again whenever a signal that it reads changes. While the chapters are open, the
     // player sees a new chapter as soon as it is finished, so it counts as read.
-    effect(() => this.story.read.set(this.story.finished()));
+    effect(() => {
+      if (this.view.storyArea() === 'chapters') this.story.read.set(this.story.finished());
+    });
   }
 }

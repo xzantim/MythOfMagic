@@ -1,0 +1,95 @@
+@let ready = game.sealsReady();
+@let first = seals[0];
+
+<h2>Rewrite the myth</h2>
+<p>
+  Close the book and tell it again from the start. Each telling is quicker, and opens seals that
+  take you further.
+</p>
+
+@if (!game.canRewrite()) {
+  <p class="hint">
+    You can do this once all your skills are level {{ first.level }} and chapter
+    {{ first.chapter }} is written. Your lowest skill is level {{ game.lowestLevel() }}, and the
+    story is at chapter {{ story.finished() }}.
+  </p>
+} @else {
+  <p>
+    Rewriting now gives you <strong>{{ prestige.glyphsWaiting() | amount }} glyphs</strong>
+    @if (ready > 0) {
+      and opens <strong>{{ ready === 1 ? 'a seal' : ready + ' seals' }}</strong>.
+    } @else {
+      but opens no new seal yet.
+    }
+  </p>
+  @if (confirming()) {
+    <div class="compare">
+      <div>
+        <h3>Starts again</h3>
+        <ul>
+          <li>Mana and materials</li>
+          <li>Magic and buildings</li>
+          <li>Skill levels</li>
+          <li>Research</li>
+          <li>Items and enchantments</li>
+          <li>The task queue</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Stays for ever</h3>
+        <ul>
+          <li>Seals</li>
+          <li>Glyphs and boosts</li>
+          <li>The story</li>
+          <li>Everything you have ever made, as totals</li>
+        </ul>
+      </div>
+    </div>
+    <div class="buttons">
+      <button type="button" (click)="confirming.set(false)">Not yet</button>
+      <button type="button" class="special" (click)="rewrite()">Start the new telling</button>
+    </div>
+  } @else {
+    <button type="button" class="special" (click)="confirming.set(true)">Rewrite…</button>
+  }
+}
+
+<h2>Seals</h2>
+<ol>
+  @for (seal of seals; track seal.level) {
+    <li [class.open]="$index < prestige.seals()">
+      <strong>{{
+        $index < prestige.seals() ? 'Open' : 'All skills at level ' + seal.level
+      }}</strong>
+      <span>
+        {{ seal.opens }}
+        @if ($index >= prestige.seals() && story.finished() < seal.chapter) {
+          (also needs chapter {{ seal.chapter }})
+        }
+      </span>
+    </li>
+  }
+</ol>
+
+@if (prestige.rewrites() > 0) {
+  <h2>Glyph shop: {{ prestige.glyphs() | amount }} glyphs</h2>
+  <p class="hint">These last for ever. Each rank multiplies everything else you have.</p>
+  <div class="cards">
+    @for (boost of boosts; track boost.id) {
+      @let cost = prestige.cost(boost);
+      <button
+        type="button"
+        class="card"
+        [disabled]="!prestige.canBuy(boost)"
+        (click)="prestige.buy(boost)"
+      >
+        <span class="card-name">
+          {{ boost.name }} ({{ prestige.boosts()[boost.id] }}/{{ maxRank }})
+        </span>
+        <span>{{ boost.description }}</span>
+        <span>Now ×{{ prestige.multipliers()[boost.id] | amount }}</span>
+        <span>{{ cost === null ? 'Finished' : cost + (cost === 1 ? ' glyph' : ' glyphs') }}</span>
+      </button>
+    }
+  </div>
+}

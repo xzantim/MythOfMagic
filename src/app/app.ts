@@ -13,6 +13,7 @@ import { Story } from './story';
 import { StoryGoal } from './story-goal';
 import { StoryService } from './story.service';
 import { Tab, TabIcon } from './tab-icon';
+import { ViewState } from './view-state';
 
 @Component({
   imports: [
@@ -47,6 +48,12 @@ export class App {
     'Story',
   ];
   protected readonly activeTab = signal<Tab>('Magic');
+
+  private readonly view = inject(ViewState);
+  protected openRewrite(): void {
+    this.view.storyArea.set('rewrite');
+    this.activeTab.set('Story');
+  }
 
   /** Whole seconds until the active task pays out. */
   protected readonly secondsLeft = computed(() => {

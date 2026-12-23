@@ -1,0 +1,65 @@
+p {
+  max-width: 38rem;
+  margin: 0 0 0.75rem;
+}
+
+h2:not(:first-child) {
+  margin-top: 2rem;
+}
+
+h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+/* The two lists sit side by side, also on a phone. */
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 14rem));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+ol {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 38rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  line-height: 1.4;
+}
+
+ol li {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+ol span {
+  color: var(--muted);
+}
+
+.open {
+  border-color: var(--accent);
+}
+
+.open strong {
+  color: var(--accent);
+}

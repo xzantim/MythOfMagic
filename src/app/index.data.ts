@@ -1,20 +1,20 @@
 export type UnlockId =
-  'refrains' | 'memory' | 'headStart' | 'wideArms' | 'keptNotes' | 'secondVoice' | 'deepBreath';
+  'studies' | 'memory' | 'headStart' | 'wideArms' | 'keptNotes' | 'secondPact' | 'extraCandle';
 
-/** Something to buy with verses in the Index. It lasts for ever, through every rewriting. */
+/** Something to buy with folios in the Index. It lasts for ever, through every rewriting. */
 export interface Unlock {
   id: UnlockId;
   name: string;
   /** What each rank does. */
   description: string;
-  /** The verses that each rank costs, starting with rank 1. */
+  /** The folios that each rank costs, starting with rank 1. */
   costs: number[];
 }
 
-/** Verses that each telling can keep, before Longer memory. */
-export const FIRST_VERSES_KEPT = 10;
+/** Folios that each telling can keep, before Longer memory. */
+export const FIRST_FOLIOS_KEPT = 10;
 /** Longer memory keeps this many more for each rank. */
-export const VERSES_PER_MEMORY = 4;
+export const FOLIOS_PER_MEMORY = 4;
 /** Head start begins every skill at this level for each rank. */
 export const LEVELS_PER_HEAD_START = 5;
 /** Wide arms adds this share to everything gathered for each rank. */
@@ -22,9 +22,9 @@ export const GATHERING_PER_ARMS = 0.25;
 
 export const UNLOCKS: Unlock[] = [
   {
-    id: 'refrains',
-    name: 'Refrains',
-    description: 'Turns echoes into bonuses that grow during each telling',
+    id: 'studies',
+    name: 'Studies',
+    description: 'Turns footnotes into bonuses that grow during each telling',
     costs: [8],
   },
   {
@@ -48,19 +48,19 @@ export const UNLOCKS: Unlock[] = [
   {
     id: 'memory',
     name: 'Longer memory',
-    description: 'Each telling keeps 4 more verses',
+    description: 'Each telling keeps 4 more folios',
     costs: [4, 6, 8, 10],
   },
   {
-    id: 'deepBreath',
-    name: 'Deep breath',
-    description: 'You can hold one more breath for songs',
+    id: 'extraCandle',
+    name: 'Extra candle',
+    description: 'You can hold one more candle for rituals',
     costs: [4, 6, 8],
   },
   {
-    id: 'secondVoice',
-    name: 'Second voice',
-    description: 'Two voices can lead the refrains at once',
+    id: 'secondPact',
+    name: 'Second pact',
+    description: 'You can have pacts with two schools at once',
     costs: [20],
   },
 ];

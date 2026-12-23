@@ -12,7 +12,7 @@ export interface Chapter {
 /** What a new player reads before the first chapter. */
 export const PROLOGUE = [
   'The book was blank when you found it, except for one wisp of light asleep between its pages.',
-  'Every child knows the Myth of Magic: how the world was sung awake, and by whom. But when you try to say it aloud, there is nothing there. Someone has taken the words.',
+  'Every child knows the Myth of Magic: how the world was spoken awake, and by whom. But when you try to say it aloud, there is nothing there. Someone has taken the words.',
   'The wisp stirs. It would like you to pick some herbs.',
 ];
 
@@ -87,7 +87,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'A thistle that dreams',
     goal: { total: 'gathered', amount: 1_000_000 },
     text: [
-      'There is no thistle like this one in any valley. You know, because you have picked every flower in all of them. It hums when you hold it. It is dreaming, and what it dreams is a field.',
+      'There is no thistle like this one in any valley. You know, because you have picked every flower in all of them. It is warm when you hold it. It is dreaming, and what it dreams is a field.',
       'You plant one. By morning there is the field.',
       '“That was not in mine,” the Unwriter says. It is standing at the edge of the lamplight, closer than it has ever come. “I never wrote a thistle.”',
       'You look at the book. Neither did you.',
@@ -106,8 +106,8 @@ export const CHAPTERS: Chapter[] = [
     title: 'What people keep',
     goal: { total: 'bought', amount: 1_600 },
     text: [
-      'They are remembering without you now. A child in the market sings a verse that you have not written yet. The old woman corrects her, and is right.',
-      'You check the book. The verse is there. The ink is dry.',
+      'They are remembering without you now. A child in the market recites a page that you have not written yet. The old woman corrects her, and is right.',
+      'You check the book. The page is there. The ink is dry.',
       'So this is where the words went, all those tellings. You cannot scrape a page clean once somebody has read it aloud.',
     ],
   },
@@ -163,10 +163,10 @@ export const CHAPTERS: Chapter[] = [
   // The first ending is above. These are for players who go on.
   {
     title: 'The child with the book',
-    goal: { total: 'sung', amount: 100 },
+    goal: { total: 'performed', amount: 100 },
     text: [
-      'She finds it where you left it. She reads the first word aloud, because it is the only one she can see, and then she stops, because somebody on the hill below has started to sing.',
-      'It is your song. You have been singing it for so long that you no longer notice.',
+      'She finds it where you left it. She reads the first word aloud, because it is the only one she can see, and then she stops, because somebody on the hill below has lit a candle and begun the old words.',
+      'It is your ritual. You have performed it for so long that you no longer notice.',
       '“That isn’t how it goes,” she calls down. You ask her how it goes. She thinks about it. Then she tells you, and it is better.',
     ],
   },
@@ -198,13 +198,13 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    title: 'The refrain',
+    title: 'What everybody knows',
     goal: { total: 'crafted', amount: 1_500 },
     text: [
       'She is old when she climbs the hill again. The book is thick by then. It has been rained on, and there is jam on the ninth telling.',
       '“I never found the end,” she says. “I looked. Every time I got close, somebody started again.”',
-      'You make room on the bench. The first maker pours the tea. Below you the lamps come on, one valley and then the next, and from somewhere among them, not quite in tune, comes the part that everybody knows.',
-      'You all sing it. Then you turn the page.',
+      'You make room on the bench. The first maker pours the tea. Below you the lamps come on, one valley and then the next, and from somewhere among them, not quite together, come the words that everybody knows.',
+      'You all say them. Then you turn the page.',
     ],
   },
 ];

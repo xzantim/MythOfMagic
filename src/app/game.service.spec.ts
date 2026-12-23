@@ -19,9 +19,9 @@ import { UNLOCKS, UnlockId, wordsFor } from './index.data';
 import { PATHS } from './paths.data';
 import { BOOSTS, MAX_BOOST_RANK, SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
-import { MAX_REFRAIN_LEVEL, REFRAINS, RefrainId, echoesSpentOn, wakesAt } from './refrains.data';
+import { MAX_STUDY_LEVEL, STUDIES, StudyId, footnotesSpentOn, recalledAt } from './studies.data';
 import { SAVE_KEY } from './save.service';
-import { SONGS, SongId } from './songs.data';
+import { RITUALS, RitualId } from './rituals.data';
 import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
 import { Totals, TotalsService } from './totals.service';
@@ -666,8 +666,44 @@ describe('GameService', () => {
       crafted: 1,
       improved: 1,
       enchanted: 1,
-      sung: 0,
+      performed: 0,
     });
+  });
+
+  it('should give the musical names of a version 2 save their new names', () => {
+    openSave({
+      version: 2,
+      savedAt: Date.now(),
+      amounts: { mana: 100 },
+      totals: { mana: 500, sung: 12 },
+      prestige: {
+        rewrites: 3,
+        versesEarned: 90,
+        echoesEarned: 50,
+        unlocks: { refrains: 1, deepBreath: 2, secondVoice: 1, wideArms: 1 },
+        runSeconds: 7_000,
+        refrains: { runesong: 4, gleaning: 3 },
+        leading: ['hearth', 'memory'],
+        breath: 1.5,
+        songSeconds: { reel: 60, harvest: 50, hearthsong: 40, ballad: 30 },
+        deedsDone: ['rewrite1', 'sing10', 'refrains12', 'path1', 'challenge1', 'quick55'],
+      },
+    });
+    expect(totals()).toMatchObject({ mana: 500, performed: 12 });
+    const saved = prestige().save();
+    expect(saved).toMatchObject({
+      rewrites: 3,
+      foliosEarned: 90,
+      footnotesEarned: 50,
+      unlocks: { studies: 1, extraCandle: 2, secondPact: 1, wideArms: 1 },
+      studies: { runecraft: 4, gleaning: 3 },
+      candles: 1.5,
+      ritualSeconds: { hourglass: 60, harvest: 50, moonwell: 40, thirdEye: 30 },
+    });
+    expect([...saved.pacts].sort()).toEqual(['hearth', 'memory']);
+    expect([...saved.deedsDone].sort()).toEqual(
+      ['rewrite1', 'ritual10', 'studies12', 'path1', 'challenge1', 'quick55'].sort(),
+    );
   });
 
   it('should bring back a game from a backup', () => {
@@ -684,7 +720,7 @@ describe('GameService', () => {
     expect(game.owned().wisp).toBe(1);
   });
 
-  it.each(['', 'null', '7', '{}', '{"version":3,"amounts":{}}', '{"version":2,"amounts":null}'])(
+  it.each(['', 'null', '7', '{}', '{"version":4,"amounts":{}}', '{"version":2,"amounts":null}'])(
     'should refuse a file that is not a backup: %s',
     (text) => {
       earnTwentyMana();
@@ -1038,35 +1074,35 @@ describe('GameService', () => {
     expect(game.taskYield(herbs)).toBeCloseTo(1.1);
   });
 
-  it('should keep up to ten words of a telling as verses, and turn the rest into echoes', () => {
+  it('should keep up to ten words of a telling as folios, and turn the rest into footnotes', () => {
     reach(xpForLevel(89), 7);
     const words = wordsFor(5 * xpForLevel(89));
     expect(words).toBe(30);
-    expect(game.wordsWaiting()).toEqual({ verses: 10, echoes: 20 });
+    expect(game.wordsWaiting()).toEqual({ folios: 10, footnotes: 20 });
     game.rewrite();
-    expect(prestige().verses()).toBe(10);
-    expect(prestige().echoesEarned()).toBe(20);
+    expect(prestige().folios()).toBe(10);
+    expect(prestige().footnotesEarned()).toBe(20);
 
     game.unlock(unlock('memory'));
-    expect(prestige().verses()).toBe(6);
-    expect(prestige().versesKept()).toBe(14);
+    expect(prestige().folios()).toBe(6);
+    expect(prestige().foliosKept()).toBe(14);
     game.save();
     reopenAfter(0);
-    expect(prestige().save()).toMatchObject({ versesEarned: 11, echoesEarned: 20 }); // a deed gave 1
-    expect(prestige().versesKept()).toBe(14);
+    expect(prestige().save()).toMatchObject({ foliosEarned: 11, footnotesEarned: 20 }); // a deed gave 1
+    expect(prestige().foliosKept()).toBe(14);
   });
 
   it('should use unlocks from the Index straight away and in every later run', () => {
-    prestige().versesEarned.set(100);
+    prestige().foliosEarned.set(100);
     for (let i = 0; i < 2; i++) game.unlock(unlock('headStart'));
     game.unlock(unlock('keptNotes'));
     game.unlock(unlock('wideArms'));
-    expect(prestige().verses()).toBe(100 - 3 - 5 - 4 - 4);
+    expect(prestige().folios()).toBe(100 - 3 - 5 - 4 - 4);
     expect(game.lowestLevel()).toBe(10);
     expect(game.ranks().herbLore).toBe(1);
     expect(game.taskYield(task('gather.ore1'))).toBeCloseTo((1 + 0.05 + 0.1) * 1.25);
     // What the Index gave isn't worth words again.
-    expect(game.wordsWaiting()).toEqual({ verses: 0, echoes: 0 });
+    expect(game.wordsWaiting()).toEqual({ folios: 0, footnotes: 0 });
 
     reach(LEVEL_55, 5);
     game.rewrite();
@@ -1077,50 +1113,50 @@ describe('GameService', () => {
     expect(game.ranks().herbLore).toBe(0);
   });
 
-  it('should turn every word into an echo once the whole Index is paid for', () => {
-    prestige().versesEarned.set(1_000);
-    expect(prestige().shareWords(1e9).verses).toBe(0);
-    expect(prestige().shareWords(1e9).echoes).toBe(wordsFor(1e9));
+  it('should turn every word into a footnote once the whole Index is paid for', () => {
+    prestige().foliosEarned.set(1_000);
+    expect(prestige().shareWords(1e9).folios).toBe(0);
+    expect(prestige().shareWords(1e9).footnotes).toBe(wordsFor(1e9));
   });
 
   it('should give older saves the words for the seals they have opened', () => {
     openSave({ version: 2, prestige: { rewrites: 2, seals: 2 } });
     // Level 55 is worth 9 words and level 89 is worth 30.
-    expect(prestige().versesEarned()).toBe(19 + 1); // and the first deed gives 1
-    expect(prestige().echoesEarned()).toBe(20);
+    expect(prestige().foliosEarned()).toBe(19 + 1); // and the first deed gives 1
+    expect(prestige().footnotesEarned()).toBe(20);
     game.save();
     reopenAfter(0);
-    expect(prestige().versesEarned()).toBe(20); // only once
+    expect(prestige().foliosEarned()).toBe(20); // only once
   });
 
-  const refrain = (id: RefrainId) => REFRAINS.find((each) => each.id === id)!;
-  /** Gives the player refrains, all at the same level. */
-  function giveRefrains(level: number): void {
-    prestige().versesEarned.set(200);
-    game.unlock(unlock('refrains'));
-    prestige().echoesEarned.set(12 * echoesSpentOn(level));
+  const study = (id: StudyId) => STUDIES.find((each) => each.id === id)!;
+  /** Gives the player studies, all at the same level. */
+  function giveStudies(level: number): void {
+    prestige().foliosEarned.set(200);
+    game.unlock(unlock('studies'));
+    prestige().footnotesEarned.set(12 * footnotesSpentOn(level));
     prestige().raiseLowest();
   }
 
-  it('should raise refrains with echoes, once the Index has opened them', () => {
-    prestige().echoesEarned.set(4);
-    prestige().raise(refrain('gleaning'));
-    expect(prestige().refrains().gleaning).toBe(0);
+  it('should raise studies with footnotes, once the Index has opened them', () => {
+    prestige().footnotesEarned.set(4);
+    prestige().raise(study('gleaning'));
+    expect(prestige().studies().gleaning).toBe(0);
 
-    prestige().versesEarned.set(8);
-    game.unlock(unlock('refrains'));
-    for (let i = 0; i < 3; i++) prestige().raise(refrain('gleaning'));
-    expect(prestige().refrains().gleaning).toBe(2); // 1 + 2 echoes, and the next one costs 3
-    expect(prestige().echoes()).toBe(1);
+    prestige().foliosEarned.set(8);
+    game.unlock(unlock('studies'));
+    for (let i = 0; i < 3; i++) prestige().raise(study('gleaning'));
+    expect(prestige().studies().gleaning).toBe(2); // 1 + 2 footnotes, and the next one costs 3
+    expect(prestige().footnotes()).toBe(1);
     game.save();
     reopenAfter(0);
-    expect(prestige().refrains().gleaning).toBe(2);
-    expect(prestige().echoes()).toBe(1);
+    expect(prestige().studies().gleaning).toBe(2);
+    expect(prestige().footnotes()).toBe(1);
   });
 
-  it('should wake refrains up one level at a time, also while the game is closed', () => {
-    giveRefrains(3);
-    expect(prestige().echoes()).toBe(0);
+  it('should recall studies one level at a time, also while the game is closed', () => {
+    giveStudies(3);
+    expect(prestige().footnotes()).toBe(0);
     expect(prestige().effects().xp).toBe(1);
     vi.advanceTimersByTime(5 * 60_000 + 1_000);
     expect(prestige().effects().xp).toBeCloseTo(1.02);
@@ -1133,23 +1169,23 @@ describe('GameService', () => {
     reach(LEVEL_55, 5);
     game.rewrite();
     expect(prestige().effects().xp).toBe(1);
-    expect(prestige().refrains().oldLessons).toBe(3);
+    expect(prestige().studies().oldLessons).toBe(3);
   });
 
-  it('should count each part of the time away with the refrains awake by then', () => {
-    giveRefrains(2);
+  it('should count each part of the time away with the levels recalled by then', () => {
+    giveStudies(2);
     game.owned.update((owned) => ({ ...owned, wisp: 1 }));
-    prestige().lead('hearth');
+    prestige().makePact('hearth');
     game.save();
     reopenAfter(20 * 60_000);
     // 5 minutes without, 10 with one level, and 5 with two. Hearth leads, so each adds 4%.
     expect(game.amounts().mana).toBeCloseTo(0.5 * 60 * (5 + 10 * 1.04 + 5 * 1.08));
   });
 
-  it('should make everything better that a refrain is about, twice as much if its voice leads', () => {
-    giveRefrains(10);
+  it('should make everything better that a study is about, twice as much with a pact', () => {
+    giveStudies(10);
     game.amounts.update((amounts) => ({ ...amounts, plank1: 1e3, bar1: 1e3, mana: 1e6 }));
-    prestige().pass(wakesAt(10));
+    prestige().pass(recalledAt(10));
     expect(game.taskYield(task('gather.log1'))).toBeCloseTo(1.4);
     expect(game.taskYield(task('refine.log1'))).toBeCloseTo(1.4);
     expect(game.taskYield(task('process.log1'))).toBeCloseTo(1.4);
@@ -1158,29 +1194,29 @@ describe('GameService', () => {
     expect(game.researchCost(game.research[0])?.mana).toBe(125); // 150 / 1.2
     expect(game.craftCost(item('staff1')).mana).toBe(125);
 
-    prestige().lead('memory');
+    prestige().makePact('memory');
     expect(game.multipliers().xp).toBeCloseTo(1.4);
     expect(game.multipliers().taskSpeed).toBeCloseTo(1.2);
-    game.unlock(unlock('secondVoice'));
-    prestige().lead('hand');
+    game.unlock(unlock('secondPact'));
+    prestige().makePact('hand');
     expect(game.multipliers().xp).toBeCloseTo(1.4);
     expect(game.multipliers().taskSpeed).toBeCloseTo(1.4);
   });
 
-  const song = (id: SongId) => SONGS.find((each) => each.id === id)!;
+  const ritual = (id: RitualId) => RITUALS.find((each) => each.id === id)!;
 
-  it('should sing a song for ten minutes, using one of three breaths', () => {
-    game.sing(song('reel'));
-    expect(prestige().effects().taskSpeed).toBe(1); // songs start with the first rewrite
+  it('should perform a ritual for ten minutes, using one of three candles', () => {
+    game.perform(ritual('hourglass'));
+    expect(prestige().effects().taskSpeed).toBe(1); // rituals start with the first rewrite
 
     prestige().rewrites.set(1);
-    game.sing(song('reel'));
-    game.sing(song('ballad'));
-    expect(prestige().breath()).toBe(1);
-    expect(totals().sung).toBe(2);
+    game.perform(ritual('hourglass'));
+    game.perform(ritual('thirdEye'));
+    expect(prestige().candles()).toBe(1);
+    expect(totals().performed).toBe(2);
     expect(game.multipliers()).toMatchObject({ taskSpeed: 1.5, xp: 1.5 });
-    game.sing(song('reel')); // makes it last twice as long
-    game.sing(song('harvest')); // out of breath
+    game.perform(ritual('hourglass')); // makes it last twice as long
+    game.perform(ritual('harvest')); // out of candles
     expect(prestige().effects().gathering).toBe(1);
 
     vi.advanceTimersByTime(10 * 60_000 + 1_000);
@@ -1188,39 +1224,39 @@ describe('GameService', () => {
     game.save();
     reopenAfter(10 * 60_000);
     expect(game.multipliers().taskSpeed).toBe(1);
-    expect(prestige().breath()).toBeCloseTo(1, 1); // one for every 20 minutes
+    expect(prestige().candles()).toBeCloseTo(1, 1); // one for every 20 minutes
     prestige().pass(24 * 3_600);
-    expect(prestige().breath()).toBe(3);
-    prestige().versesEarned.set(4);
-    game.unlock(unlock('deepBreath'));
+    expect(prestige().candles()).toBe(3);
+    prestige().foliosEarned.set(4);
+    game.unlock(unlock('extraCandle'));
     prestige().pass(24 * 3_600);
-    expect(prestige().breath()).toBe(4);
+    expect(prestige().candles()).toBe(4);
   });
 
-  it('should end a song at the right moment while the game is closed', () => {
+  it('should end a ritual at the right moment while the game is closed', () => {
     prestige().rewrites.set(1);
     game.owned.update((owned) => ({ ...owned, wisp: 1 }));
-    game.sing(song('hearthsong'));
+    game.perform(ritual('moonwell'));
     game.save();
     reopenAfter(3_600_000);
-    // 10 minutes at twice the mana, then 50 without the song.
+    // 10 minutes at twice the mana, then 50 without the ritual.
     expect(game.amounts().mana).toBeCloseTo(0.5 * 60 * (10 * 2 + 50));
   });
 
-  it('should give verses for a deed, but only once', () => {
+  it('should give folios for a deed, but only once', () => {
     reach(LEVEL_55, 5);
     game.rewrite();
-    const { verses } = game.wordsWaiting();
-    expect(verses).toBe(0);
-    const before = prestige().verses();
+    const { folios } = game.wordsWaiting();
+    expect(folios).toBe(0);
+    const before = prestige().folios();
     vi.advanceTimersByTime(1_000);
     expect(prestige().deedsDone()).toEqual(['rewrite1']);
-    expect(prestige().verses()).toBe(before + 1);
-    expect(game.log().join()).toContain('Deed done: Once more, for 1 verse.');
+    expect(prestige().folios()).toBe(before + 1);
+    expect(game.log().join()).toContain('Deed done: Once more, for 1 folio.');
 
     game.save();
     reopenAfter(10_000);
-    expect(prestige().verses()).toBe(before + 1);
+    expect(prestige().folios()).toBe(before + 1);
   });
 
   it('should only give a quick deed in a run that it has timed from the start', () => {
@@ -1249,7 +1285,7 @@ describe('GameService', () => {
       pathsDone: PATHS.length,
       challengesDone: CHALLENGES.length,
       boostRanks: BOOSTS.length * MAX_BOOST_RANK,
-      refrainLevels: REFRAINS.length * MAX_REFRAIN_LEVEL,
+      studyLevels: STUDIES.length * MAX_STUDY_LEVEL,
       lowestLevel: SEALS.at(-1)!.levelCap,
       runSeconds: 0,
     };

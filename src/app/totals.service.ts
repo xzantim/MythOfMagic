@@ -12,7 +12,7 @@ export type TotalId =
   | 'crafted'
   | 'improved'
   | 'enchanted'
-  | 'sung';
+  | 'performed';
 export type Totals = Record<TotalId, number>;
 
 /** Everything that is counted, in the order that the Totals list shows it. */
@@ -27,7 +27,7 @@ export const TOTALS: { id: TotalId; name: string }[] = [
   { id: 'crafted', name: 'Items crafted' },
   { id: 'improved', name: 'Improvements made' },
   { id: 'enchanted', name: 'Enchantments cast' },
-  { id: 'sung', name: 'Songs sung' },
+  { id: 'performed', name: 'Rituals performed' },
 ];
 
 export const START_TOTALS = Object.fromEntries(TOTALS.map(({ id }) => [id, 0])) as Totals;

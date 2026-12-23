@@ -3,12 +3,12 @@ import { CHALLENGES, CHALLENGES_CHAPTER, CHALLENGE_LEVEL, ChallengeId } from './
 import { DEEDS, Deed } from './deeds.data';
 import { SKILLS, xpForLevel } from './game.data';
 import {
-  FIRST_VERSES_KEPT,
+  FIRST_FOLIOS_KEPT,
   GATHERING_PER_ARMS,
   UNLOCKS,
   Unlock,
   UnlockId,
-  VERSES_PER_MEMORY,
+  FOLIOS_PER_MEMORY,
   wordsFor,
 } from './index.data';
 import { Effects, PATHS, PATHS_CHAPTER, PathId, combineEffects } from './paths.data';
@@ -24,20 +24,27 @@ import {
   glyphsFor,
 } from './prestige.data';
 import {
-  LEAD_FACTOR,
-  REFRAINS,
-  REFRAIN_STEP,
-  Refrain,
-  RefrainId,
-  MAX_REFRAIN_LEVEL,
-  VOICES,
-  VoiceId,
-  awakeLevel,
-  echoesSpentOn,
-  refrainCost,
-  wakesAt,
-} from './refrains.data';
-import { BREATH_SECONDS, FIRST_BREATHS, SONGS, SONG_SECONDS, Song, SongId } from './songs.data';
+  PACT_FACTOR,
+  STUDIES,
+  STUDY_STEP,
+  Study,
+  StudyId,
+  MAX_STUDY_LEVEL,
+  SCHOOLS,
+  SchoolId,
+  recalledLevel,
+  footnotesSpentOn,
+  studyCost,
+  recalledAt,
+} from './studies.data';
+import {
+  CANDLE_SECONDS,
+  FIRST_CANDLES,
+  RITUALS,
+  RITUAL_SECONDS,
+  Ritual,
+  RitualId,
+} from './rituals.data';
 import { StoryService } from './story.service';
 import { TotalsService } from './totals.service';
 
@@ -53,14 +60,14 @@ export interface PrestigeData {
   challengesDone: ChallengeId[];
   autoEquip: boolean;
   autoBuy: boolean;
-  versesEarned: number;
-  echoesEarned: number;
+  foliosEarned: number;
+  footnotesEarned: number;
   unlocks: Record<UnlockId, number>;
   runSeconds: number;
-  refrains: Record<RefrainId, number>;
-  leading: VoiceId[];
-  breath: number;
-  songSeconds: Record<SongId, number>;
+  studies: Record<StudyId, number>;
+  pacts: SchoolId[];
+  candles: number;
+  ritualSeconds: Record<RitualId, number>;
   deedsDone: string[];
   knowsRunStart: boolean;
 }
@@ -71,11 +78,14 @@ const START_UNLOCKS = Object.fromEntries(UNLOCKS.map(({ id }) => [id, 0])) as Re
   UnlockId,
   number
 >;
-const START_REFRAINS = Object.fromEntries(REFRAINS.map(({ id }) => [id, 0])) as Record<
-  RefrainId,
+const START_STUDIES = Object.fromEntries(STUDIES.map(({ id }) => [id, 0])) as Record<
+  StudyId,
   number
 >;
-const START_SONGS = Object.fromEntries(SONGS.map(({ id }) => [id, 0])) as Record<SongId, number>;
+const START_RITUALS = Object.fromEntries(RITUALS.map(({ id }) => [id, 0])) as Record<
+  RitualId,
+  number
+>;
 const START_BOOSTS: Record<BoostId, number> = { insight: 0, resonance: 0, haste: 0, bounty: 0 };
 
 /**
@@ -96,79 +106,86 @@ export class PrestigeService {
   /** How many ranks of each boost the player has bought. */
   readonly boosts = signal(START_BOOSTS);
 
-  /** All the verses from every telling so far, spent or not. */
-  readonly versesEarned = signal(0);
-  /** The words that were too many to keep as verses, spent or not. */
-  readonly echoesEarned = signal(0);
+  /** All the folios from every telling so far, spent or not. */
+  readonly foliosEarned = signal(0);
+  /** The words that were too many to keep as folios, spent or not. */
+  readonly footnotesEarned = signal(0);
   /** How many ranks of each unlock in the Index the player has bought. */
   readonly unlocks = signal(START_UNLOCKS);
-  readonly verses = computed(() => {
+  readonly folios = computed(() => {
     const ranks = this.unlocks();
     let spent = 0;
     for (const { id, costs } of UNLOCKS) {
       for (const cost of costs.slice(0, ranks[id])) spent += cost;
     }
-    return this.versesEarned() - spent;
+    return this.foliosEarned() - spent;
   });
-  /** The most verses that one telling can keep. */
-  readonly versesKept = computed(
-    () => FIRST_VERSES_KEPT + VERSES_PER_MEMORY * this.unlocks().memory,
+  /** The most folios that one telling can keep. */
+  readonly foliosKept = computed(
+    () => FIRST_FOLIOS_KEPT + FOLIOS_PER_MEMORY * this.unlocks().memory,
   );
 
   /** How long this run has lasted, also while the game was closed. */
   readonly runSeconds = signal(0);
   /** Whether runSeconds counts from the start. Not in a run from before the game kept count. */
   readonly knowsRunStart = signal(false);
-  /** The ids of the deeds that have given their verses. */
+  /** The ids of the deeds that have given their folios. */
   readonly deedsDone = signal<string[]>([]);
-  /** The level of each refrain, awake or not. */
-  readonly refrains = signal(START_REFRAINS);
-  /** The voices that lead, the newest last. */
-  readonly leading = signal<VoiceId[]>([VOICES[0].id]);
-  readonly echoes = computed(() => {
-    const spent = REFRAINS.map(({ id }) => echoesSpentOn(this.refrains()[id]));
-    return this.echoesEarned() - spent.reduce((sum, each) => sum + each, 0);
+  /** The level of each study, recalled or not. */
+  readonly studies = signal(START_STUDIES);
+  /** The schools that the player has a pact with, the newest last. */
+  readonly pacts = signal<SchoolId[]>([SCHOOLS[0].id]);
+  readonly footnotes = computed(() => {
+    const spent = STUDIES.map(({ id }) => footnotesSpentOn(this.studies()[id]));
+    return this.footnotesEarned() - spent.reduce((sum, each) => sum + each, 0);
   });
-  private readonly highestRefrain = computed(() => Math.max(...Object.values(this.refrains())));
-  /** Refrains work up to this level now. It goes up during the run. */
-  readonly awake = computed(() => awakeLevel(this.runSeconds()));
-  /** How many songs the player can start. A part of one means that the next is on its way. */
-  readonly breath = signal(FIRST_BREATHS);
-  readonly maxBreaths = computed(() => FIRST_BREATHS + this.unlocks().deepBreath);
-  /** How long until the next breath, or null if the player can't hold more. */
-  readonly secondsToBreath = computed(() => {
-    const breath = this.breath();
-    return breath < this.maxBreaths() ? (1 - (breath % 1)) * BREATH_SECONDS : null;
+  private readonly highestStudy = computed(() => Math.max(...Object.values(this.studies())));
+  /** Studies work up to this level now. It goes up during the run. */
+  readonly recalled = computed(() => recalledLevel(this.runSeconds()));
+  /** How many rituals the player can start. A part of one means that the next is on its way. */
+  readonly candles = signal(FIRST_CANDLES);
+  readonly maxCandles = computed(() => FIRST_CANDLES + this.unlocks().extraCandle);
+  /** How long until the next candle, or null if the player can't hold more. */
+  readonly secondsToCandle = computed(() => {
+    const candles = this.candles();
+    return candles < this.maxCandles() ? (1 - (candles % 1)) * CANDLE_SECONDS : null;
   });
-  /** How much longer each song lasts. */
-  readonly songSeconds = signal(START_SONGS);
+  /** How much longer each ritual lasts. */
+  readonly ritualSeconds = signal(START_RITUALS);
   /**
-   * The songs that are on, as one text. The seconds change ten times a second, but this text stays
+   * The rituals that are on, as one text. The seconds change ten times a second, but this text stays
    * the same, so Angular doesn't work out everything that depends on it each time.
    */
-  private readonly singing = computed(() =>
-    SONGS.map(({ id }) => id)
-      .filter((id) => this.songSeconds()[id] > 0)
+  private readonly activeRituals = computed(() =>
+    RITUALS.map(({ id }) => id)
+      .filter((id) => this.ritualSeconds()[id] > 0)
       .join(),
   );
-  private readonly songEffects = computed(() =>
-    SONGS.filter(({ id }) => this.singing().split(',').includes(id)).map(({ effects }) => effects),
+  private readonly ritualEffects = computed(() =>
+    RITUALS.filter(({ id }) => this.activeRituals().split(',').includes(id)).map(
+      ({ effects }) => effects,
+    ),
   );
 
-  /** How long until a level that the player has bought wakes up, or Infinity if they all have. */
-  readonly secondsToWake = computed(() =>
-    this.awake() < this.highestRefrain() ? wakesAt(this.awake() + 1) - this.runSeconds() : Infinity,
+  /** How long until the player recalls the next level that they bought, or Infinity if there is none. */
+  readonly secondsToRecall = computed(() =>
+    this.recalled() < this.highestStudy()
+      ? recalledAt(this.recalled() + 1) - this.runSeconds()
+      : Infinity,
   );
-  /** How long until a refrain wakes up or a song ends. */
+  /** How long until the player recalls a level or a ritual ends. */
   readonly secondsToChange = computed(() =>
-    Math.min(this.secondsToWake(), ...Object.values(this.songSeconds()).filter((left) => left > 0)),
+    Math.min(
+      this.secondsToRecall(),
+      ...Object.values(this.ritualSeconds()).filter((left) => left > 0),
+    ),
   );
-  /** What the refrains that are awake change. */
-  private readonly refrainEffects = computed(() => {
+  /** What the levels that the player recalls change. */
+  private readonly studyEffects = computed(() => {
     const effects: Partial<Effects> = {};
-    for (const refrain of REFRAINS) {
-      const factor = 1 + this.refrainBonus(refrain);
-      effects[refrain.effect] = refrain.isCost ? 1 / factor : factor;
+    for (const study of STUDIES) {
+      const factor = 1 + this.studyBonus(study);
+      effects[study.effect] = study.isCost ? 1 / factor : factor;
     }
     return effects;
   });
@@ -199,8 +216,8 @@ export class PrestigeService {
     combineEffects([
       this.currentPath()?.effects ?? {},
       this.currentChallenge()?.effects ?? {},
-      this.refrainEffects(),
-      ...this.songEffects(),
+      this.studyEffects(),
+      ...this.ritualEffects(),
       { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },
       ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ reward }) => reward),
     ]),
@@ -250,31 +267,31 @@ export class PrestigeService {
     return lowestLevel >= SEALS[0].level && this.story.finished() >= SEALS[0].chapter;
   }
 
-  /** Shares the words of a telling out: verses up to the limit, and echoes for the rest. */
-  shareWords(xp: number): { verses: number; echoes: number } {
+  /** Shares the words of a telling out: folios up to the limit, and footnotes for the rest. */
+  shareWords(xp: number): { folios: number; footnotes: number } {
     const words = wordsFor(xp);
-    // Once the player has enough verses for the whole Index, the rest are worth more as echoes.
-    const verses = Math.min(
+    // Once the player has enough folios for the whole Index, the rest are worth more as footnotes.
+    const folios = Math.min(
       words,
-      this.versesKept(),
-      Math.max(0, INDEX_COST - this.versesEarned()),
+      this.foliosKept(),
+      Math.max(0, INDEX_COST - this.foliosEarned()),
     );
-    return { verses, echoes: words - verses };
+    return { folios, footnotes: words - folios };
   }
 
-  /** Marks a deed as done and gives its verses, or echoes if the Index needs no more verses. */
-  finishDeed({ id, verses }: Deed): void {
+  /** Marks a deed as done and gives its folios, or footnotes if the Index needs no more folios. */
+  finishDeed({ id, folios }: Deed): void {
     if (this.deedsDone().includes(id)) return;
     this.deedsDone.update((done) => [...done, id]);
-    const useful = Math.min(verses, Math.max(0, INDEX_COST - this.versesEarned()));
-    this.versesEarned.update((earned) => earned + useful);
-    this.echoesEarned.update((earned) => earned + verses - useful);
+    const useful = Math.min(folios, Math.max(0, INDEX_COST - this.foliosEarned()));
+    this.foliosEarned.update((earned) => earned + useful);
+    this.footnotesEarned.update((earned) => earned + folios - useful);
   }
 
   private earnWords(xp: number): void {
-    const { verses, echoes } = this.shareWords(xp);
-    this.versesEarned.update((earned) => earned + verses);
-    this.echoesEarned.update((earned) => earned + echoes);
+    const { folios, footnotes } = this.shareWords(xp);
+    this.foliosEarned.update((earned) => earned + folios);
+    this.footnotesEarned.update((earned) => earned + footnotes);
   }
 
   /** Gives the player what the run was worth. GameService then starts the next one. */
@@ -324,83 +341,85 @@ export class PrestigeService {
   /** Lets some time go by. */
   pass(seconds: number): void {
     this.runSeconds.update((passed) => passed + seconds);
-    this.breath.update((breath) => Math.min(this.maxBreaths(), breath + seconds / BREATH_SECONDS));
-    if (this.singing()) {
-      this.songSeconds.update((songs) => {
-        const next = { ...songs };
-        for (const { id } of SONGS) next[id] = Math.max(0, songs[id] - seconds);
+    this.candles.update((candles) =>
+      Math.min(this.maxCandles(), candles + seconds / CANDLE_SECONDS),
+    );
+    if (this.activeRituals()) {
+      this.ritualSeconds.update((rituals) => {
+        const next = { ...rituals };
+        for (const { id } of RITUALS) next[id] = Math.max(0, rituals[id] - seconds);
         return next;
       });
     }
   }
 
-  canSing(): boolean {
-    return this.rewrites() > 0 && this.breath() >= 1;
+  canPerform(): boolean {
+    return this.rewrites() > 0 && this.candles() >= 1;
   }
 
-  /** Uses a breath to start a song, or to make it last longer. */
-  sing({ id }: Song): void {
-    if (!this.canSing()) return;
-    this.breath.update((breath) => breath - 1);
-    this.songSeconds.update((songs) => ({ ...songs, [id]: songs[id] + SONG_SECONDS }));
+  /** Burns a candle to start a ritual, or to make it last longer. */
+  perform({ id }: Ritual): void {
+    if (!this.canPerform()) return;
+    this.candles.update((candles) => candles - 1);
+    this.ritualSeconds.update((rituals) => ({ ...rituals, [id]: rituals[id] + RITUAL_SECONDS }));
   }
 
-  leads(voice: VoiceId): boolean {
-    return this.leading().includes(voice);
+  hasPact(school: SchoolId): boolean {
+    return this.pacts().includes(school);
   }
 
-  /** Lets a voice lead. If that is one too many, the one that has led the longest stops. */
-  lead(voice: VoiceId): void {
-    if (this.leads(voice)) return;
-    const most = 1 + this.unlocks().secondVoice;
-    this.leading.update((leading) => [...leading, voice].slice(-most));
+  /** Makes a pact with a school. If that is one too many, the oldest pact ends. */
+  makePact(school: SchoolId): void {
+    if (this.hasPact(school)) return;
+    const most = 1 + this.unlocks().secondPact;
+    this.pacts.update((pacts) => [...pacts, school].slice(-most));
   }
 
-  /** How much a refrain adds now: 0.1 means 10% more. */
-  refrainBonus({ id, voice }: Refrain): number {
-    const level = Math.min(this.refrains()[id], this.awake());
-    return REFRAIN_STEP * level * (this.leads(voice) ? LEAD_FACTOR : 1);
+  /** How much a study adds now: 0.1 means 10% more. */
+  studyBonus({ id, school }: Study): number {
+    const level = Math.min(this.studies()[id], this.recalled());
+    return STUDY_STEP * level * (this.hasPact(school) ? PACT_FACTOR : 1);
   }
 
-  /** The echoes that the next level of a refrain costs, or null after the last one. */
-  raiseCost({ id }: Refrain): number | null {
-    const level = this.refrains()[id];
-    return level < MAX_REFRAIN_LEVEL ? refrainCost(level) : null;
+  /** The footnotes that the next level of a study costs, or null after the last one. */
+  raiseCost({ id }: Study): number | null {
+    const level = this.studies()[id];
+    return level < MAX_STUDY_LEVEL ? studyCost(level) : null;
   }
 
-  canRaise(refrain: Refrain): boolean {
-    const cost = this.raiseCost(refrain);
-    return this.unlocks().refrains > 0 && cost !== null && cost <= this.echoes();
+  canRaise(study: Study): boolean {
+    const cost = this.raiseCost(study);
+    return this.unlocks().studies > 0 && cost !== null && cost <= this.footnotes();
   }
 
-  raise(refrain: Refrain): void {
-    if (!this.canRaise(refrain)) return;
-    this.refrains.update((levels) => ({ ...levels, [refrain.id]: levels[refrain.id] + 1 }));
+  raise(study: Study): void {
+    if (!this.canRaise(study)) return;
+    this.studies.update((levels) => ({ ...levels, [study.id]: levels[study.id] + 1 }));
   }
 
-  /** The refrain with the lowest level. It is also the cheapest to raise. */
-  private lowestRefrain(): Refrain {
-    const levels = this.refrains();
-    return REFRAINS.reduce((lowest, each) => (levels[each.id] < levels[lowest.id] ? each : lowest));
+  /** The study with the lowest level. It is also the cheapest to raise. */
+  private lowestStudy(): Study {
+    const levels = this.studies();
+    return STUDIES.reduce((lowest, each) => (levels[each.id] < levels[lowest.id] ? each : lowest));
   }
 
   canRaiseLowest(): boolean {
-    return this.canRaise(this.lowestRefrain());
+    return this.canRaise(this.lowestStudy());
   }
 
-  /** Spends the echoes on the lowest refrain again and again, until there are too few left. */
+  /** Spends the footnotes on the lowest study again and again, until there are too few left. */
   raiseLowest(): void {
-    while (this.canRaiseLowest()) this.raise(this.lowestRefrain());
+    while (this.canRaiseLowest()) this.raise(this.lowestStudy());
   }
 
-  /** The verses that the next rank of an unlock costs, or null after the last one. */
+  /** The folios that the next rank of an unlock costs, or null after the last one. */
   unlockCost({ id, costs }: Unlock): number | null {
     return costs.at(this.unlocks()[id]) ?? null;
   }
 
   canUnlock(unlock: Unlock): boolean {
     const cost = this.unlockCost(unlock);
-    return cost !== null && cost <= this.verses();
+    return cost !== null && cost <= this.folios();
   }
 
   unlock(unlock: Unlock): void {
@@ -421,14 +440,14 @@ export class PrestigeService {
       challengesDone: this.challengesDone(),
       autoEquip: this.autoEquip(),
       autoBuy: this.autoBuy(),
-      versesEarned: this.versesEarned(),
-      echoesEarned: this.echoesEarned(),
+      foliosEarned: this.foliosEarned(),
+      footnotesEarned: this.footnotesEarned(),
       unlocks: this.unlocks(),
       runSeconds: this.runSeconds(),
-      refrains: this.refrains(),
-      leading: this.leading(),
-      breath: this.breath(),
-      songSeconds: this.songSeconds(),
+      studies: this.studies(),
+      pacts: this.pacts(),
+      candles: this.candles(),
+      ritualSeconds: this.ritualSeconds(),
       deedsDone: this.deedsDone(),
       knowsRunStart: this.knowsRunStart(),
     };
@@ -448,30 +467,30 @@ export class PrestigeService {
     this.challengesDone.set(readIds(CHALLENGES, saved?.challengesDone));
     this.autoEquip.set(saved?.autoEquip !== false);
     this.autoBuy.set(saved?.autoBuy !== false);
-    this.versesEarned.set(readCount(saved?.versesEarned));
-    this.echoesEarned.set(readCount(saved?.echoesEarned));
+    this.foliosEarned.set(readCount(saved?.foliosEarned));
+    this.footnotesEarned.set(readCount(saved?.footnotesEarned));
     const unlocks = { ...START_UNLOCKS };
     for (const { id, costs } of UNLOCKS)
       unlocks[id] = readCount(saved?.unlocks?.[id], costs.length);
     this.unlocks.set(unlocks);
     this.runSeconds.set(readSeconds(saved?.runSeconds));
-    // Older saves have no breath yet, so they start with as much as they can hold.
-    this.breath.set(Math.min(this.maxBreaths(), readSeconds(saved?.breath, this.maxBreaths())));
-    const songs = { ...START_SONGS };
-    for (const { id } of SONGS) songs[id] = readSeconds(saved?.songSeconds?.[id]);
-    this.songSeconds.set(songs);
+    // Older saves have no candles yet, so they start with as much as they can hold.
+    this.candles.set(Math.min(this.maxCandles(), readSeconds(saved?.candles, this.maxCandles())));
+    const rituals = { ...START_RITUALS };
+    for (const { id } of RITUALS) rituals[id] = readSeconds(saved?.ritualSeconds?.[id]);
+    this.ritualSeconds.set(rituals);
     this.deedsDone.set(readIds(DEEDS, saved?.deedsDone));
     this.knowsRunStart.set(saved?.knowsRunStart === true);
-    const refrains = { ...START_REFRAINS };
-    for (const { id } of REFRAINS) {
-      refrains[id] = readCount(saved?.refrains?.[id], MAX_REFRAIN_LEVEL);
+    const studies = { ...START_STUDIES };
+    for (const { id } of STUDIES) {
+      studies[id] = readCount(saved?.studies?.[id], MAX_STUDY_LEVEL);
     }
-    this.refrains.set(refrains);
-    this.leading.set([VOICES[0].id]);
-    for (const id of readIds(VOICES, saved?.leading)) this.lead(id);
-    // A save from before verses gets the words for each open seal, as if that run had only just
+    this.studies.set(studies);
+    this.pacts.set([SCHOOLS[0].id]);
+    for (const id of readIds(SCHOOLS, saved?.pacts)) this.makePact(id);
+    // A save from before folios existed gets the words for each open seal, as if that run had only just
     // reached the seal's goal.
-    if (saved && saved.versesEarned === undefined) {
+    if (saved && saved.foliosEarned === undefined) {
       for (const { level } of SEALS.slice(0, this.seals())) {
         this.earnWords(SKILLS.length * xpForLevel(level));
       }

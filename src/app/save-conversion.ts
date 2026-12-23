@@ -1,4 +1,9 @@
 import { ItemId, ResearchId, ResourceId, TaskId, UpgradeId } from './game.data';
+import { UnlockId } from './index.data';
+import { PrestigeData } from './prestige.service';
+import { RitualId } from './rituals.data';
+import { StudyId } from './studies.data';
+import { TotalId } from './totals.service';
 
 /**
  * Version 1 of the game had three tiers, and named each thing separately. Version 2 numbers the
@@ -57,10 +62,66 @@ const TASKS: Record<string, TaskId> = {
 };
 const RESEARCH: ResearchId[] = ['herbLore', 'steadyHands', 'attunement', 'masonry', 'deepStudy'];
 
+/**
+ * Version 3 gave the rewards of rewriting the myth magical and scholarly names instead of musical
+ * ones. These lists say what each old name in a version 2 save has become.
+ */
+const PRESTIGE: Record<string, keyof PrestigeData> = {
+  versesEarned: 'foliosEarned',
+  echoesEarned: 'footnotesEarned',
+  refrains: 'studies',
+  leading: 'pacts',
+  breath: 'candles',
+  songSeconds: 'ritualSeconds',
+};
+const UNLOCKS: Record<string, UnlockId> = {
+  refrains: 'studies',
+  deepBreath: 'extraCandle',
+  secondVoice: 'secondPact',
+};
+const STUDIES: Record<string, StudyId> = { runesong: 'runecraft' };
+const RITUALS: Record<string, RitualId> = {
+  reel: 'hourglass',
+  hearthsong: 'moonwell',
+  ballad: 'thirdEye',
+};
+const DEEDS: Record<string, string> = {
+  sing10: 'ritual10',
+  sing100: 'ritual100',
+  refrains12: 'studies12',
+  refrains120: 'studies120',
+  refrains240: 'studies240',
+};
+const TOTALS: Record<string, TotalId> = { sung: 'performed' };
+
 type Values = Record<string, unknown>;
 
+/** Brings a save from any version up to the newest layout, one version at a time. */
+export function convertSave(saved: Values): Values {
+  if (saved['version'] === 3) return saved;
+  return convertVersion2(saved['version'] === 2 ? saved : convertVersion1(saved));
+}
+
+/** Turns a version 2 save into the version 3 layout. */
+function convertVersion2(old: Values): Values {
+  const converted: Values = { ...old, version: 3 };
+  // A save from before totals or prestige existed must stay without them, so that load() can tell.
+  if (old['totals']) converted['totals'] = updateKeys(old['totals'], TOTALS);
+  if (old['prestige']) {
+    const prestige = updateKeys(old['prestige'], PRESTIGE);
+    converted['prestige'] = {
+      ...prestige,
+      unlocks: updateKeys(prestige['unlocks'], UNLOCKS),
+      studies: updateKeys(prestige['studies'], STUDIES),
+      ritualSeconds: updateKeys(prestige['ritualSeconds'], RITUALS),
+      deedsDone: asList(prestige['deedsDone']).map((id) => rename(id, DEEDS) ?? id),
+    };
+  }
+  return converted;
+}
+
 /** Turns a version 1 save into the version 2 layout. The game still checks every value after. */
-export function convertVersion1(old: Values): Values {
+function convertVersion1(old: Values): Values {
   return {
     ...old, // experience, enchantments' names and the time saved are the same in both versions
     version: 2,
@@ -84,6 +145,14 @@ function rename(id: unknown, names: Values): unknown {
   return typeof id === 'string' ? names[id] : undefined;
 }
 
+/** Gives some keys a new name, and keeps all the others as they are. */
+function updateKeys(values: unknown, names: Record<string, string>): Values {
+  return Object.fromEntries(
+    Object.entries(asValues(values)).map(([key, value]) => [names[key] ?? key, value]),
+  );
+}
+
+/** Gives every key its new name, and leaves out the ones that have none. */
 function renameKeys(values: unknown, names: Record<string, string>): Values {
   const renamed: Values = {};
   for (const [key, value] of Object.entries(asValues(values))) {

@@ -1,13 +1,15 @@
 import { Component, inject, signal } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
+import { ChoiceCards } from './choice-cards';
 import { GameService } from './game.service';
+import { PATHS, PATHS_CHAPTER, PathId } from './paths.data';
 import { BOOSTS, MAX_BOOST_RANK, SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
 import { StoryService } from './story.service';
 
 /** The Rewrite area: the seals, the button that starts a new run, and the glyph shop. */
 @Component({
-  imports: [AmountPipe],
+  imports: [AmountPipe, ChoiceCards],
   selector: 'app-rewrite',
   styleUrl: './rewrite.css',
   templateUrl: './rewrite.html',
@@ -19,11 +21,16 @@ export class Rewrite {
   protected readonly seals = SEALS;
   protected readonly boosts = BOOSTS;
   protected readonly maxRank = MAX_BOOST_RANK;
+  protected readonly paths = PATHS;
+  protected readonly pathsChapter = PATHS_CHAPTER;
+  /** The path that the player is choosing for the next run. */
+  protected readonly chosenPath = signal<PathId | null>(null);
   /** True after the first tap on Rewrite, so that one stray tap can't end the run. */
   protected readonly confirming = signal(false);
 
   protected rewrite(): void {
-    this.game.rewrite();
+    this.game.rewrite(this.chosenPath());
+    this.chosenPath.set(null);
     this.confirming.set(false);
   }
 }

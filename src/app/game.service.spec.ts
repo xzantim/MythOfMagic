@@ -892,4 +892,41 @@ describe('GameService', () => {
     }
     for (const { chapter } of SEALS) expect(chapter).toBeLessThanOrEqual(CHAPTERS.length);
   });
+
+  it('should change one run with a path, and keep its reward for ever', () => {
+    reach(LEVEL_55, 5);
+    game.rewrite('smith'); // paths open with chapter 6
+    expect(prestige().path()).toBe(null);
+
+    reach(LEVEL_55, 6);
+    game.rewrite('smith');
+    const staff = item('staff3');
+    expect(game.craftCost(staff).mana).toBe(staff.cost.mana! / 2);
+    expect(game.multipliers().xp).toBe(0.75);
+    giveEverything();
+    game.craft(staff);
+    for (let i = 0; i < 20; i++) game.improve(staff);
+    expect(game.improvements().staff3).toBe(15);
+    game.save();
+    reopenAfter(0);
+    expect(game.improvements().staff3).toBe(15);
+
+    reach(LEVEL_55, 6);
+    game.rewrite('enchanter');
+    expect(prestige().pathsDone()).toEqual(['smith']);
+    expect(game.craftCost(staff).mana).toBeCloseTo(staff.cost.mana! * 0.9);
+    giveEverything();
+    game.craft(staff);
+    game.enchant(staff, enchantment('power'));
+    expect(game.enchantmentBonus(staff)).toEqual({ id: 'magic', amount: 0.6 });
+    for (let i = 0; i < 20; i++) game.improve(staff);
+    expect(game.improvements().staff3).toBe(5);
+  });
+
+  it('should change what each source makes on the other paths', () => {
+    prestige().path.set('herbalist');
+    expect(game.multipliers()).toMatchObject({ herbalism: 3, magic: 0.5 });
+    prestige().path.set('forester');
+    expect(game.multipliers()).toMatchObject({ buildings: 3, taskSpeed: 0.9 });
+  });
 });

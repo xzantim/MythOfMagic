@@ -7,6 +7,12 @@
   take you further.
 </p>
 
+@if (prestige.currentPath(); as path) {
+  <p>
+    This telling is on the <strong>{{ path.name }}</strong> path. {{ path.description }}
+  </p>
+}
+
 @if (!game.canRewrite()) {
   <p class="hint">
     You can do this once all your skills are level {{ first.level }} and chapter
@@ -45,6 +51,12 @@
         </ul>
       </div>
     </div>
+    @if (prestige.canPickPath()) {
+      <h3>Pick a path for the next telling, if you like</h3>
+      <app-choice-cards [choices]="paths" [done]="prestige.pathsDone()" [(chosen)]="chosenPath" />
+    } @else {
+      <p class="hint">Chapter {{ pathsChapter }} opens paths: different ways to play a telling.</p>
+    }
     <div class="buttons">
       <button type="button" (click)="confirming.set(false)">Not yet</button>
       <button type="button" class="special" (click)="rewrite()">Start the new telling</button>

@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { PATHS, PATHS_CHAPTER, PathId, combineEffects } from './paths.data';
 import {
   BOOSTS,
   Boost,
@@ -19,6 +20,8 @@ export interface PrestigeData {
   seals: number;
   glyphsEarned: number;
   boosts: Record<BoostId, number>;
+  path: PathId | null;
+  pathsDone: PathId[];
 }
 
 const START_BOOSTS: Record<BoostId, number> = { insight: 0, resonance: 0, haste: 0, bounty: 0 };
@@ -40,6 +43,20 @@ export class PrestigeService {
   readonly glyphsEarned = signal(0);
   /** How many ranks of each boost the player has bought. */
   readonly boosts = signal(START_BOOSTS);
+
+  /** The path of this run, if the player picked one. */
+  readonly path = signal<PathId | null>(null);
+  /** The paths that have given their lasting reward. */
+  readonly pathsDone = signal<PathId[]>([]);
+  readonly currentPath = computed(() => PATHS.find(({ id }) => id === this.path()) ?? null);
+  readonly canPickPath = computed(() => this.story.finished() >= PATHS_CHAPTER);
+  /** Everything that this run's path and the finished ones change. */
+  readonly effects = computed(() =>
+    combineEffects([
+      this.currentPath()?.effects ?? {},
+      ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ reward }) => reward),
+    ]),
+  );
 
   readonly glyphs = computed(() => {
     const ranks = this.boosts();
@@ -90,6 +107,14 @@ export class PrestigeService {
     this.seals.update((seals) => seals + this.sealsReady(lowestLevel));
     this.glyphsEarned.update((earned) => earned + this.glyphsWaiting());
     this.rewrites.update((rewrites) => rewrites + 1);
+    const path = this.path();
+    if (path && !this.pathsDone().includes(path)) this.pathsDone.update((done) => [...done, path]);
+    this.path.set(null);
+  }
+
+  /** Sets the path for the run that is about to start. */
+  pickPath(path: PathId | null): void {
+    if (path === null || this.canPickPath()) this.path.set(path);
   }
 
   /** The glyphs that the next rank costs, or null after the last one. */
@@ -115,6 +140,8 @@ export class PrestigeService {
       seals: this.seals(),
       glyphsEarned: this.glyphsEarned(),
       boosts: this.boosts(),
+      path: this.path(),
+      pathsDone: this.pathsDone(),
     };
   }
 
@@ -126,6 +153,11 @@ export class PrestigeService {
     const boosts = { ...START_BOOSTS };
     for (const { id } of BOOSTS) boosts[id] = readCount(saved?.boosts?.[id], MAX_BOOST_RANK);
     this.boosts.set(boosts);
+    this.path.set(PATHS.find(({ id }) => id === saved?.path)?.id ?? null);
+    const done: unknown = saved?.pathsDone;
+    this.pathsDone.set(
+      Array.isArray(done) ? PATHS.map(({ id }) => id).filter((id) => done.includes(id)) : [],
+    );
   }
 }
 

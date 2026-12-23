@@ -18,6 +18,7 @@ import { BOOSTS, SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
 import { REFRAINS, RefrainId, echoesSpentOn, wakesAt } from './refrains.data';
 import { SAVE_KEY } from './save.service';
+import { SONGS, SongId } from './songs.data';
 import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
 import { TotalsService } from './totals.service';
@@ -662,6 +663,7 @@ describe('GameService', () => {
       crafted: 1,
       improved: 1,
       enchanted: 1,
+      sung: 0,
     });
   });
 
@@ -1160,5 +1162,45 @@ describe('GameService', () => {
     prestige().lead('hand');
     expect(game.multipliers().xp).toBeCloseTo(1.4);
     expect(game.multipliers().taskSpeed).toBeCloseTo(1.4);
+  });
+
+  const song = (id: SongId) => SONGS.find((each) => each.id === id)!;
+
+  it('should sing a song for ten minutes, using one of three breaths', () => {
+    game.sing(song('reel'));
+    expect(prestige().effects().taskSpeed).toBe(1); // songs start with the first rewrite
+
+    prestige().rewrites.set(1);
+    game.sing(song('reel'));
+    game.sing(song('ballad'));
+    expect(prestige().breath()).toBe(1);
+    expect(totals().sung).toBe(2);
+    expect(game.multipliers()).toMatchObject({ taskSpeed: 1.5, xp: 1.5 });
+    game.sing(song('reel')); // makes it last twice as long
+    game.sing(song('harvest')); // out of breath
+    expect(prestige().effects().gathering).toBe(1);
+
+    vi.advanceTimersByTime(10 * 60_000 + 1_000);
+    expect(game.multipliers()).toMatchObject({ taskSpeed: 1.5, xp: 1 });
+    game.save();
+    reopenAfter(10 * 60_000);
+    expect(game.multipliers().taskSpeed).toBe(1);
+    expect(prestige().breath()).toBeCloseTo(1, 1); // one for every 20 minutes
+    prestige().pass(24 * 3_600);
+    expect(prestige().breath()).toBe(3);
+    prestige().versesEarned.set(4);
+    game.unlock(unlock('deepBreath'));
+    prestige().pass(24 * 3_600);
+    expect(prestige().breath()).toBe(4);
+  });
+
+  it('should end a song at the right moment while the game is closed', () => {
+    prestige().rewrites.set(1);
+    game.owned.update((owned) => ({ ...owned, wisp: 1 }));
+    game.sing(song('hearthsong'));
+    game.save();
+    reopenAfter(3_600_000);
+    // 10 minutes at twice the mana, then 50 without the song.
+    expect(game.amounts().mana).toBeCloseTo(0.5 * 60 * (10 * 2 + 50));
   });
 });

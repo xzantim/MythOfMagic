@@ -1,4 +1,4 @@
-/** What a path, a challenge, an unlock or a refrain changes. Each number multiplies something, so 1 means no change. */
+/** What a path, a challenge, an unlock, a refrain or a song changes. Each number multiplies something, so 1 means no change. */
 export interface Effects {
   /** Mana from herbs and essence. */
   herbalism: number;

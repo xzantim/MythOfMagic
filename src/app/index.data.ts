@@ -1,5 +1,5 @@
 export type UnlockId =
-  'refrains' | 'memory' | 'headStart' | 'wideArms' | 'keptNotes' | 'secondVoice';
+  'refrains' | 'memory' | 'headStart' | 'wideArms' | 'keptNotes' | 'secondVoice' | 'deepBreath';
 
 /** Something to buy with verses in the Index. It lasts for ever, through every rewriting. */
 export interface Unlock {
@@ -50,6 +50,12 @@ export const UNLOCKS: Unlock[] = [
     name: 'Longer memory',
     description: 'Each telling keeps 4 more verses',
     costs: [4, 6, 8, 10],
+  },
+  {
+    id: 'deepBreath',
+    name: 'Deep breath',
+    description: 'You can hold one more breath for songs',
+    costs: [4, 6, 8],
   },
   {
     id: 'secondVoice',

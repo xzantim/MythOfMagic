@@ -3,16 +3,24 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Cost } from './cost';
 import { BONUS_NAMES, ItemId } from './game.data';
 import { GameService } from './game.service';
+import { Switch } from './switch';
+import { CraftingArea, ViewState } from './view-state';
 
 /** The Crafting area: make, improve and enchant items. */
 @Component({
-  imports: [Cost, PercentPipe],
+  imports: [Cost, PercentPipe, Switch],
   selector: 'app-crafting',
   templateUrl: './crafting.html',
 })
 export class Crafting {
   protected readonly game = inject(GameService);
+  protected readonly view = inject(ViewState);
   protected readonly bonusNames = BONUS_NAMES;
+  protected readonly areas: { id: CraftingArea; name: string }[] = [
+    { id: 'make', name: 'Make' },
+    { id: 'improve', name: 'Improve' },
+    { id: 'enchant', name: 'Enchant' },
+  ];
 
   private readonly chosenId = signal<ItemId | null>(null);
   /** The item to enchant: the one the player chose, or else their first item. */

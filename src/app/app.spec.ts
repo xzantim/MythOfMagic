@@ -37,7 +37,7 @@ describe('App', () => {
     for (const tab of tabs) {
       tab.click();
       await fixture.whenStable();
-      expect(activeTask()).toContain('Forage guam');
+      expect(activeTask()).toContain('Forage herbs');
     }
   });
 
@@ -60,7 +60,7 @@ describe('App', () => {
     await click('Pine staff');
     await click('Magic', 'nav');
     await click('Equipment', 'nav');
-    expect(text()).toContain('Enchant'); // still on Crafting after leaving the tab
+    expect(text()).toContain('Improve'); // still on Crafting after leaving the tab
 
     await click('Equipment');
     expect(text()).toContain('Hand: Pine staff');
@@ -79,7 +79,7 @@ describe('App', () => {
     const names = [...compiled.querySelectorAll('app-gather .card-name')].map((name) =>
       name.textContent?.trim(),
     );
-    expect(names).toEqual(['Forage guam', 'Forage marrentill', 'Forage tarromin']);
+    expect(names).toEqual(['Forage herbs', 'Forage moonpetals', 'Forage emberroots']);
     expect(compiled.querySelector('app-gather')?.textContent).toContain('Needs level 11');
   });
 });

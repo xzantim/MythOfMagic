@@ -6,7 +6,7 @@ import { GameService } from './game.service';
 import { Switch } from './switch';
 import { Batch, ViewState } from './view-state';
 
-/** A card for each action in a list. The Magic and Gather tabs both use it. */
+/** A card for each action in a list. The Magic tab uses it. */
 @Component({
   imports: [AmountPipe, Cost, Switch],
   selector: 'app-action-cards',

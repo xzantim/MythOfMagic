@@ -20,7 +20,7 @@ import { GameService } from './game.service';
       display: block;
     }
     .short {
-      color: #ffb3a7;
+      color: var(--warning);
     }
   `,
   template: `

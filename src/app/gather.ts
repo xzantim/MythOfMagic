@@ -1,6 +1,5 @@
 import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { ActionCards } from './action-cards';
 import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
 import { FAMILIES, RESOURCE_NAMES, SkillId, Task } from './game.data';
@@ -10,7 +9,7 @@ import { GatherArea, ViewState } from './view-state';
 
 /** The Gather tab: collect raw materials, refine them into essence, or process them. */
 @Component({
-  imports: [ActionCards, AmountPipe, Cost, DecimalPipe, PercentPipe, Switch],
+  imports: [AmountPipe, Cost, DecimalPipe, PercentPipe, Switch],
   selector: 'app-gather',
   templateUrl: './gather.html',
 })
@@ -30,8 +29,12 @@ export class Gather {
   );
   /** The skill that the open area trains. */
   protected readonly skill = computed(() => {
-    const id: SkillId = this.view.gatherArea() === 'refine' ? 'refining' : this.family().skill;
-    return this.game.skills.find((skill) => skill.id === id)!;
+    const skills: Record<GatherArea, SkillId> = {
+      gather: this.family().skill,
+      refine: 'refining',
+      process: 'processing',
+    };
+    return this.game.skills.find(({ id }) => id === skills[this.view.gatherArea()])!;
   });
   protected readonly progress = computed(() => this.game.levels()[this.skill().id]);
 
@@ -43,10 +46,6 @@ export class Gather {
     const reached = tasks.filter((task) => this.game.isUnlocked(task)).length;
     return tasks.slice(0, reached + 1);
   });
-
-  protected readonly processes = computed(() =>
-    this.game.processes.filter(({ raw }) => raw.startsWith(this.family().raw)),
-  );
 
   /** A task can always be stopped, but starting needs the level and the materials. */
   protected canToggle(task: Task): boolean {

@@ -18,7 +18,7 @@ export type RareId = 'feyDew' | 'amber' | 'roughGems';
 export type ResourceId = 'mana' | RawId | ProcessedId | EssenceId | RareId;
 
 export type FamilyId = 'plants' | 'wood' | 'metals';
-export type SkillId = 'foraging' | 'woodcutting' | 'mining' | 'refining';
+export type SkillId = 'foraging' | 'woodcutting' | 'mining' | 'refining' | 'processing';
 export type MagicId =
   | 'wisp'
   | 'lantern'
@@ -31,17 +31,65 @@ export type MagicId =
   | 'worldTree';
 export type BuildingLineId = 'garden' | 'camp' | 'mine' | 'tower';
 export type UpgradeId = MagicId | `${BuildingLineId}${Tier}`;
-export type ActionId = `${'consume' | 'process'}.${RawId}`;
-export type TaskId = `${'gather' | 'refine'}.${RawId}`;
+export type ActionId = `consume.${RawId}` | `channel.${EssenceId}`;
+export type TaskId = `${'gather' | 'refine' | 'process'}.${RawId}`;
 export type ResearchId =
-  'herbLore' | 'steadyHands' | 'attunement' | 'masonry' | 'deepStudy' | 'treasureSense';
-export type SlotId = 'hand' | 'body' | 'charm';
-export type ItemLineId = 'staff' | 'tools' | 'robe' | 'ring' | 'amulet';
+  | 'herbLore'
+  | 'steadyHands'
+  | 'attunement'
+  | 'masonry'
+  | 'deepStudy'
+  | 'treasureSense'
+  | 'greenThumb'
+  | 'forestry'
+  | 'geology'
+  | 'distillation'
+  | 'craftsmanship'
+  | 'thrift';
+export type SlotId = 'hand' | 'head' | 'body' | 'feet' | 'charm';
+export type ItemLineId =
+  | 'staff'
+  | 'tools'
+  | 'hood'
+  | 'circlet'
+  | 'robe'
+  | 'apron'
+  | 'boots'
+  | 'sandals'
+  | 'ring'
+  | 'amulet';
 export type ItemId = `${ItemLineId}${Tier}`;
-export type EnchantmentId = 'power' | 'swiftness' | 'insight' | 'fortune';
+export type EnchantmentId =
+  | 'power'
+  | 'alchemy'
+  | 'industry'
+  | 'verdance'
+  | 'timber'
+  | 'prospecting'
+  | 'purity'
+  | 'abundance'
+  | 'artisan'
+  | 'steadiness'
+  | 'swiftness'
+  | 'insight'
+  | 'fortune'
+  | 'thrift'
+  | 'scholar';
 
 /** The things that equipment, enchantments and research can improve. */
-export type BonusId = 'magic' | 'herbalism' | 'taskSpeed' | 'xp' | 'buildings' | 'rareFinds';
+export type BonusId =
+  | 'magic'
+  | 'herbalism'
+  | 'buildings'
+  | 'taskSpeed'
+  | 'xp'
+  | 'rareFinds'
+  | 'gathering' // all three gathering skills at once
+  | SkillId // more materials from one skill
+  | 'refineSuccess'
+  | 'steadiness'
+  | 'itemDiscount'
+  | 'researchDiscount';
 
 /** Amounts of some resources, such as a cost. Partial means it doesn't have to list them all. */
 export type Amounts = Partial<Record<ResourceId, number>>;
@@ -51,8 +99,10 @@ export interface Family {
   id: FamilyId;
   name: string;
   skill: SkillId;
-  /** The names of the nine tiers, lowest first. */
+  /** The names of the nine tiers, lowest first, as in "Oak" planks. */
   tiers: string[];
+  /** How a task or action names the tier: "Forage moonpetals", but "Chop oak". */
+  nameInTask: (tier: string) => string;
   /** The start of each id: 'plant' becomes 'plant1' for the first tier. */
   raw: 'plant' | 'log' | 'ore';
   processed: 'cloth' | 'plank' | 'bar';
@@ -105,7 +155,7 @@ export interface BuildingLine {
 export interface Action {
   id: ActionId;
   name: string;
-  /** The raw material it uses up. The action shows once the player can gather this. */
+  /** The action shows once the player can gather this. */
   raw: RawId;
   cost: Amounts;
   produces: ResourceId;
@@ -125,19 +175,20 @@ export interface Task {
   skill: SkillId;
   /** The skill level needed to start. */
   level: number;
-  /** What each loop uses up. Gathering uses nothing, and refining uses raw materials. */
+  /** The chance that a loop works at the level that unlocks it. Without one, it always works. */
+  successChance?: number;
+  /** What each loop uses up, even if it fails. Gathering uses nothing. */
   cost?: Amounts;
   /** Experience in the skill for each loop, before bonuses. */
   xp: number;
   /** How long one loop takes, before bonuses. */
   seconds: number;
   produces: ResourceId;
-  rare: RareId;
   /**
-   * The chance of the rare material in each loop, so 0.04 means 4%. Gathering finds it as an
-   * extra. Refining makes it instead of the essence.
+   * The rare material that a loop can give, and the chance of it, so 0.04 means 4%. Gathering
+   * finds it as an extra. Refining makes it instead of the essence. Processing has none.
    */
-  rareChance: number;
+  rare?: { id: RareId; chance: number };
 }
 
 /** An improvement: 0.25 means 25% better. */
@@ -190,8 +241,8 @@ export interface Enchanted {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Names. The materials follow RuneScape: its herbs, trees and ores, in the order that it unlocks
-// them. Pine stands in for its ordinary trees.
+// Names. The herbs are this game's own. The wood and metals follow RuneScape's trees and ores, in
+// the order that it unlocks them. Pine stands in for its ordinary trees.
 // ---------------------------------------------------------------------------------------------
 
 export const FAMILIES: Family[] = [
@@ -200,21 +251,22 @@ export const FAMILIES: Family[] = [
     name: 'Plants',
     skill: 'foraging',
     tiers: [
-      'Guam',
-      'Marrentill',
-      'Tarromin',
-      'Harralander',
-      'Ranarr',
-      'Irit',
-      'Kwuarm',
-      'Snapdragon',
-      'Torstol',
+      'Herb',
+      'Moonpetal',
+      'Emberroot',
+      'Frostfern',
+      'Starbloom',
+      'Wraithvine',
+      'Dragonthorn',
+      'Suncrown',
+      'Voidorchid',
     ],
+    nameInTask: (tier) => `${tier.toLowerCase()}s`,
     raw: 'plant',
     processed: 'cloth',
     essence: 'plantEssence',
     rare: 'feyDew',
-    rawSuffix: '',
+    rawSuffix: 's',
     processedSuffix: ' cloth',
     gatherVerb: 'Forage',
     processVerb: 'Weave',
@@ -224,6 +276,7 @@ export const FAMILIES: Family[] = [
     name: 'Wood',
     skill: 'woodcutting',
     tiers: ['Pine', 'Oak', 'Willow', 'Teak', 'Maple', 'Mahogany', 'Yew', 'Magic', 'Redwood'],
+    nameInTask: (tier) => tier.toLowerCase(),
     raw: 'log',
     processed: 'plank',
     essence: 'woodEssence',
@@ -248,6 +301,7 @@ export const FAMILIES: Family[] = [
       'Orichalcum',
       'Necrite',
     ],
+    nameInTask: (tier) => tier.toLowerCase(),
     raw: 'ore',
     processed: 'bar',
     essence: 'metalEssence',
@@ -265,22 +319,35 @@ export const SKILLS: Skill[] = [
   { id: 'woodcutting', name: 'Woodcutting' },
   { id: 'mining', name: 'Mining' },
   { id: 'refining', name: 'Refining' },
+  { id: 'processing', name: 'Processing' },
 ];
 
 export const SLOTS: Slot[] = [
   { id: 'hand', name: 'Hand' },
+  { id: 'head', name: 'Head' },
   { id: 'body', name: 'Body' },
+  { id: 'feet', name: 'Feet' },
   { id: 'charm', name: 'Charm' },
 ];
 
 /** What each bonus is called on screen. */
 export const BONUS_NAMES: Record<BonusId, string> = {
   magic: 'mana from Magic upgrades',
-  herbalism: 'mana from plants',
-  taskSpeed: 'gathering and refining speed',
-  xp: 'skill XP',
+  herbalism: 'mana from herbs and essence',
   buildings: 'building output',
+  taskSpeed: 'task speed',
+  xp: 'skill XP',
   rareFinds: 'chance of rare finds',
+  gathering: 'gathered materials',
+  foraging: 'herbs foraged',
+  woodcutting: 'logs chopped',
+  mining: 'ore mined',
+  refining: 'essence refined',
+  processing: 'goods processed',
+  refineSuccess: 'refining success',
+  steadiness: 'steadiness in mining and processing',
+  itemDiscount: 'discount on items',
+  researchDiscount: 'discount on research',
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -295,11 +362,43 @@ const GATHER_SECONDS = [10, 13, 16, 19, 22, 25, 28, 31, 34];
 const GATHER_XP = [10, 18, 32, 56, 95, 160, 260, 420, 680];
 const GATHER_RARE_CHANCE = [0.04, 0.045, 0.05, 0.055, 0.06, 0.065, 0.07, 0.075, 0.08];
 
-/** Refining is quicker than gathering, but uses up two raw materials each time. */
-const REFINE_COST = 2;
+/** Refining and processing use up this many raw materials each time. */
+const RAW_COST = 2;
 const REFINE_SECONDS = [6, 8, 10, 12, 14, 16, 18, 20, 22];
 const REFINE_XP = [12, 22, 40, 70, 120, 200, 330, 540, 880];
 const REFINE_RARE_CHANCE = [0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18];
+
+const PROCESS_SECONDS = [4, 5, 6, 7, 8, 9, 10, 11, 12];
+const PROCESS_XP = [8, 14, 24, 40, 66, 105, 170, 280, 440];
+
+/** The chance that a loop works at the level that unlocks it. Foraging and chopping never fail. */
+const REFINE_SUCCESS = 0.2;
+const MINE_SUCCESS = 0.85;
+const PROCESS_SUCCESS = 0.9;
+/** Each level above the one that a task needs adds this much to its chance. */
+export const SUCCESS_PER_LEVEL = 0.01;
+/** Refining also gets this much for every Refining level, so higher tiers don't start as badly. */
+export const REFINE_SUCCESS_PER_LEVEL = 0.004;
+/** Refining can always fail, however good the player is. */
+export const MAX_REFINE_SUCCESS = 0.9;
+/** Each level above the one needed makes refining and processing this much quicker. */
+export const SPEED_PER_LEVEL = 0.01;
+/** Each Processing level adds this much to the chance of making an extra one. */
+export const EXTRA_PER_PROCESSING_LEVEL = 0.005;
+/** A failed loop still teaches the player something. */
+export const FAILED_XP = 0.5;
+/** Discounts add together, but never go past this. */
+export const MAX_DISCOUNT = 0.6;
+
+/**
+ * Owning enough of an upgrade or building lets the player empower it, which doubles what all of
+ * them make. The price is the first one's cost, with the mana and the materials multiplied.
+ */
+export const EMPOWERMENTS = [
+  { owned: 10, mana: 10, materials: 3 },
+  { owned: 25, mana: 60, materials: 8 },
+  { owned: 50, mana: 1_500, materials: 25 },
+];
 
 /** Buying another of the same upgrade or building costs 15% more each time. */
 const COST_GROWTH = 1.15;
@@ -363,51 +462,64 @@ export const RESOURCE_NAMES = Object.fromEntries(
 export const TASKS: Task[] = [
   ...forEachMaterial<Task>((family, tier, name) => ({
     id: `gather.${rawId(family, tier)}`,
-    name: `${family.gatherVerb} ${name.toLowerCase()}`,
+    name: `${family.gatherVerb} ${family.nameInTask(name)}`,
     family: family.id,
     skill: family.skill,
     level: TIER_LEVELS[tier - 1],
     xp: GATHER_XP[tier - 1],
     seconds: GATHER_SECONDS[tier - 1],
     produces: rawId(family, tier),
-    rare: family.rare,
-    rareChance: GATHER_RARE_CHANCE[tier - 1],
+    successChance: family.skill === 'mining' ? MINE_SUCCESS : undefined,
+    rare: { id: family.rare, chance: GATHER_RARE_CHANCE[tier - 1] },
   })),
   ...forEachMaterial<Task>((family, tier, name) => ({
     id: `refine.${rawId(family, tier)}`,
-    name: `Refine ${name.toLowerCase()}`,
+    name: `Refine ${family.nameInTask(name)}`,
     family: family.id,
     skill: 'refining',
     level: TIER_LEVELS[tier - 1],
-    cost: { [rawId(family, tier)]: REFINE_COST },
+    cost: { [rawId(family, tier)]: RAW_COST },
     xp: REFINE_XP[tier - 1],
     seconds: REFINE_SECONDS[tier - 1],
     produces: essenceId(family, tier),
-    rare: family.rare,
-    rareChance: REFINE_RARE_CHANCE[tier - 1],
+    successChance: REFINE_SUCCESS,
+    rare: { id: family.rare, chance: REFINE_RARE_CHANCE[tier - 1] },
+  })),
+  ...forEachMaterial<Task>((family, tier, name) => ({
+    id: `process.${rawId(family, tier)}`,
+    name: `${family.processVerb} ${family.nameInTask(name)}`,
+    family: family.id,
+    skill: 'processing',
+    level: TIER_LEVELS[tier - 1],
+    cost: { [rawId(family, tier)]: RAW_COST, mana: manaPrice(5, 5, tier) },
+    xp: PROCESS_XP[tier - 1],
+    seconds: PROCESS_SECONDS[tier - 1],
+    produces: processedId(family, tier),
+    successChance: PROCESS_SUCCESS,
   })),
 ];
 
-/** Turns raw materials into cloth, planks and bars. */
-export const PROCESS_ACTIONS: Action[] = forEachMaterial((family, tier, name) => ({
-  id: `process.${rawId(family, tier)}`,
-  name: `${family.processVerb} ${name.toLowerCase()}`,
-  raw: rawId(family, tier),
-  cost: { [rawId(family, tier)]: 2, mana: manaPrice(5, 5, tier) },
-  produces: processedId(family, tier),
-  producesAmount: 1,
-}));
-
-/** Turns plants into mana. */
-export const CONSUME_ACTIONS: Action[] = TIERS.map((tier) => ({
-  id: `consume.${rawId(PLANTS, tier)}`,
-  name: `Consume ${PLANTS.tiers[tier - 1].toLowerCase()}`,
-  raw: rawId(PLANTS, tier),
-  cost: { [rawId(PLANTS, tier)]: 1 },
-  produces: 'mana',
-  producesAmount: 5 ** tier,
-  boostedBy: 'herbalism',
-}));
+/** Turns herbs and their essence into mana. Essence gives far more, because it is hard to make. */
+export const MAGIC_ACTIONS: Action[] = TIERS.flatMap<Action>((tier) => [
+  {
+    id: `consume.${rawId(PLANTS, tier)}`,
+    name: `Consume ${PLANTS.nameInTask(PLANTS.tiers[tier - 1])}`,
+    raw: rawId(PLANTS, tier),
+    cost: { [rawId(PLANTS, tier)]: 1 },
+    produces: 'mana',
+    producesAmount: 5 ** tier,
+    boostedBy: 'herbalism',
+  },
+  {
+    id: `channel.${essenceId(PLANTS, tier)}`,
+    name: `Channel ${PLANTS.tiers[tier - 1].toLowerCase()} essence`,
+    raw: rawId(PLANTS, tier),
+    cost: { [essenceId(PLANTS, tier)]: 1 },
+    produces: 'mana',
+    producesAmount: 12 * 5 ** tier,
+    boostedBy: 'herbalism',
+  },
+]);
 
 // Each tier of Magic costs 12 times the last and produces 5 times as much, so it is a step up that
 // takes longer to pay for itself: 30 seconds for a Wisp, and 9 hours for a World tree without
@@ -563,6 +675,63 @@ export const RESEARCH: Research[] = [
       [essenceId(WOOD, tier)]: 4 + 2 * tier,
     })),
   },
+  {
+    id: 'greenThumb',
+    name: 'Green thumb',
+    bonus: { id: 'foraging', amount: 0.05 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(300, 6, tier),
+      [rawId(PLANTS, tier)]: 10 + 5 * tier,
+    })),
+  },
+  {
+    id: 'forestry',
+    name: 'Forestry',
+    bonus: { id: 'woodcutting', amount: 0.05 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(300, 6, tier),
+      [rawId(WOOD, tier)]: 10 + 5 * tier,
+    })),
+  },
+  {
+    id: 'geology',
+    name: 'Geology',
+    bonus: { id: 'mining', amount: 0.05 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(300, 6, tier),
+      [rawId(METALS, tier)]: 10 + 5 * tier,
+    })),
+  },
+  {
+    id: 'distillation',
+    name: 'Distillation',
+    bonus: { id: 'refineSuccess', amount: 0.03 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(800, 6, tier),
+      [rawId(PLANTS, tier)]: 8 + 2 * tier,
+      [processedId(METALS, tier)]: 2 + tier,
+    })),
+  },
+  {
+    id: 'craftsmanship',
+    name: 'Craftsmanship',
+    bonus: { id: 'processing', amount: 0.04 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(800, 6, tier),
+      [processedId(WOOD, tier)]: 4 + 2 * tier,
+      [processedId(PLANTS, tier)]: 2 + tier,
+    })),
+  },
+  {
+    id: 'thrift',
+    name: 'Thrift',
+    bonus: { id: 'itemDiscount', amount: 0.03 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(1_200, 6, tier),
+      [processedId(PLANTS, tier)]: 4 + 2 * tier,
+      [processedId(METALS, tier)]: 2 + tier,
+    })),
+  },
 ];
 
 /** Makes the nine tiers of one kind of item. */
@@ -585,8 +754,7 @@ function itemLine(
   }));
 }
 
-// Staffs and tools share the hand slot, and rings and amulets share the charm slot, so the player
-// chooses between mana and speed.
+// Every slot has two kinds of item, so the player always has a choice to make.
 export const ITEMS: Item[] = [
   ...itemLine('staff', 'hand', WOOD, 'magic', [0.25, 0.6, 1.2, 2, 3, 4.2, 5.6, 7.2, 9], (tier) => ({
     [processedId(WOOD, tier)]: 3 + 2 * tier,
@@ -602,6 +770,46 @@ export const ITEMS: Item[] = [
       [processedId(WOOD, tier)]: 2 + tier,
       [processedId(METALS, tier)]: 3 + tier,
     }),
+  ),
+  ...itemLine(
+    'hood',
+    'head',
+    PLANTS,
+    'herbalism',
+    [0.25, 0.5, 0.8, 1.2, 1.6, 2.1, 2.7, 3.3, 4],
+    (tier) => ({ [processedId(PLANTS, tier)]: 4 + tier }),
+  ),
+  ...itemLine(
+    'circlet',
+    'head',
+    METALS,
+    'refineSuccess',
+    [0.08, 0.11, 0.14, 0.17, 0.2, 0.23, 0.26, 0.29, 0.32],
+    (tier) => ({ [processedId(METALS, tier)]: 3 + tier, feyDew: tier }),
+  ),
+  ...itemLine(
+    'apron',
+    'body',
+    PLANTS,
+    'processing',
+    [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48, 0.55],
+    (tier) => ({ [processedId(PLANTS, tier)]: 4 + tier }),
+  ),
+  ...itemLine(
+    'boots',
+    'feet',
+    METALS,
+    'gathering',
+    [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48, 0.55],
+    (tier) => ({ [processedId(PLANTS, tier)]: 2 + tier, [processedId(METALS, tier)]: 2 + tier }),
+  ),
+  ...itemLine(
+    'sandals',
+    'feet',
+    WOOD,
+    'buildings',
+    [0.15, 0.35, 0.55, 0.75, 0.95, 1.15, 1.35, 1.55, 1.75],
+    (tier) => ({ [processedId(PLANTS, tier)]: 2 + tier, [processedId(WOOD, tier)]: 3 + tier }),
   ),
   ...itemLine(
     'robe',
@@ -628,7 +836,18 @@ export const ITEMS: Item[] = [
     (tier) => ({ [processedId(METALS, tier)]: 3 + tier, roughGems: tier }),
   ),
 ];
-export const ITEM_LINES: ItemLineId[] = ['staff', 'tools', 'robe', 'ring', 'amulet'];
+export const ITEM_LINES: ItemLineId[] = [
+  'staff',
+  'tools',
+  'hood',
+  'circlet',
+  'robe',
+  'apron',
+  'boots',
+  'sandals',
+  'ring',
+  'amulet',
+];
 
 /** Makes an enchantment. Level 1 uses essence from tier 1, level 2 from tier 2, and so on. */
 function enchantment(
@@ -652,11 +871,23 @@ function enchantment(
   };
 }
 
+// There is at least one for each skill and each kind of thing to do.
 export const ENCHANTMENTS: Enchantment[] = [
-  enchantment('power', 'Power', { id: 'magic', amount: 0.2 }, [METALS]),
-  enchantment('swiftness', 'Swiftness', { id: 'taskSpeed', amount: 0.05 }, [WOOD]),
-  enchantment('insight', 'Insight', { id: 'xp', amount: 0.1 }, [PLANTS]),
+  enchantment('power', 'Power', { id: 'magic', amount: 0.3 }, [METALS]),
+  enchantment('alchemy', 'Alchemy', { id: 'herbalism', amount: 0.25 }, [PLANTS]),
+  enchantment('industry', 'Industry', { id: 'buildings', amount: 0.2 }, [WOOD]),
+  enchantment('verdance', 'Verdance', { id: 'foraging', amount: 0.08 }, [PLANTS]),
+  enchantment('timber', 'Timber', { id: 'woodcutting', amount: 0.08 }, [WOOD]),
+  enchantment('prospecting', 'Prospecting', { id: 'mining', amount: 0.08 }, [METALS]),
+  enchantment('purity', 'Purity', { id: 'refineSuccess', amount: 0.05 }, [PLANTS]),
+  enchantment('abundance', 'Abundance', { id: 'refining', amount: 0.08 }, [PLANTS, METALS]),
+  enchantment('artisan', 'Artisan', { id: 'processing', amount: 0.06 }, [WOOD]),
+  enchantment('steadiness', 'Steadiness', { id: 'steadiness', amount: 0.25 }, [METALS]),
+  enchantment('swiftness', 'Swiftness', { id: 'taskSpeed', amount: 0.08 }, [WOOD]),
+  enchantment('insight', 'Insight', { id: 'xp', amount: 0.12 }, [PLANTS]),
   enchantment('fortune', 'Fortune', { id: 'rareFinds', amount: 0.25 }, [PLANTS, WOOD, METALS]),
+  enchantment('thrift', 'Thrift', { id: 'itemDiscount', amount: 0.03 }, [WOOD, METALS]),
+  enchantment('scholar', 'Scholar', { id: 'researchDiscount', amount: 0.04 }, [PLANTS, WOOD]),
 ];
 
 // ---------------------------------------------------------------------------------------------

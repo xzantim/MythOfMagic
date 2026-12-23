@@ -1,6 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EnchantmentId, ItemId, ResourceId, TIER_LEVELS, TaskId, levelProgress } from './game.data';
+import {
+  BONUS_NAMES,
+  BonusId,
+  EnchantmentId,
+  ItemId,
+  ResourceId,
+  TIER_LEVELS,
+  TaskId,
+  levelProgress,
+} from './game.data';
 import { GameService } from './game.service';
 import { SAVE_KEY } from './save.service';
 
@@ -19,12 +28,12 @@ describe('GameService', () => {
     vi.restoreAllMocks();
   });
 
-  /** Forage and consume guam until the player has 20 mana. */
+  /** Forage and consume herbs until the player has 20 mana. */
   function earnTwentyMana(): void {
     game.toggleTask(game.tasks[0]);
     vi.advanceTimersByTime(40_500);
     game.toggleTask(game.tasks[0]);
-    for (let i = 0; i < 4; i++) game.do(game.consumes[0]);
+    for (let i = 0; i < 4; i++) game.do(game.actions[0]);
   }
 
   it('should start with nothing and no mana regeneration', () => {
@@ -33,7 +42,7 @@ describe('GameService', () => {
     expect(game.canAfford(game.cost(game.upgrades[0]))).toBe(false);
   });
 
-  it('should forage 1 guam every 10 seconds until stopped', () => {
+  it('should forage 1 herb every 10 seconds until stopped', () => {
     game.toggleTask(game.tasks[0]);
     expect(game.rate('plant1')).toBe(0.1);
     vi.advanceTimersByTime(9_500);
@@ -48,9 +57,9 @@ describe('GameService', () => {
     expect(game.amounts().plant1).toBe(2);
   });
 
-  it('should turn 1 guam into 5 mana', () => {
-    const consume = game.consumes[0];
-    game.do(consume); // no guam yet, so nothing happens
+  it('should turn 1 herb into 5 mana', () => {
+    const consume = game.actions[0];
+    game.do(consume); // no herbs yet, so nothing happens
     expect(game.amounts()).toMatchObject({ mana: 0, plant1: 0 });
 
     game.toggleTask(game.tasks[0]);
@@ -123,7 +132,7 @@ describe('GameService', () => {
     expect(game.amounts().mana).toBeCloseTo(5 + 3_604 * 0.5);
     expect(game.amounts().plant1).toBe(360);
     expect(game.taskElapsed()).toBeCloseTo(4);
-    expect(game.log()[0]).toMatch(/away for 1h 0m: .*Mana, \+360 Guam/);
+    expect(game.log()[0]).toMatch(/away for 1h 0m: .*Mana, \+360 Herbs/);
   });
 
   it('should not go backwards if the clock was set back', () => {
@@ -199,9 +208,9 @@ describe('GameService', () => {
     const herbLore = game.research[0];
     give({ mana: 350, plant1: 21 });
     game.learn(herbLore);
-    game.learn(herbLore); // rank 2 needs marrentill, so nothing happens
+    game.learn(herbLore); // rank 2 needs moonpetals, so nothing happens
     expect(game.amounts()).toMatchObject({ mana: 200, plant1: 11 });
-    game.do(game.consumes[0]);
+    game.do(game.actions[0]);
     expect(game.amounts().mana).toBe(207.5);
 
     giveEverything();
@@ -234,9 +243,9 @@ describe('GameService', () => {
   it('should gather faster with tools', () => {
     give({ mana: 150, plank1: 3, bar1: 4 });
     game.craft(item('tools1'));
-    game.toggleTask(task('gather.ore1'));
+    game.toggleTask(task('gather.log1'));
     vi.advanceTimersByTime(60_500);
-    expect(game.amounts().ore1).toBe(7); // 12 seconds of work every 10 seconds
+    expect(game.amounts().log1).toBe(7); // 12 seconds of work every 10 seconds
   });
 
   it('should keep skills, research and equipment in the save', () => {
@@ -246,7 +255,7 @@ describe('GameService', () => {
     give({ mana: 1_000, plank1: 2, bar1: 1, roughGems: 1, metalEssence1: 3 });
     game.improve(item('staff1'));
     game.enchant(item('staff1'), enchantment('power'));
-    game.toggleTask(task('gather.ore1'));
+    game.toggleTask(task('gather.log1'));
     vi.advanceTimersByTime(20_500);
     game.save();
 
@@ -255,8 +264,8 @@ describe('GameService', () => {
     expect(game.isEquipped(item('staff1'))).toBe(true);
     expect(game.itemName(item('staff1'))).toBe('Pine staff +1');
     expect(game.enchantmentName(item('staff1'))).toBe('Power 1');
-    expect(game.xp().mining).toBe(3_620);
-    expect(game.log()[0]).toMatch(/Mining level \d+/);
+    expect(game.xp().woodcutting).toBe(3_620);
+    expect(game.log()[0]).toMatch(/Woodcutting level \d+/);
   });
 
   it('should load a save from before skills and equipment', () => {
@@ -302,7 +311,13 @@ describe('GameService', () => {
     expect(game.amounts()).toMatchObject({ plant1: 7, plant2: 6, plant3: 5, log3: 4, bar2: 3 });
     expect(game.owned()).toMatchObject({ wisp: 12, leyLine: 2, tower1: 3 });
     expect(game.activeTask()?.name).toBe('Mine silver');
-    expect(game.xp()).toEqual({ foraging: 500, woodcutting: 0, mining: 1_600, refining: 0 });
+    expect(game.xp()).toEqual({
+      foraging: 500,
+      woodcutting: 0,
+      mining: 1_600,
+      refining: 0,
+      processing: 0,
+    });
     expect(game.ranks()).toMatchObject({ herbLore: 1, masonry: 1, attunement: 0 });
     expect(game.itemName(item('staff3'))).toBe('Willow staff +4');
     expect(game.isEquipped(item('staff3'))).toBe(true);
@@ -366,15 +381,15 @@ describe('GameService', () => {
     const power = enchantment('power');
     expect(game.enchantCost(staff, power)).toEqual({ mana: 300, metalEssence1: 3, roughGems: 1 });
     game.enchant(staff, power);
-    expect(game.multipliers().magic).toBeCloseTo(1.45);
+    expect(game.multipliers().magic).toBeCloseTo(1.55);
     expect(game.enchantCost(staff, power)).toMatchObject({ metalEssence2: 4, roughGems: 2 });
     for (let i = 0; i < 20; i++) game.enchant(staff, power);
     expect(game.enchantmentName(staff)).toBe('Power 9');
-    expect(game.multipliers().magic).toBeCloseTo(1.25 + 1.8);
+    expect(game.multipliers().magic).toBeCloseTo(1.25 + 2.7);
 
     game.enchant(staff, enchantment('swiftness')); // replaces Power
     expect(game.multipliers().magic).toBeCloseTo(1.25);
-    expect(game.multipliers().taskSpeed).toBeCloseTo(1.05);
+    expect(game.multipliers().taskSpeed).toBeCloseTo(1.08);
     game.toggleEquipped(staff);
     expect(game.multipliers().taskSpeed).toBe(1);
   });
@@ -393,7 +408,7 @@ describe('GameService', () => {
     expect(game.amounts().amber).toBe(41);
   });
 
-  it('should refine two raw materials into one essence, and stop when they run out', () => {
+  it('should use up materials on every refining loop, but often fail', () => {
     const refine = task('refine.ore1');
     give({ ore1: 1 });
     game.toggleTask(refine); // needs two, so it doesn't start
@@ -401,17 +416,23 @@ describe('GameService', () => {
 
     give({ ore1: 5 });
     game.toggleTask(refine);
+    expect(game.successChance(refine)).toBeCloseTo(0.2);
+    vi.mocked(Math.random).mockReturnValue(0.79); // the chance is 20%, so 0.8 and up works
     vi.advanceTimersByTime(6_500);
-    expect(game.amounts()).toMatchObject({ ore1: 3, metalEssence1: 1, roughGems: 0 });
-    expect(game.xp().refining).toBe(12);
-    vi.advanceTimersByTime(60_000);
-    expect(game.amounts()).toMatchObject({ ore1: 1, metalEssence1: 2 });
+    expect(game.amounts()).toMatchObject({ ore1: 3, metalEssence1: 0, roughGems: 0 });
+    expect(game.lastResult()).toBe('failed');
+    expect(game.xp().refining).toBe(6); // half as much for a failure
+
+    vi.mocked(Math.random).mockReturnValue(0.85);
+    vi.advanceTimersByTime(6_000);
+    expect(game.amounts()).toMatchObject({ ore1: 1, metalEssence1: 1 });
+    expect(game.xp().refining).toBe(18);
     expect(game.activeTask()).toBe(null);
     expect(game.log()[0]).toContain('Stopped: Refine copper');
   });
 
   it('should sometimes refine a rare material instead of essence', () => {
-    vi.mocked(Math.random).mockReturnValue(0.95); // the chance is 10%, so 0.9 and up makes one
+    vi.mocked(Math.random).mockReturnValue(0.95); // it works, and 0.9 and up gives a gem
     give({ ore1: 2 });
     game.toggleTask(task('refine.ore1'));
     vi.advanceTimersByTime(6_500);
@@ -419,40 +440,122 @@ describe('GameService', () => {
   });
 
   it('should not refine more than the player had while the game was closed', () => {
-    give({ log1: 41 });
+    give({ log1: 201 });
     game.toggleTask(task('refine.log1'));
     game.save();
-    reopenAfter(3_600_000);
+    reopenAfter(3_600_000); // 100 loops, 20 work, and 2 of those give amber
     expect(game.amounts()).toMatchObject({ log1: 1, woodEssence1: 18, amber: 2 });
-    expect(game.xp().refining).toBe(240);
+    expect(game.xp().refining).toBe(20 * 12 + 80 * 6);
     expect(game.activeTask()).toBe(null);
   });
 
-  it('should process one, several or as many as the player can afford', () => {
-    const smelt = game.processes.find(({ id }) => id === 'process.ore1')!;
-    give({ ore1: 50, mana: 1_000 });
-    game.do(smelt);
-    expect(game.amounts()).toMatchObject({ ore1: 48, bar1: 1, mana: 995 });
-    game.do(smelt, 10);
-    expect(game.amounts()).toMatchObject({ ore1: 28, bar1: 11, mana: 945 });
-    game.do(smelt, Infinity);
-    expect(game.amounts()).toMatchObject({ ore1: 0, bar1: 25, mana: 875 });
-    game.do(smelt, Infinity); // nothing left, so nothing happens
-    expect(game.amounts().bar1).toBe(25);
+  it('should process materials as a task, using mana too', () => {
+    const smelt = task('process.ore1');
+    vi.mocked(Math.random).mockReturnValue(0.5);
+    give({ ore1: 50, mana: 12 }); // mana for two bars
+    game.toggleTask(smelt);
+    vi.advanceTimersByTime(60_000);
+    expect(game.amounts()).toMatchObject({ ore1: 46, bar1: 2, mana: 2 });
+    expect(game.xp().processing).toBe(16);
+    expect(game.activeTask()).toBe(null);
+  });
+
+  it('should repeat a Magic action, or do as many as the player can afford', () => {
+    give({ plant1: 25 });
+    game.do(game.actions[0], 10);
+    expect(game.amounts()).toMatchObject({ plant1: 15, mana: 50 });
+    game.do(game.actions[0], Infinity);
+    expect(game.amounts()).toMatchObject({ plant1: 0, mana: 125 });
+    game.do(game.actions[0], Infinity); // nothing left, so nothing happens
+    expect(game.amounts().mana).toBe(125);
+  });
+
+  it('should refine and process quicker, more safely and with more output at higher levels', () => {
+    const refine = task('refine.ore1');
+    const smelt = task('process.ore1');
+    const before = [refine, smelt].map((each) => ({
+      seconds: game.loopSeconds(each),
+      success: game.successChance(each),
+    }));
+    game.xp.update((xp) => ({ ...xp, refining: 1e4, processing: 1e4 }));
+    [refine, smelt].forEach((each, index) => {
+      expect(game.loopSeconds(each)).toBeLessThan(before[index].seconds);
+      expect(game.successChance(each)).toBeGreaterThan(before[index].success);
+    });
+    expect(game.taskYield(smelt)).toBeGreaterThan(1);
+  });
+
+  it('should never let refining be certain, and never fail at foraging or chopping', () => {
+    game.xp.update((xp) => ({ ...xp, refining: 1e12, mining: 1e12 }));
+    game.ranks.update((ranks) => ({ ...ranks, distillation: 9 }));
+    expect(game.successChance(task('refine.ore1'))).toBe(0.9);
+    expect(game.successChance(task('gather.ore1'))).toBe(1);
+    expect(game.successChance(task('gather.plant9'))).toBe(1);
+    expect(game.successChance(task('gather.log9'))).toBe(1);
+  });
+
+  it('should give extra materials by chance from a yield bonus', () => {
+    game.ranks.update((ranks) => ({ ...ranks, forestry: 9 })); // 45% extra
+    vi.mocked(Math.random).mockReturnValue(0.6); // 1.45 + 0.6 reaches 2
+    game.toggleTask(task('gather.log1'));
+    vi.advanceTimersByTime(10_500);
+    expect(game.amounts().log1).toBe(2);
+  });
+
+  it('should empower an upgrade once the player owns enough', () => {
+    const wisp = game.upgrades[0];
+    give({ mana: 1e6 });
+    for (let i = 0; i < 9; i++) game.buy(wisp);
+    game.empower(wisp); // needs 10
+    expect(game.output(wisp)).toBe(0.5);
+    game.buy(wisp);
+    expect(game.nextEmpowerment(wisp)).toEqual({ owned: 10, cost: { mana: 150 } });
+    game.empower(wisp);
+    game.empower(wisp); // the next one needs 25
+    expect(game.output(wisp)).toBe(1);
+
+    game.save();
+    reopenAfter(0);
+    expect(game.empowered().wisp).toBe(1);
+  });
+
+  it('should take discounts off items and research, up to a limit', () => {
+    const staff = item('staff1');
+    expect(game.craftCost(staff)).toEqual(staff.cost);
+    game.ranks.update((ranks) => ({ ...ranks, thrift: 9 })); // 27%
+    expect(game.craftCost(staff).mana).toBe(110);
+
+    openSave({
+      version: 2,
+      crafted: ['staff1', 'hood1', 'robe1'],
+      equipped: { hand: 'staff1', head: 'hood1', body: 'robe1' },
+      enchanted: {
+        staff1: { id: 'scholar', level: 9 },
+        hood1: { id: 'scholar', level: 9 },
+        robe1: { id: 'scholar', level: 9 },
+      },
+    });
+    expect(game.researchCost(game.research[0])!.mana).toBe(60); // 150, less 60% at most
+  });
+
+  it('should have an enchantment for every kind of bonus except all gathering at once', () => {
+    const covered = new Set(game.enchantments.map(({ bonus }) => bonus.id));
+    const missing = Object.keys(BONUS_NAMES).filter((id) => !covered.has(id as BonusId));
+    expect(missing).toEqual(['gathering']);
   });
 
   it('should have nine tiers of everything, each needing a bigger step up in level', () => {
     for (const list of [
       game.upgrades,
-      game.consumes,
+      game.actions.filter(({ id }) => id.startsWith('consume')),
       ...game.buildingLines.map(({ tiers }) => tiers),
       ...game.research.map(({ costs }) => costs),
       ...game.enchantments.map(({ costs }) => costs),
     ]) {
       expect(list.length).toBe(9);
     }
-    expect(game.items.length).toBe(5 * 9);
-    expect(game.tasks.length).toBe(2 * 3 * 9);
+    expect(game.items.length).toBe(10 * 9);
+    expect(game.tasks.length).toBe(3 * 3 * 9);
     const gaps = TIER_LEVELS.slice(1).map((level, index) => level - TIER_LEVELS[index]);
     expect(gaps).toEqual([4, 6, 8, 10, 12, 14, 16, 18]);
   });
@@ -466,7 +569,12 @@ describe('GameService', () => {
     expect(game.nextItems().map(({ id }) => id)).toEqual([
       'staff2',
       'tools1',
+      'hood1',
+      'circlet1',
       'robe1',
+      'apron1',
+      'boots1',
+      'sandals1',
       'ring1',
       'amulet4',
     ]);

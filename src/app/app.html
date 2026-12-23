@@ -13,16 +13,29 @@
         [attr.aria-current]="tab === activeTab() ? 'page' : null"
         (click)="activeTab.set(tab)"
       >
-        {{ tab }}
+        <app-tab-icon [tab]="tab" />
+        <span>{{ tab }}</span>
       </button>
     }
   </nav>
+
+  <!-- Only on phones, where the resource list scrolls out of view. -->
+  <div class="mana-line">
+    <span>Mana</span>
+    <strong>{{ floor(game.amounts().mana) | amount }}</strong>
+    <span class="rate">+{{ game.rate('mana') | amount }}/s</span>
+  </div>
 
   <!-- Outside the tab content, so it shows whichever tab is open. -->
   <section class="active-task" aria-label="Active task">
     @if (game.activeTask(); as task) {
       <span class="task-name">{{ task.name }}</span>
-      <span class="task-reward"> +1 {{ names[task.produces] }} in {{ secondsLeft() }}s </span>
+      <span class="task-reward">
+        {{ names[task.produces] }} in {{ secondsLeft() }}s
+        @if (game.lastResult(); as result) {
+          <span [class.risky]="result === 'failed'">(last: {{ result }})</span>
+        }
+      </span>
       <progress
         aria-label="Active task progress"
         [value]="game.taskElapsed()"
@@ -60,11 +73,7 @@
 
   <main>
     @if (activeTab() === 'Magic') {
-      <h2>Actions</h2>
-      <app-action-cards [actions]="game.consumes" />
-
-      <h2>Upgrades</h2>
-      <app-upgrade-cards [upgrades]="game.upgrades" />
+      <app-magic />
     } @else if (activeTab() === 'Gather') {
       <app-gather />
     } @else if (activeTab() === 'Buildings') {

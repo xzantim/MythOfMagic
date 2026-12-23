@@ -6,10 +6,12 @@ import {
   BUILDING_LINES,
   Bonus,
   BonusId,
-  CONSUME_ACTIONS,
+  EMPOWERMENTS,
   ENCHANTMENTS,
   Enchanted,
   Enchantment,
+  EXTRA_PER_PROCESSING_LEVEL,
+  FAILED_XP,
   IMPROVEMENT_COST,
   IMPROVEMENT_COST_GROWTH,
   IMPROVEMENT_STEP,
@@ -18,9 +20,12 @@ import {
   Item,
   ItemId,
   LevelProgress,
+  MAGIC_ACTIONS,
   MAGIC_UPGRADES,
+  MAX_DISCOUNT,
   MAX_IMPROVEMENTS,
-  PROCESS_ACTIONS,
+  MAX_REFINE_SUCCESS,
+  REFINE_SUCCESS_PER_LEVEL,
   RESEARCH,
   RESOURCES,
   Research,
@@ -29,6 +34,8 @@ import {
   ResourceId,
   SKILLS,
   SLOTS,
+  SPEED_PER_LEVEL,
+  SUCCESS_PER_LEVEL,
   SkillId,
   SlotId,
   TASKS,
@@ -55,6 +62,7 @@ interface SaveData {
   savedAt: number;
   amounts: Record<ResourceId, number>;
   owned: Record<UpgradeId, number>;
+  empowered: Record<UpgradeId, number>;
   activeTaskId: TaskId | null;
   taskElapsed: number;
   xp: Record<SkillId, number>;
@@ -79,7 +87,13 @@ const START_AMOUNTS = zeroForEach(RESOURCES);
 const START_OWNED = zeroForEach(UPGRADES);
 const START_XP = zeroForEach(SKILLS);
 const START_RANKS = zeroForEach(RESEARCH);
-const START_EQUIPPED: Equipped = { hand: null, body: null, charm: null };
+const START_EQUIPPED: Equipped = {
+  hand: null,
+  head: null,
+  body: null,
+  feet: null,
+  charm: null,
+};
 const START_IMPROVEMENTS = zeroForEach(ITEMS);
 const START_LOG = 'A wisp drifts in from the dark...';
 
@@ -92,8 +106,7 @@ export class GameService {
   readonly skills = SKILLS;
   readonly upgrades = MAGIC_UPGRADES;
   readonly buildingLines = BUILDING_LINES;
-  readonly consumes = CONSUME_ACTIONS;
-  readonly processes = PROCESS_ACTIONS;
+  readonly actions = MAGIC_ACTIONS;
   readonly tasks = TASKS;
   readonly research = RESEARCH;
   readonly slots = SLOTS;
@@ -103,6 +116,8 @@ export class GameService {
   // The player starts with nothing, so foraging is the only way to begin.
   readonly amounts = signal(START_AMOUNTS);
   readonly owned = signal(START_OWNED);
+  /** How many times the player has empowered each upgrade and building. */
+  readonly empowered = signal(START_OWNED);
   readonly activeTaskId = signal<TaskId | null>(null);
   /** The active task's details. Angular works this out again whenever activeTaskId changes. */
   readonly activeTask = computed(
@@ -110,6 +125,8 @@ export class GameService {
   );
   /** How much of the active task's current loop is done, from 0 up to the task's `seconds`. */
   readonly taskElapsed = signal(0);
+  /** What the last finished loop gave, such as "+1 Herbs" or "failed". */
+  readonly lastResult = signal<string | null>(null);
   /** Total experience in each skill. */
   readonly xp = signal(START_XP);
   /** How many ranks of each research the player has finished. */
@@ -138,10 +155,20 @@ export class GameService {
     const totals: Record<BonusId, number> = {
       magic: 1,
       herbalism: 1,
+      buildings: 1,
       taskSpeed: 1,
       xp: 1,
-      buildings: 1,
       rareFinds: 1,
+      gathering: 1,
+      foraging: 1,
+      woodcutting: 1,
+      mining: 1,
+      refining: 1,
+      processing: 1,
+      refineSuccess: 1,
+      steadiness: 1,
+      itemDiscount: 1,
+      researchDiscount: 1,
     };
     const add = ({ id, amount }: Bonus) => (totals[id] += amount);
     for (const research of this.research) add(this.researchBonus(research));
@@ -197,6 +224,7 @@ export class GameService {
       savedAt: this.lastTick,
       amounts: this.amounts(),
       owned: this.owned(),
+      empowered: this.empowered(),
       activeTaskId: this.activeTaskId(),
       taskElapsed: this.taskElapsed(),
       xp: this.xp(),
@@ -215,8 +243,10 @@ export class GameService {
   reset(): void {
     this.amounts.set(START_AMOUNTS);
     this.owned.set(START_OWNED);
+    this.empowered.set(START_OWNED);
     this.activeTaskId.set(null);
     this.taskElapsed.set(0);
+    this.lastResult.set(null);
     this.xp.set(START_XP);
     this.ranks.set(START_RANKS);
     this.crafted.set([]);
@@ -233,14 +263,35 @@ export class GameService {
     let fromTask = 0;
     if (task?.produces === id) {
       // Refining makes no essence in the loops that make a rare material.
-      fromTask = (task.cost ? 1 - this.rareChance(task) : 1) / this.loopSeconds(task);
+      const share = task.skill === 'refining' ? 1 - this.rareChance(task) : 1;
+      fromTask = (this.successChance(task) * share * this.taskYield(task)) / this.loopSeconds(task);
     }
     return (this.upgradeRates()[id] ?? 0) + fromTask;
   }
 
   /** How much one of these produces each second, with bonuses. */
   output(upgrade: Upgrade): number {
-    return upgrade.perSecond * this.multipliers()[upgrade.boostedBy];
+    return (
+      upgrade.perSecond * 2 ** this.empowered()[upgrade.id] * this.multipliers()[upgrade.boostedBy]
+    );
+  }
+
+  /** The next empowerment: how many the player must own and what it costs, or null at the last. */
+  nextEmpowerment({ id, baseCost }: Upgrade): { owned: number; cost: Amounts } | null {
+    const next = EMPOWERMENTS.at(this.empowered()[id]);
+    if (!next) return null;
+    const cost = scaleAmounts(baseCost, next.materials);
+    cost.mana = (baseCost.mana ?? 0) * next.mana;
+    return { owned: next.owned, cost };
+  }
+
+  /** Doubles what every one of an upgrade makes. */
+  empower(upgrade: Upgrade): void {
+    const next = this.nextEmpowerment(upgrade);
+    if (!next || this.owned()[upgrade.id] < next.owned || !this.pay(next.cost)) return;
+
+    this.empowered.update((all) => ({ ...all, [upgrade.id]: all[upgrade.id] + 1 }));
+    this.addLog(`Empowered: ${upgrade.name}. It now makes twice as much.`);
   }
 
   /** The cost of the next one. */
@@ -299,14 +350,50 @@ export class GameService {
     return this.isUnlocked(task) && this.canAfford(task.cost ?? {});
   }
 
-  /** How long one loop of a task takes, with bonuses. */
-  loopSeconds(task: Task): number {
-    return task.seconds / this.multipliers().taskSpeed;
+  /** How many levels the player is above what a task needs. */
+  private levelsAbove(task: Task): number {
+    return Math.max(0, this.levels()[task.skill].level - task.level);
   }
 
-  /** The chance of a rare material in each loop of a task, with bonuses. It can't pass 100%. */
-  rareChance(task: Task): number {
-    return Math.min(1, task.rareChance * this.multipliers().rareFinds);
+  /** How much quicker a task goes than its basic time. */
+  private taskSpeed(task: Task): number {
+    const practised = task.skill === 'refining' || task.skill === 'processing';
+    const fromLevel = practised ? 1 + SPEED_PER_LEVEL * this.levelsAbove(task) : 1;
+    return fromLevel * this.multipliers().taskSpeed;
+  }
+
+  /** How long one loop of a task takes, with bonuses. */
+  loopSeconds(task: Task): number {
+    return task.seconds / this.taskSpeed(task);
+  }
+
+  /** The chance that a loop works. It rises with the player's level and with bonuses. */
+  successChance(task: Task): number {
+    if (task.successChance === undefined) return 1;
+    const chance = task.successChance + SUCCESS_PER_LEVEL * this.levelsAbove(task);
+    if (task.skill === 'refining') {
+      const fromLevel = REFINE_SUCCESS_PER_LEVEL * (this.levels().refining.level - 1);
+      const total = (chance + fromLevel) * this.multipliers().refineSuccess;
+      return Math.min(MAX_REFINE_SUCCESS, total);
+    }
+    // Steadiness makes failing rarer: at +100%, half as many loops fail.
+    return 1 - Math.max(0, 1 - chance) / this.multipliers().steadiness;
+  }
+
+  /** How much a loop that works makes on average. 1.35 means a 35% chance of an extra one. */
+  taskYield({ skill }: Task): number {
+    const bonuses = this.multipliers();
+    if (skill === 'refining') return bonuses.refining;
+    if (skill === 'processing') {
+      const fromLevel = EXTRA_PER_PROCESSING_LEVEL * (this.levels().processing.level - 1);
+      return bonuses.processing + fromLevel;
+    }
+    return bonuses[skill] + bonuses.gathering - 1; // both start at 1, so count that once
+  }
+
+  /** The chance of a rare material in each loop that works. It can't pass 100%. */
+  rareChance({ rare }: Task): number {
+    return rare ? Math.min(1, rare.chance * this.multipliers().rareFinds) : 0;
   }
 
   /** What the finished ranks of a research add together. */
@@ -316,7 +403,8 @@ export class GameService {
 
   /** The cost of the next rank, or null if there are no more. */
   researchCost({ id, costs }: Research): Amounts | null {
-    return costs.at(this.ranks()[id]) ?? null;
+    const cost = costs.at(this.ranks()[id]);
+    return cost ? this.discounted(cost, 'researchDiscount') : null;
   }
 
   learn(research: Research): void {
@@ -327,6 +415,11 @@ export class GameService {
     this.addLog(`Researched: ${research.name} ${this.ranks()[research.id]}.`);
   }
 
+  /** Takes a discount off a cost. */
+  private discounted(cost: Amounts, discount: 'itemDiscount' | 'researchDiscount'): Amounts {
+    return scaleAmounts(cost, 1 - Math.min(MAX_DISCOUNT, this.multipliers()[discount] - 1));
+  }
+
   isCrafted(item: Item): boolean {
     return this.crafted().includes(item.id);
   }
@@ -335,9 +428,13 @@ export class GameService {
     return this.equipped()[item.slot] === item.id;
   }
 
+  craftCost(item: Item): Amounts {
+    return this.discounted(item.cost, 'itemDiscount');
+  }
+
   /** Makes an item, and equips it if its slot is empty. */
   craft(item: Item): void {
-    if (this.isCrafted(item) || !this.pay(item.cost)) return;
+    if (this.isCrafted(item) || !this.pay(this.craftCost(item))) return;
 
     this.crafted.update((ids) => [...ids, item.id]);
     this.addLog(`Crafted: ${item.name}.`);
@@ -376,7 +473,8 @@ export class GameService {
   improveCost(item: Item): Amounts | null {
     const level = this.improvements()[item.id];
     if (level >= MAX_IMPROVEMENTS) return null;
-    return scaleAmounts(item.cost, IMPROVEMENT_COST * IMPROVEMENT_COST_GROWTH ** level);
+    const cost = scaleAmounts(item.cost, IMPROVEMENT_COST * IMPROVEMENT_COST_GROWTH ** level);
+    return this.discounted(cost, 'itemDiscount');
   }
 
   improve(item: Item): void {
@@ -442,6 +540,7 @@ export class GameService {
 
     this.activeTaskId.set(stopping ? null : task.id);
     this.taskElapsed.set(0);
+    this.lastResult.set(null);
     this.addLog(`${stopping ? 'Stopped' : 'Started'}: ${task.name}.`);
   }
 
@@ -454,10 +553,15 @@ export class GameService {
     const welcome =
       saved.version === 2
         ? 'Welcome back.'
-        : 'Welcome back. Your materials have new names: herbs are now guam, for example. You kept everything.';
+        : 'Welcome back. The game has grown, and some things have new names. You kept everything.';
 
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
+    const empowered = readNumbers(START_OWNED, data.empowered);
+    for (const { id } of UPGRADES) {
+      empowered[id] = Math.min(Math.floor(empowered[id]), EMPOWERMENTS.length);
+    }
+    this.empowered.set(empowered);
     this.xp.set(readNumbers(START_XP, data.xp));
     const ranks = readNumbers(START_RANKS, data.research);
     for (const { id, costs } of this.research) {
@@ -534,7 +638,7 @@ export class GameService {
 
     // One tick can finish several loops, for example after the player was away.
     // Faster work makes this count up quicker, so changing equipment keeps the progress.
-    const elapsed = this.taskElapsed() + seconds * this.multipliers().taskSpeed;
+    const elapsed = this.taskElapsed() + seconds * this.taskSpeed(task);
     const cost = task.cost ?? {};
     const affordable = this.affordableTimes(cost);
     const loops = Math.min(Math.floor(elapsed / task.seconds), affordable);
@@ -550,14 +654,21 @@ export class GameService {
 
   /** Pays out some finished loops of a task. */
   private finishLoops(task: Task, loops: number): void {
-    // Math.random() is from 0 up to 1. For one loop with a 4% chance, 0.04 + random reaches 1 in 4
-    // loops out of 100. For the many loops after a long time away, it gives the average number.
-    const rares = Math.min(loops, Math.floor(loops * this.rareChance(task) + Math.random()));
     if (task.cost) this.pay(scaleAmounts(task.cost, loops));
+    const worked = roll(loops * this.successChance(task));
+    const rares = roll(worked * this.rareChance(task));
     // Refining makes a rare material instead of essence. Gathering finds it as an extra.
-    this.add({ [task.produces]: task.cost ? loops - rares : loops, [task.rare]: rares });
-    this.addXp(task.skill, loops * task.xp * this.multipliers().xp);
-    if (rares > 0) this.addLog(`A rare find: ${describeAmounts({ [task.rare]: rares })}!`);
+    const normal = task.skill === 'refining' ? worked - rares : worked;
+    const made: Amounts = { [task.produces]: roll(normal * this.taskYield(task)) };
+    if (task.rare) made[task.rare.id] = rares;
+    this.add(made);
+
+    const xp = task.xp * (worked + (loops - worked) * FAILED_XP);
+    this.addXp(task.skill, xp * this.multipliers().xp);
+    this.lastResult.set(worked === 0 ? 'failed' : `+${describeAmounts(made)}`);
+    if (task.rare && rares > 0) {
+      this.addLog(`A rare find: ${describeAmounts({ [task.rare.id]: rares })}!`);
+    }
   }
 
   private addXp(skill: SkillId, amount: number): void {
@@ -604,6 +715,15 @@ export class GameService {
   }
 }
 
+/**
+ * Turns an average into a whole number by chance. Math.random() is from 0 up to 1, so 0.04 becomes
+ * 1 in 4 tries out of 100, and 1.35 becomes 2 in 35 out of 100. A large number, such as all the
+ * loops after a long time away, hardly changes.
+ */
+function roll(average: number): number {
+  return Math.floor(average + Math.random());
+}
+
 /** Makes the starting values: { mana: 0, herbs: 0, ... }. */
 function zeroForEach<K extends string>(list: { id: K }[]): Record<K, number> {
   return Object.fromEntries(list.map(({ id }) => [id, 0])) as Record<K, number>;
@@ -612,6 +732,7 @@ function zeroForEach<K extends string>(list: { id: K }[]): Record<K, number> {
 /** Describes amounts in words, such as "50 Mana, 15 Pine logs". */
 function describeAmounts(amounts: Amounts): string {
   return listAmounts(amounts)
+    .filter(({ amount }) => amount > 0)
     .map(({ name, amount }) => `${formatAmount(amount)} ${name}`)
     .join(', ');
 }

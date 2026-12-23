@@ -1,8 +1,10 @@
 import { Injectable, signal } from '@angular/core';
 import { BuildingLineId, FamilyId } from './game.data';
 
+export type MagicArea = 'actions' | 'upgrades';
 export type GatherArea = 'gather' | 'refine' | 'process';
 export type EquipmentArea = 'equipment' | 'crafting';
+export type CraftingArea = 'make' | 'improve' | 'enchant';
 export type Batch = '1' | '10' | 'max';
 
 /**
@@ -11,10 +13,12 @@ export type Batch = '1' | '10' | 'max';
  */
 @Injectable({ providedIn: 'root' })
 export class ViewState {
+  readonly magicArea = signal<MagicArea>('actions');
   readonly gatherArea = signal<GatherArea>('gather');
   readonly family = signal<FamilyId>('plants');
   readonly buildingLine = signal<BuildingLineId>('garden');
   readonly equipmentArea = signal<EquipmentArea>('equipment');
+  readonly craftingArea = signal<CraftingArea>('make');
   /** How many times one tap on an action card repeats it. */
   readonly batch = signal<Batch>('1');
 }

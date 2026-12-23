@@ -1,6 +1,5 @@
 import { PercentPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { ActionCards } from './action-cards';
 import { AmountPipe } from './amount.pipe';
 import { Buildings } from './buildings';
 import { Cost } from './cost';
@@ -8,21 +7,12 @@ import { Equipment } from './equipment';
 import { BONUS_NAMES, FAMILIES, RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
 import { Gather } from './gather';
+import { Magic } from './magic';
 import { Settings } from './settings';
-import { UpgradeCards } from './upgrade-cards';
+import { Tab, TabIcon } from './tab-icon';
 
 @Component({
-  imports: [
-    ActionCards,
-    AmountPipe,
-    Buildings,
-    Cost,
-    Equipment,
-    Gather,
-    PercentPipe,
-    Settings,
-    UpgradeCards,
-  ],
+  imports: [AmountPipe, Buildings, Cost, Equipment, Gather, Magic, PercentPipe, Settings, TabIcon],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -31,14 +21,22 @@ export class App {
   protected readonly game = inject(GameService);
   protected readonly title = signal('Myth of Magic');
 
-  protected readonly tabs = ['Magic', 'Gather', 'Buildings', 'Equipment', 'Research', 'Settings'];
-  protected readonly activeTab = signal('Magic');
+  protected readonly tabs: Tab[] = [
+    'Magic',
+    'Gather',
+    'Buildings',
+    'Equipment',
+    'Research',
+    'Settings',
+  ];
+  protected readonly activeTab = signal<Tab>('Magic');
 
   /** Whole seconds until the active task pays out. */
   protected readonly secondsLeft = computed(() => {
     const task = this.game.activeTask();
     if (!task) return 0;
-    return Math.ceil((task.seconds - this.game.taskElapsed()) / this.game.multipliers().taskSpeed);
+    const left = 1 - this.game.taskElapsed() / task.seconds;
+    return Math.ceil(left * this.game.loopSeconds(task));
   });
 
   /** The resource list, in groups that open and close. Empty groups are left out. */

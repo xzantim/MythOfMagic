@@ -12,6 +12,7 @@ export type Batch = '1' | '10' | 'max';
 export type BuyAmount = '1' | '10' | 'double' | 'max';
 export type LevelAmount = '1' | 'max';
 export type TapMode = 'start' | 'queue';
+export type CelebrationChoice = 'all' | 'big' | 'off';
 export type QueueLoops = '10' | '100' | '1000' | 'all';
 
 /** Apart from the game's own save, because losing it does no harm. */
@@ -70,6 +71,9 @@ export class ViewState {
   readonly panelOpen = this.remember('panelOpen', [false, true]);
   /** Whether Gather explains refining and processing. */
   readonly showHelp = this.remember('showHelp', [true, false]);
+
+  /** Which good news pops up on the screen. */
+  readonly celebrations = this.remember<CelebrationChoice>('celebrations', ['all', 'big', 'off']);
 
   constructor() {
     // An effect runs again whenever a signal that it reads changes, so this saves every change.

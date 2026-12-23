@@ -1,16 +1,24 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { GameService } from './game.service';
+import { Switch } from './switch';
+import { CelebrationChoice, ViewState } from './view-state';
 
 /** The Settings tab. Angular creates it when the tab opens and destroys it when the tab closes. */
 @Component({
-  imports: [DatePipe],
+  imports: [DatePipe, Switch],
   selector: 'app-settings',
   styleUrl: './settings.css',
   templateUrl: './settings.html',
 })
 export class Settings {
   protected readonly game = inject(GameService);
+  protected readonly view = inject(ViewState);
+  protected readonly celebrationChoices: { id: CelebrationChoice; name: string }[] = [
+    { id: 'all', name: 'All' },
+    { id: 'big', name: 'Big moments' },
+    { id: 'off', name: 'None' },
+  ];
   /** True after the first click on Reset, so that one stray tap can't delete the game. */
   protected readonly confirmingReset = signal(false);
 

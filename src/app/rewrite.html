@@ -30,7 +30,8 @@
   <p>
     @let words = game.wordsWaiting();
     Rewriting now gives you <strong>{{ prestige.glyphsWaiting() | amount }} glyphs</strong>,
-    <strong>{{ words.verses }} verses</strong>, <strong>{{ words.echoes | amount }} echoes</strong>
+    <strong>{{ words.folios }} folios</strong>,
+    <strong>{{ words.footnotes | amount }} footnotes</strong>
     @if (ready > 0) {
       and opens <strong>{{ ready === 1 ? 'a seal' : ready + ' seals' }}</strong>.
     } @else {
@@ -55,7 +56,7 @@
         <ul>
           <li>Seals</li>
           <li>Glyphs and boosts</li>
-          <li>Verses, echoes, the Index and refrains</li>
+          <li>Folios, footnotes, the Index and studies</li>
           <li>Deeds</li>
           <li>The story</li>
           <li>Everything you have ever made, as totals</li>

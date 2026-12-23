@@ -1,11 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
 import { GameService } from './game.service';
 import { PrestigeService } from './prestige.service';
-import { SONGS } from './songs.data';
+import { RITUALS } from './rituals.data';
 
-/** The songs, on every tab once the player has rewritten the myth. Tapping one uses a breath. */
+/** The rituals, on every tab once the player has rewritten the myth. Tapping one burns a candle. */
 @Component({
-  selector: 'app-song-bar',
+  selector: 'app-ritual-bar',
   styles: `
     p {
       margin: 0 0 0.375rem;
@@ -43,35 +43,35 @@ import { SONGS } from './songs.data';
   template: `
     @if (prestige.rewrites() > 0) {
       <p>
-        Songs: {{ breaths() }} of {{ prestige.maxBreaths() }} breaths{{
-          minutesToBreath() === null ? '' : ', next in ' + minutesToBreath() + 'm'
+        Rituals: {{ candles() }} of {{ prestige.maxCandles() }} candles{{
+          minutesToCandle() === null ? '' : ', next in ' + minutesToCandle() + 'm'
         }}
       </p>
-      <div role="group" aria-label="Songs">
-        @for (song of songs; track song.id) {
-          @let left = prestige.songSeconds()[song.id];
+      <div role="group" aria-label="Rituals">
+        @for (ritual of rituals; track ritual.id) {
+          @let left = prestige.ritualSeconds()[ritual.id];
           <button
             type="button"
             [class.active]="left > 0"
-            [disabled]="!prestige.canSing()"
-            (click)="game.sing(song)"
+            [disabled]="!prestige.canPerform()"
+            (click)="game.perform(ritual)"
           >
-            {{ song.name }}
-            <small>{{ left > 0 ? minutes(left) + 'm left' : song.text }}</small>
+            {{ ritual.name }}
+            <small>{{ left > 0 ? minutes(left) + 'm left' : ritual.text }}</small>
           </button>
         }
       </div>
     }
   `,
 })
-export class SongBar {
+export class RitualBar {
   protected readonly game = inject(GameService);
   protected readonly prestige = inject(PrestigeService);
-  protected readonly songs = SONGS;
-  protected readonly breaths = computed(() => Math.floor(this.prestige.breath()));
-  /** Whole minutes until the next breath, or null if the player can't hold more. */
-  protected readonly minutesToBreath = computed(() => {
-    const seconds = this.prestige.secondsToBreath();
+  protected readonly rituals = RITUALS;
+  protected readonly candles = computed(() => Math.floor(this.prestige.candles()));
+  /** Whole minutes until the next candle, or null if the player can't hold more. */
+  protected readonly minutesToCandle = computed(() => {
+    const seconds = this.prestige.secondsToCandle();
     return seconds === null ? null : this.minutes(seconds);
   });
 

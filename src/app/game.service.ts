@@ -61,9 +61,9 @@ import {
 import { LEVELS_PER_HEAD_START, Unlock } from './index.data';
 import { PathId } from './paths.data';
 import { PrestigeData, PrestigeService, readIds } from './prestige.service';
-import { convertVersion1 } from './save-conversion';
+import { convertSave } from './save-conversion';
 import { SaveService } from './save.service';
-import { Song } from './songs.data';
+import { Ritual } from './rituals.data';
 import { StoryService } from './story.service';
 import { START_TOTALS, Totals, TotalsService, totalOf } from './totals.service';
 
@@ -73,7 +73,7 @@ interface SaveData {
    * Goes up when old saves need converting, which save-conversion.ts does. Adding a field doesn't
    * need that: load() uses the start value for anything that an older save doesn't have.
    */
-  version: 2;
+  version: 3;
   /** The moment the game had reached, in milliseconds since 1970. */
   savedAt: number;
   amounts: Record<ResourceId, number>;
@@ -217,11 +217,11 @@ export class GameService {
     const earned = this.skills.map(({ id }) => Math.max(0, this.xp()[id] - start));
     return earned.reduce((sum, xp) => sum + xp, 0);
   });
-  /** What rewriting the myth now would give in verses and echoes. */
+  /** What rewriting the myth now would give in folios and footnotes. */
   readonly wordsWaiting = computed(() => this.prestige.shareWords(this.runXp()));
   /** What the deeds look at. */
   readonly deedState = computed<DeedState>(() => {
-    const { rewrites, pathsDone, challengesDone, boosts, refrains } = this.prestige;
+    const { rewrites, pathsDone, challengesDone, boosts, studies } = this.prestige;
     const sum = (values: Record<string, number>) =>
       Object.values(values).reduce((total, each) => total + each, 0);
     return {
@@ -230,7 +230,7 @@ export class GameService {
       pathsDone: pathsDone().length,
       challengesDone: challengesDone().length,
       boostRanks: sum(boosts()),
-      refrainLevels: sum(refrains()),
+      studyLevels: sum(studies()),
       lowestLevel: this.lowestLevel(),
       runSeconds: this.prestige.knowsRunStart() ? this.prestige.runSeconds() : Infinity,
     };
@@ -328,7 +328,7 @@ export class GameService {
   /** Everything that a save holds. */
   private saveData(): SaveData {
     return {
-      version: 2,
+      version: 3,
       savedAt: this.lastTick,
       amounts: this.amounts(),
       owned: this.owned(),
@@ -385,7 +385,7 @@ export class GameService {
 
     const sealsBefore = this.prestige.seals();
     const glyphs = this.prestige.glyphsWaiting();
-    const { verses, echoes } = this.wordsWaiting();
+    const { folios, footnotes } = this.wordsWaiting();
     this.prestige.collect(this.lowestLevel(), this.runXp());
     this.prestige.pickPath(path);
     this.prestige.pickChallenge(challenge);
@@ -393,7 +393,7 @@ export class GameService {
     const opened = this.prestige.seals() - sealsBefore;
     const seals = opened === 0 ? '' : opened === 1 ? ' and a seal' : ` and ${opened} seals`;
     this.addLog(
-      `You rewrite the myth, for ${formatAmount(glyphs)} glyphs, ${verses} verses, ${formatAmount(echoes)} echoes${seals}.`,
+      `You rewrite the myth, for ${formatAmount(glyphs)} glyphs, ${folios} folios, ${formatAmount(footnotes)} footnotes${seals}.`,
     );
     this.save();
   }
@@ -413,12 +413,12 @@ export class GameService {
     this.applyUnlocks();
   }
 
-  /** Starts a song, or makes it last longer. */
-  sing(song: Song): void {
-    if (!this.prestige.canSing()) return;
-    this.prestige.sing(song);
-    this.totals.count('sung');
-    this.addLog(`You sing: ${song.name}. ${song.text}.`);
+  /** Starts a ritual, or makes it last longer. */
+  perform(ritual: Ritual): void {
+    if (!this.prestige.canPerform()) return;
+    this.prestige.perform(ritual);
+    this.totals.count('performed');
+    this.addLog(`You perform a ritual: ${ritual.name}. ${ritual.text}.`);
   }
 
   /** Gives the player what the Index says every run has at least. */
@@ -853,9 +853,9 @@ export class GameService {
     // A save can be damaged or from an older version, so check each value before using it.
     const saved = this.saves.load() as Partial<SaveData> | null;
     if (typeof saved !== 'object' || saved === null) return;
-    const data: Partial<SaveData> = saved.version === 2 ? saved : convertVersion1({ ...saved });
+    const data: Partial<SaveData> = convertSave({ ...saved });
     const welcome =
-      saved.version === 2
+      saved.version === 3
         ? 'Welcome back.'
         : 'Welcome back. The game has grown, and some things have new names. You kept everything.';
 
@@ -1017,12 +1017,12 @@ export class GameService {
     for (const deed of DEEDS) {
       if (done.includes(deed.id) || deed.have(state) < deed.goal) continue;
       this.prestige.finishDeed(deed);
-      const verses = deed.verses === 1 ? '1 verse' : `${deed.verses} verses`;
-      this.addLog(`Deed done: ${deed.name}, for ${verses}.`);
+      const folios = deed.folios === 1 ? '1 folio' : `${deed.folios} folios`;
+      this.addLog(`Deed done: ${deed.name}, for ${folios}.`);
     }
   }
 
-  /** Plays through some time, stopping whenever a refrain wakes up or a song ends. */
+  /** Plays through some time, stopping whenever the player recalls a level or a ritual ends. */
   private advance(seconds: number): void {
     let left = seconds;
     do {
@@ -1181,7 +1181,7 @@ function describeAmounts(amounts: Amounts): string {
 function parseBackup(text: string): Partial<SaveData> | null {
   try {
     const data = JSON.parse(text);
-    const known = data?.version === 1 || data?.version === 2;
+    const known = [1, 2, 3].includes(data?.version);
     return known && typeof data.amounts === 'object' && data.amounts !== null ? data : null;
   } catch {
     return null;

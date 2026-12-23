@@ -10,7 +10,7 @@ import { Gather } from './gather';
 import { Magic } from './magic';
 import { ResourceLine } from './resource-line';
 import { Settings } from './settings';
-import { SongBar } from './song-bar';
+import { RitualBar } from './ritual-bar';
 import { Story } from './story';
 import { StoryGoal } from './story-goal';
 import { StoryService } from './story.service';
@@ -31,7 +31,7 @@ const TIERS_SHOWN = 2;
     PercentPipe,
     ResourceLine,
     Settings,
-    SongBar,
+    RitualBar,
     Story,
     StoryGoal,
     TabIcon,

@@ -1,16 +1,16 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { CHAPTERS, PROLOGUE } from './story.data';
-import { RefrainCards } from './refrain-cards';
+import { StudyCards } from './study-cards';
 import { Rewrite } from './rewrite';
 import { StoryService } from './story.service';
 import { Switch } from './switch';
 import { TotalsList } from './totals-list';
-import { VerseIndex } from './verse-index';
+import { FolioIndex } from './folio-index';
 import { StoryArea, ViewState } from './view-state';
 
 /** The Story tab: the chapters so far, newest first, and the areas for rewriting the myth. */
 @Component({
-  imports: [RefrainCards, Rewrite, Switch, TotalsList, VerseIndex],
+  imports: [StudyCards, Rewrite, Switch, TotalsList, FolioIndex],
   selector: 'app-story',
   styles: `
     article {
@@ -31,16 +31,16 @@ import { StoryArea, ViewState } from './view-state';
   `,
   template: `
     <app-switch
-      label="Chapters, rewriting, the Index or refrains"
+      label="Chapters, rewriting, the Index or studies"
       [options]="areas"
       [(value)]="view.storyArea"
     />
     @if (view.storyArea() === 'rewrite') {
       <app-rewrite />
     } @else if (view.storyArea() === 'index') {
-      <app-verse-index />
-    } @else if (view.storyArea() === 'refrains') {
-      <app-refrain-cards />
+      <app-folio-index />
+    } @else if (view.storyArea() === 'studies') {
+      <app-study-cards />
     } @else {
       @for (chapter of chapters(); track chapter.number) {
         <article>
@@ -70,7 +70,7 @@ export class Story {
     { id: 'chapters', name: 'Chapters' },
     { id: 'rewrite', name: 'Rewrite' },
     { id: 'index', name: 'Index' },
-    { id: 'refrains', name: 'Refrains' },
+    { id: 'studies', name: 'Studies' },
   ];
   protected readonly prologue = PROLOGUE;
 

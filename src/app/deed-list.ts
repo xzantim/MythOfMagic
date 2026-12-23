@@ -4,7 +4,7 @@ import { DEEDS } from './deeds.data';
 import { GameService } from './game.service';
 import { PrestigeService } from './prestige.service';
 
-/** The deeds: goals beside the story that give verses. The ones still to do come first. */
+/** The deeds: goals beside the story that give folios. The ones still to do come first. */
 @Component({
   imports: [AmountPipe],
   selector: 'app-deed-list',
@@ -41,12 +41,12 @@ import { PrestigeService } from './prestige.service';
   `,
   template: `
     <h2>Deeds: {{ prestige.deedsDone().length }} of {{ deeds().length }}</h2>
-    <p class="hint">Each one gives verses, once. The quick ones count from your next rewrite.</p>
+    <p class="hint">Each one gives folios, once. The quick ones count from your next rewrite.</p>
     <ul>
       @for (deed of deeds(); track deed.id) {
         <li [class.done]="deed.done">
           <strong>{{ deed.name }}</strong>
-          <span>{{ deed.verses }} {{ deed.verses === 1 ? 'verse' : 'verses' }}</span>
+          <span>{{ deed.folios }} {{ deed.folios === 1 ? 'folio' : 'folios' }}</span>
           <span>{{ deed.description }}</span>
           <span>{{
             deed.done ? 'Done' : (deed.have | amount) + ' / ' + (deed.goal | amount)

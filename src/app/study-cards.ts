@@ -1,0 +1,112 @@
+import { DecimalPipe, PercentPipe } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
+import { AmountPipe } from './amount.pipe';
+import { PrestigeService } from './prestige.service';
+import { MAX_STUDY_LEVEL, STUDIES, SCHOOLS } from './studies.data';
+
+/** The Studies area: levels to buy with footnotes, and the pacts with schools. */
+@Component({
+  imports: [AmountPipe, DecimalPipe, PercentPipe],
+  selector: 'app-study-cards',
+  styles: `
+    .buttons,
+    .school {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .buttons {
+      margin-bottom: 1.5rem;
+    }
+    h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .school {
+      margin: 1.5rem 0 0.75rem;
+    }
+    .school button.active {
+      border-color: var(--accent);
+      background: var(--chosen);
+    }
+  `,
+  template: `
+    <h2>Studies: {{ prestige.footnotes() | amount }} footnotes</h2>
+    @if (prestige.unlocks().studies === 0) {
+      <p class="hint">
+        Footnotes are the words that a telling is worth beyond its folios. Buy Studies in the Index
+        to use them.
+      </p>
+    } @else {
+      <p class="hint">
+        Levels last for ever, but you forget them when you rewrite the myth, and recall them one at
+        a time. Recalled now: up to level {{ prestige.recalled() }}.
+        @if (minutesToRecall(); as minutes) {
+          Level {{ prestige.recalled() + 1 }} comes back in {{ minutes | number: '1.0-0' }} min.
+        }
+        A pact with a school makes its studies count double. You can change it whenever you like.
+      </p>
+      <div class="buttons">
+        <button
+          type="button"
+          [disabled]="!prestige.canRaiseLowest()"
+          (click)="prestige.raiseLowest()"
+        >
+          Share the footnotes out evenly
+        </button>
+      </div>
+      @for (school of schools(); track school.id) {
+        @let pact = prestige.hasPact(school.id);
+        <div class="school">
+          <h3>{{ school.name }}</h3>
+          <button
+            type="button"
+            [class.active]="pact"
+            [attr.aria-label]="'Make a pact with the ' + school.name"
+            [attr.aria-pressed]="pact"
+            (click)="prestige.makePact(school.id)"
+          >
+            {{ pact ? 'Pact made' : 'Make a pact' }}
+          </button>
+        </div>
+        <div class="cards">
+          @for (study of school.studies; track study.id) {
+            @let cost = prestige.raiseCost(study);
+            <button
+              type="button"
+              class="card"
+              [class.active]="cost === null"
+              [disabled]="!prestige.canRaise(study)"
+              (click)="prestige.raise(study)"
+            >
+              <span class="card-name">
+                {{ study.name }} ({{ prestige.studies()[study.id] }}/{{ maxLevel }})
+              </span>
+              <span>Now +{{ prestige.studyBonus(study) | percent }} {{ study.text }}</span>
+              <span>
+                {{ cost === null ? 'Finished' : cost + (cost === 1 ? ' footnote' : ' footnotes') }}
+              </span>
+            </button>
+          }
+        </div>
+      }
+    }
+  `,
+})
+export class StudyCards {
+  protected readonly prestige = inject(PrestigeService);
+  protected readonly maxLevel = MAX_STUDY_LEVEL;
+  /** The schools, each with its studies. */
+  protected readonly schools = computed(() =>
+    SCHOOLS.map((school) => ({
+      ...school,
+      studies: STUDIES.filter((study) => study.school === school.id),
+    })),
+  );
+  /** Whole minutes until the player recalls the next level, or null when they recall all the bought ones. */
+  protected readonly minutesToRecall = computed(() => {
+    const seconds = this.prestige.secondsToRecall();
+    return seconds === Infinity ? null : Math.ceil(seconds / 60);
+  });
+}

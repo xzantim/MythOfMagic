@@ -241,7 +241,7 @@ footer p {
     font-size: 0.625rem;
   }
 
-  app-song-bar,
+  app-ritual-bar,
   app-story-goal {
     flex-basis: 100%;
   }

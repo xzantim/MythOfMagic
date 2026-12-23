@@ -4,6 +4,7 @@ import {
   Boost,
   BoostId,
   FIRST_LEVEL_CAP,
+  FIRST_MAX_TIER,
   MAX_BOOST_RANK,
   SEALS,
   boostCost,
@@ -53,7 +54,12 @@ export class PrestigeService {
     Math.max(0, glyphsFor(this.totals().mana) - this.glyphsEarned()),
   );
 
-  readonly levelCap = computed(() => SEALS.at(this.seals() - 1)?.levelCap ?? FIRST_LEVEL_CAP);
+  /** The last seal that is open, if any. at(-1) would give the last of them all, so check first. */
+  private readonly lastSeal = computed(() =>
+    this.seals() > 0 ? SEALS.at(this.seals() - 1) : undefined,
+  );
+  readonly levelCap = computed(() => this.lastSeal()?.levelCap ?? FIRST_LEVEL_CAP);
+  readonly maxTier = computed(() => this.lastSeal()?.maxTier ?? FIRST_MAX_TIER);
   /** The next seal, or null once they are all open. */
   readonly nextSeal = computed(() => SEALS.at(this.seals()) ?? null);
 

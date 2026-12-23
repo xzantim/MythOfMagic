@@ -125,7 +125,13 @@
             @if (cost) {
               <app-cost [cost]="cost" />
             } @else {
-              <span>Finished</span>
+              <span>
+                {{
+                  game.ranks()[research.id] < research.costs.length
+                    ? 'Needs another seal'
+                    : 'Finished'
+                }}
+              </span>
             }
           </button>
         }

@@ -1,5 +1,8 @@
-/** The highest level before any seal has raised it. */
+import { Tier } from './game.data';
+
+/** The highest level and tier before any seal has raised them. */
 export const FIRST_LEVEL_CAP = 99;
+export const FIRST_MAX_TIER: Tier = 9;
 
 /** A step that the player opens by rewriting the myth, once they have reached its goal. */
 export interface Seal {
@@ -9,14 +12,19 @@ export interface Seal {
   chapter: number;
   /** The highest level that skills can reach once this seal is open. */
   levelCap: number;
+  /** The highest tier that the player can use once this seal is open. */
+  maxTier: Tier;
   /** What the player gets, for the list of seals. */
   opens: string;
 }
 
 /** The seals in order. They are earned, never bought, so nobody can get stuck short of glyphs. */
 export const SEALS: Seal[] = [
-  { level: 55, chapter: 5, levelCap: 99, opens: 'Opens the glyph shop' },
-  { level: 89, chapter: 7, levelCap: 99, opens: 'Opens the way to new tiers, coming soon' },
+  { level: 55, chapter: 5, levelCap: 99, maxTier: 9, opens: 'Opens the glyph shop' },
+  { level: 89, chapter: 7, levelCap: 115, maxTier: 10, opens: 'Levels up to 115, and tier 10' },
+  { level: 115, chapter: 9, levelCap: 130, maxTier: 10, opens: 'Levels up to 130' },
+  { level: 130, chapter: 11, levelCap: 145, maxTier: 11, opens: 'Levels up to 145, and tier 11' },
+  { level: 145, chapter: 13, levelCap: 160, maxTier: 11, opens: 'Levels up to 160, the highest' },
 ];
 
 export type BoostId = 'insight' | 'resonance' | 'haste' | 'bounty';

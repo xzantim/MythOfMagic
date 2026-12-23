@@ -1,6 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 const UNITS: [number, string][] = [
+  [1e21, 'Sx'],
+  [1e18, 'Qi'],
   [1e15, 'Qa'],
   [1e12, 'T'],
   [1e9, 'B'],

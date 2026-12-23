@@ -188,6 +188,10 @@ export class GameService {
 
   /** How many seals rewriting the myth now would open. */
   readonly sealsReady = computed(() => this.prestige.sealsReady(this.lowestLevel()));
+  /** The highest tier that the seals allow. */
+  readonly maxTier = this.prestige.maxTier;
+  /** Whether there are seals left, so levels can still go higher in a later run. */
+  readonly moreSeals = computed(() => this.prestige.nextSeal() !== null);
   readonly canRewrite = computed(() => this.prestige.canRewrite(this.lowestLevel()));
 
   /**
@@ -414,7 +418,7 @@ export class GameService {
 
   buy(upgrade: Upgrade): void {
     const cost = this.cost(upgrade);
-    if (!this.pay(cost)) return;
+    if (upgrade.tier > this.maxTier() || !this.pay(cost)) return;
 
     this.owned.update((owned) => ({ ...owned, [upgrade.id]: owned[upgrade.id] + 1 }));
     this.totals.count('bought');
@@ -516,9 +520,9 @@ export class GameService {
     return { ...bonus, amount: bonus.amount * this.ranks()[id] };
   }
 
-  /** The cost of the next rank, or null if there are no more. */
+  /** The cost of the next rank, or null if there are no more or a seal is still in the way. */
   researchCost({ id, costs }: Research): Amounts | null {
-    const cost = costs.at(this.ranks()[id]);
+    const cost = costs.slice(0, this.maxTier()).at(this.ranks()[id]);
     return cost ? this.discounted(cost, 'researchDiscount') : null;
   }
 
@@ -550,7 +554,8 @@ export class GameService {
 
   /** Makes an item, and equips it if its slot is empty. */
   craft(item: Item): void {
-    if (this.isCrafted(item) || !this.pay(this.craftCost(item))) return;
+    if (this.isCrafted(item) || item.tier > this.maxTier() || !this.pay(this.craftCost(item)))
+      return;
 
     this.crafted.update((ids) => [...ids, item.id]);
     this.totals.count('crafted');
@@ -563,7 +568,7 @@ export class GameService {
     ITEM_LINES.flatMap((line) => {
       const tiers = this.items.filter((item) => item.line === line);
       const best = tiers.map((item) => this.isCrafted(item)).lastIndexOf(true);
-      return tiers.slice(best + 1, best + 2);
+      return tiers.slice(0, this.maxTier()).slice(best + 1, best + 2);
     }),
   );
 
@@ -627,9 +632,10 @@ export class GameService {
     return current?.id === enchantment.id ? current.level + 1 : 1;
   }
 
-  /** The cost of the next level, or null if the item already has the highest one. */
+  /** The cost of the next level, or null if there are no more or a seal is still in the way. */
   enchantCost(item: Item, enchantment: Enchantment): Amounts | null {
-    return enchantment.costs.at(this.nextEnchantmentLevel(item, enchantment) - 1) ?? null;
+    const costs = enchantment.costs.slice(0, this.maxTier());
+    return costs.at(this.nextEnchantmentLevel(item, enchantment) - 1) ?? null;
   }
 
   /** Puts an enchantment on an item. An item holds one, so a different one replaces the old one. */

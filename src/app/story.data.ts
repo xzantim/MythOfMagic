@@ -83,4 +83,81 @@ export const CHAPTERS: Chapter[] = [
       'It is a long while before the Unwriter answers. “I wrote it so well,” it says, “that I could not bear how it ended.”',
     ],
   },
+  {
+    title: 'A thistle that dreams',
+    goal: { total: 'gathered', amount: 1_000_000 },
+    text: [
+      'There is no thistle like this one in any valley. You know, because you have picked every flower in all of them. It hums when you hold it. It is dreaming, and what it dreams is a field.',
+      'You plant one. By morning there is the field.',
+      '“That was not in mine,” the Unwriter says. It is standing at the edge of the lamplight, closer than it has ever come. “I never wrote a thistle.”',
+      'You look at the book. Neither did you.',
+    ],
+  },
+  {
+    title: 'The workshop at the end',
+    goal: { total: 'processed', amount: 24_000 },
+    text: [
+      'The Unwriter has started coming to the workshop. It says nothing for days. Then it picks up a plane, badly, and spoils a good plank.',
+      '“I had a sister,” it says. “She was a chapter near the end. I wrote her death because the story needed one. It was a very good chapter.”',
+      'You hand it another plank. This one it does not spoil.',
+    ],
+  },
+  {
+    title: 'What people keep',
+    goal: { total: 'bought', amount: 1_600 },
+    text: [
+      'They are remembering without you now. A child in the market sings a verse that you have not written yet. The old woman corrects her, and is right.',
+      'You check the book. The verse is there. The ink is dry.',
+      'So this is where the words went, all those tellings. You cannot scrape a page clean once somebody has read it aloud.',
+    ],
+  },
+  {
+    title: 'The eight',
+    goal: { total: 'refined', amount: 9_000 },
+    text: [
+      'You pour the last of the crucible across the first page, and eight hands press up through the paper, as if from the far side of a window.',
+      'They were never destroyed. They were only not being told. The eight valleys are all still there, one beneath another, lamps lit, waiting for somebody to turn the page.',
+      '“She is in there,” says the Unwriter. It cannot make itself touch the book. “Is she in there?”',
+      'You find the place where the oldest metal sleeps, under all of them, and begin to dig.',
+    ],
+  },
+  {
+    title: 'Mythwood',
+    goal: { total: 'gathered', amount: 15_000_000 },
+    text: [
+      'It has rings like any tree. But when you count them they are not years. They are tellings: one for each time that anybody, anywhere, began with “Once”.',
+      'There are a great many more than nine.',
+      'You sit against the trunk for a while. You had been thinking of this as your story. It is a relief, in the end, to be wrong about that.',
+    ],
+  },
+  {
+    title: 'The missing chapter',
+    goal: { total: 'refined', amount: 15_000 },
+    text: [
+      'You give the Unwriter the pen. It takes three nights. It writes one line and crosses it out, and writes it again, and you keep the lamps full and say nothing.',
+      'On the fourth morning a woman walks up from the river with wet boots and asks whether there is any breakfast.',
+      'The Unwriter has a face, you notice. It is an ordinary, tired, kind one. It must have been there for some time.',
+    ],
+  },
+  {
+    title: 'Nine lamps',
+    goal: { total: 'crafted', amount: 500 },
+    text: [
+      'You make them together, the first maker and the ninth. One lamp for each valley, of mythwood and animica, with a wisp in every one.',
+      'When the last is lit, the pages turn by themselves, and the valleys open into each other like the rooms of one house. People stand in doorways and look at people who have their eyes.',
+      '“It still has to end,” says the Unwriter. “I did try. They always end.”',
+      '“Yes,” you say. “But we could stop there and not call it the end.”',
+    ],
+  },
+  {
+    title: 'Once',
+    goal: { total: 'mana', amount: 15e15 },
+    text: [
+      'All the mana there ever was goes into the last page, and the last page takes it, and is still not full.',
+      'You had expected a great final sentence. You had saved some good words for it. But when you set down the pen you see that the page is not the last at all. Somebody has sewn in another. It is blank, and there is a wisp of light asleep on it.',
+      'You leave the book on the hill, where a child will find it. She will not be able to say how the Myth of Magic goes. She will have to make it up.',
+      'The first maker takes your arm. Behind you, in the dark, very quietly, somebody says: “Once.”',
+      'Thank you for telling it.',
+    ],
+  },
 ];

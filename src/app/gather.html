@@ -20,7 +20,7 @@
     ></progress>
     <span>{{ floor(current.xpIntoLevel) | amount }} / {{ needed | amount }} XP</span>
   } @else {
-    <span>Highest level</span>
+    <span>{{ game.moreSeals() ? 'As high as it goes until the next seal' : 'Highest level' }}</span>
   }
 </div>
 @if (view.gatherArea() === 'refine') {

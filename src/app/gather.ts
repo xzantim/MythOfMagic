@@ -6,7 +6,7 @@ import { FAMILIES, RESOURCE_NAMES, SkillId, Task } from './game.data';
 import { GameService } from './game.service';
 import { Switch } from './switch';
 import { TaskQueue } from './task-queue';
-import { GatherArea, QueueLoops, TapMode, ViewState } from './view-state';
+import { GatherArea, QueueLoops, ViewState } from './view-state';
 
 /** The Gather tab: collect raw materials, refine them into essence, or process them. */
 @Component({
@@ -25,10 +25,8 @@ export class Gather {
     { id: 'process', name: 'Process' },
   ];
 
-  protected readonly tapModes: { id: TapMode; name: string }[] = [
-    { id: 'start', name: 'Start now' },
-    { id: 'queue', name: 'Add to queue' },
-  ];
+  /** Whether tapping a task adds it to the queue. Otherwise it starts straight away. */
+  protected readonly queueing = computed(() => this.view.tapMode() === 'queue');
   protected readonly loopChoices: { id: QueueLoops; name: string }[] = [
     { id: '10', name: '×10' },
     { id: '100', name: '×100' },
@@ -60,7 +58,7 @@ export class Gather {
   });
 
   protected tap(task: Task): void {
-    if (this.view.tapMode() === 'start') {
+    if (!this.queueing()) {
       this.game.toggleTask(task);
       return;
     }
@@ -70,7 +68,7 @@ export class Gather {
 
   /** What tapping a task does, for the bottom of its card. */
   protected hint(task: Task): string {
-    if (this.view.tapMode() === 'queue') {
+    if (this.queueing()) {
       return this.game.canQueue(task) ? 'Tap to queue' : 'The queue is full';
     }
     return task.id === this.game.activeTaskId() ? 'Tap to stop' : 'Tap to start';
@@ -78,7 +76,7 @@ export class Gather {
 
   /** A task can always be stopped, but starting needs the level and the materials. */
   protected canTap(task: Task): boolean {
-    if (this.view.tapMode() === 'queue') return this.game.canQueue(task);
+    if (this.queueing()) return this.game.canQueue(task);
     return task.id === this.game.activeTaskId() || this.game.canStart(task);
   }
 

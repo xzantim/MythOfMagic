@@ -49,9 +49,11 @@
         }
       </span>
       <span class="task-reward">
-        {{ names[task.produces] }} in {{ secondsLeft() }}s
+        {{ secondsLeft() }}s ·
         @if (game.lastResult(); as result) {
-          <span [class.risky]="result === 'failed'">(last: {{ result }})</span>
+          <span [class.risky]="result === 'failed'">{{ result }}</span>
+        } @else {
+          {{ names[task.produces] }}
         }
       </span>
       <progress
@@ -70,31 +72,43 @@
 
 <div class="layout">
   <aside>
-    <app-story-goal />
     @if (game.sealsReady() > 0) {
       <button type="button" class="special seal" (click)="openRewrite()">
         A seal is ready to open
       </button>
     }
-    <app-ritual-bar />
-    <h2>Resources</h2>
-    <app-resource-line class="mana" [resource]="mana" />
-    @for (group of groups(); track group.id) {
-      <details [open]="startOpen">
-        <summary>{{ group.name }}</summary>
-        @for (resource of group.resources; track resource.id) {
-          <app-resource-line [resource]="resource" />
-        }
-        @if (group.older.length > 0) {
-          <details class="older">
-            <summary>Older tiers</summary>
-            @for (resource of group.older; track resource.id) {
-              <app-resource-line [resource]="resource" />
-            }
-          </details>
-        }
-      </details>
-    }
+    <!-- Only on phones, where the rest of the panel would push the game off the screen. -->
+    <button
+      type="button"
+      class="panel-button"
+      [attr.aria-expanded]="view.panelOpen()"
+      (click)="view.panelOpen.set(!view.panelOpen())"
+    >
+      <span>{{ panelSummary() }}</span>
+      <span aria-hidden="true">{{ view.panelOpen() ? '▴' : '▾' }}</span>
+    </button>
+    <div class="panel" [class.folded]="!view.panelOpen()">
+      <app-story-goal />
+      <app-ritual-bar />
+      <h2>Resources</h2>
+      <app-resource-line class="mana" [resource]="mana" />
+      @for (group of groups(); track group.id) {
+        <details [open]="startOpen">
+          <summary>{{ group.name }}</summary>
+          @for (resource of group.resources; track resource.id) {
+            <app-resource-line [resource]="resource" />
+          }
+          @if (group.older.length > 0) {
+            <details class="older">
+              <summary>Older tiers</summary>
+              @for (resource of group.older; track resource.id) {
+                <app-resource-line [resource]="resource" />
+              }
+            </details>
+          }
+        </details>
+      }
+    </div>
   </aside>
 
   <main>

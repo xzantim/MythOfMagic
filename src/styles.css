@@ -105,20 +105,44 @@ button:active:enabled {
   color: var(--muted);
 }
 
+/* The skill on the left, its buttons on the right, and the progress bar underneath. */
 .skill {
   display: grid;
-  grid-template-columns: minmax(0, 16rem) auto;
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-columns: auto;
+  gap: 0.5rem;
   align-items: center;
-  justify-content: start;
+  max-width: 34.5rem;
   margin-bottom: 0.75rem;
   color: var(--muted);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 
+.skill > div {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.skill h2 {
+  margin: 0;
+}
+
+.skill button {
+  grid-row: 1;
+  color: #f4edde;
+}
+
+.skill button.active {
+  border-color: var(--accent);
+  background: var(--chosen);
+}
+
 .skill progress {
+  grid-row: 2;
+  grid-column: 1 / -1;
   width: 100%;
+  height: 0.5rem;
   accent-color: var(--accent);
 }
 
@@ -180,6 +204,7 @@ select {
 
   .switch button {
     flex: 1;
-    padding-inline: 0.25rem;
+    padding-inline: 0.125rem;
+    font-size: 0.875rem;
   }
 }

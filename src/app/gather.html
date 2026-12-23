@@ -1,38 +1,62 @@
 <app-switch label="Gather, refine or process" [options]="areas" [(value)]="view.gatherArea" />
 <app-switch label="Kind of material" [options]="families" [(value)]="view.family" />
 
-<app-switch label="What tapping a task does" [options]="tapModes" [(value)]="view.tapMode" />
-@if (view.tapMode() === 'queue') {
-  <app-switch label="How many loops" [options]="loopChoices" [(value)]="view.queueLoops" />
-}
-@if (view.tapMode() === 'queue' || game.queue().length > 0) {
-  <app-task-queue />
-}
-
 @let current = progress();
-<h2>{{ skill().name }}: level {{ current.level }}</h2>
 <div class="skill">
+  <div>
+    <h2>{{ skill().name }}: level {{ current.level }}</h2>
+    <span>
+      @if (current.xpNeeded; as needed) {
+        {{ floor(current.xpIntoLevel) | amount }} / {{ needed | amount }} XP
+      } @else {
+        {{ game.moreSeals() ? 'As high as it goes until the next seal' : 'Highest level' }}
+      }
+    </span>
+  </div>
+  @if (view.gatherArea() !== 'gather') {
+    <button
+      type="button"
+      [class.active]="view.showHelp()"
+      [attr.aria-expanded]="view.showHelp()"
+      [attr.aria-label]="'About ' + skill().name.toLowerCase()"
+      (click)="view.showHelp.set(!view.showHelp())"
+    >
+      ?
+    </button>
+  }
+  <button
+    type="button"
+    [class.active]="queueing()"
+    [attr.aria-pressed]="queueing()"
+    (click)="view.tapMode.set(queueing() ? 'start' : 'queue')"
+  >
+    Queue
+  </button>
   @if (current.xpNeeded; as needed) {
     <progress
       [attr.aria-label]="skill().name + ' progress to the next level'"
       [value]="current.xpIntoLevel"
       [max]="needed"
     ></progress>
-    <span>{{ floor(current.xpIntoLevel) | amount }} / {{ needed | amount }} XP</span>
-  } @else {
-    <span>{{ game.moreSeals() ? 'As high as it goes until the next seal' : 'Highest level' }}</span>
   }
 </div>
-@if (view.gatherArea() === 'refine') {
+@if (view.showHelp() && view.gatherArea() === 'refine') {
   <p class="hint">
     Refining often fails and uses up the materials, but gets safer and quicker as you level up. It
     makes essence, or sometimes {{ names[family().rare] }} instead. Enchanting uses both.
   </p>
-} @else if (view.gatherArea() === 'process') {
+} @else if (view.showHelp() && view.gatherArea() === 'process') {
   <p class="hint">
     Make cloth, planks and bars for buildings and items. Higher levels are quicker and safer, and
     make extra ones more often.
   </p>
+}
+
+@if (queueing()) {
+  <app-switch label="How many loops" [options]="loopChoices" [(value)]="view.queueLoops" />
+}
+@if (queueing() || game.queue().length > 0) {
+  <app-task-queue />
 }
 
 <div class="cards">

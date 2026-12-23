@@ -1,26 +1,27 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
+import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
-import { Action, RESOURCE_NAMES, listAmounts } from './game.data';
+import { Action, RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
+import { Switch } from './switch';
+import { Batch, ViewState } from './view-state';
 
-/** A card for each action in one area. The Magic tab and Crafting both use it. */
+/** A card for each action in a list. The Magic and Gather tabs both use it. */
 @Component({
-  imports: [Cost, DecimalPipe],
+  imports: [AmountPipe, Cost, Switch],
   selector: 'app-action-cards',
   template: `
+    <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
     <div class="cards">
-      @for (action of actions(); track action.id) {
+      @for (action of unlocked(); track action.id) {
         <button
           type="button"
           class="card"
           [disabled]="!game.canAfford(action.cost)"
-          (click)="game.do(action)"
+          (click)="game.do(action, times())"
         >
           <span class="card-name">{{ action.name }}</span>
-          <span
-            >+{{ game.actionOutput(action) | number: '1.0-1' }} {{ names[action.produces] }}</span
-          >
+          <span>+{{ game.actionOutput(action) | amount }} {{ names[action.produces] }}</span>
           <app-cost [cost]="action.cost" />
         </button>
       }
@@ -29,16 +30,21 @@ import { GameService } from './game.service';
 })
 export class ActionCards {
   protected readonly game = inject(GameService);
+  protected readonly view = inject(ViewState);
   protected readonly names = RESOURCE_NAMES;
-  readonly area = input.required<Action['area']>();
+  protected readonly batches: { id: Batch; name: string }[] = [
+    { id: '1', name: '×1' },
+    { id: '10', name: '×10' },
+    { id: 'max', name: 'Max' },
+  ];
+  readonly actions = input.required<Action[]>();
 
-  /** Leaves out actions that need a resource the player hasn't met yet. */
-  protected readonly actions = computed(() => {
-    const hidden = this.game.resources.filter((resource) => !this.game.isRevealed(resource));
-    return this.game.actions.filter(
-      (action) =>
-        action.area === this.area() &&
-        !listAmounts(action.cost).some(({ id }) => hidden.some((resource) => resource.id === id)),
-    );
-  });
+  /** The service stops when the resources run out, so Max can ask for any number. */
+  protected readonly times = computed(() =>
+    this.view.batch() === 'max' ? Infinity : Number(this.view.batch()),
+  );
+  /** Leaves out actions for materials that the player can't gather yet. */
+  protected readonly unlocked = computed(() =>
+    this.actions().filter((action) => this.game.isMet(action.raw)),
+  );
 }

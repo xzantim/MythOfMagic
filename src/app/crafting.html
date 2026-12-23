@@ -1,10 +1,7 @@
-<h2>Refine</h2>
-<app-action-cards area="crafting" />
-
-@if (unmade().length > 0) {
+@if (game.nextItems().length > 0) {
   <h2>Make</h2>
   <div class="cards">
-    @for (item of unmade(); track item.id) {
+    @for (item of game.nextItems(); track item.id) {
       <button
         type="button"
         class="card"
@@ -21,7 +18,7 @@
 
 <h2>Improve</h2>
 <div class="cards">
-  @for (item of made(); track item.id) {
+  @for (item of game.usefulItems(); track item.id) {
     @let cost = game.improveCost(item);
     @let trait = game.itemBonus(item);
     <button
@@ -48,7 +45,7 @@
   <label class="choice">
     Item
     <select #picker (change)="choose(picker.value)">
-      @for (each of made(); track each.id) {
+      @for (each of game.usefulItems(); track each.id) {
         <option [value]="each.id" [selected]="each.id === item.id">
           {{ game.itemName(each) }}
         </option>
@@ -59,7 +56,7 @@
     @if (game.enchantmentName(item); as current) {
       It has {{ current }}. A different enchantment replaces it.
     } @else {
-      It has no enchantment. Rare materials turn up while you gather.
+      It has no enchantment. You need essence and rare materials, which come from refining.
     }
   </p>
   <div class="cards">

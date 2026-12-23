@@ -37,14 +37,14 @@ describe('App', () => {
     for (const tab of tabs) {
       tab.click();
       await fixture.whenStable();
-      expect(activeTask()).toContain('Forage for herbs');
+      expect(activeTask()).toContain('Forage guam');
     }
   });
 
   it('should craft an item in Crafting and equip it in Equipment', async () => {
     const fixture = TestBed.createComponent(App);
     const game = TestBed.inject(GameService);
-    game.amounts.update((amounts) => ({ ...amounts, mana: 150, pineLogs: 10 }));
+    game.amounts.update((amounts) => ({ ...amounts, mana: 150, plank1: 5, bar1: 1 }));
     const compiled = fixture.nativeElement as HTMLElement;
     const text = () => compiled.querySelector('main')?.textContent;
     const click = async (name: string, within = 'main') => {
@@ -66,5 +66,20 @@ describe('App', () => {
     expect(text()).toContain('Hand: Pine staff');
     await click('Pine staff');
     expect(text()).toContain('Hand: empty');
+  });
+
+  it('should show the reached tiers and only the next one', async () => {
+    const fixture = TestBed.createComponent(App);
+    const game = TestBed.inject(GameService);
+    game.xp.update((xp) => ({ ...xp, foraging: 400 })); // level 5
+    const compiled = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    [...compiled.querySelectorAll<HTMLButtonElement>('.tab')][1].click();
+    await fixture.whenStable();
+    const names = [...compiled.querySelectorAll('app-gather .card-name')].map((name) =>
+      name.textContent?.trim(),
+    );
+    expect(names).toEqual(['Forage guam', 'Forage marrentill', 'Forage tarromin']);
+    expect(compiled.querySelector('app-gather')?.textContent).toContain('Needs level 11');
   });
 });

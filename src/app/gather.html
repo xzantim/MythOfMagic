@@ -1,0 +1,60 @@
+<app-switch label="Gather, refine or process" [options]="areas" [(value)]="view.gatherArea" />
+<app-switch label="Kind of material" [options]="families" [(value)]="view.family" />
+
+@if (view.gatherArea() === 'process') {
+  <p class="hint">Turn raw materials into cloth, planks and bars for buildings and items.</p>
+  <app-action-cards [actions]="processes()" />
+} @else {
+  @let current = progress();
+  <h2>{{ skill().name }}: level {{ current.level }}</h2>
+  <div class="skill">
+    @if (current.xpNeeded; as needed) {
+      <progress
+        [attr.aria-label]="skill().name + ' progress to the next level'"
+        [value]="current.xpIntoLevel"
+        [max]="needed"
+      ></progress>
+      <span>{{ floor(current.xpIntoLevel) | amount }} / {{ needed | amount }} XP</span>
+    } @else {
+      <span>Highest level</span>
+    }
+  </div>
+  @if (view.gatherArea() === 'refine') {
+    <p class="hint">
+      Each loop makes essence, or sometimes {{ names[family().rare] }} instead. Enchanting uses
+      both.
+    </p>
+  }
+
+  <div class="cards">
+    @for (task of tasks(); track task.id) {
+      <button
+        type="button"
+        class="card"
+        [class.active]="task.id === game.activeTaskId()"
+        [attr.aria-pressed]="task.id === game.activeTaskId()"
+        [disabled]="!canToggle(task)"
+        (click)="game.toggleTask(task)"
+      >
+        <span class="card-name">{{ task.name }}</span>
+        @if (!game.isUnlocked(task)) {
+          <span>Needs level {{ task.level }}</span>
+        } @else {
+          <span
+            >+1 {{ names[task.produces] }} / {{ game.loopSeconds(task) | number: '1.0-1' }}s</span
+          >
+          <span>
+            {{ task.cost ? 'or ' : '' }}{{ game.rareChance(task) | percent: '1.0-1' }}
+            {{ names[task.rare] }}
+          </span>
+          @if (task.cost; as cost) {
+            <app-cost [cost]="cost" />
+          }
+          <span class="tap">
+            {{ task.id === game.activeTaskId() ? 'Tap to stop' : 'Tap to start' }}
+          </span>
+        }
+      </button>
+    }
+  </div>
+}

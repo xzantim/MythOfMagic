@@ -1,0 +1,20 @@
+import { Injectable, signal } from '@angular/core';
+import { BuildingLineId, FamilyId } from './game.data';
+
+export type GatherArea = 'gather' | 'refine' | 'process';
+export type EquipmentArea = 'equipment' | 'crafting';
+export type Batch = '1' | '10' | 'max';
+
+/**
+ * Remembers what the player last looked at. Angular destroys a tab's component when the player
+ * leaves the tab, but a service lives as long as the page. None of this is saved.
+ */
+@Injectable({ providedIn: 'root' })
+export class ViewState {
+  readonly gatherArea = signal<GatherArea>('gather');
+  readonly family = signal<FamilyId>('plants');
+  readonly buildingLine = signal<BuildingLineId>('garden');
+  readonly equipmentArea = signal<EquipmentArea>('equipment');
+  /** How many times one tap on an action card repeats it. */
+  readonly batch = signal<Batch>('1');
+}

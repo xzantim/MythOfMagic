@@ -75,6 +75,23 @@ button {
   color: var(--muted);
 }
 
+.skill {
+  display: grid;
+  grid-template-columns: minmax(0, 16rem) auto;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: start;
+  margin-bottom: 0.75rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.skill progress {
+  width: 100%;
+  accent-color: #8fa3ff;
+}
+
 .switch {
   display: flex;
   gap: 0.5rem;
@@ -121,5 +138,6 @@ select {
 
   .switch button {
     flex: 1;
+    padding-inline: 0.25rem;
   }
 }

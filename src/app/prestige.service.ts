@@ -36,6 +36,7 @@ import {
   refrainCost,
   wakesAt,
 } from './refrains.data';
+import { BREATH_SECONDS, FIRST_BREATHS, SONGS, SONG_SECONDS, Song, SongId } from './songs.data';
 import { StoryService } from './story.service';
 import { TotalsService } from './totals.service';
 
@@ -57,6 +58,8 @@ export interface PrestigeData {
   runSeconds: number;
   refrains: Record<RefrainId, number>;
   leading: VoiceId[];
+  breath: number;
+  songSeconds: Record<SongId, number>;
 }
 
 /** What every rank of every unlock costs together. */
@@ -69,6 +72,7 @@ const START_REFRAINS = Object.fromEntries(REFRAINS.map(({ id }) => [id, 0])) as 
   RefrainId,
   number
 >;
+const START_SONGS = Object.fromEntries(SONGS.map(({ id }) => [id, 0])) as Record<SongId, number>;
 const START_BOOSTS: Record<BoostId, number> = { insight: 0, resonance: 0, haste: 0, bounty: 0 };
 
 /**
@@ -121,9 +125,36 @@ export class PrestigeService {
   private readonly highestRefrain = computed(() => Math.max(...Object.values(this.refrains())));
   /** Refrains work up to this level now. It goes up during the run. */
   readonly awake = computed(() => awakeLevel(this.runSeconds()));
+  /** How many songs the player can start. A part of one means that the next is on its way. */
+  readonly breath = signal(FIRST_BREATHS);
+  readonly maxBreaths = computed(() => FIRST_BREATHS + this.unlocks().deepBreath);
+  /** How long until the next breath, or null if the player can't hold more. */
+  readonly secondsToBreath = computed(() => {
+    const breath = this.breath();
+    return breath < this.maxBreaths() ? (1 - (breath % 1)) * BREATH_SECONDS : null;
+  });
+  /** How much longer each song lasts. */
+  readonly songSeconds = signal(START_SONGS);
+  /**
+   * The songs that are on, as one text. The seconds change ten times a second, but this text stays
+   * the same, so Angular doesn't work out everything that depends on it each time.
+   */
+  private readonly singing = computed(() =>
+    SONGS.map(({ id }) => id)
+      .filter((id) => this.songSeconds()[id] > 0)
+      .join(),
+  );
+  private readonly songEffects = computed(() =>
+    SONGS.filter(({ id }) => this.singing().split(',').includes(id)).map(({ effects }) => effects),
+  );
+
   /** How long until a level that the player has bought wakes up, or Infinity if they all have. */
   readonly secondsToWake = computed(() =>
     this.awake() < this.highestRefrain() ? wakesAt(this.awake() + 1) - this.runSeconds() : Infinity,
+  );
+  /** How long until a refrain wakes up or a song ends. */
+  readonly secondsToChange = computed(() =>
+    Math.min(this.secondsToWake(), ...Object.values(this.songSeconds()).filter((left) => left > 0)),
   );
   /** What the refrains that are awake change. */
   private readonly refrainEffects = computed(() => {
@@ -162,6 +193,7 @@ export class PrestigeService {
       this.currentPath()?.effects ?? {},
       this.currentChallenge()?.effects ?? {},
       this.refrainEffects(),
+      ...this.songEffects(),
       { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },
       ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ reward }) => reward),
     ]),
@@ -272,9 +304,28 @@ export class PrestigeService {
     this.boosts.update((ranks) => ({ ...ranks, [boost.id]: ranks[boost.id] + 1 }));
   }
 
-  /** Lets some time of the run go by. */
+  /** Lets some time go by. */
   pass(seconds: number): void {
     this.runSeconds.update((passed) => passed + seconds);
+    this.breath.update((breath) => Math.min(this.maxBreaths(), breath + seconds / BREATH_SECONDS));
+    if (this.singing()) {
+      this.songSeconds.update((songs) => {
+        const next = { ...songs };
+        for (const { id } of SONGS) next[id] = Math.max(0, songs[id] - seconds);
+        return next;
+      });
+    }
+  }
+
+  canSing(): boolean {
+    return this.rewrites() > 0 && this.breath() >= 1;
+  }
+
+  /** Uses a breath to start a song, or to make it last longer. */
+  sing({ id }: Song): void {
+    if (!this.canSing()) return;
+    this.breath.update((breath) => breath - 1);
+    this.songSeconds.update((songs) => ({ ...songs, [id]: songs[id] + SONG_SECONDS }));
   }
 
   leads(voice: VoiceId): boolean {
@@ -359,6 +410,8 @@ export class PrestigeService {
       runSeconds: this.runSeconds(),
       refrains: this.refrains(),
       leading: this.leading(),
+      breath: this.breath(),
+      songSeconds: this.songSeconds(),
     };
   }
 
@@ -382,8 +435,12 @@ export class PrestigeService {
     for (const { id, costs } of UNLOCKS)
       unlocks[id] = readCount(saved?.unlocks?.[id], costs.length);
     this.unlocks.set(unlocks);
-    const { runSeconds } = saved ?? {};
-    this.runSeconds.set(Number.isFinite(runSeconds) ? Math.max(0, runSeconds!) : 0);
+    this.runSeconds.set(readSeconds(saved?.runSeconds));
+    // Older saves have no breath yet, so they start with as much as they can hold.
+    this.breath.set(Math.min(this.maxBreaths(), readSeconds(saved?.breath, this.maxBreaths())));
+    const songs = { ...START_SONGS };
+    for (const { id } of SONGS) songs[id] = readSeconds(saved?.songSeconds?.[id]);
+    this.songSeconds.set(songs);
     const refrains = { ...START_REFRAINS };
     for (const { id } of REFRAINS) {
       refrains[id] = readCount(saved?.refrains?.[id], MAX_REFRAIN_LEVEL);
@@ -404,6 +461,11 @@ export class PrestigeService {
 /** Reads a whole number from a save, or 0 if there is no sensible one. */
 function readCount(value: unknown, max = Number.MAX_SAFE_INTEGER): number {
   return typeof value === 'number' && value >= 0 ? Math.min(Math.floor(value), max) : 0;
+}
+
+/** Reads a number that doesn't have to be whole, or the fallback if there is no sensible one. */
+function readSeconds(value: unknown, fallback = 0): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback;
 }
 
 /** Returns the ids of the things in the list that the save also has. */

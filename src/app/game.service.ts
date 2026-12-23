@@ -62,6 +62,7 @@ import { PathId } from './paths.data';
 import { PrestigeData, PrestigeService, readIds } from './prestige.service';
 import { convertVersion1 } from './save-conversion';
 import { SaveService } from './save.service';
+import { Song } from './songs.data';
 import { StoryService } from './story.service';
 import { START_TOTALS, Totals, TotalsService, totalOf } from './totals.service';
 
@@ -393,6 +394,14 @@ export class GameService {
   unlock(unlock: Unlock): void {
     this.prestige.unlock(unlock);
     this.applyUnlocks();
+  }
+
+  /** Starts a song, or makes it last longer. */
+  sing(song: Song): void {
+    if (!this.prestige.canSing()) return;
+    this.prestige.sing(song);
+    this.totals.count('sung');
+    this.addLog(`You sing: ${song.name}. ${song.text}.`);
   }
 
   /** Gives the player what the Index says every run has at least. */
@@ -982,12 +991,12 @@ export class GameService {
     return seconds;
   }
 
-  /** Plays through some time, stopping each time a refrain wakes up, because that changes the rest. */
+  /** Plays through some time, stopping whenever a refrain wakes up or a song ends. */
   private advance(seconds: number): void {
     let left = seconds;
     do {
       // Never less than a millisecond, so that rounding can't make this go on for ever.
-      const step = Math.min(left, Math.max(0.001, this.prestige.secondsToWake()));
+      const step = Math.min(left, Math.max(0.001, this.prestige.secondsToChange()));
       this.produce(step);
       this.work(step);
       this.prestige.pass(step);

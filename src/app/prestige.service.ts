@@ -367,6 +367,11 @@ export class PrestigeService {
     }
   }
 
+  /** Adds a part of a candle, up to what the player can hold. */
+  addCandle(share: number): void {
+    this.candles.update((candles) => Math.min(this.maxCandles(), candles + share));
+  }
+
   canPerform(): boolean {
     return this.rewrites() > 0 && this.candles() >= 1;
   }

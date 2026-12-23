@@ -1,0 +1,69 @@
+import { Injectable, signal } from '@angular/core';
+import { ResourceId } from './game.data';
+
+/** What a save holds about the wandering wisps. */
+export interface WispData {
+  waiting: number;
+  secondsToNext: number;
+}
+
+/** What a wisp brings: mana, materials from a task, or a part of a candle. */
+export type WispGift =
+  | { kind: 'mana'; amount: number }
+  | { kind: 'materials'; produces: ResourceId; amount: number }
+  | { kind: 'candle'; amount: number };
+
+/** A new player meets the first one early. */
+const FIRST_WISP_SECONDS = 90;
+/** The next one comes after a time between these two, so nobody can tell quite when. */
+const SHORTEST_GAP = 5 * 60;
+const LONGEST_GAP = 15 * 60;
+/** This many wait for the player. More don't come, so there is no reason to keep watching. */
+export const MAX_WISPS = 3;
+
+/** A wisp brings as much mana as the player makes in this time, and at least a little. */
+export const WISP_MANA_SECONDS = 3 * 60;
+export const WISP_LEAST_MANA = 25;
+/** Or as many materials as they would gather in this time. */
+export const WISP_GATHER_SECONDS = 2 * 60;
+/** Or this much of a candle. */
+export const WISP_CANDLE = 0.25;
+
+/** Keeps the time of the wandering wisps. They wait until the player taps them. */
+@Injectable({ providedIn: 'root' })
+export class WispService {
+  readonly waiting = signal(0);
+  private secondsToNext = FIRST_WISP_SECONDS;
+
+  /** Lets some time go by, also while the game was closed. */
+  pass(seconds: number): void {
+    if (this.waiting() >= MAX_WISPS) return;
+    this.secondsToNext -= seconds;
+    while (this.secondsToNext <= 0 && this.waiting() < MAX_WISPS) {
+      this.waiting.update((waiting) => waiting + 1);
+      this.secondsToNext += SHORTEST_GAP + Math.random() * (LONGEST_GAP - SHORTEST_GAP);
+    }
+    // With no room for another, the clock stands still until the player catches one.
+    if (this.secondsToNext <= 0) this.secondsToNext = SHORTEST_GAP;
+  }
+
+  /** Takes one wisp away. Returns false if there was none. */
+  take(): boolean {
+    if (this.waiting() === 0) return false;
+    this.waiting.update((waiting) => waiting - 1);
+    return true;
+  }
+
+  save(): WispData {
+    return { waiting: this.waiting(), secondsToNext: this.secondsToNext };
+  }
+
+  /** Reads a save, or starts again if there is nothing sensible in it. */
+  load(saved: Partial<WispData> | null | undefined): void {
+    const { waiting, secondsToNext } = saved ?? {};
+    const isCount = typeof waiting === 'number' && waiting >= 0;
+    this.waiting.set(isCount ? Math.min(Math.floor(waiting), MAX_WISPS) : 0);
+    const isTime = typeof secondsToNext === 'number' && secondsToNext >= 0;
+    this.secondsToNext = isTime ? Math.min(secondsToNext, LONGEST_GAP) : FIRST_WISP_SECONDS;
+  }
+}

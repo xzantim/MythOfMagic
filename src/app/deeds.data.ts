@@ -91,6 +91,7 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('buy10', 'Company in the dark', 'Buy 10 upgrades or buildings', 10, total('bought'), 'magic', 3, 'mana from Magic'),
   earlyDeed('empower1', 'Twice as bright', 'Empower something', 1, total('empowered'), 'magic', 3, 'mana from Magic'),
   earlyDeed('rare1', 'Finders keepers', 'Find a rare material', 1, ({ mostRare }) => mostRare, 'rareFinds', 5, 'rare finds'),
+  earlyDeed('wisp1', 'A light that follows', 'Catch a wandering wisp', 1, total('caught'), 'magic', 3, 'mana from Magic'),
   earlyDeed('process10', 'Sawdust', 'Process 10 materials', 10, total('processed'), 'processing', 2, 'processed'),
   earlyDeed('craft1', 'Made by hand', 'Craft an item', 1, total('crafted'), 'xp', 1, 'skill XP'),
   earlyDeed('refine1', 'What is left', 'Refine a drop of essence', 1, total('refined'), 'refining', 2, 'essence'),
@@ -109,6 +110,7 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('refine300', 'Still at the crucible', 'Refine 300 drops of essence', 300, total('refined'), 'refining', 3, 'essence'),
   earlyDeed('every30', 'Steady all round', 'Get every skill to level 30', 30, ({ lowestLevel }) => lowestLevel, 'taskSpeed', 1, 'task speed'),
   earlyDeed('improve10', 'As good as it gets', 'Improve an item to +10', 10, ({ bestImprovement }) => bestImprovement, 'itemCost', 3, 'on the price of items'),
+  earlyDeed('wisp25', 'They know you now', 'Catch 25 wandering wisps', 25, total('caught'), 'rareFinds', 5, 'rare finds'),
   earlyDeed('rare50', 'A small hoard', 'Have 50 of each rare material at once', 50, ({ leastRare }) => leastRare, 'rareFinds', 10, 'rare finds'),
   earlyDeed('outfit5', 'Dressed for a legend', 'Wear items of tier 5 or higher in every slot', 5, ({ outfitTier }) => outfitTier, 'xp', 2, 'skill XP'),
 ];

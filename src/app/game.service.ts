@@ -66,6 +66,15 @@ import { SaveService } from './save.service';
 import { Ritual } from './rituals.data';
 import { StoryService } from './story.service';
 import { formatTime } from './time.pipe';
+import {
+  WISP_CANDLE,
+  WISP_GATHER_SECONDS,
+  WISP_LEAST_MANA,
+  WISP_MANA_SECONDS,
+  WispData,
+  WispGift,
+  WispService,
+} from './wisp.service';
 import { START_TOTALS, Totals, TotalsService, totalOf } from './totals.service';
 
 /** What is written to local storage. */
@@ -96,6 +105,7 @@ interface SaveData {
   repeatQueue: boolean;
   queuePaused: boolean;
   prestige: PrestigeData;
+  wisps: WispData;
 }
 
 /** A task that waits for its turn, and how many loops to do. null means no limit. */
@@ -167,6 +177,7 @@ export class GameService {
   private readonly totals = inject(TotalsService);
   private readonly story = inject(StoryService);
   private readonly prestige = inject(PrestigeService);
+  private readonly wisps = inject(WispService);
 
   readonly resources = RESOURCES;
   readonly skills = SKILLS;
@@ -410,6 +421,7 @@ export class GameService {
       repeatQueue: this.repeatQueue(),
       queuePaused: this.queuePaused(),
       prestige: this.prestige.save(),
+      wisps: this.wisps.save(),
     };
   }
 
@@ -462,6 +474,7 @@ export class GameService {
   /** Sets everything back to how a new game starts, for ever. */
   private clear(): void {
     this.prestige.load(null); // first, because it decides what a run starts with
+    this.wisps.load(null);
     this.clearRun();
     this.totals.totals.set(START_TOTALS);
     this.story.read.set(0);
@@ -480,6 +493,49 @@ export class GameService {
     this.prestige.perform(ritual);
     this.totals.count('performed');
     this.addLog(`You perform a ritual: ${ritual.name}. ${ritual.text}.`);
+  }
+
+  /** Catches a wandering wisp. Returns what it brought, in words, or null if there was none. */
+  catchWisp(): string | null {
+    if (!this.wisps.take()) return null;
+    this.totals.count('caught');
+    const gift = this.pickGift();
+    let text: string;
+    if (gift.kind === 'candle') {
+      this.prestige.addCandle(gift.amount);
+      text = 'a quarter of a candle';
+    } else {
+      const id = gift.kind === 'mana' ? 'mana' : gift.produces;
+      this.make({ [id]: gift.amount });
+      text = `+${describeAmounts({ [id]: gift.amount })}`;
+    }
+    this.addLog(`A wandering wisp brings you ${text}.`);
+    return text;
+  }
+
+  /** Chooses what a wisp brings. It grows with what the player makes, so it stays worth a tap. */
+  private pickGift(): WispGift {
+    const gifts: WispGift[] = [
+      {
+        kind: 'mana',
+        amount: Math.ceil(Math.max(WISP_LEAST_MANA, this.rate('mana') * WISP_MANA_SECONDS)),
+      },
+    ];
+    // The task that the player is gathering with, or else the one with the highest level.
+    const active = this.activeTask();
+    const gathering = this.tasks.filter((task) => !task.cost && this.isUnlocked(task));
+    const best = gathering.reduce((best, task) => (task.level > best.level ? task : best));
+    const task = active && !active.cost ? active : best;
+    const loops = WISP_GATHER_SECONDS / this.loopSeconds(task);
+    gifts.push({
+      kind: 'materials',
+      produces: task.produces,
+      amount: Math.ceil(loops * this.taskYield(task)),
+    });
+    if (this.prestige.rewrites() > 0 && this.prestige.secondsToCandle() !== null) {
+      gifts.push({ kind: 'candle', amount: WISP_CANDLE });
+    }
+    return gifts[Math.floor(Math.random() * gifts.length)];
   }
 
   /** Gives the player what the Index says every run has at least. */
@@ -971,6 +1027,7 @@ export class GameService {
         : 'Welcome back. The game has grown, and some things have new names. You kept everything.';
 
     this.prestige.load(data.prestige); // first, because it decides how high levels can go
+    this.wisps.load(data.wisps);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
     const empowered = readNumbers(START_OWNED, data.empowered);
@@ -1176,6 +1233,7 @@ export class GameService {
 
   /** Plays through some time, stopping whenever the player recalls a level or a ritual ends. */
   private advance(seconds: number): void {
+    this.wisps.pass(seconds);
     let left = seconds;
     do {
       // Never less than a millisecond, so that rounding can't make this go on for ever.

@@ -50,7 +50,8 @@ nav {
   padding: 0.5rem 1rem;
 }
 
-.tab.active {
+.tab.active,
+.card.active {
   border-color: var(--accent);
   background: #3450d8;
 }
@@ -85,13 +86,14 @@ aside {
   text-align: right;
 }
 
-.upgrades {
+.cards {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+  margin-bottom: 1.5rem;
 }
 
-.upgrade {
+.card {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -100,9 +102,14 @@ aside {
   padding: 0.75rem;
 }
 
-.upgrade:disabled {
+.card:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.card progress {
+  width: 100%;
+  accent-color: #ffffff;
 }
 
 footer {

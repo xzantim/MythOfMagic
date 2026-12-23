@@ -1,5 +1,15 @@
 <header>
   <h1>{{ title() }}</h1>
+  <button
+    type="button"
+    class="tab settings"
+    aria-label="Settings"
+    [class.active]="activeTab() === 'Settings'"
+    [attr.aria-current]="activeTab() === 'Settings' ? 'page' : null"
+    (click)="activeTab.set('Settings')"
+  >
+    <app-tab-icon tab="Settings" />
+  </button>
 </header>
 
 <!-- Stays at the top of the screen while the page scrolls. -->
@@ -15,6 +25,9 @@
       >
         <app-tab-icon [tab]="tab" />
         <span>{{ tab }}</span>
+        @if (tab === 'Story' && story.hasNew()) {
+          <span class="new">New</span>
+        }
       </button>
     }
   </nav>
@@ -50,6 +63,7 @@
 
 <div class="layout">
   <aside>
+    <app-story-goal />
     <h2>Resources</h2>
     <div class="resource mana">
       <span>Mana</span>
@@ -106,6 +120,8 @@
           </button>
         }
       </div>
+    } @else if (activeTab() === 'Story') {
+      <app-story />
     } @else if (activeTab() === 'Settings') {
       <app-settings />
     }

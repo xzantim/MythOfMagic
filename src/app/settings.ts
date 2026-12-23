@@ -1,11 +1,10 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { GameService } from './game.service';
-import { TotalsList } from './totals-list';
 
 /** The Settings tab. Angular creates it when the tab opens and destroys it when the tab closes. */
 @Component({
-  imports: [DatePipe, TotalsList],
+  imports: [DatePipe],
   selector: 'app-settings',
   styleUrl: './settings.css',
   templateUrl: './settings.html',

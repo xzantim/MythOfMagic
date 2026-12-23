@@ -9,25 +9,42 @@ import { GameService } from './game.service';
 import { Gather } from './gather';
 import { Magic } from './magic';
 import { Settings } from './settings';
+import { Story } from './story';
+import { StoryGoal } from './story-goal';
+import { StoryService } from './story.service';
 import { Tab, TabIcon } from './tab-icon';
 
 @Component({
-  imports: [AmountPipe, Buildings, Cost, Equipment, Gather, Magic, PercentPipe, Settings, TabIcon],
+  imports: [
+    AmountPipe,
+    Buildings,
+    Cost,
+    Equipment,
+    Gather,
+    Magic,
+    PercentPipe,
+    Settings,
+    Story,
+    StoryGoal,
+    TabIcon,
+  ],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
   protected readonly game = inject(GameService);
+  protected readonly story = inject(StoryService);
   protected readonly title = signal('Myth of Magic');
 
+  /** The tabs in the bar. Settings has a button beside the title instead, to leave room. */
   protected readonly tabs: Tab[] = [
     'Magic',
     'Gather',
     'Buildings',
     'Equipment',
     'Research',
-    'Settings',
+    'Story',
   ];
   protected readonly activeTab = signal<Tab>('Magic');
 

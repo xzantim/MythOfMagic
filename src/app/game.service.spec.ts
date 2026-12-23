@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ItemId, ResourceId, TaskId, levelProgress } from './game.data';
 import { GameService } from './game.service';
 import { SAVE_KEY } from './save.service';
 
@@ -26,8 +27,8 @@ describe('GameService', () => {
 
   it('should start with nothing and no mana regeneration', () => {
     vi.advanceTimersByTime(60_000);
-    expect(game.amounts()).toEqual({ mana: 0, herbs: 0 });
-    expect(game.canAfford(game.upgrades[0])).toBe(false);
+    expect(game.amounts()).toMatchObject({ mana: 0, herbs: 0 });
+    expect(game.canAfford(game.cost(game.upgrades[0]))).toBe(false);
   });
 
   it('should forage 1 herb every 10 seconds until stopped', () => {
@@ -48,12 +49,12 @@ describe('GameService', () => {
   it('should turn 1 herb into 5 mana', () => {
     const consume = game.actions[0];
     game.do(consume); // no herbs yet, so nothing happens
-    expect(game.amounts()).toEqual({ mana: 0, herbs: 0 });
+    expect(game.amounts()).toMatchObject({ mana: 0, herbs: 0 });
 
     game.toggleTask(game.tasks[0]);
     vi.advanceTimersByTime(10_500);
     game.do(consume);
-    expect(game.amounts()).toEqual({ mana: 5, herbs: 0 });
+    expect(game.amounts()).toMatchObject({ mana: 5, herbs: 0 });
   });
 
   it('should charge for an upgrade and raise the next cost', () => {
@@ -62,7 +63,7 @@ describe('GameService', () => {
     game.buy(wisp);
     expect(game.owned().wisp).toBe(1);
     expect(game.amounts().mana).toBe(5);
-    expect(game.cost(wisp)).toBe(18); // 15 x 1.15, rounded up
+    expect(game.cost(wisp)).toEqual({ mana: 18 }); // 15 x 1.15, rounded up
   });
 
   it('should not sell an upgrade the player cannot afford', () => {
@@ -137,7 +138,7 @@ describe('GameService', () => {
       TestBed.resetTestingModule();
       localStorage.setItem(SAVE_KEY, text);
       game = TestBed.inject(GameService);
-      expect(game.amounts()).toEqual({ mana: 0, herbs: 0 });
+      expect(game.amounts()).toMatchObject({ mana: 0, herbs: 0 });
       expect(game.activeTask()).toBe(null);
     },
   );
@@ -147,6 +148,123 @@ describe('GameService', () => {
     game.save();
     game.reset();
     reopenAfter(0);
-    expect(game.amounts()).toEqual({ mana: 0, herbs: 0 });
+    expect(game.amounts()).toMatchObject({ mana: 0, herbs: 0 });
+  });
+
+  function give(amounts: Partial<Record<ResourceId, number>>): void {
+    game.amounts.update((current) => ({ ...current, ...amounts }));
+  }
+  const task = (id: TaskId) => game.tasks.find((task) => task.id === id)!;
+  const item = (id: ItemId) => game.items.find((item) => item.id === id)!;
+
+  it('should need 10% more XP for each level', () => {
+    expect(levelProgress(79)).toEqual({ level: 1, xpIntoLevel: 79, xpNeeded: 80 });
+    expect(levelProgress(80)).toEqual({ level: 2, xpIntoLevel: 0, xpNeeded: 88 });
+  });
+
+  it('should unlock the next tier by levelling up a skill', () => {
+    const oak = task('chop.oak');
+    game.toggleTask(oak);
+    expect(game.activeTask()).toBe(null);
+
+    game.toggleTask(task('chop.pine'));
+    vi.advanceTimersByTime(380_500); // 380 XP, and level 5 needs 372
+    expect(game.levels().woodcutting.level).toBe(5);
+    expect(game.levels().mining.level).toBe(1);
+    game.toggleTask(oak);
+    expect(game.activeTask()).toBe(oak);
+  });
+
+  it('should charge every resource in a building cost, or none', () => {
+    const garden = game.buildings[0];
+    give({ mana: 60, pineLogs: 14 });
+    game.buy(garden);
+    expect(game.amounts()).toMatchObject({ mana: 60, pineLogs: 14 });
+
+    give({ pineLogs: 15 });
+    game.buy(garden);
+    expect(game.amounts()).toMatchObject({ mana: 10, pineLogs: 0 });
+    expect(game.cost(garden)).toEqual({ mana: 60, pineLogs: 18 });
+    vi.advanceTimersByTime(20_000);
+    expect(game.amounts().herbs).toBeCloseTo(1);
+  });
+
+  it('should apply research once and for good', () => {
+    give({ mana: 300, herbs: 30 });
+    game.learn(game.research[0]);
+    game.learn(game.research[0]);
+    expect(game.amounts()).toMatchObject({ mana: 200, herbs: 20 });
+    game.do(game.actions[0]);
+    expect(game.amounts().mana).toBe(207.5);
+  });
+
+  it('should craft an item once and use only the equipped one', () => {
+    give({ mana: 1_000, pineLogs: 100, copperBars: 10 });
+    const staff = item('pineStaff');
+    const tools = item('copperTools');
+    game.toggleEquipped(staff); // not crafted yet, so nothing happens
+    expect(game.multipliers().magic).toBe(1);
+
+    game.craft(staff);
+    game.craft(staff);
+    expect(game.amounts()).toMatchObject({ mana: 950, pineLogs: 90 });
+    expect(game.multipliers().magic).toBe(1.25);
+
+    game.craft(tools); // the hand is full, so the staff stays
+    expect(game.isEquipped(staff)).toBe(true);
+    game.toggleEquipped(tools);
+    expect(game.multipliers()).toMatchObject({ magic: 1, gatherSpeed: 1.2 });
+    game.toggleEquipped(tools);
+    expect(game.multipliers().gatherSpeed).toBe(1);
+  });
+
+  it('should gather faster with tools', () => {
+    give({ pineLogs: 10, copperBars: 5 });
+    game.craft(item('copperTools'));
+    game.toggleTask(task('mine.copper'));
+    vi.advanceTimersByTime(60_500);
+    expect(game.amounts().copperOre).toBe(7); // 12 seconds of work every 10 seconds
+  });
+
+  it('should keep skills, research and equipment in the save', () => {
+    give({ mana: 1_000, herbs: 10, pineLogs: 10 });
+    game.learn(game.research[0]);
+    game.craft(item('pineStaff'));
+    game.toggleTask(task('mine.copper'));
+    vi.advanceTimersByTime(20_500);
+    game.save();
+
+    reopenAfter(3_600_000);
+    expect(game.isResearched(game.research[0])).toBe(true);
+    expect(game.isEquipped(item('pineStaff'))).toBe(true);
+    expect(game.xp().mining).toBe(3_620);
+    expect(game.log()[0]).toMatch(/Mining level \d+/);
+  });
+
+  it('should load a save from before skills and equipment', () => {
+    TestBed.resetTestingModule();
+    const old = {
+      version: 1,
+      savedAt: Date.now(),
+      amounts: { mana: 123, herbs: 4 },
+      owned: { wisp: 3 },
+      activeTaskId: 'forage.herbs',
+      taskElapsed: 2,
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(old));
+    game = TestBed.inject(GameService);
+    expect(game.amounts()).toMatchObject({ mana: 123, herbs: 4, pineLogs: 0 });
+    expect(game.owned()).toMatchObject({ wisp: 3, herbGarden: 0 });
+    expect(game.activeTask()?.id).toBe('forage.herbs');
+    expect(game.levels().mining.level).toBe(1);
+  });
+
+  it('should not equip an item that a damaged save says was never crafted', () => {
+    TestBed.resetTestingModule();
+    const damaged = { crafted: 'x', researched: [null, 'x'], equipped: { hand: 'ashStaff' } };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(damaged));
+    game = TestBed.inject(GameService);
+    expect(game.equipped().hand).toBe(null);
+    expect(game.researched()).toEqual([]);
   });
 });

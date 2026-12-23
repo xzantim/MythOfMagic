@@ -33,11 +33,30 @@ describe('App', () => {
     const game = TestBed.inject(GameService);
     game.toggleTask(game.tasks[0]);
     const tabs = compiled.querySelectorAll<HTMLButtonElement>('.tab');
-    expect(tabs.length).toBe(5);
+    expect(tabs.length).toBe(6);
     for (const tab of tabs) {
       tab.click();
       await fixture.whenStable();
       expect(activeTask()).toContain('Forage for herbs');
     }
+  });
+
+  it('should craft and equip an item from the Equipment tab', async () => {
+    const fixture = TestBed.createComponent(App);
+    const game = TestBed.inject(GameService);
+    game.amounts.update((amounts) => ({ ...amounts, mana: 50, pineLogs: 10 }));
+    const compiled = fixture.nativeElement as HTMLElement;
+    const button = (text: string) =>
+      [...compiled.querySelectorAll('button')].find((b) => b.textContent?.includes(text))!;
+    await fixture.whenStable();
+    button('Equipment').click();
+    await fixture.whenStable();
+    expect(compiled.querySelector('main')?.textContent).toContain('Hand: empty');
+    expect(button('Copper tools').disabled).toBe(true);
+
+    button('Pine staff').click();
+    await fixture.whenStable();
+    expect(compiled.querySelector('main')?.textContent).toContain('Hand: Pine staff');
+    expect(button('Pine staff').textContent).toContain('Tap to take off');
   });
 });

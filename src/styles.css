@@ -39,3 +39,46 @@ button {
     border-color: var(--accent);
   }
 }
+
+/* Cards are here, not in app.css, because several components use them. */
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center;
+  width: 11rem;
+  padding: 0.75rem;
+}
+
+.card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.card-name {
+  font-weight: 600;
+}
+
+.card.active {
+  border-color: var(--accent);
+  background: #3450d8;
+}
+
+/* On phones, two cards side by side. */
+@media (max-width: 600px) {
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card {
+    width: auto;
+  }
+}

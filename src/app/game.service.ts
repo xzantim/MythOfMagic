@@ -1,52 +1,40 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import {
+  ACTIONS,
+  Action,
+  Amounts,
+  BUILDINGS,
+  BonusId,
+  ITEMS,
+  Item,
+  ItemId,
+  MAGIC_UPGRADES,
+  RESEARCH,
+  RESOURCES,
+  Research,
+  ResearchId,
+  Resource,
+  ResourceId,
+  SKILLS,
+  SLOTS,
+  SkillId,
+  SlotId,
+  TASKS,
+  Task,
+  TaskId,
+  Upgrade,
+  UpgradeId,
+  levelProgress,
+  listAmounts,
+} from './game.data';
 import { SaveService } from './save.service';
-
-export type ResourceId = 'mana' | 'herbs';
-export type UpgradeId = 'wisp';
-export type ActionId = 'consume.herbs';
-export type TaskId = 'forage.herbs';
-
-export interface Resource {
-  id: ResourceId;
-  name: string;
-}
-
-export interface Upgrade {
-  id: UpgradeId;
-  name: string;
-  /** Mana cost of the first one. Each one owned makes the next 15% dearer. */
-  baseCost: number;
-  produces: ResourceId;
-  /** How much one of these produces each second. */
-  perSecond: number;
-}
-
-/** Something the player clicks to turn one resource into another, once per click. */
-export interface Action {
-  id: ActionId;
-  name: string;
-  uses: ResourceId;
-  usesAmount: number;
-  produces: ResourceId;
-  producesAmount: number;
-}
-
-/**
- * Something the player does over time. It repeats until the player stops it, and pays out at the
- * end of each loop. Only one task can be active at a time.
- */
-export interface Task {
-  id: TaskId;
-  name: string;
-  /** How long one loop takes. */
-  seconds: number;
-  produces: ResourceId;
-  producesAmount: number;
-}
 
 /** What is written to local storage. */
 interface SaveData {
-  /** Goes up if the shape of the save ever changes, so that old saves can be converted. */
+  /**
+   * Goes up if old saves ever need converting. Adding a field doesn't need that: load() uses the
+   * start value for anything that an older save doesn't have.
+   */
   version: 1;
   /** The moment the game had reached, in milliseconds since 1970. */
   savedAt: number;
@@ -54,15 +42,23 @@ interface SaveData {
   owned: Record<UpgradeId, number>;
   activeTaskId: TaskId | null;
   taskElapsed: number;
+  xp: Record<SkillId, number>;
+  researched: ResearchId[];
+  crafted: ItemId[];
+  equipped: Equipped;
 }
 
-const COST_GROWTH = 1.15;
+/** The item in each slot, or null if the slot is empty. */
+type Equipped = Record<SlotId, ItemId | null>;
+
 const TICK_MS = 100;
 const AUTOSAVE_MS = 10_000;
 const MAX_LOG_LINES = 50;
 
-const START_AMOUNTS: Record<ResourceId, number> = { mana: 0, herbs: 0 };
-const START_OWNED: Record<UpgradeId, number> = { wisp: 0 };
+const START_AMOUNTS = zeroForEach(RESOURCES);
+const START_OWNED = zeroForEach([...MAGIC_UPGRADES, ...BUILDINGS]);
+const START_XP = zeroForEach(SKILLS);
+const START_EQUIPPED: Equipped = { hand: null, body: null, charm: null };
 const START_LOG = 'A wisp drifts in from the dark...';
 
 /** Holds all the game's state. Components read the signals and call methods such as buy(). */
@@ -70,35 +66,15 @@ const START_LOG = 'A wisp drifts in from the dark...';
 export class GameService {
   private readonly saves = inject(SaveService);
 
-  readonly resources: Resource[] = [
-    { id: 'mana', name: 'Mana' },
-    { id: 'herbs', name: 'Herbs' },
-  ];
-
-  readonly upgrades: Upgrade[] = [
-    { id: 'wisp', name: 'Wisp', baseCost: 15, produces: 'mana', perSecond: 0.5 },
-  ];
-
-  readonly actions: Action[] = [
-    {
-      id: 'consume.herbs',
-      name: 'Consume herbs',
-      uses: 'herbs',
-      usesAmount: 1,
-      produces: 'mana',
-      producesAmount: 5,
-    },
-  ];
-
-  readonly tasks: Task[] = [
-    {
-      id: 'forage.herbs',
-      name: 'Forage for herbs',
-      seconds: 10,
-      produces: 'herbs',
-      producesAmount: 1,
-    },
-  ];
+  readonly resources = RESOURCES;
+  readonly skills = SKILLS;
+  readonly upgrades = MAGIC_UPGRADES;
+  readonly buildings = BUILDINGS;
+  readonly actions = ACTIONS;
+  readonly tasks = TASKS;
+  readonly research = RESEARCH;
+  readonly slots = SLOTS;
+  readonly items = ITEMS;
 
   // The player starts with nothing, so foraging for herbs is the only way to begin.
   readonly amounts = signal(START_AMOUNTS);
@@ -108,9 +84,41 @@ export class GameService {
   readonly activeTask = computed(
     () => this.tasks.find((task) => task.id === this.activeTaskId()) ?? null,
   );
-  /** Seconds spent on the active task's current loop. */
+  /** How much of the active task's current loop is done, from 0 up to the task's `seconds`. */
   readonly taskElapsed = signal(0);
+  /** Total experience in each skill. */
+  readonly xp = signal(START_XP);
+  readonly researched = signal<ResearchId[]>([]);
+  readonly crafted = signal<ItemId[]>([]);
+  readonly equipped = signal(START_EQUIPPED);
   readonly log = signal<string[]>([START_LOG]);
+
+  /** Each skill's level, and how far it is towards the next one. */
+  readonly levels = computed(() => ({
+    foraging: levelProgress(this.xp().foraging),
+    woodcutting: levelProgress(this.xp().woodcutting),
+    mining: levelProgress(this.xp().mining),
+  }));
+
+  /**
+   * What each kind of output is multiplied by: 1 plus the bonuses from finished research and
+   * equipped items. Angular works this out again only when one of those changes.
+   */
+  readonly multipliers = computed(() => {
+    const totals: Record<BonusId, number> = {
+      magic: 1,
+      herbalism: 1,
+      gatherSpeed: 1,
+      xp: 1,
+      buildings: 1,
+    };
+    const active = [
+      ...this.research.filter(({ id }) => this.researched().includes(id)),
+      ...this.items.filter((item) => this.isEquipped(item)),
+    ];
+    for (const { bonus } of active) totals[bonus.id] += bonus.amount;
+    return totals;
+  });
 
   /** When the game last saved, in milliseconds since 1970. */
   readonly lastSaved = signal<number | null>(null);
@@ -146,6 +154,10 @@ export class GameService {
       owned: this.owned(),
       activeTaskId: this.activeTaskId(),
       taskElapsed: this.taskElapsed(),
+      xp: this.xp(),
+      researched: this.researched(),
+      crafted: this.crafted(),
+      equipped: this.equipped(),
     };
     const saved = this.saves.save(data);
     this.saveFailed.set(!saved);
@@ -158,6 +170,10 @@ export class GameService {
     this.owned.set(START_OWNED);
     this.activeTaskId.set(null);
     this.taskElapsed.set(0);
+    this.xp.set(START_XP);
+    this.researched.set([]);
+    this.crafted.set([]);
+    this.equipped.set(START_EQUIPPED);
     this.log.set([START_LOG]);
     this.save();
   }
@@ -165,51 +181,114 @@ export class GameService {
   /** How much of a resource the player gains each second on average, for display. */
   rate(id: ResourceId): number {
     const task = this.activeTask();
-    const fromTask = task?.produces === id ? task.producesAmount / task.seconds : 0;
+    const fromTask = task?.produces === id ? task.producesAmount / this.loopSeconds(task) : 0;
     return this.upgradeRate(id) + fromTask;
   }
 
-  /** How much of a resource the player's upgrades produce each second. */
+  /** How much of a resource the player's upgrades and buildings produce each second. */
   private upgradeRate(id: ResourceId): number {
-    return this.upgrades
+    return [...this.upgrades, ...this.buildings]
       .filter((upgrade) => upgrade.produces === id)
-      .reduce((total, upgrade) => total + upgrade.perSecond * this.owned()[upgrade.id], 0);
+      .reduce((total, upgrade) => total + this.output(upgrade) * this.owned()[upgrade.id], 0);
   }
 
-  /** The mana cost of the next one. */
-  cost(upgrade: Upgrade): number {
-    return Math.ceil(upgrade.baseCost * COST_GROWTH ** this.owned()[upgrade.id]);
+  /** How much one of these produces each second, with bonuses. */
+  output(upgrade: Upgrade): number {
+    return upgrade.perSecond * this.multipliers()[upgrade.boostedBy];
   }
 
-  canAfford(upgrade: Upgrade): boolean {
-    return this.amounts().mana >= this.cost(upgrade);
+  /** The cost of the next one. */
+  cost(upgrade: Upgrade): Amounts {
+    const growth = upgrade.costGrowth ** this.owned()[upgrade.id];
+    const cost: Amounts = {};
+    for (const { id, amount } of listAmounts(upgrade.baseCost)) {
+      cost[id] = Math.ceil(amount * growth);
+    }
+    return cost;
+  }
+
+  canAfford(cost: Amounts): boolean {
+    return listAmounts(cost).every(({ id, amount }) => this.amounts()[id] >= amount);
   }
 
   buy(upgrade: Upgrade): void {
-    if (!this.canAfford(upgrade)) return;
-
     const cost = this.cost(upgrade);
-    this.amounts.update((amounts) => ({ ...amounts, mana: amounts.mana - cost }));
+    if (!this.pay(cost)) return;
+
     this.owned.update((owned) => ({ ...owned, [upgrade.id]: owned[upgrade.id] + 1 }));
-    this.addLog(`You bought a ${upgrade.name} for ${cost} mana.`);
+    this.addLog(`Bought: ${upgrade.name} for ${describeAmounts(cost)}.`);
   }
 
-  canDo(action: Action): boolean {
-    return this.amounts()[action.uses] >= action.usesAmount;
+  /** How much one click of an action produces, with bonuses. */
+  actionOutput(action: Action): number {
+    return action.producesAmount * (action.boostedBy ? this.multipliers()[action.boostedBy] : 1);
   }
 
   do(action: Action): void {
-    if (!this.canDo(action)) return;
+    if (!this.pay(action.cost)) return;
 
-    this.add(action.uses, -action.usesAmount);
-    this.add(action.produces, action.producesAmount);
+    const produced = this.actionOutput(action);
+    this.add(action.produces, produced);
     this.addLog(
-      `${action.name}: -${action.usesAmount} ${action.uses}, +${action.producesAmount} ${action.produces}.`,
+      `${action.name}: used ${describeAmounts(action.cost)}, made ${describeAmounts({ [action.produces]: produced })}.`,
     );
+  }
+
+  /** Whether the player's skills are high enough to have met this resource. */
+  isRevealed({ unlock }: Resource): boolean {
+    return !unlock || this.levels()[unlock.skill].level >= unlock.level;
+  }
+
+  isUnlocked(task: Task): boolean {
+    return this.levels()[task.skill].level >= task.level;
+  }
+
+  /** How long one loop of a task takes, with bonuses. */
+  loopSeconds(task: Task): number {
+    return task.seconds / this.multipliers().gatherSpeed;
+  }
+
+  isResearched(research: Research): boolean {
+    return this.researched().includes(research.id);
+  }
+
+  learn(research: Research): void {
+    if (this.isResearched(research) || !this.pay(research.cost)) return;
+
+    this.researched.update((ids) => [...ids, research.id]);
+    this.addLog(`Researched: ${research.name}.`);
+  }
+
+  isCrafted(item: Item): boolean {
+    return this.crafted().includes(item.id);
+  }
+
+  isEquipped(item: Item): boolean {
+    return this.equipped()[item.slot] === item.id;
+  }
+
+  /** Makes an item, and equips it if its slot is empty. */
+  craft(item: Item): void {
+    if (this.isCrafted(item) || !this.pay(item.cost)) return;
+
+    this.crafted.update((ids) => [...ids, item.id]);
+    this.addLog(`Crafted: ${item.name}.`);
+    if (this.equipped()[item.slot] === null) this.toggleEquipped(item);
+  }
+
+  /** Equips a crafted item in place of whatever is in its slot, or takes it off if it is equipped. */
+  toggleEquipped(item: Item): void {
+    if (!this.isCrafted(item)) return;
+
+    const removing = this.isEquipped(item);
+    this.equipped.update((equipped) => ({ ...equipped, [item.slot]: removing ? null : item.id }));
+    this.addLog(`${removing ? 'Took off' : 'Equipped'}: ${item.name}.`);
   }
 
   /** Starts a task, or stops it if it is active. Stopping loses the current loop's progress. */
   toggleTask(task: Task): void {
+    if (!this.isUnlocked(task)) return;
+
     const stopping = this.activeTaskId() === task.id;
     this.activeTaskId.set(stopping ? null : task.id);
     this.taskElapsed.set(0);
@@ -224,13 +303,24 @@ export class GameService {
 
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
+    this.xp.set(readNumbers(START_XP, data.xp));
+    this.researched.set(readIds(this.research, data.researched));
+    this.crafted.set(readIds(this.items, data.crafted));
+    const equipped = { ...START_EQUIPPED };
+    for (const item of this.items) {
+      if (this.isCrafted(item) && data.equipped?.[item.slot] === item.id) {
+        equipped[item.slot] = item.id;
+      }
+    }
+    this.equipped.set(equipped);
     const task = this.tasks.find(({ id }) => id === data.activeTaskId);
-    if (task) {
+    if (task && this.isUnlocked(task)) {
       this.activeTaskId.set(task.id);
       this.taskElapsed.set(readNumber(data.taskElapsed, 0) % task.seconds);
     }
 
     const before = this.amounts();
+    const levelsBefore = this.levels();
     this.lastTick = readNumber(data.savedAt, Date.now());
     this.lastSaved.set(this.lastTick);
     const secondsAway = this.tick();
@@ -245,6 +335,10 @@ export class GameService {
       }))
       .filter(({ gained }) => gained > 0)
       .map(({ name, gained }) => `+${gained.toLocaleString('en')} ${name}`);
+    for (const { id, name } of this.skills) {
+      const { level } = this.levels()[id];
+      if (level > levelsBefore[id].level) gains.push(`${name} level ${level}`);
+    }
     this.log.set([
       `Welcome back. You were away for ${describeTime(secondsAway)}: ${gains.join(', ') || 'nothing gained'}.`,
     ]);
@@ -268,14 +362,35 @@ export class GameService {
     if (!task) return;
 
     // One tick can finish several loops, for example after the player was away.
-    const elapsed = this.taskElapsed() + seconds;
+    // Faster gathering makes this count up quicker, so changing equipment keeps the progress.
+    const elapsed = this.taskElapsed() + seconds * this.multipliers().gatherSpeed;
     const loops = Math.floor(elapsed / task.seconds);
-    if (loops > 0) this.add(task.produces, loops * task.producesAmount);
+    if (loops > 0) {
+      this.add(task.produces, loops * task.producesAmount);
+      this.addXp(task.skill, loops * task.xp * this.multipliers().xp);
+    }
     this.taskElapsed.set(elapsed % task.seconds);
+  }
+
+  private addXp(skill: SkillId, amount: number): void {
+    const levelBefore = this.levels()[skill].level;
+    this.xp.update((xp) => ({ ...xp, [skill]: xp[skill] + amount }));
+    const { level } = this.levels()[skill];
+    if (level > levelBefore) {
+      const name = this.skills.find(({ id }) => id === skill)?.name;
+      this.addLog(`${name} is now level ${level}.`);
+    }
   }
 
   private produce(seconds: number): void {
     for (const { id } of this.resources) this.add(id, this.upgradeRate(id) * seconds);
+  }
+
+  /** Takes a cost from the player's resources, or returns false if they can't afford it. */
+  private pay(cost: Amounts): boolean {
+    if (!this.canAfford(cost)) return false;
+    for (const { id, amount } of listAmounts(cost)) this.add(id, -amount);
+    return true;
   }
 
   private add(id: ResourceId, amount: number): void {
@@ -285,6 +400,24 @@ export class GameService {
   private addLog(message: string): void {
     this.log.update((lines) => [message, ...lines].slice(0, MAX_LOG_LINES));
   }
+}
+
+/** Makes the starting values: { mana: 0, herbs: 0, ... }. */
+function zeroForEach<K extends string>(list: { id: K }[]): Record<K, number> {
+  return Object.fromEntries(list.map(({ id }) => [id, 0])) as Record<K, number>;
+}
+
+/** Describes amounts in words, such as "50 Mana, 15 Pine logs". */
+function describeAmounts(amounts: Amounts): string {
+  return listAmounts(amounts)
+    .map(({ name, amount }) => `${amount.toLocaleString('en')} ${name}`)
+    .join(', ');
+}
+
+/** Returns the ids of the things in the list that the save also has. */
+function readIds<K extends string>(list: { id: K }[], saved: unknown): K[] {
+  if (!Array.isArray(saved)) return [];
+  return list.map(({ id }) => id).filter((id) => saved.includes(id));
 }
 
 /** Returns the value if it is a sensible number, or the fallback if it isn't. */

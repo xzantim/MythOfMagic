@@ -1,0 +1,26 @@
+<p>Each slot holds one item, and an item only helps while it is equipped.</p>
+
+@for (slot of game.slots; track slot.id) {
+  <h2>{{ slot.name }}: {{ equippedIn(slot.id)?.name ?? 'empty' }}</h2>
+  <div class="cards">
+    @for (item of itemsFor(slot.id); track item.id) {
+      <button
+        type="button"
+        class="card"
+        [class.active]="game.isEquipped(item)"
+        [disabled]="!game.isCrafted(item) && !game.canAfford(item.cost)"
+        (click)="use(item)"
+      >
+        <span class="card-name">{{ item.name }}</span>
+        <span>+{{ item.bonus.amount | percent }} {{ bonusNames[item.bonus.id] }}</span>
+        @if (game.isEquipped(item)) {
+          <span>Tap to take off</span>
+        } @else if (game.isCrafted(item)) {
+          <span>Tap to equip</span>
+        } @else {
+          <app-cost [cost]="item.cost" />
+        }
+      </button>
+    }
+  </div>
+}

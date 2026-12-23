@@ -8,21 +8,26 @@ import {
   MAX_MASTERY,
   XP_MASTERY,
 } from './mastery.data';
+import { PerkList } from './perk-list';
+import { PerkService } from './perk.service';
 import { MATERIALS, MasteryService } from './mastery.service';
 
 /** Explains mastery under the tasks, and shows what it adds up to. */
 @Component({
-  imports: [PercentPipe],
+  imports: [PercentPipe, PerkList],
   selector: 'app-mastery-panel',
   styles: `
     details {
-      max-width: 38rem;
       color: var(--muted);
     }
     summary {
       min-height: 44px;
       align-content: center;
       cursor: pointer;
+    }
+    ul,
+    p {
+      max-width: 38rem;
     }
     ul {
       display: grid;
@@ -38,6 +43,9 @@ import { MATERIALS, MasteryService } from './mastery.service';
     <details>
       <summary>
         Mastery: {{ mastery.total() }} of {{ materials * max }} levels{{ bonuses() }}
+        @if (perks.wisdom(); as wisdom) {
+          <strong class="bonus">· {{ wisdom }} wisdom to spend</strong>
+        }
       </summary>
       <p>
         Gathering, refining or processing a material teaches you about it. You never forget, even
@@ -48,11 +56,13 @@ import { MATERIALS, MasteryService } from './mastery.service';
         <li>Level {{ xpLevel }}: +{{ xp | percent }} XP in every skill.</li>
         <li>Level {{ max }}: +{{ speed | percent }} speed for every task.</li>
       </ul>
+      <app-perk-list />
     </details>
   `,
 })
 export class MasteryPanel {
   protected readonly mastery = inject(MasteryService);
+  protected readonly perks = inject(PerkService);
   /** Such as ", +12% XP, +3% speed", or nothing while there are none. */
   protected readonly bonuses = computed(() => {
     const parts = [

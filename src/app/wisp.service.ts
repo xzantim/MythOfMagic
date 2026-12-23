@@ -1,5 +1,7 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { ResourceId } from './game.data';
+import { PerkService } from './perk.service';
+import { LURE_FACTOR, LURE_WISPS } from './perks.data';
 
 /** What a save holds about the wandering wisps. */
 export interface WispData {
@@ -32,14 +34,21 @@ export const WISP_CANDLE = 0.25;
 /** Keeps the time of the wandering wisps. They wait until the player taps them. */
 @Injectable({ providedIn: 'root' })
 export class WispService {
+  private readonly perks = inject(PerkService);
+  private readonly brighter = computed(() => this.perks.has('brighterLure'));
+  /** How many can wait. */
+  private readonly most = computed(() => MAX_WISPS + (this.brighter() ? LURE_WISPS : 0));
+  /** What the gifts are multiplied by. */
+  readonly giftFactor = computed(() => (this.brighter() ? LURE_FACTOR : 1));
+
   readonly waiting = signal(0);
   private secondsToNext = FIRST_WISP_SECONDS;
 
   /** Lets some time go by, also while the game was closed. */
   pass(seconds: number): void {
-    if (this.waiting() >= MAX_WISPS) return;
+    if (this.waiting() >= this.most()) return;
     this.secondsToNext -= seconds;
-    while (this.secondsToNext <= 0 && this.waiting() < MAX_WISPS) {
+    while (this.secondsToNext <= 0 && this.waiting() < this.most()) {
       this.waiting.update((waiting) => waiting + 1);
       this.secondsToNext += SHORTEST_GAP + Math.random() * (LONGEST_GAP - SHORTEST_GAP);
     }
@@ -58,11 +67,11 @@ export class WispService {
     return { waiting: this.waiting(), secondsToNext: this.secondsToNext };
   }
 
-  /** Reads a save, or starts again if there is nothing sensible in it. */
+  /** Reads a save, or starts again if there is nothing sensible in it. The perks come first. */
   load(saved: Partial<WispData> | null | undefined): void {
     const { waiting, secondsToNext } = saved ?? {};
     const isCount = typeof waiting === 'number' && waiting >= 0;
-    this.waiting.set(isCount ? Math.min(Math.floor(waiting), MAX_WISPS) : 0);
+    this.waiting.set(isCount ? Math.min(Math.floor(waiting), this.most()) : 0);
     const isTime = typeof secondsToNext === 'number' && secondsToNext >= 0;
     this.secondsToNext = isTime ? Math.min(secondsToNext, LONGEST_GAP) : FIRST_WISP_SECONDS;
   }

@@ -1,0 +1,103 @@
+export type PerkId =
+  | 'nothingWasted'
+  | 'fullShelves'
+  | 'brighterLure'
+  | 'standingOrders'
+  | 'slowWax'
+  | 'sideWork'
+  | 'secondFamiliar'
+  | 'secondNature'
+  | 'heirloom'
+  | 'oldHand';
+
+/** Something to learn with wisdom. A perk changes a rule of the game, and stays for ever. */
+export interface Perk {
+  id: PerkId;
+  name: string;
+  description: string;
+  /** How much wisdom it costs. */
+  cost: number;
+}
+
+/** This many mastery levels, of any materials, make the player one wiser. */
+export const LEVELS_PER_WISDOM = 50;
+
+/** The share of its materials that a failed loop gives back with Nothing wasted. */
+export const WASTE_RETURNED = 0.5;
+/** Full shelves gives this many of each material that has reached this mastery level. */
+export const SHELF_AMOUNT = 200;
+export const SHELF_MASTERY = 25;
+/** How much more wisps bring with Brighter lure, and how many more can wait. */
+export const LURE_FACTOR = 2;
+export const LURE_WISPS = 1;
+/** How much longer Slow wax makes a ritual. */
+export const WAX_FACTOR = 1.5;
+/** How fast the side task goes, next to the same task as the active one. */
+export const SIDE_SPEED = 0.2;
+/** How much the second familiar helps and learns, next to the first. */
+export const SECOND_FAMILIAR_SHARE = 0.5;
+
+/** All of them together cost exactly as much wisdom as the highest mastery of everything gives. */
+export const PERKS: Perk[] = [
+  {
+    id: 'nothingWasted',
+    name: 'Nothing wasted',
+    description: 'A loop that fails gives back half of what it used',
+    cost: 2,
+  },
+  {
+    id: 'fullShelves',
+    name: 'Full shelves',
+    description: 'Each telling starts with 200 of every material at mastery 25 or higher',
+    cost: 3,
+  },
+  {
+    id: 'brighterLure',
+    name: 'Brighter lure',
+    description: 'Wandering wisps bring twice as much, and a fourth can wait',
+    cost: 4,
+  },
+  {
+    id: 'standingOrders',
+    name: 'Standing orders',
+    description: 'Your tasks and the queue survive a rewrite, and start again once you can do them',
+    cost: 5,
+  },
+  {
+    id: 'slowWax',
+    name: 'Slow wax',
+    description: 'Rituals last 15 minutes instead of 10',
+    cost: 6,
+  },
+  {
+    id: 'sideWork',
+    name: 'Side work',
+    description: 'A second task runs beside the first, at a fifth of the speed',
+    cost: 7,
+  },
+  {
+    id: 'secondFamiliar',
+    name: 'Two for the road',
+    description: 'A second familiar comes along, and helps and learns half as much',
+    cost: 8,
+  },
+  {
+    id: 'secondNature',
+    name: 'Second nature',
+    description: 'Tasks with a material at mastery 50 never fail',
+    cost: 8,
+  },
+  {
+    id: 'heirloom',
+    name: 'Heirloom',
+    description: 'Keep one item when you rewrite, with its improvements and enchantment',
+    cost: 10,
+  },
+  {
+    id: 'oldHand',
+    name: 'Old hand',
+    description:
+      'Work on a material at mastery 50 teaches you about another one of its kind instead',
+    cost: 13,
+  },
+];

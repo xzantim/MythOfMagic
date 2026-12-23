@@ -2,6 +2,8 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { CHALLENGES, CHALLENGES_CHAPTER, CHALLENGE_LEVEL, ChallengeId } from './challenges.data';
 import { DEEDS, Deed } from './deeds.data';
 import { FamiliarService } from './familiar.service';
+import { PerkService } from './perk.service';
+import { WAX_FACTOR } from './perks.data';
 import { SKILLS, xpForLevel } from './game.data';
 import {
   FIRST_FOLIOS_KEPT,
@@ -99,6 +101,7 @@ export class PrestigeService {
   private readonly totals = inject(TotalsService).totals;
   private readonly story = inject(StoryService);
   private readonly familiars = inject(FamiliarService);
+  private readonly perks = inject(PerkService);
 
   /** How many times the player has started again. */
   readonly rewrites = signal(0);
@@ -383,7 +386,8 @@ export class PrestigeService {
   perform({ id }: Ritual): void {
     if (!this.canPerform()) return;
     this.candles.update((candles) => candles - 1);
-    this.ritualSeconds.update((rituals) => ({ ...rituals, [id]: rituals[id] + RITUAL_SECONDS }));
+    const seconds = RITUAL_SECONDS * (this.perks.has('slowWax') ? WAX_FACTOR : 1);
+    this.ritualSeconds.update((rituals) => ({ ...rituals, [id]: rituals[id] + seconds }));
   }
 
   hasPact(school: SchoolId): boolean {

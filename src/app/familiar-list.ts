@@ -49,7 +49,8 @@ import { GameService } from './game.service';
     <div class="cards">
       @for (familiar of found(); track familiar.id) {
         @let level = familiars.level(familiar.id);
-        @let isCompanion = familiar.id === familiars.companionId();
+        @let isSecond = familiar.id === familiars.secondId();
+        @let isCompanion = familiar.id === familiars.companionId() || isSecond;
         <button
           type="button"
           class="card"
@@ -80,7 +81,13 @@ import { GameService } from './game.service';
             }
           }
           <span class="later">{{ familiar.description }}</span>
-          <span>{{ isCompanion ? 'Travels with you' : 'Tap to take along' }}</span>
+          <span>{{
+            isSecond
+              ? 'Comes along, helps half as much'
+              : isCompanion
+                ? 'Travels with you'
+                : 'Tap to take along'
+          }}</span>
         </button>
       }
       @for (familiar of missing(); track familiar.id) {

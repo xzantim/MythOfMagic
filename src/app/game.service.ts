@@ -63,10 +63,18 @@ import {
   scaleAmounts,
 } from './game.data';
 import { LEVELS_PER_HEAD_START, Unlock } from './index.data';
-import { EXTRA_MASTERY, MAX_MASTERY, XP_MASTERY, materialOf } from './mastery.data';
-import { MasteryData, MasteryService } from './mastery.service';
+import { EXTRA_MASTERY, MAX_MASTERY, MaterialId, XP_MASTERY, materialOf } from './mastery.data';
+import { MATERIALS, MasteryData, MasteryService } from './mastery.service';
 import { PathId } from './paths.data';
 import { PrestigeData, PrestigeService, readIds } from './prestige.service';
+import { PerkData, PerkService } from './perk.service';
+import {
+  LEVELS_PER_WISDOM,
+  SHELF_AMOUNT,
+  SHELF_MASTERY,
+  SIDE_SPEED,
+  WASTE_RETURNED,
+} from './perks.data';
 import { convertSave } from './save-conversion';
 import { SaveService } from './save.service';
 import { Ritual } from './rituals.data';
@@ -115,6 +123,9 @@ interface SaveData {
   wisps: WispData;
   mastery: MasteryData;
   familiars: FamiliarData;
+  perks: PerkData;
+  sideTaskId: TaskId | null;
+  sideElapsed: number;
 }
 
 /** A task that waits for its turn, and how many loops to do. null means no limit. */
@@ -192,6 +203,7 @@ export class GameService {
   private readonly wisps = inject(WispService);
   private readonly mastery = inject(MasteryService);
   private readonly familiars = inject(FamiliarService);
+  private readonly perks = inject(PerkService);
   private readonly celebrations = inject(CelebrationService);
 
   readonly resources = RESOURCES;
@@ -234,6 +246,14 @@ export class GameService {
   readonly repeatQueue = signal(false);
   /** True after the player presses Stop, so that the queue doesn't start again by itself. */
   private readonly queuePaused = signal(false);
+  private readonly chosenSideId = signal<TaskId | null>(null);
+  /** The slow task beside the active one, for a player with that perk. It waits when it has to. */
+  readonly sideTaskId = computed(() => (this.perks.has('sideWork') ? this.chosenSideId() : null));
+  readonly sideTask = computed(
+    () => this.tasks.find((task) => task.id === this.sideTaskId()) ?? null,
+  );
+  /** How much of the side task's current loop is done, from 0 up to the task's `seconds`. */
+  readonly sideElapsed = signal(0);
   /** What the last finished loop gave, such as "+1 Herbs" or "failed". */
   readonly lastResult = signal<string | null>(null);
   /** Total experience in each skill. */
@@ -448,6 +468,9 @@ export class GameService {
       wisps: this.wisps.save(),
       mastery: this.mastery.save(),
       familiars: this.familiars.save(),
+      perks: this.perks.save(),
+      sideTaskId: this.chosenSideId(),
+      sideElapsed: this.sideElapsed(),
     };
   }
 
@@ -479,7 +502,11 @@ export class GameService {
   }
 
   /** Ends the run, collects what it was worth, and starts the next one on a path, with a challenge, or neither. */
-  rewrite(path: PathId | null = null, challenge: ChallengeId | null = null): void {
+  rewrite(
+    path: PathId | null = null,
+    challenge: ChallengeId | null = null,
+    heirloom: ItemId | null = null,
+  ): void {
     if (!this.canRewrite()) return;
 
     const sealsBefore = this.prestige.seals();
@@ -488,7 +515,10 @@ export class GameService {
     this.prestige.collect(this.lowestLevel(), this.runXp());
     this.prestige.pickPath(path);
     this.prestige.pickChallenge(challenge);
+    const keep = this.pickKept(heirloom);
     this.clearRun();
+    keep();
+    this.perks.canForget.set(true);
     const opened = this.prestige.seals() - sealsBefore;
     const seals = opened === 0 ? '' : opened === 1 ? ' and a seal' : ` and ${opened} seals`;
     const gains = `${formatAmount(glyphs)} glyphs, ${folios} folios, ${formatAmount(footnotes)} footnotes${seals}`;
@@ -497,11 +527,45 @@ export class GameService {
     this.save();
   }
 
+  /** Remembers what the perks keep through a rewrite. Returns a function that gives it back. */
+  private pickKept(heirloom: ItemId | null): () => void {
+    const item = this.items.find((each) => each.id === heirloom && this.isCrafted(each));
+    const improvements = item ? this.improvements()[item.id] : 0;
+    const enchanted = item && this.enchanted()[item.id];
+    const activeId = this.activeTaskId();
+    const active = activeId ? [{ taskId: activeId, loops: this.loopsLeft() }] : [];
+    const queue = [...active, ...this.queue()];
+    const repeat = this.repeatQueue();
+    const sideId = this.sideTaskId();
+
+    return () => {
+      if (item && this.perks.has('heirloom')) {
+        this.crafted.set([item.id]);
+        this.equipped.update((equipped) => ({ ...equipped, [item.slot]: item.id }));
+        this.improvements.update((all) => ({
+          ...all,
+          [item.id]: Math.min(improvements, this.maxImprovements()),
+        }));
+        if (enchanted) this.enchanted.set({ [item.id]: enchanted });
+      }
+      if (this.perks.has('standingOrders')) {
+        this.queue.set(queue.slice(0, this.queuePlaces()));
+        this.repeatQueue.set(repeat);
+        this.chosenSideId.set(sideId);
+      }
+      if (this.perks.has('fullShelves')) {
+        const known = MATERIALS.filter((id) => this.mastery.level(id) >= SHELF_MASTERY);
+        this.add(Object.fromEntries(known.map((id) => [id, SHELF_AMOUNT])));
+      }
+    };
+  }
+
   /** Sets everything back to how a new game starts, for ever. */
   private clear(): void {
     this.prestige.load(null); // first, because it decides what a run starts with
-    this.wisps.load(null);
     this.mastery.load(null);
+    this.perks.load(null);
+    this.wisps.load(null);
     this.familiars.load(null);
     this.clearRun();
     this.totals.totals.set(START_TOTALS);
@@ -529,13 +593,15 @@ export class GameService {
     this.totals.count('caught');
     const gift = this.pickGift();
     let text: string;
+    const factor = this.wisps.giftFactor();
     if (gift.kind === 'candle') {
-      this.prestige.addCandle(gift.amount);
-      text = 'a quarter of a candle';
+      this.prestige.addCandle(gift.amount * factor);
+      text = factor === 1 ? 'a quarter of a candle' : 'half a candle';
     } else {
       const id = gift.kind === 'mana' ? 'mana' : gift.produces;
-      this.make({ [id]: gift.amount });
-      text = `+${describeAmounts({ [id]: gift.amount })}`;
+      const amount = gift.amount * factor;
+      this.make({ [id]: amount });
+      text = `+${describeAmounts({ [id]: amount })}`;
     }
     this.addLog(`A wandering wisp brings you ${text}.`);
     return text;
@@ -578,6 +644,8 @@ export class GameService {
     this.owned.set(START_OWNED);
     this.empowered.set(START_OWNED);
     this.setActive(null);
+    this.chosenSideId.set(null);
+    this.sideElapsed.set(0);
     this.queue.set([]);
     this.repeatQueue.set(false);
     this.queuePaused.set(false);
@@ -597,14 +665,19 @@ export class GameService {
 
   /** How much of a resource the player gains each second on average, for display. */
   rate(id: ResourceId): number {
-    const task = this.activeTask();
-    let fromTask = 0;
-    if (task?.produces === id) {
-      // Refining makes no essence in the loops that make a rare material.
-      const share = task.skill === 'refining' ? 1 - this.rareChance(task) : 1;
-      fromTask = (this.successChance(task) * share * this.taskYield(task)) / this.loopSeconds(task);
-    }
-    return (this.upgradeRates()[id] ?? 0) + fromTask;
+    const active = this.activeTask();
+    const side = this.sideTask();
+    let rate = this.upgradeRates()[id] ?? 0;
+    if (active?.produces === id) rate += this.taskRate(active);
+    if (side?.produces === id && this.canStart(side)) rate += this.taskRate(side) * SIDE_SPEED;
+    return rate;
+  }
+
+  /** How much a task makes each second on average, without the side task's slowness. */
+  private taskRate(task: Task): number {
+    // Refining makes no essence in the loops that make a rare material.
+    const share = task.skill === 'refining' ? 1 - this.rareChance(task) : 1;
+    return (this.successChance(task) * share * this.taskYield(task)) / this.loopSeconds(task);
   }
 
   /** How much one of these produces each second, with bonuses. */
@@ -762,6 +835,10 @@ export class GameService {
   /** The chance that a loop works. It rises with the player's level and with bonuses. */
   successChance(task: Task): number {
     if (task.successChance === undefined) return 1;
+    if (this.perks.has('secondNature') && this.mastery.level(materialOf(task)) === MAX_MASTERY) {
+      // The Brittle glass challenge still makes refining harder.
+      return task.skill === 'refining' ? Math.min(1, this.prestige.effects().refineSuccess) : 1;
+    }
     const chance = task.successChance + SUCCESS_PER_LEVEL * this.levelsAbove(task);
     if (task.skill === 'refining') {
       const fromLevel = REFINE_SUCCESS_PER_LEVEL * (this.levels().refining.level - 1);
@@ -977,6 +1054,15 @@ export class GameService {
     this.addLog(`${stopping ? 'Stopped' : 'Started'}: ${task.name}.`);
   }
 
+  /** Makes a task the side task, or stops it. It needs no materials yet, because it can wait. */
+  toggleSideTask(task: Task): void {
+    const stopping = this.sideTaskId() === task.id;
+    if (!this.perks.has('sideWork') || (!stopping && !this.isUnlocked(task))) return;
+    this.chosenSideId.set(stopping ? null : task.id);
+    this.sideElapsed.set(0);
+    this.addLog(`${stopping ? 'Stopped' : 'Started'} on the side: ${task.name}.`);
+  }
+
   /** Makes a task the active one, from its first loop. */
   private setActive(id: TaskId | null, loops: number | null = null): void {
     this.activeTaskId.set(id);
@@ -1058,8 +1144,9 @@ export class GameService {
         : 'Welcome back. The game has grown, and some things have new names. You kept everything.';
 
     this.prestige.load(data.prestige); // first, because it decides how high levels can go
-    this.wisps.load(data.wisps);
     this.mastery.load(data.mastery);
+    this.perks.load(data.perks); // mastery pays for them, so after that
+    this.wisps.load(data.wisps);
     this.familiars.load(data.familiars);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
@@ -1101,6 +1188,9 @@ export class GameService {
       this.activeLoops.set(readLoops(data.activeLoops));
       this.loopsDone.set(Math.floor(readNumber(data.loopsDone, 0)));
     }
+    const side = this.tasks.find(({ id }) => id === data.sideTaskId);
+    this.chosenSideId.set(side?.id ?? null);
+    this.sideElapsed.set(side ? readNumber(data.sideElapsed, 0) % side.seconds : 0);
     this.queue.set(
       (Array.isArray(data.queue) ? data.queue : [])
         .filter((entry) => this.tasks.some(({ id }) => id === entry?.taskId))
@@ -1296,6 +1386,7 @@ export class GameService {
       const step = Math.min(left, Math.max(0.001, this.prestige.secondsToChange()));
       this.produce(step);
       this.work(step);
+      this.workAside(step);
       this.prestige.pass(step);
       left -= step;
     } while (left > 0);
@@ -1325,10 +1416,26 @@ export class GameService {
 
       // The task is over. Whatever it didn't need of the time goes to the next one.
       left -= Math.max(0, (loops * task.seconds - before) / speed);
+      if (loops > 0 && this.loopsLeft() !== 0 && this.canStart(task)) {
+        // Failed loops gave enough back to go on.
+        this.taskElapsed.set(0);
+        continue;
+      }
       this.endTask(task, loops === affordable);
       this.idleSeconds = 0;
     }
     this.idleSeconds += left;
+  }
+
+  /** Moves the side task on. Without the materials for a loop it stands still until they come. */
+  private workAside(seconds: number): void {
+    const task = this.sideTask();
+    if (!task || !this.canStart(task)) return;
+    const elapsed = this.sideElapsed() + seconds * this.taskSpeed(task) * SIDE_SPEED;
+    const affordable = this.affordableTimes(task.cost ?? {});
+    const loops = Math.min(Math.floor(elapsed / task.seconds), affordable);
+    this.sideElapsed.set(loops < affordable ? elapsed % task.seconds : 0);
+    if (loops > 0) this.finishLoops(task, loops, true);
   }
 
   /** Ends the active task, and puts it back in the queue if the queue repeats. */
@@ -1347,15 +1454,15 @@ export class GameService {
     }
   }
 
-  /** Lets the companion learn from some work, and looks for familiars that live near it. */
-  private meetFamiliars(task: Task, seconds: number): void {
-    const grown = this.familiars.travel(seconds);
-    if (grown) {
-      const level = this.familiars.level(grown.id);
-      const text =
-        level === SECOND_TRAIT_LEVEL ? `Now it helps with ${grown.traits[1].text} too.` : '';
-      this.addLog(`${grown.name} is now level ${level}. ${text}`.trim());
-      this.celebrate(`familiar.${grown.id}`, `${grown.picture} ${grown.name} level ${level}`, text);
+  /** Lets the familiars that travel along learn from some work, and looks for familiars that live near it. */
+  private meetFamiliars(task: Task, seconds: number, aside: boolean): void {
+    // The side task goes on at the same time as the active one, so the way is no longer.
+    const grown = aside && this.activeTask() ? [] : this.familiars.travel(seconds);
+    for (const { id, name, picture, traits } of grown) {
+      const level = this.familiars.level(id);
+      const text = level === SECOND_TRAIT_LEVEL ? `Now it helps with ${traits[1].text} too.` : '';
+      this.addLog(`${name} is now level ${level}. ${text}`.trim());
+      this.celebrate(`familiar.${id}`, `${picture} ${name} level ${level}`, text);
     }
     const { level } = this.levels()[task.skill];
     this.greet(this.familiars.search(task.skill, level, seconds));
@@ -1375,10 +1482,13 @@ export class GameService {
   }
 
   /** Pays out some finished loops of a task. */
-  private finishLoops(task: Task, loops: number): void {
+  private finishLoops(task: Task, loops: number, aside = false): void {
     const seconds = loops * this.loopSeconds(task); // now, because a new level can change the speed
     if (task.cost) this.pay(scaleAmounts(task.cost, loops));
     const worked = roll(loops * this.successChance(task));
+    if (task.cost && loops > worked && this.perks.has('nothingWasted')) {
+      this.giveBack(task.cost, loops - worked);
+    }
     const rares = roll(worked * this.rareChance(task));
     // Refining makes a rare material instead of essence. Gathering finds it as an extra.
     const normal = task.skill === 'refining' ? worked - rares : worked;
@@ -1389,19 +1499,50 @@ export class GameService {
     const xp = task.xp * (worked + (loops - worked) * FAILED_XP);
     this.addXp(task.skill, xp * this.multipliers().xp);
     this.practise(task, loops);
-    this.meetFamiliars(task, seconds);
-    this.lastResult.set(worked === 0 ? 'failed' : `+${describeAmounts(made)}`);
+    this.meetFamiliars(task, seconds, aside);
+    if (!aside) this.lastResult.set(worked === 0 ? 'failed' : `+${describeAmounts(made)}`);
     if (task.rare && rares > 0) {
       this.addLog(`A rare find: ${describeAmounts({ [task.rare.id]: rares })}!`);
     }
   }
 
+  /** Gives back a part of what some failed loops used. It doesn't count as something made. */
+  private giveBack(cost: Amounts, failed: number): void {
+    const back: Amounts = {};
+    for (const { id, amount } of listAmounts(cost)) {
+      back[id] = roll(amount * failed * WASTE_RETURNED);
+    }
+    this.add(back);
+  }
+
+  /** The material that some work teaches the player about. */
+  private taughtBy(task: Task): MaterialId {
+    const id = materialOf(task);
+    if (!this.perks.has('oldHand') || this.mastery.level(id) < MAX_MASTERY) return id;
+    // The materials of one kind have the same id but for the tier: plant1, plant2 and so on.
+    const kind = (each: string) => each.replace(/\d+$/, '');
+    const tier = (each: string) => Number(each.slice(kind(each).length));
+    const others = MATERIALS.filter(
+      (each) =>
+        kind(each) === kind(id) && this.isMet(each) && this.mastery.level(each) < MAX_MASTERY,
+    );
+    // The next one up, or else the highest one below.
+    return others.find((each) => tier(each) > tier(id)) ?? others.at(-1) ?? id;
+  }
+
   /** Counts the loops towards mastery, and tells the player when that brings something new. */
   private practise(task: Task, loops: number): void {
-    const id = materialOf(task);
+    const id = this.taughtBy(task);
     const before = this.mastery.level(id);
-    this.mastery.practise(task, loops);
+    const wisdom = this.perks.earned();
+    // Loops that failed teach as much as the others.
+    this.mastery.practise(id, loops * task.seconds);
     const after = this.mastery.level(id);
+    if (this.perks.earned() > wisdom) {
+      const text = `You have ${this.perks.wisdom()} wisdom for perks, under Mastery on the Gather tab.`;
+      this.addLog(`${LEVELS_PER_WISDOM} more levels of mastery. ${text}`);
+      this.celebrate('wisdom', 'You are a little wiser', text, true);
+    }
     const name = RESOURCE_NAMES[id];
     const reached = (level: number) => before < level && after >= level;
     if (reached(EXTRA_MASTERY)) {

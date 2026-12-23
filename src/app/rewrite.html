@@ -48,7 +48,9 @@
           <li>Skill levels</li>
           <li>Research</li>
           <li>Items and enchantments</li>
-          <li>The task queue</li>
+          @if (!perks.has('standingOrders')) {
+            <li>The task queue</li>
+          }
         </ul>
       </div>
       <div>
@@ -57,12 +59,36 @@
           <li>Seals</li>
           <li>Glyphs and boosts</li>
           <li>Folios, footnotes, the Index and studies</li>
-          <li>Deeds and mastery</li>
+          <li>Deeds, mastery, wisdom and familiars</li>
+          @if (perks.has('standingOrders')) {
+            <li>Your tasks and the queue</li>
+          }
           <li>The story</li>
           <li>Everything you have ever made, as totals</li>
         </ul>
       </div>
     </div>
+    @if (perks.has('heirloom')) {
+      <h3>Pick an item to keep</h3>
+      <div class="cards">
+        @for (item of game.usefulItems(); track item.id) {
+          <button
+            type="button"
+            class="card"
+            [class.active]="item.id === heirloom()"
+            [attr.aria-pressed]="item.id === heirloom()"
+            (click)="heirloom.set(item.id === heirloom() ? null : item.id)"
+          >
+            <span class="card-name">{{ game.itemName(item) }}</span>
+            @if (game.enchantmentName(item); as enchantment) {
+              <span class="enchantment">{{ enchantment }}</span>
+            }
+          </button>
+        } @empty {
+          <p class="hint">You have no items in this telling.</p>
+        }
+      </div>
+    }
     @if (prestige.canPickPath()) {
       <h3>Pick a path for the next telling, if you like</h3>
       <app-choice-cards [choices]="paths" [done]="prestige.pathsDone()" [(chosen)]="chosenPath" />

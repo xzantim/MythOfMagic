@@ -32,6 +32,16 @@
   >
     Queue
   </button>
+  @if (perks.has('sideWork')) {
+    <button
+      type="button"
+      [class.active]="aside()"
+      [attr.aria-pressed]="aside()"
+      (click)="view.tapMode.set(aside() ? 'start' : 'side')"
+    >
+      Side
+    </button>
+  }
   @if (current.xpNeeded; as needed) {
     <progress
       [attr.aria-label]="skill().name + ' progress to the next level'"
@@ -64,8 +74,8 @@
     <button
       type="button"
       class="card"
-      [class.active]="task.id === game.activeTaskId()"
-      [attr.aria-pressed]="task.id === game.activeTaskId()"
+      [class.active]="task.id === chosenId()"
+      [attr.aria-pressed]="task.id === chosenId()"
       [disabled]="!canTap(task)"
       (click)="tap(task)"
     >

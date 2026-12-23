@@ -145,7 +145,39 @@ describe('GameService', () => {
     expect(game.amounts().mana).toBeCloseTo(5 + 3_604 * 0.5);
     expect(game.amounts().plant1).toBe(360);
     expect(game.taskElapsed()).toBeCloseTo(4);
-    expect(game.log()[0]).toMatch(/away for 1h 0m: .*Mana, \+360 Herbs/);
+    expect(game.awayReport()).toMatchObject({
+      seconds: 3_600,
+      materials: [{ name: 'Fey dew' }, { name: 'Herbs', gained: 360 }],
+      task: { name: 'Forage herbs', stillWorking: true },
+    });
+  });
+
+  it('should report on the time that the page was only hidden, but not on a short look away', () => {
+    const visibility = vi.spyOn(document, 'visibilityState', 'get');
+    const hideFor = (ms: number) => {
+      visibility.mockReturnValue('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+      vi.advanceTimersByTime(ms); // the page keeps ticking, as it does for a while on a phone
+      visibility.mockReturnValue('visible');
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    game.toggleTask(game.tasks[0]);
+    hideFor(30_000);
+    expect(game.awayReport()).toBeNull();
+    hideFor(600_000);
+    expect(game.awayReport()?.materials).toEqual([{ name: 'Herbs', gained: 60 }]);
+  });
+
+  it('should say how long ago the work ran out', () => {
+    game.amounts.update((amounts) => ({ ...amounts, mana: 1_000, log1: 6 }));
+    const saw = game.tasks.find(({ id }) => id === 'process.log1')!;
+    game.toggleTask(saw);
+    game.save();
+    reopenAfter(3_600_000);
+    const { task } = game.awayReport()!;
+    expect(task).toMatchObject({ name: 'Saw pine', stillWorking: false });
+    const loops = Math.floor(6 / saw.cost!.log1!);
+    expect(task!.idleSeconds).toBeCloseTo(3_600 - loops * saw.seconds, 0);
   });
 
   it('should not go backwards if the clock was set back', () => {
@@ -278,7 +310,7 @@ describe('GameService', () => {
     expect(game.itemName(item('staff1'))).toBe('Pine staff +1');
     expect(game.enchantmentName(item('staff1'))).toBe('Power 1');
     expect(game.xp().woodcutting).toBe(3_620);
-    expect(game.log()[0]).toMatch(/Woodcutting level \d+/);
+    expect(game.awayReport()?.levels[0].name).toBe('Woodcutting');
   });
 
   it('should load a save from before skills and equipment', () => {

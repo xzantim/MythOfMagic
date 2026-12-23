@@ -65,6 +65,7 @@ import { convertSave } from './save-conversion';
 import { SaveService } from './save.service';
 import { Ritual } from './rituals.data';
 import { StoryService } from './story.service';
+import { formatTime } from './time.pipe';
 import { START_TOTALS, Totals, TotalsService, totalOf } from './totals.service';
 
 /** What is written to local storage. */
@@ -103,6 +104,28 @@ export interface QueuedTask {
   loops: number | null;
 }
 
+/** What the player gained while they were away. */
+export interface AwayReport {
+  seconds: number;
+  mana: number;
+  /** The other resources, the most valuable first. */
+  materials: { name: string; gained: number }[];
+  levels: { name: string; from: number; to: number }[];
+  chapters: number;
+  /** The task that was going when the player left, if any, and how it went. */
+  task: { name: string; stillWorking: boolean; idleSeconds: number } | null;
+}
+
+/** How things stood when the player left, to compare with when they come back. */
+interface Departure {
+  at: number;
+  amounts: Record<ResourceId, number>;
+  manaMade: number;
+  levels: Record<SkillId, LevelProgress>;
+  chapters: number;
+  task: Task | null;
+}
+
 /** The item in each slot, or null if the slot is empty. */
 type Equipped = Record<SlotId, ItemId | null>;
 
@@ -112,6 +135,8 @@ type EnchantedItems = Partial<Record<ItemId, Enchanted>>;
 const TICK_MS = 100;
 const AUTOSAVE_MS = 10_000;
 const MAX_LOG_LINES = 50;
+/** Being away for less than this, such as to answer a message, is not worth a report. */
+const AWAY_SECONDS = 5 * 60;
 const QUEUE_PLACES = 3;
 
 const START_AMOUNTS = zeroForEach(RESOURCES);
@@ -301,6 +326,13 @@ export class GameService {
   readonly lastSaved = signal<number | null>(null);
   readonly saveFailed = signal(false);
 
+  /** What to tell the player after a while away, until they close it. */
+  readonly awayReport = signal<AwayReport | null>(null);
+  /** Set while the player is away. */
+  private departure: Departure | null = null;
+  /** How long there has been nothing to do since the active task ended. */
+  private idleSeconds = 0;
+
   /** The moment the game has been played up to. */
   private lastTick = Date.now();
   /** How many finished chapters the log has mentioned. */
@@ -313,15 +345,20 @@ export class GameService {
     const autosave = setInterval(() => this.save(), AUTOSAVE_MS);
     // Runs when the player closes the page or switches away from it. Phones often close a page in
     // the background without warning, so this is the last safe moment to save.
-    const saveWhenHidden = () => {
-      if (document.visibilityState === 'hidden') this.save();
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        this.save();
+        this.leave();
+      } else {
+        this.tick();
+      }
     };
-    document.addEventListener('visibilitychange', saveWhenHidden);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     inject(DestroyRef).onDestroy(() => {
       clearInterval(ticker);
       clearInterval(autosave);
-      document.removeEventListener('visibilitychange', saveWhenHidden);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     });
   }
 
@@ -436,6 +473,8 @@ export class GameService {
     this.queue.set([]);
     this.repeatQueue.set(false);
     this.queuePaused.set(false);
+    this.departure = null;
+    this.awayReport.set(null);
     this.xp.set(START_XP);
     this.ranks.set(START_RANKS);
     this.applyUnlocks();
@@ -917,31 +956,63 @@ export class GameService {
     this.story.read.set(Math.min(readNumber(data.chaptersRead, 0), this.story.finished()));
     this.chaptersLogged = this.story.finished();
 
-    const before = this.amounts();
-    const chaptersBefore = this.story.finished();
-    const levelsBefore = this.levels();
     this.lastTick = readNumber(data.savedAt, Date.now());
     this.lastSaved.set(this.lastTick);
-    const secondsAway = this.tick();
-    if (secondsAway < 60) {
-      this.log.set([welcome]);
-      return;
-    }
-    const gains = this.resources
+    this.leave();
+    this.log.set([welcome]);
+    this.tick();
+  }
+
+  /** Remembers how things stand, so that the player can see what changed when they come back. */
+  private leave(): void {
+    if (this.departure) return;
+    this.departure = {
+      at: this.lastTick,
+      amounts: this.amounts(),
+      manaMade: this.totals.totals().mana,
+      levels: this.levels(),
+      chapters: this.story.finished(),
+      task: this.activeTask(),
+    };
+    this.idleSeconds = 0;
+  }
+
+  /** Tells the player what they gained while they were away, if that was long enough. */
+  private comeBack(): void {
+    const left = this.departure;
+    this.departure = null;
+    if (!left) return;
+    const seconds = (this.lastTick - left.at) / 1000;
+    if (seconds < AWAY_SECONDS) return;
+
+    // The highest tiers are worth the most. Rare materials have no tier, and are worth more still.
+    const materials = this.resources
+      .filter(({ id }) => id !== 'mana')
+      .sort((a, b) => (b.tier ?? Infinity) - (a.tier ?? Infinity) || 0)
       .map(({ id, name }) => ({
         name,
-        gained: Math.floor(this.amounts()[id]) - Math.floor(before[id]),
+        gained: Math.floor(this.amounts()[id]) - Math.floor(left.amounts[id]),
       }))
-      .filter(({ gained }) => gained > 0)
-      .map(({ name, gained }) => `+${formatAmount(gained)} ${name}`);
-    for (const { id, name } of this.skills) {
-      const { level } = this.levels()[id];
-      if (level > levelsBefore[id].level) gains.push(`${name} level ${level}`);
-    }
-    if (this.story.finished() > chaptersBefore) gains.push('a new chapter of the story');
-    this.log.set([
-      `${welcome} You were away for ${describeTime(secondsAway)}: ${gains.join(', ') || 'nothing gained'}.`,
-    ]);
+      .filter(({ gained }) => gained > 0);
+    this.awayReport.set({
+      seconds,
+      mana: Math.floor(this.totals.totals().mana - left.manaMade),
+      materials,
+      levels: this.skills
+        .map(({ id, name }) => ({
+          name,
+          from: left.levels[id].level,
+          to: this.levels()[id].level,
+        }))
+        .filter(({ from, to }) => to > from),
+      chapters: this.story.finished() - left.chapters,
+      task: left.task && {
+        name: left.task.name,
+        stillWorking: this.activeTask() !== null,
+        idleSeconds: this.idleSeconds,
+      },
+    });
+    this.addLog(`You were away for ${formatTime(seconds)}.`);
   }
 
   /**
@@ -992,12 +1063,14 @@ export class GameService {
     return totals;
   }
 
-  /** Moves the game on to the present and returns how many seconds that took. */
-  private tick(): number {
+  /** Moves the game on to the present. */
+  private tick(): void {
     // Use the real time passed, because browsers slow or pause timers in background tabs.
     // The clock can also be set back, and time must never run backwards.
     const now = Date.now();
     const seconds = Math.max(0, now - this.lastTick) / 1000;
+    // A computer that sleeps stops the page without hiding it first.
+    if (seconds >= AWAY_SECONDS) this.leave();
     this.advance(seconds);
     this.autoBuy();
     this.finishDeeds();
@@ -1006,7 +1079,7 @@ export class GameService {
       this.chaptersLogged = this.story.finished();
       this.addLog(`Chapter ${this.chaptersLogged} is written. Read it on the Story tab.`);
     }
-    return seconds;
+    if (document.visibilityState === 'visible') this.comeBack();
   }
 
   /** Rewards the deeds that the player has just done. */
@@ -1060,7 +1133,9 @@ export class GameService {
       // The task is over. Whatever it didn't need of the time goes to the next one.
       left -= Math.max(0, (loops * task.seconds - before) / speed);
       this.endTask(task, loops === affordable);
+      this.idleSeconds = 0;
     }
+    this.idleSeconds += left;
   }
 
   /** Ends the active task, and puts it back in the queue if the queue repeats. */
@@ -1207,11 +1282,4 @@ function readNumbers<K extends string>(
   const source = (saved ?? {}) as Partial<Record<K, unknown>>;
   for (const key of Object.keys(start) as K[]) values[key] = readNumber(source[key], start[key]);
   return values;
-}
-
-/** Describes a time in words, such as "5m" or "2h 10m". */
-function describeTime(seconds: number): string {
-  const minutes = Math.floor(seconds / 60);
-  const hours = Math.floor(minutes / 60);
-  return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
 }

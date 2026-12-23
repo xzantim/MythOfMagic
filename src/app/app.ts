@@ -16,6 +16,7 @@ import { StoryGoal } from './story-goal';
 import { StoryService } from './story.service';
 import { Tab, TabIcon } from './tab-icon';
 import { ViewState } from './view-state';
+import { WelcomeBack } from './welcome-back';
 
 /** How many tiers each group of the resource list shows. The older ones fold away. */
 const TIERS_SHOWN = 2;
@@ -35,6 +36,7 @@ const TIERS_SHOWN = 2;
     Story,
     StoryGoal,
     TabIcon,
+    WelcomeBack,
   ],
   selector: 'app-root',
   styleUrl: './app.css',

@@ -16,6 +16,8 @@ import {
 } from './game.data';
 import { GameService } from './game.service';
 import { UNLOCKS, UnlockId, wordsFor } from './index.data';
+import { MAX_MASTERY, masteryLevel, workForMastery } from './mastery.data';
+import { MATERIALS, MasteryService } from './mastery.service';
 import { PATHS } from './paths.data';
 import { BOOSTS, MAX_BOOST_RANK, SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
@@ -1374,6 +1376,51 @@ describe('GameService', () => {
     expect(game.deedState()).toMatchObject({ slotsFilled: 5, outfitTier: 1, enchantmentKinds: 1 });
   });
 
+  it('should learn about a material from all three kinds of work with it', () => {
+    const mastery = TestBed.inject(MasteryService);
+    expect(MATERIALS.length).toBe(66);
+    game.toggleTask(task('gather.plant1'));
+    vi.advanceTimersByTime(90_500); // 9 loops of 10 seconds
+    expect(mastery.level('plant1')).toBe(1);
+    expect(mastery.level('plant2')).toBe(0);
+
+    give({ mana: 1_000, plant1: 1_000 });
+    const before = mastery.progress('plant1');
+    game.toggleTask(task('refine.plant1'));
+    vi.advanceTimersByTime(10_000);
+    expect(mastery.progress('plant1')).toBeGreaterThan(before);
+  });
+
+  it('should reward mastery at three levels, and keep it when the myth is rewritten', () => {
+    const mastery = () => TestBed.inject(MasteryService);
+    const herbs = task('gather.plant1');
+    mastery().load({ plant1: workForMastery(10) });
+    expect(game.taskYield(herbs)).toBeCloseTo(1.2);
+    expect(game.taskYield(task('refine.plant1'))).toBeCloseTo(1.2);
+    expect(game.taskYield(task('gather.log1'))).toBe(1);
+    expect(game.multipliers()).toMatchObject({ xp: 1, taskSpeed: 1 });
+    mastery().load({ plant1: workForMastery(25), log1: workForMastery(50) });
+    expect(game.multipliers()).toMatchObject({ xp: 1.02, taskSpeed: 1.01 });
+
+    game.save();
+    reopenAfter(0);
+    expect(mastery().total()).toBe(75);
+    reach(LEVEL_55, 5);
+    game.rewrite();
+    expect(mastery().total()).toBe(75);
+    game.reset();
+    expect(mastery().total()).toBe(0);
+  });
+
+  it('should turn work into mastery levels, up to the highest', () => {
+    expect(masteryLevel(0)).toBe(0);
+    for (const level of [1, 10, MAX_MASTERY]) {
+      expect(masteryLevel(workForMastery(level))).toBe(level);
+      expect(masteryLevel(workForMastery(level) - 1)).toBe(level - 1);
+    }
+    expect(masteryLevel(1e12)).toBe(MAX_MASTERY);
+  });
+
   it('should let up to three wisps wait, also while the game is closed', () => {
     const wisps = () => TestBed.inject(WispService).waiting();
     vi.advanceTimersByTime(89_000);
@@ -1448,6 +1495,7 @@ describe('GameService', () => {
       enchantmentKinds: game.enchantments.length,
       slotsFilled: game.slots.length,
       outfitTier: 11,
+      masteryLevels: MATERIALS.length * MAX_MASTERY,
       runSeconds: 0,
     };
     for (const deed of DEEDS) expect(deed.have(everything)).toBeGreaterThanOrEqual(deed.goal);

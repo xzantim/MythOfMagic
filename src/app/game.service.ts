@@ -37,6 +37,7 @@ import {
   REFINE_SUCCESS_PER_LEVEL,
   RESEARCH,
   RESOURCES,
+  RESOURCE_NAMES,
   Research,
   ResearchId,
   Resource,
@@ -59,6 +60,8 @@ import {
   scaleAmounts,
 } from './game.data';
 import { LEVELS_PER_HEAD_START, Unlock } from './index.data';
+import { EXTRA_MASTERY, MAX_MASTERY, XP_MASTERY, materialOf } from './mastery.data';
+import { MasteryData, MasteryService } from './mastery.service';
 import { PathId } from './paths.data';
 import { PrestigeData, PrestigeService, readIds } from './prestige.service';
 import { convertSave } from './save-conversion';
@@ -106,6 +109,7 @@ interface SaveData {
   queuePaused: boolean;
   prestige: PrestigeData;
   wisps: WispData;
+  mastery: MasteryData;
 }
 
 /** A task that waits for its turn, and how many loops to do. null means no limit. */
@@ -178,6 +182,7 @@ export class GameService {
   private readonly story = inject(StoryService);
   private readonly prestige = inject(PrestigeService);
   private readonly wisps = inject(WispService);
+  private readonly mastery = inject(MasteryService);
 
   readonly resources = RESOURCES;
   readonly skills = SKILLS;
@@ -292,6 +297,7 @@ export class GameService {
       mostRare: Math.max(...rares),
       leastRare: Math.min(...rares),
       ...this.itemState(),
+      masteryLevels: this.mastery.total(),
       runSeconds: this.prestige.knowsRunStart() ? this.prestige.runSeconds() : Infinity,
     };
   });
@@ -340,6 +346,8 @@ export class GameService {
     totals.xp *= effects.xp;
     totals.rareFinds *= effects.rareFinds;
     totals.taskSpeed *= effects.taskSpeed;
+    totals.xp *= this.mastery.xpBonus();
+    totals.taskSpeed *= this.mastery.speedBonus();
     totals.magic *= effects.magic;
     totals.herbalism *= effects.herbalism;
     totals.buildings *= effects.buildings;
@@ -422,6 +430,7 @@ export class GameService {
       queuePaused: this.queuePaused(),
       prestige: this.prestige.save(),
       wisps: this.wisps.save(),
+      mastery: this.mastery.save(),
     };
   }
 
@@ -475,6 +484,7 @@ export class GameService {
   private clear(): void {
     this.prestige.load(null); // first, because it decides what a run starts with
     this.wisps.load(null);
+    this.mastery.load(null);
     this.clearRun();
     this.totals.totals.set(START_TOTALS);
     this.story.read.set(0);
@@ -746,10 +756,10 @@ export class GameService {
 
   /** How much a loop that works makes on average. 1.35 means a 35% chance of an extra one. */
   taskYield(task: Task): number {
-    return this.baseYield(task) * this.prestige.multipliers().bounty;
+    return this.baseYield(task) * this.prestige.multipliers().bounty * this.mastery.extra(task);
   }
 
-  /** The same, before the boost from glyphs. */
+  /** The same, before the boosts from glyphs and mastery. */
   private baseYield({ skill }: Task): number {
     const bonuses = this.multipliers();
     const effects = this.prestige.effects();
@@ -1028,6 +1038,7 @@ export class GameService {
 
     this.prestige.load(data.prestige); // first, because it decides how high levels can go
     this.wisps.load(data.wisps);
+    this.mastery.load(data.mastery);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
     const empowered = readNumbers(START_OWNED, data.empowered);
@@ -1304,9 +1315,29 @@ export class GameService {
 
     const xp = task.xp * (worked + (loops - worked) * FAILED_XP);
     this.addXp(task.skill, xp * this.multipliers().xp);
+    this.practise(task, loops);
     this.lastResult.set(worked === 0 ? 'failed' : `+${describeAmounts(made)}`);
     if (task.rare && rares > 0) {
       this.addLog(`A rare find: ${describeAmounts({ [task.rare.id]: rares })}!`);
+    }
+  }
+
+  /** Counts the loops towards mastery, and tells the player when that brings something new. */
+  private practise(task: Task, loops: number): void {
+    const id = materialOf(task);
+    const before = this.mastery.level(id);
+    this.mastery.practise(task, loops);
+    const after = this.mastery.level(id);
+    const name = RESOURCE_NAMES[id];
+    const reached = (level: number) => before < level && after >= level;
+    if (reached(EXTRA_MASTERY)) {
+      this.addLog(`${name}: mastery ${EXTRA_MASTERY}. Tasks with them give more now.`);
+    }
+    if (reached(XP_MASTERY)) {
+      this.addLog(`${name}: mastery ${XP_MASTERY}. Every skill gains XP faster now.`);
+    }
+    if (reached(MAX_MASTERY)) {
+      this.addLog(`${name}: mastery ${MAX_MASTERY}, the highest. Every task is faster now.`);
     }
   }
 

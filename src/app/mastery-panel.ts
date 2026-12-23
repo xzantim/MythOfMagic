@@ -1,0 +1,71 @@
+import { PercentPipe, formatPercent } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
+import {
+  EXTRA_MASTERY,
+  MASTERY_EXTRA,
+  MASTERY_SPEED,
+  MASTERY_XP,
+  MAX_MASTERY,
+  XP_MASTERY,
+} from './mastery.data';
+import { MATERIALS, MasteryService } from './mastery.service';
+
+/** Explains mastery under the tasks, and shows what it adds up to. */
+@Component({
+  imports: [PercentPipe],
+  selector: 'app-mastery-panel',
+  styles: `
+    details {
+      max-width: 38rem;
+      color: var(--muted);
+    }
+    summary {
+      min-height: 44px;
+      align-content: center;
+      cursor: pointer;
+    }
+    ul {
+      display: grid;
+      gap: 0.375rem;
+      margin: 0 0 0.75rem;
+      padding-left: 1.25rem;
+    }
+    p {
+      margin: 0 0 0.75rem;
+    }
+  `,
+  template: `
+    <details>
+      <summary>
+        Mastery: {{ mastery.total() }} of {{ materials * max }} levels{{ bonuses() }}
+      </summary>
+      <p>
+        Gathering, refining or processing a material teaches you about it. You never forget, even
+        when you rewrite the myth.
+      </p>
+      <ul>
+        <li>Level {{ extraLevel }}: tasks with the material give {{ extra | percent }} more.</li>
+        <li>Level {{ xpLevel }}: +{{ xp | percent }} XP in every skill.</li>
+        <li>Level {{ max }}: +{{ speed | percent }} speed for every task.</li>
+      </ul>
+    </details>
+  `,
+})
+export class MasteryPanel {
+  protected readonly mastery = inject(MasteryService);
+  /** Such as ", +12% XP, +3% speed", or nothing while there are none. */
+  protected readonly bonuses = computed(() => {
+    const parts = [
+      { bonus: this.mastery.xpBonus() - 1, name: 'XP' },
+      { bonus: this.mastery.speedBonus() - 1, name: 'speed' },
+    ].filter(({ bonus }) => bonus > 0);
+    return parts.map(({ bonus, name }) => `, +${formatPercent(bonus, 'en')} ${name}`).join('');
+  });
+  protected readonly materials = MATERIALS.length;
+  protected readonly max = MAX_MASTERY;
+  protected readonly extraLevel = EXTRA_MASTERY;
+  protected readonly extra = MASTERY_EXTRA;
+  protected readonly xpLevel = XP_MASTERY;
+  protected readonly xp = MASTERY_XP;
+  protected readonly speed = MASTERY_SPEED;
+}

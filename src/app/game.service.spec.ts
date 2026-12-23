@@ -6,6 +6,7 @@ import {
   EnchantmentId,
   ItemId,
   ResourceId,
+  SECOND_LEVELS,
   TIER_LEVELS,
   TaskId,
   levelProgress,
@@ -257,7 +258,7 @@ describe('GameService', () => {
     give({ mana: 1_000, plant1: 10, plank1: 5, bar1: 1 });
     game.learn(game.research[0]);
     game.craft(item('staff1'));
-    give({ mana: 1_000, plank1: 2, bar1: 1, roughGems: 1, metalEssence1: 3 });
+    give({ mana: 1_000, plank1: 2, bar1: 1, timber1: 6, roughGems: 1, metalEssence1: 3 });
     game.improve(item('staff1'));
     game.enchant(item('staff1'), enchantment('power'));
     game.toggleTask(task('gather.log1'));
@@ -362,15 +363,15 @@ describe('GameService', () => {
   });
 
   it('should improve an item up to +10, for 15% more each time', () => {
-    give({ mana: 1e6, plank1: 1e6, bar1: 1e6 });
+    give({ mana: 1e6, plank1: 1e6, bar1: 1e6, timber1: 1e6 });
     const staff = item('staff1');
     game.improve(staff); // not made yet, so nothing happens
     expect(game.improvements().staff1).toBe(0);
 
     game.craft(staff);
-    expect(game.improveCost(staff)).toEqual({ mana: 45, plank1: 2, bar1: 1 });
+    expect(game.improveCost(staff)).toEqual({ mana: 45, plank1: 2, bar1: 1, timber1: 6 });
     game.improve(staff);
-    expect(game.improveCost(staff)).toEqual({ mana: 52, plank1: 2, bar1: 1 });
+    expect(game.improveCost(staff)).toEqual({ mana: 52, plank1: 2, bar1: 1, timber1: 7 });
     expect(game.multipliers().magic).toBeCloseTo(1.275);
 
     for (let i = 0; i < 20; i++) game.improve(staff);
@@ -560,7 +561,7 @@ describe('GameService', () => {
       expect(list.length).toBe(11);
     }
     expect(game.items.length).toBe(10 * 11);
-    expect(game.tasks.length).toBe(3 * 3 * 11);
+    expect(game.tasks.length).toBe(4 * 3 * 11); // two to gather, one to refine, one to process
     const gaps = TIER_LEVELS.slice(1).map((level, index) => level - TIER_LEVELS[index]);
     expect(gaps).toEqual([4, 6, 8, 10, 12, 14, 16, 18, 21, 25]);
   });
@@ -987,5 +988,43 @@ describe('GameService', () => {
     game.xp.update((xp) => ({ ...xp, refining: 1e12 }));
     game.ranks.update((ranks) => ({ ...ranks, distillation: 9 }));
     expect(game.successChance(task('refine.ore1'))).toBe(0.95);
+  });
+
+  it('should gather a second material for each tier, partway to the next one', () => {
+    const berries = game.tasks.find(({ id }) => id === 'gather.berry1')!;
+    expect(game.canStart(berries)).toBe(false); // needs level 3
+
+    game.xp.update((xp) => ({ ...xp, foraging: 1_000 }));
+    game.toggleTask(berries);
+    vi.advanceTimersByTime(12_000);
+    expect(game.amounts().berry1).toBe(1);
+    expect(TestBed.inject(TotalsService).totals().gathered).toBe(1);
+
+    SECOND_LEVELS.forEach((level, index) => {
+      expect(level).toBeGreaterThan(TIER_LEVELS[index]);
+      expect(level).toBeLessThan(TIER_LEVELS[index + 1] ?? 161);
+    });
+  });
+
+  it('should improve items with a second material from the tier below', () => {
+    const [first, , , fourth] = game.items; // staffs
+    expect(game.improveCost(first)?.timber1).toBe(6);
+    expect(game.improveCost(fourth)?.timber3).toBe(12);
+    game.improvements.update((levels) => ({ ...levels, [first.id]: 5 }));
+    expect(game.improveCost(first)?.timber1).toBe(13); // 6 x 1.15 five times, rounded up
+  });
+
+  it('should gather more in each loop after Full baskets', () => {
+    const baskets = game.research.find(({ id }) => id === 'baskets')!;
+    const herbs = game.tasks[0];
+    game.amounts.update((amounts) => ({
+      ...amounts,
+      mana: 600,
+      berry1: 15,
+      timber1: 15,
+      stone1: 15,
+    }));
+    game.learn(baskets);
+    expect(game.taskYield(herbs)).toBeCloseTo(1.1);
   });
 });

@@ -20,6 +20,7 @@ import {
   FAILED_XP,
   IMPROVEMENT_COST,
   IMPROVEMENT_COST_GROWTH,
+  IMPROVEMENT_SECONDS,
   IMPROVEMENT_STEP,
   ITEMS,
   ITEM_LINES,
@@ -638,7 +639,9 @@ export class GameService {
   improveCost(item: Item): Amounts | null {
     const level = this.improvements()[item.id];
     if (level >= this.maxImprovements()) return null;
-    const cost = scaleAmounts(item.cost, IMPROVEMENT_COST * IMPROVEMENT_COST_GROWTH ** level);
+    const growth = IMPROVEMENT_COST_GROWTH ** level;
+    const cost = scaleAmounts(item.cost, IMPROVEMENT_COST * growth);
+    cost[item.improvedWith] = Math.ceil(IMPROVEMENT_SECONDS * (item.tier + 2) * growth);
     return this.discounted(cost, 'itemDiscount');
   }
 

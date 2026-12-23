@@ -14,10 +14,12 @@ export type PerTier<T> = [T, T, T, T, T, T, T, T, T, T, T];
 // These types join text and a tier: `plant${Tier}` means 'plant1', 'plant2' and so on up to
 // 'plant11'. TypeScript then reports a mistake such as 'plant12' while you type it.
 export type RawId = `${'plant' | 'log' | 'ore'}${Tier}`;
+/** The second material of each tier, which unlocks between that tier and the next. */
+export type SecondId = `${'berry' | 'timber' | 'stone'}${Tier}`;
 export type ProcessedId = `${'cloth' | 'plank' | 'bar'}${Tier}`;
 export type EssenceId = `${'plant' | 'wood' | 'metal'}Essence${Tier}`;
 export type RareId = 'feyDew' | 'amber' | 'roughGems';
-export type ResourceId = 'mana' | RawId | ProcessedId | EssenceId | RareId;
+export type ResourceId = 'mana' | RawId | SecondId | ProcessedId | EssenceId | RareId;
 
 export type FamilyId = 'plants' | 'wood' | 'metals';
 export type SkillId = 'foraging' | 'woodcutting' | 'mining' | 'refining' | 'processing';
@@ -36,7 +38,7 @@ export type MagicId =
 export type BuildingLineId = 'garden' | 'camp' | 'mine' | 'tower';
 export type UpgradeId = MagicId | `${BuildingLineId}${Tier}`;
 export type ActionId = `consume.${RawId}` | `channel.${EssenceId}`;
-export type TaskId = `${'gather' | 'refine' | 'process'}.${RawId}`;
+export type TaskId = `${'gather' | 'refine' | 'process'}.${RawId}` | `gather.${SecondId}`;
 export type ResearchId =
   | 'herbLore'
   | 'steadyHands'
@@ -47,6 +49,7 @@ export type ResearchId =
   | 'greenThumb'
   | 'forestry'
   | 'geology'
+  | 'baskets'
   | 'distillation'
   | 'craftsmanship'
   | 'thrift';
@@ -105,15 +108,19 @@ export interface Family {
   skill: SkillId;
   /** The names of the tiers, lowest first, as in "Oak" planks. */
   tiers: PerTier<string>;
+  /** The names of the second materials, lowest tier first. */
+  seconds: PerTier<string>;
   /** How a task or action names the tier: "Forage moonpetals", but "Chop oak". */
   nameInTask: (tier: string) => string;
   /** The start of each id: 'plant' becomes 'plant1' for the first tier. */
   raw: 'plant' | 'log' | 'ore';
+  second: 'berry' | 'timber' | 'stone';
   processed: 'cloth' | 'plank' | 'bar';
   essence: 'plantEssence' | 'woodEssence' | 'metalEssence';
   rare: RareId;
   /** What follows the tier's name, such as "Pine" + " logs". */
   rawSuffix: string;
+  secondSuffix: string;
   processedSuffix: string;
   gatherVerb: string;
   processVerb: string;
@@ -124,7 +131,9 @@ export interface Resource {
   name: string;
   /** Where the resource list shows it. Mana has no group, because it always shows. */
   group: FamilyId | 'rare' | null;
-  /** The skill level that lets the player gather this. Only raw materials have one. */
+  /** Rare materials and mana have no tier. */
+  tier?: Tier;
+  /** The skill level that lets the player gather this. Only what can be gathered has one. */
   unlock?: { skill: SkillId; level: number };
 }
 
@@ -225,6 +234,8 @@ export interface Item {
   tier: Tier;
   slot: SlotId;
   cost: Amounts;
+  /** Improving the item also uses some of this. */
+  improvedWith: SecondId;
   /** The base trait. Improving the item makes it stronger. */
   bonus: Bonus;
 }
@@ -247,7 +258,8 @@ export interface Enchanted {
 
 // ---------------------------------------------------------------------------------------------
 // Names. The herbs are this game's own. The wood and metals follow RuneScape's trees and ores, in
-// the order that it unlocks them. Pine stands in for its ordinary trees, and Mythwood is new.
+// the order that it unlocks them. Pine stands in for its ordinary trees, and Mythwood is new. Most
+// of the second materials are real or made-up things that fit beside them.
 // ---------------------------------------------------------------------------------------------
 
 export const FAMILIES: Family[] = [
@@ -268,12 +280,27 @@ export const FAMILIES: Family[] = [
       'Dreamthistle',
       'Mythbloom',
     ],
+    seconds: [
+      'Fieldcaps',
+      'Dewberries',
+      'Glowcaps',
+      'Winterberries',
+      'Moonmoss',
+      'Gravecaps',
+      'Fireberries',
+      'Honeymoss',
+      'Nightcaps',
+      'Sleepberries',
+      'Talecaps',
+    ],
     nameInTask: (tier) => `${tier.toLowerCase()}s`,
     raw: 'plant',
+    second: 'berry',
     processed: 'cloth',
     essence: 'plantEssence',
     rare: 'feyDew',
     rawSuffix: 's',
+    secondSuffix: '',
     processedSuffix: ' cloth',
     gatherVerb: 'Forage',
     processVerb: 'Weave',
@@ -295,12 +322,27 @@ export const FAMILIES: Family[] = [
       'Elder',
       'Mythwood',
     ],
+    seconds: [
+      'Birch',
+      'Hazel',
+      'Ash',
+      'Cedar',
+      'Walnut',
+      'Ebony',
+      'Ironwood',
+      'Spiritwood',
+      'Bloodwood',
+      'Ghostwood',
+      'Songwood',
+    ],
     nameInTask: (tier) => tier.toLowerCase(),
     raw: 'log',
+    second: 'timber',
     processed: 'plank',
     essence: 'woodEssence',
     rare: 'amber',
     rawSuffix: ' logs',
+    secondSuffix: ' logs',
     processedSuffix: ' planks',
     gatherVerb: 'Chop',
     processVerb: 'Saw',
@@ -322,12 +364,27 @@ export const FAMILIES: Family[] = [
       'Banite',
       'Animica',
     ],
+    seconds: [
+      'Tin',
+      'Zinc',
+      'Nickel',
+      'Cobalt',
+      'Luminite',
+      'Titanium',
+      'Drakolith',
+      'Phasmatite',
+      'Starmetal',
+      'Dreamsilver',
+      'Heartstone',
+    ],
     nameInTask: (tier) => tier.toLowerCase(),
     raw: 'ore',
+    second: 'stone',
     processed: 'bar',
     essence: 'metalEssence',
     rare: 'roughGems',
     rawSuffix: ' ore',
+    secondSuffix: ' ore',
     processedSuffix: ' bars',
     gatherVerb: 'Mine',
     processVerb: 'Smelt',
@@ -378,9 +435,15 @@ export const BONUS_NAMES: Record<BonusId, string> = {
 /** The skill level that unlocks each tier. The gaps keep growing: 4, 6, 8, and up to 25. */
 export const TIER_LEVELS: PerTier<number> = [1, 5, 11, 19, 29, 41, 55, 71, 89, 110, 135];
 
+/** The level that unlocks each tier's second material, about halfway to the next tier. */
+export const SECOND_LEVELS: PerTier<number> = [3, 8, 15, 24, 35, 48, 63, 80, 99, 122, 147];
+
 /** Higher tiers take longer, but give more experience for each second spent. */
 const GATHER_SECONDS: PerTier<number> = [10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40];
 const GATHER_XP: PerTier<number> = [10, 18, 32, 56, 95, 160, 260, 420, 680, 1100, 1780];
+/** The second material of a tier takes this much longer than the first, and gives more XP. */
+const SECOND_EXTRA_SECONDS = 1.5;
+const SECOND_XP: PerTier<number> = [13, 24, 42, 73, 123, 205, 330, 535, 865, 1400, 2250];
 const GATHER_RARE_CHANCE: PerTier<number> = [
   0.04, 0.045, 0.05, 0.055, 0.06, 0.065, 0.07, 0.075, 0.08, 0.085, 0.09,
 ];
@@ -435,6 +498,8 @@ export const IMPROVEMENT_STEP = 0.1;
 /** The first improvement costs this share of what the item cost to make. */
 export const IMPROVEMENT_COST = 0.3;
 export const IMPROVEMENT_COST_GROWTH = 1.15;
+/** The first improvement also uses this many of a second material for each tier, and 4 more. */
+export const IMPROVEMENT_SECONDS = 2;
 
 const FIRST_LEVEL_XP = 80;
 const LEVEL_XP_GROWTH = 1.1;
@@ -453,6 +518,7 @@ function manaPrice(first: number, growth: number, tier: Tier): number {
 // ---------------------------------------------------------------------------------------------
 
 export const rawId = (family: Family, tier: Tier): RawId => `${family.raw}${tier}`;
+export const secondId = (family: Family, tier: Tier): SecondId => `${family.second}${tier}`;
 export const processedId = (family: Family, tier: Tier): ProcessedId =>
   `${family.processed}${tier}`;
 export const essenceId = (family: Family, tier: Tier): EssenceId => `${family.essence}${tier}`;
@@ -471,10 +537,18 @@ export const RESOURCES: Resource[] = [
       id: rawId(family, tier),
       name: name + family.rawSuffix,
       group: family.id,
+      tier,
       unlock: { skill: family.skill, level: TIER_LEVELS[tier - 1] },
     },
-    { id: processedId(family, tier), name: name + family.processedSuffix, group: family.id },
-    { id: essenceId(family, tier), name: `${name} essence`, group: family.id },
+    {
+      id: secondId(family, tier),
+      name: family.seconds[tier - 1] + family.secondSuffix,
+      group: family.id,
+      tier,
+      unlock: { skill: family.skill, level: SECOND_LEVELS[tier - 1] },
+    },
+    { id: processedId(family, tier), name: name + family.processedSuffix, group: family.id, tier },
+    { id: essenceId(family, tier), name: `${name} essence`, group: family.id, tier },
   ]).flat(),
   { id: 'feyDew', name: 'Fey dew', group: 'rare' },
   { id: 'amber', name: 'Amber', group: 'rare' },
@@ -523,6 +597,18 @@ export const TASKS: Task[] = [
     seconds: PROCESS_SECONDS[tier - 1],
     produces: processedId(family, tier),
     successChance: PROCESS_SUCCESS,
+  })),
+  ...forEachMaterial<Task>((family, tier) => ({
+    id: `gather.${secondId(family, tier)}`,
+    name: `${family.gatherVerb} ${family.seconds[tier - 1].toLowerCase()}`,
+    family: family.id,
+    skill: family.skill,
+    level: SECOND_LEVELS[tier - 1],
+    xp: SECOND_XP[tier - 1],
+    seconds: GATHER_SECONDS[tier - 1] + SECOND_EXTRA_SECONDS,
+    produces: secondId(family, tier),
+    successChance: family.skill === 'mining' ? MINE_SUCCESS : undefined,
+    rare: { id: family.rare, chance: GATHER_RARE_CHANCE[tier - 1] },
   })),
 ];
 
@@ -737,6 +823,17 @@ export const RESEARCH: Research[] = [
     })),
   },
   {
+    id: 'baskets',
+    name: 'Full baskets',
+    bonus: { id: 'gathering', amount: 0.1 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(600, 6, tier),
+      [secondId(PLANTS, tier)]: 10 + 5 * tier,
+      [secondId(WOOD, tier)]: 10 + 5 * tier,
+      [secondId(METALS, tier)]: 10 + 5 * tier,
+    })),
+  },
+  {
     id: 'distillation',
     name: 'Distillation',
     bonus: { id: 'refineSuccess', amount: 0.03 },
@@ -784,6 +881,8 @@ function itemLine(
     tier,
     slot,
     cost: { mana: manaPrice(150, 7, tier), ...materials(tier) },
+    // From the tier below, so the player can always gather it by the time they make the item.
+    improvedWith: secondId(family, TIERS[Math.max(0, tier - 2)]),
     bonus: { id: bonusId, amount: bonuses[tier - 1] },
   }));
 }

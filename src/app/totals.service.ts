@@ -33,7 +33,7 @@ export const START_TOTALS = Object.fromEntries(TOTALS.map(({ id }) => [id, 0])) 
 /** Which total a resource counts towards. Rare materials are finds, so they don't count. */
 export function totalOf(id: ResourceId): TotalId | null {
   if (id === 'mana') return 'mana';
-  if (/^(plant|log|ore)\d+$/.test(id)) return 'gathered';
+  if (/^(plant|log|ore|berry|timber|stone)\d+$/.test(id)) return 'gathered';
   if (/^(cloth|plank|bar)\d+$/.test(id)) return 'processed';
   if (/Essence\d+$/.test(id)) return 'refined';
   return null;

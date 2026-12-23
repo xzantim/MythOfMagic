@@ -80,8 +80,13 @@ describe('App', () => {
     const names = [...compiled.querySelectorAll('app-gather .card-name')].map((name) =>
       name.textContent?.trim(),
     );
-    expect(names).toEqual(['Forage herbs', 'Forage moonpetals', 'Forage emberroots']);
-    expect(compiled.querySelector('app-gather')?.textContent).toContain('Needs level 11');
+    expect(names).toEqual([
+      'Forage herbs',
+      'Forage fieldcaps',
+      'Forage moonpetals',
+      'Forage dewberries',
+    ]);
+    expect(compiled.querySelector('app-gather')?.textContent).toContain('Needs level 8');
   });
 
   it('should mark a new chapter until the player opens the Story tab', async () => {
@@ -99,5 +104,16 @@ describe('App', () => {
     await fixture.whenStable();
     expect(compiled.querySelector('main')?.textContent).toContain('Chapter 1: The first word');
     expect(nav()).not.toContain('New');
+  });
+
+  it('should fold the older tiers of the resource list away', async () => {
+    const fixture = TestBed.createComponent(App);
+    const game = TestBed.inject(GameService);
+    game.xp.update((xp) => ({ ...xp, foraging: 2_000 })); // level 14, so tiers 1 to 3
+    await fixture.whenStable();
+    const older = (fixture.nativeElement as HTMLElement).querySelector('.older');
+    expect(older?.textContent).toContain('Herbs');
+    expect(older?.textContent).toContain('Fieldcaps');
+    expect(older?.textContent).not.toContain('Moonpetals');
   });
 });

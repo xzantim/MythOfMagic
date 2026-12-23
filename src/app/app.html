@@ -2,19 +2,40 @@
   <h1>{{ title() }}</h1>
 </header>
 
-<nav>
-  @for (tab of tabs; track tab) {
-    <button
-      type="button"
-      class="tab"
-      [class.active]="tab === activeTab()"
-      [attr.aria-current]="tab === activeTab() ? 'page' : null"
-      (click)="activeTab.set(tab)"
-    >
-      {{ tab }}
-    </button>
-  }
-</nav>
+<!-- Stays at the top of the screen while the page scrolls. -->
+<div class="top-bar">
+  <nav>
+    @for (tab of tabs; track tab) {
+      <button
+        type="button"
+        class="tab"
+        [class.active]="tab === activeTab()"
+        [attr.aria-current]="tab === activeTab() ? 'page' : null"
+        (click)="activeTab.set(tab)"
+      >
+        {{ tab }}
+      </button>
+    }
+  </nav>
+
+  <!-- Outside the tab content, so it shows whichever tab is open. -->
+  <section class="active-task" aria-label="Active task">
+    @if (game.activeTask(); as task) {
+      <span class="task-name">{{ task.name }}</span>
+      <span class="task-reward">
+        +{{ task.producesAmount }} {{ task.produces }} in {{ secondsLeft() }}s
+      </span>
+      <progress
+        aria-label="Active task progress"
+        [value]="game.taskElapsed()"
+        [max]="task.seconds"
+      ></progress>
+      <button type="button" (click)="game.toggleTask(task)">Stop</button>
+    } @else {
+      <span class="idle">No active task</span>
+    }
+  </section>
+</div>
 
 <div class="layout">
   <aside>
@@ -53,31 +74,33 @@
             type="button"
             class="card"
             [disabled]="!game.canAfford(upgrade)"
-            [title]="'Each produces ' + upgrade.perSecond + ' ' + upgrade.produces + ' per second'"
             (click)="game.buy(upgrade)"
           >
             <span>{{ upgrade.name }} ({{ game.owned()[upgrade.id] }})</span>
             <span>{{ game.cost(upgrade) | number }} Mana</span>
+            <span>+{{ upgrade.perSecond }} {{ upgrade.produces }}/s</span>
           </button>
         }
       </div>
     } @else if (activeTab() === 'Gather') {
-      <button
-        type="button"
-        class="card"
-        [class.active]="game.foraging()"
-        [attr.aria-pressed]="game.foraging()"
-        (click)="game.toggleForaging()"
-      >
-        <span>Forage for herbs</span>
-        <span>+{{ forageHerbs }} herbs / {{ forageSeconds }}s</span>
-        <progress
-          aria-label="Foraging progress"
-          [value]="game.forageElapsed()"
-          [max]="forageSeconds"
-        ></progress>
-        <span>{{ game.foraging() ? 'Click to stop' : 'Click to start' }}</span>
-      </button>
+      <h2>Tasks</h2>
+      <div class="cards">
+        @for (task of game.tasks; track task.id) {
+          <button
+            type="button"
+            class="card"
+            [class.active]="task.id === game.activeTaskId()"
+            [attr.aria-pressed]="task.id === game.activeTaskId()"
+            (click)="game.toggleTask(task)"
+          >
+            <span>{{ task.name }}</span>
+            <span>+{{ task.producesAmount }} {{ task.produces }} / {{ task.seconds }}s</span>
+            <span>{{ task.id === game.activeTaskId() ? 'Tap to stop' : 'Tap to start' }}</span>
+          </button>
+        }
+      </div>
+    } @else if (activeTab() === 'Settings') {
+      <app-settings />
     } @else {
       <p>{{ activeTab() }} is coming soon.</p>
     }

@@ -1,8 +1,41 @@
 /* You can add global styles to this file, and also import other style files */
+/* Styles here apply to every component. Styles in a component's own file apply only to it. */
+:root {
+  --line: #33457f;
+  --muted: #a9b6dc;
+  --accent: #4d6bff;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
   background: linear-gradient(to bottom, #0a1a4a, #000000) no-repeat #000000;
   color: #ffffff;
   font-family: system-ui, sans-serif;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+button {
+  /* 44px is a comfortable size for a fingertip. */
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #101d4d;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  /* Stops phones zooming in when the player taps quickly. */
+  touch-action: manipulation;
+}
+
+/* Only for a mouse: on a touch screen, hover styles stick after a tap. */
+@media (hover: hover) {
+  button:hover:enabled {
+    border-color: var(--accent);
+  }
 }

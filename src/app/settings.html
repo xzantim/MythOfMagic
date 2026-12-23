@@ -1,0 +1,23 @@
+<h2>Saved game</h2>
+<p>Your game saves itself in this browser every few seconds and when you leave the page.</p>
+<p role="status">
+  @if (game.saveFailed()) {
+    This browser is blocking saves, so your progress will be lost when you close the page.
+  } @else if (game.lastSaved(); as time) {
+    Last saved at {{ time | date: 'HH:mm:ss' }}.
+  } @else {
+    Not saved yet.
+  }
+</p>
+<button type="button" (click)="game.save()">Save now</button>
+
+<h2>Start again</h2>
+@if (confirmingReset()) {
+  <p>This deletes all your progress and can't be undone.</p>
+  <div class="buttons">
+    <button type="button" (click)="confirmingReset.set(false)">Keep my game</button>
+    <button type="button" class="danger" (click)="reset()">Delete my progress</button>
+  </div>
+} @else {
+  <button type="button" (click)="confirmingReset.set(true)">Reset game</button>
+}

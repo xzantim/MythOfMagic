@@ -1,9 +1,10 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
-import { FORAGE_HERBS, FORAGE_SECONDS, GameService } from './game.service';
+import { Component, computed, inject, signal } from '@angular/core';
+import { GameService } from './game.service';
+import { Settings } from './settings';
 
 @Component({
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, Settings],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -15,8 +16,11 @@ export class App {
   protected readonly tabs = ['Magic', 'Gather', 'Buildings', 'Research', 'Settings'];
   protected readonly activeTab = signal('Magic');
 
-  protected readonly forageHerbs = FORAGE_HERBS;
-  protected readonly forageSeconds = FORAGE_SECONDS;
+  /** Whole seconds until the active task pays out. */
+  protected readonly secondsLeft = computed(() => {
+    const task = this.game.activeTask();
+    return task ? Math.ceil(task.seconds - this.game.taskElapsed()) : 0;
+  });
 
   // Round down, so the player never sees 15 mana while a cost of 15 is out of reach.
   protected readonly floor = Math.floor;

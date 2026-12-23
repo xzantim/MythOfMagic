@@ -1,0 +1,19 @@
+h2:not(:first-child) {
+  margin-top: 2rem;
+}
+
+p {
+  max-width: 40rem;
+  margin: 0 0 0.75rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.danger {
+  border-color: #ff8a8a;
+  background: #7a1f2b;
+}

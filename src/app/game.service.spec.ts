@@ -25,6 +25,7 @@ import { RITUALS, RitualId } from './rituals.data';
 import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
 import { Totals, TotalsService } from './totals.service';
+import { WispService } from './wisp.service';
 
 describe('GameService', () => {
   let game: GameService;
@@ -747,6 +748,7 @@ describe('GameService', () => {
       improved: 1,
       enchanted: 1,
       performed: 0,
+      caught: 0,
     });
   });
 
@@ -1370,6 +1372,45 @@ describe('GameService', () => {
     game.craft(item('ring1'));
     game.enchant(item('ring1'), enchantment('power'));
     expect(game.deedState()).toMatchObject({ slotsFilled: 5, outfitTier: 1, enchantmentKinds: 1 });
+  });
+
+  it('should let up to three wisps wait, also while the game is closed', () => {
+    const wisps = () => TestBed.inject(WispService).waiting();
+    vi.advanceTimersByTime(89_000);
+    expect(wisps()).toBe(0);
+    vi.advanceTimersByTime(2_000);
+    expect(wisps()).toBe(1);
+    vi.advanceTimersByTime(300_000); // Math.random() gives 0, so the gap is the shortest one
+    expect(wisps()).toBe(2);
+
+    game.save();
+    reopenAfter(24 * 3_600_000);
+    expect(wisps()).toBe(3);
+    game.catchWisp();
+    expect(wisps()).toBe(2);
+    vi.advanceTimersByTime(299_000);
+    expect(wisps()).toBe(2);
+    vi.advanceTimersByTime(2_000);
+    expect(wisps()).toBe(3);
+  });
+
+  it('should bring mana, materials or a part of a candle with a wisp', () => {
+    expect(game.catchWisp()).toBe(null);
+    const waiting = TestBed.inject(WispService).waiting;
+    waiting.set(3);
+    expect(game.catchWisp()).toBe('+25 Mana'); // the least it brings
+    game.owned.update((owned) => ({ ...owned, wisp: 2 })); // 1 mana a second
+    game.catchWisp();
+    expect(game.amounts().mana).toBe(25 + 180);
+    vi.mocked(Math.random).mockReturnValue(0.99);
+    expect(game.catchWisp()).toBe('+12 Herbs'); // two minutes of 10-second loops
+
+    prestige().rewrites.set(1);
+    prestige().candles.set(1);
+    waiting.set(1);
+    expect(game.catchWisp()).toContain('candle');
+    expect(prestige().candles()).toBe(1.25);
+    expect(totals().caught).toBe(4);
   });
 
   it('should only give a quick deed in a run that it has timed from the start', () => {

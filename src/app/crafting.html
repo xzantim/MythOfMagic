@@ -23,20 +23,24 @@
     }
   </div>
 } @else if (view.craftingArea() === 'improve') {
+  <app-switch label="How many levels" [options]="levelAmounts" [(value)]="view.levelAmount" />
   <div class="cards">
     @for (item of game.usefulItems(); track item.id) {
-      @let cost = game.improveCost(item);
+      @let plan = game.planImprovement(item, wantedLevels());
       @let trait = game.itemBonus(item);
       <button
         type="button"
         class="card"
-        [disabled]="!cost || !game.canAfford(cost)"
-        (click)="game.improve(item)"
+        [disabled]="!plan || !game.canAfford(plan.cost)"
+        (click)="game.improve(item, wantedLevels())"
       >
         <span class="card-name">{{ game.itemName(item) }}</span>
         <span>+{{ trait.amount | percent: '1.0-1' }} {{ bonusNames[trait.id] }}</span>
-        @if (cost) {
-          <app-cost [cost]="cost" />
+        @if (plan) {
+          @if (view.levelAmount() === 'max') {
+            <span class="bonus">Improve {{ plan.count }}×</span>
+          }
+          <app-cost [cost]="plan.cost" />
         } @else {
           <span>Fully improved</span>
         }
@@ -64,24 +68,25 @@
         It has no enchantment. You need essence and rare materials, which come from refining.
       }
     </p>
+    <app-switch label="How many levels" [options]="levelAmounts" [(value)]="view.levelAmount" />
     <div class="cards">
       @for (enchantment of game.enchantments; track enchantment.id) {
-        @let cost = game.enchantCost(item, enchantment);
-        @let level = game.nextEnchantmentLevel(item, enchantment);
+        @let plan = game.planEnchantment(item, enchantment, wantedLevels());
+        @let level = game.nextEnchantmentLevel(item, enchantment) + (plan ? plan.count - 1 : 0);
         <button
           type="button"
           class="card"
           [class.active]="game.enchanted()[item.id]?.id === enchantment.id"
-          [disabled]="!cost || !game.canAfford(cost)"
-          (click)="game.enchant(item, enchantment)"
+          [disabled]="!plan || !game.canAfford(plan.cost)"
+          (click)="game.enchant(item, enchantment, wantedLevels())"
         >
-          @if (cost) {
+          @if (plan) {
             <span class="card-name">{{ enchantment.name }} {{ level }}</span>
             <span>
               +{{ game.enchantmentAmount(enchantment, level) | percent }}
               {{ bonusNames[enchantment.bonus.id] }}
             </span>
-            <app-cost [cost]="cost" />
+            <app-cost [cost]="plan.cost" />
           } @else {
             <span class="card-name">{{ game.enchantmentName(item) }}</span>
             <span>

@@ -4,7 +4,7 @@ import { Cost } from './cost';
 import { BONUS_NAMES, ItemId } from './game.data';
 import { GameService } from './game.service';
 import { Switch } from './switch';
-import { CraftingArea, ViewState } from './view-state';
+import { CraftingArea, LevelAmount, ViewState } from './view-state';
 
 /** The Crafting area: make, improve and enchant items. */
 @Component({
@@ -21,6 +21,15 @@ export class Crafting {
     { id: 'improve', name: 'Improve' },
     { id: 'enchant', name: 'Enchant' },
   ];
+
+  protected readonly levelAmounts: { id: LevelAmount; name: string }[] = [
+    { id: '1', name: '×1' },
+    { id: 'max', name: 'Max' },
+  ];
+  /** The service stops at the last level that the player can pay for, so Max can ask for any number. */
+  protected readonly wantedLevels = computed(() =>
+    this.view.levelAmount() === 'max' ? Infinity : 1,
+  );
 
   private readonly chosenId = signal<ItemId | null>(null);
   /** The item to enchant: the one the player chose, or else their first item. */

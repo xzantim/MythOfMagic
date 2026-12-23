@@ -3,23 +3,35 @@ import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
 import { RESOURCE_NAMES, Upgrade } from './game.data';
 import { GameService } from './game.service';
+import { Switch } from './switch';
+import { BuyAmount, ViewState } from './view-state';
 
 /** A card for each upgrade in a list, and for each one that is ready to empower. The Magic and Buildings tabs both use it. */
 @Component({
-  imports: [AmountPipe, Cost],
+  imports: [AmountPipe, Cost, Switch],
   selector: 'app-upgrade-cards',
   template: `
+    <app-switch label="How many to buy" [options]="buyAmounts" [(value)]="view.buyAmount" />
     <div class="cards">
       @for (upgrade of visible(); track upgrade.id) {
+        @let plan = game.planUpgrade(upgrade, wanted(upgrade));
         <button
           type="button"
           class="card"
-          [disabled]="!game.canAfford(game.cost(upgrade))"
-          (click)="game.buy(upgrade)"
+          [disabled]="!game.canAfford(plan.cost)"
+          (click)="game.buy(upgrade, wanted(upgrade))"
         >
           <span class="card-name">{{ upgrade.name }} ({{ game.owned()[upgrade.id] }})</span>
-          <span>+{{ game.output(upgrade) | amount }} {{ names[upgrade.produces] }}/s</span>
-          <app-cost [cost]="game.cost(upgrade)" />
+          <span>+{{ game.output(upgrade) | amount }} {{ names[upgrade.produces] }}/s each</span>
+          @if (view.buyAmount() !== '1') {
+            <span class="bonus">
+              Buy {{ plan.count }}
+              @if (view.buyAmount() === 'double' && game.untilEmpowerment(upgrade); as needed) {
+                of the {{ needed }} to double
+              }
+            </span>
+          }
+          <app-cost [cost]="plan.cost" />
         </button>
       }
     </div>
@@ -45,8 +57,24 @@ import { GameService } from './game.service';
 })
 export class UpgradeCards {
   protected readonly game = inject(GameService);
+  protected readonly view = inject(ViewState);
   protected readonly names = RESOURCE_NAMES;
+  protected readonly buyAmounts: { id: BuyAmount; name: string }[] = [
+    { id: '1', name: '×1' },
+    { id: '10', name: '×10' },
+    { id: 'double', name: 'Next double' },
+    { id: 'max', name: 'Max' },
+  ];
   readonly upgrades = input.required<Upgrade[]>();
+
+  /** How many one tap asks for. The service buys fewer if the player can't pay for them all. */
+  protected wanted(upgrade: Upgrade): number {
+    const amount = this.view.buyAmount();
+    if (amount === 'max') return Infinity;
+    // After the last empowerment there is nothing to aim for, so then it buys one.
+    if (amount === 'double') return this.game.untilEmpowerment(upgrade) ?? 1;
+    return Number(amount);
+  }
 
   /** The tiers that the player has, and the next one if the seals allow it. */
   protected readonly visible = computed(() => {

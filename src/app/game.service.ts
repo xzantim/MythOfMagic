@@ -1,6 +1,12 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { formatAmount } from './amount.pipe';
 import {
+  AUTO_BUY_SHARE,
+  ChallengeId,
+  EXTRA_QUEUE_PLACES,
+  STEADY_REFINE_SUCCESS,
+} from './challenges.data';
+import {
   Action,
   Amounts,
   BUILDING_LINES,
@@ -19,6 +25,7 @@ import {
   ITEM_LINES,
   Item,
   ItemId,
+  ItemLineId,
   LevelProgress,
   MAGIC_ACTIONS,
   MAGIC_UPGRADES,
@@ -49,7 +56,7 @@ import {
   scaleAmounts,
 } from './game.data';
 import { PathId } from './paths.data';
-import { PrestigeData, PrestigeService } from './prestige.service';
+import { PrestigeData, PrestigeService, readIds } from './prestige.service';
 import { convertVersion1 } from './save-conversion';
 import { SaveService } from './save.service';
 import { StoryService } from './story.service';
@@ -157,7 +164,9 @@ export class GameService {
   });
   /** The tasks that start by themselves, one after another, when the active one ends. */
   readonly queue = signal<QueuedTask[]>([]);
-  readonly queuePlaces = signal(QUEUE_PLACES).asReadonly();
+  readonly queuePlaces = computed(
+    () => QUEUE_PLACES + (this.prestige.hasFinished('wildLands') ? EXTRA_QUEUE_PLACES : 0),
+  );
   /** Whether a task goes back to the end of the queue when it is done. */
   readonly repeatQueue = signal(false);
   /** True after the player presses Stop, so that the queue doesn't start again by itself. */
@@ -223,9 +232,10 @@ export class GameService {
     for (const research of this.research) add(this.researchBonus(research));
     for (const item of this.items) {
       if (!this.isEquipped(item)) continue;
-      add(this.itemBonus(item));
-      const extra = this.enchantmentBonus(item);
-      if (extra) add(extra);
+      const strength = this.prestige.effects().equipment;
+      for (const bonus of [this.itemBonus(item), this.enchantmentBonus(item)]) {
+        if (bonus) add({ ...bonus, amount: bonus.amount * strength });
+      }
     }
     const boosts = this.prestige.multipliers();
     totals.xp *= boosts.insight;
@@ -335,14 +345,15 @@ export class GameService {
     this.save();
   }
 
-  /** Ends the run, collects what it was worth, and starts the next one on a path, or on none. */
-  rewrite(path: PathId | null = null): void {
+  /** Ends the run, collects what it was worth, and starts the next one on a path, with a challenge, or neither. */
+  rewrite(path: PathId | null = null, challenge: ChallengeId | null = null): void {
     if (!this.canRewrite()) return;
 
     const sealsBefore = this.prestige.seals();
     const glyphs = this.prestige.glyphsWaiting();
     this.prestige.collect(this.lowestLevel());
     this.prestige.pickPath(path);
+    this.prestige.pickChallenge(challenge);
     this.clearRun();
     const opened = this.prestige.seals() - sealsBefore;
     const seals = opened === 0 ? '' : opened === 1 ? ' and a seal' : ` and ${opened} seals`;
@@ -424,13 +435,28 @@ export class GameService {
     return listAmounts(cost).every(({ id, amount }) => this.amounts()[id] >= amount);
   }
 
-  buy(upgrade: Upgrade): void {
+  /** Buys Magic upgrades by itself, once the player has earned that, when they are cheap. */
+  private autoBuy(): void {
+    const { autoBuy, effects } = this.prestige;
+    if (!this.prestige.hasFinished('silentTower') || !autoBuy() || effects().magic === 0) return;
+    for (const upgrade of this.upgrades) {
+      // Each one costs more than the last, so this stops by itself.
+      while (
+        upgrade.tier <= this.maxTier() &&
+        (this.cost(upgrade).mana ?? 0) <= this.amounts().mana * AUTO_BUY_SHARE
+      ) {
+        this.buy(upgrade, false);
+      }
+    }
+  }
+
+  buy(upgrade: Upgrade, log = true): void {
     const cost = this.cost(upgrade);
     if (upgrade.tier > this.maxTier() || !this.pay(cost)) return;
 
     this.owned.update((owned) => ({ ...owned, [upgrade.id]: owned[upgrade.id] + 1 }));
     this.totals.count('bought');
-    this.addLog(`Bought: ${upgrade.name} for ${describeAmounts(cost)}.`);
+    if (log) this.addLog(`Bought: ${upgrade.name} for ${describeAmounts(cost)}.`);
   }
 
   /** How much one click of an action produces, with bonuses. */
@@ -496,7 +522,10 @@ export class GameService {
     if (task.skill === 'refining') {
       const fromLevel = REFINE_SUCCESS_PER_LEVEL * (this.levels().refining.level - 1);
       const total = (chance + fromLevel) * this.multipliers().refineSuccess;
-      return Math.min(MAX_REFINE_SUCCESS, total);
+      const best = this.prestige.hasFinished('brittleGlass')
+        ? STEADY_REFINE_SUCCESS
+        : MAX_REFINE_SUCCESS;
+      return Math.min(best, total) * this.prestige.effects().refineSuccess;
     }
     // Steadiness makes failing rarer: at +100%, half as many loops fail.
     return 1 - Math.max(0, 1 - chance) / this.multipliers().steadiness;
@@ -694,6 +723,28 @@ export class GameService {
     this.loopsDone.set(0);
     this.taskElapsed.set(0);
     this.lastResult.set(null);
+    this.autoEquip();
+  }
+
+  /** Puts on the best items for the active task, once the player has earned that. */
+  private autoEquip(): void {
+    if (!this.prestige.hasFinished('bareHands') || !this.prestige.autoEquip()) return;
+    const skill = this.activeTask()?.skill;
+    const lines: Record<SlotId, ItemLineId> = {
+      hand: skill ? 'tools' : 'staff',
+      head: skill === 'refining' ? 'circlet' : 'hood',
+      body: skill === 'processing' ? 'apron' : 'robe',
+      feet: skill && skill !== 'refining' && skill !== 'processing' ? 'boots' : 'sandals',
+      charm: skill ? 'ring' : 'amulet',
+    };
+    this.equipped.update((equipped) => {
+      const next = { ...equipped };
+      for (const { id } of this.slots) {
+        const made = this.items.filter((item) => item.line === lines[id] && this.isCrafted(item));
+        next[id] = made.at(-1)?.id ?? equipped[id];
+      }
+      return next;
+    });
   }
 
   /** The materials can still arrive before the task's turn, so only the level matters here. */
@@ -886,6 +937,7 @@ export class GameService {
     const seconds = Math.max(0, now - this.lastTick) / 1000;
     this.produce(seconds);
     this.work(seconds);
+    this.autoBuy();
     this.lastTick = now;
     if (this.story.finished() > this.chaptersLogged) {
       this.chaptersLogged = this.story.finished();
@@ -1038,12 +1090,6 @@ function parseBackup(text: string): Partial<SaveData> | null {
   } catch {
     return null;
   }
-}
-
-/** Returns the ids of the things in the list that the save also has. */
-function readIds<K extends string>(list: { id: K }[], saved: unknown): K[] {
-  if (!Array.isArray(saved)) return [];
-  return list.map(({ id }) => id).filter((id) => saved.includes(id));
 }
 
 /** Returns the value if it is a sensible number, or the fallback if it isn't. */

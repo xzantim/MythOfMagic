@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
+import { CHALLENGES, CHALLENGES_CHAPTER, CHALLENGE_LEVEL, ChallengeId } from './challenges.data';
 import { ChoiceCards } from './choice-cards';
 import { GameService } from './game.service';
 import { PATHS, PATHS_CHAPTER, PathId } from './paths.data';
@@ -25,11 +26,16 @@ export class Rewrite {
   protected readonly pathsChapter = PATHS_CHAPTER;
   /** The path that the player is choosing for the next run. */
   protected readonly chosenPath = signal<PathId | null>(null);
+  protected readonly challenges = CHALLENGES;
+  protected readonly challengesChapter = CHALLENGES_CHAPTER;
+  protected readonly challengeLevel = CHALLENGE_LEVEL;
+  protected readonly chosenChallenge = signal<ChallengeId | null>(null);
   /** True after the first tap on Rewrite, so that one stray tap can't end the run. */
   protected readonly confirming = signal(false);
 
   protected rewrite(): void {
-    this.game.rewrite(this.chosenPath());
+    this.game.rewrite(this.chosenPath(), this.chosenChallenge());
+    this.chosenChallenge.set(null);
     this.chosenPath.set(null);
     this.confirming.set(false);
   }

@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { CHALLENGES, CHALLENGES_CHAPTER, CHALLENGE_LEVEL, ChallengeId } from './challenges.data';
 import { PATHS, PATHS_CHAPTER, PathId, combineEffects } from './paths.data';
 import {
   BOOSTS,
@@ -22,6 +23,10 @@ export interface PrestigeData {
   boosts: Record<BoostId, number>;
   path: PathId | null;
   pathsDone: PathId[];
+  challenge: ChallengeId | null;
+  challengesDone: ChallengeId[];
+  autoEquip: boolean;
+  autoBuy: boolean;
 }
 
 const START_BOOSTS: Record<BoostId, number> = { insight: 0, resonance: 0, haste: 0, bounty: 0 };
@@ -50,10 +55,26 @@ export class PrestigeService {
   readonly pathsDone = signal<PathId[]>([]);
   readonly currentPath = computed(() => PATHS.find(({ id }) => id === this.path()) ?? null);
   readonly canPickPath = computed(() => this.story.finished() >= PATHS_CHAPTER);
-  /** Everything that this run's path and the finished ones change. */
+  /** The challenge of this run, if the player took one on. */
+  readonly challenge = signal<ChallengeId | null>(null);
+  readonly challengesDone = signal<ChallengeId[]>([]);
+  readonly currentChallenge = computed(
+    () => CHALLENGES.find(({ id }) => id === this.challenge()) ?? null,
+  );
+  readonly canPickChallenge = computed(() => this.story.finished() >= CHALLENGES_CHAPTER);
+  /** The player can switch these two rewards off. */
+  readonly autoEquip = signal(true);
+  readonly autoBuy = signal(true);
+
+  hasFinished(challenge: ChallengeId): boolean {
+    return this.challengesDone().includes(challenge);
+  }
+
+  /** Everything that this run's path and challenge change, and the finished paths. */
   readonly effects = computed(() =>
     combineEffects([
       this.currentPath()?.effects ?? {},
+      this.currentChallenge()?.effects ?? {},
       ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ reward }) => reward),
     ]),
   );
@@ -110,6 +131,16 @@ export class PrestigeService {
     const path = this.path();
     if (path && !this.pathsDone().includes(path)) this.pathsDone.update((done) => [...done, path]);
     this.path.set(null);
+    const challenge = this.challenge();
+    if (challenge && lowestLevel >= CHALLENGE_LEVEL && !this.hasFinished(challenge)) {
+      this.challengesDone.update((done) => [...done, challenge]);
+    }
+    this.challenge.set(null);
+  }
+
+  /** Sets the challenge for the run that is about to start. */
+  pickChallenge(challenge: ChallengeId | null): void {
+    if (challenge === null || this.canPickChallenge()) this.challenge.set(challenge);
   }
 
   /** Sets the path for the run that is about to start. */
@@ -142,6 +173,10 @@ export class PrestigeService {
       boosts: this.boosts(),
       path: this.path(),
       pathsDone: this.pathsDone(),
+      challenge: this.challenge(),
+      challengesDone: this.challengesDone(),
+      autoEquip: this.autoEquip(),
+      autoBuy: this.autoBuy(),
     };
   }
 
@@ -154,14 +189,21 @@ export class PrestigeService {
     for (const { id } of BOOSTS) boosts[id] = readCount(saved?.boosts?.[id], MAX_BOOST_RANK);
     this.boosts.set(boosts);
     this.path.set(PATHS.find(({ id }) => id === saved?.path)?.id ?? null);
-    const done: unknown = saved?.pathsDone;
-    this.pathsDone.set(
-      Array.isArray(done) ? PATHS.map(({ id }) => id).filter((id) => done.includes(id)) : [],
-    );
+    this.pathsDone.set(readIds(PATHS, saved?.pathsDone));
+    this.challenge.set(CHALLENGES.find(({ id }) => id === saved?.challenge)?.id ?? null);
+    this.challengesDone.set(readIds(CHALLENGES, saved?.challengesDone));
+    this.autoEquip.set(saved?.autoEquip !== false);
+    this.autoBuy.set(saved?.autoBuy !== false);
   }
 }
 
 /** Reads a whole number from a save, or 0 if there is no sensible one. */
 function readCount(value: unknown, max = Number.MAX_SAFE_INTEGER): number {
   return typeof value === 'number' && value >= 0 ? Math.min(Math.floor(value), max) : 0;
+}
+
+/** Returns the ids of the things in the list that the save also has. */
+export function readIds<K extends string>(list: { id: K }[], saved: unknown): K[] {
+  if (!Array.isArray(saved)) return [];
+  return list.map(({ id }) => id).filter((id) => saved.includes(id));
 }

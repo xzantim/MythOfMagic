@@ -12,6 +12,13 @@
     This telling is on the <strong>{{ path.name }}</strong> path. {{ path.description }}
   </p>
 }
+@if (prestige.currentChallenge(); as challenge) {
+  <p>
+    This telling is the <strong>{{ challenge.name }}</strong> challenge.
+    {{ challenge.description }} Get every skill to level {{ challengeLevel }}, then rewrite, to earn
+    the reward: {{ challenge.rewardText }}.
+  </p>
+}
 
 @if (!game.canRewrite()) {
   <p class="hint">
@@ -57,6 +64,20 @@
     } @else {
       <p class="hint">Chapter {{ pathsChapter }} opens paths: different ways to play a telling.</p>
     }
+    @if (prestige.canPickChallenge()) {
+      <h3>Take on a challenge, if you like</h3>
+      <p class="hint">
+        Get every skill to level {{ challengeLevel }} before you rewrite again, and the reward is
+        yours.
+      </p>
+      <app-choice-cards
+        [choices]="challenges"
+        [done]="prestige.challengesDone()"
+        [(chosen)]="chosenChallenge"
+      />
+    } @else {
+      <p class="hint">Chapter {{ challengesChapter }} opens challenges.</p>
+    }
     <div class="buttons">
       <button type="button" (click)="confirming.set(false)">Not yet</button>
       <button type="button" class="special" (click)="rewrite()">Start the new telling</button>
@@ -82,6 +103,30 @@
     </li>
   }
 </ol>
+
+@if (prestige.hasFinished('bareHands') || prestige.hasFinished('silentTower')) {
+  <h2>Automation</h2>
+  <div class="buttons">
+    @if (prestige.hasFinished('bareHands')) {
+      <button
+        type="button"
+        [attr.aria-pressed]="prestige.autoEquip()"
+        (click)="prestige.autoEquip.set(!prestige.autoEquip())"
+      >
+        Equip the best items: {{ prestige.autoEquip() ? 'on' : 'off' }}
+      </button>
+    }
+    @if (prestige.hasFinished('silentTower')) {
+      <button
+        type="button"
+        [attr.aria-pressed]="prestige.autoBuy()"
+        (click)="prestige.autoBuy.set(!prestige.autoBuy())"
+      >
+        Buy Magic upgrades: {{ prestige.autoBuy() ? 'on' : 'off' }}
+      </button>
+    }
+  </div>
+}
 
 @if (prestige.rewrites() > 0) {
   <h2>Glyph shop: {{ prestige.glyphs() | amount }} glyphs</h2>

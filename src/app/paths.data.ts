@@ -1,4 +1,4 @@
-/** What a path changes. Each number multiplies something, so 1 means no change. */
+/** What a path or a challenge changes. Each number multiplies something, so 1 means no change. */
 export interface Effects {
   /** Mana from herbs and essence. */
   herbalism: number;
@@ -11,6 +11,9 @@ export interface Effects {
   itemCost: number;
   /** How strong enchantments are. */
   enchanting: number;
+  /** How strong items are, with their enchantments. */
+  equipment: number;
+  refineSuccess: number;
 }
 
 export const NO_EFFECTS: Effects = {
@@ -21,6 +24,8 @@ export const NO_EFFECTS: Effects = {
   xp: 1,
   itemCost: 1,
   enchanting: 1,
+  equipment: 1,
+  refineSuccess: 1,
 };
 
 export type PathId = 'herbalist' | 'forester' | 'smith' | 'enchanter';

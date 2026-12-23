@@ -929,4 +929,63 @@ describe('GameService', () => {
     prestige().path.set('forester');
     expect(game.multipliers()).toMatchObject({ buildings: 3, taskSpeed: 0.9 });
   });
+
+  it('should finish a challenge only when every skill has gone far enough', () => {
+    const LEVEL_90 = 4e6;
+    reach(LEVEL_55, 8);
+    game.rewrite(null, 'wildLands');
+    expect(game.multipliers().buildings).toBe(0);
+    reach(LEVEL_55, 8);
+    game.rewrite(null, 'wildLands'); // too early, so there is no reward
+    expect(prestige().challengesDone()).toEqual([]);
+
+    reach(LEVEL_90, 8);
+    game.save();
+    reopenAfter(0);
+    game.rewrite();
+    expect(prestige().challengesDone()).toEqual(['wildLands']);
+    expect(prestige().challenge()).toBe(null);
+    expect(game.queuePlaces()).toBe(5);
+  });
+
+  it('should weaken items and refining in the other challenges', () => {
+    giveEverything();
+    game.craft(item('staff1'));
+    prestige().challenge.set('bareHands');
+    expect(game.multipliers().magic).toBe(1.125);
+    prestige().challenge.set('silentTower');
+    expect(game.multipliers().magic).toBe(0);
+    prestige().challenge.set('brittleGlass');
+    expect(game.successChance(task('refine.ore1'))).toBeCloseTo(0.1);
+  });
+
+  it('should buy Magic upgrades by itself, but only when they are cheap', () => {
+    give({ mana: 2_000 });
+    vi.advanceTimersByTime(200);
+    expect(game.owned().wisp).toBe(0);
+    prestige().challengesDone.set(['silentTower']);
+    vi.advanceTimersByTime(200);
+    expect(game.owned().wisp).toBe(2); // 15 and 18, and the third costs 20
+    prestige().autoBuy.set(false);
+    give({ mana: 1e6 });
+    vi.advanceTimersByTime(200);
+    expect(game.owned().wisp).toBe(2);
+  });
+
+  it('should put on the best items for each task by itself', () => {
+    giveEverything();
+    for (const id of ['staff1', 'tools1', 'hood1', 'circlet1'] as ItemId[]) game.craft(item(id));
+    prestige().challengesDone.set(['bareHands']);
+    game.toggleTask(task('refine.log1'));
+    expect(game.equipped()).toMatchObject({ hand: 'tools1', head: 'circlet1', body: null });
+    game.toggleTask(task('refine.log1'));
+    expect(game.equipped()).toMatchObject({ hand: 'staff1', head: 'hood1' });
+  });
+
+  it('should let refining reach 95% after Brittle glass', () => {
+    prestige().challengesDone.set(['brittleGlass']);
+    game.xp.update((xp) => ({ ...xp, refining: 1e12 }));
+    game.ranks.update((ranks) => ({ ...ranks, distillation: 9 }));
+    expect(game.successChance(task('refine.ore1'))).toBe(0.95);
+  });
 });

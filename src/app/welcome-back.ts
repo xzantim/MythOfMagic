@@ -57,6 +57,9 @@ const MATERIALS_SHOWN = 4;
             waiting on the Story tab.
           </p>
         }
+        @for (name of report.familiars; track name) {
+          <p class="bonus">{{ name }} found you: a new familiar, on the Equipment tab.</p>
+        }
         <ul>
           @for (level of report.levels; track level.name) {
             <li>

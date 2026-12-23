@@ -1,7 +1,13 @@
-<app-switch label="Equipment or crafting" [options]="areas" [(value)]="view.equipmentArea" />
+<app-switch
+  label="Equipment, crafting or familiars"
+  [options]="areas()"
+  [(value)]="view.equipmentArea"
+/>
 
 @if (view.equipmentArea() === 'crafting') {
   <app-crafting />
+} @else if (view.equipmentArea() === 'familiars') {
+  <app-familiar-list />
 } @else {
   @for (slot of game.slots; track slot.id) {
     @let equipped = equippedIn(slot.id);

@@ -4,7 +4,7 @@ import { Tab } from './tab-icon';
 
 export type MagicArea = 'actions' | 'upgrades';
 export type GatherArea = 'gather' | 'refine' | 'process';
-export type EquipmentArea = 'equipment' | 'crafting';
+export type EquipmentArea = 'equipment' | 'crafting' | 'familiars';
 export type CraftingArea = 'make' | 'improve' | 'enchant';
 export type StoryArea = 'chapters' | 'deeds' | 'rewrite' | 'index' | 'studies';
 export type Batch = '1' | '10' | 'max';
@@ -46,7 +46,11 @@ export class ViewState {
     'mine',
     'tower',
   ]);
-  readonly equipmentArea = this.remember<EquipmentArea>('equipmentArea', ['equipment', 'crafting']);
+  readonly equipmentArea = this.remember<EquipmentArea>('equipmentArea', [
+    'equipment',
+    'crafting',
+    'familiars',
+  ]);
   readonly craftingArea = this.remember<CraftingArea>('craftingArea', [
     'make',
     'improve',

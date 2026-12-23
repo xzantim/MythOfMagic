@@ -3,9 +3,12 @@ import { AmountPipe } from './amount.pipe';
 import { Amounts, listAmounts } from './game.data';
 import { GameService } from './game.service';
 
+/** Longer lists than this are cut short. */
+const LINES_SHOWN = 5;
+
 /**
  * Shows a cost, one resource per line. A resource that the player is short of is marked, and shows
- * how much they have: 3 / 20 Oak planks.
+ * how much they have: 3 / 20 Oak planks. A long list keeps only the first few and what is short.
  */
 @Component({
   imports: [AmountPipe],
@@ -31,13 +34,26 @@ import { GameService } from './game.service';
         {{ line.name }}
       </span>
     }
+    @if (hidden() > 0) {
+      <span>and {{ hidden() }} more</span>
+    }
   `,
 })
 export class Cost {
   protected readonly game = inject(GameService);
   /** Set by the parent's template: <app-cost [cost]="..." />. */
   readonly cost = input.required<Amounts>();
-  protected readonly lines = computed(() => listAmounts(this.cost()));
+  private readonly all = computed(() => listAmounts(this.cost()));
+  /** Several enchantment levels at once can cost a dozen things. */
+  protected readonly lines = computed(() =>
+    this.all().filter(
+      ({ id, amount }, index) =>
+        this.all().length <= LINES_SHOWN ||
+        index < LINES_SHOWN - 1 ||
+        this.game.amounts()[id] < amount,
+    ),
+  );
+  protected readonly hidden = computed(() => this.all().length - this.lines().length);
   // Round down, so the player never sees 15 mana while a cost of 15 is out of reach.
   protected readonly floor = Math.floor;
 }

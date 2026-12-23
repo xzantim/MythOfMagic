@@ -99,6 +99,47 @@ describe('GameService', () => {
     expect(game.amounts().mana).toBe(5);
   });
 
+  it('should buy several at once for the same price as one by one', () => {
+    const wisp = game.upgrades[0];
+    game.amounts.update((amounts) => ({ ...amounts, mana: 1_000 }));
+    for (let i = 0; i < 5; i++) game.buy(wisp);
+    const left = game.amounts().mana;
+
+    game.owned.update((owned) => ({ ...owned, wisp: 0 }));
+    game.amounts.update((amounts) => ({ ...amounts, mana: 1_000 }));
+    game.buy(wisp, 5);
+    expect(game.owned().wisp).toBe(5);
+    expect(game.amounts().mana).toBe(left);
+    expect(game.untilEmpowerment(wisp)).toBe(5);
+    expect(TestBed.inject(TotalsService).totals().bought).toBe(10);
+  });
+
+  it('should buy as many as the player can pay for, and never overspend', () => {
+    const wisp = game.upgrades[0];
+    expect(game.planUpgrade(wisp, Infinity)).toEqual({ count: 1, cost: { mana: 15 } });
+    game.buy(wisp, Infinity);
+    expect(game.owned().wisp).toBe(0);
+
+    game.amounts.update((amounts) => ({ ...amounts, mana: 1_000 }));
+    game.buy(wisp, Infinity);
+    expect(game.amounts().mana).toBeGreaterThanOrEqual(0);
+    expect(game.canAfford(game.cost(wisp))).toBe(false);
+  });
+
+  it('should improve and enchant several levels at once, up to the limit', () => {
+    const rich = Object.fromEntries(game.resources.map(({ id }) => [id, 1e15]));
+    game.amounts.set(rich as Record<ResourceId, number>);
+    const staff = game.items.find(({ id }) => id === 'staff1')!;
+    const power = game.enchantments.find(({ id }) => id === 'power')!;
+    game.craft(staff);
+    game.improve(staff, Infinity);
+    game.enchant(staff, power, Infinity);
+    expect(game.improvements().staff1).toBe(10);
+    expect(game.enchanted().staff1).toEqual({ id: 'power', level: 9 });
+    expect(game.planImprovement(staff)).toBeNull();
+    expect(TestBed.inject(TotalsService).totals()).toMatchObject({ improved: 10, enchanted: 9 });
+  });
+
   it('should produce mana over time', () => {
     earnTwentyMana();
     game.buy(game.upgrades[0]);
@@ -408,14 +449,14 @@ describe('GameService', () => {
     expect(game.improvements().staff1).toBe(0);
 
     game.craft(staff);
-    expect(game.improveCost(staff)).toEqual({ mana: 45, plank1: 2, bar1: 1, timber1: 6 });
+    expect(game.planImprovement(staff)?.cost).toEqual({ mana: 45, plank1: 2, bar1: 1, timber1: 6 });
     game.improve(staff);
-    expect(game.improveCost(staff)).toEqual({ mana: 52, plank1: 2, bar1: 1, timber1: 7 });
+    expect(game.planImprovement(staff)?.cost).toEqual({ mana: 52, plank1: 2, bar1: 1, timber1: 7 });
     expect(game.multipliers().magic).toBeCloseTo(1.275);
 
     for (let i = 0; i < 20; i++) game.improve(staff);
     expect(game.itemName(staff)).toBe('Pine staff +10');
-    expect(game.improveCost(staff)).toBe(null);
+    expect(game.planImprovement(staff)).toBe(null);
     expect(game.multipliers().magic).toBeCloseTo(1.5);
   });
 
@@ -424,10 +465,17 @@ describe('GameService', () => {
     const staff = item('staff1');
     game.craft(staff);
     const power = enchantment('power');
-    expect(game.enchantCost(staff, power)).toEqual({ mana: 300, metalEssence1: 3, roughGems: 1 });
+    expect(game.planEnchantment(staff, power)?.cost).toEqual({
+      mana: 300,
+      metalEssence1: 3,
+      roughGems: 1,
+    });
     game.enchant(staff, power);
     expect(game.multipliers().magic).toBeCloseTo(1.55);
-    expect(game.enchantCost(staff, power)).toMatchObject({ metalEssence2: 4, roughGems: 2 });
+    expect(game.planEnchantment(staff, power)?.cost).toMatchObject({
+      metalEssence2: 4,
+      roughGems: 2,
+    });
     for (let i = 0; i < 20; i++) game.enchant(staff, power);
     expect(game.enchantmentName(staff)).toBe('Power 9');
     expect(game.multipliers().magic).toBeCloseTo(1.25 + 2.7);
@@ -1086,10 +1134,10 @@ describe('GameService', () => {
 
   it('should improve items with a second material from the tier below', () => {
     const [first, , , fourth] = game.items; // staffs
-    expect(game.improveCost(first)?.timber1).toBe(6);
-    expect(game.improveCost(fourth)?.timber3).toBe(12);
+    expect(game.planImprovement(first)?.cost.timber1).toBe(6);
+    expect(game.planImprovement(fourth)?.cost.timber3).toBe(12);
     game.improvements.update((levels) => ({ ...levels, [first.id]: 5 }));
-    expect(game.improveCost(first)?.timber1).toBe(13); // 6 x 1.15 five times, rounded up
+    expect(game.planImprovement(first)?.cost.timber1).toBe(13); // 6 x 1.15 five times, rounded up
   });
 
   it('should gather more in each loop after Full baskets', () => {

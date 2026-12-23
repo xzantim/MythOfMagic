@@ -7,6 +7,9 @@ export type EquipmentArea = 'equipment' | 'crafting';
 export type CraftingArea = 'make' | 'improve' | 'enchant';
 export type StoryArea = 'chapters' | 'rewrite' | 'index' | 'studies';
 export type Batch = '1' | '10' | 'max';
+/** How many upgrades one tap buys. 'double' buys up to the next empowerment. */
+export type BuyAmount = '1' | '10' | 'double' | 'max';
+export type LevelAmount = '1' | 'max';
 export type TapMode = 'start' | 'queue';
 export type QueueLoops = '10' | '100' | '1000' | 'all';
 
@@ -28,4 +31,7 @@ export class ViewState {
   readonly queueLoops = signal<QueueLoops>('100');
   /** How many times one tap on an action card repeats it. */
   readonly batch = signal<Batch>('1');
+  readonly buyAmount = signal<BuyAmount>('1');
+  /** How many improvements or enchantment levels one tap buys. */
+  readonly levelAmount = signal<LevelAmount>('1');
 }

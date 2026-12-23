@@ -126,6 +126,12 @@ interface Departure {
   task: Task | null;
 }
 
+/** Several of the same thing, bought at once. */
+export interface Purchase {
+  count: number;
+  cost: Amounts;
+}
+
 /** The item in each slot, or null if the slot is empty. */
 type Equipped = Record<SlotId, ItemId | null>;
 
@@ -542,18 +548,54 @@ export class GameService {
         upgrade.tier <= this.maxTier() &&
         (this.cost(upgrade).mana ?? 0) <= this.amounts().mana * AUTO_BUY_SHARE
       ) {
-        this.buy(upgrade, false);
+        this.buy(upgrade, 1, false);
       }
     }
   }
 
-  buy(upgrade: Upgrade, log = true): void {
-    const cost = this.cost(upgrade);
+  /**
+   * Adds up the prices of the next few, as far as the player can pay for them. It always has at
+   * least the first one, so that the player can see its price. Returns null if there is no next one.
+   */
+  private planPurchase(wanted: number, costOf: (index: number) => Amounts | null): Purchase | null {
+    const first = costOf(0);
+    if (!first) return null;
+    const purchase = { count: 1, cost: first };
+    while (purchase.count < wanted) {
+      const next = costOf(purchase.count);
+      if (!next) break;
+      const cost = { ...purchase.cost };
+      for (const { id, amount } of listAmounts(next)) cost[id] = (cost[id] ?? 0) + amount;
+      if (!this.canAfford(cost)) break;
+      purchase.count++;
+      purchase.cost = cost;
+    }
+    return purchase;
+  }
+
+  /** What the player gets if they ask for this many of an upgrade. It can be fewer. */
+  planUpgrade(upgrade: Upgrade, wanted: number): Purchase {
+    const owned = this.owned()[upgrade.id];
+    return this.planPurchase(wanted, (index) =>
+      scaleAmounts(upgrade.baseCost, upgrade.costGrowth ** (owned + index)),
+    )!; // never null, because there is always a next one
+  }
+
+  /** How many more the player needs before they can empower this again, or null after the last time. */
+  untilEmpowerment({ id }: Upgrade): number | null {
+    const owned = this.owned()[id];
+    const next = EMPOWERMENTS.find((each) => each.owned > owned);
+    return next ? next.owned - owned : null;
+  }
+
+  buy(upgrade: Upgrade, wanted = 1, log = true): void {
+    const { count, cost } = this.planUpgrade(upgrade, wanted);
     if (upgrade.tier > this.maxTier() || !this.pay(cost)) return;
 
-    this.owned.update((owned) => ({ ...owned, [upgrade.id]: owned[upgrade.id] + 1 }));
-    this.totals.count('bought');
-    if (log) this.addLog(`Bought: ${upgrade.name} for ${describeAmounts(cost)}.`);
+    this.owned.update((owned) => ({ ...owned, [upgrade.id]: owned[upgrade.id] + count }));
+    this.totals.count('bought', count);
+    const times = count > 1 ? `${count} × ` : '';
+    if (log) this.addLog(`Bought: ${times}${upgrade.name} for ${describeAmounts(cost)}.`);
   }
 
   /** How much one click of an action produces, with bonuses. */
@@ -734,9 +776,8 @@ export class GameService {
     () => this.prestige.currentPath()?.maxImprovements ?? MAX_IMPROVEMENTS,
   );
 
-  /** The cost of improving an item once more, or null if it can't get any better. */
-  improveCost(item: Item): Amounts | null {
-    const level = this.improvements()[item.id];
+  /** The cost of one improvement for an item that already has this many, or null if there is none. */
+  private improvementCost(item: Item, level: number): Amounts | null {
     if (level >= this.maxImprovements()) return null;
     const growth = IMPROVEMENT_COST_GROWTH ** level;
     const cost = scaleAmounts(item.cost, IMPROVEMENT_COST * growth);
@@ -744,12 +785,21 @@ export class GameService {
     return this.discounted(cost, 'itemDiscount');
   }
 
-  improve(item: Item): void {
-    const cost = this.improveCost(item);
-    if (!this.isCrafted(item) || !cost || !this.pay(cost)) return;
+  /** What the player gets if they ask for this many improvements, or null if it can't get better. */
+  planImprovement(item: Item, wanted = 1): Purchase | null {
+    const level = this.improvements()[item.id];
+    return this.planPurchase(wanted, (index) => this.improvementCost(item, level + index));
+  }
 
-    this.improvements.update((levels) => ({ ...levels, [item.id]: levels[item.id] + 1 }));
-    this.totals.count('improved');
+  improve(item: Item, wanted = 1): void {
+    const plan = this.planImprovement(item, wanted);
+    if (!this.isCrafted(item) || !plan || !this.pay(plan.cost)) return;
+
+    this.improvements.update((levels) => ({
+      ...levels,
+      [item.id]: levels[item.id] + plan.count,
+    }));
+    this.totals.count('improved', plan.count);
     this.addLog(`Improved: ${this.itemName(item)}.`);
   }
 
@@ -782,20 +832,24 @@ export class GameService {
     return current?.id === enchantment.id ? current.level + 1 : 1;
   }
 
-  /** The cost of the next level, or null if there are no more or a seal is still in the way. */
-  enchantCost(item: Item, enchantment: Enchantment): Amounts | null {
+  /**
+   * What the player gets if they ask for this many levels, or null if there are no more or a seal
+   * is still in the way.
+   */
+  planEnchantment(item: Item, enchantment: Enchantment, wanted = 1): Purchase | null {
     const costs = enchantment.costs.slice(0, this.maxTier());
-    return costs.at(this.nextEnchantmentLevel(item, enchantment) - 1) ?? null;
+    const next = this.nextEnchantmentLevel(item, enchantment) - 1;
+    return this.planPurchase(wanted, (index) => costs[next + index] ?? null);
   }
 
   /** Puts an enchantment on an item. An item holds one, so a different one replaces the old one. */
-  enchant(item: Item, enchantment: Enchantment): void {
-    const cost = this.enchantCost(item, enchantment);
-    if (!this.isCrafted(item) || !cost || !this.pay(cost)) return;
+  enchant(item: Item, enchantment: Enchantment, wanted = 1): void {
+    const plan = this.planEnchantment(item, enchantment, wanted);
+    if (!this.isCrafted(item) || !plan || !this.pay(plan.cost)) return;
 
-    const level = this.nextEnchantmentLevel(item, enchantment);
+    const level = this.nextEnchantmentLevel(item, enchantment) + plan.count - 1;
     this.enchanted.update((all) => ({ ...all, [item.id]: { id: enchantment.id, level } }));
-    this.totals.count('enchanted');
+    this.totals.count('enchanted', plan.count);
     this.addLog(`Enchanted: ${item.name} with ${enchantment.name} ${level}.`);
   }
 

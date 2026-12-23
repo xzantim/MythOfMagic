@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { CHALLENGES, CHALLENGES_CHAPTER, CHALLENGE_LEVEL, ChallengeId } from './challenges.data';
+import { DEEDS, Deed } from './deeds.data';
 import { SKILLS, xpForLevel } from './game.data';
 import {
   FIRST_VERSES_KEPT,
@@ -60,6 +61,8 @@ export interface PrestigeData {
   leading: VoiceId[];
   breath: number;
   songSeconds: Record<SongId, number>;
+  deedsDone: string[];
+  knowsRunStart: boolean;
 }
 
 /** What every rank of every unlock costs together. */
@@ -114,6 +117,10 @@ export class PrestigeService {
 
   /** How long this run has lasted, also while the game was closed. */
   readonly runSeconds = signal(0);
+  /** Whether runSeconds counts from the start. Not in a run from before the game kept count. */
+  readonly knowsRunStart = signal(false);
+  /** The ids of the deeds that have given their verses. */
+  readonly deedsDone = signal<string[]>([]);
   /** The level of each refrain, awake or not. */
   readonly refrains = signal(START_REFRAINS);
   /** The voices that lead, the newest last. */
@@ -255,6 +262,15 @@ export class PrestigeService {
     return { verses, echoes: words - verses };
   }
 
+  /** Marks a deed as done and gives its verses, or echoes if the Index needs no more verses. */
+  finishDeed({ id, verses }: Deed): void {
+    if (this.deedsDone().includes(id)) return;
+    this.deedsDone.update((done) => [...done, id]);
+    const useful = Math.min(verses, Math.max(0, INDEX_COST - this.versesEarned()));
+    this.versesEarned.update((earned) => earned + useful);
+    this.echoesEarned.update((earned) => earned + verses - useful);
+  }
+
   private earnWords(xp: number): void {
     const { verses, echoes } = this.shareWords(xp);
     this.versesEarned.update((earned) => earned + verses);
@@ -268,6 +284,7 @@ export class PrestigeService {
     this.glyphsEarned.update((earned) => earned + this.glyphsWaiting());
     this.rewrites.update((rewrites) => rewrites + 1);
     this.runSeconds.set(0);
+    this.knowsRunStart.set(true);
     const path = this.path();
     if (path && !this.pathsDone().includes(path)) this.pathsDone.update((done) => [...done, path]);
     this.path.set(null);
@@ -412,6 +429,8 @@ export class PrestigeService {
       leading: this.leading(),
       breath: this.breath(),
       songSeconds: this.songSeconds(),
+      deedsDone: this.deedsDone(),
+      knowsRunStart: this.knowsRunStart(),
     };
   }
 
@@ -441,6 +460,8 @@ export class PrestigeService {
     const songs = { ...START_SONGS };
     for (const { id } of SONGS) songs[id] = readSeconds(saved?.songSeconds?.[id]);
     this.songSeconds.set(songs);
+    this.deedsDone.set(readIds(DEEDS, saved?.deedsDone));
+    this.knowsRunStart.set(saved?.knowsRunStart === true);
     const refrains = { ...START_REFRAINS };
     for (const { id } of REFRAINS) {
       refrains[id] = readCount(saved?.refrains?.[id], MAX_REFRAIN_LEVEL);

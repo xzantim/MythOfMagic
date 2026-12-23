@@ -95,7 +95,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'The workshop at the end',
-    goal: { total: 'processed', amount: 24_000 },
+    goal: { total: 'processed', amount: 20_000 },
     text: [
       'The Unwriter has started coming to the workshop. It says nothing for days. Then it picks up a plane, badly, and spoils a good plank.',
       '“I had a sister,” it says. “She was a chapter near the end. I wrote her death because the story needed one. It was a very good chapter.”',
@@ -151,13 +151,60 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'Once',
-    goal: { total: 'mana', amount: 15e15 },
+    goal: { total: 'mana', amount: 5e15 },
     text: [
       'All the mana there ever was goes into the last page, and the last page takes it, and is still not full.',
       'You had expected a great final sentence. You had saved some good words for it. But when you set down the pen you see that the page is not the last at all. Somebody has sewn in another. It is blank, and there is a wisp of light asleep on it.',
       'You leave the book on the hill, where a child will find it. She will not be able to say how the Myth of Magic goes. She will have to make it up.',
       'The first maker takes your arm. Behind you, in the dark, very quietly, somebody says: “Once.”',
       'Thank you for telling it.',
+    ],
+  },
+  // The first ending is above. These are for players who go on.
+  {
+    title: 'The child with the book',
+    goal: { total: 'sung', amount: 100 },
+    text: [
+      'She finds it where you left it. She reads the first word aloud, because it is the only one she can see, and then she stops, because somebody on the hill below has started to sing.',
+      'It is your song. You have been singing it for so long that you no longer notice.',
+      '“That isn’t how it goes,” she calls down. You ask her how it goes. She thinks about it. Then she tells you, and it is better.',
+    ],
+  },
+  {
+    title: 'Borrowed tools',
+    goal: { total: 'crafted', amount: 800 },
+    text: [
+      'She borrows your second-best chisel and does not bring it back. You find it in the next valley, in the hands of a boy who had it from a cousin, who had it from her.',
+      'Nobody there has heard of you. They all know how to sharpen it.',
+      'The first maker laughs until they have to sit down. “All that time,” they say. “All that time I thought it was the words I had to keep.”',
+    ],
+  },
+  {
+    title: 'Two endings',
+    goal: { total: 'refined', amount: 45_000 },
+    text: [
+      'There are two versions now. In hers, the maker never meets the Unwriter at all. In yours, that is the best part.',
+      'People argue about it in the evenings, and lamps burn late in all nine valleys. You had worried that one of the two would have to go.',
+      'You hold a drop of essence up to the light and look at the valley through it. It is upside down, and just as true.',
+    ],
+  },
+  {
+    title: 'The hand in the margin',
+    goal: { total: 'enchanted', amount: 3_500 },
+    text: [
+      'There is a new note in the margin, in a round and careful hand with one letter backwards. It says: “Who are you?”',
+      'You take a long time over your answer. You write: “I was the ninth.” You cross it out. You write: “A friend.”',
+      'In the morning there is a drawing of a wisp beneath it. It has been given a hat.',
+    ],
+  },
+  {
+    title: 'The refrain',
+    goal: { total: 'crafted', amount: 1_500 },
+    text: [
+      'She is old when she climbs the hill again. The book is thick by then. It has been rained on, and there is jam on the ninth telling.',
+      '“I never found the end,” she says. “I looked. Every time I got close, somebody started again.”',
+      'You make room on the bench. The first maker pours the tea. Below you the lamps come on, one valley and then the next, and from somewhere among them, not quite in tune, comes the part that everybody knows.',
+      'You all sing it. Then you turn the page.',
     ],
   },
 ];

@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CHALLENGES } from './challenges.data';
+import { DEEDS } from './deeds.data';
 import {
   BONUS_NAMES,
   BonusId,
@@ -14,14 +16,15 @@ import {
 } from './game.data';
 import { GameService } from './game.service';
 import { UNLOCKS, UnlockId, wordsFor } from './index.data';
-import { BOOSTS, SEALS } from './prestige.data';
+import { PATHS } from './paths.data';
+import { BOOSTS, MAX_BOOST_RANK, SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
-import { REFRAINS, RefrainId, echoesSpentOn, wakesAt } from './refrains.data';
+import { MAX_REFRAIN_LEVEL, REFRAINS, RefrainId, echoesSpentOn, wakesAt } from './refrains.data';
 import { SAVE_KEY } from './save.service';
 import { SONGS, SongId } from './songs.data';
 import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
-import { TotalsService } from './totals.service';
+import { Totals, TotalsService } from './totals.service';
 
 describe('GameService', () => {
   let game: GameService;
@@ -1049,7 +1052,7 @@ describe('GameService', () => {
     expect(prestige().versesKept()).toBe(14);
     game.save();
     reopenAfter(0);
-    expect(prestige().save()).toMatchObject({ versesEarned: 10, echoesEarned: 20 });
+    expect(prestige().save()).toMatchObject({ versesEarned: 11, echoesEarned: 20 }); // a deed gave 1
     expect(prestige().versesKept()).toBe(14);
   });
 
@@ -1083,11 +1086,11 @@ describe('GameService', () => {
   it('should give older saves the words for the seals they have opened', () => {
     openSave({ version: 2, prestige: { rewrites: 2, seals: 2 } });
     // Level 55 is worth 9 words and level 89 is worth 30.
-    expect(prestige().versesEarned()).toBe(19);
+    expect(prestige().versesEarned()).toBe(19 + 1); // and the first deed gives 1
     expect(prestige().echoesEarned()).toBe(20);
     game.save();
     reopenAfter(0);
-    expect(prestige().versesEarned()).toBe(19); // only once
+    expect(prestige().versesEarned()).toBe(20); // only once
   });
 
   const refrain = (id: RefrainId) => REFRAINS.find((each) => each.id === id)!;
@@ -1202,5 +1205,54 @@ describe('GameService', () => {
     reopenAfter(3_600_000);
     // 10 minutes at twice the mana, then 50 without the song.
     expect(game.amounts().mana).toBeCloseTo(0.5 * 60 * (10 * 2 + 50));
+  });
+
+  it('should give verses for a deed, but only once', () => {
+    reach(LEVEL_55, 5);
+    game.rewrite();
+    const { verses } = game.wordsWaiting();
+    expect(verses).toBe(0);
+    const before = prestige().verses();
+    vi.advanceTimersByTime(1_000);
+    expect(prestige().deedsDone()).toEqual(['rewrite1']);
+    expect(prestige().verses()).toBe(before + 1);
+    expect(game.log().join()).toContain('Deed done: Once more, for 1 verse.');
+
+    game.save();
+    reopenAfter(10_000);
+    expect(prestige().verses()).toBe(before + 1);
+  });
+
+  it('should only give a quick deed in a run that it has timed from the start', () => {
+    prestige().rewrites.set(1);
+    reach(LEVEL_55, 5);
+    vi.advanceTimersByTime(1_000);
+    expect(prestige().deedsDone()).not.toContain('quick55');
+
+    game.rewrite();
+    prestige().pass(3 * 3_600 + 1);
+    reach(LEVEL_55, 5);
+    vi.advanceTimersByTime(1_000);
+    expect(prestige().deedsDone()).not.toContain('quick55'); // too late
+
+    game.rewrite();
+    reach(LEVEL_55, 5);
+    vi.advanceTimersByTime(1_000);
+    expect(prestige().deedsDone()).toContain('quick55');
+  });
+
+  it('should be possible to do every deed', () => {
+    expect(new Set(DEEDS.map(({ id }) => id)).size).toBe(DEEDS.length);
+    const everything = {
+      totals: Object.fromEntries(Object.keys(totals()).map((id) => [id, 1e6])) as Totals,
+      rewrites: 100,
+      pathsDone: PATHS.length,
+      challengesDone: CHALLENGES.length,
+      boostRanks: BOOSTS.length * MAX_BOOST_RANK,
+      refrainLevels: REFRAINS.length * MAX_REFRAIN_LEVEL,
+      lowestLevel: SEALS.at(-1)!.levelCap,
+      runSeconds: 0,
+    };
+    for (const deed of DEEDS) expect(deed.have(everything)).toBeGreaterThanOrEqual(deed.goal);
   });
 });

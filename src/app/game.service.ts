@@ -6,6 +6,7 @@ import {
   EXTRA_QUEUE_PLACES,
   STEADY_REFINE_SUCCESS,
 } from './challenges.data';
+import { DEEDS, DeedState } from './deeds.data';
 import {
   Action,
   Amounts,
@@ -218,6 +219,22 @@ export class GameService {
   });
   /** What rewriting the myth now would give in verses and echoes. */
   readonly wordsWaiting = computed(() => this.prestige.shareWords(this.runXp()));
+  /** What the deeds look at. */
+  readonly deedState = computed<DeedState>(() => {
+    const { rewrites, pathsDone, challengesDone, boosts, refrains } = this.prestige;
+    const sum = (values: Record<string, number>) =>
+      Object.values(values).reduce((total, each) => total + each, 0);
+    return {
+      totals: this.totals.totals(),
+      rewrites: rewrites(),
+      pathsDone: pathsDone().length,
+      challengesDone: challengesDone().length,
+      boostRanks: sum(boosts()),
+      refrainLevels: sum(refrains()),
+      lowestLevel: this.lowestLevel(),
+      runSeconds: this.prestige.knowsRunStart() ? this.prestige.runSeconds() : Infinity,
+    };
+  });
   readonly canRewrite = computed(() => this.prestige.canRewrite(this.lowestLevel()));
 
   /**
@@ -983,12 +1000,26 @@ export class GameService {
     const seconds = Math.max(0, now - this.lastTick) / 1000;
     this.advance(seconds);
     this.autoBuy();
+    this.finishDeeds();
     this.lastTick = now;
     if (this.story.finished() > this.chaptersLogged) {
       this.chaptersLogged = this.story.finished();
       this.addLog(`Chapter ${this.chaptersLogged} is written. Read it on the Story tab.`);
     }
     return seconds;
+  }
+
+  /** Rewards the deeds that the player has just done. */
+  private finishDeeds(): void {
+    const done = this.prestige.deedsDone();
+    if (done.length === DEEDS.length) return;
+    const state = this.deedState();
+    for (const deed of DEEDS) {
+      if (done.includes(deed.id) || deed.have(state) < deed.goal) continue;
+      this.prestige.finishDeed(deed);
+      const verses = deed.verses === 1 ? '1 verse' : `${deed.verses} verses`;
+      this.addLog(`Deed done: ${deed.name}, for ${verses}.`);
+    }
   }
 
   /** Plays through some time, stopping whenever a refrain wakes up or a song ends. */

@@ -50,13 +50,13 @@ export class Gather {
   });
   protected readonly progress = computed(() => this.game.levels()[this.skill().id]);
 
-  /** The tiers that the player has reached, and the next one. */
+  /** The next tier to reach comes last. Before it are the ones that the player has, newest first. */
   protected readonly tasks = computed(() => {
     const tasks = this.game.tasks
       .filter(({ family, skill }) => family === this.family().id && skill === this.skill().id)
       .sort((a, b) => a.level - b.level); // each tier's second material comes after its first
-    const reached = tasks.filter((task) => this.game.isUnlocked(task)).length;
-    return tasks.slice(0, reached + 1);
+    const reached = tasks.filter((task) => this.game.isUnlocked(task));
+    return [...reached].reverse().concat(tasks.slice(reached.length, reached.length + 1));
   });
 
   protected tap(task: Task): void {

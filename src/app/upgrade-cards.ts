@@ -48,14 +48,16 @@ export class UpgradeCards {
   protected readonly names = RESOURCE_NAMES;
   readonly upgrades = input.required<Upgrade[]>();
 
-  /** The tiers that the player has, and the next one. */
+  /** The tiers that the player has, and the next one if the seals allow it. */
   protected readonly visible = computed(() => {
     const owned = this.game.owned();
     // lastIndexOf gives -1 if the player has none, so then only the first tier shows.
     const highest = this.upgrades()
       .map(({ id }) => owned[id] > 0)
       .lastIndexOf(true);
-    return this.upgrades().slice(0, highest + 2);
+    return this.upgrades()
+      .slice(0, highest + 2)
+      .filter(({ tier }) => tier <= this.game.maxTier());
   });
 
   /** The upgrades that the player owns enough of to empower. */

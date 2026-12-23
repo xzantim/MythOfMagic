@@ -209,7 +209,7 @@ describe('GameService', () => {
     expect(game.amounts().plant1).toBeCloseTo(1);
   });
 
-  it('should add a bonus for each rank of research, up to nine', () => {
+  it('should add a bonus for each rank of research, up to nine without the seals', () => {
     const herbLore = game.research[0];
     give({ mana: 350, plant1: 21 });
     game.learn(herbLore);
@@ -356,9 +356,9 @@ describe('GameService', () => {
       },
     });
     expect(game.equipped().hand).toBe(null);
-    expect(game.ranks()).toMatchObject({ herbLore: old ? 0 : 9, masonry: 0 });
+    expect(game.ranks()).toMatchObject({ herbLore: old ? 0 : 11, masonry: 0 });
     expect(game.improvements()).toMatchObject({ staff1: 10, staff2: 0 });
-    expect(game.enchanted()).toEqual({ staff2: { id: 'power', level: 9 } });
+    expect(game.enchanted()).toEqual({ staff2: { id: 'power', level: 11 } });
   });
 
   it('should improve an item up to +10, for 15% more each time', () => {
@@ -379,7 +379,7 @@ describe('GameService', () => {
     expect(game.multipliers().magic).toBeCloseTo(1.5);
   });
 
-  it('should add an enchantment on top of the base trait, up to level 9', () => {
+  it('should add an enchantment on top of the base trait, up to level 9 without the seals', () => {
     giveEverything();
     const staff = item('staff1');
     game.craft(staff);
@@ -549,7 +549,7 @@ describe('GameService', () => {
     expect(missing).toEqual(['gathering']);
   });
 
-  it('should have nine tiers of everything, each needing a bigger step up in level', () => {
+  it('should have eleven tiers of everything, each needing a bigger step up in level', () => {
     for (const list of [
       game.upgrades,
       game.actions.filter(({ id }) => id.startsWith('consume')),
@@ -557,12 +557,25 @@ describe('GameService', () => {
       ...game.research.map(({ costs }) => costs),
       ...game.enchantments.map(({ costs }) => costs),
     ]) {
-      expect(list.length).toBe(9);
+      expect(list.length).toBe(11);
     }
-    expect(game.items.length).toBe(10 * 9);
-    expect(game.tasks.length).toBe(3 * 3 * 9);
+    expect(game.items.length).toBe(10 * 11);
+    expect(game.tasks.length).toBe(3 * 3 * 11);
     const gaps = TIER_LEVELS.slice(1).map((level, index) => level - TIER_LEVELS[index]);
-    expect(gaps).toEqual([4, 6, 8, 10, 12, 14, 16, 18]);
+    expect(gaps).toEqual([4, 6, 8, 10, 12, 14, 16, 18, 21, 25]);
+  });
+
+  it('should need less extra XP for each level past 99', () => {
+    const needed = (level: number) => {
+      let xp = 0;
+      for (;;) {
+        const progress = levelProgress(xp, 160);
+        if (progress.level === level) return progress.xpNeeded!;
+        xp += progress.xpNeeded! - progress.xpIntoLevel;
+      }
+    };
+    expect(needed(99) / needed(98)).toBeCloseTo(1.1);
+    expect(needed(100) / needed(99)).toBeCloseTo(1.08);
   });
 
   it('should stop at level 99', () => {
@@ -844,5 +857,39 @@ describe('GameService', () => {
     });
     expect(prestige().seals()).toBe(SEALS.length);
     expect(prestige().boosts()).toEqual({ insight: 10, resonance: 0, haste: 0, bounty: 0 });
+  });
+
+  it('should open tier 10 and 11 with the seals, and never before', () => {
+    giveEverything();
+    give({ mana: 1e18 });
+    const loom = game.upgrades[9];
+    game.buy(loom);
+    expect(game.owned().dreamLoom).toBe(0);
+    expect(game.levels().mining.level).toBe(1);
+
+    prestige().seals.set(2);
+    game.xp.update((xp) => ({ ...xp, mining: 1e13 }));
+    game.buy(loom);
+    game.buy(game.upgrades[10]);
+    expect(game.owned()).toMatchObject({ dreamLoom: 1, mythHeart: 0 });
+    expect(game.levels().mining.level).toBe(115);
+    expect(game.isUnlocked(task('gather.ore10'))).toBe(true);
+    expect(game.isUnlocked(task('gather.ore11'))).toBe(false);
+    for (let i = 0; i < 20; i++) game.learn(game.research[0]);
+    expect(game.ranks().herbLore).toBe(10);
+
+    prestige().seals.set(5);
+    expect(game.levels().mining.level).toBe(160);
+    game.learn(game.research[0]);
+    expect(game.ranks().herbLore).toBe(11);
+  });
+
+  it('should tell the whole story in order, each goal higher than the last of its kind', () => {
+    const last: Record<string, number> = {};
+    for (const { goal } of CHAPTERS) {
+      expect(goal.amount).toBeGreaterThan(last[goal.total] ?? 0);
+      last[goal.total] = goal.amount;
+    }
+    for (const { chapter } of SEALS) expect(chapter).toBeLessThanOrEqual(CHAPTERS.length);
   });
 });

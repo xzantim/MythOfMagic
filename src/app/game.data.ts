@@ -2,15 +2,17 @@
  * Everything there is to buy, gather, research and craft. This file only describes the game; the
  * rules are in game.service.ts. To rebalance the game or rename a tier, change the lists here.
  *
- * Almost everything has nine tiers that follow the same pattern, so the lists near the end of this
- * file are built with a loop over TIERS instead of being typed out 27 times.
+ * Almost everything has eleven tiers that follow the same pattern, so the lists near the end of this
+ * file are built with a loop over TIERS instead of being typed out 33 times.
  */
 
-export type Tier = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
-export const TIERS: Tier[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+export type Tier = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+export const TIERS: Tier[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+/** A list with exactly one thing for each tier. TypeScript reports it if one is missing. */
+export type PerTier<T> = [T, T, T, T, T, T, T, T, T, T, T];
 
 // These types join text and a tier: `plant${Tier}` means 'plant1', 'plant2' and so on up to
-// 'plant9'. TypeScript then reports a mistake such as 'plant10' while you type it.
+// 'plant11'. TypeScript then reports a mistake such as 'plant12' while you type it.
 export type RawId = `${'plant' | 'log' | 'ore'}${Tier}`;
 export type ProcessedId = `${'cloth' | 'plank' | 'bar'}${Tier}`;
 export type EssenceId = `${'plant' | 'wood' | 'metal'}Essence${Tier}`;
@@ -28,7 +30,9 @@ export type MagicId =
   | 'arcaneGolem'
   | 'phoenixNest'
   | 'astralGate'
-  | 'worldTree';
+  | 'worldTree'
+  | 'dreamLoom'
+  | 'mythHeart';
 export type BuildingLineId = 'garden' | 'camp' | 'mine' | 'tower';
 export type UpgradeId = MagicId | `${BuildingLineId}${Tier}`;
 export type ActionId = `consume.${RawId}` | `channel.${EssenceId}`;
@@ -94,13 +98,13 @@ export type BonusId =
 /** Amounts of some resources, such as a cost. Partial means it doesn't have to list them all. */
 export type Amounts = Partial<Record<ResourceId, number>>;
 
-/** A kind of material to gather. Each has its own skill, nine tiers and rare material. */
+/** A kind of material to gather. Each has its own skill, eleven tiers and rare material. */
 export interface Family {
   id: FamilyId;
   name: string;
   skill: SkillId;
-  /** The names of the nine tiers, lowest first, as in "Oak" planks. */
-  tiers: string[];
+  /** The names of the tiers, lowest first, as in "Oak" planks. */
+  tiers: PerTier<string>;
   /** How a task or action names the tier: "Forage moonpetals", but "Chop oak". */
   nameInTask: (tier: string) => string;
   /** The start of each id: 'plant' becomes 'plant1' for the first tier. */
@@ -133,6 +137,7 @@ export interface Skill {
 export interface Upgrade {
   id: UpgradeId;
   name: string;
+  tier: Tier;
   /** The cost of the first one. */
   baseCost: Amounts;
   /** Each one owned multiplies the next cost by this, so 1.15 means 15% dearer. */
@@ -144,7 +149,7 @@ export interface Upgrade {
   boostedBy: BonusId;
 }
 
-/** Nine tiers of one kind of building. */
+/** Every tier of one kind of building. */
 export interface BuildingLine {
   id: BuildingLineId;
   name: string;
@@ -197,7 +202,7 @@ export interface Bonus {
   amount: number;
 }
 
-/** A subject to study. It has nine ranks, and each one adds the bonus again for ever. */
+/** A subject to study. It has a rank for each tier, and each one adds the bonus again for ever. */
 export interface Research {
   id: ResearchId;
   name: string;
@@ -242,7 +247,7 @@ export interface Enchanted {
 
 // ---------------------------------------------------------------------------------------------
 // Names. The herbs are this game's own. The wood and metals follow RuneScape's trees and ores, in
-// the order that it unlocks them. Pine stands in for its ordinary trees.
+// the order that it unlocks them. Pine stands in for its ordinary trees, and Mythwood is new.
 // ---------------------------------------------------------------------------------------------
 
 export const FAMILIES: Family[] = [
@@ -260,6 +265,8 @@ export const FAMILIES: Family[] = [
       'Dragonthorn',
       'Suncrown',
       'Voidorchid',
+      'Dreamthistle',
+      'Mythbloom',
     ],
     nameInTask: (tier) => `${tier.toLowerCase()}s`,
     raw: 'plant',
@@ -275,7 +282,19 @@ export const FAMILIES: Family[] = [
     id: 'wood',
     name: 'Wood',
     skill: 'woodcutting',
-    tiers: ['Pine', 'Oak', 'Willow', 'Teak', 'Maple', 'Mahogany', 'Yew', 'Magic', 'Redwood'],
+    tiers: [
+      'Pine',
+      'Oak',
+      'Willow',
+      'Teak',
+      'Maple',
+      'Mahogany',
+      'Yew',
+      'Magic',
+      'Redwood',
+      'Elder',
+      'Mythwood',
+    ],
     nameInTask: (tier) => tier.toLowerCase(),
     raw: 'log',
     processed: 'plank',
@@ -300,6 +319,8 @@ export const FAMILIES: Family[] = [
       'Runite',
       'Orichalcum',
       'Necrite',
+      'Banite',
+      'Animica',
     ],
     nameInTask: (tier) => tier.toLowerCase(),
     raw: 'ore',
@@ -354,22 +375,26 @@ export const BONUS_NAMES: Record<BonusId, string> = {
 // Balance. Each list has one number per tier.
 // ---------------------------------------------------------------------------------------------
 
-/** The skill level that unlocks each tier. The gaps grow by two: 4, 6, 8, 10 and so on. */
-export const TIER_LEVELS = [1, 5, 11, 19, 29, 41, 55, 71, 89];
+/** The skill level that unlocks each tier. The gaps keep growing: 4, 6, 8, and up to 25. */
+export const TIER_LEVELS: PerTier<number> = [1, 5, 11, 19, 29, 41, 55, 71, 89, 110, 135];
 
 /** Higher tiers take longer, but give more experience for each second spent. */
-const GATHER_SECONDS = [10, 13, 16, 19, 22, 25, 28, 31, 34];
-const GATHER_XP = [10, 18, 32, 56, 95, 160, 260, 420, 680];
-const GATHER_RARE_CHANCE = [0.04, 0.045, 0.05, 0.055, 0.06, 0.065, 0.07, 0.075, 0.08];
+const GATHER_SECONDS: PerTier<number> = [10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40];
+const GATHER_XP: PerTier<number> = [10, 18, 32, 56, 95, 160, 260, 420, 680, 1100, 1780];
+const GATHER_RARE_CHANCE: PerTier<number> = [
+  0.04, 0.045, 0.05, 0.055, 0.06, 0.065, 0.07, 0.075, 0.08, 0.085, 0.09,
+];
 
 /** Refining and processing use up this many raw materials each time. */
 const RAW_COST = 2;
-const REFINE_SECONDS = [6, 8, 10, 12, 14, 16, 18, 20, 22];
-const REFINE_XP = [12, 22, 40, 70, 120, 200, 330, 540, 880];
-const REFINE_RARE_CHANCE = [0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18];
+const REFINE_SECONDS: PerTier<number> = [6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26];
+const REFINE_XP: PerTier<number> = [12, 22, 40, 70, 120, 200, 330, 540, 880, 1430, 2320];
+const REFINE_RARE_CHANCE: PerTier<number> = [
+  0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.2,
+];
 
-const PROCESS_SECONDS = [4, 5, 6, 7, 8, 9, 10, 11, 12];
-const PROCESS_XP = [8, 14, 24, 40, 66, 105, 170, 280, 440];
+const PROCESS_SECONDS: PerTier<number> = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+const PROCESS_XP: PerTier<number> = [8, 14, 24, 40, 66, 105, 170, 280, 440, 700, 1110];
 
 /** The chance that a loop works at the level that unlocks it. Foraging and chopping never fail. */
 const REFINE_SUCCESS = 0.2;
@@ -413,6 +438,9 @@ export const IMPROVEMENT_COST_GROWTH = 1.15;
 
 const FIRST_LEVEL_XP = 80;
 const LEVEL_XP_GROWTH = 1.1;
+/** Past this level, each one needs only 8% more XP than the last. There are 61 more to go. */
+const STEEP_LEVELS = 99;
+const LATE_LEVEL_XP_GROWTH = 1.08;
 
 /** The mana price of a tier: the first tier's price, multiplied by `growth` for each tier after. */
 function manaPrice(first: number, growth: number, tier: Tier): number {
@@ -523,7 +551,7 @@ export const MAGIC_ACTIONS: Action[] = TIERS.flatMap<Action>((tier) => [
 // Each tier of Magic costs 12 times the last and produces 5 times as much, so it is a step up that
 // takes longer to pay for itself: 30 seconds for a Wisp, and 9 hours for a World tree without
 // bonuses. By then the bonuses make it about 15 times quicker.
-const MAGIC_NAMES: [MagicId, string][] = [
+const MAGIC_NAMES: PerTier<[MagicId, string]> = [
   ['wisp', 'Wisp'],
   ['lantern', 'Spirit lantern'],
   ['runeCircle', 'Rune circle'],
@@ -533,10 +561,13 @@ const MAGIC_NAMES: [MagicId, string][] = [
   ['phoenixNest', 'Phoenix nest'],
   ['astralGate', 'Astral gate'],
   ['worldTree', 'World tree'],
+  ['dreamLoom', 'Dream loom'],
+  ['mythHeart', 'Heart of the myth'],
 ];
 export const MAGIC_UPGRADES: Upgrade[] = MAGIC_NAMES.map(([id, name], index) => ({
   id,
   name,
+  tier: TIERS[index],
   baseCost: { mana: manaPrice(15, 12, TIERS[index]) },
   costGrowth: COST_GROWTH,
   produces: 'mana',
@@ -544,7 +575,7 @@ export const MAGIC_UPGRADES: Upgrade[] = MAGIC_NAMES.map(([id, name], index) => 
   boostedBy: 'magic',
 }));
 
-const TOWER_NAMES = [
+const TOWER_NAMES: PerTier<string> = [
   'Mage tower',
   'Rune spire',
   'Moon tower',
@@ -554,6 +585,8 @@ const TOWER_NAMES = [
   'Astral citadel',
   'Void citadel',
   'Celestial palace',
+  'Dream palace',
+  'Tower of the myth',
 ];
 
 /** Makes a line of buildings that gathers one family's materials at half the speed of a player. */
@@ -571,6 +604,7 @@ function gatheringLine(
     tiers: TIERS.map((tier) => ({
       id: `${id}${tier}`,
       name: family.tiers[tier - 1] + suffix,
+      tier,
       baseCost: { mana: manaPrice(firstMana, 6, tier), ...materials(tier) },
       costGrowth: COST_GROWTH,
       produces: rawId(family, tier),
@@ -599,6 +633,7 @@ export const BUILDING_LINES: BuildingLine[] = [
     tiers: TIERS.map((tier) => ({
       id: `tower${tier}`,
       name: TOWER_NAMES[tier - 1],
+      tier,
       baseCost: {
         mana: manaPrice(1_500, 7, tier),
         [processedId(PLANTS, tier)]: 2 + tier,
@@ -733,13 +768,13 @@ export const RESEARCH: Research[] = [
   },
 ];
 
-/** Makes the nine tiers of one kind of item. */
+/** Makes every tier of one kind of item. */
 function itemLine(
   line: ItemLineId,
   slot: SlotId,
   family: Family,
   bonusId: BonusId,
-  bonuses: number[],
+  bonuses: PerTier<number>,
   materials: (tier: Tier) => Amounts,
 ): Item[] {
   return TIERS.map((tier) => ({
@@ -755,16 +790,23 @@ function itemLine(
 
 // Every slot has two kinds of item, so the player always has a choice to make.
 export const ITEMS: Item[] = [
-  ...itemLine('staff', 'hand', WOOD, 'magic', [0.25, 0.6, 1.2, 2, 3, 4.2, 5.6, 7.2, 9], (tier) => ({
-    [processedId(WOOD, tier)]: 3 + 2 * tier,
-    [processedId(METALS, tier)]: tier,
-  })),
+  ...itemLine(
+    'staff',
+    'hand',
+    WOOD,
+    'magic',
+    [0.25, 0.6, 1.2, 2, 3, 4.2, 5.6, 7.2, 9, 11, 13.2],
+    (tier) => ({
+      [processedId(WOOD, tier)]: 3 + 2 * tier,
+      [processedId(METALS, tier)]: tier,
+    }),
+  ),
   ...itemLine(
     'tools',
     'hand',
     METALS,
     'taskSpeed',
-    [0.2, 0.45, 0.7, 0.95, 1.2, 1.45, 1.7, 1.95, 2.2],
+    [0.2, 0.45, 0.7, 0.95, 1.2, 1.45, 1.7, 1.95, 2.2, 2.45, 2.7],
     (tier) => ({
       [processedId(WOOD, tier)]: 2 + tier,
       [processedId(METALS, tier)]: 3 + tier,
@@ -775,7 +817,7 @@ export const ITEMS: Item[] = [
     'head',
     PLANTS,
     'herbalism',
-    [0.25, 0.5, 0.8, 1.2, 1.6, 2.1, 2.7, 3.3, 4],
+    [0.25, 0.5, 0.8, 1.2, 1.6, 2.1, 2.7, 3.3, 4, 4.8, 5.7],
     (tier) => ({ [processedId(PLANTS, tier)]: 4 + tier }),
   ),
   ...itemLine(
@@ -783,7 +825,7 @@ export const ITEMS: Item[] = [
     'head',
     METALS,
     'refineSuccess',
-    [0.08, 0.11, 0.14, 0.17, 0.2, 0.23, 0.26, 0.29, 0.32],
+    [0.08, 0.11, 0.14, 0.17, 0.2, 0.23, 0.26, 0.29, 0.32, 0.35, 0.38],
     (tier) => ({ [processedId(METALS, tier)]: 3 + tier, feyDew: tier }),
   ),
   ...itemLine(
@@ -791,7 +833,7 @@ export const ITEMS: Item[] = [
     'body',
     PLANTS,
     'processing',
-    [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48, 0.55],
+    [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48, 0.55, 0.62, 0.7],
     (tier) => ({ [processedId(PLANTS, tier)]: 4 + tier }),
   ),
   ...itemLine(
@@ -799,7 +841,7 @@ export const ITEMS: Item[] = [
     'feet',
     METALS,
     'gathering',
-    [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48, 0.55],
+    [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48, 0.55, 0.62, 0.7],
     (tier) => ({ [processedId(PLANTS, tier)]: 2 + tier, [processedId(METALS, tier)]: 2 + tier }),
   ),
   ...itemLine(
@@ -807,7 +849,7 @@ export const ITEMS: Item[] = [
     'feet',
     WOOD,
     'buildings',
-    [0.15, 0.35, 0.55, 0.75, 0.95, 1.15, 1.35, 1.55, 1.75],
+    [0.15, 0.35, 0.55, 0.75, 0.95, 1.15, 1.35, 1.55, 1.75, 1.95, 2.15],
     (tier) => ({ [processedId(PLANTS, tier)]: 2 + tier, [processedId(WOOD, tier)]: 3 + tier }),
   ),
   ...itemLine(
@@ -815,7 +857,7 @@ export const ITEMS: Item[] = [
     'body',
     PLANTS,
     'xp',
-    [0.15, 0.35, 0.55, 0.75, 0.95, 1.15, 1.35, 1.55, 1.75],
+    [0.15, 0.35, 0.55, 0.75, 0.95, 1.15, 1.35, 1.55, 1.75, 1.95, 2.15],
     (tier) => ({ [processedId(PLANTS, tier)]: 6 + 2 * tier }),
   ),
   ...itemLine(
@@ -823,7 +865,7 @@ export const ITEMS: Item[] = [
     'charm',
     METALS,
     'taskSpeed',
-    [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+    [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1],
     (tier) => ({ [processedId(METALS, tier)]: 3 + tier }),
   ),
   ...itemLine(
@@ -831,7 +873,7 @@ export const ITEMS: Item[] = [
     'charm',
     METALS,
     'magic',
-    [0.1, 0.25, 0.4, 0.7, 1.1, 1.6, 2.2, 2.9, 3.7],
+    [0.1, 0.25, 0.4, 0.7, 1.1, 1.6, 2.2, 2.9, 3.7, 4.6, 5.6],
     (tier) => ({ [processedId(METALS, tier)]: 3 + tier, roughGems: tier }),
   ),
 ];
@@ -902,12 +944,16 @@ export interface LevelProgress {
 
 /**
  * Works out a skill's level from its total experience, up to the highest level allowed. Each level
- * needs 10% more than the last.
+ * needs 10% more than the last, or 8% more past level 99.
  */
 export function levelProgress(xp: number, levelCap: number): LevelProgress {
   let xpIntoLevel = xp;
   for (let level = 1; level < levelCap; level++) {
-    const xpNeeded = Math.round(FIRST_LEVEL_XP * LEVEL_XP_GROWTH ** (level - 1));
+    const steep = Math.min(level, STEEP_LEVELS) - 1;
+    const late = Math.max(0, level - STEEP_LEVELS);
+    const xpNeeded = Math.round(
+      FIRST_LEVEL_XP * LEVEL_XP_GROWTH ** steep * LATE_LEVEL_XP_GROWTH ** late,
+    );
     if (xpIntoLevel < xpNeeded) return { level, xpIntoLevel, xpNeeded };
     xpIntoLevel -= xpNeeded;
   }

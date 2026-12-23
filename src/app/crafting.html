@@ -15,7 +15,11 @@
         <app-cost [cost]="cost" />
       </button>
     } @empty {
-      <p class="hint">You have made every item.</p>
+      <p class="hint">
+        {{
+          game.maxTier() < 11 ? 'The next items need another seal.' : 'You have made every item.'
+        }}
+      </p>
     }
   </div>
 } @else if (view.craftingArea() === 'improve') {
@@ -80,7 +84,9 @@
             <app-cost [cost]="cost" />
           } @else {
             <span class="card-name">{{ game.enchantmentName(item) }}</span>
-            <span>Highest level</span>
+            <span>
+              {{ level <= enchantment.costs.length ? 'Needs another seal' : 'Highest level' }}
+            </span>
           }
         </button>
       }

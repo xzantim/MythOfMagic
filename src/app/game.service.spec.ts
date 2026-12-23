@@ -41,6 +41,9 @@ import {
   PlaceId,
   tripsForLevel,
   wayfaringLevel,
+  FIRST_LEVEL_SECONDS,
+  TRIP_LEARNING,
+  TRIP_SHARE,
 } from './wayfaring.data';
 import { WayfaringService } from './wayfaring.service';
 import { WispService } from './wisp.service';
@@ -1086,33 +1089,34 @@ describe('GameService', () => {
     const LEVEL_90 = 4e6;
     reach(LEVEL_55, 8);
     game.rewrite(null, 'wildLands');
-    expect(game.multipliers().buildings).toBe(0);
+    expect(game.multipliers().buildings).toBe(0.25);
     reach(LEVEL_55, 8);
     game.rewrite(null, 'wildLands'); // too early, so there is no reward
-    expect(challenges().done()).toEqual([]);
+    expect(challenges().total()).toBe(0);
 
     reach(LEVEL_90, 8);
     game.save();
     reopenAfter(0);
     game.rewrite();
-    expect(challenges().done()).toEqual(['wildLands']);
+    expect(challenges().ranks()).toMatchObject({ wildLands: 1, bareHands: 0 });
     expect(prestige().challenge()).toBe(null);
-    expect(game.queuePlaces()).toBe(5);
+    expect(game.queuePlaces()).toBe(4);
   });
 
-  it('should make each rank of a challenge harder, and give wisdom from rank 2 on', () => {
+  it('should make each rank of a challenge harder, and give half a wisdom from rank 3 on', () => {
     const LEVEL_90 = 4e6;
     reach(LEVEL_90, 8);
     for (let rank = 1; rank <= MAX_CHALLENGE_RANK; rank++) {
       game.rewrite(null, 'wildLands');
       expect(prestige().currentChallenge()?.rank).toBe(rank);
       expect(challenges().ranks().wildLands).toBe(rank - 1);
-      expect(perks().earned()).toBe(Math.max(0, rank - 2) * WISDOM_PER_RANK);
+      expect(game.queuePlaces()).toBe(3 + Math.min(2, rank - 1));
+      expect(perks().earned()).toBe(Math.floor(Math.max(0, rank - 3) * WISDOM_PER_RANK));
       reach(LEVEL_90, 8);
     }
     expect(prestige().currentChallenge()?.effects.gathering).toBe(0.4);
     game.rewrite(null, 'wildLands');
-    expect(game.log().join()).toContain('Wild lands: rank 5 done. You have 4 wisdom');
+    expect(game.log().join()).toContain('Wild lands: rank 10 done. Half a point of wisdom');
 
     reach(LEVEL_90, 8);
     game.rewrite(); // once more, only for fun
@@ -1139,17 +1143,36 @@ describe('GameService', () => {
     }
   });
 
-  it('should count a challenge from an older save as rank 1, and ignore ranks that make no sense', () => {
-    challenges().load(undefined, ['bareHands']);
-    expect(challenges().ranks()).toMatchObject({ bareHands: 1, wildLands: 0 });
-    expect(challenges().wisdom()).toBe(0);
-    challenges().load({ bareHands: 99, silentTower: -1, wildLands: 'x' as never }, []);
-    expect(challenges().ranks()).toMatchObject({ bareHands: 5, silentTower: 0, wildLands: 0 });
+  it('should turn the five ranks of an older save into ten, with the same rewards', () => {
+    challenges().load({ challengesDone: ['bareHands'] });
+    expect(challenges().ranks()).toMatchObject({ bareHands: 2, wildLands: 0 });
+    challenges().load({
+      challengesDone: ['bareHands', 'wildLands'],
+      challengeRanks: { bareHands: 5, wildLands: 2 },
+    });
+    expect(challenges().ranks()).toMatchObject({ bareHands: 10, wildLands: 4 });
+    expect(challenges().wisdom()).toBe(4 + 1);
+    const progress = { bareHands: 99, silentTower: -1, wildLands: 'x' as never };
+    challenges().load({ challengeProgress: progress, challengesDone: ['wildLands'] });
+    expect(challenges().ranks()).toMatchObject({ bareHands: 10, silentTower: 0, wildLands: 0 });
+  });
+
+  it('should let the challenge of an older save go on, as hard and with the same reward', () => {
+    reach(4e6, 8);
+    const old = { challenge: 'wildLands', challengeRanks: { wildLands: 1 } } as const;
+    prestige().load(old);
+    expect(prestige().currentChallenge()?.effects).toEqual({ buildings: 0, gathering: 0.8 });
+    prestige().load(JSON.parse(JSON.stringify(prestige().save())));
+    expect(prestige().currentChallenge()?.rank).toBe(4);
+    prestige().collect(90, 0);
+    expect(challenges().ranks().wildLands).toBe(4);
+    expect(challenges().wisdom()).toBe(1);
   });
 
   it('should weaken items and refining in the other challenges', () => {
     giveEverything();
     game.craft(item('staff1'));
+    prestige().challengeRank.set(2);
     prestige().challenge.set('bareHands');
     expect(game.multipliers().magic).toBe(1.125);
     prestige().challenge.set('silentTower');
@@ -1162,7 +1185,7 @@ describe('GameService', () => {
     give({ mana: 2_000 });
     vi.advanceTimersByTime(200);
     expect(game.owned().wisp).toBe(0);
-    challenges().load(undefined, ['silentTower']);
+    challenges().load({ challengesDone: ['silentTower'] });
     vi.advanceTimersByTime(200);
     expect(game.owned().wisp).toBe(2); // 15 and 18, and the third costs 20
     prestige().autoBuy.set(false);
@@ -1174,15 +1197,26 @@ describe('GameService', () => {
   it('should put on the best items for each task by itself', () => {
     giveEverything();
     for (const id of ['staff1', 'tools1', 'hood1', 'circlet1'] as ItemId[]) game.craft(item(id));
-    challenges().load(undefined, ['bareHands']);
+    challenges().load({ challengesDone: ['bareHands'] });
     game.toggleTask(task('refine.log1'));
     expect(game.equipped()).toMatchObject({ hand: 'tools1', head: 'circlet1', body: null });
     game.toggleTask(task('refine.log1'));
     expect(game.equipped()).toMatchObject({ hand: 'staff1', head: 'hood1' });
   });
 
+  it('should give half of a lasting reward at rank 1', () => {
+    giveEverything();
+    for (const id of ['staff1', 'tools1', 'hood1', 'circlet1'] as ItemId[]) game.craft(item(id));
+    challenges().load({ challengeProgress: { bareHands: 1, brittleGlass: 1 } });
+    game.toggleTask(task('refine.log1'));
+    expect(game.equipped()).toMatchObject({ hand: 'tools1', head: 'hood1' });
+    game.xp.update((xp) => ({ ...xp, refining: 1e12 }));
+    game.ranks.update((ranks) => ({ ...ranks, distillation: 9 }));
+    expect(game.successChance(task('refine.ore1'))).toBe(0.93);
+  });
+
   it('should let refining reach 95% after Brittle glass', () => {
-    challenges().load(undefined, ['brittleGlass']);
+    challenges().load({ challengesDone: ['brittleGlass'] });
     game.xp.update((xp) => ({ ...xp, refining: 1e12 }));
     game.ranks.update((ranks) => ({ ...ranks, distillation: 9 }));
     expect(game.successChance(task('refine.ore1'))).toBe(0.95);
@@ -1418,7 +1452,7 @@ describe('GameService', () => {
     vi.advanceTimersByTime(100_500);
     expect(prestige().deedsDone()).toEqual(['gather10']);
     expect(prestige().hasNewDeeds()).toBe(true);
-    expect(game.log().join()).toContain('Deed done: A full pocket, for +2% gathered.');
+    expect(game.log().join()).toContain('Deed done: A full pocket (+2% materials gathered).');
     expect(game.taskYield(game.tasks[0])).toBeCloseTo(1.02);
     expect(speed()).toBe(1);
 
@@ -1840,6 +1874,7 @@ describe('GameService', () => {
     learn('secondNature');
     expect(game.successChance(task('refine.plant1'))).toBe(1);
     expect(game.successChance(task('process.log1'))).toBe(1);
+    prestige().challengeRank.set(2);
     prestige().challenge.set('brittleGlass');
     expect(game.successChance(task('refine.plant1'))).toBe(0.5);
     expect(game.successChance(task('process.log1'))).toBe(1);
@@ -1886,10 +1921,10 @@ describe('GameService', () => {
     const [trip] = wayfaring().trips();
     game.welcomeHome(trip);
     game.welcomeHome(trip); // a second tap brings nothing more
-    expect(game.amounts().plant1).toBe(Math.ceil((3_600 * 0.08 * 1.01) / 10)); // 1% from the hedgehog
+    expect(game.amounts().plant1).toBe(Math.ceil((3_600 * TRIP_SHARE * 1.01) / 10)); // 1% from the hedgehog
     expect(wayfaring().trips()).toEqual([]);
-    expect(wayfaring().level()).toBe(4);
-    expect(familiars().level('squirrel')).toBe(familiarLevel(1_800));
+    expect(wayfaring().level()).toBe(3);
+    expect(familiars().level('squirrel')).toBe(familiarLevel(3_600 * TRIP_LEARNING));
     expect(game.lastTrip()?.note).toBe(place('orchard').notes[0]);
     expect(totals().trips).toBe(1);
   });
@@ -1899,10 +1934,10 @@ describe('GameService', () => {
     const bonus = () => wayfaring().bonus(familiar('squirrel'), place('hills'));
     expect(bonus()).toBe(1.5);
     expect(wayfaring().bonus(familiar('bat'), place('hills'))).toBe(1);
-    wayfaring().load({ seconds: tripsForLevel(21) });
+    wayfaring().load({ firstLevelSeconds: FIRST_LEVEL_SECONDS, seconds: tripsForLevel(21) });
     expect(bonus()).toBeCloseTo(1.8);
     expect(wayfaring().most()).toBe(2);
-    wayfaring().load({ seconds: tripsForLevel(50) });
+    wayfaring().load({ firstLevelSeconds: FIRST_LEVEL_SECONDS, seconds: tripsForLevel(50) });
     expect(wayfaring().most()).toBe(3);
   });
 
@@ -1910,18 +1945,21 @@ describe('GameService', () => {
     findFamiliars();
     prestige().rewrites.set(1);
     game.owned.update((owned) => ({ ...owned, wisp: 2 }));
-    wayfaring().load({ seconds: tripsForLevel(MAX_WAYFARING) });
+    wayfaring().load({
+      firstLevelSeconds: FIRST_LEVEL_SECONDS,
+      seconds: tripsForLevel(MAX_WAYFARING),
+    });
     const candles = prestige().candles();
     for (const each of PLACES) {
-      game.sendOnTrip(familiar('bat'), each, 8);
+      game.sendOnTrip(familiar('squirrel'), each, 8);
       wayfaring().pass(8 * 3_600);
       game.welcomeHome(wayfaring().trips()[0]);
       expect(game.lastTrip()?.finds).toMatch(/^\d/);
     }
-    expect(prestige().candles()).toBeCloseTo(candles + 2 * 1.59); // more than the player can hold
+    expect(prestige().candles()).toBeCloseTo(candles + 2 * 8 * 0.19 * 1.59); // more than the player can hold
     vi.advanceTimersByTime(1_000);
-    expect(prestige().candles()).toBeCloseTo(candles + 2 * 1.59);
-    expect(prestige().footnotesEarned()).toBe(12);
+    expect(prestige().candles()).toBeCloseTo(candles + 2 * 8 * 0.19 * 1.59);
+    expect(prestige().footnotesEarned()).toBeCloseTo(2 * 8 * 0.75 * 1.59);
     expect(wayfaring().noteCount()).toBe(PLACES.length);
   });
 
@@ -1941,6 +1979,7 @@ describe('GameService', () => {
     const load = (saved: unknown) => wayfaring().load(saved as never);
     load({
       seconds: 'long',
+      firstLevelSeconds: FIRST_LEVEL_SECONDS,
       notes: { orchard: 99, moon: 2 },
       trips: [null, { ...trip, familiar: 'hedgehog' }, { ...trip, hours: 5 }, trip, trip],
     });
@@ -1949,6 +1988,31 @@ describe('GameService', () => {
     expect(wayfaring().trips()).toEqual([trip]);
     load({ trips: 7 });
     expect(wayfaring().trips()).toEqual([]);
+  });
+
+  it('should keep the level and the finds of an older save, when trips were worth more', () => {
+    findFamiliars();
+    const trip = { familiar: 'bat', place: 'orchard', hours: 4, secondsLeft: 60 };
+    const old = { seconds: 3_600 * 40, notes: { orchard: 2 }, trips: [trip] };
+    wayfaring().load(old as never);
+    expect(wayfaring().level()).toBe(25); // 144,000 seconds, at 480 for level 2
+    expect(wayfaring().noteCount()).toBe(2);
+    expect(wayfaring().trips()).toMatchObject([{ hours: 5.4, secondsLeft: 60 }]);
+    expect(5.4 * TRIP_SHARE).toBeGreaterThanOrEqual(4 * 0.08);
+
+    // Saving and loading again changes nothing more.
+    const saved = JSON.parse(JSON.stringify(wayfaring().save()));
+    wayfaring().load(saved);
+    expect(wayfaring().save()).toEqual(saved);
+    expect(wayfaring().trips().length).toBe(1);
+  });
+
+  it('should add the parts of footnotes from short trips together', () => {
+    prestige().bringFootnotes(0.375);
+    expect(prestige().footnotes()).toBe(0);
+    prestige().load(JSON.parse(JSON.stringify(prestige().save())));
+    prestige().bringFootnotes(0.7);
+    expect(prestige().footnotes()).toBe(1);
   });
 
   it('should level Wayfaring up to the highest level', () => {

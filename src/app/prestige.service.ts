@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { CHALLENGES, CHALLENGES_CHAPTER, CHALLENGE_LEVEL, ChallengeId } from './challenges.data';
-import { ChallengeRanks, ChallengeService } from './challenge.service';
+import { ChallengeRanks, ChallengeService, SavedChallenges } from './challenge.service';
 import { DEEDS, Deed } from './deeds.data';
 import { FamiliarService } from './familiar.service';
 import { PerkService } from './perk.service';
@@ -61,9 +61,9 @@ export interface PrestigeData {
   path: PathId | null;
   pathsDone: PathId[];
   challenge: ChallengeId | null;
-  /** Kept beside the ranks, because older saves have only this. */
-  challengesDone: ChallengeId[];
-  challengeRanks: ChallengeRanks;
+  challengeProgress: ChallengeRanks;
+  /** The rank that this run is trying, if it has a challenge. */
+  challengeRank: number;
   autoEquip: boolean;
   autoBuy: boolean;
   foliosEarned: number;
@@ -150,7 +150,8 @@ export class PrestigeService {
   readonly pacts = signal<SchoolId[]>([SCHOOLS[0].id]);
   readonly footnotes = computed(() => {
     const spent = STUDIES.map(({ id }) => footnotesSpentOn(this.studies()[id]));
-    return this.footnotesEarned() - spent.reduce((sum, each) => sum + each, 0);
+    // Short trips can bring a part of a footnote. It counts once the rest of it is there.
+    return Math.floor(this.footnotesEarned() - spent.reduce((sum, each) => sum + each, 0));
   });
   private readonly highestStudy = computed(() => Math.max(...Object.values(this.studies())));
   /** Studies work up to this level now. It goes up during the run. */
@@ -211,21 +212,17 @@ export class PrestigeService {
   readonly canPickPath = computed(() => this.story.finished() >= PATHS_CHAPTER);
   /** The challenge of this run, if the player took one on. */
   readonly challenge = signal<ChallengeId | null>(null);
-  /** The challenge of this run at the rank that the player is trying, or null. */
+  readonly challengeRank = signal(1);
   readonly currentChallenge = computed(() => {
     const challenge = CHALLENGES.find(({ id }) => id === this.challenge());
     if (!challenge) return null;
-    const rank = this.challenges.nextRank(challenge.id);
+    const rank = this.challengeRank();
     return { ...challenge, ...challenge.ranks[rank - 1], rank };
   });
   readonly canPickChallenge = computed(() => this.story.finished() >= CHALLENGES_CHAPTER);
   /** The player can switch these two rewards off. */
   readonly autoEquip = signal(true);
   readonly autoBuy = signal(true);
-
-  hasFinished(challenge: ChallengeId): boolean {
-    return this.challenges.done().includes(challenge);
-  }
 
   /** The small bonuses from the early deeds. */
   private readonly deedEffects = computed(() =>
@@ -333,13 +330,17 @@ export class PrestigeService {
     if (path && !this.pathsDone().includes(path)) this.pathsDone.update((done) => [...done, path]);
     this.path.set(null);
     const challenge = this.challenge();
-    if (challenge && lowestLevel >= CHALLENGE_LEVEL) this.challenges.finish(challenge);
+    if (challenge && lowestLevel >= CHALLENGE_LEVEL) {
+      this.challenges.finish(challenge, this.challengeRank());
+    }
     this.challenge.set(null);
   }
 
   /** Sets the challenge for the run that is about to start. */
   pickChallenge(challenge: ChallengeId | null): void {
-    if (challenge === null || this.canPickChallenge()) this.challenge.set(challenge);
+    if (challenge !== null && !this.canPickChallenge()) return;
+    this.challenge.set(challenge);
+    this.challengeRank.set(challenge ? this.challenges.nextRank(challenge) : 1);
   }
 
   /** Sets the path for the run that is about to start. */
@@ -480,8 +481,8 @@ export class PrestigeService {
       path: this.path(),
       pathsDone: this.pathsDone(),
       challenge: this.challenge(),
-      challengesDone: this.challenges.done(),
-      challengeRanks: this.challenges.ranks(),
+      challengeProgress: this.challenges.ranks(),
+      challengeRank: this.challengeRank(),
       autoEquip: this.autoEquip(),
       autoBuy: this.autoBuy(),
       foliosEarned: this.foliosEarned(),
@@ -499,7 +500,7 @@ export class PrestigeService {
   }
 
   /** Reads a save. Older ones have nothing here, so everything starts at 0. */
-  load(saved: Partial<PrestigeData> | null | undefined): void {
+  load(saved: (Partial<PrestigeData> & SavedChallenges) | null | undefined): void {
     this.rewrites.set(readCount(saved?.rewrites));
     this.seals.set(readCount(saved?.seals, SEALS.length));
     this.glyphsEarned.set(readCount(saved?.glyphsEarned));
@@ -509,11 +510,13 @@ export class PrestigeService {
     this.path.set(PATHS.find(({ id }) => id === saved?.path)?.id ?? null);
     this.pathsDone.set(readIds(PATHS, saved?.pathsDone));
     this.challenge.set(CHALLENGES.find(({ id }) => id === saved?.challenge)?.id ?? null);
-    this.challenges.load(saved?.challengeRanks, readIds(CHALLENGES, saved?.challengesDone));
+    this.challenges.load(saved);
+    const challenge = this.challenge();
+    this.challengeRank.set(challenge ? this.challenges.loadTrying(saved, challenge) : 1);
     this.autoEquip.set(saved?.autoEquip !== false);
     this.autoBuy.set(saved?.autoBuy !== false);
     this.foliosEarned.set(readCount(saved?.foliosEarned));
-    this.footnotesEarned.set(readCount(saved?.footnotesEarned));
+    this.footnotesEarned.set(readSeconds(saved?.footnotesEarned));
     const unlocks = { ...START_UNLOCKS };
     for (const { id, costs } of UNLOCKS)
       unlocks[id] = readCount(saved?.unlocks?.[id], costs.length);

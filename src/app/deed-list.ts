@@ -50,11 +50,11 @@ import { PrestigeService } from './prestige.service';
   template: `
     <h2>Deeds: {{ prestige.deedsDone().length }} done</h2>
     <p class="hint">
-      Each one gives its reward once, and you keep it for ever, through every rewriting.
+      Each deed pays out once, and you keep the reward through every rewrite.
       @if (prestige.rewrites() === 0) {
-        Harder ones appear after you first rewrite the myth.
+        Harder ones appear once you have rewritten the myth.
       } @else {
-        The quick ones count from your next rewrite.
+        The ones with a time limit count from your next rewrite.
       }
     </p>
     <ul>

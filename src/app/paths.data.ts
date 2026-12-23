@@ -65,7 +65,8 @@ export const PATHS: Path[] = [
   {
     id: 'herbalist',
     name: 'Herbalist',
-    description: 'Herbs and essence give three times the mana. Magic upgrades make half.',
+    description:
+      'Herbs and essence give three times as much mana. Magic upgrades give half as much.',
     effects: { herbalism: 3, magic: 0.5 },
     reward: { herbalism: 1.25 },
     rewardText: '+25% mana from herbs and essence',
@@ -73,15 +74,15 @@ export const PATHS: Path[] = [
   {
     id: 'forester',
     name: 'Forester',
-    description: 'Buildings make three times as much. Tasks are 10% slower.',
+    description: 'Buildings produce three times as much. Tasks are 10% slower.',
     effects: { buildings: 3, taskSpeed: 0.9 },
     reward: { buildings: 1.25 },
-    rewardText: '+25% from buildings',
+    rewardText: '+25% building output',
   },
   {
     id: 'smith',
     name: 'Smith',
-    description: 'Items cost half and can go up to +15. Skills get 25% less XP.',
+    description: 'Items cost half as much and can be improved up to +15. Skills gain 25% less XP.',
     effects: { itemCost: 0.5, xp: 0.75 },
     maxImprovements: 15,
     reward: { itemCost: 0.9 },
@@ -90,7 +91,7 @@ export const PATHS: Path[] = [
   {
     id: 'enchanter',
     name: 'Enchanter',
-    description: 'Enchantments are twice as strong. Items only go up to +5.',
+    description: 'Enchantments are twice as strong. Items can only be improved up to +5.',
     effects: { enchanting: 2 },
     maxImprovements: 5,
     reward: { enchanting: 1.1 },

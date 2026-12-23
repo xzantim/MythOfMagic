@@ -17,7 +17,9 @@
     } @empty {
       <p class="hint">
         {{
-          game.maxTier() < 11 ? 'The next items need another seal.' : 'You have made every item.'
+          game.maxTier() < 11
+            ? 'You need to open another seal before you can make anything better.'
+            : 'You have made every item.'
         }}
       </p>
     }
@@ -46,7 +48,7 @@
         }
       </button>
     } @empty {
-      <p class="hint">Make an item first. Each improvement strengthens its trait.</p>
+      <p class="hint">Make an item first, then come back here to strengthen it.</p>
     }
   </div>
 } @else {
@@ -63,9 +65,10 @@
     </label>
     <p class="hint">
       @if (game.enchantmentName(item); as current) {
-        It has {{ current }}. A different enchantment replaces it.
+        It carries {{ current }}. A different enchantment would replace it.
       } @else {
-        It has no enchantment. You need essence and rare materials, which come from refining.
+        It has no enchantment yet. Enchanting takes essence and rare materials, and refining gives
+        you both.
       }
     </p>
     <app-switch label="How many levels" [options]="levelAmounts" [(value)]="view.levelAmount" />
@@ -97,6 +100,6 @@
       }
     </div>
   } @else {
-    <p class="hint">Make an item first. An enchantment adds a second bonus to it.</p>
+    <p class="hint">Make an item first. An enchantment gives it a second bonus.</p>
   }
 }

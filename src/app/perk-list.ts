@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { ChallengeService } from './challenge.service';
 import { PerkService } from './perk.service';
 import { LEVELS_PER_WISDOM, PERKS } from './perks.data';
 
@@ -27,9 +28,13 @@ import { LEVELS_PER_WISDOM, PERKS } from './perks.data';
   template: `
     <h2>Perks: {{ perks.wisdom() }} wisdom to spend</h2>
     <p class="hint">
-      Every {{ levels }} mastery levels, of any materials, make you 1 wiser. The next is
-      {{ perks.levelsToNext() }} away. The harder ranks of challenges give wisdom too. Perks stay
-      when you rewrite the myth, and each rewrite lets you choose again once.
+      Every {{ levels }} mastery levels, in any materials, earn you a point of wisdom. The next one
+      is {{ perks.levelsToNext() }} levels away. The harder ranks of challenges give wisdom too.
+      Perks last through every rewrite, and once after each one you can take your wisdom back and
+      choose again.
+      @if (challenges.wisdom() % 1 > 0) {
+        You also have half a point from a challenge. One more rank makes it whole.
+      }
     </p>
     <div class="cards">
       @for (perk of all; track perk.id) {
@@ -62,6 +67,7 @@ import { LEVELS_PER_WISDOM, PERKS } from './perks.data';
 })
 export class PerkList {
   protected readonly perks = inject(PerkService);
+  protected readonly challenges = inject(ChallengeService);
   protected readonly all = PERKS;
   protected readonly levels = LEVELS_PER_WISDOM;
   /** True after the first tap, because choosing again works only once in each telling. */

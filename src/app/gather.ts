@@ -89,7 +89,7 @@ export class Gather {
   /** What tapping a task does, for the bottom of its card. */
   protected hint(task: Task): string {
     if (this.aside()) {
-      return task.id === this.game.sideTaskId() ? 'Tap to stop' : 'Tap to do beside it';
+      return task.id === this.game.sideTaskId() ? 'Tap to stop' : 'Tap to run on the side';
     }
     if (this.queueing()) {
       return this.game.canQueue(task) ? 'Tap to queue' : 'The queue is full';

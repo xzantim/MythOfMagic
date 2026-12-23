@@ -4,9 +4,9 @@ import { CelebrationService } from './celebration.service';
 import { ChallengeService } from './challenge.service';
 import {
   AUTO_BUY_SHARE,
+  BEST_REFINE_SUCCESS,
   ChallengeId,
   EXTRA_QUEUE_PLACES,
-  STEADY_REFINE_SUCCESS,
 } from './challenges.data';
 import { DEEDS, DeedState } from './deeds.data';
 import { FamiliarData, FamiliarService } from './familiar.service';
@@ -38,7 +38,6 @@ import {
   MAGIC_UPGRADES,
   MAX_DISCOUNT,
   MAX_IMPROVEMENTS,
-  MAX_REFINE_SUCCESS,
   REFINE_SUCCESS_PER_LEVEL,
   RESEARCH,
   RESOURCES,
@@ -100,7 +99,7 @@ import {
   PLACES,
   RARE_SHARE,
   TRIP_SHARE,
-  TripHours,
+  describeHours,
 } from './wayfaring.data';
 import { Trip, WayfaringData, WayfaringService } from './wayfaring.service';
 import { START_TOTALS, Totals, TotalsService, totalOf } from './totals.service';
@@ -259,7 +258,7 @@ export class GameService {
   /** The tasks that start by themselves, one after another, when the active one ends. */
   readonly queue = signal<QueuedTask[]>([]);
   readonly queuePlaces = computed(
-    () => QUEUE_PLACES + (this.prestige.hasFinished('wildLands') ? EXTRA_QUEUE_PLACES : 0),
+    () => QUEUE_PLACES + EXTRA_QUEUE_PLACES[this.challenges.rewardRank('wildLands')],
   );
   /** Whether a task goes back to the end of the queue when it is done. */
   readonly repeatQueue = signal(false);
@@ -539,6 +538,8 @@ export class GameService {
     const { folios, footnotes } = this.wordsWaiting();
     const tried = this.prestige.currentChallenge();
     const ranksBefore = this.challenges.total();
+    const wisdomBefore = this.perks.wisdom();
+    const challengeReward = tried ? this.challenges.rewardText(tried, tried.rank) : '';
     this.prestige.collect(this.lowestLevel(), this.runXp());
     this.prestige.pickPath(path);
     this.prestige.pickChallenge(challenge);
@@ -547,16 +548,21 @@ export class GameService {
     keep();
     this.perks.canForget.set(true);
     const opened = this.prestige.seals() - sealsBefore;
-    const seals = opened === 0 ? '' : opened === 1 ? ' and a seal' : ` and ${opened} seals`;
-    const gains = `${formatAmount(glyphs)} glyphs, ${folios} folios, ${formatAmount(footnotes)} footnotes${seals}`;
+    const gained = [
+      `${formatAmount(glyphs)} glyphs`,
+      `${folios} folios`,
+      `${formatAmount(footnotes)} footnotes`,
+    ];
+    if (opened > 0) gained.push(opened === 1 ? 'a seal' : `${opened} seals`);
+    const gains = `${gained.slice(0, -1).join(', ')} and ${gained.at(-1)}`;
     this.addLog(`You rewrite the myth, for ${gains}.`);
     this.celebrate('rewrite', 'You rewrite the myth', `You gain ${gains}.`, true);
     if (tried && this.challenges.total() > ranksBefore) {
       const title = `${tried.name}: rank ${tried.rank} done`;
-      const reward =
-        tried.rank === 1 ? tried.rewardText : `You have ${this.perks.wisdom()} wisdom for perks`;
-      this.addLog(`${title}. ${reward}.`);
-      this.celebrate('challenge', title, reward, true);
+      const wisdom = this.perks.wisdom();
+      const more = wisdom > wisdomBefore ? ` You have ${wisdom} wisdom to spend on perks.` : '';
+      this.addLog(`${title}. ${challengeReward}.${more}`);
+      this.celebrate('challenge', title, `${challengeReward}.${more}`, true);
     }
     this.save();
   }
@@ -620,7 +626,7 @@ export class GameService {
     if (!this.prestige.canPerform()) return;
     this.prestige.perform(ritual);
     this.totals.count('performed');
-    this.addLog(`You perform a ritual: ${ritual.name}. ${ritual.text}.`);
+    this.addLog(`You perform the ${ritual.name} ritual. ${ritual.text}.`);
   }
 
   /** Catches a wandering wisp. Returns what it brought, in words, or null if there was none. */
@@ -673,9 +679,9 @@ export class GameService {
     return this.wayfaring.level() >= level && (!needsRewrite || this.prestige.rewrites() > 0);
   }
 
-  sendOnTrip(familiar: Familiar, place: Place, hours: TripHours): void {
+  sendOnTrip(familiar: Familiar, place: Place, hours: number): void {
     if (!this.canVisit(place) || !this.wayfaring.send(familiar, place, hours)) return;
-    this.addLog(`${familiar.name} leaves for ${hours === 1 ? 'an hour' : `${hours} hours`}.`);
+    this.addLog(`${familiar.name} leaves for ${describeHours(hours)}.`);
   }
 
   /** Lets a familiar in that is back from a trip, and takes what it found. */
@@ -711,9 +717,10 @@ export class GameService {
       return `${formatAmount(candles)} ${candles === 1 ? 'candle' : 'candles'}`;
     }
     if (goal.kind === 'footnotes') {
-      const footnotes = Math.floor(hours * FOOTNOTES_PER_HOUR);
+      const footnotes = hours * FOOTNOTES_PER_HOUR;
       this.prestige.bringFootnotes(footnotes);
-      return `${footnotes} ${footnotes === 1 ? 'footnote' : 'footnotes'}`;
+      if (footnotes < 1) return 'part of a footnote';
+      return `${formatAmount(footnotes)} ${footnotes === 1 ? 'footnote' : 'footnotes'}`;
     }
 
     const finds: Amounts = {};
@@ -814,8 +821,8 @@ export class GameService {
 
     this.empowered.update((all) => ({ ...all, [upgrade.id]: all[upgrade.id] + 1 }));
     this.totals.count('empowered');
-    this.addLog(`Empowered: ${upgrade.name}. It now makes twice as much.`);
-    this.celebrate(`empower.${upgrade.id}`, `${upgrade.name} ×2`, 'It now makes twice as much.');
+    this.addLog(`Empowered: ${upgrade.name}. Output doubled.`);
+    this.celebrate(`empower.${upgrade.id}`, `${upgrade.name} ×2`, 'Output doubled.');
   }
 
   /** The cost of the next one. */
@@ -830,12 +837,13 @@ export class GameService {
   /** Buys Magic upgrades by itself, once the player has earned that, when they are cheap. */
   private autoBuy(): void {
     const { autoBuy, effects } = this.prestige;
-    if (!this.prestige.hasFinished('silentTower') || !autoBuy() || effects().magic === 0) return;
+    const share = AUTO_BUY_SHARE[this.challenges.rewardRank('silentTower')];
+    if (share === 0 || !autoBuy() || effects().magic === 0) return;
     for (const upgrade of this.upgrades) {
       // Each one costs more than the last, so this stops by itself.
       while (
         upgrade.tier <= this.maxTier() &&
-        (this.cost(upgrade).mana ?? 0) <= this.amounts().mana * AUTO_BUY_SHARE
+        (this.cost(upgrade).mana ?? 0) <= this.amounts().mana * share
       ) {
         this.buy(upgrade, 1, false);
       }
@@ -954,9 +962,7 @@ export class GameService {
     if (task.skill === 'refining') {
       const fromLevel = REFINE_SUCCESS_PER_LEVEL * (this.levels().refining.level - 1);
       const total = (chance + fromLevel) * this.multipliers().refineSuccess;
-      const best = this.prestige.hasFinished('brittleGlass')
-        ? STEADY_REFINE_SUCCESS
-        : MAX_REFINE_SUCCESS;
+      const best = BEST_REFINE_SUCCESS[this.challenges.rewardRank('brittleGlass')];
       return Math.min(best, total) * this.prestige.effects().refineSuccess;
     }
     // Steadiness makes failing rarer: at +100%, half as many loops fail.
@@ -1186,7 +1192,10 @@ export class GameService {
 
   /** Puts on the best items for the active task, once the player has earned that. */
   private autoEquip(): void {
-    if (!this.prestige.hasFinished('bareHands') || !this.prestige.autoEquip()) return;
+    const reward = this.challenges.rewardRank('bareHands');
+    if (reward === 0 || !this.prestige.autoEquip()) return;
+    // The first half of the reward only looks after the hands.
+    const slots = reward === 1 ? this.slots.filter(({ id }) => id === 'hand') : this.slots;
     const skill = this.activeTask()?.skill;
     const lines: Record<SlotId, ItemLineId> = {
       hand: skill ? 'tools' : 'staff',
@@ -1197,7 +1206,7 @@ export class GameService {
     };
     this.equipped.update((equipped) => {
       const next = { ...equipped };
-      for (const { id } of this.slots) {
+      for (const { id } of slots) {
         const made = this.items.filter((item) => item.line === lines[id] && this.isCrafted(item));
         next[id] = made.at(-1)?.id ?? equipped[id];
       }
@@ -1252,7 +1261,7 @@ export class GameService {
     const welcome =
       saved.version === 3
         ? 'Welcome back.'
-        : 'Welcome back. The game has grown, and some things have new names. You kept everything.';
+        : 'Welcome back. The game has grown, and a few things have new names. Nothing of yours was lost.';
 
     this.prestige.load(data.prestige); // first, because it decides how high levels can go
     this.mastery.load(data.mastery);
@@ -1491,7 +1500,7 @@ export class GameService {
     }
     for (const { id, name, folios, bonus } of reached) {
       const reward = bonus?.text ?? (folios === 1 ? '1 folio' : `${folios} folios`);
-      this.addLog(`Deed done: ${name}, for ${reward}.`);
+      this.addLog(`Deed done: ${name} (${reward}).`);
       this.celebrate(`deed.${id}`, `Deed done: ${name}`, reward);
     }
   }
@@ -1500,7 +1509,7 @@ export class GameService {
   private advance(seconds: number): void {
     this.wisps.pass(seconds);
     for (const { id, name, picture } of this.wayfaring.pass(seconds)) {
-      this.addLog(`${name} is back from a trip. It waits on the Equipment tab.`);
+      this.addLog(`${name} is back from a trip. It is waiting on the Equipment tab.`);
       this.celebrate(`trip.${id}`, `${picture} ${name} is back`, 'See what it found.', true);
     }
     let left = seconds;
@@ -1571,7 +1580,7 @@ export class GameService {
     } else {
       this.addLog(
         ranOut
-          ? `Stopped: ${task.name}. There aren't enough materials for another loop.`
+          ? `Stopped: ${task.name}. You have run out of materials.`
           : `Finished: ${task.name}.`,
       );
     }
@@ -1583,7 +1592,7 @@ export class GameService {
     const grown = aside && this.activeTask() ? [] : this.familiars.travel(seconds);
     for (const { id, name, picture, traits } of grown) {
       const level = this.familiars.level(id);
-      const text = level === SECOND_TRAIT_LEVEL ? `Now it helps with ${traits[1].text} too.` : '';
+      const text = level === SECOND_TRAIT_LEVEL ? `It now helps with ${traits[1].text} too.` : '';
       this.addLog(`${name} is now level ${level}. ${text}`.trim());
       this.celebrate(`familiar.${id}`, `${picture} ${name} level ${level}`, text);
     }
@@ -1594,11 +1603,11 @@ export class GameService {
   /** Tells the player about the familiars that they have just found. */
   private greet(familiars: Familiar[]): void {
     for (const { id, name, picture } of familiars) {
-      this.addLog(`You found a familiar: ${name}. It waits on the Equipment tab.`);
+      this.addLog(`${name} has found you. See your new familiar on the Equipment tab.`);
       this.celebrate(
         `found.${id}`,
         `${picture} ${name}`,
-        'A new familiar! See it on the Equipment tab.',
+        'A new familiar has found you. See it on the Equipment tab.',
         true,
       );
     }
@@ -1662,18 +1671,18 @@ export class GameService {
     this.mastery.practise(id, loops * task.seconds);
     const after = this.mastery.level(id);
     if (this.perks.earned() > wisdom) {
-      const text = `You have ${this.perks.wisdom()} wisdom for perks, under Mastery on the Gather tab.`;
-      this.addLog(`${LEVELS_PER_WISDOM} more levels of mastery. ${text}`);
+      const text = `You have ${this.perks.wisdom()} wisdom to spend on perks, under Mastery on the Gather tab.`;
+      this.addLog(`${LEVELS_PER_WISDOM} more mastery levels. ${text}`);
       this.celebrate('wisdom', 'You are a little wiser', text, true);
     }
     const name = RESOURCE_NAMES[id];
     const reached = (level: number) => before < level && after >= level;
     if (reached(EXTRA_MASTERY)) {
-      this.addLog(`${name}: mastery ${EXTRA_MASTERY}. Tasks with them give more now.`);
+      this.addLog(`${name}: mastery ${EXTRA_MASTERY}. Tasks with this material give more now.`);
       this.celebrate(
         `mastery.${id}`,
         `${name}: mastery ${EXTRA_MASTERY}`,
-        'Tasks with them give more now.',
+        'Tasks with this material give more now.',
       );
     }
     if (reached(XP_MASTERY)) {

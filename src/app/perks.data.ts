@@ -45,25 +45,26 @@ export const PERKS: Perk[] = [
   {
     id: 'nothingWasted',
     name: 'Nothing wasted',
-    description: 'A loop that fails gives back half of what it used',
+    description: 'A loop that fails gives back half of its materials',
     cost: 2,
   },
   {
     id: 'fullShelves',
     name: 'Full shelves',
-    description: 'Each telling starts with 200 of every material at mastery 25 or higher',
+    description: 'Start each telling with 200 of every material you have at mastery 25 or higher',
     cost: 3,
   },
   {
     id: 'brighterLure',
     name: 'Brighter lure',
-    description: 'Wandering wisps bring twice as much, and a fourth can wait',
+    description: 'Wandering wisps bring twice as much, and up to four of them wait for you',
     cost: 4,
   },
   {
     id: 'standingOrders',
     name: 'Standing orders',
-    description: 'Your tasks and the queue survive a rewrite, and start again once you can do them',
+    description:
+      'Your tasks and queue carry over when you rewrite, and start again once you can do them',
     cost: 5,
   },
   {
@@ -75,32 +76,32 @@ export const PERKS: Perk[] = [
   {
     id: 'sideWork',
     name: 'Side work',
-    description: 'A second task runs beside the first, at a fifth of the speed',
+    description: 'Run a second task beside the first, at a fifth of the speed',
     cost: 7,
   },
   {
     id: 'secondFamiliar',
     name: 'Two for the road',
-    description: 'A second familiar comes along, and helps and learns half as much',
+    description: 'Take a second familiar along. It helps and learns half as much',
     cost: 8,
   },
   {
     id: 'secondNature',
     name: 'Second nature',
-    description: 'Tasks with a material at mastery 50 never fail',
+    description: 'Tasks never fail with a material at mastery 50',
     cost: 8,
   },
   {
     id: 'heirloom',
     name: 'Heirloom',
-    description: 'Keep one item when you rewrite, with its improvements and enchantment',
+    description: 'Keep one item when you rewrite, along with its improvements and enchantment',
     cost: 10,
   },
   {
     id: 'oldHand',
     name: 'Old hand',
     description:
-      'Work on a material at mastery 50 teaches you about another one of its kind instead',
+      'Working with a material at mastery 50 raises your mastery of another of the same kind',
     cost: 13,
   },
 ];

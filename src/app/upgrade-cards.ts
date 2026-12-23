@@ -37,7 +37,10 @@ import { BuyAmount, ViewState } from './view-state';
     </div>
 
     <h2>Empower</h2>
-    <p class="hint">Own 10, 25 and 50 of something to double what all of them make.</p>
+    <p class="hint">
+      Once you own 10 of something, you can double the output of them all. The same goes for 25 and
+      50.
+    </p>
     <div class="cards">
       @for (upgrade of ready(); track upgrade.id) {
         @let next = game.nextEmpowerment(upgrade)!;
@@ -48,7 +51,7 @@ import { BuyAmount, ViewState } from './view-state';
           (click)="game.empower(upgrade)"
         >
           <span class="card-name">{{ upgrade.name }}</span>
-          <span>Makes twice as much</span>
+          <span>Doubles their output</span>
           <app-cost [cost]="next.cost" />
         </button>
       }

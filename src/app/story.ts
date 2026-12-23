@@ -61,7 +61,7 @@ import { StoryArea, ViewState } from './view-state';
         }
       </article>
       <details>
-        <summary>Everything you have ever made</summary>
+        <summary>Your lifetime totals</summary>
         <app-totals-list />
       </details>
     }

@@ -21,10 +21,28 @@ export interface Seal {
 /** The seals in order. They are earned, never bought, so nobody can get stuck short of glyphs. */
 export const SEALS: Seal[] = [
   { level: 55, chapter: 5, levelCap: 99, maxTier: 9, opens: 'Opens the glyph shop' },
-  { level: 89, chapter: 7, levelCap: 115, maxTier: 10, opens: 'Levels up to 115, and tier 10' },
-  { level: 115, chapter: 9, levelCap: 130, maxTier: 10, opens: 'Levels up to 130' },
-  { level: 130, chapter: 11, levelCap: 145, maxTier: 11, opens: 'Levels up to 145, and tier 11' },
-  { level: 145, chapter: 13, levelCap: 160, maxTier: 11, opens: 'Levels up to 160, the highest' },
+  {
+    level: 89,
+    chapter: 7,
+    levelCap: 115,
+    maxTier: 10,
+    opens: 'Raises the level limit to 115 and opens tier 10',
+  },
+  { level: 115, chapter: 9, levelCap: 130, maxTier: 10, opens: 'Raises the level limit to 130' },
+  {
+    level: 130,
+    chapter: 11,
+    levelCap: 145,
+    maxTier: 11,
+    opens: 'Raises the level limit to 145 and opens tier 11',
+  },
+  {
+    level: 145,
+    chapter: 13,
+    levelCap: 160,
+    maxTier: 11,
+    opens: 'Raises the level limit to 160, the highest there is',
+  },
 ];
 
 export type BoostId = 'insight' | 'resonance' | 'haste' | 'bounty';
@@ -49,7 +67,7 @@ export const BOOSTS: Boost[] = [
   {
     id: 'resonance',
     name: 'Resonance',
-    description: 'Magic, herbs and buildings make ×1.5',
+    description: 'Output of Magic, herbs and buildings ×1.5',
     multiplier: (rank) => 1.5 ** rank,
   },
   {

@@ -48,11 +48,11 @@ import { MATERIALS, MasteryService } from './mastery.service';
         }
       </summary>
       <p>
-        Gathering, refining or processing a material teaches you about it. You never forget, even
-        when you rewrite the myth.
+        You get to know a material by gathering, refining and processing it. You never lose mastery,
+        even when you rewrite the myth.
       </p>
       <ul>
-        <li>Level {{ extraLevel }}: tasks with the material give {{ extra | percent }} more.</li>
+        <li>Level {{ extraLevel }}: tasks with that material give {{ extra | percent }} more.</li>
         <li>Level {{ xpLevel }}: +{{ xp | percent }} XP in every skill.</li>
         <li>Level {{ max }}: +{{ speed | percent }} speed for every task.</li>
       </ul>

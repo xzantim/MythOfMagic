@@ -20,7 +20,8 @@ export class PerkService {
   readonly canForget = signal(false);
   /** All the wisdom that the player has earned, spent or not. */
   readonly earned = computed(
-    () => Math.floor(this.mastery.total() / LEVELS_PER_WISDOM) + this.challenges.wisdom(),
+    () =>
+      Math.floor(this.mastery.total() / LEVELS_PER_WISDOM) + Math.floor(this.challenges.wisdom()),
   );
   readonly wisdom = computed(() => this.earned() - this.costOf(this.learned()));
   /** Mastery levels until the next wisdom. */

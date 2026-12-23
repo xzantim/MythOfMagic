@@ -48,8 +48,8 @@ import { GameService } from './game.service';
     }
     <h2>Familiars: {{ familiars.found().length }} of {{ total }}</h2>
     <p class="hint">
-      You meet them while you work. One travels with you: it helps, and learns while you have a
-      task. They stay with you when you rewrite the myth.
+      Familiars find you while you work. The one you take along helps you, and learns for as long as
+      you have a task. They all stay with you through every rewrite.
     </p>
     <div class="cards">
       @for (familiar of found(); track familiar.id) {
@@ -92,7 +92,7 @@ import { GameService } from './game.service';
             isAway
               ? 'On a trip'
               : isSecond
-                ? 'Comes along, helps half as much'
+                ? 'Tags along for half the help'
                 : isCompanion
                   ? 'Travels with you'
                   : 'Tap to take along'
@@ -156,6 +156,6 @@ export class FamiliarList {
     const share = this.familiars.trackedShare(familiar);
     if (share === 0) return 'No tracks yet';
     if (share < 0.5) return 'Old tracks';
-    return share < 1 ? 'Fresh tracks' : 'It is very close';
+    return share < 1 ? 'Fresh tracks' : 'Very close now';
   }
 }

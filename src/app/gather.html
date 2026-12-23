@@ -9,7 +9,7 @@
       @if (current.xpNeeded; as needed) {
         {{ floor(current.xpIntoLevel) | amount }} / {{ needed | amount }} XP
       } @else {
-        {{ game.moreSeals() ? 'As high as it goes until the next seal' : 'Highest level' }}
+        {{ game.moreSeals() ? 'Level limit reached until the next seal' : 'Highest level' }}
       }
     </span>
   </div>
@@ -52,13 +52,14 @@
 </div>
 @if (view.showHelp() && view.gatherArea() === 'refine') {
   <p class="hint">
-    Refining often fails and uses up the materials, but gets safer and quicker as you level up. It
-    makes essence, or sometimes {{ names[family().rare] }} instead. Enchanting uses both.
+    Refining fails a lot at first, and uses up the materials when it does. It gets safer and quicker
+    with practice. You get essence, or now and then {{ names[family().rare].toLowerCase() }}
+    instead, and enchanting needs both.
   </p>
 } @else if (view.showHelp() && view.gatherArea() === 'process') {
   <p class="hint">
-    Make cloth, planks and bars for buildings and items. Higher levels are quicker and safer, and
-    make extra ones more often.
+    Processing makes the cloth, planks and bars that buildings and items need. With practice it gets
+    quicker, fails less and gives you an extra one more often.
   </p>
 }
 

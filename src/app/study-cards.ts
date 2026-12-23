@@ -35,17 +35,19 @@ import { MAX_STUDY_LEVEL, STUDIES, SCHOOLS } from './studies.data';
     <h2>Studies: {{ prestige.footnotes() | amount }} footnotes</h2>
     @if (prestige.unlocks().studies === 0) {
       <p class="hint">
-        Footnotes are the words that a telling is worth beyond its folios. Buy Studies in the Index
-        to use them.
+        When a telling is worth more words than you can keep as folios, the rest become footnotes.
+        Buy Studies in the Index to put them to use.
       </p>
     } @else {
       <p class="hint">
-        Levels last for ever, but you forget them when you rewrite the myth, and recall them one at
-        a time. Recalled now: up to level {{ prestige.recalled() }}.
+        Study levels are permanent, but a rewrite makes you forget them for a while, and you recall
+        them one level at a time. So far you have recalled level {{ prestige.recalled() }}.
         @if (minutesToRecall(); as minutes) {
-          Level {{ prestige.recalled() + 1 }} comes back in {{ minutes | number: '1.0-0' }} min.
+          Level {{ prestige.recalled() + 1 }} comes back to you in
+          {{ minutes | number: '1.0-0' }} min.
         }
-        A pact with a school makes its studies count double. You can change it whenever you like.
+        A pact with a school doubles the strength of its studies, and you can change your mind
+        whenever you like.
       </p>
       <div class="buttons">
         <button
@@ -53,7 +55,7 @@ import { MAX_STUDY_LEVEL, STUDIES, SCHOOLS } from './studies.data';
           [disabled]="!prestige.canRaiseLowest()"
           (click)="prestige.raiseLowest()"
         >
-          Share the footnotes out evenly
+          Spread the footnotes evenly
         </button>
       </div>
       @for (school of schools(); track school.id) {
@@ -85,7 +87,7 @@ import { MAX_STUDY_LEVEL, STUDIES, SCHOOLS } from './studies.data';
               </span>
               <span>Now +{{ prestige.studyBonus(study) | percent }} {{ study.text }}</span>
               <span>
-                {{ cost === null ? 'Finished' : cost + (cost === 1 ? ' footnote' : ' footnotes') }}
+                {{ cost === null ? 'Complete' : cost + (cost === 1 ? ' footnote' : ' footnotes') }}
               </span>
             </button>
           }

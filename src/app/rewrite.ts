@@ -7,7 +7,6 @@ import {
   CHALLENGE_LEVEL,
   ChallengeId,
   MAX_CHALLENGE_RANK,
-  WISDOM_PER_RANK,
 } from './challenges.data';
 import { Choice, ChoiceCards } from './choice-cards';
 import { ItemId } from './game.data';
@@ -37,17 +36,19 @@ export class Rewrite {
   protected readonly pathsChapter = PATHS_CHAPTER;
   /** The path that the player is choosing for the next run. */
   protected readonly chosenPath = signal<PathId | null>(null);
-  private readonly challenges = inject(ChallengeService);
+  protected readonly challenges = inject(ChallengeService);
   /** Each challenge at the rank that the player would try next. */
   protected readonly challengeChoices = computed(() =>
-    CHALLENGES.map(({ id, name, ranks, rewardText }): Choice<ChallengeId> => {
+    CHALLENGES.map((challenge): Choice<ChallengeId> => {
+      const { id, name, ranks, rewardTexts } = challenge;
       const rank = this.challenges.nextRank(id);
-      const finished = this.challenges.isMastered(id);
       return {
         id,
         name: `${name}, rank ${rank} of ${MAX_CHALLENGE_RANK}`,
         description: ranks[rank - 1].description,
-        rewardText: this.rewardFor(rank === 1 || finished ? rewardText : null),
+        rewardText: this.challenges.isMastered(id)
+          ? rewardTexts[1]
+          : this.challenges.rewardText(challenge, rank),
       };
     }),
   );
@@ -62,11 +63,6 @@ export class Rewrite {
   protected readonly heirloom = signal<ItemId | null>(null);
   /** True after the first tap on Rewrite, so that one stray tap can't end the run. */
   protected readonly confirming = signal(false);
-
-  /** What a rank of a challenge gives: its lasting reward, or wisdom. */
-  protected rewardFor(rewardText: string | null): string {
-    return rewardText ?? `${WISDOM_PER_RANK} wisdom for perks`;
-  }
 
   protected rewrite(): void {
     this.game.rewrite(this.chosenPath(), this.chosenChallenge(), this.heirloom());

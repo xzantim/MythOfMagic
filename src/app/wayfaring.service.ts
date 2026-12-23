@@ -3,15 +3,16 @@ import { FAMILIARS, Familiar, FamiliarId } from './familiars.data';
 import { FamiliarService } from './familiar.service';
 import {
   FINDS_PER_LEVEL,
+  FIRST_LEVEL_SECONDS,
   LIKED_BONUS,
   MAX_WAYFARING,
+  OLD_FIRST_LEVEL_SECONDS,
   PLACES,
   Place,
   PlaceId,
   TRIP_HOURS,
   TRIP_LEARNING,
   TRIP_LEVELS,
-  TripHours,
   tripsForLevel,
   wayfaringLevel,
 } from './wayfaring.data';
@@ -20,13 +21,21 @@ import {
 export interface Trip {
   familiar: FamiliarId;
   place: PlaceId;
-  hours: TripHours;
+  hours: number;
   secondsLeft: number;
 }
+
+/** The lengths that a trip in a save can have: the ones to pick from, and older trips in new hours. */
+const SAVED_HOURS = [
+  ...TRIP_HOURS,
+  ...TRIP_HOURS.map((hours) => hours * (FIRST_LEVEL_SECONDS / OLD_FIRST_LEVEL_SECONDS)),
+];
 
 /** What a save holds about Wayfaring. */
 export interface WayfaringData {
   seconds: number;
+  /** How long level 2 took when the game saved this. Older saves don't have it. */
+  firstLevelSeconds: number;
   trips: Trip[];
   /** How many notes the player has from each place. */
   notes: Partial<Record<PlaceId, number>>;
@@ -79,7 +88,7 @@ export class WayfaringService {
   }
 
   /** Sends a familiar on its way. Returns false if it can't go. */
-  send(familiar: Familiar, place: Place, hours: TripHours): boolean {
+  send(familiar: Familiar, place: Place, hours: number): boolean {
     const canGo =
       this.trips().length < this.most() &&
       this.level() >= place.level &&
@@ -116,13 +125,24 @@ export class WayfaringService {
   }
 
   save(): WayfaringData {
-    return { seconds: this.seconds(), trips: this.trips(), notes: this.notes() };
+    return {
+      seconds: this.seconds(),
+      firstLevelSeconds: FIRST_LEVEL_SECONDS,
+      trips: this.trips(),
+      notes: this.notes(),
+    };
   }
 
   /** Reads a save, after the familiars. Older ones have nothing here. */
   load(saved: Partial<WayfaringData> | null | undefined): void {
+    // An hour used to be worth more. Counting old hours as longer ones keeps the player's level, and
+    // whoever was on the road brings home as much as they would have.
+    const worth =
+      saved?.firstLevelSeconds === FIRST_LEVEL_SECONDS
+        ? 1
+        : FIRST_LEVEL_SECONDS / OLD_FIRST_LEVEL_SECONDS;
     const seconds: unknown = saved?.seconds;
-    this.seconds.set(isAmount(seconds) ? seconds : 0);
+    this.seconds.set(isAmount(seconds) ? seconds * worth : 0);
     const notes: Partial<Record<PlaceId, number>> = {};
     for (const place of PLACES) {
       const count: unknown = saved?.notes?.[place.id];
@@ -133,7 +153,7 @@ export class WayfaringService {
     for (const trip of Array.isArray(saved?.trips) ? saved.trips : []) {
       const familiar = this.atHome().find(({ id }) => id === trip?.familiar);
       const place = PLACES.find(({ id }) => id === trip?.place);
-      const hours = TRIP_HOURS.find((each) => each === trip?.hours);
+      const hours = SAVED_HOURS.find((each) => each === trip?.hours * worth);
       if (!familiar || !place || !hours || !this.send(familiar, place, hours)) continue;
       const left = isAmount(trip.secondsLeft) ? trip.secondsLeft : 0;
       this.trips.update((trips) =>

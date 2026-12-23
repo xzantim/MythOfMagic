@@ -3,50 +3,51 @@
 
 <h2>Rewrite the myth</h2>
 <p>
-  Close the book and tell it again from the start. Each telling is quicker, and opens seals that
-  take you further.
+  Rewriting closes the book and begins the myth again from its first word. You start over, but each
+  telling goes faster than the last, and every seal you open lets you go further.
 </p>
 
 @if (prestige.currentPath(); as path) {
   <p>
-    This telling is on the <strong>{{ path.name }}</strong> path. {{ path.description }}
+    You took the <strong>{{ path.name }}</strong> path for this telling. {{ path.description }}
   </p>
 }
 @if (prestige.currentChallenge(); as challenge) {
   <p>
-    This telling is the <strong>{{ challenge.name }}</strong> challenge, rank {{ challenge.rank }}.
+    You are attempting rank {{ challenge.rank }} of the
+    <strong>{{ challenge.name }}</strong> challenge.
     {{ challenge.description }}
     @if (challengesMastered().includes(challenge.id)) {
-      You have done every rank, so this one is only for fun.
+      You have finished every rank already, so this one is just for fun.
     } @else {
-      Get every skill to level {{ challengeLevel }}, then rewrite, to earn the reward:
-      {{ rewardFor(challenge.rank === 1 ? challenge.rewardText : null) }}.
+      Reach level {{ challengeLevel }} in every skill and then rewrite to finish it. Your reward:
+      {{ challenges.rewardText(challenge, challenge.rank) }}.
     }
   </p>
 }
 
 @if (!game.canRewrite()) {
   <p class="hint">
-    You can do this once all your skills are level {{ first.level }} and chapter
-    {{ first.chapter }} is written. Your lowest skill is level {{ game.lowestLevel() }}, and the
-    story is at chapter {{ story.finished() }}.
+    You can rewrite once every skill is at level {{ first.level }} and chapter
+    {{ first.chapter }} is written. Your lowest skill is at level {{ game.lowestLevel() }}, and the
+    story has reached chapter {{ story.finished() }}.
   </p>
 } @else {
   <p>
     @let words = game.wordsWaiting();
-    Rewriting now gives you <strong>{{ prestige.glyphsWaiting() | amount }} glyphs</strong>,
-    <strong>{{ words.folios }} folios</strong>,
-    <strong>{{ words.footnotes | amount }} footnotes</strong>
+    Rewriting now earns you <strong>{{ prestige.glyphsWaiting() | amount }} glyphs</strong>,
+    <strong>{{ words.folios }} folios</strong> and
+    <strong>{{ words.footnotes | amount }} footnotes</strong>&ngsp;
     @if (ready > 0) {
       and opens <strong>{{ ready === 1 ? 'a seal' : ready + ' seals' }}</strong>.
     } @else {
-      but opens no new seal yet.
+      but won't open a new seal yet.
     }
   </p>
   @if (confirming()) {
     <div class="compare">
       <div>
-        <h3>Starts again</h3>
+        <h3>What starts again</h3>
         <ul>
           <li>Mana and materials</li>
           <li>Magic and buildings</li>
@@ -59,7 +60,7 @@
         </ul>
       </div>
       <div>
-        <h3>Stays for ever</h3>
+        <h3>What you keep</h3>
         <ul>
           <li>Seals</li>
           <li>Glyphs and boosts</li>
@@ -69,12 +70,12 @@
             <li>Your tasks and the queue</li>
           }
           <li>The story</li>
-          <li>Everything you have ever made, as totals</li>
+          <li>Your lifetime totals</li>
         </ul>
       </div>
     </div>
     @if (perks.has('heirloom')) {
-      <h3>Pick an item to keep</h3>
+      <h3>Choose an item to keep</h3>
       <div class="cards">
         @for (item of game.usefulItems(); track item.id) {
           <button
@@ -95,16 +96,18 @@
       </div>
     }
     @if (prestige.canPickPath()) {
-      <h3>Pick a path for the next telling, if you like</h3>
+      <h3>Choose a path for the next telling, if you like</h3>
       <app-choice-cards [choices]="paths" [done]="prestige.pathsDone()" [(chosen)]="chosenPath" />
     } @else {
-      <p class="hint">Chapter {{ pathsChapter }} opens paths: different ways to play a telling.</p>
+      <p class="hint">
+        Paths open at chapter {{ pathsChapter }}. Each one changes how a telling plays.
+      </p>
     }
     @if (prestige.canPickChallenge()) {
       <h3>Take on a challenge, if you like</h3>
       <p class="hint">
-        Get every skill to level {{ challengeLevel }} before you rewrite again, and the reward is
-        yours. Then the next rank opens, which is harder and gives wisdom.
+        Reach level {{ challengeLevel }} in every skill before you rewrite again, and the reward is
+        yours. Each rank is a little harder than the one before.
       </p>
       <app-choice-cards
         [choices]="challengeChoices()"
@@ -112,7 +115,7 @@
         [(chosen)]="chosenChallenge"
       />
     } @else {
-      <p class="hint">Chapter {{ challengesChapter }} opens challenges.</p>
+      <p class="hint">Challenges open at chapter {{ challengesChapter }}.</p>
     }
     <div class="buttons">
       <button type="button" (click)="confirming.set(false)">Not yet</button>
@@ -128,7 +131,7 @@
   @for (seal of seals; track seal.level) {
     <li [class.open]="$index < prestige.seals()">
       <strong>{{
-        $index < prestige.seals() ? 'Open' : 'All skills at level ' + seal.level
+        $index < prestige.seals() ? 'Open' : 'Every skill at level ' + seal.level
       }}</strong>
       <span>
         {{ seal.opens }}
@@ -140,19 +143,22 @@
   }
 </ol>
 
-@if (prestige.hasFinished('bareHands') || prestige.hasFinished('silentTower')) {
+@if (challenges.rewardRank('bareHands') || challenges.rewardRank('silentTower')) {
   <h2>Automation</h2>
   <div class="buttons">
-    @if (prestige.hasFinished('bareHands')) {
+    @if (challenges.rewardRank('bareHands')) {
       <button
         type="button"
         [attr.aria-pressed]="prestige.autoEquip()"
         (click)="prestige.autoEquip.set(!prestige.autoEquip())"
       >
-        Equip the best items: {{ prestige.autoEquip() ? 'on' : 'off' }}
+        {{
+          challenges.rewardRank('bareHands') > 1 ? 'Equip the best items' : 'Equip the right tool'
+        }}:
+        {{ prestige.autoEquip() ? 'on' : 'off' }}
       </button>
     }
-    @if (prestige.hasFinished('silentTower')) {
+    @if (challenges.rewardRank('silentTower')) {
       <button
         type="button"
         [attr.aria-pressed]="prestige.autoBuy()"
@@ -166,7 +172,7 @@
 
 @if (prestige.rewrites() > 0) {
   <h2>Glyph shop: {{ prestige.glyphs() | amount }} glyphs</h2>
-  <p class="hint">These last for ever. Each rank multiplies everything else you have.</p>
+  <p class="hint">Boosts are permanent, and each rank multiplies everything else you have.</p>
   <div class="cards">
     @for (boost of boosts; track boost.id) {
       @let cost = prestige.cost(boost);
@@ -181,7 +187,7 @@
         </span>
         <span>{{ boost.description }}</span>
         <span>Now ×{{ prestige.multipliers()[boost.id] | amount }}</span>
-        <span>{{ cost === null ? 'Finished' : cost + (cost === 1 ? ' glyph' : ' glyphs') }}</span>
+        <span>{{ cost === null ? 'Complete' : cost + (cost === 1 ? ' glyph' : ' glyphs') }}</span>
       </button>
     }
   </div>

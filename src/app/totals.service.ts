@@ -25,13 +25,13 @@ export const TOTALS: { id: TotalId; name: string }[] = [
   { id: 'refined', name: 'Essence refined' },
   { id: 'bought', name: 'Upgrades and buildings bought' },
   { id: 'empowered', name: 'Empowerments' },
-  { id: 'researched', name: 'Research ranks learned' },
+  { id: 'researched', name: 'Research ranks completed' },
   { id: 'crafted', name: 'Items crafted' },
   { id: 'improved', name: 'Improvements made' },
   { id: 'enchanted', name: 'Enchantments cast' },
   { id: 'performed', name: 'Rituals performed' },
   { id: 'caught', name: 'Wandering wisps caught' },
-  { id: 'trips', name: 'Trips by familiars' },
+  { id: 'trips', name: 'Trips made by familiars' },
 ];
 
 export const START_TOTALS = Object.fromEntries(TOTALS.map(({ id }) => [id, 0])) as Totals;

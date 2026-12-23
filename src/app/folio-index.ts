@@ -14,9 +14,10 @@ import { PrestigeService } from './prestige.service';
       <p class="hint">Rewrite the myth to earn your first folios.</p>
     } @else {
       <p class="hint">
-        Everything here lasts for ever, and works from the moment you buy it. Each telling is worth
-        words, from the skill XP you earn in it. It keeps up to {{ prestige.foliosKept() }} of them
-        as folios. The rest become footnotes, for the studies. Some deeds give folios too.
+        Everything here is permanent and works as soon as you buy it. The skill XP you earn in a
+        telling decides how many words it is worth. You can keep up to
+        {{ prestige.foliosKept() }} of them as folios, and the rest become footnotes for your
+        studies. Some deeds give folios too.
       </p>
       <div class="cards">
         @for (unlock of unlocks; track unlock.id) {
@@ -32,7 +33,7 @@ import { PrestigeService } from './prestige.service';
               {{ unlock.name }} ({{ prestige.unlocks()[unlock.id] }}/{{ unlock.costs.length }})
             </span>
             <span>{{ unlock.description }}</span>
-            <span>{{ cost === null ? 'Finished' : cost + ' folios' }}</span>
+            <span>{{ cost === null ? 'Complete' : cost + ' folios' }}</span>
           </button>
         }
       </div>

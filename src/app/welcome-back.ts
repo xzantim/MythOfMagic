@@ -58,10 +58,10 @@ const MATERIALS_SHOWN = 4;
           </p>
         }
         @for (name of report.familiars; track name) {
-          <p class="bonus">{{ name }} found you: a new familiar, on the Equipment tab.</p>
+          <p class="bonus">{{ name }} has found you. See your new familiar on the Equipment tab.</p>
         }
         @for (name of report.travellers; track name) {
-          <p class="bonus">{{ name }} is back from a trip and waits on the Equipment tab.</p>
+          <p class="bonus">{{ name }} is back from a trip and waiting on the Equipment tab.</p>
         }
         <ul>
           @for (level of report.levels; track level.name) {
@@ -96,12 +96,15 @@ const MATERIALS_SHOWN = 4;
         @if (report.task; as task) {
           @if (!task.stillWorking) {
             <p class="risky">
-              {{ task.name }} was your last task. You have had nothing to do for
-              {{ task.idleSeconds | time }}.
+              Your last task, {{ task.name }}, ended {{ task.idleSeconds | time }} ago. You have
+              been idle since.
             </p>
           }
         } @else {
-          <p class="hint">You had no task when you left. One keeps going while you are away.</p>
+          <p class="hint">
+            You left without a task. If you start one before you go, it carries on while you are
+            away.
+          </p>
         }
         <button type="button" (click)="game.awayReport.set(null)">Carry on</button>
       </section>

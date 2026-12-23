@@ -2,14 +2,21 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FAMILIARS, FamiliarId } from './familiars.data';
 import { FamiliarService } from './familiar.service';
 import { GameService } from './game.service';
-import { Switch } from './switch';
 import { TimePipe } from './time.pipe';
-import { ALL_NOTES, MAX_WAYFARING, PLACES, Place, PlaceId, TripHours } from './wayfaring.data';
+import {
+  ALL_NOTES,
+  MAX_WAYFARING,
+  PLACES,
+  Place,
+  PlaceId,
+  TRIP_HOURS,
+  describeHours,
+} from './wayfaring.data';
 import { Trip, WayfaringService } from './wayfaring.service';
 
 /** The trips of the familiars that stay at home, and a small form to send the next one. */
 @Component({
-  imports: [Switch, TimePipe],
+  imports: [TimePipe],
   selector: 'app-wayfaring-panel',
   styles: `
     :host {
@@ -103,7 +110,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
           @if (trip.secondsLeft === 0) {
             is back from {{ inText(where(trip.place)) }}.
           } @else {
-            is off to {{ inText(where(trip.place)) }}. Back in
+            has gone to {{ inText(where(trip.place)) }}. Back in
             {{ trip.secondsLeft < 60 ? 'less than a minute' : (trip.secondsLeft | time) }}.
           }
         </p>
@@ -112,7 +119,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
             <button type="button" class="special" (click)="game.welcomeHome(trip)">
               See what it found
             </button>
-            <button type="button" (click)="again(trip)">And send it again</button>
+            <button type="button" (click)="again(trip)">Collect and resend</button>
           </div>
         } @else {
           <progress
@@ -127,8 +134,8 @@ import { Trip, WayfaringService } from './wayfaring.service';
     @if (wayfaring.trips().length < wayfaring.most()) {
       @if (wayfaring.atHome().length === 0) {
         <p class="hint">
-          Familiars that stay at home can go on trips for you. Find another one, or tap the one that
-          travels with you to leave it at home.
+          Any familiar that you leave at home can go on trips for you. Find another one, or tap the
+          one travelling with you to leave it behind.
         </p>
       } @else {
         <div class="form">
@@ -155,7 +162,16 @@ import { Trip, WayfaringService } from './wayfaring.service';
               }
             </select>
           </label>
-          <app-switch label="How long" [options]="lengths" [(value)]="hours" />
+          <label>
+            for
+            <select [value]="hours()" (change)="hours.set(+$any($event.target).value)">
+              @for (each of lengths; track each) {
+                <option [value]="each" [selected]="each === hours()">
+                  {{ describeHours(each) }}
+                </option>
+              }
+            </select>
+          </label>
           <p class="hint">
             Brings: {{ place().brings.toLowerCase() }}.
             @if (likes(place())) {
@@ -167,8 +183,8 @@ import { Trip, WayfaringService } from './wayfaring.service';
       }
     }
     <p class="hint">
-      {{ nextUp() }} Nobody gets lost: whoever comes home waits for you, and trips go on when you
-      rewrite the myth.
+      {{ nextUp() }} Familiars always find their way home, and wait at the door until you let them
+      in. Trips carry on when you rewrite the myth.
     </p>
     @if (wayfaring.noteCount() > 0) {
       <details>
@@ -192,12 +208,9 @@ export class WayfaringPanel {
 
   protected readonly chosenFamiliar = signal<FamiliarId | null>(null);
   protected readonly chosenPlace = signal<PlaceId | null>(null);
-  protected readonly hours = signal<'1' | '4' | '8'>('4');
-  protected readonly lengths: { id: '1' | '4' | '8'; name: string }[] = [
-    { id: '1', name: '1 hour' },
-    { id: '4', name: '4 hours' },
-    { id: '8', name: '8 hours' },
-  ];
+  protected readonly hours = signal(2);
+  protected readonly lengths = TRIP_HOURS;
+  protected readonly describeHours = describeHours;
 
   constructor() {
     // The finds are old news once the player has looked at something else.
@@ -222,7 +235,7 @@ export class WayfaringPanel {
     const trips = this.wayfaring.nextTripLevel();
     const parts = [
       place ? `${place.name} opens at level ${place.level}.` : '',
-      trips ? `One more can go at level ${trips}.` : '',
+      trips ? `You can send one more at a time from level ${trips}.` : '',
     ];
     return parts.filter(Boolean).join(' ');
   });
@@ -253,11 +266,13 @@ export class WayfaringPanel {
 
   protected send(): void {
     const familiar = this.familiar();
-    if (familiar) this.game.sendOnTrip(familiar, this.place(), Number(this.hours()) as TripHours);
+    if (familiar) this.game.sendOnTrip(familiar, this.place(), this.hours());
   }
 
   protected again(trip: Trip): void {
     this.game.welcomeHome(trip);
-    this.game.sendOnTrip(this.who(trip.familiar), this.where(trip.place), trip.hours);
+    // A trip from an older save can have a length that isn't on the list any more.
+    const hours = TRIP_HOURS.filter((each) => each <= trip.hours).at(-1) ?? TRIP_HOURS[0];
+    this.game.sendOnTrip(this.who(trip.familiar), this.where(trip.place), hours);
   }
 }

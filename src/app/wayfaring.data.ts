@@ -1,7 +1,21 @@
 import { FamiliarId } from './familiars.data';
 import { FamilyId } from './game.data';
 
-export type PlaceId = 'orchard' | 'hills' | 'quarry' | 'market' | 'isle' | 'well' | 'library';
+export type PlaceId =
+  | 'orchard'
+  | 'oak'
+  | 'hills'
+  | 'ditch'
+  | 'quarry'
+  | 'crossroads'
+  | 'market'
+  | 'cellar'
+  | 'isle'
+  | 'pond'
+  | 'well'
+  | 'scriptorium'
+  | 'library'
+  | 'garden';
 
 /** What a familiar looks for in a place. */
 export type Goal =
@@ -28,27 +42,34 @@ export interface Place {
   notes: string[];
 }
 
-export type TripHours = 1 | 4 | 8;
-export const TRIP_HOURS: TripHours[] = [1, 4, 8];
+/** How long a trip can be. */
+export const TRIP_HOURS = [0.5, 1, 2, 4, 8];
+
+export function describeHours(hours: number): string {
+  if (hours < 1) return 'half an hour';
+  return hours === 1 ? 'an hour' : `${hours} hours`;
+}
 
 export const MAX_WAYFARING = 60;
 /** The levels that let one more familiar be on its way at once. */
 export const TRIP_LEVELS = [1, 20, 50];
 /** Level 2 takes this many seconds of trips, level 3 twice as many, and so on. */
-const FIRST_LEVEL_SECONDS = 8 * 60;
+export const FIRST_LEVEL_SECONDS = 648;
+/** The same, in saves from before there were 14 places. Trips brought more for each hour then. */
+export const OLD_FIRST_LEVEL_SECONDS = 480;
 
 /** A trip brings what the player would gather in this share of its time. */
-export const TRIP_SHARE = 0.08;
+export const TRIP_SHARE = 0.06;
 /** Rare materials are all that the night market has, so a trip there finds more of them. */
-export const RARE_SHARE = 0.2;
-export const MANA_SHARE = 0.15;
-export const CANDLES_PER_HOUR = 0.25;
-export const FOOTNOTES_PER_HOUR = 1;
+export const RARE_SHARE = 0.15;
+export const MANA_SHARE = 0.112;
+export const CANDLES_PER_HOUR = 0.19;
+export const FOOTNOTES_PER_HOUR = 0.75;
 /** Each Wayfaring level adds this share to what trips bring, and so does a place that they like. */
 export const FINDS_PER_LEVEL = 0.01;
 export const LIKED_BONUS = 0.5;
 /** A familiar learns on a trip too, but slower than beside the player. */
-export const TRIP_LEARNING = 0.5;
+export const TRIP_LEARNING = 0.375;
 
 /** All the seconds of trips that it takes to reach a level. */
 export const tripsForLevel = (level: number): number =>
@@ -69,9 +90,22 @@ export const PLACES: Place[] = [
     level: 1,
     likedBy: ['hedgehog', 'stag'],
     notes: [
-      'The gate was locked, so I went under it. Nobody has picked here for a hundred years.',
-      'There is a bench with two names cut into it. Somebody has crossed one out, gently.',
-      'The trees lean towards you if you hum. I did not stop humming until I was home.',
+      'The gate was locked, so I went underneath. Nobody has picked here in a hundred years. The wasps are furious about me.',
+      'There’s a bench with two names cut into it. One has been crossed out, very neatly.',
+      'The trees lean in if you talk to them. I told them about you. They think you work too hard.',
+    ],
+  },
+  {
+    id: 'oak',
+    name: 'The fallen oak',
+    brings: 'Wood',
+    goal: { kind: 'materials', family: 'wood' },
+    level: 3,
+    likedBy: ['hedgehog', 'bat'],
+    notes: [
+      'It came down before I was born and it’s still in leaf. Nobody has told it. I didn’t like to.',
+      'I counted forty-one kinds of beetle under the bark. Forty now. I was hungry.',
+      'Somebody has measured every branch and chalked the length on it. At the very top they’ve chalked “why”.',
     ],
   },
   {
@@ -82,9 +116,22 @@ export const PLACES: Place[] = [
     level: 5,
     likedBy: ['squirrel', 'owl'],
     notes: [
-      'The hills do whisper. It is mostly about the weather.',
-      'I found an axe stuck in a stump. The stump has grown a door around it.',
-      'One tree has pages for leaves. They are blank. I looked at every single one.',
+      'The hills do whisper. It’s mostly about the weather.',
+      'I found an axe stuck in a stump. The stump has grown a little door round it, and I think it means to keep it.',
+      'One tree has pages instead of leaves. They’re all blank. I checked every one, which is why I’m late.',
+    ],
+  },
+  {
+    id: 'ditch',
+    name: 'The tinker’s ditch',
+    brings: 'Metals and stone',
+    goal: { kind: 'materials', family: 'metals' },
+    level: 8,
+    likedBy: ['salamander', 'spider'],
+    notes: [
+      'Eleven kettles and no lids. Half a mile on, there was a heap of lids.',
+      'The tinker came back for his ladle while I was in there. We agreed that neither of us had seen the other.',
+      'There’s a sign that says NO TIPPING. It’s solid silver. Somebody had thrown it away.',
     ],
   },
   {
@@ -95,9 +142,22 @@ export const PLACES: Place[] = [
     level: 10,
     likedBy: ['bat', 'dragon'],
     notes: [
-      'The water is so clear that I walked into it.',
-      'Somebody left their lamp burning at the bottom. It is still burning.',
-      'The echo here answers before you ask. It said to tell you hello.',
+      'The water’s so clear that I walked straight into it.',
+      'There’s a lamp at the bottom, and it’s still lit. I waved. I felt that I should.',
+      'The echo answers before you ask. It says yes, by the way, and to bring a coat.',
+    ],
+  },
+  {
+    id: 'crossroads',
+    name: 'The pedlar’s crossroads',
+    brings: 'Rare materials',
+    goal: { kind: 'rares' },
+    level: 12,
+    likedBy: ['cat', 'squirrel'],
+    notes: [
+      'The signpost has five arms, but there are only four roads. The pedlar says most of the trade comes up the fifth.',
+      'He weighed me against a bag of amber and told me I was a bargain.',
+      'I swapped a button for three gems. He looked so pleased that I’ve been worrying about the button ever since.',
     ],
   },
   {
@@ -108,23 +168,50 @@ export const PLACES: Place[] = [
     level: 15,
     likedBy: ['salamander', 'snake'],
     notes: [
-      'They sell shadows by the yard. I said that I was only looking.',
-      'A trader knew your name, and would not say how. She gave me a fair price.',
-      'Every stall was gone by dawn. The field had no footprints but mine.',
+      'They sell shadows by the yard. I said I was only looking.',
+      'One of the traders knew your name and wouldn’t say how. She did give me a fair price.',
+      'By dawn every stall had gone. The only footprints in the field were mine.',
+    ],
+  },
+  {
+    id: 'cellar',
+    name: 'The wax cellar',
+    brings: 'Candles for rituals, even past what you can hold',
+    goal: { kind: 'candles' },
+    level: 20,
+    needsRewrite: true,
+    likedBy: ['moth'],
+    notes: [
+      'It’s kept cold so that nothing melts. I wore a sock.',
+      'The candles are shelved by how long they’ll burn. Somebody has filed one under “we’ll see”.',
+      'There’s a ledger of every candle ever lent out. You owe them four.',
     ],
   },
   {
     id: 'isle',
-    name: "The candlemaker's isle",
+    name: 'The candlemaker’s isle',
     brings: 'Candles for rituals, even past what you can hold',
     goal: { kind: 'candles' },
     level: 25,
     needsRewrite: true,
     likedBy: ['bee', 'spider'],
     notes: [
-      'The candlemaker is very old. She says that she only sells what she has already burned.',
-      'There is a candle here for every story that anybody finished. Yours has not been lit.',
-      'She asked how the book is coming along. I said slowly. She said good.',
+      'The candlemaker is very old. She says she only sells the ones she has already burned. I was home before I thought to ask how.',
+      'She keeps a candle for every story that somebody has finished. Yours is on the shelf with its wick still white.',
+      'She wanted to know how the book was coming along. I said slowly. She said good.',
+    ],
+  },
+  {
+    id: 'pond',
+    name: 'The dew pond',
+    brings: 'Mana',
+    goal: { kind: 'mana' },
+    level: 30,
+    likedBy: ['snake', 'stag'],
+    notes: [
+      'It fills itself overnight, and nobody’s sure what with. It fizzes a bit.',
+      'There’s a heron that has been standing in it since Tuesday. It says it’s reading.',
+      'I had a drink. For about an hour I could tell what the grass was thinking. It was thinking about grass.',
     ],
   },
   {
@@ -135,9 +222,23 @@ export const PLACES: Place[] = [
     level: 35,
     likedBy: ['moth'],
     notes: [
-      'You can see the stars in it at noon. They are not our stars.',
-      'I dropped a pebble in. I am still waiting for the sound.',
-      'Somebody wished here once and it worked, so now nobody dares to.',
+      'You can see stars in it at noon. I checked them against your chart, and they aren’t ours.',
+      'I dropped a pebble in and waited for the splash. I’m home now, and I’m still listening.',
+      'Someone made a wish here once and got it. They’ve kept the lid on since then.',
+    ],
+  },
+  {
+    id: 'scriptorium',
+    name: 'The empty scriptorium',
+    brings: 'Footnotes for studies',
+    goal: { kind: 'footnotes' },
+    level: 40,
+    needsRewrite: true,
+    likedBy: ['owl'],
+    notes: [
+      'There are twelve desks with a cushion on each. I tried them all. The ninth is the best.',
+      'The last scribe left halfway through a word. It starts with “marm”, and I’ve thought of nothing else since.',
+      'There’s a list on the wall of things not to do to the manuscripts. Number six is about soup.',
     ],
   },
   {
@@ -149,9 +250,22 @@ export const PLACES: Place[] = [
     needsRewrite: true,
     likedBy: ['cat'],
     notes: [
-      'Every book here ends in the middle of a sentence. I slept on several.',
+      'None of the books here get past the middle of a sentence. I slept on several. They’re quite comfortable.',
       'I found an early version of you. You were taller, and worse at gardening.',
-      'The last shelf has one gap, exactly as wide as your book.',
+      'There’s one gap on the last shelf. I measured it, and it’s exactly as wide as your book.',
+    ],
+  },
+  {
+    id: 'garden',
+    name: 'The physic garden',
+    brings: 'Plants',
+    goal: { kind: 'materials', family: 'plants' },
+    level: 52,
+    likedBy: ['bee', 'dragon'],
+    notes: [
+      'Every bed has a label with the plant’s name and what it’s good for. One of them just says “Don’t”.',
+      'The gardener grows moonpetals in full sun, to prove a point. The moonpetals aren’t speaking to her.',
+      'I was stung by something with a very long name. I’ve written it on the back for you.',
     ],
   },
 ];

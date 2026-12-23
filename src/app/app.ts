@@ -21,6 +21,7 @@ import { StoryService } from './story.service';
 import { Tab, TabIcon } from './tab-icon';
 import { ViewState } from './view-state';
 import { WanderingWisp } from './wandering-wisp';
+import { WayfaringService } from './wayfaring.service';
 import { WelcomeBack } from './welcome-back';
 
 /** How many tiers each group of the resource list shows. The older ones fold away. */
@@ -55,6 +56,7 @@ export class App {
   private readonly story = inject(StoryService);
   private readonly prestige = inject(PrestigeService);
   protected readonly familiars = inject(FamiliarService);
+  private readonly wayfaring = inject(WayfaringService);
   protected readonly title = signal('Myth of Magic');
 
   /** The tabs in the bar. Settings has a button beside the title instead, to leave room. */
@@ -77,7 +79,8 @@ export class App {
   /** The tabs that have something new for the player. */
   protected isNew(tab: Tab): boolean {
     if (tab === 'Story') return this.story.hasNew() || this.prestige.hasNewDeeds();
-    return tab === 'Equipment' && this.familiars.hasNew();
+    const familiarNews = this.familiars.hasNew() || this.wayfaring.waiting().length > 0;
+    return tab === 'Equipment' && familiarNews;
   }
 
   /** What the folded panel on a phone says about what is inside. */

@@ -138,6 +138,12 @@ export class FamiliarService {
     return grown;
   }
 
+  /** Lets one familiar learn without the player, such as on a trip. */
+  learn(id: FamiliarId, seconds: number): void {
+    const most = travelForLevel(MAX_FAMILIAR_LEVEL);
+    this.travelled.update((all) => ({ ...all, [id]: Math.min(most, (all[id] ?? 0) + seconds) }));
+  }
+
   /** Looks for familiars that live near some work. Returns the ones that the player finds. */
   search(skill: SkillId, level: number, seconds: number): Familiar[] {
     const near = FAMILIARS.filter(

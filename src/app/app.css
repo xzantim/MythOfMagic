@@ -94,11 +94,6 @@ nav {
   font-weight: 600;
 }
 
-/* Gold, like the familiars in their list. */
-.companion {
-  filter: grayscale(1) sepia(1) saturate(2.5);
-}
-
 /* One line, so a long result can't make the bar taller. */
 .task-reward {
   overflow: hidden;

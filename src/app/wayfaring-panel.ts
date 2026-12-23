@@ -1,0 +1,263 @@
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { FAMILIARS, FamiliarId } from './familiars.data';
+import { FamiliarService } from './familiar.service';
+import { GameService } from './game.service';
+import { Switch } from './switch';
+import { TimePipe } from './time.pipe';
+import { ALL_NOTES, MAX_WAYFARING, PLACES, Place, PlaceId, TripHours } from './wayfaring.data';
+import { Trip, WayfaringService } from './wayfaring.service';
+
+/** The trips of the familiars that stay at home, and a small form to send the next one. */
+@Component({
+  imports: [Switch, TimePipe],
+  selector: 'app-wayfaring-panel',
+  styles: `
+    :host {
+      display: block;
+      max-width: 34.5rem;
+      margin-bottom: 1.5rem;
+    }
+    h2 {
+      margin-bottom: 0.25rem;
+    }
+    .level {
+      width: 100%;
+      height: 0.5rem;
+      margin-bottom: 0.75rem;
+      accent-color: var(--accent);
+    }
+    .trip,
+    .form {
+      display: grid;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .home {
+      border-color: var(--accent);
+    }
+    .trip p,
+    .form p {
+      margin: 0;
+    }
+    .trip progress {
+      width: 100%;
+      accent-color: #cfa8ff;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    label {
+      display: grid;
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+      gap: 0.5rem;
+      align-items: center;
+    }
+    select {
+      width: 100%;
+    }
+    blockquote {
+      margin: 0 0 0.75rem;
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--line);
+      font-family: Georgia, 'Times New Roman', serif;
+      line-height: 1.5;
+    }
+    summary {
+      min-height: 44px;
+      align-content: center;
+      cursor: pointer;
+    }
+  `,
+  template: `
+    <h2>Wayfaring: level {{ wayfaring.level() }}</h2>
+    @if (wayfaring.level() < maxLevel) {
+      <progress
+        class="level"
+        aria-label="Wayfaring progress to the next level"
+        [value]="wayfaring.progress()"
+      ></progress>
+    }
+
+    @if (game.lastTrip(); as last) {
+      <div class="trip home" role="status">
+        <p>
+          {{ last.name }} brought <strong class="bonus">{{ last.finds }}</strong>.
+        </p>
+        @if (last.note) {
+          <blockquote>{{ last.note }}</blockquote>
+        }
+      </div>
+    }
+
+    @for (trip of wayfaring.trips(); track trip.familiar) {
+      <div class="trip" [class.home]="trip.secondsLeft === 0">
+        <p>
+          <span class="companion" aria-hidden="true">{{ who(trip.familiar).picture }}</span>&ngsp;
+          <strong>{{ who(trip.familiar).name }}</strong>
+          @if (trip.secondsLeft === 0) {
+            is back from {{ inText(where(trip.place)) }}.
+          } @else {
+            is off to {{ inText(where(trip.place)) }}. Back in
+            {{ trip.secondsLeft < 60 ? 'less than a minute' : (trip.secondsLeft | time) }}.
+          }
+        </p>
+        @if (trip.secondsLeft === 0) {
+          <div class="buttons">
+            <button type="button" class="special" (click)="game.welcomeHome(trip)">
+              See what it found
+            </button>
+            <button type="button" (click)="again(trip)">And send it again</button>
+          </div>
+        } @else {
+          <progress
+            aria-label="How far the trip is"
+            [value]="trip.hours * 3600 - trip.secondsLeft"
+            [max]="trip.hours * 3600"
+          ></progress>
+        }
+      </div>
+    }
+
+    @if (wayfaring.trips().length < wayfaring.most()) {
+      @if (wayfaring.atHome().length === 0) {
+        <p class="hint">
+          Familiars that stay at home can go on trips for you. Find another one, or tap the one that
+          travels with you to leave it at home.
+        </p>
+      } @else {
+        <div class="form">
+          <label>
+            Send
+            <select
+              [value]="familiar()?.id"
+              (change)="chosenFamiliar.set($any($event.target).value)"
+            >
+              @for (each of wayfaring.atHome(); track each.id) {
+                <option [value]="each.id" [selected]="each.id === familiar()?.id">
+                  {{ each.name }}, level {{ familiars.level(each.id) }}
+                </option>
+              }
+            </select>
+          </label>
+          <label>
+            to
+            <select [value]="place().id" (change)="chosenPlace.set($any($event.target).value)">
+              @for (each of open(); track each.id) {
+                <option [value]="each.id" [selected]="each.id === place().id">
+                  {{ each.name }}{{ likes(each) ? ' ♥' : '' }}
+                </option>
+              }
+            </select>
+          </label>
+          <app-switch label="How long" [options]="lengths" [(value)]="hours" />
+          <p class="hint">
+            Brings: {{ place().brings.toLowerCase() }}.
+            @if (likes(place())) {
+              <span class="bonus">{{ familiar()?.name }} knows the way: +50%.</span>
+            }
+          </p>
+          <button type="button" (click)="send()">Send</button>
+        </div>
+      }
+    }
+    <p class="hint">
+      {{ nextUp() }} Nobody gets lost: whoever comes home waits for you, and trips go on when you
+      rewrite the myth.
+    </p>
+    @if (wayfaring.noteCount() > 0) {
+      <details>
+        <summary>Notes from the road: {{ wayfaring.noteCount() }} of {{ allNotes }}</summary>
+        @for (each of noted(); track each.name) {
+          <h3>{{ each.name }}</h3>
+          @for (note of each.notes; track note) {
+            <blockquote>{{ note }}</blockquote>
+          }
+        }
+      </details>
+    }
+  `,
+})
+export class WayfaringPanel {
+  protected readonly game = inject(GameService);
+  protected readonly wayfaring = inject(WayfaringService);
+  protected readonly familiars = inject(FamiliarService);
+  protected readonly maxLevel = MAX_WAYFARING;
+  protected readonly allNotes = ALL_NOTES;
+
+  protected readonly chosenFamiliar = signal<FamiliarId | null>(null);
+  protected readonly chosenPlace = signal<PlaceId | null>(null);
+  protected readonly hours = signal<'1' | '4' | '8'>('4');
+  protected readonly lengths: { id: '1' | '4' | '8'; name: string }[] = [
+    { id: '1', name: '1 hour' },
+    { id: '4', name: '4 hours' },
+    { id: '8', name: '8 hours' },
+  ];
+
+  constructor() {
+    // The finds are old news once the player has looked at something else.
+    inject(DestroyRef).onDestroy(() => this.game.lastTrip.set(null));
+  }
+
+  /** The one that would go. The choice can have left since, and then it is the first one at home. */
+  protected readonly familiar = computed(() => {
+    const atHome = this.wayfaring.atHome();
+    return atHome.find(({ id }) => id === this.chosenFamiliar()) ?? atHome.at(0);
+  });
+  protected readonly open = computed(() => PLACES.filter((place) => this.game.canVisit(place)));
+  protected readonly place = computed(
+    () =>
+      this.open().find(({ id }) => id === this.chosenPlace()) ??
+      this.open().find((place) => this.likes(place)) ??
+      this.open()[0],
+  );
+  /** What the next levels bring. */
+  protected readonly nextUp = computed(() => {
+    const place = PLACES.find(({ level }) => level > this.wayfaring.level());
+    const trips = this.wayfaring.nextTripLevel();
+    const parts = [
+      place ? `${place.name} opens at level ${place.level}.` : '',
+      trips ? `One more can go at level ${trips}.` : '',
+    ];
+    return parts.filter(Boolean).join(' ');
+  });
+  protected readonly noted = computed(() =>
+    PLACES.map(({ id, name, notes }) => ({
+      name,
+      notes: notes.slice(0, this.wayfaring.notes()[id] ?? 0),
+    })).filter(({ notes }) => notes.length > 0),
+  );
+
+  protected who(id: FamiliarId) {
+    return FAMILIARS.find((each) => each.id === id)!;
+  }
+
+  protected where(id: PlaceId): Place {
+    return PLACES.find((each) => each.id === id)!;
+  }
+
+  /** The place's name in the middle of a sentence. */
+  protected inText({ name }: Place): string {
+    return name.replace('The', 'the');
+  }
+
+  protected likes({ likedBy }: Place): boolean {
+    const familiar = this.familiar();
+    return !!familiar && likedBy.includes(familiar.id);
+  }
+
+  protected send(): void {
+    const familiar = this.familiar();
+    if (familiar) this.game.sendOnTrip(familiar, this.place(), Number(this.hours()) as TripHours);
+  }
+
+  protected again(trip: Trip): void {
+    this.game.welcomeHome(trip);
+    this.game.sendOnTrip(this.who(trip.familiar), this.where(trip.place), trip.hours);
+  }
+}

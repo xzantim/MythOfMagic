@@ -5,6 +5,7 @@ import { FamiliarList } from './familiar-list';
 import { FamiliarService } from './familiar.service';
 import { BONUS_NAMES, Item, SlotId } from './game.data';
 import { GameService } from './game.service';
+import { WayfaringService } from './wayfaring.service';
 import { Switch } from './switch';
 import { EquipmentArea, ViewState } from './view-state';
 
@@ -19,12 +20,17 @@ export class Equipment {
   protected readonly bonusNames = BONUS_NAMES;
   protected readonly view = inject(ViewState);
   private readonly familiars = inject(FamiliarService);
-  /** A dot marks the familiars when there is a new one. */
+  private readonly wayfaring = inject(WayfaringService);
+  /** A dot marks the familiars when there is a new one, or one waits at the door. */
   protected readonly areas = computed<{ id: EquipmentArea; name: string }[]>(() => [
     { id: 'equipment', name: 'Equipment' },
     { id: 'crafting', name: 'Crafting' },
-    { id: 'familiars', name: this.familiars.hasNew() ? 'Familiars •' : 'Familiars' },
+    { id: 'familiars', name: this.hasNews() ? 'Familiars •' : 'Familiars' },
   ]);
+
+  private hasNews(): boolean {
+    return this.familiars.hasNew() || this.wayfaring.waiting().length > 0;
+  }
 
   protected craftedFor(slot: SlotId): Item[] {
     return this.game.usefulItems().filter((item) => item.slot === slot);

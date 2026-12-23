@@ -1,4 +1,5 @@
-export type UnlockId = 'memory' | 'headStart' | 'wideArms' | 'keptNotes';
+export type UnlockId =
+  'refrains' | 'memory' | 'headStart' | 'wideArms' | 'keptNotes' | 'secondVoice';
 
 /** Something to buy with verses in the Index. It lasts for ever, through every rewriting. */
 export interface Unlock {
@@ -20,6 +21,12 @@ export const LEVELS_PER_HEAD_START = 5;
 export const GATHERING_PER_ARMS = 0.25;
 
 export const UNLOCKS: Unlock[] = [
+  {
+    id: 'refrains',
+    name: 'Refrains',
+    description: 'Turns echoes into bonuses that grow during each telling',
+    costs: [8],
+  },
   {
     id: 'headStart',
     name: 'Head start',
@@ -43,6 +50,12 @@ export const UNLOCKS: Unlock[] = [
     name: 'Longer memory',
     description: 'Each telling keeps 4 more verses',
     costs: [4, 6, 8, 10],
+  },
+  {
+    id: 'secondVoice',
+    name: 'Second voice',
+    description: 'Two voices can lead the refrains at once',
+    costs: [20],
   },
 ];
 

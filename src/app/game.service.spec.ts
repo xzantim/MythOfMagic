@@ -16,6 +16,7 @@ import { GameService } from './game.service';
 import { UNLOCKS, UnlockId, wordsFor } from './index.data';
 import { BOOSTS, SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
+import { REFRAINS, RefrainId, echoesSpentOn, wakesAt } from './refrains.data';
 import { SAVE_KEY } from './save.service';
 import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
@@ -1085,5 +1086,79 @@ describe('GameService', () => {
     game.save();
     reopenAfter(0);
     expect(prestige().versesEarned()).toBe(19); // only once
+  });
+
+  const refrain = (id: RefrainId) => REFRAINS.find((each) => each.id === id)!;
+  /** Gives the player refrains, all at the same level. */
+  function giveRefrains(level: number): void {
+    prestige().versesEarned.set(200);
+    game.unlock(unlock('refrains'));
+    prestige().echoesEarned.set(12 * echoesSpentOn(level));
+    prestige().raiseLowest();
+  }
+
+  it('should raise refrains with echoes, once the Index has opened them', () => {
+    prestige().echoesEarned.set(4);
+    prestige().raise(refrain('gleaning'));
+    expect(prestige().refrains().gleaning).toBe(0);
+
+    prestige().versesEarned.set(8);
+    game.unlock(unlock('refrains'));
+    for (let i = 0; i < 3; i++) prestige().raise(refrain('gleaning'));
+    expect(prestige().refrains().gleaning).toBe(2); // 1 + 2 echoes, and the next one costs 3
+    expect(prestige().echoes()).toBe(1);
+    game.save();
+    reopenAfter(0);
+    expect(prestige().refrains().gleaning).toBe(2);
+    expect(prestige().echoes()).toBe(1);
+  });
+
+  it('should wake refrains up one level at a time, also while the game is closed', () => {
+    giveRefrains(3);
+    expect(prestige().echoes()).toBe(0);
+    expect(prestige().effects().xp).toBe(1);
+    vi.advanceTimersByTime(5 * 60_000 + 1_000);
+    expect(prestige().effects().xp).toBeCloseTo(1.02);
+    game.save();
+    reopenAfter(10 * 60_000);
+    expect(prestige().effects().xp).toBeCloseTo(1.04);
+    prestige().pass(24 * 3_600);
+    expect(prestige().effects().xp).toBeCloseTo(1.06); // no further than the level that was bought
+
+    reach(LEVEL_55, 5);
+    game.rewrite();
+    expect(prestige().effects().xp).toBe(1);
+    expect(prestige().refrains().oldLessons).toBe(3);
+  });
+
+  it('should count each part of the time away with the refrains awake by then', () => {
+    giveRefrains(2);
+    game.owned.update((owned) => ({ ...owned, wisp: 1 }));
+    prestige().lead('hearth');
+    game.save();
+    reopenAfter(20 * 60_000);
+    // 5 minutes without, 10 with one level, and 5 with two. Hearth leads, so each adds 4%.
+    expect(game.amounts().mana).toBeCloseTo(0.5 * 60 * (5 + 10 * 1.04 + 5 * 1.08));
+  });
+
+  it('should make everything better that a refrain is about, twice as much if its voice leads', () => {
+    giveRefrains(10);
+    game.amounts.update((amounts) => ({ ...amounts, plank1: 1e3, bar1: 1e3, mana: 1e6 }));
+    prestige().pass(wakesAt(10));
+    expect(game.taskYield(task('gather.log1'))).toBeCloseTo(1.4);
+    expect(game.taskYield(task('refine.log1'))).toBeCloseTo(1.4);
+    expect(game.taskYield(task('process.log1'))).toBeCloseTo(1.4);
+    expect(game.multipliers().magic).toBeCloseTo(1.2);
+    expect(game.multipliers().rareFinds).toBeCloseTo(1.2);
+    expect(game.researchCost(game.research[0])?.mana).toBe(125); // 150 / 1.2
+    expect(game.craftCost(item('staff1')).mana).toBe(125);
+
+    prestige().lead('memory');
+    expect(game.multipliers().xp).toBeCloseTo(1.4);
+    expect(game.multipliers().taskSpeed).toBeCloseTo(1.2);
+    game.unlock(unlock('secondVoice'));
+    prestige().lead('hand');
+    expect(game.multipliers().xp).toBeCloseTo(1.4);
+    expect(game.multipliers().taskSpeed).toBeCloseTo(1.4);
   });
 });

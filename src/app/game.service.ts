@@ -50,6 +50,7 @@ import {
 } from './game.data';
 import { convertVersion1 } from './save-conversion';
 import { SaveService } from './save.service';
+import { START_TOTALS, Totals, TotalsService, totalOf } from './totals.service';
 
 /** What is written to local storage. */
 interface SaveData {
@@ -71,6 +72,7 @@ interface SaveData {
   equipped: Equipped;
   improvements: Record<ItemId, number>;
   enchanted: EnchantedItems;
+  totals: Totals;
 }
 
 /** The item in each slot, or null if the slot is empty. */
@@ -101,6 +103,7 @@ const START_LOG = 'A wisp drifts in from the dark...';
 @Injectable({ providedIn: 'root' })
 export class GameService {
   private readonly saves = inject(SaveService);
+  private readonly totals = inject(TotalsService);
 
   readonly resources = RESOURCES;
   readonly skills = SKILLS;
@@ -218,8 +221,9 @@ export class GameService {
     });
   }
 
-  save(): void {
-    const data: SaveData = {
+  /** Everything that a save holds. */
+  private saveData(): SaveData {
+    return {
       version: 2,
       savedAt: this.lastTick,
       amounts: this.amounts(),
@@ -233,14 +237,39 @@ export class GameService {
       equipped: this.equipped(),
       improvements: this.improvements(),
       enchanted: this.enchanted(),
+      totals: this.totals.totals(),
     };
-    const saved = this.saves.save(data);
+  }
+
+  save(): void {
+    const saved = this.saves.save(this.saveData());
     this.saveFailed.set(!saved);
     if (saved) this.lastSaved.set(Date.now());
   }
 
+  /** The whole game as text, for the player to keep in a file. */
+  backup(): string {
+    this.save();
+    return JSON.stringify(this.saveData());
+  }
+
+  /** Replaces the game with one from a backup. Returns false, and changes nothing, if it isn't one. */
+  restore(text: string): boolean {
+    const data = parseBackup(text);
+    if (!data || !this.saves.save(data)) return false;
+    this.clear();
+    this.load();
+    return true;
+  }
+
   /** Deletes all progress and starts a new game. */
   reset(): void {
+    this.clear();
+    this.save();
+  }
+
+  /** Sets everything back to how a new game starts. */
+  private clear(): void {
     this.amounts.set(START_AMOUNTS);
     this.owned.set(START_OWNED);
     this.empowered.set(START_OWNED);
@@ -253,8 +282,8 @@ export class GameService {
     this.equipped.set(START_EQUIPPED);
     this.improvements.set(START_IMPROVEMENTS);
     this.enchanted.set({});
+    this.totals.totals.set(START_TOTALS);
     this.log.set([START_LOG]);
-    this.save();
   }
 
   /** How much of a resource the player gains each second on average, for display. */
@@ -291,6 +320,7 @@ export class GameService {
     if (!next || this.owned()[upgrade.id] < next.owned || !this.pay(next.cost)) return;
 
     this.empowered.update((all) => ({ ...all, [upgrade.id]: all[upgrade.id] + 1 }));
+    this.totals.count('empowered');
     this.addLog(`Empowered: ${upgrade.name}. It now makes twice as much.`);
   }
 
@@ -308,6 +338,7 @@ export class GameService {
     if (!this.pay(cost)) return;
 
     this.owned.update((owned) => ({ ...owned, [upgrade.id]: owned[upgrade.id] + 1 }));
+    this.totals.count('bought');
     this.addLog(`Bought: ${upgrade.name} for ${describeAmounts(cost)}.`);
   }
 
@@ -324,7 +355,7 @@ export class GameService {
     const cost = scaleAmounts(action.cost, count);
     this.pay(cost);
     const produced = this.actionOutput(action) * count;
-    this.add({ [action.produces]: produced });
+    this.make({ [action.produces]: produced });
     this.addLog(
       `${action.name}: used ${describeAmounts(cost)}, made ${describeAmounts({ [action.produces]: produced })}.`,
     );
@@ -412,6 +443,7 @@ export class GameService {
     if (!cost || !this.pay(cost)) return;
 
     this.ranks.update((ranks) => ({ ...ranks, [research.id]: ranks[research.id] + 1 }));
+    this.totals.count('researched');
     this.addLog(`Researched: ${research.name} ${this.ranks()[research.id]}.`);
   }
 
@@ -437,6 +469,7 @@ export class GameService {
     if (this.isCrafted(item) || !this.pay(this.craftCost(item))) return;
 
     this.crafted.update((ids) => [...ids, item.id]);
+    this.totals.count('crafted');
     this.addLog(`Crafted: ${item.name}.`);
     if (this.equipped()[item.slot] === null) this.toggleEquipped(item);
   }
@@ -482,6 +515,7 @@ export class GameService {
     if (!this.isCrafted(item) || !cost || !this.pay(cost)) return;
 
     this.improvements.update((levels) => ({ ...levels, [item.id]: levels[item.id] + 1 }));
+    this.totals.count('improved');
     this.addLog(`Improved: ${this.itemName(item)}.`);
   }
 
@@ -521,6 +555,7 @@ export class GameService {
 
     const level = this.nextEnchantmentLevel(item, enchantment);
     this.enchanted.update((all) => ({ ...all, [item.id]: { id: enchantment.id, level } }));
+    this.totals.count('enchanted');
     this.addLog(`Enchanted: ${item.name} with ${enchantment.name} ${level}.`);
   }
 
@@ -594,6 +629,11 @@ export class GameService {
       this.taskElapsed.set(readNumber(data.taskElapsed, 0) % task.seconds);
     }
 
+    // Saves from before the game kept totals start from what they must have made, at least.
+    this.totals.totals.set(
+      data.totals ? readNumbers(START_TOTALS, data.totals) : this.estimateTotals(),
+    );
+
     const before = this.amounts();
     const levelsBefore = this.levels();
     this.lastTick = readNumber(data.savedAt, Date.now());
@@ -617,6 +657,54 @@ export class GameService {
     this.log.set([
       `${welcome} You were away for ${describeTime(secondsAway)}: ${gains.join(', ') || 'nothing gained'}.`,
     ]);
+  }
+
+  /**
+   * Works out the totals from what the player owns now. The counts are exact. For materials and
+   * mana it can only add what the player holds to what they must have spent, so the real totals
+   * were higher.
+   */
+  private estimateTotals(): Totals {
+    const totals = { ...START_TOTALS };
+    const addMaterials = (amounts: Amounts) => {
+      for (const { id, amount } of listAmounts(amounts)) {
+        const total = totalOf(id);
+        if (total) totals[total] += amount;
+      }
+    };
+    addMaterials(this.amounts());
+    for (const upgrade of UPGRADES) {
+      const owned = Math.floor(this.owned()[upgrade.id]);
+      const empowered = this.empowered()[upgrade.id];
+      totals.bought += owned;
+      totals.empowered += empowered;
+      // The price of each one goes up by the same share, so this adds up all of them at once.
+      const growth = upgrade.costGrowth;
+      addMaterials(scaleAmounts(upgrade.baseCost, (growth ** owned - 1) / (growth - 1)));
+      for (const { mana, materials } of EMPOWERMENTS.slice(0, empowered)) {
+        const spent = scaleAmounts(upgrade.baseCost, materials);
+        addMaterials({ ...spent, mana: (upgrade.baseCost.mana ?? 0) * mana });
+      }
+    }
+    for (const { id, costs } of this.research) {
+      totals.researched += this.ranks()[id];
+      costs.slice(0, this.ranks()[id]).forEach(addMaterials);
+    }
+    for (const item of this.items.filter((item) => this.isCrafted(item))) {
+      const improvements = this.improvements()[item.id];
+      totals.crafted += 1;
+      totals.improved += improvements;
+      addMaterials(item.cost);
+      for (let level = 0; level < improvements; level++) {
+        addMaterials(scaleAmounts(item.cost, IMPROVEMENT_COST * IMPROVEMENT_COST_GROWTH ** level));
+      }
+      const current = this.enchanted()[item.id];
+      const enchantment = this.enchantments.find(({ id }) => id === current?.id);
+      if (!current || !enchantment) continue;
+      totals.enchanted += current.level;
+      enchantment.costs.slice(0, current.level).forEach(addMaterials);
+    }
+    return totals;
   }
 
   /** Moves the game on to the present and returns how many seconds that took. */
@@ -661,7 +749,7 @@ export class GameService {
     const normal = task.skill === 'refining' ? worked - rares : worked;
     const made: Amounts = { [task.produces]: roll(normal * this.taskYield(task)) };
     if (task.rare) made[task.rare.id] = rares;
-    this.add(made);
+    this.make(made);
 
     const xp = task.xp * (worked + (loops - worked) * FAILED_XP);
     this.addXp(task.skill, xp * this.multipliers().xp);
@@ -684,7 +772,7 @@ export class GameService {
   private produce(seconds: number): void {
     const made: Amounts = {};
     for (const { id, amount } of listAmounts(this.upgradeRates())) made[id] = amount * seconds;
-    this.add(made);
+    this.make(made);
   }
 
   /** How many times over the player could pay a cost. Something free gives Infinity. */
@@ -708,6 +796,12 @@ export class GameService {
       for (const { id, amount } of listAmounts(changes)) next[id] += sign * amount;
       return next;
     });
+  }
+
+  /** Adds resources that the player has just made, and counts them. */
+  private make(made: Amounts): void {
+    this.add(made);
+    this.totals.countMade(made);
   }
 
   private addLog(message: string): void {
@@ -735,6 +829,17 @@ function describeAmounts(amounts: Amounts): string {
     .filter(({ amount }) => amount > 0)
     .map(({ name, amount }) => `${formatAmount(amount)} ${name}`)
     .join(', ');
+}
+
+/** Reads a backup file, or returns null if the text isn't a save of this game. */
+function parseBackup(text: string): Partial<SaveData> | null {
+  try {
+    const data = JSON.parse(text);
+    const known = data?.version === 1 || data?.version === 2;
+    return known && typeof data.amounts === 'object' && data.amounts !== null ? data : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Returns the ids of the things in the list that the save also has. */

@@ -11,7 +11,39 @@
 </p>
 <button type="button" (click)="game.save()">Save now</button>
 
-<h2>Start again</h2>
+<h2>Backup</h2>
+<p>
+  Clearing your browser's data deletes your game. Keep a backup file, or use one to move your game
+  to another device.
+</p>
+@if (picked(); as file) {
+  <p>Load {{ file.name }}? It replaces the game you have now.</p>
+  <div class="buttons">
+    <button type="button" (click)="picked.set(null)">Keep my game</button>
+    <button type="button" class="danger" (click)="restore(file.text)">Load the backup</button>
+  </div>
+} @else {
+  <div class="buttons">
+    <button type="button" (click)="download()">Download a backup</button>
+    <!-- The browser's own file button can't be styled, so it is hidden and this one clicks it. -->
+    <button type="button" (click)="file.click()">Load a backup</button>
+  </div>
+}
+<input
+  #file
+  type="file"
+  accept=".json,application/json"
+  aria-label="Backup file"
+  hidden
+  (change)="pick(file)"
+/>
+<p role="status">{{ message() }}</p>
+
+<h2>Totals</h2>
+<p>Everything you have ever made. Spending things doesn't lower these.</p>
+<app-totals-list />
+
+<h2>Delete save</h2>
 @if (confirmingReset()) {
   <p>This deletes all your progress and can't be undone.</p>
   <div class="buttons">
@@ -19,5 +51,5 @@
     <button type="button" class="danger" (click)="reset()">Delete my progress</button>
   </div>
 } @else {
-  <button type="button" (click)="confirmingReset.set(true)">Reset game</button>
+  <button type="button" (click)="confirmingReset.set(true)">Delete save</button>
 }

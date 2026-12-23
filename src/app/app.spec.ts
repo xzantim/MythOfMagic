@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { GameService } from './game.service';
+import { TotalsService } from './totals.service';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -33,7 +34,7 @@ describe('App', () => {
     const game = TestBed.inject(GameService);
     game.toggleTask(game.tasks[0]);
     const tabs = compiled.querySelectorAll<HTMLButtonElement>('.tab');
-    expect(tabs.length).toBe(6);
+    expect(tabs.length).toBe(7);
     for (const tab of tabs) {
       tab.click();
       await fixture.whenStable();
@@ -74,12 +75,29 @@ describe('App', () => {
     game.xp.update((xp) => ({ ...xp, foraging: 400 })); // level 5
     const compiled = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
-    [...compiled.querySelectorAll<HTMLButtonElement>('.tab')][1].click();
+    [...compiled.querySelectorAll<HTMLButtonElement>('nav .tab')][1].click();
     await fixture.whenStable();
     const names = [...compiled.querySelectorAll('app-gather .card-name')].map((name) =>
       name.textContent?.trim(),
     );
     expect(names).toEqual(['Forage herbs', 'Forage moonpetals', 'Forage emberroots']);
     expect(compiled.querySelector('app-gather')?.textContent).toContain('Needs level 11');
+  });
+
+  it('should mark a new chapter until the player opens the Story tab', async () => {
+    const fixture = TestBed.createComponent(App);
+    const compiled = fixture.nativeElement as HTMLElement;
+    const nav = () => compiled.querySelector('nav')?.textContent;
+    await fixture.whenStable();
+    expect(nav()).not.toContain('New');
+
+    TestBed.inject(TotalsService).count('gathered', 100);
+    await fixture.whenStable();
+    expect(nav()).toContain('New');
+
+    [...compiled.querySelectorAll<HTMLButtonElement>('nav .tab')][5].click();
+    await fixture.whenStable();
+    expect(compiled.querySelector('main')?.textContent).toContain('Chapter 1: The first word');
+    expect(nav()).not.toContain('New');
   });
 });

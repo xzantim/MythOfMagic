@@ -12,6 +12,7 @@ import {
 } from './game.data';
 import { GameService } from './game.service';
 import { SAVE_KEY } from './save.service';
+import { StoryService } from './story.service';
 import { TotalsService } from './totals.service';
 
 describe('GameService', () => {
@@ -666,4 +667,22 @@ describe('GameService', () => {
       expect(game.amounts().mana).toBe(20);
     },
   );
+
+  it('should finish chapters in order, and keep them after everything is spent', () => {
+    const story = TestBed.inject(StoryService);
+    const counts = TestBed.inject(TotalsService);
+    counts.count('processed', 150); // chapter 2, but chapter 1 comes first
+    expect(story.finished()).toBe(0);
+    counts.count('gathered', 100);
+    vi.advanceTimersByTime(200);
+    expect(story.finished()).toBe(2);
+    expect(game.log()[0]).toContain('Chapter 2');
+
+    story.read.set(2);
+    game.save();
+    reopenAfter(0);
+    expect(TestBed.inject(StoryService).hasNew()).toBe(false);
+    game.reset();
+    expect(TestBed.inject(StoryService).finished()).toBe(0);
+  });
 });

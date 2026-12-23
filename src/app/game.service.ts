@@ -50,6 +50,7 @@ import {
 } from './game.data';
 import { convertVersion1 } from './save-conversion';
 import { SaveService } from './save.service';
+import { StoryService } from './story.service';
 import { START_TOTALS, Totals, TotalsService, totalOf } from './totals.service';
 
 /** What is written to local storage. */
@@ -73,6 +74,7 @@ interface SaveData {
   improvements: Record<ItemId, number>;
   enchanted: EnchantedItems;
   totals: Totals;
+  chaptersRead: number;
 }
 
 /** The item in each slot, or null if the slot is empty. */
@@ -104,6 +106,7 @@ const START_LOG = 'A wisp drifts in from the dark...';
 export class GameService {
   private readonly saves = inject(SaveService);
   private readonly totals = inject(TotalsService);
+  private readonly story = inject(StoryService);
 
   readonly resources = RESOURCES;
   readonly skills = SKILLS;
@@ -201,6 +204,8 @@ export class GameService {
 
   /** The moment the game has been played up to. */
   private lastTick = Date.now();
+  /** How many finished chapters the log has mentioned. */
+  private chaptersLogged = 0;
 
   constructor() {
     this.load();
@@ -238,6 +243,7 @@ export class GameService {
       improvements: this.improvements(),
       enchanted: this.enchanted(),
       totals: this.totals.totals(),
+      chaptersRead: this.story.read(),
     };
   }
 
@@ -283,6 +289,8 @@ export class GameService {
     this.improvements.set(START_IMPROVEMENTS);
     this.enchanted.set({});
     this.totals.totals.set(START_TOTALS);
+    this.story.read.set(0);
+    this.chaptersLogged = 0;
     this.log.set([START_LOG]);
   }
 
@@ -634,7 +642,11 @@ export class GameService {
       data.totals ? readNumbers(START_TOTALS, data.totals) : this.estimateTotals(),
     );
 
+    this.story.read.set(Math.min(readNumber(data.chaptersRead, 0), this.story.finished()));
+    this.chaptersLogged = this.story.finished();
+
     const before = this.amounts();
+    const chaptersBefore = this.story.finished();
     const levelsBefore = this.levels();
     this.lastTick = readNumber(data.savedAt, Date.now());
     this.lastSaved.set(this.lastTick);
@@ -654,6 +666,7 @@ export class GameService {
       const { level } = this.levels()[id];
       if (level > levelsBefore[id].level) gains.push(`${name} level ${level}`);
     }
+    if (this.story.finished() > chaptersBefore) gains.push('a new chapter of the story');
     this.log.set([
       `${welcome} You were away for ${describeTime(secondsAway)}: ${gains.join(', ') || 'nothing gained'}.`,
     ]);
@@ -716,6 +729,10 @@ export class GameService {
     this.produce(seconds);
     this.work(seconds);
     this.lastTick = now;
+    if (this.story.finished() > this.chaptersLogged) {
+      this.chaptersLogged = this.story.finished();
+      this.addLog(`Chapter ${this.chaptersLogged} is written. Read it on the Story tab.`);
+    }
     return seconds;
   }
 

@@ -411,7 +411,6 @@ export const IMPROVEMENT_STEP = 0.1;
 export const IMPROVEMENT_COST = 0.3;
 export const IMPROVEMENT_COST_GROWTH = 1.15;
 
-export const MAX_LEVEL = 99;
 const FIRST_LEVEL_XP = 80;
 const LEVEL_XP_GROWTH = 1.1;
 
@@ -901,15 +900,18 @@ export interface LevelProgress {
   xpNeeded: number | null;
 }
 
-/** Works out a skill's level from its total experience. Each level needs 10% more than the last. */
-export function levelProgress(xp: number): LevelProgress {
+/**
+ * Works out a skill's level from its total experience, up to the highest level allowed. Each level
+ * needs 10% more than the last.
+ */
+export function levelProgress(xp: number, levelCap: number): LevelProgress {
   let xpIntoLevel = xp;
-  for (let level = 1; level < MAX_LEVEL; level++) {
+  for (let level = 1; level < levelCap; level++) {
     const xpNeeded = Math.round(FIRST_LEVEL_XP * LEVEL_XP_GROWTH ** (level - 1));
     if (xpIntoLevel < xpNeeded) return { level, xpIntoLevel, xpNeeded };
     xpIntoLevel -= xpNeeded;
   }
-  return { level: MAX_LEVEL, xpIntoLevel, xpNeeded: null };
+  return { level: levelCap, xpIntoLevel, xpNeeded: null };
 }
 
 /** Multiplies every amount in a cost, and rounds up to whole numbers. */

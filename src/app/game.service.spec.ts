@@ -11,7 +11,10 @@ import {
   levelProgress,
 } from './game.data';
 import { GameService } from './game.service';
+import { BOOSTS, SEALS } from './prestige.data';
+import { PrestigeService } from './prestige.service';
 import { SAVE_KEY } from './save.service';
+import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
 import { TotalsService } from './totals.service';
 
@@ -175,8 +178,8 @@ describe('GameService', () => {
   const item = (id: ItemId) => game.items.find((item) => item.id === id)!;
 
   it('should need 10% more XP for each level', () => {
-    expect(levelProgress(79)).toEqual({ level: 1, xpIntoLevel: 79, xpNeeded: 80 });
-    expect(levelProgress(80)).toEqual({ level: 2, xpIntoLevel: 0, xpNeeded: 88 });
+    expect(levelProgress(79, 99)).toEqual({ level: 1, xpIntoLevel: 79, xpNeeded: 80 });
+    expect(levelProgress(80, 99)).toEqual({ level: 2, xpIntoLevel: 0, xpNeeded: 88 });
   });
 
   it('should unlock the next tier by levelling up a skill', () => {
@@ -563,7 +566,7 @@ describe('GameService', () => {
   });
 
   it('should stop at level 99', () => {
-    expect(levelProgress(1e12)).toMatchObject({ level: 99, xpNeeded: null });
+    expect(levelProgress(1e12, 99)).toMatchObject({ level: 99, xpNeeded: null });
   });
 
   it('should offer the item after the best one made', () => {
@@ -751,5 +754,95 @@ describe('GameService', () => {
       queue: [null, { taskId: 'x' }, { taskId: 'gather.log1', loops: -1 }],
     });
     expect(game.activeTask()?.id ?? game.queue()[0].taskId).toBe('gather.log1');
+  });
+
+  /** Gets the run to where the first seals can open: every skill at a level, and the chapters. */
+  function reach(xp: number, chapters: number): void {
+    game.xp.set({ foraging: xp, woodcutting: xp, mining: xp, refining: xp, processing: xp });
+    const counts = TestBed.inject(TotalsService);
+    for (const { goal } of CHAPTERS.slice(0, chapters)) {
+      if (counts.totals()[goal.total] < goal.amount) counts.count(goal.total, goal.amount);
+    }
+  }
+  const prestige = () => TestBed.inject(PrestigeService);
+  const LEVEL_55 = 137_000;
+
+  it('should not rewrite the myth before every skill and the story are ready', () => {
+    reach(LEVEL_55, 4);
+    game.rewrite();
+    reach(LEVEL_55, 5);
+    game.xp.update((xp) => ({ ...xp, mining: 0 }));
+    game.rewrite();
+    expect(prestige().rewrites()).toBe(0);
+    expect(game.levels().foraging.level).toBe(55);
+  });
+
+  it('should start a new run, but keep seals, glyphs, totals and the story', () => {
+    giveEverything();
+    game.craft(item('staff1'));
+    game.buy(game.upgrades[0]);
+    game.learn(game.research[0]);
+    game.addToQueue(task('gather.log1'), 10);
+    game.addToQueue(task('gather.log1'), 10);
+    reach(LEVEL_55, 5);
+    TestBed.inject(TotalsService).count('mana', 1.6e9); // 16 times 100M is worth 3 x 2 glyphs
+    const made = totals();
+    expect(game.sealsReady()).toBe(1);
+    game.rewrite();
+
+    expect(game.amounts()).toMatchObject({ mana: 0, plant1: 0, bar1: 0, amber: 0 });
+    expect(game.owned().wisp).toBe(0);
+    expect(game.crafted()).toEqual([]);
+    expect(game.equipped().hand).toBe(null);
+    expect(game.ranks().herbLore).toBe(0);
+    expect(game.levels().mining.level).toBe(1);
+    expect(game.activeTask()).toBe(null);
+    expect(game.queue()).toEqual([]);
+    expect(totals()).toEqual(made);
+    expect(TestBed.inject(StoryService).finished()).toBe(5);
+    expect(prestige().seals()).toBe(1);
+    expect(prestige().glyphs()).toBe(6);
+
+    reopenAfter(0);
+    expect(prestige().rewrites()).toBe(1);
+    expect(prestige().glyphs()).toBe(6);
+    expect(totals()).toEqual(made);
+    game.reset();
+    expect(prestige().save()).toMatchObject({ rewrites: 0, seals: 0, glyphsEarned: 0 });
+  });
+
+  it('should open every seal that the run has earned, and pay for the same mana only once', () => {
+    reach(1e7, 7);
+    TestBed.inject(TotalsService).count('mana', 1e8);
+    game.rewrite();
+    expect(prestige().seals()).toBe(2);
+    expect(prestige().glyphsEarned()).toBe(3);
+    reach(1e7, 7);
+    expect(prestige().glyphsWaiting()).toBe(0);
+  });
+
+  it('should multiply what the player already has when they buy boosts', () => {
+    prestige().glyphsEarned.set(5);
+    const [insight, resonance, haste, bounty] = BOOSTS;
+    prestige().buy(insight);
+    prestige().buy(resonance);
+    prestige().buy(haste);
+    prestige().buy(bounty);
+    prestige().buy(insight); // the second rank costs 2, and 1 is left
+    expect(prestige().glyphs()).toBe(1);
+    game.ranks.update((ranks) => ({ ...ranks, attunement: 4 }));
+    expect(game.multipliers().magic).toBe(3); // (1 + 4 x 0.25) x 1.5
+    expect(game.multipliers()).toMatchObject({ xp: 1.25, taskSpeed: 1.1 });
+    expect(game.taskYield(task('gather.log1'))).toBe(1.1);
+  });
+
+  it('should ignore damaged prestige data', () => {
+    openSave({
+      version: 2,
+      amounts: {},
+      prestige: { seals: 99, glyphsEarned: 'x', boosts: { insight: 99, haste: -1 } },
+    });
+    expect(prestige().seals()).toBe(SEALS.length);
+    expect(prestige().boosts()).toEqual({ insight: 10, resonance: 0, haste: 0, bounty: 0 });
   });
 });

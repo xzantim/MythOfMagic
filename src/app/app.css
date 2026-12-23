@@ -62,6 +62,12 @@ nav {
   font-weight: 600;
 }
 
+/* Takes the player to the Rewrite area. */
+.seal {
+  width: 100%;
+  margin-bottom: 0.75rem;
+}
+
 .mana-line {
   display: none;
 }

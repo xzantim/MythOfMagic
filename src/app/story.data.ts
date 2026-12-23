@@ -64,4 +64,23 @@ export const CHAPTERS: Chapter[] = [
       'The Unwriter reads it too. For the first time, it seems unsure.',
     ],
   },
+  {
+    title: 'The second telling',
+    goal: { total: 'crafted', amount: 80 },
+    text: [
+      'You know this staff. Your hands knew the shape of it before the wood did. You have made it before, in a telling that nobody else remembers.',
+      'The old woman at the fire squints at you. “Have we met?” she asks. You say yes. You say it was a long time ago, and that it was tonight.',
+      'In the margin the small handwriting has changed. It no longer says “Please”. It says: “Go on.”',
+    ],
+  },
+  {
+    title: 'Whose hand',
+    goal: { total: 'refined', amount: 2_000 },
+    text: [
+      'With enough essence the scraped pages give up nearly everything. There were eight tellings before yours. Eight makers, eight valleys full of lights, eight endings.',
+      'Every one of them is in the same handwriting, and it is the hand from the margin.',
+      'You carry the book out past the last lamp and hold it up to the dark. “You were a maker,” you say. “You were the first.”',
+      'It is a long while before the Unwriter answers. “I wrote it so well,” it says, “that I could not bear how it ended.”',
+    ],
+  },
 ];

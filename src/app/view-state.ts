@@ -5,6 +5,7 @@ export type MagicArea = 'actions' | 'upgrades';
 export type GatherArea = 'gather' | 'refine' | 'process';
 export type EquipmentArea = 'equipment' | 'crafting';
 export type CraftingArea = 'make' | 'improve' | 'enchant';
+export type StoryArea = 'chapters' | 'rewrite';
 export type Batch = '1' | '10' | 'max';
 export type TapMode = 'start' | 'queue';
 export type QueueLoops = '10' | '100' | '1000' | 'all';
@@ -21,6 +22,7 @@ export class ViewState {
   readonly buildingLine = signal<BuildingLineId>('garden');
   readonly equipmentArea = signal<EquipmentArea>('equipment');
   readonly craftingArea = signal<CraftingArea>('make');
+  readonly storyArea = signal<StoryArea>('chapters');
   /** Whether tapping a task starts it now or adds it to the queue. */
   readonly tapMode = signal<TapMode>('start');
   readonly queueLoops = signal<QueueLoops>('100');

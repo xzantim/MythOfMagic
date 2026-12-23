@@ -48,6 +48,7 @@ import {
   listAmounts,
   scaleAmounts,
 } from './game.data';
+import { PrestigeData, PrestigeService } from './prestige.service';
 import { convertVersion1 } from './save-conversion';
 import { SaveService } from './save.service';
 import { StoryService } from './story.service';
@@ -80,6 +81,7 @@ interface SaveData {
   queue: QueuedTask[];
   repeatQueue: boolean;
   queuePaused: boolean;
+  prestige: PrestigeData;
 }
 
 /** A task that waits for its turn, and how many loops to do. null means no limit. */
@@ -119,6 +121,7 @@ export class GameService {
   private readonly saves = inject(SaveService);
   private readonly totals = inject(TotalsService);
   private readonly story = inject(StoryService);
+  private readonly prestige = inject(PrestigeService);
 
   readonly resources = RESOURCES;
   readonly skills = SKILLS;
@@ -174,15 +177,23 @@ export class GameService {
   /** Each skill's level, and how far it is towards the next one. */
   readonly levels = computed(() => {
     const xp = this.xp();
-    return Object.fromEntries(this.skills.map(({ id }) => [id, levelProgress(xp[id])])) as Record<
-      SkillId,
-      LevelProgress
-    >;
+    const cap = this.prestige.levelCap();
+    return Object.fromEntries(
+      this.skills.map(({ id }) => [id, levelProgress(xp[id], cap)]),
+    ) as Record<SkillId, LevelProgress>;
   });
+  readonly lowestLevel = computed(() =>
+    Math.min(...this.skills.map(({ id }) => this.levels()[id].level)),
+  );
+
+  /** How many seals rewriting the myth now would open. */
+  readonly sealsReady = computed(() => this.prestige.sealsReady(this.lowestLevel()));
+  readonly canRewrite = computed(() => this.prestige.canRewrite(this.lowestLevel()));
 
   /**
    * What each kind of output is multiplied by: 1 plus the bonuses from finished research,
-   * equipped items and their enchantments. Angular works this out again only when one of those changes.
+   * equipped items and their enchantments. The boosts from glyphs then multiply that sum, so they
+   * stay useful however large it gets. Angular works this out again only when one of those changes.
    */
   readonly multipliers = computed(() => {
     const totals: Record<BonusId, number> = {
@@ -211,6 +222,12 @@ export class GameService {
       const extra = this.enchantmentBonus(item);
       if (extra) add(extra);
     }
+    const boosts = this.prestige.multipliers();
+    totals.xp *= boosts.insight;
+    totals.taskSpeed *= boosts.haste;
+    totals.magic *= boosts.resonance;
+    totals.herbalism *= boosts.resonance;
+    totals.buildings *= boosts.resonance;
     return totals;
   });
 
@@ -276,6 +293,7 @@ export class GameService {
       queue: this.queue(),
       repeatQueue: this.repeatQueue(),
       queuePaused: this.queuePaused(),
+      prestige: this.prestige.save(),
     };
   }
 
@@ -306,8 +324,31 @@ export class GameService {
     this.save();
   }
 
-  /** Sets everything back to how a new game starts. */
+  /** Ends the run, collects what it was worth, and starts the next one. */
+  rewrite(): void {
+    if (!this.canRewrite()) return;
+
+    const sealsBefore = this.prestige.seals();
+    const glyphs = this.prestige.glyphsWaiting();
+    this.prestige.collect(this.lowestLevel());
+    this.clearRun();
+    const opened = this.prestige.seals() - sealsBefore;
+    const seals = opened === 0 ? '' : opened === 1 ? ' and a seal' : ` and ${opened} seals`;
+    this.addLog(`You rewrite the myth, for ${formatAmount(glyphs)} glyphs${seals}.`);
+    this.save();
+  }
+
+  /** Sets everything back to how a new game starts, for ever. */
   private clear(): void {
+    this.clearRun();
+    this.totals.totals.set(START_TOTALS);
+    this.story.read.set(0);
+    this.chaptersLogged = 0;
+    this.prestige.load(null);
+  }
+
+  /** Sets back only what belongs to one run. */
+  private clearRun(): void {
     this.amounts.set(START_AMOUNTS);
     this.owned.set(START_OWNED);
     this.empowered.set(START_OWNED);
@@ -321,9 +362,6 @@ export class GameService {
     this.equipped.set(START_EQUIPPED);
     this.improvements.set(START_IMPROVEMENTS);
     this.enchanted.set({});
-    this.totals.totals.set(START_TOTALS);
-    this.story.read.set(0);
-    this.chaptersLogged = 0;
     this.log.set([START_LOG]);
   }
 
@@ -453,7 +491,12 @@ export class GameService {
   }
 
   /** How much a loop that works makes on average. 1.35 means a 35% chance of an extra one. */
-  taskYield({ skill }: Task): number {
+  taskYield(task: Task): number {
+    return this.baseYield(task) * this.prestige.multipliers().bounty;
+  }
+
+  /** The same, before the boost from glyphs. */
+  private baseYield({ skill }: Task): number {
     const bonuses = this.multipliers();
     if (skill === 'refining') return bonuses.refining;
     if (skill === 'processing') {
@@ -677,6 +720,7 @@ export class GameService {
         ? 'Welcome back.'
         : 'Welcome back. The game has grown, and some things have new names. You kept everything.';
 
+    this.prestige.load(data.prestige); // first, because it decides how high levels can go
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
     const empowered = readNumbers(START_OWNED, data.empowered);

@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { CHALLENGES, CHALLENGES_CHAPTER, CHALLENGE_LEVEL, ChallengeId } from './challenges.data';
 import { DEEDS, Deed } from './deeds.data';
+import { FamiliarService } from './familiar.service';
 import { SKILLS, xpForLevel } from './game.data';
 import {
   FIRST_FOLIOS_KEPT,
@@ -97,6 +98,7 @@ const START_BOOSTS: Record<BoostId, number> = { insight: 0, resonance: 0, haste:
 export class PrestigeService {
   private readonly totals = inject(TotalsService).totals;
   private readonly story = inject(StoryService);
+  private readonly familiars = inject(FamiliarService);
 
   /** How many times the player has started again. */
   readonly rewrites = signal(0);
@@ -224,7 +226,7 @@ export class PrestigeService {
     ),
   );
 
-  /** Everything that this run's path and challenge change, and the finished paths. */
+  /** Everything that this run's path and challenge change, and what stays for ever. */
   readonly effects = computed(() =>
     combineEffects([
       this.currentPath()?.effects ?? {},
@@ -233,6 +235,7 @@ export class PrestigeService {
       ...this.ritualEffects(),
       { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },
       this.deedEffects(),
+      this.familiars.effects(),
       ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ reward }) => reward),
     ]),
   );

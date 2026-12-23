@@ -26,6 +26,9 @@ export interface DeedState {
   outfitTier: number;
   /** The mastery levels of all the materials together. */
   masteryLevels: number;
+  /** How many familiars the player has found, and the level of the best one. */
+  familiars: number;
+  familiarLevel: number;
   /** How long this run has lasted, or Infinity if that isn't known. */
   runSeconds: number;
 }
@@ -96,6 +99,7 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('wisp1', 'A light that follows', 'Catch a wandering wisp', 1, total('caught'), 'magic', 3, 'mana from Magic'),
   earlyDeed('process10', 'Sawdust', 'Process 10 materials', 10, total('processed'), 'processing', 2, 'processed'),
   earlyDeed('craft1', 'Made by hand', 'Craft an item', 1, total('crafted'), 'xp', 1, 'skill XP'),
+  earlyDeed('familiar1', 'Not alone', 'Find a familiar', 1, ({ familiars }) => familiars, 'xp', 1, 'skill XP'),
   earlyDeed('refine1', 'What is left', 'Refine a drop of essence', 1, total('refined'), 'refining', 2, 'essence'),
   earlyDeed('research1', 'A first question', 'Learn a rank of research', 1, total('researched'), 'xp', 1, 'skill XP'),
   earlyDeed('every5', 'A bit of everything', 'Get every skill to level 5', 5, ({ lowestLevel }) => lowestLevel, 'taskSpeed', 1, 'task speed'),
@@ -168,6 +172,14 @@ export const DEEDS: Deed[] = [
     folios: 3,
     goal: 5,
     have: ({ rewrites }) => rewrites,
+  },
+  {
+    id: 'familiar20',
+    name: 'Grown up together',
+    description: 'Get a familiar to level 20',
+    folios: 3,
+    goal: 20,
+    have: ({ familiarLevel }) => familiarLevel,
   },
   quickDeed('Swift chapters', 89, 6, 3),
   {
@@ -242,6 +254,14 @@ export const DEEDS: Deed[] = [
     folios: 5,
     goal: 1_500,
     have: ({ masteryLevels }) => masteryLevels,
+  },
+  {
+    id: 'familiars12',
+    name: 'A full house',
+    description: 'Find all 12 familiars',
+    folios: 5,
+    goal: 12,
+    have: ({ familiars }) => familiars,
   },
   quickDeed('In one sitting', 160, 16, 5),
   {

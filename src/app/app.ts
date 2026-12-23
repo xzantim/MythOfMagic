@@ -5,6 +5,7 @@ import { Buildings } from './buildings';
 import { Celebrations } from './celebrations';
 import { Cost } from './cost';
 import { Equipment } from './equipment';
+import { FamiliarService } from './familiar.service';
 import { BONUS_NAMES, FAMILIES, RESOURCE_NAMES, Resource } from './game.data';
 import { GameService } from './game.service';
 import { Gather } from './gather';
@@ -49,8 +50,9 @@ const TIERS_SHOWN = 2;
 })
 export class App {
   protected readonly game = inject(GameService);
-  protected readonly story = inject(StoryService);
+  private readonly story = inject(StoryService);
   private readonly prestige = inject(PrestigeService);
+  protected readonly familiars = inject(FamiliarService);
   protected readonly title = signal('Myth of Magic');
 
   /** The tabs in the bar. Settings has a button beside the title instead, to leave room. */
@@ -70,7 +72,11 @@ export class App {
     this.activeTab.set('Story');
   }
 
-  protected readonly hasNewDeeds = this.prestige.hasNewDeeds;
+  /** The tabs that have something new for the player. */
+  protected isNew(tab: Tab): boolean {
+    if (tab === 'Story') return this.story.hasNew() || this.prestige.hasNewDeeds();
+    return tab === 'Equipment' && this.familiars.hasNew();
+  }
 
   /** What the folded panel on a phone says about what is inside. */
   protected readonly panelSummary = computed(() => {

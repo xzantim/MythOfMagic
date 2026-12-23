@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CelebrationService } from './celebration.service';
 import { CHALLENGES } from './challenges.data';
 import { DEEDS } from './deeds.data';
+import { FAMILIARS, MAX_FAMILIAR_LEVEL, familiarLevel, travelForLevel } from './familiars.data';
+import { FamiliarService } from './familiar.service';
 import {
   BONUS_NAMES,
   BonusId,
@@ -788,7 +790,8 @@ describe('GameService', () => {
     });
     expect([...saved.pacts].sort()).toEqual(['hearth', 'memory']);
     expect([...saved.deedsDone].sort()).toEqual(
-      ['rewrite1', 'ritual10', 'studies12', 'path1', 'challenge1', 'quick55'].sort(),
+      // The cat comes with the first rewrite, and that finishes the deed for a familiar.
+      ['rewrite1', 'ritual10', 'studies12', 'path1', 'challenge1', 'quick55', 'familiar1'].sort(),
     );
   });
 
@@ -1308,7 +1311,8 @@ describe('GameService', () => {
     expect(prestige().effects().gathering).toBe(1);
 
     vi.advanceTimersByTime(10 * 60_000 + 1_000);
-    expect(game.multipliers()).toMatchObject({ taskSpeed: 1.5, xp: 1 });
+    // The cat came with the rewrite, and the deed for a familiar gives 1% XP.
+    expect(game.multipliers()).toMatchObject({ taskSpeed: 1.5, xp: 1.01 });
     game.save();
     reopenAfter(10 * 60_000);
     expect(game.multipliers().taskSpeed).toBe(1);
@@ -1514,6 +1518,103 @@ describe('GameService', () => {
     expect(TestBed.inject(CelebrationService).shown()).toEqual([]);
   });
 
+  const familiars = () => TestBed.inject(FamiliarService);
+
+  it('should find a familiar after enough work near its home, and take the first one along', () => {
+    game.xp.update((xp) => ({ ...xp, foraging: xpForLevel(4) }));
+    expect(familiars().search('foraging', 4, 1e6)).toEqual([]); // the level is too low
+    expect(familiars().search('foraging', 5, 2_300)).toEqual([]);
+    expect(
+      familiars()
+        .search('foraging', 5, 100)
+        .map(({ id }) => id),
+    ).toEqual(['hedgehog']);
+    expect(familiars().companionId()).toBe('hedgehog');
+    expect(familiars().hasNew()).toBe(true);
+
+    vi.mocked(Math.random).mockReturnValue(0.999); // a lucky moment
+    expect(
+      familiars()
+        .search('mining', 5, 100)
+        .map(({ id }) => id),
+    ).toEqual(['bat']);
+    expect(familiars().companionId()).toBe('hedgehog');
+    expect(familiars().search('mining', 44, 1e6)).toEqual([]);
+  });
+
+  it('should let only the companion help and learn', () => {
+    const herbs = task('gather.plant1');
+    familiars().load({ found: ['hedgehog', 'spider'], companion: 'hedgehog' });
+    expect(game.taskYield(herbs)).toBeCloseTo(1.01);
+    game.toggleTask(herbs);
+    vi.advanceTimersByTime(240_500);
+    expect(familiars().level('hedgehog')).toBe(2);
+    expect(familiars().level('spider')).toBe(1);
+    expect(game.log().join()).toContain('Hedgehog is now level 2.');
+
+    const [, second] = FAMILIARS[0].traits;
+    expect(familiars().traitBonus(FAMILIARS[0], second, 9)).toBe(0);
+    expect(familiars().traitBonus(FAMILIARS[0], second, 10)).toBeCloseTo(0.2);
+
+    const price = game.craftCost(item('staff1')).mana!;
+    familiars().toggle(FAMILIARS.find(({ id }) => id === 'spider')!);
+    expect(game.craftCost(item('staff1')).mana).toBe(Math.ceil(price / 1.01));
+    familiars().toggle(FAMILIARS.find(({ id }) => id === 'spider')!);
+    expect(familiars().companion()).toBe(null);
+    familiars().toggle(FAMILIARS.find(({ id }) => id === 'owl')!); // not found yet
+    expect(familiars().companion()).toBe(null);
+  });
+
+  it('should keep the familiars in a save and through a rewrite', () => {
+    familiars().load({
+      found: ['bat'],
+      companion: 'bat',
+      travelled: { bat: travelForLevel(12) },
+      seen: 1,
+    });
+    game.save();
+    reopenAfter(1_000);
+    expect(familiars().companionId()).toBe('bat');
+    expect(familiars().level('bat')).toBe(12);
+    reach(LEVEL_55, 5);
+    game.rewrite();
+    vi.advanceTimersByTime(1_000);
+    expect(familiars().found()).toEqual(['bat', 'cat']); // the cat comes with the first rewrite
+    expect(familiars().level('bat')).toBe(12);
+    TestBed.inject(TotalsService).count('caught', 10);
+    vi.advanceTimersByTime(1_000);
+    expect(familiars().found()).toContain('moth');
+    game.reset();
+    expect(familiars().found()).toEqual([]);
+  });
+
+  it('should say in the welcome-back card that a familiar was found', () => {
+    game.toggleTask(game.tasks[0]);
+    game.xp.update((xp) => ({ ...xp, foraging: xpForLevel(5) }));
+    game.save();
+    reopenAfter(3_600_000);
+    expect(game.awayReport()?.familiars).toEqual(['Hedgehog']);
+  });
+
+  it('should ignore a damaged save of the familiars', () => {
+    const load = (saved: unknown) => familiars().load(saved as never);
+    load({ found: ['bat', 'bat', 'unicorn', 7], companion: 'owl', travelled: { bat: 'far' } });
+    expect(familiars().found()).toEqual(['bat']);
+    expect(familiars().companion()).toBe(null);
+    expect(familiars().level('bat')).toBe(1);
+    load(7);
+    expect(familiars().found()).toEqual([]);
+  });
+
+  it('should level familiars up to the highest level', () => {
+    expect(familiarLevel(0)).toBe(1);
+    for (const level of [2, 10, MAX_FAMILIAR_LEVEL]) {
+      expect(familiarLevel(travelForLevel(level))).toBe(level);
+      expect(familiarLevel(travelForLevel(level) - 1)).toBe(level - 1);
+    }
+    expect(familiarLevel(1e12)).toBe(MAX_FAMILIAR_LEVEL);
+  });
+
   it('should only give a quick deed in a run that it has timed from the start', () => {
     prestige().rewrites.set(1);
     reach(LEVEL_55, 5);
@@ -1550,6 +1651,8 @@ describe('GameService', () => {
       slotsFilled: game.slots.length,
       outfitTier: 11,
       masteryLevels: MATERIALS.length * MAX_MASTERY,
+      familiars: FAMILIARS.length,
+      familiarLevel: MAX_FAMILIAR_LEVEL,
       runSeconds: 0,
     };
     for (const deed of DEEDS) expect(deed.have(everything)).toBeGreaterThanOrEqual(deed.goal);

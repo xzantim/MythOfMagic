@@ -25,7 +25,7 @@
       >
         <app-tab-icon [tab]="tab" />
         <span>{{ tab }}</span>
-        @if (tab === 'Story' && (story.hasNew() || hasNewDeeds())) {
+        @if (isNew(tab)) {
           <span class="new">New</span>
         }
       </button>
@@ -43,6 +43,9 @@
   <section class="active-task" aria-label="Active task">
     @if (game.activeTask(); as task) {
       <span class="task-name">
+        @if (familiars.companion(); as companion) {
+          <span class="companion" [title]="companion.name">{{ companion.picture }}</span>
+        }
         {{ task.name }}
         @if (game.loopsLeft(); as left) {
           ({{ left | amount }} left)

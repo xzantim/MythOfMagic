@@ -8,6 +8,8 @@ import {
   STEADY_REFINE_SUCCESS,
 } from './challenges.data';
 import { DEEDS, DeedState } from './deeds.data';
+import { FamiliarData, FamiliarService } from './familiar.service';
+import { FAMILIARS, Familiar, SECOND_TRAIT_LEVEL } from './familiars.data';
 import {
   Action,
   Amounts,
@@ -112,6 +114,7 @@ interface SaveData {
   prestige: PrestigeData;
   wisps: WispData;
   mastery: MasteryData;
+  familiars: FamiliarData;
 }
 
 /** A task that waits for its turn, and how many loops to do. null means no limit. */
@@ -128,6 +131,8 @@ export interface AwayReport {
   materials: { name: string; gained: number }[];
   levels: { name: string; from: number; to: number }[];
   chapters: number;
+  /** The names of the familiars that the player found. */
+  familiars: string[];
   /** The task that was going when the player left, if any, and how it went. */
   task: { name: string; stillWorking: boolean; idleSeconds: number } | null;
 }
@@ -139,6 +144,7 @@ interface Departure {
   manaMade: number;
   levels: Record<SkillId, LevelProgress>;
   chapters: number;
+  familiars: number;
   task: Task | null;
 }
 
@@ -185,6 +191,7 @@ export class GameService {
   private readonly prestige = inject(PrestigeService);
   private readonly wisps = inject(WispService);
   private readonly mastery = inject(MasteryService);
+  private readonly familiars = inject(FamiliarService);
   private readonly celebrations = inject(CelebrationService);
 
   readonly resources = RESOURCES;
@@ -301,6 +308,8 @@ export class GameService {
       leastRare: Math.min(...rares),
       ...this.itemState(),
       masteryLevels: this.mastery.total(),
+      familiars: this.familiars.found().length,
+      familiarLevel: this.familiars.highestLevel(),
       runSeconds: this.prestige.knowsRunStart() ? this.prestige.runSeconds() : Infinity,
     };
   });
@@ -438,6 +447,7 @@ export class GameService {
       prestige: this.prestige.save(),
       wisps: this.wisps.save(),
       mastery: this.mastery.save(),
+      familiars: this.familiars.save(),
     };
   }
 
@@ -492,6 +502,7 @@ export class GameService {
     this.prestige.load(null); // first, because it decides what a run starts with
     this.wisps.load(null);
     this.mastery.load(null);
+    this.familiars.load(null);
     this.clearRun();
     this.totals.totals.set(START_TOTALS);
     this.story.read.set(0);
@@ -1049,6 +1060,7 @@ export class GameService {
     this.prestige.load(data.prestige); // first, because it decides how high levels can go
     this.wisps.load(data.wisps);
     this.mastery.load(data.mastery);
+    this.familiars.load(data.familiars);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
     const empowered = readNumbers(START_OWNED, data.empowered);
@@ -1123,6 +1135,7 @@ export class GameService {
       manaMade: this.totals.totals().mana,
       levels: this.levels(),
       chapters: this.story.finished(),
+      familiars: this.familiars.found().length,
       task: this.activeTask(),
     };
     this.idleSeconds = 0;
@@ -1157,6 +1170,10 @@ export class GameService {
         }))
         .filter(({ from, to }) => to > from),
       chapters: this.story.finished() - left.chapters,
+      familiars: this.familiars
+        .found()
+        .slice(left.familiars)
+        .map((id) => FAMILIARS.find((each) => each.id === id)!.name),
       task: left.task && {
         name: left.task.name,
         stillWorking: this.activeTask() !== null,
@@ -1226,6 +1243,7 @@ export class GameService {
     this.catchingUp = seconds >= AWAY_SECONDS || document.visibilityState === 'hidden';
     this.advance(seconds);
     this.autoBuy();
+    this.greet(this.familiars.welcome(this.deedState()));
     this.finishDeeds();
     this.lastTick = now;
     if (this.story.finished() > this.chaptersLogged) {
@@ -1329,8 +1347,36 @@ export class GameService {
     }
   }
 
+  /** Lets the companion learn from some work, and looks for familiars that live near it. */
+  private meetFamiliars(task: Task, seconds: number): void {
+    const grown = this.familiars.travel(seconds);
+    if (grown) {
+      const level = this.familiars.level(grown.id);
+      const text =
+        level === SECOND_TRAIT_LEVEL ? `Now it helps with ${grown.traits[1].text} too.` : '';
+      this.addLog(`${grown.name} is now level ${level}. ${text}`.trim());
+      this.celebrate(`familiar.${grown.id}`, `${grown.picture} ${grown.name} level ${level}`, text);
+    }
+    const { level } = this.levels()[task.skill];
+    this.greet(this.familiars.search(task.skill, level, seconds));
+  }
+
+  /** Tells the player about the familiars that they have just found. */
+  private greet(familiars: Familiar[]): void {
+    for (const { id, name, picture } of familiars) {
+      this.addLog(`You found a familiar: ${name}. It waits on the Equipment tab.`);
+      this.celebrate(
+        `found.${id}`,
+        `${picture} ${name}`,
+        'A new familiar! See it on the Equipment tab.',
+        true,
+      );
+    }
+  }
+
   /** Pays out some finished loops of a task. */
   private finishLoops(task: Task, loops: number): void {
+    const seconds = loops * this.loopSeconds(task); // now, because a new level can change the speed
     if (task.cost) this.pay(scaleAmounts(task.cost, loops));
     const worked = roll(loops * this.successChance(task));
     const rares = roll(worked * this.rareChance(task));
@@ -1343,6 +1389,7 @@ export class GameService {
     const xp = task.xp * (worked + (loops - worked) * FAILED_XP);
     this.addXp(task.skill, xp * this.multipliers().xp);
     this.practise(task, loops);
+    this.meetFamiliars(task, seconds);
     this.lastResult.set(worked === 0 ? 'failed' : `+${describeAmounts(made)}`);
     if (task.rare && rares > 0) {
       this.addLog(`A rare find: ${describeAmounts({ [task.rare.id]: rares })}!`);

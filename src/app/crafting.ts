@@ -1,31 +1,33 @@
 import { PercentPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { ActionCards } from './action-cards';
 import { Cost } from './cost';
 import { BONUS_NAMES, ItemId } from './game.data';
 import { GameService } from './game.service';
+import { Switch } from './switch';
+import { CraftingArea, ViewState } from './view-state';
 
-/** The Crafting area: refine materials, then make, improve and enchant items. */
+/** The Crafting area: make, improve and enchant items. */
 @Component({
-  imports: [ActionCards, Cost, PercentPipe],
+  imports: [Cost, PercentPipe, Switch],
   selector: 'app-crafting',
   templateUrl: './crafting.html',
 })
 export class Crafting {
   protected readonly game = inject(GameService);
+  protected readonly view = inject(ViewState);
   protected readonly bonusNames = BONUS_NAMES;
-
-  protected readonly unmade = computed(() =>
-    this.game.items.filter((item) => !this.game.isCrafted(item)),
-  );
-  protected readonly made = computed(() =>
-    this.game.items.filter((item) => this.game.isCrafted(item)),
-  );
+  protected readonly areas: { id: CraftingArea; name: string }[] = [
+    { id: 'make', name: 'Make' },
+    { id: 'improve', name: 'Improve' },
+    { id: 'enchant', name: 'Enchant' },
+  ];
 
   private readonly chosenId = signal<ItemId | null>(null);
-  /** The item to enchant: the one the player chose, or else the first one they made. */
+  /** The item to enchant: the one the player chose, or else their first item. */
   protected readonly chosen = computed(
-    () => this.made().find((item) => item.id === this.chosenId()) ?? this.made().at(0),
+    () =>
+      this.game.usefulItems().find((item) => item.id === this.chosenId()) ??
+      this.game.usefulItems().at(0),
   );
 
   protected choose(id: string): void {

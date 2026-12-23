@@ -1,0 +1,27 @@
+import { Pipe, PipeTransform } from '@angular/core';
+
+const UNITS: [number, string][] = [
+  [1e15, 'Qa'],
+  [1e12, 'T'],
+  [1e9, 'B'],
+  [1e6, 'M'],
+];
+
+/** Shortens big numbers: 12,345 stays as it is, and 1,234,567 becomes 1.23M. */
+export function formatAmount(value: number): string {
+  for (const [size, letter] of UNITS) {
+    // Round down, so the player never seems to have more than they do.
+    if (value >= size) return (Math.floor((value / size) * 100) / 100).toFixed(2) + letter;
+  }
+  // Small numbers need decimals, because a building can make 0.015 a second.
+  const maximumFractionDigits = value >= 1_000 ? 0 : value >= 10 ? 1 : 3;
+  return value.toLocaleString('en', { maximumFractionDigits });
+}
+
+/** A pipe formats a value inside a template: {{ 1234567 | amount }} shows 1.23M. */
+@Pipe({ name: 'amount' })
+export class AmountPipe implements PipeTransform {
+  transform(value: number): string {
+    return formatAmount(value);
+  }
+}

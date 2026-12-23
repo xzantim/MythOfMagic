@@ -1,91 +1,91 @@
-<h2>Refine</h2>
-<app-action-cards area="crafting" />
+<app-switch label="Make, improve or enchant" [options]="areas" [(value)]="view.craftingArea" />
 
-@if (unmade().length > 0) {
-  <h2>Make</h2>
+@if (view.craftingArea() === 'make') {
   <div class="cards">
-    @for (item of unmade(); track item.id) {
+    @for (item of game.nextItems(); track item.id) {
+      @let cost = game.craftCost(item);
       <button
         type="button"
         class="card"
-        [disabled]="!game.canAfford(item.cost)"
+        [disabled]="!game.canAfford(cost)"
         (click)="game.craft(item)"
       >
         <span class="card-name">{{ item.name }}</span>
         <span>+{{ item.bonus.amount | percent }} {{ bonusNames[item.bonus.id] }}</span>
-        <app-cost [cost]="item.cost" />
+        <app-cost [cost]="cost" />
       </button>
+    } @empty {
+      <p class="hint">You have made every item.</p>
     }
   </div>
-}
-
-<h2>Improve</h2>
-<div class="cards">
-  @for (item of made(); track item.id) {
-    @let cost = game.improveCost(item);
-    @let trait = game.itemBonus(item);
-    <button
-      type="button"
-      class="card"
-      [disabled]="!cost || !game.canAfford(cost)"
-      (click)="game.improve(item)"
-    >
-      <span class="card-name">{{ game.itemName(item) }}</span>
-      <span>+{{ trait.amount | percent: '1.0-1' }} {{ bonusNames[trait.id] }}</span>
-      @if (cost) {
-        <app-cost [cost]="cost" />
-      } @else {
-        <span>Fully improved</span>
-      }
-    </button>
-  } @empty {
-    <p class="hint">Make an item first. Each improvement strengthens its trait.</p>
-  }
-</div>
-
-<h2>Enchant</h2>
-@if (chosen(); as item) {
-  <label class="choice">
-    Item
-    <select #picker (change)="choose(picker.value)">
-      @for (each of made(); track each.id) {
-        <option [value]="each.id" [selected]="each.id === item.id">
-          {{ game.itemName(each) }}
-        </option>
-      }
-    </select>
-  </label>
-  <p class="hint">
-    @if (game.enchantmentName(item); as current) {
-      It has {{ current }}. A different enchantment replaces it.
-    } @else {
-      It has no enchantment. Rare materials turn up while you gather.
-    }
-  </p>
+} @else if (view.craftingArea() === 'improve') {
   <div class="cards">
-    @for (enchantment of game.enchantments; track enchantment.id) {
-      @let cost = game.enchantCost(item, enchantment);
-      @let level = game.nextEnchantmentLevel(item, enchantment);
+    @for (item of game.usefulItems(); track item.id) {
+      @let cost = game.improveCost(item);
+      @let trait = game.itemBonus(item);
       <button
         type="button"
         class="card"
-        [class.active]="game.enchanted()[item.id]?.id === enchantment.id"
         [disabled]="!cost || !game.canAfford(cost)"
-        (click)="game.enchant(item, enchantment)"
+        (click)="game.improve(item)"
       >
+        <span class="card-name">{{ game.itemName(item) }}</span>
+        <span>+{{ trait.amount | percent: '1.0-1' }} {{ bonusNames[trait.id] }}</span>
         @if (cost) {
-          <span class="card-name">{{ enchantment.name }} {{ level }}</span>
-          <span>
-            +{{ enchantment.bonus.amount * level | percent }} {{ bonusNames[enchantment.bonus.id] }}
-          </span>
           <app-cost [cost]="cost" />
         } @else {
-          <span class="card-name">{{ game.enchantmentName(item) }}</span>
-          <span>Highest level</span>
+          <span>Fully improved</span>
         }
       </button>
+    } @empty {
+      <p class="hint">Make an item first. Each improvement strengthens its trait.</p>
     }
   </div>
 } @else {
-  <p class="hint">Make an item first. An enchantment adds a second bonus to it.</p>
+  @if (chosen(); as item) {
+    <label class="choice">
+      Item
+      <select #picker (change)="choose(picker.value)">
+        @for (each of game.usefulItems(); track each.id) {
+          <option [value]="each.id" [selected]="each.id === item.id">
+            {{ game.itemName(each) }}
+          </option>
+        }
+      </select>
+    </label>
+    <p class="hint">
+      @if (game.enchantmentName(item); as current) {
+        It has {{ current }}. A different enchantment replaces it.
+      } @else {
+        It has no enchantment. You need essence and rare materials, which come from refining.
+      }
+    </p>
+    <div class="cards">
+      @for (enchantment of game.enchantments; track enchantment.id) {
+        @let cost = game.enchantCost(item, enchantment);
+        @let level = game.nextEnchantmentLevel(item, enchantment);
+        <button
+          type="button"
+          class="card"
+          [class.active]="game.enchanted()[item.id]?.id === enchantment.id"
+          [disabled]="!cost || !game.canAfford(cost)"
+          (click)="game.enchant(item, enchantment)"
+        >
+          @if (cost) {
+            <span class="card-name">{{ enchantment.name }} {{ level }}</span>
+            <span>
+              +{{ enchantment.bonus.amount * level | percent }}
+              {{ bonusNames[enchantment.bonus.id] }}
+            </span>
+            <app-cost [cost]="cost" />
+          } @else {
+            <span class="card-name">{{ game.enchantmentName(item) }}</span>
+            <span>Highest level</span>
+          }
+        </button>
+      }
+    </div>
+  } @else {
+    <p class="hint">Make an item first. An enchantment adds a second bonus to it.</p>
+  }
 }

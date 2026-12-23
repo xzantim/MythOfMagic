@@ -1,0 +1,28 @@
+import { Component, inject } from '@angular/core';
+import { ActionCards } from './action-cards';
+import { GameService } from './game.service';
+import { Switch } from './switch';
+import { UpgradeCards } from './upgrade-cards';
+import { MagicArea, ViewState } from './view-state';
+
+/** The Magic tab: upgrades that make mana, and things to turn into mana. */
+@Component({
+  imports: [ActionCards, Switch, UpgradeCards],
+  selector: 'app-magic',
+  template: `
+    <app-switch label="Upgrades or actions" [options]="areas" [(value)]="view.magicArea" />
+    @if (view.magicArea() === 'upgrades') {
+      <app-upgrade-cards [upgrades]="game.upgrades" />
+    } @else {
+      <app-action-cards [actions]="game.actions" />
+    }
+  `,
+})
+export class Magic {
+  protected readonly game = inject(GameService);
+  protected readonly view = inject(ViewState);
+  protected readonly areas: { id: MagicArea; name: string }[] = [
+    { id: 'actions', name: 'Actions' },
+    { id: 'upgrades', name: 'Upgrades' },
+  ];
+}

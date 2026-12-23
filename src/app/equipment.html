@@ -1,17 +1,6 @@
-<div class="switch" role="group" aria-label="Equipment or crafting">
-  @for (name of areas; track name) {
-    <button
-      type="button"
-      [class.active]="name === area()"
-      [attr.aria-pressed]="name === area()"
-      (click)="area.set(name)"
-    >
-      {{ name }}
-    </button>
-  }
-</div>
+<app-switch label="Equipment or crafting" [options]="areas" [(value)]="view.equipmentArea" />
 
-@if (area() === 'Crafting') {
+@if (view.equipmentArea() === 'crafting') {
   <app-crafting />
 } @else {
   @for (slot of game.slots; track slot.id) {

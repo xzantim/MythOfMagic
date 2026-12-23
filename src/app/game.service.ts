@@ -48,6 +48,7 @@ import {
   listAmounts,
   scaleAmounts,
 } from './game.data';
+import { PathId } from './paths.data';
 import { PrestigeData, PrestigeService } from './prestige.service';
 import { convertVersion1 } from './save-conversion';
 import { SaveService } from './save.service';
@@ -196,8 +197,8 @@ export class GameService {
 
   /**
    * What each kind of output is multiplied by: 1 plus the bonuses from finished research,
-   * equipped items and their enchantments. The boosts from glyphs then multiply that sum, so they
-   * stay useful however large it gets. Angular works this out again only when one of those changes.
+   * equipped items and their enchantments. The boosts from glyphs and the player's path then
+   * multiply that sum, so they stay useful however large it gets. Angular works this out again only when one of those changes.
    */
   readonly multipliers = computed(() => {
     const totals: Record<BonusId, number> = {
@@ -232,6 +233,12 @@ export class GameService {
     totals.magic *= boosts.resonance;
     totals.herbalism *= boosts.resonance;
     totals.buildings *= boosts.resonance;
+    const effects = this.prestige.effects();
+    totals.xp *= effects.xp;
+    totals.taskSpeed *= effects.taskSpeed;
+    totals.magic *= effects.magic;
+    totals.herbalism *= effects.herbalism;
+    totals.buildings *= effects.buildings;
     return totals;
   });
 
@@ -328,13 +335,14 @@ export class GameService {
     this.save();
   }
 
-  /** Ends the run, collects what it was worth, and starts the next one. */
-  rewrite(): void {
+  /** Ends the run, collects what it was worth, and starts the next one on a path, or on none. */
+  rewrite(path: PathId | null = null): void {
     if (!this.canRewrite()) return;
 
     const sealsBefore = this.prestige.seals();
     const glyphs = this.prestige.glyphsWaiting();
     this.prestige.collect(this.lowestLevel());
+    this.prestige.pickPath(path);
     this.clearRun();
     const opened = this.prestige.seals() - sealsBefore;
     const seals = opened === 0 ? '' : opened === 1 ? ' and a seal' : ` and ${opened} seals`;
@@ -537,7 +545,9 @@ export class GameService {
 
   /** Takes a discount off a cost. */
   private discounted(cost: Amounts, discount: 'itemDiscount' | 'researchDiscount'): Amounts {
-    return scaleAmounts(cost, 1 - Math.min(MAX_DISCOUNT, this.multipliers()[discount] - 1));
+    const path = discount === 'itemDiscount' ? this.prestige.effects().itemCost : 1;
+    const share = 1 - Math.min(MAX_DISCOUNT, this.multipliers()[discount] - 1);
+    return scaleAmounts(cost, share * path);
   }
 
   isCrafted(item: Item): boolean {
@@ -591,10 +601,14 @@ export class GameService {
     return level > 0 ? `${name} +${level}` : name;
   }
 
+  readonly maxImprovements = computed(
+    () => this.prestige.currentPath()?.maxImprovements ?? MAX_IMPROVEMENTS,
+  );
+
   /** The cost of improving an item once more, or null if it can't get any better. */
   improveCost(item: Item): Amounts | null {
     const level = this.improvements()[item.id];
-    if (level >= MAX_IMPROVEMENTS) return null;
+    if (level >= this.maxImprovements()) return null;
     const cost = scaleAmounts(item.cost, IMPROVEMENT_COST * IMPROVEMENT_COST_GROWTH ** level);
     return this.discounted(cost, 'itemDiscount');
   }
@@ -613,7 +627,12 @@ export class GameService {
     const current = this.enchanted()[item.id];
     const enchantment = this.enchantments.find(({ id }) => id === current?.id);
     if (!current || !enchantment) return null;
-    return { ...enchantment.bonus, amount: enchantment.bonus.amount * current.level };
+    return { ...enchantment.bonus, amount: this.enchantmentAmount(enchantment, current.level) };
+  }
+
+  /** How strong an enchantment is at a level. */
+  enchantmentAmount({ bonus }: Enchantment, level: number): number {
+    return bonus.amount * level * this.prestige.effects().enchanting;
   }
 
   /** The name and level of the item's enchantment, such as "Power 2", or null if it has none. */
@@ -751,7 +770,7 @@ export class GameService {
     const improvements = readNumbers(START_IMPROVEMENTS, data.improvements);
     const enchanted: EnchantedItems = {};
     for (const { id } of this.items) {
-      improvements[id] = Math.min(Math.floor(improvements[id]), MAX_IMPROVEMENTS);
+      improvements[id] = Math.min(Math.floor(improvements[id]), this.maxImprovements());
       const current = data.enchanted?.[id];
       const enchantment = this.enchantments.find((each) => each.id === current?.id);
       if (!enchantment) continue;

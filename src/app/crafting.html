@@ -78,7 +78,7 @@
           @if (cost) {
             <span class="card-name">{{ enchantment.name }} {{ level }}</span>
             <span>
-              +{{ enchantment.bonus.amount * level | percent }}
+              +{{ game.enchantmentAmount(enchantment, level) | percent }}
               {{ bonusNames[enchantment.bonus.id] }}
             </span>
             <app-cost [cost]="cost" />

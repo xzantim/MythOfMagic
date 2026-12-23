@@ -428,7 +428,7 @@ export const EMPOWERMENTS = [
 /** Buying another of the same upgrade or building costs 15% more each time. */
 const COST_GROWTH = 1.15;
 
-/** An item can be improved this many times. */
+/** An item can be improved this many times, unless the player's path says otherwise. */
 export const MAX_IMPROVEMENTS = 10;
 /** Each improvement adds this share of the item's base trait, so +10 doubles it. */
 export const IMPROVEMENT_STEP = 0.1;

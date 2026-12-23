@@ -2,6 +2,7 @@ import { PercentPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { Buildings } from './buildings';
+import { Celebrations } from './celebrations';
 import { Cost } from './cost';
 import { Equipment } from './equipment';
 import { BONUS_NAMES, FAMILIES, RESOURCE_NAMES, Resource } from './game.data';
@@ -27,6 +28,7 @@ const TIERS_SHOWN = 2;
   imports: [
     AmountPipe,
     Buildings,
+    Celebrations,
     Cost,
     Equipment,
     Gather,

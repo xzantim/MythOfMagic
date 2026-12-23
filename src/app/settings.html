@@ -39,6 +39,14 @@
 />
 <p role="status">{{ message() }}</p>
 
+<h2>Celebrations</h2>
+<p>Level-ups, deeds and chapters pop up for a few seconds. The log keeps them either way.</p>
+<app-switch
+  label="Which celebrations to show"
+  [options]="celebrationChoices"
+  [(value)]="view.celebrations"
+/>
+
 <h2>Delete save</h2>
 @if (confirmingReset()) {
   <p>This deletes all your progress and can't be undone.</p>

@@ -1,5 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { formatAmount } from './amount.pipe';
+import { CelebrationService } from './celebration.service';
 import {
   AUTO_BUY_SHARE,
   ChallengeId,
@@ -67,6 +68,7 @@ import { PrestigeData, PrestigeService, readIds } from './prestige.service';
 import { convertSave } from './save-conversion';
 import { SaveService } from './save.service';
 import { Ritual } from './rituals.data';
+import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
 import { formatTime } from './time.pipe';
 import {
@@ -183,6 +185,7 @@ export class GameService {
   private readonly prestige = inject(PrestigeService);
   private readonly wisps = inject(WispService);
   private readonly mastery = inject(MasteryService);
+  private readonly celebrations = inject(CelebrationService);
 
   readonly resources = RESOURCES;
   readonly skills = SKILLS;
@@ -380,6 +383,10 @@ export class GameService {
   private lastTick = Date.now();
   /** How many finished chapters the log has mentioned. */
   private chaptersLogged = 0;
+  /** How many seals were ready when the game last looked. */
+  private sealsSeen = 0;
+  /** True while the game catches up on time that the player didn't see. */
+  private catchingUp = false;
 
   constructor() {
     this.load();
@@ -474,9 +481,9 @@ export class GameService {
     this.clearRun();
     const opened = this.prestige.seals() - sealsBefore;
     const seals = opened === 0 ? '' : opened === 1 ? ' and a seal' : ` and ${opened} seals`;
-    this.addLog(
-      `You rewrite the myth, for ${formatAmount(glyphs)} glyphs, ${folios} folios, ${formatAmount(footnotes)} footnotes${seals}.`,
-    );
+    const gains = `${formatAmount(glyphs)} glyphs, ${folios} folios, ${formatAmount(footnotes)} footnotes${seals}`;
+    this.addLog(`You rewrite the myth, for ${gains}.`);
+    this.celebrate('rewrite', 'You rewrite the myth', `You gain ${gains}.`, true);
     this.save();
   }
 
@@ -565,6 +572,8 @@ export class GameService {
     this.queuePaused.set(false);
     this.departure = null;
     this.awayReport.set(null);
+    this.celebrations.clear();
+    this.sealsSeen = 0;
     this.xp.set(START_XP);
     this.ranks.set(START_RANKS);
     this.applyUnlocks();
@@ -611,6 +620,7 @@ export class GameService {
     this.empowered.update((all) => ({ ...all, [upgrade.id]: all[upgrade.id] + 1 }));
     this.totals.count('empowered');
     this.addLog(`Empowered: ${upgrade.name}. It now makes twice as much.`);
+    this.celebrate(`empower.${upgrade.id}`, `${upgrade.name} ×2`, 'It now makes twice as much.');
   }
 
   /** The cost of the next one. */
@@ -1095,6 +1105,7 @@ export class GameService {
 
     this.story.read.set(Math.min(readNumber(data.chaptersRead, 0), this.story.finished()));
     this.chaptersLogged = this.story.finished();
+    this.sealsSeen = this.sealsReady();
 
     this.lastTick = readNumber(data.savedAt, Date.now());
     this.lastSaved.set(this.lastTick);
@@ -1211,6 +1222,8 @@ export class GameService {
     const seconds = Math.max(0, now - this.lastTick) / 1000;
     // A computer that sleeps stops the page without hiding it first.
     if (seconds >= AWAY_SECONDS) this.leave();
+    // The welcome-back card tells the player about a long time away, so don't celebrate it as well.
+    this.catchingUp = seconds >= AWAY_SECONDS || document.visibilityState === 'hidden';
     this.advance(seconds);
     this.autoBuy();
     this.finishDeeds();
@@ -1218,7 +1231,18 @@ export class GameService {
     if (this.story.finished() > this.chaptersLogged) {
       this.chaptersLogged = this.story.finished();
       this.addLog(`Chapter ${this.chaptersLogged} is written. Read it on the Story tab.`);
+      this.celebrate(
+        'chapter',
+        `Chapter ${this.chaptersLogged} is written`,
+        `${CHAPTERS[this.chaptersLogged - 1].title}. Read it on the Story tab.`,
+        true,
+      );
     }
+    if (this.sealsReady() > this.sealsSeen) {
+      this.celebrate('seal', 'A seal is ready to open', 'Rewrite the myth to open it.', true);
+    }
+    this.sealsSeen = this.sealsReady();
+    this.catchingUp = false;
     if (document.visibilityState === 'visible') this.comeBack();
   }
 
@@ -1233,12 +1257,15 @@ export class GameService {
     for (const deed of reached) this.prestige.finishDeed(deed);
     if (reached.length > MAX_DEED_LINES) {
       // An older save can finish many at once.
-      this.addLog(`${reached.length} deeds done. See them on the Story tab.`);
+      const title = `${reached.length} deeds done`;
+      this.addLog(`${title}. See them on the Story tab.`);
+      this.celebrate('deeds', title, 'See them on the Story tab.', true);
       return;
     }
-    for (const { name, folios, bonus } of reached) {
+    for (const { id, name, folios, bonus } of reached) {
       const reward = bonus?.text ?? (folios === 1 ? '1 folio' : `${folios} folios`);
       this.addLog(`Deed done: ${name}, for ${reward}.`);
+      this.celebrate(`deed.${id}`, `Deed done: ${name}`, reward);
     }
   }
 
@@ -1332,12 +1359,28 @@ export class GameService {
     const reached = (level: number) => before < level && after >= level;
     if (reached(EXTRA_MASTERY)) {
       this.addLog(`${name}: mastery ${EXTRA_MASTERY}. Tasks with them give more now.`);
+      this.celebrate(
+        `mastery.${id}`,
+        `${name}: mastery ${EXTRA_MASTERY}`,
+        'Tasks with them give more now.',
+      );
     }
     if (reached(XP_MASTERY)) {
       this.addLog(`${name}: mastery ${XP_MASTERY}. Every skill gains XP faster now.`);
+      this.celebrate(
+        `mastery.${id}`,
+        `${name}: mastery ${XP_MASTERY}`,
+        'Every skill gains XP faster now.',
+      );
     }
     if (reached(MAX_MASTERY)) {
       this.addLog(`${name}: mastery ${MAX_MASTERY}, the highest. Every task is faster now.`);
+      this.celebrate(
+        `mastery.${id}`,
+        `${name}: mastery ${MAX_MASTERY}`,
+        'Every task is faster now.',
+        true,
+      );
     }
   }
 
@@ -1348,6 +1391,15 @@ export class GameService {
     if (level > levelBefore) {
       const name = this.skills.find(({ id }) => id === skill)?.name;
       this.addLog(`${name} is now level ${level}.`);
+      const unlocked = this.tasks
+        .filter((task) => task.skill === skill && task.level > levelBefore && task.level <= level)
+        .map((task) => task.name);
+      this.celebrate(
+        `level.${skill}`,
+        `${name} level ${level}`,
+        unlocked.length > 0 ? `New: ${unlocked.join(', ')}` : '',
+        unlocked.length > 0,
+      );
     }
   }
 
@@ -1384,6 +1436,11 @@ export class GameService {
   private make(made: Amounts): void {
     this.add(made);
     this.totals.countMade(made);
+  }
+
+  /** Shows good news on the screen, unless the player wasn't there when it happened. */
+  private celebrate(key: string, title: string, text = '', big = false): void {
+    if (!this.catchingUp) this.celebrations.celebrate(key, title, text, big);
   }
 
   private addLog(message: string): void {

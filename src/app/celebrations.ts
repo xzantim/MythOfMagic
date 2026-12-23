@@ -1,0 +1,112 @@
+import { Component, inject } from '@angular/core';
+import { CelebrationService } from './celebration.service';
+
+/** Shows level-ups, finished deeds and other good news over the page for a few seconds. */
+@Component({
+  selector: 'app-celebrations',
+  styles: `
+    :host {
+      position: fixed;
+      right: 0.75rem;
+      /* Above the wandering wisp and what it brings. */
+      bottom: 6.5rem;
+      z-index: 2;
+      display: grid;
+      gap: 0.5rem;
+      justify-items: end;
+      max-width: min(22rem, calc(100vw - 1.5rem));
+      /* Taps go through to the page, so a card that pops up can't get in the way. */
+      pointer-events: none;
+    }
+    div {
+      position: relative;
+      box-sizing: border-box;
+      padding: 0.5rem 0.875rem;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      background: var(--surface);
+      box-shadow: 0 4px 16px #000000aa;
+      font-size: 0.875rem;
+      animation: arrive 0.35s ease-out;
+    }
+    strong {
+      color: var(--accent);
+    }
+    p {
+      margin: 0.125rem 0 0;
+    }
+    .big {
+      padding: 0.75rem 1rem;
+      border-color: var(--accent);
+      background: linear-gradient(120deg, var(--chosen), var(--surface));
+      box-shadow: 0 0 24px #e0b64a66;
+      font-size: 1rem;
+    }
+    /* Each spark starts in the middle and flies off at its own angle. */
+    i {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0;
+      animation: fly 0.9s ease-out 0.15s;
+    }
+    i:nth-of-type(even) {
+      background: #cfa8ff;
+    }
+    @keyframes arrive {
+      from {
+        opacity: 0;
+        transform: translateY(1rem) scale(0.95);
+      }
+    }
+    @keyframes fly {
+      from {
+        opacity: 1;
+        transform: rotate(var(--angle)) translateX(2rem);
+      }
+      to {
+        opacity: 0;
+        transform: rotate(var(--angle)) translateX(9rem) scale(0.4);
+      }
+    }
+    /* Some people get dizzy from movement and tell their device so. */
+    @media (prefers-reduced-motion: reduce) {
+      div,
+      i {
+        animation: none;
+      }
+    }
+    /* Above the tabs on a phone too. */
+    @media (max-width: 600px) {
+      :host {
+        bottom: calc(9.25rem + env(safe-area-inset-bottom));
+      }
+    }
+  `,
+  template: `
+    @for (item of celebrations.shown(); track item) {
+      <div [class.big]="item.big">
+        @if (item.big) {
+          @for (angle of angles; track angle) {
+            <i aria-hidden="true" [style.--angle]="angle + 'deg'"></i>
+          }
+        }
+        <strong>{{ item.title }}</strong>
+        @if (item.text) {
+          <p>{{ item.text }}</p>
+        }
+      </div>
+    }
+  `,
+  // Screen readers read each new card when they have finished what they are saying.
+  host: { role: 'status' },
+})
+export class Celebrations {
+  protected readonly celebrations = inject(CelebrationService);
+  protected readonly angles = Array.from({ length: 14 }, (_, index) => (index * 360) / 14);
+}

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CelebrationService } from './celebration.service';
 import { CHALLENGES } from './challenges.data';
 import { DEEDS } from './deeds.data';
 import {
@@ -27,6 +28,7 @@ import { RITUALS, RitualId } from './rituals.data';
 import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
 import { Totals, TotalsService } from './totals.service';
+import { ViewState } from './view-state';
 import { WispService } from './wisp.service';
 
 describe('GameService', () => {
@@ -1458,6 +1460,58 @@ describe('GameService', () => {
     expect(game.catchWisp()).toContain('candle');
     expect(prestige().candles()).toBe(1.25);
     expect(totals().caught).toBe(4);
+  });
+
+  it('should celebrate good news for a few seconds', () => {
+    const shown = () => TestBed.inject(CelebrationService).shown();
+    const titles = () => shown().map(({ title }) => title);
+    game.xp.update((xp) => ({ ...xp, foraging: xpForLevel(5) - 1 }));
+    game.toggleTask(game.tasks[0]);
+    vi.advanceTimersByTime(10_500);
+    expect(shown()).toEqual([
+      expect.objectContaining({
+        title: 'Foraging level 5',
+        big: true,
+        text: 'New: Forage moonpetals',
+      }),
+    ]);
+    game.xp.update((xp) => ({ ...xp, foraging: xpForLevel(6) - 1 }));
+    vi.advanceTimersByTime(7_200);
+    expect(titles()).toEqual([]); // the first has gone, and the next loop isn't over yet
+    vi.advanceTimersByTime(2_800);
+    expect(titles()).toEqual(['Foraging level 6']);
+    vi.advanceTimersByTime(3_600);
+    expect(titles()).toEqual([]);
+  });
+
+  it('should show three celebrations at most, and only the ones that the player wants', () => {
+    const service = TestBed.inject(CelebrationService);
+    const keys = () => service.shown().map(({ key }) => key);
+    service.celebrate('a', 'A', '', true);
+    service.celebrate('b', 'B');
+    service.celebrate('c', 'C');
+    service.celebrate('b', 'B again');
+    expect(keys()).toEqual(['a', 'c', 'b']);
+    service.celebrate('d', 'D');
+    expect(keys()).toEqual(['a', 'b', 'd']);
+
+    service.clear();
+    TestBed.inject(ViewState).celebrations.set('big');
+    service.celebrate('small', 'Small');
+    service.celebrate('big', 'Big', '', true);
+    expect(keys()).toEqual(['big']);
+    TestBed.inject(ViewState).celebrations.set('off');
+    service.celebrate('big2', 'Big', '', true);
+    expect(keys()).toEqual(['big']);
+  });
+
+  it('should leave what happened during a long time away to the welcome-back card', () => {
+    game.toggleTask(game.tasks[0]);
+    vi.advanceTimersByTime(1_000);
+    game.save();
+    reopenAfter(3_600_000);
+    expect(game.awayReport()?.levels.length).toBeGreaterThan(0);
+    expect(TestBed.inject(CelebrationService).shown()).toEqual([]);
   });
 
   it('should only give a quick deed in a run that it has timed from the start', () => {

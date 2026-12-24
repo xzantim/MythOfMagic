@@ -71,7 +71,13 @@ describe('The Waking', () => {
     open();
     expect(waking.drawn()).toBe(1);
     game.reset();
-    expect(waking.save()).toEqual({ drawn: 0, given: [], woken: false, omens: 0 });
+    expect(waking.save()).toEqual({
+      drawn: 0,
+      given: [],
+      woken: false,
+      omens: 0,
+      name: '',
+    });
   });
 
   it('should keep the circles through a rewrite', () => {

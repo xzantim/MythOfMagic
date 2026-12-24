@@ -3,6 +3,7 @@ import { Component, ElementRef, computed, effect, inject, signal, viewChild } fr
 import { AmountPipe } from './amount.pipe';
 import { Buildings } from './buildings';
 import { Celebrations } from './celebrations';
+import { CircleDrawing } from './circle-drawing';
 import { Character } from './character';
 import { Cost } from './cost';
 import { Equipment } from './equipment';
@@ -14,6 +15,7 @@ import { Gather } from './gather';
 import { Inventory } from './inventory';
 import { LogView } from './log-view';
 import { Magic } from './magic';
+import { MomentCard } from './moment-card';
 import { PrestigeService } from './prestige.service';
 import { ScreenService } from './screen.service';
 import { Settings } from './settings';
@@ -39,6 +41,7 @@ const LINES_SHOWN = 20;
     Buildings,
     Celebrations,
     Character,
+    CircleDrawing,
     Cost,
     Equipment,
     FloatingNotes,
@@ -46,6 +49,7 @@ const LINES_SHOWN = 20;
     Inventory,
     LogView,
     Magic,
+    MomentCard,
     PercentPipe,
     Settings,
     RitualBar,

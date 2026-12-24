@@ -53,6 +53,8 @@
         {{ task.name }}
         @if (game.loopsLeft(); as left) {
           ({{ left | amount }} left)
+        } @else if (game.untilFull()) {
+          (until full)
         }
       </span>
       <span class="task-reward">
@@ -116,6 +118,16 @@
     } @else if (activeTab() === 'Equipment') {
       <app-equipment />
     } @else if (activeTab() === 'Research') {
+      @if (game.knowsShortcuts()) {
+        <button
+          type="button"
+          class="all"
+          [disabled]="game.learnable().length === 0"
+          (click)="game.learnAll()"
+        >
+          Research all you can
+        </button>
+      }
       <div class="cards">
         @for (research of game.research; track research.id) {
           @let cost = game.researchCost(research);
@@ -177,6 +189,8 @@
 
 <app-celebrations />
 <app-wandering-wisp />
+<app-moment-card />
 <app-tutorial />
 <app-floating-notes />
+<app-circle-drawing />
 <app-waking-scene />

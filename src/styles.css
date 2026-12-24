@@ -154,6 +154,12 @@ progress::-moz-progress-bar {
   cursor: default;
 }
 
+/* A button above some cards that does all of them at once, and the one below that shows the rest. */
+.all {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
 /* The one button that matters most on a screen. */
 .special {
   border-color: var(--accent);
@@ -410,6 +416,10 @@ select {
 
   .cards .hint {
     grid-column: 1 / -1;
+  }
+
+  .all {
+    width: 100%;
   }
 
   .switch {

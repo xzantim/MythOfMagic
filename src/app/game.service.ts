@@ -82,6 +82,7 @@ import {
   WordId,
   essenceId,
   levelProgress,
+  nameFor,
   processedId,
   xpForLevel,
   listAmounts,
@@ -148,6 +149,8 @@ import {
 import { Trip, WayfaringData, WayfaringService } from './wayfaring.service';
 import { AWAKE, Gift, WAKING_COST, WAKING_LEVEL } from './waking.data';
 import { WakingData, WakingService } from './waking.service';
+import { MOMENT_LUCK, MOMENT_SECONDS, Moment, MomentChoice } from './moments.data';
+import { MomentData, MomentService } from './moment.service';
 import { START_TOTALS, TotalId, Totals, TotalsService, totalOf } from './totals.service';
 
 /** What is written to local storage. */
@@ -177,12 +180,14 @@ interface SaveData {
   chaptersRead: number;
   waking: WakingData;
   activeLoops: number | null;
+  untilFull: boolean;
   loopsDone: number;
   queue: QueuedTask[];
   repeatQueue: boolean;
   queuePaused: boolean;
   prestige: PrestigeData;
   wisps: WispData;
+  moments: MomentData;
   mastery: MasteryData;
   familiars: FamiliarData;
   perks: PerkData;
@@ -197,6 +202,8 @@ interface SaveData {
 export interface QueuedTask {
   taskId: TaskId;
   loops: number | null;
+  /** Whether it ends once the store of what it makes is full. */
+  untilFull?: boolean;
 }
 
 /** What the player gained while they were away. */
@@ -267,6 +274,10 @@ const MAX_LOG_LINES = 200;
 /** Being away for less than this, such as to answer a message, is not worth a report. */
 const AWAY_SECONDS = 5 * 60;
 const QUEUE_PLACES = 3;
+/** The buttons that do many things at once come after this many upgrades, or the first rewrite. */
+const SHORTCUTS_BOUGHT = 60;
+/** One tap never does more than this, so that the page can't freeze. */
+const MOST_AT_ONCE = 1_000;
 const MAX_DEED_LINES = 3;
 
 /** A save from before stores existed gets a cistern that takes at least this long to fill. */
@@ -305,6 +316,7 @@ export class GameService {
   private readonly waking = inject(WakingService);
   private readonly potions = inject(PotionService);
   private readonly archaeology = inject(ArchaeologyService);
+  private readonly moments = inject(MomentService);
 
   readonly resources = RESOURCES;
   readonly skills = SKILLS;
@@ -333,6 +345,8 @@ export class GameService {
   /** How many loops the active task should do, or null if there is no limit. */
   private readonly activeLoops = signal<number | null>(null);
   private readonly loopsDone = signal(0);
+  /** Whether the active task ends once its store is full. */
+  readonly untilFull = signal(false);
   /** How many loops the active task still has to do, or null if there is no limit. */
   readonly loopsLeft = computed(() => {
     const loops = this.activeLoops();
@@ -657,12 +671,14 @@ export class GameService {
       chaptersRead: this.story.read(),
       waking: this.waking.save(),
       activeLoops: this.activeLoops(),
+      untilFull: this.untilFull(),
       loopsDone: this.loopsDone(),
       queue: this.queue(),
       repeatQueue: this.repeatQueue(),
       queuePaused: this.queuePaused(),
       prestige: this.prestige.save(),
       wisps: this.wisps.save(),
+      moments: this.moments.save(),
       mastery: this.mastery.save(),
       familiars: this.familiars.save(),
       perks: this.perks.save(),
@@ -750,7 +766,7 @@ export class GameService {
     const enchanted = item && this.enchanted()[item.id];
     const written = item && this.written()[item.id];
     const activeId = this.activeTaskId();
-    const active = activeId ? [{ taskId: activeId, loops: this.loopsLeft() }] : [];
+    const active = activeId ? [queued(activeId, this.loopsLeft(), this.untilFull())] : [];
     const queue = [...active, ...this.queue()];
     const repeat = this.repeatQueue();
     const sideId = this.sideTaskId();
@@ -786,6 +802,7 @@ export class GameService {
     this.mastery.load(null);
     this.perks.load(null);
     this.wisps.load(null);
+    this.moments.load(null);
     this.familiars.load(null);
     this.wayfaring.load(null);
     this.waking.load(null);
@@ -909,6 +926,70 @@ export class GameService {
       gifts.push({ kind: 'candle', amount: WISP_CANDLE });
     }
     return gifts[Math.floor(Math.random() * gifts.length)];
+  }
+
+  /** The work that a moment is about: the active task, or else the best one for the same skill. */
+  private momentTask(moment: Moment): Task {
+    const active = this.activeTask();
+    if (active?.skill === moment.skill) return active;
+    return this.tasks
+      .filter((task) => task.skill === moment.skill && this.isUnlocked(task))
+      .reduce((best, task) => (task.level > best.level ? task : best));
+  }
+
+  /** What a choice in a moment is worth now: some resources, some XP, or neither for a lead. */
+  private momentGains(moment: Moment, { reward }: MomentChoice): { made: Amounts; xp: number } {
+    if (reward === 'lead') return { made: {}, xp: 0 };
+    const seconds = MOMENT_SECONDS[reward];
+    if (reward === 'mana') {
+      const mana = Math.ceil(Math.max(WISP_LEAST_MANA, this.rate('mana') * seconds));
+      return { made: { mana }, xp: 0 };
+    }
+    const task = this.momentTask(moment);
+    const loops = Math.max(1, (seconds / this.loopSeconds(task)) * this.successChance(task));
+    if (reward === 'xp') {
+      return { made: {}, xp: Math.ceil(loops * task.xp * this.multipliers().xp) };
+    }
+    if (reward === 'rare' && task.rare) {
+      return { made: { [task.rare.id]: Math.ceil(loops * this.rareChance(task)) }, xp: 0 };
+    }
+    return { made: { [task.produces]: Math.ceil(loops * this.taskYield(task)) }, xp: 0 };
+  }
+
+  /** What a choice gives, in words, for its button. */
+  momentText(moment: Moment, choice: MomentChoice): string {
+    if (choice.reward === 'lead') return 'A lead, for digging';
+    const { made, xp } = this.momentGains(moment, choice);
+    if (xp > 0) return `+${formatAmount(xp)} ${this.skillName(moment.skill)} XP`;
+    const goods = describeAmounts(made);
+    return choice.reward === 'luck' ? `Even chances: ${goods}, or nothing` : `+${goods}`;
+  }
+
+  /**
+   * Makes one of the two choices in the moment that is waiting. Returns what happened, and what the
+   * player got, or null for that if they were unlucky.
+   */
+  chooseMoment(index: number): { text: string; gained: string | null } | null {
+    const moment = this.moments.waiting();
+    const choice = moment?.choices[index];
+    if (!moment || !choice) return null;
+    const { made, xp } = this.momentGains(moment, choice);
+    const gained = this.momentText(moment, choice);
+    this.moments.finish();
+    if (choice.reward === 'luck' && Math.random() >= MOMENT_LUCK) {
+      this.addLog(`${moment.title}. ${choice.badLuck}`);
+      return { text: choice.badLuck!, gained: null };
+    }
+    if (choice.reward === 'lead') this.archaeology.bringLead();
+    if (xp > 0) this.addXp(moment.skill, xp);
+    this.receive(made);
+    const text = choice.reward === 'luck' ? `+${describeAmounts(made)}` : gained;
+    this.addLog(`${moment.title}. ${text}.`);
+    return { text: choice.text, gained: text };
+  }
+
+  private skillName(skill: SkillId): string {
+    return this.skills.find(({ id }) => id === skill)!.name;
   }
 
   /** Whether familiars can go to a place yet. */
@@ -1124,6 +1205,21 @@ export class GameService {
     return { owned: next.owned, cost };
   }
 
+  /** Whether the player owns enough of an upgrade to empower it now. */
+  canEmpower(upgrade: Upgrade): boolean {
+    const next = this.nextEmpowerment(upgrade);
+    return !!next && upgrade.tier <= this.maxTier() && this.owned()[upgrade.id] >= next.owned;
+  }
+
+  /** Empowers everything in a list that the player can pay for. */
+  empowerAll(upgrades: Upgrade[]): void {
+    for (const upgrade of upgrades) {
+      while (this.canEmpower(upgrade) && this.canAfford(this.nextEmpowerment(upgrade)!.cost)) {
+        this.empower(upgrade);
+      }
+    }
+  }
+
   /** Doubles what every one of an upgrade makes. */
   empower(upgrade: Upgrade): void {
     const next = this.nextEmpowerment(upgrade);
@@ -1291,6 +1387,36 @@ export class GameService {
     if (log) this.addLog(`Bought: ${times}${upgrade.name} for ${describeAmounts(cost)}.`);
   }
 
+  /**
+   * Whether to offer the buttons that do many things in one tap. A new player gets to know each
+   * thing first, and has too few of them to need the help.
+   */
+  readonly knowsShortcuts = computed(
+    () => this.prestige.rewrites() > 0 || this.totals.totals().bought >= SHORTCUTS_BOUGHT,
+  );
+
+  /**
+   * Buys as many as it can from a list, always the one that makes the most for its price. Tiers
+   * that make different things can't be compared, so then the highest tier goes first.
+   */
+  buyAll(upgrades: Upgrade[]): void {
+    const open = upgrades.filter(({ tier }) => tier <= this.maxTier());
+    const same = new Set(open.map(({ produces }) => produces)).size === 1;
+    const worth = (upgrade: Upgrade) =>
+      same ? this.output(upgrade) / (this.cost(upgrade).mana ?? 1) : upgrade.tier;
+    const bought: Record<string, number> = {};
+    for (let count = 0; count < MOST_AT_ONCE; count++) {
+      const next = open
+        .filter((upgrade) => this.canAfford(this.cost(upgrade)))
+        .reduce<Upgrade | null>((a, b) => (a && worth(a) >= worth(b) ? a : b), null);
+      if (!next) break;
+      this.buy(next, 1, false);
+      bought[next.name] = (bought[next.name] ?? 0) + 1;
+    }
+    const list = Object.entries(bought).map(([name, count]) => `${count} × ${name}`);
+    if (list.length > 0) this.addLog(`Bought: ${list.join(', ')}.`);
+  }
+
   /** How much one click of an action produces, with bonuses. */
   actionOutput(action: Action): number {
     return action.producesAmount * (action.boostedBy ? this.multipliers()[action.boostedBy] : 1);
@@ -1425,14 +1551,33 @@ export class GameService {
     return cost ? this.discounted(cost, 'researchDiscount') : null;
   }
 
-  learn(research: Research): void {
+  /** The research that the player can pay for now, the one with the fewest ranks first. */
+  readonly learnable = computed(() =>
+    this.research
+      .filter((research) => {
+        const cost = this.researchCost(research);
+        return cost && this.canAfford(cost);
+      })
+      .sort((a, b) => this.ranks()[a.id] - this.ranks()[b.id]),
+  );
+
+  /** Learns ranks until the player can't pay for any more. The lowest ones go first. */
+  learnAll(): void {
+    let count = 0;
+    for (; this.learnable().length > 0 && count < MOST_AT_ONCE; count++) {
+      this.learn(this.learnable()[0], false);
+    }
+    if (count > 0) this.addLog(`Researched: ${count} ${count === 1 ? 'rank' : 'ranks'}.`);
+  }
+
+  learn(research: Research, log = true): void {
     const cost = this.researchCost(research);
     if (!cost || !this.pay(cost)) return;
 
     this.ranks.update((ranks) => ({ ...ranks, [research.id]: ranks[research.id] + 1 }));
     this.totals.count('researched');
     this.feedback.gained(`${research.name} ${this.ranks()[research.id]}`);
-    this.addLog(`Researched: ${research.name} ${this.ranks()[research.id]}.`);
+    if (log) this.addLog(`Researched: ${research.name} ${this.ranks()[research.id]}.`);
   }
 
   /** Takes a discount off a cost. */
@@ -1479,6 +1624,36 @@ export class GameService {
     this.feedback.gained(item.name);
     this.addLog(`Crafted: ${item.name}.`);
     if (this.hasRoomFor(item)) this.toggleEquipped(item);
+    else this.replaceOlder(item);
+  }
+
+  /** Makes everything that the player can pay for. */
+  craftAll(): void {
+    for (let count = 0; count < MOST_AT_ONCE; count++) {
+      const next = this.nextItems().find((item) => this.canAfford(this.craftCost(item)));
+      if (!next) return;
+      this.craft(next);
+    }
+  }
+
+  /**
+   * Puts a new item on in place of an older one of the same kind, if that one is weaker. One that
+   * is enchanted or written on stays, because the player has put work into it.
+   */
+  private replaceOlder(item: Item): void {
+    const older = this.items.find(
+      (each) =>
+        each.line === item.line &&
+        each.tier < item.tier &&
+        this.isEquipped(each) &&
+        !this.enchanted()[each.id] &&
+        !this.written()[each.id] &&
+        this.itemBonus(each).amount < this.itemBonus(item).amount,
+    );
+    if (!older) return;
+    if (item.slot === 'finger') this.rings.update((ids) => ids.filter((id) => id !== older.id));
+    this.putOn(item);
+    this.addLog(`Equipped: ${item.name}, in place of ${older.name}.`);
   }
 
   /** Whether the player knows how to make a kind of item. Ancient ones take a blueprint. */
@@ -1486,12 +1661,27 @@ export class GameService {
     return !isAncientLine(line) || this.archaeology.knows(line);
   }
 
-  /** The next item to make of each kind: one tier above the best that the player has made. */
+  /**
+   * The highest tier that every skill reached in an earlier telling. The player remembers how to
+   * make those items, so they don't have to go through the tiers one by one again.
+   */
+  readonly knownTier = computed(
+    () => TIER_LEVELS.filter((level) => level <= this.prestige.sealLevel()).length,
+  );
+
+  /**
+   * The next item to make of each kind: one tier above the best that the player has made. If they
+   * know better ones from an earlier telling, it is the best of those that they can pay for.
+   */
   readonly nextItems = computed(() =>
     ITEM_LINES.filter((line) => this.isKnown(line)).flatMap((line) => {
       const tiers = this.items.filter((item) => item.line === line);
       const best = tiers.map((item) => this.isCrafted(item)).lastIndexOf(true);
-      return tiers.slice(0, this.maxTier()).slice(best + 1, best + 2);
+      const open = tiers.slice(0, this.maxTier()).slice(best + 1);
+      if (open.length === 0) return [];
+      // Every ring has a finger to go on, so with rings no tier is worth skipping.
+      const known = open.filter(({ slot, tier }) => slot !== 'finger' && tier <= this.knownTier());
+      return [known.filter((item) => this.canAfford(this.craftCost(item))).at(-1) ?? open[0]];
     }),
   );
 
@@ -1558,6 +1748,26 @@ export class GameService {
     this.addLog(`Improved: ${this.itemName(item)}.`);
   }
 
+  /** What the player wears, rings included. */
+  private readonly wornItems = computed(() => this.items.filter((item) => this.isEquipped(item)));
+
+  /** The worn items that the player can pay to improve now, the least improved first. */
+  readonly improvable = computed(() =>
+    this.wornItems()
+      .filter((item) => {
+        const plan = this.planImprovement(item);
+        return plan && this.canAfford(plan.cost);
+      })
+      .sort((a, b) => this.improvements()[a.id] - this.improvements()[b.id]),
+  );
+
+  /** Improves everything that the player wears as far as they can pay for it, evenly. */
+  improveAll(): void {
+    for (let count = 0; count < MOST_AT_ONCE && this.improvable().length > 0; count++) {
+      this.improve(this.improvable()[0]);
+    }
+  }
+
   /** The extra bonus from the item's enchantment, or null if it has none. */
   enchantmentBonus(item: Item): Bonus | null {
     const current = this.enchanted()[item.id];
@@ -1611,6 +1821,27 @@ export class GameService {
     this.totals.count('enchanted', plan.count);
     this.feedback.gained(`${enchantment.name} ${level}`);
     this.addLog(`Enchanted: ${item.name} with ${enchantment.name} ${level}.`);
+  }
+
+  /** The enchantments on worn items that the player can pay to raise now, the lowest first. */
+  readonly raisable = computed(() =>
+    this.wornItems()
+      .flatMap((item) => {
+        const current = this.enchanted()[item.id];
+        const enchantment = this.enchantments.find(({ id }) => id === current?.id);
+        const plan = enchantment && this.planEnchantment(item, enchantment);
+        if (!current || !plan || !this.canAfford(plan.cost)) return [];
+        return [{ item, enchantment, level: current.level }];
+      })
+      .sort((a, b) => a.level - b.level),
+  );
+
+  /** Raises the enchantments on everything that the player wears, evenly. */
+  raiseAll(): void {
+    for (let count = 0; count < MOST_AT_ONCE && this.raisable().length > 0; count++) {
+      const { item, enchantment } = this.raisable()[0];
+      this.enchant(item, enchantment);
+    }
   }
 
   /** The word on an item, or null if it has none. */
@@ -1696,9 +1927,10 @@ export class GameService {
   }
 
   /** Makes a task the active one, from its first loop. */
-  private setActive(id: TaskId | null, loops: number | null = null): void {
+  private setActive(id: TaskId | null, loops: number | null = null, untilFull = false): void {
     this.activeTaskId.set(id);
     this.activeLoops.set(loops);
+    this.untilFull.set(untilFull);
     this.loopsDone.set(0);
     this.taskElapsed.set(0);
     this.lastResult.set(null);
@@ -1757,10 +1989,10 @@ export class GameService {
   }
 
   /** Adds a task to the queue. If nothing else is going on, it starts straight away. */
-  addToQueue(task: Task, loops: number | null): void {
+  addToQueue(task: Task, loops: number | null, untilFull = false): void {
     if (!this.canQueue(task)) return;
 
-    this.queue.update((queue) => [...queue, { taskId: task.id, loops }]);
+    this.queue.update((queue) => [...queue, queued(task.id, loops, untilFull)]);
     if (!this.activeTask()) this.startQueue();
   }
 
@@ -1776,16 +2008,16 @@ export class GameService {
   /** Starts the first task in the queue that can start. Returns false if none can. */
   private startNext(): boolean {
     const queue = this.queue();
-    const index = queue.findIndex(({ taskId }) => {
+    const index = queue.findIndex(({ taskId, untilFull }) => {
       const task = this.tasks.find(({ id }) => id === taskId);
-      return !!task && this.canStart(task);
+      return !!task && this.canStart(task) && !(untilFull && this.isFull(task.produces));
     });
     if (index === -1) return false;
 
-    const { taskId, loops } = queue[index];
-    // The ones before it have no materials. They keep their places and get another chance later.
+    const { taskId, loops, untilFull } = queue[index];
+    // The ones before it have no materials, or no room. They keep their places and get another chance later.
     this.removeFromQueue(index);
-    this.setActive(taskId, loops);
+    this.setActive(taskId, loops, untilFull);
     return true;
   }
 
@@ -1805,6 +2037,7 @@ export class GameService {
     this.mastery.load(data.mastery);
     this.perks.load(data.perks); // mastery pays for them, so after that
     this.wisps.load(data.wisps);
+    this.moments.load(data.moments);
     this.familiars.load(data.familiars);
     this.wayfaring.load(data.wayfaring); // only familiars that the player has can travel
     this.archaeology.load(data.archaeology);
@@ -1862,6 +2095,7 @@ export class GameService {
       this.activeTaskId.set(task.id);
       this.taskElapsed.set(readNumber(data.taskElapsed, 0) % task.seconds);
       this.activeLoops.set(readLoops(data.activeLoops));
+      this.untilFull.set(data.untilFull === true);
       this.loopsDone.set(Math.floor(readNumber(data.loopsDone, 0)));
     }
     const side = this.tasks.find(({ id }) => id === data.sideTaskId);
@@ -1870,7 +2104,7 @@ export class GameService {
     this.queue.set(
       (Array.isArray(data.queue) ? data.queue : [])
         .filter((entry) => this.tasks.some(({ id }) => id === entry?.taskId))
-        .map(({ taskId, loops }) => ({ taskId, loops: readLoops(loops) }))
+        .map(({ taskId, loops, untilFull }) => queued(taskId, readLoops(loops), untilFull === true))
         .slice(0, this.queuePlaces()),
     );
     this.repeatQueue.set(data.repeatQueue === true);
@@ -2063,6 +2297,8 @@ export class GameService {
     this.catchingUp = seconds >= AWAY_SECONDS || document.visibilityState === 'hidden';
     this.advance(seconds);
     this.autoBuy();
+    const working = this.activeTask();
+    if (working && !this.catchingUp) this.moments.pass(seconds, working.skill);
     this.greet(this.familiars.welcome(this.deedState()));
     this.noticeOmens();
     this.finishDeeds();
@@ -2156,7 +2392,8 @@ export class GameService {
       const before = this.taskElapsed();
       const elapsed = before + left * speed;
       const affordable = this.affordableTimes(task.cost ?? {});
-      const possible = Math.min(affordable, this.loopsLeft() ?? Infinity);
+      const room = this.untilFull() ? this.loopsToFill(task) : Infinity;
+      const possible = Math.min(affordable, room, this.loopsLeft() ?? Infinity);
       const loops = Math.min(Math.floor(elapsed / task.seconds), possible);
       if (loops > 0) this.finishLoops(task, loops);
       this.loopsDone.update((done) => done + loops);
@@ -2168,7 +2405,7 @@ export class GameService {
       // The task is over. Whatever it didn't need of the time goes to the next one.
       left -= Math.max(0, (loops * task.seconds - before) / speed);
       if (loops > 0 && this.loopsLeft() !== 0 && this.canStart(task)) {
-        // Failed loops gave enough back to go on.
+        // Failed loops gave enough back to go on, or made too little to fill the store.
         this.taskElapsed.set(0);
         continue;
       }
@@ -2176,6 +2413,12 @@ export class GameService {
       this.idleSeconds = 0;
     }
     this.idleSeconds += left;
+  }
+
+  /** About how many more loops of a task it takes to fill the store of what it makes. */
+  private loopsToFill(task: Task): number {
+    const room = Math.max(0, this.caps()[task.produces] - this.amounts()[task.produces]);
+    return Math.ceil(room / Math.max(0.01, this.successChance(task) * this.taskYield(task)));
   }
 
   /** Moves the side task on. Without the materials for a loop it stands still until they come. */
@@ -2192,10 +2435,11 @@ export class GameService {
   /** Ends the active task, and puts it back in the queue if the queue repeats. */
   private endTask(task: Task, ranOut: boolean): void {
     const loops = this.activeLoops();
+    const untilFull = this.untilFull();
     this.setActive(null);
     if (this.repeatQueue()) {
       // No log line here: a short task could fill the log in a minute.
-      this.queue.update((queue) => [...queue, { taskId: task.id, loops }]);
+      this.queue.update((queue) => [...queue, queued(task.id, loops, untilFull)]);
     } else {
       this.addLog(
         ranOut
@@ -2420,6 +2664,11 @@ export class GameService {
   }
 }
 
+/** Makes a place in the queue. Only a task that ends at a full store says so. */
+function queued(taskId: TaskId, loops: number | null, untilFull = false): QueuedTask {
+  return untilFull ? { taskId, loops, untilFull } : { taskId, loops };
+}
+
 /** Makes a line for the log, with the time on it. */
 function logEntry(text: string): LogEntry {
   return { text, at: Date.now() };
@@ -2463,7 +2712,7 @@ function atLeast<K extends string>(values: Record<K, number>, minimum: number): 
 function describeAmounts(amounts: Amounts): string {
   return listAmounts(amounts)
     .filter(({ amount }) => amount > 0)
-    .map(({ name, amount }) => `${formatAmount(amount)} ${name}`)
+    .map(({ name, amount }) => `${formatAmount(amount)} ${nameFor(name, amount)}`)
     .join(', ');
 }
 

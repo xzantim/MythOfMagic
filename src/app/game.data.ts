@@ -548,7 +548,7 @@ export const SECOND_LEVELS: PerTier<number> = [
  * How much more XP a second of work gives at each tier from 7 to 16 than at tier 6. It has to go up
  * every time, or the player would be better off training on the materials of an older tier.
  */
-const LATE_XP = [1.03, 1.05, 1.07, 1.1, 1.15, 1.25, 1.75, 3.6, 7, 12];
+const LATE_XP = [1.03, 1.05, 1.07, 1.1, 1.15, 1.25, 1.8, 4.2, 10, 19];
 
 /** The XP of each tier's task: the first six are given, and the rest follow from LATE_XP. */
 function xpPerTier(first: number[], seconds: PerTier<number>, extraSeconds = 0): PerTier<number> {
@@ -649,8 +649,8 @@ const LEVEL_XP_GROWTH = 1.1;
  * below. After those, each level needs only 8% more XP than the last.
  */
 const STEEP_LEVELS = 99;
-const STEEPEST_LEVELS = 141;
-const STEEPEST_LEVEL_XP_GROWTH = 1.125;
+const STEEPEST_LEVELS = 131;
+const STEEPEST_LEVEL_XP_GROWTH = 1.15;
 const LATE_LEVEL_XP_GROWTH = 1.08;
 
 /** The mana price of a tier: the first tier's price, multiplied by `growth` for each tier after. */
@@ -713,6 +713,12 @@ export const RESOURCES: Resource[] = [
 export const RESOURCE_NAMES = Object.fromEntries(
   RESOURCES.map(({ id, name }) => [id, name]),
 ) as Record<ResourceId, string>;
+
+/** The right form of a resource's name for an amount: 1 Pine log, but 2 Pine logs and 1 Moonmoss. */
+export function nameFor(name: string, amount: number): string {
+  if (amount !== 1 || !name.endsWith('s') || name.endsWith('ss')) return name;
+  return name.endsWith('ies') ? `${name.slice(0, -3)}y` : name.slice(0, -1);
+}
 
 export const TASKS: Task[] = [
   ...forEachMaterial<Task>((family, tier, name) => ({

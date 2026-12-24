@@ -6,6 +6,11 @@
 />
 
 @if (view.craftingArea() === 'make') {
+  @if (game.knowsShortcuts()) {
+    <button type="button" class="all" [disabled]="!canMakeAny()" (click)="game.craftAll()">
+      Make all you can
+    </button>
+  }
   <div class="cards">
     @for (item of game.nextItems(); track item.id) {
       @let cost = game.craftCost(item);
@@ -39,6 +44,16 @@
     }
   </div>
 } @else if (view.craftingArea() === 'improve') {
+  @if (game.knowsShortcuts()) {
+    <button
+      type="button"
+      class="all"
+      [disabled]="game.improvable().length === 0"
+      (click)="game.improveAll()"
+    >
+      Improve all you’re wearing
+    </button>
+  }
   <app-switch label="How many levels" [options]="levelAmounts" [(value)]="view.levelAmount" />
   <div class="cards">
     @for (item of game.usefulItems(); track item.id) {
@@ -139,6 +154,16 @@
     </p>
   }
 } @else {
+  @if (game.knowsShortcuts()) {
+    <button
+      type="button"
+      class="all"
+      [disabled]="game.raisable().length === 0"
+      (click)="game.raiseAll()"
+    >
+      Strengthen every enchantment you’re wearing
+    </button>
+  }
   @if (chosen(); as item) {
     <label class="choice">
       Item

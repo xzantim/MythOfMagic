@@ -12,8 +12,8 @@ import { TimePipe } from './time.pipe';
   selector: 'app-store-cards',
   template: `
     <p class="hint">
-      Anything you make that doesn’t fit in its store is lost. Tasks carry on all the same, and you
-      still get their XP, mastery and rare finds.
+      Once a store is full, anything more you make is lost. You still get XP, mastery and rare finds
+      from your tasks.
     </p>
     <div class="cards">
       @for (store of stores; track store.id) {
@@ -73,7 +73,7 @@ export class StoreCards {
     const percent = Math.round((this.game.spaceBonus() - 1) * 100);
     return (
       `Storekeeping research, the Holding enchantment and the Full shelves perk make every store ` +
-      `hold more. Together they give +${percent}% now. Mastery adds 2% a level for that material ` +
+      `hold more. Together they come to ${percent < 0 ? '−' : '+'}${Math.abs(percent)}% now. Mastery adds 2% a level for that material ` +
       `and what you make from it.`
     );
   });

@@ -58,7 +58,7 @@ export const CIRCLES: Circle[] = [
   {
     name: 'Circle of the Hearth',
     page: 'Light nothing. Wait for it to be warm.',
-    sign: 'Lamps come on when you walk in. You haven’t felt cold since Tuesday.',
+    sign: 'Lamps come on when you walk in. You haven’t been cold since Tuesday.',
     level: 80,
     cost: { mana: 5e9, bar8: 250, oil8: 120 },
     effects: { gathering: 1.03 },
@@ -85,7 +85,7 @@ export const CIRCLES: Circle[] = [
   {
     name: 'Circle of Doors',
     page: 'Leave it by the side you did not come in by. There are more than two.',
-    sign: 'You’ve been seen in three valleys at the same hour, and were good company in all of them.',
+    sign: 'You were seen in three valleys at the same hour. You were good company in all of them.',
     level: 140,
     cost: { mana: 2e15, timber13: 3_000, bar13: 1_500, woodRune13: 800 },
     effects: { xp: 1.05 },
@@ -94,7 +94,7 @@ export const CIRCLES: Circle[] = [
   {
     name: 'Circle of Sleep',
     page: 'Give it a night of yours. It will not give it back.',
-    sign: 'You don’t sleep any more. Everybody else has started sleeping very well.',
+    sign: 'You don’t sleep any more. Everyone else has started sleeping very well.',
     level: 155,
     cost: { mana: 2e16, cloth14: 3_000, tonic14: 1_500, feyDew: 500 },
     effects: { gathering: 1.05 },
@@ -102,8 +102,8 @@ export const CIRCLES: Circle[] = [
   },
   {
     name: 'Circle of the Name',
-    page: 'Write your own in the middle. This is the last time that it will only be yours.',
-    sign: 'When people say your name, they get the feeling that you’ve turned round to listen. You have.',
+    page: 'Write your own in the middle. This is the last time it will only be yours.',
+    sign: 'When people say your name, they feel you turn round to listen. You do.',
     level: 170,
     cost: { mana: 2e17, berry15: 8_000, plank15: 4_000, metalRune15: 2_500 },
     effects: { xp: 1.05, taskSpeed: 1.03 },
@@ -119,6 +119,10 @@ export interface Gift {
   text: string;
   cost: Amounts;
 }
+
+/** What each gift multiplies for good, whichever it is. */
+export const GIFT_EFFECTS: Partial<Effects> = { xp: 1.03 };
+export const GIFT_REWARD_TEXT = '+3% skill XP';
 
 export const GIFTS: Gift[] = [
   {
@@ -142,7 +146,7 @@ export const GIFTS: Gift[] = [
   {
     id: 'berry',
     name: 'A meal for a stranger',
-    text: 'You set a place, with a glass of something. In the morning both are clean and have been washed up.',
+    text: 'You set a place, with a glass of something. In the morning somebody has done the washing-up.',
     cost: { berry16: 50_000, tonic16: 10_000, feyDew: 4_000 },
   },
   {
@@ -154,7 +158,7 @@ export const GIFTS: Gift[] = [
   {
     id: 'stone',
     name: 'A step up',
-    text: 'One stair, on its own, in the grass, with a word cut into it. You find it hard not to use it.',
+    text: 'One stair, on its own, in the grass, with a word cut into it. It’s very hard not to step on it.',
     cost: { stone16: 50_000, metalRune16: 10_000, roughGems: 4_000 },
   },
   {
@@ -172,7 +176,7 @@ export const GIFTS: Gift[] = [
   {
     id: 'metalEssence',
     name: 'All that ever lay still',
-    text: 'The hill moves over, as you would on a bench, to make some room.',
+    text: 'The hill shuffles over to make room, as you would on a bench.',
     cost: { metalEssence16: 8_000 },
   },
 ];
@@ -189,13 +193,17 @@ export const AWAKE: { effects: Partial<Effects>; rewardText: string } = {
 /** What the player sees while performing the Waking, one part at a time. */
 export const WAKING_SCENE: string[] = [
   'The nine circles light, the widest first. You’d expected heat. It’s more like the moment in a dark house when you find the wall.',
-  'Everything you’ve given goes in, and none of it makes a sound. Down in the valleys people have come out onto their steps with their coats over their nightshirts. No one has told them to.',
-  'The one who did this before you is very tired. You can feel that now. They’ve held the whole world up by its corners since the first morning, and they’ve been nodding off for an age. Every wisp you ever followed was a bit of them, dreaming.',
+  'Everything you’ve given goes in, and none of it makes a sound. Down in the valleys people have come out onto their steps with their coats over their nightshirts. Nobody told them to.',
+  'The one who did this before you is very tired. You can feel that now. They’ve held the whole world up by its corners since the first morning, and they’ve been nodding off for an age. Every wisp you ever followed was one of their dreams.',
   '“I can take it from here,” you say.',
   'It’s a light thing in the end, the world. It weighs about as much as a sleeping cat, and it settles in the same way.',
-  'There’s a word to say. You’ve been afraid for weeks that you’d get it wrong, but it’s only your name, and you’ve had plenty of practice. You say it. All the lamps in the nine valleys say it back.',
+  'There’s a word to say. You’ve been afraid for weeks that you’d get it wrong, but it’s only your name, and you’ve had plenty of practice.',
+  'All the lamps in the nine valleys say it back.',
   'You open your eyes. There are a great many of them.',
 ];
+
+/** The part of the scene that ends with the player saying their name, counted from 0. */
+export const NAME_PART = 5;
 
 /** What the player is, by the number of circles that they have drawn. The Character screen shows it. */
 export const STANDINGS: string[] = [
@@ -229,13 +237,16 @@ export const OMENS: Omen[] = [
   { level: 28, text: 'The dog next door used to bark at you. It sits down now.' },
   {
     level: 45,
-    text: 'You woke up reciting a list of nine gifts. You don’t know what they are yet.',
+    text: 'You woke up reciting a list of nine gifts. You couldn’t say what any of them were.',
   },
   { level: 52, text: 'A cut on your hand let out a little light before it closed.' },
-  { level: 70, text: 'Two people have thanked you for things you’d only meant to do.' },
+  { level: 70, text: 'Two people have thanked you for things you’d only been meaning to do.' },
   { level: 86, text: 'Milk doesn’t go off in your house. It hasn’t for some time.' },
   { level: 95, text: 'A moth flew past three lamps to get to you.' },
-  { level: 100, text: 'You were asked your age, and had to work it out from the hill.' },
+  {
+    level: 100,
+    text: 'Someone asked how old you are, and you had to look at the hill to work it out.',
+  },
   { level: 112, text: 'Your reflection was looking at something behind you. It seemed pleased.' },
   {
     level: 118,
@@ -255,14 +266,14 @@ export const OMENS: Omen[] = [
   },
   { level: 167, text: 'You no longer cast a shadow. It’s about somewhere, and seems happy.' },
   { level: 174, text: 'You tried to remember being small. You remembered the sea instead.' },
-  { level: 178, text: 'A stranger prayed for rain. You’d done it before you’d thought.' },
+  { level: 178, text: 'A stranger prayed for rain. You’d done it before you’d thought about it.' },
   {
     level: 183,
-    text: 'The world breathes out at night. You find that you’re keeping time with it.',
+    text: 'The world breathes out at night. You’ve started breathing along.',
   },
   {
     level: 187,
-    text: 'You can feel its whole weight now, just out of reach. Whoever has it is losing their grip.',
+    text: 'You can feel its whole weight now, just out of reach. Whoever’s holding it is losing their grip.',
   },
   {
     level: 194,

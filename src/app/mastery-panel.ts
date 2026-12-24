@@ -48,8 +48,8 @@ import { MATERIALS, MasteryService } from './mastery.service';
         }
       </summary>
       <p>
-        You get to know a material by gathering it and by working with it, whatever you make. You
-        never lose mastery, even when you rewrite the myth.
+        Gathering a material or making something from it raises your mastery of it. You never lose
+        mastery, even when you rewrite the myth.
       </p>
       <ul>
         <li>Level {{ extraLevel }}: tasks with that material give {{ extra | percent }} more.</li>

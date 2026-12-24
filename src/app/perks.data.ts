@@ -60,7 +60,7 @@ export const PERKS: Perk[] = [
     id: 'fullShelves',
     name: 'Full shelves',
     description:
-      'Stores hold half as much again, and you start each telling with 200 of every material you have at mastery 25 or higher',
+      'Stores hold 50% more. You start each telling with 200 of every material at mastery 25 or higher',
     cost: 3,
   },
   {
@@ -73,7 +73,7 @@ export const PERKS: Perk[] = [
     id: 'standingOrders',
     name: 'Standing orders',
     description:
-      'Your tasks and queue carry over when you rewrite, and start again once you can do them',
+      'Your tasks and your queue survive a rewrite, and carry on once you have the levels',
     cost: 5,
   },
   {
@@ -103,7 +103,7 @@ export const PERKS: Perk[] = [
   {
     id: 'secondNature',
     name: 'Second nature',
-    description: 'Tasks never fail with a material at mastery 50',
+    description: 'Tasks with a material at mastery 50 never fail',
     cost: 8,
   },
   {
@@ -121,8 +121,7 @@ export const PERKS: Perk[] = [
   {
     id: 'oldHand',
     name: 'Old hand',
-    description:
-      'Working with a material at mastery 50 raises your mastery of another of the same kind',
+    description: 'Working with a material at mastery 50 trains the next one of the same kind',
     cost: 13,
   },
 ];

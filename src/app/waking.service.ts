@@ -1,6 +1,14 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { Effects } from './paths.data';
-import { AWAKE, AWAKE_STANDING, CIRCLES, GIFTS, OMENS, STANDINGS } from './waking.data';
+import {
+  AWAKE,
+  AWAKE_STANDING,
+  CIRCLES,
+  GIFTS,
+  GIFT_EFFECTS,
+  OMENS,
+  STANDINGS,
+} from './waking.data';
 
 /** What a save holds about the Waking. */
 export interface WakingData {
@@ -8,7 +16,11 @@ export interface WakingData {
   given: string[];
   woken: boolean;
   omens: number;
+  /** The name that the player wrote in the last circle, if they wrote one. */
+  name: string;
 }
+
+export const LONGEST_NAME = 24;
 
 /**
  * How far the player is with the great ritual. It stays when they rewrite the myth. GameService
@@ -24,6 +36,10 @@ export class WakingService {
   readonly woken = signal(false);
   /** How many omens the player has noticed. They come in order too. */
   readonly omens = signal(0);
+  /** The name that the player wrote in the middle of the last circle. */
+  readonly name = signal('');
+  /** Whether the player is drawing the next circle now. */
+  readonly drawing = signal(false);
   /** Whether the scene of the Waking is on the screen. */
   readonly sceneOpen = signal(false);
 
@@ -38,6 +54,10 @@ export class WakingService {
   /** What the circles and the Waking change for good, each with a name for the Character screen. */
   readonly effectSources = computed<{ name: string; effects: Partial<Effects> }[]>(() => [
     ...CIRCLES.slice(0, this.drawn()).map(({ name, effects }) => ({ name, effects })),
+    ...GIFTS.filter(({ id }) => this.given().includes(id)).map(({ name }) => ({
+      name,
+      effects: GIFT_EFFECTS,
+    })),
     ...(this.woken() ? [{ name: 'The Waking', effects: AWAKE.effects }] : []),
   ]);
 
@@ -56,6 +76,7 @@ export class WakingService {
       given: this.given(),
       woken: this.woken(),
       omens: this.omens(),
+      name: this.name().trim(),
     };
   }
 
@@ -77,6 +98,8 @@ export class WakingService {
         ? readCount(saved.omens, OMENS.length)
         : OMENS.filter(({ level }) => level <= sealLevel).length,
     );
+    this.name.set(typeof saved?.name === 'string' ? saved.name.slice(0, LONGEST_NAME) : '');
+    this.drawing.set(false);
     this.sceneOpen.set(false);
   }
 }

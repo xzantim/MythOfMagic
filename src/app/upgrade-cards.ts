@@ -3,17 +3,57 @@ import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
 import { RESOURCE_NAMES, Upgrade } from './game.data';
 import { GameService } from './game.service';
+import { OlderTiers, newestFirst } from './older-tiers';
 import { Switch } from './switch';
 import { BuyAmount, ViewState } from './view-state';
 
+/** How many upgrades show before the older ones are folded away. */
+const UPGRADES_SHOWN = 6;
+/** How many show that are ready to empower. The button above them does the rest as well. */
+const READY_SHOWN = 4;
+
 /** A card for each upgrade in a list, and for each one that is ready to empower. The Magic and Buildings tabs both use it. */
 @Component({
-  imports: [AmountPipe, Cost, Switch],
+  imports: [AmountPipe, Cost, OlderTiers, Switch],
   selector: 'app-upgrade-cards',
   template: `
+    @if (ready().length > 0) {
+      <h2>Ready to double ({{ ready().length }})</h2>
+      @if (ready().length > 1) {
+        <button
+          type="button"
+          class="all"
+          [disabled]="!canEmpowerAny()"
+          (click)="game.empowerAll(upgrades())"
+        >
+          Empower all you can
+        </button>
+      }
+      <div class="cards">
+        @for (upgrade of ready().slice(0, READY_SHOWN); track upgrade.id) {
+          @let next = game.nextEmpowerment(upgrade)!;
+          <button
+            type="button"
+            class="card special"
+            [disabled]="!game.canAfford(next.cost)"
+            (click)="game.empower(upgrade)"
+          >
+            <span class="card-name">Empower {{ upgrade.name }}</span>
+            <span>All {{ game.owned()[upgrade.id] }} make twice as much</span>
+            <app-cost [cost]="next.cost" />
+          </button>
+        }
+      </div>
+    }
+
     <app-switch label="How many to buy" [options]="buyAmounts" [(value)]="view.buyAmount" />
+    @if (game.knowsShortcuts()) {
+      <button type="button" class="all" [disabled]="!canBuyAny()" (click)="game.buyAll(upgrades())">
+        Buy all you can
+      </button>
+    }
     <div class="cards">
-      @for (upgrade of visible(); track upgrade.id) {
+      @for (upgrade of shown(); track upgrade.id) {
         @let plan = game.planUpgrade(upgrade, wanted(upgrade));
         <button
           type="button"
@@ -36,33 +76,21 @@ import { BuyAmount, ViewState } from './view-state';
         </button>
       }
     </div>
-
-    <h2>Empower</h2>
-    <p class="hint">
-      Once you own 10 of something, you can double the output of them all. The same goes for 25 and
-      50.
-    </p>
-    <div class="cards">
-      @for (upgrade of ready(); track upgrade.id) {
-        @let next = game.nextEmpowerment(upgrade)!;
-        <button
-          type="button"
-          class="card special"
-          [disabled]="!game.canAfford(next.cost)"
-          (click)="game.empower(upgrade)"
-        >
-          <span class="card-name">{{ upgrade.name }}</span>
-          <span>Doubles their output</span>
-          <app-cost [cost]="next.cost" />
-        </button>
-      }
-    </div>
+    <app-older-tiers [count]="visible().length - UPGRADES_SHOWN" />
+    @if (ready().length === 0) {
+      <p class="hint">
+        At 10, 25 and 50 of the same thing you can empower it, and then all of them make twice as
+        much.
+      </p>
+    }
   `,
 })
 export class UpgradeCards {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
   protected readonly names = RESOURCE_NAMES;
+  protected readonly UPGRADES_SHOWN = UPGRADES_SHOWN;
+  protected readonly READY_SHOWN = READY_SHOWN;
   protected readonly buyAmounts: { id: BuyAmount; name: string }[] = [
     { id: '1', name: '×1' },
     { id: '10', name: '×10' },
@@ -91,12 +119,21 @@ export class UpgradeCards {
       .slice(0, highest + 2)
       .filter(({ tier }) => tier <= this.game.maxTier());
   });
+  /** The newest first, because those matter most. */
+  protected readonly shown = computed(() =>
+    newestFirst(this.visible(), UPGRADES_SHOWN, this.view.showOlder()),
+  );
 
-  /** The upgrades that the player owns enough of to empower. */
+  /** The upgrades that the player owns enough of to empower, the newest first. */
   protected readonly ready = computed(() =>
-    this.upgrades().filter((upgrade) => {
-      const next = this.game.nextEmpowerment(upgrade);
-      return next && this.game.owned()[upgrade.id] >= next.owned;
-    }),
+    this.upgrades()
+      .filter((upgrade) => this.game.canEmpower(upgrade))
+      .reverse(),
+  );
+  protected readonly canEmpowerAny = computed(() =>
+    this.ready().some((upgrade) => this.game.canAfford(this.game.nextEmpowerment(upgrade)!.cost)),
+  );
+  protected readonly canBuyAny = computed(() =>
+    this.visible().some((upgrade) => this.game.canAfford(this.game.cost(upgrade))),
   );
 }

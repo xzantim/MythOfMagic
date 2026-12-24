@@ -110,7 +110,7 @@ export const CHALLENGES: Challenge[] = [
     id: 'brittleGlass',
     name: 'Brittle glass',
     ranks: [0.6, 0.5, 0.45, 0.4, 0.35, 0.3, 0.26, 0.22, 0.18, 0.15].map((share) => ({
-      description: `Refining has ${percent(share)} of its usual chance of success.`,
+      description: `Refining succeeds ${percent(share)} as often as usual.`,
       effects: { refineSuccess: share },
     })),
     rewardTexts: ['Refining can reach 93% success', 'Refining can reach 95% success'],

@@ -3,10 +3,12 @@ import { CIRCLES, GIFTS } from './waking.data';
 import { WakingService } from './waking.service';
 
 const SIZE = 200;
-const MIDDLE = SIZE / 2;
+export const MIDDLE = SIZE / 2;
 /** The radius of the outermost circle, and how much smaller each of the next ones is. */
-const WIDEST = 92;
-const STEP = 9;
+export const WIDEST = 92;
+export const STEP = 9;
+/** Each one is finer than the one around it. */
+export const widthOf = (index: number): number => 3 - 0.2 * index;
 
 /** A picture of the great ritual. Circles that the player has drawn are gold, and gifts are lights. */
 @Component({
@@ -78,10 +80,9 @@ export class WakingCircles {
   protected readonly waking = inject(WakingService);
   protected readonly box = `0 0 ${SIZE} ${SIZE}`;
   protected readonly middle = MIDDLE;
-  /** Each one is finer than the one around it. */
   protected readonly circles = CIRCLES.map((_, index) => ({
     radius: WIDEST - STEP * index,
-    width: 3 - 0.2 * index,
+    width: widthOf(index),
   }));
   /** The gifts stand on the outermost circle, evenly spaced from the top. */
   protected readonly lights = computed(() =>

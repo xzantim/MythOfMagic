@@ -138,7 +138,7 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'waking',
     title: 'What it’s all for',
     text: [
-      'Performing the Waking is your goal. It takes nine circles and nine gifts, and you’re nowhere near strong enough yet.',
+      'Performing the Waking is your goal. You need nine circles and nine gifts for it, and you’re nowhere near strong enough yet.',
       `The first circle asks for level ${CIRCLES[0].level} in every skill. This is where you can see how far you are.`,
     ],
     advice: () => ({
@@ -151,7 +151,7 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'forage',
     title: 'Pick some herbs',
     text: [
-      'So start small. Everything here runs on mana, and you have none. Herbs are full of it.',
+      'Start small. Everything here runs on mana, and herbs are full of it.',
       'The Gather tab is where you collect herbs, wood and metal.',
     ],
     isDone: (game) => game.activeTaskId() === 'gather.plant1' || wisps(game) > 0,
@@ -173,7 +173,7 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'inventory',
     title: 'Your inventory',
     text: [
-      'All that you own is here, with how much fits in your stores.',
+      'This is everything you own, and how much more fits in your stores.',
       'Plants give mana and cloth. Wood becomes planks and metal becomes bars, for buildings and equipment.',
     ],
     advice: () => ({ text: '', target: 'inventory' }),
@@ -311,7 +311,7 @@ export const TUTORIAL: TutorialStep[] = [
     title: 'Dig it up',
     text: [
       'Tap tiles to uncover them. A number says how many of the eight tiles around it hide something, so dig near high numbers and stay away from blanks.',
-      'You get what you’ve uncovered completely before your strokes run out.',
+      'You keep whatever you uncover completely before your strokes run out.',
     ],
     isDone: hasDug,
     advice: (game) => ({
@@ -324,15 +324,15 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'leads',
     title: 'Luck and leads',
     text: [
-      'Most of what comes up is small help. Once in a very long while the ground glows, and then there’s a wonder in it that changes everything.',
-      'Leads turn up by themselves. They make a dig richer and luckier, they lead you to hidden ruins, and your crew can dig them for you when you’re busy.',
+      'Most of what comes up is small help. Once in a very long while the ground glows. That’s a wonder, and it changes everything.',
+      'Leads turn up by themselves. Use one for a richer, luckier dig, or save them up to find hidden ruins. If you’re busy, your crew can dig them for you.',
     ],
     advice: () => ({ ...DIG, text: '', target: 'leads' }),
   },
   {
     id: 'research',
     title: 'Research',
-    text: ['Research costs mana and materials. Each rank gives you a bonus that is always on.'],
+    text: ['Research costs mana and materials. Each rank is a bonus that’s always on.'],
     advice: () => ({ text: '', target: 'tab.Research' }),
   },
   {

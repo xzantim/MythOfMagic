@@ -91,7 +91,7 @@ export const PLACES: Place[] = [
     likedBy: ['hedgehog', 'stag'],
     notes: [
       'The gate was locked, so I went underneath. Nobody has picked here in a hundred years. The wasps are furious about me.',
-      'There’s a bench with two names cut into it. One has been crossed out, very neatly.',
+      'There’s a bench with two names cut into it. One’s been crossed out, very neatly.',
       'The trees lean in if you talk to them. I told them about you. They think you work too hard.',
     ],
   },
@@ -130,7 +130,7 @@ export const PLACES: Place[] = [
     likedBy: ['salamander', 'spider'],
     notes: [
       'Eleven kettles and no lids. Half a mile on, there was a heap of lids.',
-      'The tinker came back for his ladle while I was in there. We agreed that neither of us had seen the other.',
+      'The tinker came back for his ladle while I was in there. We agreed we hadn’t seen each other.',
       'There’s a sign that says NO TIPPING. It’s solid silver. Somebody had thrown it away.',
     ],
   },
@@ -142,8 +142,8 @@ export const PLACES: Place[] = [
     level: 10,
     likedBy: ['bat', 'dragon', 'badger'],
     notes: [
-      'The water’s so clear that I walked straight into it.',
-      'There’s a lamp at the bottom, and it’s still lit. I waved. I felt that I should.',
+      'The water’s so clear I walked straight into it.',
+      'There’s a lamp at the bottom, and it’s still lit. I waved. It seemed only polite.',
       'The echo answers before you ask. It says yes, by the way, and to bring a coat.',
     ],
   },
@@ -157,7 +157,7 @@ export const PLACES: Place[] = [
     notes: [
       'The signpost has five arms, but there are only four roads. The pedlar says most of the trade comes up the fifth.',
       'He weighed me against a bag of amber and told me I was a bargain.',
-      'I swapped a button for three gems. He looked so pleased that I’ve been worrying about the button ever since.',
+      'I swapped a button for three gems. He looked so pleased, I’ve been worrying about that button ever since.',
     ],
   },
   {
@@ -197,7 +197,7 @@ export const PLACES: Place[] = [
     likedBy: ['bee', 'spider', 'toad'],
     notes: [
       'The candlemaker is very old. She says she only sells the ones she has already burned. I was home before I thought to ask how.',
-      'She keeps a candle for every story that somebody has finished. Yours is on the shelf with its wick still white.',
+      'She keeps a candle for every story anyone’s finished. Yours is on the shelf, and its wick’s still white.',
       'She wanted to know how the book was coming along. I said slowly. She said good.',
     ],
   },
@@ -210,7 +210,7 @@ export const PLACES: Place[] = [
     likedBy: ['snake', 'stag'],
     notes: [
       'It fills itself overnight, and nobody’s sure what with. It fizzes a bit.',
-      'There’s a heron that has been standing in it since Tuesday. It says it’s reading.',
+      'A heron’s been standing in it since Tuesday. It says it’s reading.',
       'I had a drink. For about an hour I could tell what the grass was thinking. It was thinking about grass.',
     ],
   },
@@ -224,7 +224,7 @@ export const PLACES: Place[] = [
     notes: [
       'You can see stars in it at noon. I checked them against your chart, and they aren’t ours.',
       'I dropped a pebble in and waited for the splash. I’m home now, and I’m still listening.',
-      'Someone made a wish here once and got it. They’ve kept the lid on since then.',
+      'Someone made a wish here once and got it. They’ve kept the lid on ever since.',
     ],
   },
   {
@@ -237,7 +237,7 @@ export const PLACES: Place[] = [
     likedBy: ['owl'],
     notes: [
       'There are twelve desks with a cushion on each. I tried them all. The ninth is the best.',
-      'The last scribe left halfway through a word. It starts with “marm”, and I’ve thought of nothing else since.',
+      'The last scribe left halfway through a word. It starts with “marm”. I haven’t slept.',
       'There’s a list on the wall of things not to do to the manuscripts. Number six is about soup.',
     ],
   },

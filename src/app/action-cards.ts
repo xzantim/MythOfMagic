@@ -3,17 +3,21 @@ import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
 import { Action, RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
+import { OlderTiers, newestFirst } from './older-tiers';
 import { Switch } from './switch';
 import { Batch, ViewState } from './view-state';
 
+/** How many actions show before the older ones are folded away. */
+const ACTIONS_SHOWN = 6;
+
 /** A card for each action in a list. The Magic tab uses it. */
 @Component({
-  imports: [AmountPipe, Cost, Switch],
+  imports: [AmountPipe, Cost, OlderTiers, Switch],
   selector: 'app-action-cards',
   template: `
     <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
     <div class="cards">
-      @for (action of unlocked(); track action.id) {
+      @for (action of shown(); track action.id) {
         <button
           type="button"
           class="card"
@@ -30,11 +34,13 @@ import { Batch, ViewState } from './view-state';
         </button>
       }
     </div>
+    <app-older-tiers [count]="unlocked().length - ACTIONS_SHOWN" />
   `,
 })
 export class ActionCards {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
+  protected readonly ACTIONS_SHOWN = ACTIONS_SHOWN;
   protected readonly names = RESOURCE_NAMES;
   protected readonly batches: { id: Batch; name: string }[] = [
     { id: '1', name: '×1' },
@@ -50,5 +56,9 @@ export class ActionCards {
   /** Leaves out actions for materials that the player can't gather yet. */
   protected readonly unlocked = computed(() =>
     this.actions().filter((action) => this.game.isMet(action.raw)),
+  );
+  /** The newest first, because those give the most. */
+  protected readonly shown = computed(() =>
+    newestFirst(this.unlocked(), ACTIONS_SHOWN, this.view.showOlder()),
   );
 }

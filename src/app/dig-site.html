@@ -65,8 +65,8 @@
       </div>
       <p class="hint">
         @if (tool() === 'pick') {
-          Opens a tile and the four beside it, slabs too, for {{ pickStrokes }} strokes. If the tile
-          you tap hides something, you chip it. Tap open ground to be safe.
+          Opens a tile and the four beside it, slabs too, for {{ pickStrokes }} strokes. It chips
+          whatever is under the tile you tap, so aim at open ground.
         } @else {
           Opens one tile for 1 stroke, or 2 if there’s a slab on it. The number is how many of the
           eight tiles around it hide something.
@@ -116,8 +116,8 @@
         }
       </div>
       <p class="hint">
-        A lead means more in the ground, twice the XP, fuller caches and twice the luck. The crew
-        uses leads for you, but finds less than you would.
+        With a lead there’s more in the ground, and you get twice the XP and twice the luck. The
+        crew can use your leads for you, but they find less than you would.
       </p>
     }
   </div>

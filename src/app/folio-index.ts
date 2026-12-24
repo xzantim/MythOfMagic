@@ -15,7 +15,7 @@ import { PrestigeService } from './prestige.service';
     } @else {
       <p class="hint">Folios buy permanent upgrades, which work straight away.</p>
       <p class="hint">
-        The skill XP you earn in a telling is worth words. The first
+        When you rewrite, your skill XP turns into words. The first
         {{ prestige.foliosKept() }} become folios, and the rest are footnotes for your studies. Some
         deeds give folios too.
       </p>

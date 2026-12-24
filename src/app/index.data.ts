@@ -31,7 +31,7 @@ export const UNLOCKS: Unlock[] = [
   {
     id: 'studies',
     name: 'Studies',
-    description: 'Spend footnotes on bonuses that build up over the course of each telling',
+    description: 'Spend footnotes on bonuses that grow during each telling',
     costs: [8],
   },
   {

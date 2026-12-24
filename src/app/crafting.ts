@@ -62,6 +62,10 @@ export class Crafting {
     );
   }
 
+  protected readonly canMakeAny = computed(() =>
+    this.game.nextItems().some((item) => this.game.canAfford(this.game.craftCost(item))),
+  );
+
   protected choose(id: string): void {
     this.chosenId.set(id as ItemId);
   }

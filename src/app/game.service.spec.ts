@@ -680,7 +680,7 @@ describe('GameService', () => {
     expect(gaps).toEqual([4, 6, 8, 10, 12, 14, 16, 18, 11, 10, 12, 13, 15, 15, 15]);
   });
 
-  it('should need less extra XP for each level past 141', () => {
+  it('should need less extra XP for each level past 131', () => {
     const needed = (level: number) => {
       let xp = 0;
       for (;;) {
@@ -690,8 +690,8 @@ describe('GameService', () => {
       }
     };
     expect(needed(99) / needed(98)).toBeCloseTo(1.1);
-    expect(needed(141) / needed(140)).toBeCloseTo(1.125);
-    expect(needed(142) / needed(141)).toBeCloseTo(1.08);
+    expect(needed(131) / needed(130)).toBeCloseTo(1.15);
+    expect(needed(132) / needed(131)).toBeCloseTo(1.08);
   });
 
   it('should stop at level 99', () => {
@@ -1539,12 +1539,17 @@ describe('GameService', () => {
     expect(rings).toHaveLength(12);
     for (const ring of rings) game.craft(ring);
 
-    const spare = rings[10];
-    expect(game.wornRings()).toEqual(rings.slice(0, 10));
+    // The last two went on in place of the weakest ones of their kind.
+    const spare = game.items.find(
+      (each) => each.slot === 'finger' && game.isCrafted(each) && !game.isEquipped(each),
+    )!;
+    expect(game.wornRings()).toHaveLength(10);
+    expect(game.isEquipped(rings[10])).toBe(true);
+    expect(spare.tier).toBeLessThan(3);
     expect(game.isEquipped(item('amulet1'))).toBe(true);
     game.toggleEquipped(spare); // no finger is free
     expect(game.isEquipped(spare)).toBe(false);
-    game.toggleEquipped(rings[0]);
+    game.toggleEquipped(rings[10]);
     game.toggleEquipped(spare);
     expect(game.isEquipped(spare)).toBe(true);
 

@@ -26,6 +26,7 @@ import { PlaceScene, placeColour } from './place-scene';
 import { PrestigeService } from './prestige.service';
 import { ScreenService } from './screen.service';
 import { Settings } from './settings';
+import { SpellCaster } from './spell-caster.service';
 import { SideTask } from './side-task';
 import { Processing } from './processing';
 import { QuestLine } from './quest-line';
@@ -95,6 +96,8 @@ export class App {
   private readonly wayfaring = inject(WayfaringService);
   private readonly planner = inject(QuestPlanner);
   private readonly guildPlanner = inject(GuildPlanner);
+  /** Only so that it exists on every tab, because a spell can cast itself. */
+  private readonly spellCaster = inject(SpellCaster);
   private readonly titles = inject(TitleService);
   protected readonly title = signal('Myth of Magic');
 

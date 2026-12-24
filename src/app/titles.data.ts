@@ -208,6 +208,15 @@ export const TITLES: Title[] = [
     have: ({ totals }) => totals.legendary,
   },
   {
+    id: 'spellbook',
+    name: 'Author of the Spellbook',
+    description: 'Discover every spell',
+    effects: { runecrafting: 1.1 },
+    rewardText: '+10% runes carved',
+    goal: 24,
+    have: ({ spellsKnown }) => spellsKnown,
+  },
+  {
     id: 'undaunted',
     name: 'The Undaunted',
     description: 'Finish 30 challenge ranks in total',

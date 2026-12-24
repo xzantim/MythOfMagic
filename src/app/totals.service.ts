@@ -18,6 +18,7 @@ export type TotalId =
   | 'improved'
   | 'enchanted'
   | 'performed'
+  | 'cast'
   | 'caught'
   | 'trips'
   | 'dug'
@@ -43,6 +44,7 @@ export const TOTALS: { id: TotalId; name: string }[] = [
   { id: 'enchanted', name: 'Enchantments cast' },
   { id: 'inscribed', name: 'Words written on items' },
   { id: 'performed', name: 'Rituals performed' },
+  { id: 'cast', name: 'Spells cast' },
   { id: 'caught', name: 'Wandering wisps caught' },
   { id: 'trips', name: 'Trips made by familiars' },
   { id: 'dug', name: 'Digs finished' },

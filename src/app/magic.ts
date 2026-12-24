@@ -2,18 +2,19 @@ import { Component, inject } from '@angular/core';
 import { ActionCards } from './action-cards';
 import { GameService } from './game.service';
 import { PotionCards } from './potion-cards';
+import { SpellBook } from './spell-book';
 import { Switch } from './switch';
 import { UpgradeCards } from './upgrade-cards';
 import { MagicArea, ViewState } from './view-state';
 
-/** The Magic tab: upgrades that make mana, and things to turn into mana. */
+/** The Magic tab: upgrades that make mana, things to turn into mana, potions and spells. */
 @Component({
-  imports: [ActionCards, PotionCards, Switch, UpgradeCards],
+  imports: [ActionCards, PotionCards, SpellBook, Switch, UpgradeCards],
   selector: 'app-magic',
   template: `
     <app-switch
       areas
-      label="Make mana, upgrades or potions"
+      label="Make mana, upgrades, potions or spells"
       [options]="areas"
       [(value)]="view.magicArea"
     />
@@ -21,6 +22,8 @@ import { MagicArea, ViewState } from './view-state';
       <app-upgrade-cards [upgrades]="game.upgrades" />
     } @else if (view.magicArea() === 'potions') {
       <app-potion-cards />
+    } @else if (view.magicArea() === 'spells') {
+      <app-spell-book />
     } @else {
       <app-action-cards [actions]="game.actions" />
     }
@@ -33,5 +36,6 @@ export class Magic {
     { id: 'actions', name: 'Make mana' },
     { id: 'upgrades', name: 'Upgrades' },
     { id: 'potions', name: 'Potions' },
+    { id: 'spells', name: 'Spells' },
   ];
 }

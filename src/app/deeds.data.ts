@@ -7,6 +7,8 @@ export interface DeedState {
   rewrites: number;
   pathsDone: number;
   makersDone: number;
+  /** How many spells the player has discovered. */
+  spellsKnown: number;
   /** How many challenges have given all of their lasting reward. */
   challengesDone: number;
   /** All the finished ranks of all the challenges together. */
@@ -126,6 +128,7 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('refine1', 'What the fire left', 'Refine a drop of essence', 1, total('refined'), 'refining', 2, 'essence refined'),
   earlyDeed('brew1', 'Shake well', 'Brew a potion', 1, total('brewed'), 'alchemy', 2, 'potions brewed'),
   earlyDeed('carve1', 'A straight line', 'Carve a rune', 1, total('carved'), 'runecrafting', 2, 'runes carved'),
+  earlyDeed('spell1', 'Sounding it out', 'Discover a spell', 1, ({ spellsKnown }) => spellsKnown, 'runecrafting', 2, 'runes carved'),
   earlyDeed('research1', 'A first question', 'Complete a rank of research', 1, total('researched'), 'xp', 1, 'skill XP'),
   earlyDeed('circle1', 'Chalk on your knees', 'Draw the first circle of the Waking', 1, ({ circles }) => circles, 'xp', 2, 'skill XP'),
   earlyDeed('every5', 'A bit of everything', 'Reach level 5 in every skill', 5, ({ lowestLevel }) => lowestLevel, 'taskSpeed', 1, 'task speed'),
@@ -243,6 +246,14 @@ export const DEEDS: Deed[] = [
     folios: 3,
     goal: 20,
     have: ({ familiarLevel }) => familiarLevel,
+  },
+  {
+    id: 'spells12',
+    name: 'Half a book of them',
+    description: 'Discover 12 spells',
+    folios: 3,
+    goal: 12,
+    have: ({ spellsKnown }) => spellsKnown,
   },
   quickDeed('Skimming', 89, 6, 3),
   {

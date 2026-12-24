@@ -183,6 +183,7 @@ import { MomentData, MomentService } from './moment.service';
 import { familiarInText } from './near-moments.data';
 import { TitleData, TitleService } from './title.service';
 import { TitleState, VISIT_TITLES } from './titles.data';
+import { SpellData, SpellService } from './spell.service';
 import { START_TOTALS, TotalId, Totals, TotalsService, totalOf } from './totals.service';
 import { GIFT_DAYS, VisitData, VisitService } from './visit.service';
 
@@ -230,6 +231,7 @@ interface SaveData {
   wayfaring: WayfaringData;
   quests: QuestData;
   guilds: GuildData;
+  spells: SpellData;
   titles: TitleData;
   visits: VisitData;
   /** From before there were quests. */
@@ -407,6 +409,7 @@ export class GameService {
   private readonly archaeology = inject(ArchaeologyService);
   private readonly lore = inject(LoreService);
   private readonly moments = inject(MomentService);
+  private readonly spells = inject(SpellService);
 
   /** Whether anyone has ever had the player's help, or been promised it. */
   readonly hasTakenQuest = computed(() => this.quests.active().length + this.quests.finished() > 0);
@@ -552,6 +555,7 @@ export class GameService {
       rewrites: rewrites(),
       pathsDone: pathsDone().length,
       makersDone: this.prestige.makersDone().length,
+      spellsKnown: this.spells.known().length,
       challengesDone: this.challenges.done().length,
       challengeRanks: this.challenges.total(),
       boostRanks: sum(boosts()),
@@ -854,6 +858,7 @@ export class GameService {
       titles: this.titles.save(),
       visits: this.visits.save(),
       momentum: this.momentum.left(),
+      spells: this.spells.save(),
       sides: this.chosenSideIds().map((taskId) => ({
         taskId,
         elapsed: this.sideElapsed()[taskId] ?? 0,
@@ -1045,6 +1050,7 @@ export class GameService {
     this.titles.load(null);
     this.visits.load(null);
     this.momentum.load(null);
+    this.spells.load(null);
     this.waking.load(null);
     this.archaeology.load(null);
     this.lore.load(null);
@@ -1448,14 +1454,24 @@ export class GameService {
     if (dig?.rich && this.prestige.path() === 'archaeologist') this.buildFromFinds();
   }
 
-  /** Gives an Archaeologist one more of the building that they have fewest of. */
-  private buildFromFinds(): void {
+  /** The building that the player has fewest of, or null if they have none at all. */
+  fewestBuilding(): Upgrade | null {
     const owned = this.owned();
-    const building = BUILDING_LINES.flatMap(({ tiers }) => tiers)
+    return BUILDING_LINES.flatMap(({ tiers }) => tiers)
       .filter(({ id }) => owned[id] > 0)
       .reduce<Upgrade | null>((a, b) => (a && owned[a.id] < owned[b.id] ? a : b), null);
+  }
+
+  /** Gives the player one more of a building. */
+  addBuilding({ id }: Upgrade): void {
+    this.owned.update((all) => ({ ...all, [id]: all[id] + 1 }));
+  }
+
+  /** Gives an Archaeologist one more of the building that they have fewest of. */
+  private buildFromFinds(): void {
+    const building = this.fewestBuilding();
     if (!building) return;
-    this.owned.update((all) => ({ ...all, [building.id]: all[building.id] + 1 }));
+    this.addBuilding(building);
     this.feedback.gained(`+1 ${building.name}`);
     this.addLog(`You build with what you dug up: +1 ${building.name}.`);
   }
@@ -1713,7 +1729,7 @@ export class GameService {
   }
 
   /** The highest tier of a family that the player can both gather and use another skill on. */
-  private bestTier(family: Family, skill: SkillId): Tier {
+  bestTier(family: Family, skill: SkillId): Tier {
     const level = Math.min(this.levels()[family.skill].level, this.levels()[skill].level);
     const reached = TIERS.filter(
       (tier) => tier <= this.maxTier() && TIER_LEVELS[tier - 1] <= level,
@@ -2710,6 +2726,7 @@ export class GameService {
     this.titles.load(data.titles);
     this.visits.load(data.visits);
     this.momentum.load(data.momentum);
+    this.spells.load(data.spells);
     this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
@@ -3154,9 +3171,26 @@ export class GameService {
    */
   private advance(seconds: number): void {
     this.wisps.pass(seconds);
+    this.spells.pass(seconds);
+    this.inOneGo(() => this.playThrough(seconds));
+  }
+
+  /** Does some seconds of the active task at once, and of the side tasks too if asked. */
+  hurry(seconds: number, withSides = false): void {
+    this.inOneGo(() => {
+      this.work(seconds);
+      if (!withSides) return;
+      this.sideTasks().forEach((task, place) =>
+        this.workAside(task, seconds, this.sideSpeed(place)),
+      );
+    });
+  }
+
+  /** Lets everything in some work share one copy of the amounts. See changeAmounts(). */
+  private inOneGo(work: () => void): void {
     this.isAdvancing = true;
     try {
-      this.playThrough(seconds);
+      work();
     } finally {
       this.isAdvancing = false;
       // A fresh copy, so that Angular sees everything that has changed since the first one.
@@ -3201,7 +3235,12 @@ export class GameService {
     const { leads, digLuck } = this.prestige.effects();
     this.archaeology.extraLuck.set(digLuck);
     this.archaeology.pass(seconds * leads);
-    for (const { id, name } of this.wayfaring.pass(seconds * this.tripSpeed())) {
+    this.passTrips(seconds * this.tripSpeed());
+  }
+
+  /** Brings the familiars on trips closer to home. */
+  passTrips(seconds: number): void {
+    for (const { id, name } of this.wayfaring.pass(seconds)) {
       this.addLog(`${name} is back from a trip. See what it found on the Explore tab.`);
       this.celebrate(
         `trip.${id}`,

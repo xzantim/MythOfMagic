@@ -12,7 +12,7 @@ const USES: Record<FamilyId, TierNotes> = {
     essence: 'Channel it for mana, spend it on enchantments and research, or carve it into runes.',
     potion:
       'Drink it to gain more skill XP, or to gather more materials, for a while. Use it under Potions on the Magic tab. You can also give it to a familiar to make a trip shorter. Some research needs it too.',
-    rune: 'Combine plant, wood and metal runes to write words on your items, which give them more bonuses. You also need them to make talismans.',
+    rune: 'Combine plant, wood and metal runes to write words on your items, which give them more bonuses. Put them in a row to cast spells on the Magic tab. You also need them to make talismans.',
   },
   wood: {
     raw: 'Saw them into planks, refine them into essence or press them into oil. Some research needs them too.',
@@ -24,7 +24,7 @@ const USES: Record<FamilyId, TierNotes> = {
       'Spend it on enchantments and research, carve it into runes, or use it to ward your stores.',
     potion:
       'Put it on your tools to work faster, or in your lamps for more mana, for a while. Use it under Potions on the Magic tab. It can light a dig for you too, and you need it to make masks.',
-    rune: 'Combine plant, wood and metal runes to write words on your items, which give them more bonuses. Some research needs them too.',
+    rune: 'Combine plant, wood and metal runes to write words on your items, which give them more bonuses. Put them in a row to cast spells on the Magic tab. Some research needs them too.',
   },
   metals: {
     raw: 'Smelt it into bars, refine it into essence or distil it into tinctures. Some research needs it too.',
@@ -35,7 +35,7 @@ const USES: Record<FamilyId, TierNotes> = {
     essence: 'Spend it on enchantments and research, or carve it into runes.',
     potion:
       'Put it on the workbench to make more of everything, or on the walls to make your buildings produce more, for a while. Use it under Potions on the Magic tab. Some research needs it too.',
-    rune: 'Combine plant, wood and metal runes to write words on your items, which give them more bonuses. Some research needs them too.',
+    rune: 'Combine plant, wood and metal runes to write words on your items, which give them more bonuses. Put them in a row to cast spells on the Magic tab. Some research needs them too.',
   },
 };
 

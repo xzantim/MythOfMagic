@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ChallengeService } from './challenge.service';
+import { FeedbackService } from './feedback.service';
 import { MasteryService } from './mastery.service';
 import { LEVELS_PER_WISDOM, PERKS, Perk, PerkId } from './perks.data';
 
@@ -14,6 +15,7 @@ export interface PerkData {
 export class PerkService {
   private readonly mastery = inject(MasteryService);
   private readonly challenges = inject(ChallengeService);
+  private readonly feedback = inject(FeedbackService);
 
   readonly learned = signal<PerkId[]>([]);
   /** Whether the player can take their wisdom back. Each rewrite allows it once. */
@@ -38,7 +40,10 @@ export class PerkService {
   }
 
   learn(perk: Perk): void {
-    if (this.canLearn(perk)) this.learned.update((learned) => [...learned, perk.id]);
+    if (!this.canLearn(perk)) return;
+    this.learned.update((learned) => [...learned, perk.id]);
+    this.feedback.usedUp(`${perk.cost} wisdom`);
+    this.feedback.gained(perk.name);
   }
 
   /** Gives all the wisdom back, so that the player can choose again. */

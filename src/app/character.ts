@@ -1,0 +1,42 @@
+import { Component, computed, inject } from '@angular/core';
+import { AmountPipe } from './amount.pipe';
+import { CharacterService, percentText } from './character.service';
+import { BONUS_NAMES, RESOURCE_NAMES, Upgrade } from './game.data';
+import { GameService } from './game.service';
+
+/** The Character screen: levels, equipment, every bonus with its sources, and what the player owns. */
+@Component({
+  imports: [AmountPipe],
+  selector: 'app-character',
+  styleUrl: './character.css',
+  templateUrl: './character.html',
+})
+export class Character {
+  protected readonly game = inject(GameService);
+  protected readonly character = inject(CharacterService);
+  protected readonly bonusNames = BONUS_NAMES;
+  protected readonly names = RESOURCE_NAMES;
+  protected readonly percent = percentText;
+
+  protected readonly worn = computed(() =>
+    this.game.items.filter((item) => this.game.isEquipped(item)),
+  );
+  protected readonly studied = computed(() =>
+    this.game.research.filter(({ id }) => this.game.ranks()[id] > 0),
+  );
+  /** The Magic upgrades and buildings that the player has, in lists. Empty lists are left out. */
+  protected readonly owned = computed(() =>
+    [{ name: 'Magic upgrades', tiers: this.game.upgrades }, ...this.game.buildingLines]
+      .map(({ name, tiers }) => ({ name, tiers: tiers.filter((each) => this.count(each) > 0) }))
+      .filter(({ tiers }) => tiers.length > 0),
+  );
+
+  protected count({ id }: Upgrade): number {
+    return this.game.owned()[id];
+  }
+
+  /** What the empowerments of an upgrade multiply its output by. */
+  protected empowerment({ id }: Upgrade): number {
+    return 2 ** this.game.empowered()[id];
+  }
+}

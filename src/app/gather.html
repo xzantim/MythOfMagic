@@ -26,6 +26,7 @@
   }
   <button
     type="button"
+    data-tour="queue"
     [class.active]="queueing()"
     [attr.aria-pressed]="queueing()"
     (click)="view.tapMode.set(queueing() ? 'start' : 'queue')"
@@ -75,6 +76,7 @@
     <button
       type="button"
       class="card"
+      [attr.data-tour]="task.id"
       [class.active]="task.id === chosenId()"
       [attr.aria-pressed]="task.id === chosenId()"
       [disabled]="!canTap(task)"

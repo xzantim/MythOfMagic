@@ -11,6 +11,7 @@ import { Component, booleanAttribute, input, model } from '@angular/core';
       @for (option of options(); track option.id) {
         <button
           type="button"
+          [attr.data-tour]="'area.' + option.id"
           [class.active]="option.id === value()"
           [attr.aria-pressed]="option.id === value()"
           (click)="value.set(option.id)"

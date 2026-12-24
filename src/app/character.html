@@ -1,0 +1,113 @@
+<div class="columns">
+  <section>
+    <h2>Skills</h2>
+    <dl>
+      @for (skill of game.skills; track skill.id) {
+        <div class="fact">
+          <dt>{{ skill.name }}</dt>
+          <dd>Level {{ game.levels()[skill.id].level }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <section>
+    <h2>Wearing</h2>
+    @for (item of worn(); track item.id) {
+      @let trait = game.itemBonus(item);
+      @let extra = game.enchantmentBonus(item);
+      <div class="item">
+        <strong>{{ game.itemName(item) }}</strong>
+        <span>{{ percent(trait.amount) }} {{ bonusNames[trait.id] }}</span>
+        @if (extra) {
+          <span class="enchantment">
+            {{ game.enchantmentName(item) }}: {{ percent(extra.amount) }}
+            {{ bonusNames[extra.id] }}
+          </span>
+        }
+      </div>
+    } @empty {
+      <p class="hint">Nothing yet. You can make something under Crafting on the Equipment tab.</p>
+    }
+  </section>
+</div>
+
+<h2>All bonuses together</h2>
+<p class="hint">
+  This is what your equipment, research and everything else add up to. Tap a line to see where it
+  comes from. Percentages add together first, and then anything with a × multiplies the result.
+</p>
+<div class="columns">
+  @for (group of character.groups(); track group.name) {
+    <section>
+      <h3>{{ group.name }}</h3>
+      @for (stat of group.stats; track stat.name) {
+        @if (stat.sources.length > 0) {
+          <details>
+            <summary>
+              <span>{{ stat.name }}</span>
+              <span [class.bonus]="stat.effect === 'good'" [class.risky]="stat.effect === 'bad'">
+                {{ stat.text }}
+              </span>
+            </summary>
+            <ul>
+              @for (source of stat.sources; track $index) {
+                <li class="fact">
+                  <span>{{ source.name }}</span>
+                  <span [class.risky]="source.bad">{{ source.text }}</span>
+                </li>
+              }
+            </ul>
+          </details>
+        } @else {
+          <div class="nothing">
+            <span>{{ stat.name }}</span>
+            <span>{{ stat.text }}</span>
+          </div>
+        }
+      }
+    </section>
+  }
+</div>
+<p class="hint">Mastery of a material adds a little more to the tasks that use it.</p>
+
+<h2>Everything you own</h2>
+<div class="columns">
+  @for (line of owned(); track line.name) {
+    <section>
+      <h3>{{ line.name }}</h3>
+      <dl>
+        @for (upgrade of line.tiers; track upgrade.id) {
+          <div class="fact">
+            <dt>
+              {{ count(upgrade) | amount }} × {{ upgrade.name }}
+              @if (empowerment(upgrade) > 1) {
+                <span class="bonus">(empowered ×{{ empowerment(upgrade) }})</span>
+              }
+            </dt>
+            <dd>
+              +{{ game.output(upgrade) * count(upgrade) | amount }} {{ names[upgrade.produces] }}/s
+            </dd>
+          </div>
+        }
+      </dl>
+    </section>
+  } @empty {
+    <p class="hint">Nothing yet. Your first Wisp is on the Magic tab, under Upgrades.</p>
+  }
+  @if (studied().length > 0) {
+    <section>
+      <h3>Research</h3>
+      <dl>
+        @for (research of studied(); track research.id) {
+          <div class="fact">
+            <dt>{{ research.name }} {{ game.ranks()[research.id] }}/{{ research.costs.length }}</dt>
+            <dd>
+              {{ percent(game.researchBonus(research).amount) }} {{ bonusNames[research.bonus.id] }}
+            </dd>
+          </div>
+        }
+      </dl>
+    </section>
+  }
+</div>

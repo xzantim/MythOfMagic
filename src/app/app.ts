@@ -1,17 +1,21 @@
 import { PercentPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { Buildings } from './buildings';
 import { Celebrations } from './celebrations';
+import { Character } from './character';
 import { Cost } from './cost';
 import { Equipment } from './equipment';
 import { FamiliarService } from './familiar.service';
-import { BONUS_NAMES, FAMILIES, RESOURCE_NAMES, Resource } from './game.data';
+import { FloatingNotes } from './floating-notes';
+import { BONUS_NAMES, RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
 import { Gather } from './gather';
+import { Inventory } from './inventory';
+import { LogView } from './log-view';
 import { Magic } from './magic';
 import { PrestigeService } from './prestige.service';
-import { ResourceLine } from './resource-line';
+import { ScreenService } from './screen.service';
 import { Settings } from './settings';
 import { SideTask } from './side-task';
 import { RitualBar } from './ritual-bar';
@@ -19,31 +23,36 @@ import { Story } from './story';
 import { StoryGoal } from './story-goal';
 import { StoryService } from './story.service';
 import { Tab, TabIcon } from './tab-icon';
+import { Tutorial } from './tutorial';
 import { ViewState } from './view-state';
 import { WanderingWisp } from './wandering-wisp';
 import { WayfaringService } from './wayfaring.service';
 import { WelcomeBack } from './welcome-back';
 
-/** How many tiers each group of the resource list shows. The older ones fold away. */
-const TIERS_SHOWN = 2;
+/** How many lines of the log are at the bottom of the page. The Log screen has them all. */
+const LINES_SHOWN = 20;
 
 @Component({
   imports: [
     AmountPipe,
     Buildings,
     Celebrations,
+    Character,
     Cost,
     Equipment,
+    FloatingNotes,
     Gather,
+    Inventory,
+    LogView,
     Magic,
     PercentPipe,
-    ResourceLine,
     Settings,
     RitualBar,
     SideTask,
     Story,
     StoryGoal,
     TabIcon,
+    Tutorial,
     WanderingWisp,
     WelcomeBack,
   ],
@@ -59,7 +68,10 @@ export class App {
   private readonly wayfaring = inject(WayfaringService);
   protected readonly title = signal('Myth of Magic');
 
-  /** The tabs in the bar. Settings has a button beside the title instead, to leave room. */
+  protected readonly linesShown = LINES_SHOWN;
+  protected readonly screen = inject(ScreenService);
+
+  /** The tabs in the bar. The others have a button beside the title instead, to leave room. */
   protected readonly tabs: Tab[] = [
     'Magic',
     'Gather',
@@ -68,8 +80,23 @@ export class App {
     'Research',
     'Story',
   ];
+  protected readonly moreTabs: Tab[] = ['Character', 'Log', 'Settings'];
   protected readonly view = inject(ViewState);
   protected readonly activeTab = this.view.activeTab;
+
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+
+  constructor() {
+    // Starts each tab at the top. On a wide screen <main> scrolls, and on a small one the page does.
+    let last = this.activeTab();
+    effect(() => {
+      const tab = this.activeTab();
+      if (tab === last) return;
+      last = tab;
+      this.main().nativeElement.scrollTop = 0;
+      document.documentElement.scrollTop = 0;
+    });
+  }
 
   protected openRewrite(): void {
     this.view.storyArea.set('rewrite');
@@ -95,13 +122,7 @@ export class App {
       const candles = Math.floor(this.prestige.candles());
       parts.push(`Candles: ${candles}/${this.prestige.maxCandles()}`);
     }
-    // Older tiers and rare materials are often full without being needed, so they don't count.
-    const full = this.groups()
-      .filter(({ id }) => id !== 'rare')
-      .flatMap(({ resources }) => resources)
-      .filter(({ id }) => this.game.isFull(id)).length;
-    if (full > 0) parts.push(`${full} ${full === 1 ? 'material' : 'materials'} full`);
-    return parts.join(' · ') || 'Resources';
+    return parts.join(' · ') || 'Progress';
   });
 
   /** Whole seconds until the active task pays out. */
@@ -112,31 +133,6 @@ export class App {
     return Math.ceil(left * this.game.loopSeconds(task));
   });
 
-  protected readonly mana = this.game.resources[0];
-  /** The resource list, in groups that open and close. Empty groups are left out. */
-  protected readonly groups = computed(() =>
-    [...FAMILIES, { id: 'rare', name: 'Rare' }]
-      .map(({ id, name }) => {
-        const shown = this.game.resources.filter(
-          (resource) => resource.group === id && this.game.isShown(resource),
-        );
-        const highest = Math.max(...shown.map(({ tier }) => tier ?? 0));
-        const isOld = ({ tier }: Resource) => !!tier && tier <= highest - TIERS_SHOWN;
-        return {
-          id,
-          name,
-          resources: shown.filter((resource) => !isOld(resource)),
-          older: shown.filter(isOld),
-        };
-      })
-      .filter(({ resources }) => resources.length > 0),
-  );
-  /** Phones start with the groups closed, so the resources don't fill the screen. */
-  protected readonly startOpen = window.innerWidth > 900;
-
   protected readonly bonusNames = BONUS_NAMES;
   protected readonly names = RESOURCE_NAMES;
-
-  // Round down, so the player never sees 15 mana while a cost of 15 is out of reach.
-  protected readonly floor = Math.floor;
 }

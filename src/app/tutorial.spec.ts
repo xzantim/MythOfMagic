@@ -1,0 +1,179 @@
+import { TestBed } from '@angular/core/testing';
+import { App } from './app';
+import { CharacterService, percentText } from './character.service';
+import { FeedbackService } from './feedback.service';
+import { GameService } from './game.service';
+import { PrestigeService } from './prestige.service';
+import { TUTORIAL } from './tutorial.data';
+import { TutorialService } from './tutorial.service';
+import { ViewState } from './view-state';
+
+describe('New player screens', () => {
+  beforeEach(() => localStorage.clear());
+
+  const open = async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const button = (name: string, within = '') =>
+      [...page.querySelectorAll<HTMLButtonElement>(`${within} button`)].find((each) =>
+        each.textContent?.includes(name),
+      )!;
+    return { fixture, page, button, game: TestBed.inject(GameService) };
+  };
+
+  it('should offer the tutorial to a new player only, and start it again from Settings', async () => {
+    const { fixture, page, button, game } = await open();
+    const card = () => page.querySelector('app-tutorial')?.textContent;
+    expect(card()).toContain('Welcome to Myth of Magic');
+    button('Skip', 'app-tutorial').click();
+    await fixture.whenStable();
+    expect(card()).toBe('');
+
+    TestBed.inject(ViewState).activeTab.set('Settings');
+    await fixture.whenStable();
+    button('Start the tutorial').click();
+    await fixture.whenStable();
+    expect(card()).toContain('Pick some herbs');
+
+    TestBed.inject(TutorialService).offer();
+    game.amounts.update((amounts) => ({ ...amounts, mana: 15 }));
+    game.buy(game.upgrades[0]);
+    await fixture.whenStable();
+    expect(card()).toBe('');
+  });
+
+  it('should lead the way, and go on when a step is done', async () => {
+    const { fixture, game } = await open();
+    const tutorial = TestBed.inject(TutorialService);
+    const view = TestBed.inject(ViewState);
+    tutorial.start();
+    expect(tutorial.advice()?.target).toBe('tab.Gather');
+    view.activeTab.set('Gather');
+    view.family.set('wood');
+    expect(tutorial.advice()?.target).toBe('area.plants');
+    view.family.set('plants');
+    expect(tutorial.advice()?.target).toBe('gather.plant1');
+    await fixture.whenStable();
+    game.toggleTask(game.tasks[0]);
+    await fixture.whenStable();
+    expect(tutorial.step().id).toBe('task');
+  });
+
+  it('should ask for more logs when sawing goes wrong', async () => {
+    const { game } = await open();
+    const tutorial = TestBed.inject(TutorialService);
+    const view = TestBed.inject(ViewState);
+    tutorial.start();
+    view.tutorialStep.set('planks');
+    game.amounts.update((amounts) => ({ ...amounts, plank1: 4, log1: 1, mana: 5 }));
+    expect(tutorial.advice()?.progress).toEqual({ have: 1, need: 2 });
+    game.amounts.update((amounts) => ({ ...amounts, log1: 2 }));
+    view.activeTab.set('Gather');
+    view.family.set('wood');
+    expect(tutorial.advice()?.target).toBe('area.process');
+  });
+
+  it('should let the player step through all of it', async () => {
+    await open();
+    const tutorial = TestBed.inject(TutorialService);
+    tutorial.start();
+    for (const { id } of TUTORIAL) {
+      expect(tutorial.step().id).toBe(id);
+      tutorial.next();
+    }
+    expect(tutorial.isOn()).toBe(false);
+  });
+
+  it('should show what a tap used and gave, unless that is off', async () => {
+    const { fixture, page, game } = await open();
+    const view = TestBed.inject(ViewState);
+    const feedback = TestBed.inject(FeedbackService);
+    view.magicArea.set('upgrades');
+    game.amounts.update((amounts) => ({ ...amounts, mana: 100 }));
+    await fixture.whenStable();
+    document.body.append(page); // so that the click reaches the document
+    const wisp = page.querySelector<HTMLButtonElement>('[data-tour="wisp"]')!;
+    wisp.click();
+    expect(feedback.notes()).toMatchObject([{ gained: ['+1 Wisp'], used: ['−15 Mana'] }]);
+    expect(feedback.changes().mana?.kind).toBe('used');
+
+    view.effects.set('off');
+    wisp.click();
+    expect(game.owned().wisp).toBe(2);
+    expect(feedback.notes().length).toBe(1);
+    // Without a tap, such as when the game buys something by itself, there is no note.
+    view.effects.set('on');
+    game.buy(game.upgrades[0]);
+    expect(feedback.notes().length).toBe(1);
+  });
+
+  it('should always show the inventory, and the whole log on its own screen', async () => {
+    const { fixture, page, button } = await open();
+    expect(page.querySelector('app-inventory')?.textContent).toContain('Herbs');
+    button('Log', 'header').click();
+    await fixture.whenStable();
+    expect(page.querySelector('app-log-view')?.textContent).toContain('A wisp drifts in');
+    expect(page.querySelector('footer')).toBeNull();
+  });
+
+  it('should add up the same bonuses as the game uses', async () => {
+    const { fixture, page, game } = await open();
+    const prestige = TestBed.inject(PrestigeService);
+    game.xp.update((xp) => ({ ...xp, processing: 5_000, foraging: 5_000 }));
+    game.ranks.update((ranks) => ({
+      ...ranks,
+      herbLore: 3,
+      baskets: 2,
+      thrift: 9,
+      storekeeping: 1,
+    }));
+    game.crafted.set(['staff1', 'boots2', 'robe1', 'hood1']);
+    game.equipped.update((worn) => ({
+      ...worn,
+      hand: 'staff1',
+      feet: 'boots2',
+      body: 'robe1',
+      head: 'hood1',
+    }));
+    game.improvements.update((all) => ({ ...all, staff1: 4 }));
+    game.enchanted.set({
+      staff1: { id: 'swiftness', level: 2 },
+      hood1: { id: 'thrift', level: 11 },
+    });
+    prestige.boosts.set({ insight: 1, resonance: 2, haste: 3, bounty: 4 });
+    prestige.path.set('enchanter');
+    prestige.pathsDone.set(['smith', 'herbalist']);
+    prestige.ritualSeconds.update((all) => ({ ...all, harvest: 60, moonwell: 60 }));
+
+    const stats = TestBed.inject(CharacterService)
+      .groups()
+      .flatMap((group) => group.stats);
+    const total = (name: string) => 1 + stats.find((stat) => stat.name === name)!.total;
+    const multipliers = game.multipliers();
+    expect(total('Magic upgrades')).toBeCloseTo(multipliers.magic);
+    expect(total('Herbs and essence')).toBeCloseTo(multipliers.herbalism);
+    expect(total('Building output')).toBeCloseTo(multipliers.buildings);
+    expect(total('Task speed')).toBeCloseTo(multipliers.taskSpeed);
+    expect(total('Skill XP')).toBeCloseTo(multipliers.xp);
+    expect(total('Storage space')).toBeCloseTo(game.spaceBonus());
+    const task = (id: string) => game.tasks.find((each) => each.id === id)!;
+    expect(total('Foraging')).toBeCloseTo(game.taskYield(task('gather.plant1')));
+    expect(total('Processing')).toBeCloseTo(game.taskYield(task('process.log1')));
+    expect(total('Refining')).toBeCloseTo(game.taskYield(task('refine.log1')));
+    const ring = game.items.find(({ id }) => id === 'ring11')!;
+    const price = game.craftCost(ring).mana! / ring.cost.mana!;
+    expect(total('Item costs')).toBeCloseTo(price);
+
+    TestBed.inject(ViewState).activeTab.set('Character');
+    await fixture.whenStable();
+    expect(page.querySelector('app-character')?.textContent).toContain('Pine staff +4');
+  });
+
+  it('should write percentages neatly', () => {
+    expect(percentText(0.07)).toBe('+7%');
+    expect(percentText(0.125)).toBe('+12.5%');
+    expect(percentText(-0.1)).toBe('−10%');
+    expect(percentText(0)).toBe('+0%');
+  });
+});

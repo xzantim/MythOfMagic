@@ -39,6 +39,24 @@
 />
 <p role="status">{{ message() }}</p>
 
+<h2>Tutorial</h2>
+<p>
+  @if (tutorial.isOn()) {
+    The tutorial is open. You can stop it here, or start again from the first step.
+  } @else {
+    A walk past every part of the game, up to your first building and your first piece of equipment.
+    Your progress stays as it is.
+  }
+</p>
+<div class="buttons">
+  @if (tutorial.isOn()) {
+    <button type="button" (click)="tutorial.stop()">Stop the tutorial</button>
+  }
+  <button type="button" (click)="tutorial.start()">
+    {{ tutorial.isOn() ? 'Start again' : 'Start the tutorial' }}
+  </button>
+</div>
+
 <h2>Celebrations</h2>
 <p>
   Level-ups, deeds and chapters appear on screen for a few seconds. The log records them all,
@@ -49,6 +67,12 @@
   [options]="celebrationChoices"
   [(value)]="view.celebrations"
 />
+
+<h2>Effects</h2>
+<p>
+  Buttons and the inventory light up for a moment when you spend something, and the price floats up.
+</p>
+<app-switch label="Effects when you spend" [options]="effectChoices" [(value)]="view.effects" />
 
 <h2>Delete save</h2>
 @if (confirmingReset()) {

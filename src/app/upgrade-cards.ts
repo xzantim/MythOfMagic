@@ -18,6 +18,7 @@ import { BuyAmount, ViewState } from './view-state';
         <button
           type="button"
           class="card"
+          [attr.data-tour]="upgrade.id"
           [disabled]="!game.canAfford(plan.cost)"
           (click)="game.buy(upgrade, wanted(upgrade))"
         >

@@ -1,0 +1,195 @@
+import { Component, DestroyRef, ElementRef, inject } from '@angular/core';
+import { TutorialService } from './tutorial.service';
+import { ViewState } from './view-state';
+
+/** How often to look where the target is. It can move, or only appear once a tab has opened. */
+const LOOK_MS = 200;
+
+/** The card of the tutorial. It also puts a ring around what the card talks about. */
+@Component({
+  selector: 'app-tutorial',
+  styles: `
+    section {
+      position: fixed;
+      right: 1rem;
+      bottom: 6rem;
+      z-index: 3;
+      box-sizing: border-box;
+      display: grid;
+      gap: 0.5rem;
+      width: min(24rem, calc(100vw - 2rem));
+      padding: 0.75rem 1rem 1rem;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 4px 24px #000000cc;
+      line-height: 1.4;
+    }
+    h2,
+    p {
+      margin: 0;
+    }
+    h2 {
+      font-size: 1.0625rem;
+    }
+    [aria-live] {
+      display: grid;
+      gap: 0.375rem;
+    }
+    .top,
+    .buttons {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .top {
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+    .top span {
+      margin-right: auto;
+    }
+    .top button {
+      padding-inline: 0.5rem;
+      border: none;
+      background: none;
+    }
+    .buttons button {
+      flex: 1;
+    }
+    .now {
+      color: var(--bonus);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    progress {
+      width: 100%;
+    }
+    .small {
+      width: auto;
+      padding: 0;
+      border: none;
+    }
+    .small button {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+    /* Above the tabs on a phone. */
+    @media (max-width: 600px) {
+      section {
+        right: 0.5rem;
+        bottom: calc(4.25rem + env(safe-area-inset-bottom));
+        width: calc(100vw - 1rem);
+        padding: 0.25rem 0.75rem 0.75rem;
+        font-size: 0.9375rem;
+      }
+      .small {
+        width: auto;
+        padding: 0;
+      }
+    }
+  `,
+  template: `
+    @if (tutorial.isOffered()) {
+      <section aria-label="Tutorial">
+        <h2>Welcome to Myth of Magic</h2>
+        <p>
+          New here? The tutorial shows you around while you play, as far as your first building and
+          your first piece of equipment. That takes about ten minutes.
+        </p>
+        <p>If you know the way, skip it. You can always start it from Settings.</p>
+        <div class="buttons">
+          <button type="button" (click)="tutorial.stop()">Skip</button>
+          <button type="button" class="special" (click)="tutorial.start()">Show me around</button>
+        </div>
+      </section>
+    } @else if (tutorial.isOn() && view.tutorialHidden()) {
+      <section class="small" aria-label="Tutorial">
+        <button type="button" (click)="view.tutorialHidden.set(false)">
+          Tutorial: {{ tutorial.step().title }}
+        </button>
+      </section>
+    } @else if (tutorial.isOn()) {
+      @let step = tutorial.step();
+      @let advice = tutorial.advice();
+      <section aria-label="Tutorial">
+        <div class="top">
+          <span>Tutorial, {{ tutorial.index() + 1 }} of {{ tutorial.count }}</span>
+          <button type="button" (click)="view.tutorialHidden.set(true)">Hide</button>
+          <button type="button" (click)="tutorial.stop()">Skip all</button>
+        </div>
+        <div aria-live="polite">
+          <h2>{{ step.title }}</h2>
+          @for (paragraph of step.text; track paragraph) {
+            <p>{{ paragraph }}</p>
+          }
+        </div>
+        @if (advice?.text) {
+          <p class="now">{{ advice?.text }}</p>
+        } @else if (step.isDone) {
+          <p class="now">You’ve done this already.</p>
+        }
+        @if (advice?.progress; as progress) {
+          <progress
+            aria-label="Progress of this step"
+            [value]="progress.have"
+            [max]="progress.need"
+          ></progress>
+        }
+        <div class="buttons">
+          @if (tutorial.index() > 0) {
+            <button type="button" (click)="tutorial.back()">Back</button>
+          }
+          <button type="button" [class.special]="tutorial.isDone()" (click)="tutorial.next()">
+            {{
+              tutorial.index() === tutorial.count - 1
+                ? 'Finish'
+                : tutorial.isDone()
+                  ? 'Next'
+                  : 'Skip this step'
+            }}
+          </button>
+        </div>
+      </section>
+    }
+  `,
+})
+export class Tutorial {
+  protected readonly tutorial = inject(TutorialService);
+  protected readonly view = inject(ViewState);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private target: Element | null = null;
+
+  constructor() {
+    const timer = setInterval(() => this.look(), LOOK_MS);
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(timer);
+      this.mark(null);
+    });
+  }
+
+  /** Finds what the card talks about, and makes room for the card. */
+  private look(): void {
+    // The page uses this height to keep things out from under the card. See app.css.
+    const height = this.host.querySelector('section')?.offsetHeight ?? 0;
+    const room = height > 0 ? `${height + 16}px` : '0px';
+    const { style } = document.documentElement;
+    if (style.getPropertyValue('--tutorial-room') !== room) {
+      style.setProperty('--tutorial-room', room);
+    }
+
+    const name =
+      this.tutorial.isOn() && !this.view.tutorialHidden() && this.tutorial.advice()?.target;
+    this.mark(name ? document.querySelector(`[data-tour="${name}"]`) : null);
+  }
+
+  /** Puts the ring around an element, and takes it off the last one. The ring is in styles.css. */
+  private mark(target: Element | null): void {
+    if (target === this.target) return;
+    this.target?.removeAttribute('data-tour-now');
+    target?.setAttribute('data-tour-now', '');
+    this.target = target;
+    // Only scrolls if the player can't see it. The tests have no real screen to scroll.
+    target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }
+}

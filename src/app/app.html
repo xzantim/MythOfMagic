@@ -1,15 +1,20 @@
 <header>
   <h1>{{ title() }}</h1>
-  <button
-    type="button"
-    class="tab settings"
-    aria-label="Settings"
-    [class.active]="activeTab() === 'Settings'"
-    [attr.aria-current]="activeTab() === 'Settings' ? 'page' : null"
-    (click)="activeTab.set('Settings')"
-  >
-    <app-tab-icon tab="Settings" />
-  </button>
+  <div class="more">
+    @for (tab of moreTabs; track tab) {
+      <button
+        type="button"
+        class="tab"
+        [attr.data-tour]="'tab.' + tab"
+        [class.active]="tab === activeTab()"
+        [attr.aria-current]="tab === activeTab() ? 'page' : null"
+        (click)="activeTab.set(tab)"
+      >
+        <app-tab-icon [tab]="tab" />
+        <span>{{ tab }}</span>
+      </button>
+    }
+  </div>
 </header>
 
 <!-- Stays at the top of the screen while the page scrolls. -->
@@ -19,6 +24,7 @@
       <button
         type="button"
         class="tab"
+        [attr.data-tour]="'tab.' + tab"
         [class.active]="tab === activeTab()"
         [attr.aria-current]="tab === activeTab() ? 'page' : null"
         (click)="activeTab.set(tab)"
@@ -32,20 +38,13 @@
     }
   </nav>
 
-  <!-- Only on phones, where the resource list scrolls out of view. -->
-  <div class="mana-line">
-    <span>Mana</span>
-    <strong>{{ floor(game.amounts().mana) | amount }}</strong>
-    <span class="cap">/ {{ game.caps().mana | amount }}</span>
-    @if (game.isFull('mana')) {
-      <span class="rate risky">Full</span>
-    } @else {
-      <span class="rate">+{{ game.rate('mana') | amount }}/s</span>
-    }
-  </div>
+  <!-- Where there is no room for it beside the game. Up here it never scrolls away. -->
+  @if (!screen.wide()) {
+    <app-inventory compact data-tour="inventory" />
+  }
 
   <!-- Outside the tab content, so it shows whichever tab is open. -->
-  <section class="active-task" aria-label="Active task">
+  <section class="active-task" data-tour="active-task" aria-label="Active task">
     @if (game.activeTask(); as task) {
       <span class="task-name">
         @for (each of familiars.party(); track each.familiar.id) {
@@ -88,7 +87,7 @@
         A seal is ready to open
       </button>
     }
-    <!-- Only on phones, where the rest of the panel would push the game off the screen. -->
+    <!-- Only on small screens, where the rest of the panel would push the game off the screen. -->
     <button
       type="button"
       class="panel-button"
@@ -101,28 +100,13 @@
     <div class="panel" [class.folded]="!view.panelOpen()">
       <app-story-goal />
       <app-ritual-bar />
-      <h2>Resources</h2>
-      <app-resource-line class="mana" [resource]="mana" />
-      @for (group of groups(); track group.id) {
-        <details [open]="startOpen">
-          <summary>{{ group.name }}</summary>
-          @for (resource of group.resources; track resource.id) {
-            <app-resource-line [resource]="resource" />
-          }
-          @if (group.older.length > 0) {
-            <details class="older">
-              <summary>Older tiers</summary>
-              @for (resource of group.older; track resource.id) {
-                <app-resource-line [resource]="resource" />
-              }
-            </details>
-          }
-        </details>
-      }
     </div>
+    @if (screen.wide()) {
+      <app-inventory data-tour="inventory" />
+    }
   </aside>
 
-  <main>
+  <main #main>
     @if (activeTab() === 'Magic') {
       <app-magic />
     } @else if (activeTab() === 'Gather') {
@@ -168,17 +152,30 @@
       </div>
     } @else if (activeTab() === 'Story') {
       <app-story />
+    } @else if (activeTab() === 'Character') {
+      <app-character />
+    } @else if (activeTab() === 'Log') {
+      <app-log-view />
     } @else if (activeTab() === 'Settings') {
       <app-settings />
     }
   </main>
 </div>
 
-<footer>
-  @for (line of game.log(); track $index) {
-    <p>{{ line }}</p>
-  }
-</footer>
+<!-- The Log screen has all of it already. -->
+@if (activeTab() !== 'Log') {
+  <footer>
+    <!-- On the left, because wandering wisps float on the right. -->
+    <button type="button" (click)="activeTab.set('Log')">Full log</button>
+    <div class="lines">
+      @for (entry of game.logEntries().slice(0, linesShown); track entry) {
+        <p>{{ entry.text }}</p>
+      }
+    </div>
+  </footer>
+}
 
 <app-celebrations />
 <app-wandering-wisp />
+<app-tutorial />
+<app-floating-notes />

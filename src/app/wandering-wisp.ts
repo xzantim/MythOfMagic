@@ -12,7 +12,7 @@ const GIFT_MS = 3_000;
     :host {
       position: fixed;
       right: 0.75rem;
-      bottom: 1.25rem;
+      bottom: calc(1.25rem + var(--tutorial-room, 0px));
       z-index: 2;
       display: flex;
       gap: 0.5rem;
@@ -79,7 +79,7 @@ const GIFT_MS = 3_000;
     /* Above the tabs on a phone. */
     @media (max-width: 600px) {
       :host {
-        bottom: calc(4.5rem + env(safe-area-inset-bottom));
+        bottom: calc(4.5rem + env(safe-area-inset-bottom) + var(--tutorial-room, 0px));
       }
     }
   `,

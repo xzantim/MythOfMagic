@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { ArchaeologyService } from './archaeology.service';
 import { FAMILIARS, Familiar, FamiliarId } from './familiars.data';
 import { FamiliarService } from './familiar.service';
 import {
@@ -22,6 +23,8 @@ export interface Trip {
   familiar: FamiliarId;
   place: PlaceId;
   hours: number;
+  /** How long it takes altogether, in seconds. A tonic makes that less than the hours. */
+  length: number;
   secondsLeft: number;
 }
 
@@ -45,6 +48,7 @@ export interface WayfaringData {
 @Injectable({ providedIn: 'root' })
 export class WayfaringService {
   private readonly familiars = inject(FamiliarService);
+  private readonly archaeology = inject(ArchaeologyService);
 
   readonly trips = signal<Trip[]>([]);
   /** The time of all the finished trips together. */
@@ -67,12 +71,13 @@ export class WayfaringService {
   readonly noteCount = computed(() =>
     Object.values(this.notes()).reduce((sum, count) => sum + count, 0),
   );
-  /** The familiars that could go: found, not travelling with the player, and not away already. */
+  /** The familiars that could go: found, not travelling with the player, not digging, and not away. */
   readonly atHome = computed(() =>
     FAMILIARS.filter(
       ({ id }) =>
         this.familiars.found().includes(id) &&
         !this.familiars.party().some(({ familiar }) => familiar.id === id) &&
+        id !== this.archaeology.helperId() &&
         !this.isAway(id),
     ),
   );
@@ -87,15 +92,20 @@ export class WayfaringService {
     return fromLevel * (likedBy.includes(id) ? 1 + LIKED_BONUS : 1);
   }
 
-  /** Sends a familiar on its way. Returns false if it can't go. */
-  send(familiar: Familiar, place: Place, hours: number): boolean {
-    const canGo =
+  canSend(familiar: Familiar, place: Place): boolean {
+    return (
       this.trips().length < this.most() &&
       this.level() >= place.level &&
-      this.atHome().includes(familiar);
-    if (!canGo) return false;
+      this.atHome().includes(familiar)
+    );
+  }
+
+  /** Sends a familiar on its way. `saved` is the share of the time that a tonic saves. Returns false if it can't go. */
+  send(familiar: Familiar, place: Place, hours: number, saved = 0): boolean {
+    if (!this.canSend(familiar, place)) return false;
     this.familiars.leaveParty(familiar.id);
-    const trip = { familiar: familiar.id, place: place.id, hours, secondsLeft: hours * 3_600 };
+    const length = hours * 3_600 * (1 - saved);
+    const trip = { familiar: familiar.id, place: place.id, hours, length, secondsLeft: length };
     this.trips.update((trips) => [...trips, trip]);
     return true;
   }
@@ -134,7 +144,7 @@ export class WayfaringService {
     };
   }
 
-  /** Reads a save, after the familiars. Older ones have nothing here. */
+  /** Reads a save, after the familiars and the dig. Older ones have nothing here. */
   load(saved: Partial<WayfaringData> | null | undefined): void {
     // An hour used to be worth more. Counting old hours as longer ones keeps the player's level, and
     // whoever was on the road brings home as much as they would have.
@@ -157,10 +167,12 @@ export class WayfaringService {
       const hours = SAVED_HOURS.find((each) => each === trip?.hours * worth);
       if (!familiar || !place || !hours || !this.send(familiar, place, hours)) continue;
       const left = isAmount(trip.secondsLeft) ? trip.secondsLeft : 0;
+      // Trips from before the tonics take exactly as long as their hours.
+      const length = isAmount(trip.length) ? Math.min(trip.length, hours * 3_600) : hours * 3_600;
       this.trips.update((trips) =>
         trips.map((each) =>
           each.familiar === familiar.id
-            ? { ...each, secondsLeft: Math.min(left, each.secondsLeft) }
+            ? { ...each, length, secondsLeft: Math.min(left, length) }
             : each,
         ),
       );

@@ -9,6 +9,8 @@ export interface Ritual {
   /** What it does, short enough for a small button. */
   text: string;
   effects: Partial<Effects>;
+  /** What else it does, for the same small button. */
+  also?: string;
 }
 
 /** How long a ritual lasts. Performing the same one again adds as much. */
@@ -17,6 +19,11 @@ export const RITUAL_SECONDS = 10 * 60;
 export const CANDLE_SECONDS = 20 * 60;
 /** How many candles the player can hold. Extra candle adds one for each rank. */
 export const FIRST_CANDLES = 3;
+
+/** While Moonwell is on, familiars on a trip get home this many times as fast. */
+export const MOONWELL_TRIPS = 2;
+/** Third eye shows this many tiles with something in them at the start of a dig. */
+export const THIRD_EYE_TILES = 5;
 
 export const RITUALS: Ritual[] = [
   { id: 'hourglass', name: 'Hourglass', text: 'Speed ×1.5', effects: { taskSpeed: 1.5 } },
@@ -31,6 +38,13 @@ export const RITUALS: Ritual[] = [
     name: 'Moonwell',
     text: 'Mana ×2',
     effects: { magic: 2, herbalism: 2, buildings: 2 },
+    also: `Trips ×${MOONWELL_TRIPS}`,
   },
-  { id: 'thirdEye', name: 'Third eye', text: 'XP ×1.5', effects: { xp: 1.5 } },
+  {
+    id: 'thirdEye',
+    name: 'Third eye',
+    text: 'XP ×1.5',
+    effects: { xp: 1.5 },
+    also: 'Digs hint',
+  },
 ];

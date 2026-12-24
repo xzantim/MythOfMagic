@@ -11,7 +11,7 @@ const USES: Record<FamilyId, TierNotes> = {
       'You need cloth to make robes, hoods, boots and other clothes, to build towers and for some research.',
     essence: 'Channel it for mana, spend it on enchantments and research, or carve it into runes.',
     potion:
-      'Drink it to gain more skill XP, or to gather more materials, for a while. Use it under Potions on the Magic tab. Some research needs it too.',
+      'Drink it to gain more skill XP, or to gather more materials, for a while. Use it under Potions on the Magic tab. You can also give it to a familiar to make a trip shorter. Some research needs it too.',
     rune: 'Combine plant, wood and metal runes to write words on your items, which give them more bonuses. You also need them to make talismans.',
   },
   wood: {
@@ -23,7 +23,7 @@ const USES: Record<FamilyId, TierNotes> = {
     essence:
       'Spend it on enchantments and research, carve it into runes, or use it to ward your stores.',
     potion:
-      'Put it on your tools to work faster, or in your lamps for more mana, for a while. Use it under Potions on the Magic tab. You also need it to make masks.',
+      'Put it on your tools to work faster, or in your lamps for more mana, for a while. Use it under Potions on the Magic tab. It can light a dig for you too, and you need it to make masks.',
     rune: 'Combine plant, wood and metal runes to write words on your items, which give them more bonuses. Some research needs them too.',
   },
   metals: {
@@ -42,7 +42,7 @@ const USES: Record<FamilyId, TierNotes> = {
 const OTHER_USES: Partial<Record<ResourceId, string>> = {
   mana: 'Almost everything you buy, build, craft or research costs mana. It comes from plants, essence, Magic upgrades and towers.',
   shards:
-    'You need them for ancient equipment and devices, which you learn to make from blueprints. You find them by digging.',
+    'You need them for ancient equipment and devices, which you learn to make from blueprints, and to push an enchantment past its limit. You find them by digging.',
   feyDew:
     'You need it for circlets and for enchantments that use plant essence. You sometimes find it while foraging or refining plants.',
   amber:

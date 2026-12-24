@@ -54,6 +54,17 @@ progress {
   justify-content: center;
 }
 
+.site .choice {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+}
+.extra {
+  margin: -0.25rem 0 0.75rem;
+  font-size: 0.9375rem;
+}
+.light {
+  margin-bottom: 0.75rem;
+}
 .buttons {
   display: grid;
   gap: 0.5rem;

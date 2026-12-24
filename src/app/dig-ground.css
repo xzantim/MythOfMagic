@@ -76,6 +76,22 @@
     inset 3px 4px 0 color-mix(in srgb, var(--text) 35%, transparent),
     inset -3px -5px 0 var(--stone-dark);
 }
+/* The player can see into this one, although it is still covered. */
+.tile.known::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 6px;
+  background: radial-gradient(circle, #0a131cb3, #0a131c80);
+  box-shadow: 0 0 0 1px var(--bonus);
+}
+.mark {
+  position: relative;
+  color: var(--bonus);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
 .crack {
   position: absolute;
   inset: 0;

@@ -1,7 +1,13 @@
+import { PercentPipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FAMILIARS, FamiliarId } from './familiars.data';
 import { FamiliarService } from './familiar.service';
+import { AmountPipe } from './amount.pipe';
+import { Cost } from './cost';
+import { Amounts, PotionId, RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
+import { POTIONS, Potion, tonicBottles, tonicSaves } from './potions.data';
+import { PrestigeService } from './prestige.service';
 import { TimePipe } from './time.pipe';
 import {
   ALL_NOTES,
@@ -16,7 +22,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
 
 /** The trips of the familiars that stay at home, and a small form to send the next one. */
 @Component({
-  imports: [TimePipe],
+  imports: [AmountPipe, Cost, PercentPipe, TimePipe],
   selector: 'app-wayfaring-panel',
   styles: `
     :host {
@@ -97,6 +103,9 @@ import { Trip, WayfaringService } from './wayfaring.service';
         <p>
           {{ last.name }} brought <strong class="bonus">{{ last.finds }}</strong>.
         </p>
+        @if (last.extra) {
+          <p class="bonus">{{ last.extra }}</p>
+        }
         @if (last.note) {
           <blockquote>{{ last.note }}</blockquote>
         }
@@ -125,8 +134,8 @@ import { Trip, WayfaringService } from './wayfaring.service';
         } @else {
           <progress
             aria-label="How far the trip is"
-            [value]="trip.hours * 3600 - trip.secondsLeft"
-            [max]="trip.hours * 3600"
+            [value]="trip.length - trip.secondsLeft"
+            [max]="trip.length"
           ></progress>
         }
       </div>
@@ -173,16 +182,55 @@ import { Trip, WayfaringService } from './wayfaring.service';
               }
             </select>
           </label>
-          <p class="hint">
-            Costs nothing. Brings {{ place().brings.toLowerCase() }}, now about
-            <span class="bonus">{{ expected() }}</span>.
+          @if (tonics().length > 0) {
+            <label>
+              with
+              <select
+                [value]="tonic()?.id ?? 'none'"
+                (change)="chooseTonic($any($event.target).value)"
+              >
+                <option value="none" [selected]="!tonic()">no tonic</option>
+                @for (each of tonics(); track each.id) {
+                  <option [value]="each.id" [selected]="each === tonic()">
+                    {{ names[each.id] }} ({{ floor(game.amounts()[each.id]) | amount }})
+                  </option>
+                }
+              </select>
+            </label>
+          }
+          <div class="gives">
+            <span class="caption">You get</span>
+            <span>{{ place().brings }}, now about {{ expected() }}</span>
+            <span
+              >{{ leadChance() | percent }} chance of a lead or a scrap of map for your digs</span
+            >
             @if (likes(place())) {
-              <span class="bonus">{{ familiar()?.name }} knows the way: +50%.</span>
+              <span>{{ familiar()?.name }} knows the way: +50%</span>
             }
-          </p>
-          <button type="button" (click)="send()">Send</button>
+            @if (tonic(); as chosen) {
+              <span>
+                Back {{ tonicSaves(chosen.tier) | percent }} sooner, in
+                {{ hours() * 3600 * (1 - tonicSaves(chosen.tier)) | time }}
+              </span>
+            }
+          </div>
+          @if (tonic(); as chosen) {
+            <app-cost [cost]="tonicCost(chosen)" />
+          } @else {
+            <p class="hint">Costs nothing.</p>
+          }
+          <button type="button" [disabled]="!canPay()" (click)="send()">Send</button>
         </div>
       }
+    }
+    @if (wayfaring.trips().length > 0 && prestige.rewrites() > 0) {
+      <p class="hint">
+        @if (prestige.ritualSeconds().moonwell > 0) {
+          <span class="bonus"> Your Moonwell lights the way home: trips go twice as fast. </span>
+        } @else {
+          While a Moonwell ritual is on, trips go twice as fast.
+        }
+      </p>
     }
     <p class="hint">
       {{ nextUp() }}
@@ -207,6 +255,7 @@ export class WayfaringPanel {
   protected readonly game = inject(GameService);
   protected readonly wayfaring = inject(WayfaringService);
   protected readonly familiars = inject(FamiliarService);
+  protected readonly prestige = inject(PrestigeService);
   protected readonly maxLevel = MAX_WAYFARING;
   protected readonly allNotes = ALL_NOTES;
 
@@ -215,6 +264,26 @@ export class WayfaringPanel {
   protected readonly hours = signal(2);
   protected readonly lengths = TRIP_HOURS;
   protected readonly describeHours = describeHours;
+  protected readonly names = RESOURCE_NAMES;
+  protected readonly floor = Math.floor;
+  protected readonly tonicSaves = tonicSaves;
+
+  private readonly chosenTonic = signal<PotionId | null>(null);
+  protected readonly tonics = computed(() =>
+    POTIONS.filter(({ id, family }) => family.id === 'plants' && this.game.amounts()[id] >= 1),
+  );
+  /** The tonic for the next trip. It goes back to none for the one after, because it costs a lot. */
+  protected readonly tonic = computed<Potion | null>(
+    () => this.tonics().find(({ id }) => id === this.chosenTonic()) ?? null,
+  );
+  protected readonly canPay = computed(() => {
+    const tonic = this.tonic();
+    return !tonic || this.game.canAfford(this.tonicCost(tonic));
+  });
+  protected readonly leadChance = computed(() => {
+    const familiar = this.familiar();
+    return familiar ? this.game.leadChance(familiar, this.place(), this.hours()) : 0;
+  });
 
   constructor() {
     // The finds are old news once the player has looked at something else.
@@ -272,9 +341,18 @@ export class WayfaringPanel {
     return !!familiar && likedBy.includes(familiar.id);
   }
 
+  protected chooseTonic(id: string): void {
+    this.chosenTonic.set(id === 'none' ? null : (id as PotionId));
+  }
+
+  protected tonicCost({ id }: Potion): Amounts {
+    return { [id]: tonicBottles(this.hours()) };
+  }
+
   protected send(): void {
     const familiar = this.familiar();
-    if (familiar) this.game.sendOnTrip(familiar, this.place(), this.hours());
+    if (familiar) this.game.sendOnTrip(familiar, this.place(), this.hours(), this.tonic());
+    this.chosenTonic.set(null);
   }
 
   protected again(trip: Trip): void {

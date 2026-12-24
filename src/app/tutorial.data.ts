@@ -377,7 +377,7 @@ export const TUTORIAL: TutorialStep[] = [
     title: 'Familiars and trips',
     text: [
       'Now and then an animal finds you while you work, and stays as your familiar. You can see them all on the Equipment tab.',
-      'One can come along and help you. The ones at home can go on trips, here under Trips, and bring back materials.',
+      'One can come along and help you work. The ones at home can go on trips, here under Trips, and bring back materials and sometimes a lead. Any of them can help you dig, and each is good at something else.',
     ],
     advice: () => ({ text: '', place: { tab: 'Explore' }, target: 'area.trips' }),
   },

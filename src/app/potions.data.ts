@@ -83,6 +83,13 @@ export const POTION_USES: PotionUse[] = [
 export const potionBonus = ({ first, perTier }: PotionUse, tier: Tier): number =>
   first + perTier * (STEPS[tier - 1] - 1);
 
+/** How many tiles a bottle of oil lights up in a dig. */
+export const oilTiles = (tier: Tier): number => 4 + Math.floor(tier / 4);
+/** The share of a trip's time that a tonic saves: 0.15 is 15%. */
+export const tonicSaves = (tier: Tier): number => 0.15 + 0.01 * (tier - 1);
+/** The bottles that the familiar needs for a trip: one for each hour. */
+export const tonicBottles = (hours: number): number => Math.ceil(hours);
+
 /** A potion that the player can use. */
 export interface Potion {
   id: PotionId;

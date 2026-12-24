@@ -8,6 +8,7 @@ import {
   Trait,
 } from './familiars.data';
 import { FamiliarService } from './familiar.service';
+import { knackText } from './knacks.data';
 import { WayfaringService } from './wayfaring.service';
 import { GameService } from './game.service';
 
@@ -57,7 +58,10 @@ import { GameService } from './game.service';
       you’re busy with a task. You keep them all when you rewrite the myth.
     </p>
     @if (familiars.found().length > 0) {
-      <p class="hint">The ones at home can go on trips for you. See Trips on the Explore tab.</p>
+      <p class="hint">
+        The ones at home can go on trips for you. Any of them can also help you dig, unless it’s on
+        a trip. You do both on the Explore tab.
+      </p>
     }
     <div class="cards">
       @for (familiar of found(); track familiar.id) {
@@ -95,6 +99,7 @@ import { GameService } from './game.service';
               <span class="later">Level {{ secondLevel }}: {{ trait.text }}</span>
             }
           }
+          <span><span class="later">In a dig:</span> {{ knackText(familiar.id, level) }}</span>
           <span class="later">{{ familiar.description }}</span>
           <span>{{
             isAway
@@ -124,6 +129,7 @@ export class FamiliarList {
   protected readonly wayfaring = inject(WayfaringService);
   protected readonly total = FAMILIARS.length;
   protected readonly maxLevel = MAX_FAMILIAR_LEVEL;
+  protected readonly knackText = knackText;
   protected readonly secondLevel = SECOND_TRAIT_LEVEL;
 
   protected readonly found = computed(() => {

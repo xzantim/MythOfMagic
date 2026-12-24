@@ -6,6 +6,7 @@
       class="tile"
       [class]="'look' + ((tile.index * 7) % 5)"
       [class.slab]="tile.slab"
+      [class.known]="tile.known"
       [class.open]="tile.open"
       [class.below]="tile.below"
       [class.beside]="tile.beside"
@@ -24,6 +25,8 @@
         <app-find-picture [kind]="find.kind" [part]="find.part" [turns]="find.turns" />
       } @else if (tile.open && tile.hint > 0) {
         <span class="number">{{ tile.hint }}</span>
+      } @else if (tile.known) {
+        <span class="mark">{{ tile.known === 'find' ? '◆' : tile.hint }}</span>
       }
       @if (tile.slab || (tile.open && tile.find?.chipped)) {
         <svg class="crack" viewBox="0 0 48 48" aria-hidden="true">

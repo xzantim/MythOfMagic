@@ -1,7 +1,7 @@
 import { PercentPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Cost } from './cost';
-import { BONUS_NAMES, Item, ItemId, TIERS, wordCost } from './game.data';
+import { BONUS_NAMES, Item, ItemId, MOST_PUSHES, TIERS, wordCost } from './game.data';
 import { GameService } from './game.service';
 import { PerkService } from './perk.service';
 import { Switch } from './switch';
@@ -61,6 +61,26 @@ export class Crafting {
       !!this.game.wordOn(item) &&
       !this.game.workingWords().some((each) => each.item === item)
     );
+  }
+
+  protected readonly mostPushes = MOST_PUSHES;
+  /** Whether the player knows about ancient shards. */
+  protected readonly hasShards = computed(
+    () => this.game.amounts().shards >= 1 || this.game.deedState().totals.dug > 0,
+  );
+
+  /** What the item's enchantment would give after one more push. */
+  protected pushedAmount(item: Item): number {
+    const current = this.game.enchanted()[item.id]!;
+    const enchantment = this.game.enchantments.find(({ id }) => id === current.id)!;
+    const level = current.level + this.game.pushLevels(item) + 1;
+    return this.game.enchantmentAmount(item, enchantment, level);
+  }
+
+  /** The item that would lose its push if the player pushes this one. */
+  protected otherPushed(item: Item): Item | null {
+    const id = this.game.pushed()?.item;
+    return id && id !== item.id ? this.game.items.find((each) => each.id === id)! : null;
   }
 
   protected readonly canMakeAny = computed(() =>

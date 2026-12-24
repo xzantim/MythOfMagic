@@ -65,6 +65,9 @@ describe('The digging game', () => {
     ],
     slabs: [1],
     open: [],
+    known: [],
+    helper: null,
+    lightPicks: 0,
   };
 
   it('should bury finds that never overlap, in every ruin', () => {
@@ -137,7 +140,7 @@ describe('The digging game', () => {
   });
 
   it('should not read a broken dig from a save', () => {
-    expect(readDig(small)).toBe(small);
+    expect(readDig(small)).toEqual(small);
     expect(readDig(null)).toBeNull();
     expect(readDig({ ...small, ruin: 'castle' })).toBeNull();
     expect(readDig({ ...small, open: [99] })).toBeNull();

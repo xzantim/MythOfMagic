@@ -116,6 +116,8 @@ describe('Random play', () => {
         vi.advanceTimersByTime(500);
       };
 
+      const oils = POTIONS.filter(({ family }) => family.id === 'wood');
+      const tonics = POTIONS.filter(({ family }) => family.id === 'plants');
       const steps: (() => unknown)[] = [
         () =>
           withAny(
@@ -157,8 +159,18 @@ describe('Random play', () => {
         () => moments.waiting() && game.chooseMoment(random() < 0.5 ? 0 : 1),
         () =>
           withAny(wayfaring.atHome(), (familiar) =>
-            game.sendOnTrip(familiar, pick(PLACES), pick(TRIP_HOURS)),
+            game.sendOnTrip(familiar, pick(PLACES), pick(TRIP_HOURS), pick([null, ...tonics])),
           ),
+        () =>
+          withAny(archaeology.ruins(), (ruin) =>
+            game.startDig(ruin, random() < 0.5, pick([null, ...FAMILIARS]), pick([null, ...oils])),
+          ),
+        () => {
+          for (let hits = 0; hits < 12; hits++) {
+            game.strikeAt(pick(['trowel', 'pick'] as const), Math.floor(random() * 36));
+          }
+        },
+        () => withAny(game.usefulItems(), (item) => game.push(item)),
         () => withAny(wayfaring.waiting(), (trip) => game.welcomeHome(trip)),
         () =>
           withAny(
@@ -221,6 +233,10 @@ describe('Random play', () => {
         for (const { familiar } of familiars.party()) {
           check(!wayfaring.isAway(familiar.id), `${familiar.name} is in two places`);
         }
+        const helper = archaeology.helperId();
+        check(!helper || !wayfaring.isAway(helper), `${helper} digs and travels at once`);
+        const dig = archaeology.dig();
+        check(!dig || dig.strokesLeft <= dig.strokes, 'more strokes than at the start');
         check(!/NaN|undefined|Infinity/.test(game.log().join()), `odd text: ${game.log()[0]}`);
         expect(wrong, `after step ${step}`).toEqual([]);
       }
@@ -243,6 +259,7 @@ describe('Random play', () => {
       }
       expect(after.prestige.pacts).toEqual(before.prestige.pacts);
       expect(after.queue).toEqual(before.queue);
+      expect(after.pushed).toEqual(before.pushed);
     },
     SLOW_TEST_MS,
   );

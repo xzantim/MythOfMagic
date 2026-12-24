@@ -4,6 +4,7 @@ import { RARITIES, RUINS } from './archaeology.data';
 import { ArchaeologyService, Haul } from './archaeology.service';
 import { FindKind } from './dig';
 import { FindPicture } from './find-picture';
+import { LostTextView } from './lost-text-view';
 
 /** One line of the haul. */
 interface Line {
@@ -19,7 +20,7 @@ const count = (amount: number, one: string, more: string) =>
 
 /** What the last dig brought home, with the best of it first. */
 @Component({
-  imports: [AmountPipe, FindPicture],
+  imports: [AmountPipe, FindPicture, LostTextView],
   selector: 'app-dig-haul',
   styles: `
     p {
@@ -154,6 +155,9 @@ const count = (amount: number, one: string, more: string) =>
             </li>
           }
         </ul>
+      }
+      @for (text of last().haul.texts; track text.id) {
+        <app-lost-text [text]="text" />
       }
       <p class="xp">{{ last().haul.xp | amount }} XP</p>
     </div>

@@ -31,8 +31,10 @@ import { Cost } from './cost';
 import { PICK_STROKES, Tool, glimmerAt } from './dig';
 import { DigGround } from './dig-ground';
 import { DigHaul } from './dig-haul';
+import { ExamineService } from './examine.service';
 import { FindPicture } from './find-picture';
 import { GameService } from './game.service';
+import { LoreService } from './lore.service';
 import { RuinScene } from './ruin-scene';
 import { Switch } from './switch';
 import { TimePipe } from './time.pipe';
@@ -64,6 +66,8 @@ export class DigSite {
   protected readonly game = inject(GameService);
   protected readonly archaeology = inject(ArchaeologyService);
   protected readonly view = inject(ViewState);
+  protected readonly lore = inject(LoreService);
+  protected readonly examine = inject(ExamineService);
   private readonly injector = inject(Injector);
   private readonly site = viewChild<ElementRef<HTMLElement>>('site');
 
@@ -143,6 +147,11 @@ export class DigSite {
       () => this.site()?.nativeElement.scrollIntoView?.({ block: 'start', behavior: 'smooth' }),
       { injector: this.injector },
     );
+  }
+
+  protected openTexts(): void {
+    this.view.storyArea.set('lore');
+    this.view.activeTab.set('Story');
   }
 
   protected openCrafting(): void {

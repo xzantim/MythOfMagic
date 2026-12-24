@@ -3,6 +3,8 @@ import { CHAPTERS, PROLOGUE } from './story.data';
 import { DeedList } from './deed-list';
 import { FolioIndex } from './folio-index';
 import { GameService } from './game.service';
+import { LoreService } from './lore.service';
+import { LostTexts } from './lost-texts';
 import { PrestigeService } from './prestige.service';
 import { Rewrite } from './rewrite';
 import { StoryService } from './story.service';
@@ -21,6 +23,7 @@ import { WakingSummary } from './waking-summary';
   imports: [
     DeedList,
     FolioIndex,
+    LostTexts,
     Rewrite,
     StudyCards,
     Switch,
@@ -62,12 +65,14 @@ import { WakingSummary } from './waking-summary';
   template: `
     <app-switch
       areas
-      label="The story, the Waking, deeds, rewriting, the Index or studies"
+      label="The story, the Waking, lost texts, deeds, rewriting, the Index or studies"
       [options]="areas()"
       [(value)]="view.storyArea"
     />
     @if (view.storyArea() === 'waking') {
       <app-waking-panel />
+    } @else if (view.storyArea() === 'lore') {
+      <app-lost-texts />
     } @else if (view.storyArea() === 'deeds') {
       <app-deed-list />
     } @else if (view.storyArea() === 'rewrite') {
@@ -108,10 +113,14 @@ export class Story {
   private readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
   private readonly prestige = inject(PrestigeService);
+  private readonly lore = inject(LoreService);
   /** A dot marks the areas that have something new, or something to do. */
   protected readonly areas = computed<{ id: StoryArea; name: string }[]>(() => [
     { id: 'chapters', name: this.story.hasNew() ? 'Story •' : 'Story' },
     { id: 'waking', name: this.game.canDraw() || this.game.canWake() ? 'Waking •' : 'Waking' },
+    ...(this.lore.found().length > 0
+      ? [{ id: 'lore' as const, name: this.lore.hasNew() ? 'Lost texts •' : 'Lost texts' }]
+      : []),
     { id: 'deeds', name: this.prestige.hasNewDeeds() ? 'Deeds •' : 'Deeds' },
     { id: 'rewrite', name: 'Rewrite' },
     // There is nothing to do here before the first folios, so a new player has less to take in.

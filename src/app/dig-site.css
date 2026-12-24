@@ -186,3 +186,7 @@ app-ruin-scene strong {
 .top > :last-child {
   text-align: right;
 }
+.texts,
+.examine {
+  margin-top: 0.5rem;
+}

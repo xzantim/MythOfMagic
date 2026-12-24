@@ -1,4 +1,4 @@
-import { PercentPipe, formatPercent } from '@angular/common';
+import { DecimalPipe, PercentPipe, formatPercent } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import {
   EXTRA_MASTERY,
@@ -14,7 +14,7 @@ import { MATERIALS, MasteryService } from './mastery.service';
 
 /** Explains mastery under the tasks, and shows what it adds up to. */
 @Component({
-  imports: [PercentPipe, PerkList],
+  imports: [DecimalPipe, PercentPipe, PerkList],
   selector: 'app-mastery-panel',
   styles: `
     details {
@@ -42,7 +42,9 @@ import { MATERIALS, MasteryService } from './mastery.service';
   template: `
     <details>
       <summary>
-        Mastery: {{ mastery.total() }} of {{ materials * max }} levels{{ bonuses() }}
+        Mastery: {{ mastery.total() | number }} of {{ materials * max | number }} levels{{
+          bonuses()
+        }}
         @if (perks.wisdom(); as wisdom) {
           <strong class="bonus">· {{ wisdom }} wisdom to spend</strong>
         }

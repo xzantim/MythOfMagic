@@ -1,6 +1,6 @@
 /* The dig and its buttons. No wider than a phone, so the tiles stay close together. */
 .site {
-  max-width: 21rem;
+  max-width: 23rem;
   margin-bottom: 1.5rem;
   /* The bars at the top of a phone stay in place when the page scrolls to the dig. */
   scroll-margin-top: 1rem;

@@ -412,6 +412,11 @@ progress::-moz-progress-bar {
   font-size: 1.1875rem;
 }
 
+/* If the line is too long, it breaks after the name of the skill. */
+.skill .level {
+  white-space: nowrap;
+}
+
 .skill button {
   min-width: 44px;
   color: var(--text);

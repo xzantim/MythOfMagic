@@ -775,6 +775,7 @@ describe('GameService', () => {
     expect(totals()).toEqual({
       mana: 100 + 33 + 50 + 150 + 150 + 45 + 300,
       gathered: 5 + 10,
+      rewritten: 0,
       processed: 2 + 5 + 6 + 3,
       refined: 3,
       dug: 0,
@@ -869,6 +870,37 @@ describe('GameService', () => {
     expect(TestBed.inject(StoryService).hasNew()).toBe(false);
     game.reset();
     expect(TestBed.inject(StoryService).finished()).toBe(0);
+  });
+
+  it('should keep the chapters of a save from before the story was spread out', () => {
+    const totals = { gathered: 5_000, processed: 160, dug: 5, bought: 80, brewed: 0, carved: 0 };
+    const waking = { drawn: 0, given: [], woken: false, omens: 0, name: '' };
+    const save = { version: 5, savedAt: Date.now(), amounts: {}, totals, waking, chaptersRead: 4 };
+    expect(game.restore(JSON.stringify(save))).toBe(true);
+    const story = TestBed.inject(StoryService);
+    expect(story.finished()).toBe(4); // it takes 110 purchases now, and it was 75
+    expect(story.next()?.number).toBe(5);
+
+    game.save();
+    reopenAfter(0);
+    expect(TestBed.inject(StoryService).finished()).toBe(4);
+  });
+
+  it('should begin the second telling’s chapters with the first rewrite, not before', () => {
+    reach(LEVEL_55, 9);
+    TestBed.inject(TotalsService).count('crafted', 200);
+    const story = TestBed.inject(StoryService);
+    expect(story.finished()).toBe(9);
+    game.rewrite();
+    expect(story.finished()).toBe(10);
+  });
+
+  it('should remember the last task, to start it again', () => {
+    const forage = task('gather.plant1');
+    game.toggleTask(forage);
+    expect(game.lastTask()).toBe(null);
+    game.toggleTask(forage);
+    expect(game.lastTask()).toBe(forage);
   });
 
   it('should work through the queue, passing on the time that is left', () => {
@@ -996,15 +1028,15 @@ describe('GameService', () => {
     expect(game.levels().mining.level).toBe(1);
     expect(game.activeTask()).toBe(null);
     expect(game.queue()).toEqual([]);
-    expect(totals()).toEqual(made);
-    expect(TestBed.inject(StoryService).finished()).toBe(9);
+    expect(totals()).toEqual({ ...made, rewritten: 1 });
+    expect(TestBed.inject(StoryService).finished()).toBe(10); // the next chapter is about starting again
     expect(prestige().seals()).toBe(1);
     expect(prestige().glyphs()).toBe(6);
 
     reopenAfter(0);
     expect(prestige().rewrites()).toBe(1);
     expect(prestige().glyphs()).toBe(6);
-    expect(totals()).toEqual(made);
+    expect(totals()).toEqual({ ...made, rewritten: 1 });
     game.reset();
     expect(prestige().save()).toMatchObject({ rewrites: 0, seals: 0, glyphsEarned: 0 });
   });
@@ -1087,11 +1119,7 @@ describe('GameService', () => {
 
   it('should change one run with a path, and keep its reward for ever', () => {
     reach(LEVEL_55, 9);
-    game.rewrite('smith'); // paths open with chapter 10
-    expect(prestige().path()).toBe(null);
-
-    reach(LEVEL_55, 10);
-    game.rewrite('smith');
+    game.rewrite('smith'); // paths open with chapter 9, so the first rewrite has them already
     const staff = item('staff3');
     expect(game.craftCost(staff).mana).toBe(staff.cost.mana! / 2);
     expect(game.multipliers().xp).toBe(0.75);

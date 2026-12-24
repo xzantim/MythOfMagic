@@ -69,7 +69,7 @@ const LONGEST_WAIT = 10 * 24 * 3_600;
       <span class="line" [class.short]="have < line.amount">
         <app-picture [of]="line.id" />
         <span>
-          {{ have < line.amount ? (have | amount) + ' / ' : '' }}{{ line.amount | amount }}
+          {{ have < line.amount ? (have | amount) + ' / ' : '' }}{{ line.amount | amount: 'round' }}
           {{ nameFor(line.name, line.amount) }}
           @if (have < line.amount && line.amount > game.caps()[line.id]) {
             <small>Needs a bigger store (holds {{ game.caps()[line.id] | amount }})</small>

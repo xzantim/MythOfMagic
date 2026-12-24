@@ -1,7 +1,9 @@
 <div class="skill">
   <app-picture class="well" of="shards" />
   <div>
-    <h2>Archaeology: level {{ archaeology.level() }}</h2>
+    <h2>
+      Archaeology: <span class="level">level {{ archaeology.level() }}</span>
+    </h2>
   </div>
   @if (archaeology.level() < maxLevel) {
     <progress

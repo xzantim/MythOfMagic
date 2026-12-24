@@ -9,9 +9,13 @@ import { Moment } from './moments.data';
   styles: `
     .call {
       position: fixed;
-      right: 0.75rem;
-      bottom: calc(6rem + var(--tutorial-room, 0px));
+      /* Beside the wandering wisp, over the empty end of the log. */
+      right: 5rem;
+      bottom: calc(1.375rem + var(--tutorial-room, 0px));
       z-index: 2;
+      display: flex;
+      gap: 0.375rem;
+      align-items: center;
       max-width: calc(100vw - 6rem);
       border-color: var(--bonus);
       border-radius: 999px;
@@ -69,12 +73,36 @@ import { Moment } from './moments.data';
         right: auto;
         left: 0.75rem;
         bottom: calc(4.5rem + env(safe-area-inset-bottom) + var(--tutorial-room, 0px));
+        justify-content: center;
+        min-width: 44px;
+        padding-inline: 0.75rem;
       }
       dialog {
         margin-bottom: calc(1rem + env(safe-area-inset-bottom));
       }
     }
+    /* After a while only the sparkle stays, because the title covers what is under it. */
+    @media (max-width: 600px) {
+      .title {
+        overflow: hidden;
+        white-space: nowrap;
+        animation: fold 0.5s ease-in 6s forwards;
+      }
+    }
+    @keyframes fold {
+      from {
+        max-width: 16rem;
+      }
+      to {
+        max-width: 0;
+        margin-left: -0.375rem;
+        opacity: 0;
+      }
+    }
     @media (prefers-reduced-motion: reduce) {
+      .title {
+        animation-duration: 0s;
+      }
       .call {
         animation: none;
       }
@@ -82,7 +110,9 @@ import { Moment } from './moments.data';
   `,
   template: `
     @if (moments.waiting(); as moment) {
-      <button type="button" class="call" (click)="open(moment)">✨ {{ moment.title }}</button>
+      <button type="button" class="call" (click)="open(moment)">
+        <span aria-hidden="true">✨</span> <span class="title">{{ moment.title }}</span>
+      </button>
     }
     <dialog #dialog aria-labelledby="moment-title" (close)="shown.set(null)">
       @if (shown(); as moment) {

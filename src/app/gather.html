@@ -13,7 +13,9 @@
   <div class="skill">
     <app-picture class="well" [of]="skill().id" />
     <div>
-      <h2>{{ skill().name }}: level {{ current.level }}</h2>
+      <h2>
+        {{ skill().name }}: <span class="level">level {{ current.level }}</span>
+      </h2>
       <span>
         @if (current.xpNeeded; as needed) {
           {{ floor(current.xpIntoLevel) | amount }} / {{ needed | amount }} XP

@@ -17,7 +17,7 @@ import { WakingService } from './waking.service';
       margin: 0;
       padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
       border: none;
-      background: radial-gradient(circle at 50% 25%, #3d2768, var(--background) 65%);
+      background: radial-gradient(circle at 50% 25%, #2b4a6b, var(--background) 65%);
       color: var(--text);
       overflow-y: auto;
     }
@@ -35,8 +35,8 @@ import { WakingService } from './waking.service';
     }
     p {
       margin: 0;
-      font-family: Georgia, 'Times New Roman', serif;
-      font-size: 1.1875rem;
+      font-family: var(--story-font);
+      font-size: 1.3125rem;
       line-height: 1.6;
       animation: appear 1.2s ease-out;
     }

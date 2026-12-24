@@ -6,10 +6,11 @@ import { GameService } from './game.service';
 import { PerkService } from './perk.service';
 import { Switch } from './switch';
 import { CraftingArea, LevelAmount, ViewState } from './view-state';
+import { PictureComponent } from './picture';
 
 /** The Crafting area: make, improve and enchant items, and write words on them. */
 @Component({
-  imports: [Cost, PercentPipe, Switch],
+  imports: [Cost, PercentPipe, PictureComponent, Switch],
   selector: 'app-crafting',
   templateUrl: './crafting.html',
 })

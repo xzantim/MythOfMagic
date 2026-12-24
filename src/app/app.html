@@ -1,4 +1,5 @@
 <header>
+  <app-place-scene [tab]="activeTab()" />
   <h1>{{ title() }}</h1>
   <div class="more">
     @for (tab of moreTabs; track tab) {
@@ -46,6 +47,10 @@
   <!-- Outside the tab content, so it shows whichever tab is open. -->
   <section class="active-task" data-tour="active-task" aria-label="Active task">
     @if (game.activeTask(); as task) {
+      <!-- Each finished loop makes a new picture, which starts its little jump again. -->
+      @for (loop of [game.loopsDone()]; track loop) {
+        <app-picture class="well" [of]="task.produces" />
+      }
       <span class="task-name">
         @for (each of familiars.party(); track each.familiar.id) {
           <span class="companion" [title]="each.familiar.name">{{ each.familiar.picture }}</span>
@@ -138,8 +143,11 @@
             [disabled]="!cost || !game.canAfford(cost)"
             (click)="game.learn(research)"
           >
-            <span class="card-name">
-              {{ research.name }} ({{ game.ranks()[research.id] }}/{{ research.costs.length }})
+            <span class="card-top">
+              <app-picture class="well" [of]="research.bonus.id" />
+              <span class="card-name">
+                {{ research.name }} ({{ game.ranks()[research.id] }}/{{ research.costs.length }})
+              </span>
             </span>
             <span>
               +{{ research.bonus.amount | percent }} {{ bonusNames[research.bonus.id] }} each rank

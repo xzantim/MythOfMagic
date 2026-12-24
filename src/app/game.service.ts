@@ -344,7 +344,7 @@ export class GameService {
   readonly taskElapsed = signal(0);
   /** How many loops the active task should do, or null if there is no limit. */
   private readonly activeLoops = signal<number | null>(null);
-  private readonly loopsDone = signal(0);
+  readonly loopsDone = signal(0);
   /** Whether the active task ends once its store is full. */
   readonly untilFull = signal(false);
   /** How many loops the active task still has to do, or null if there is no limit. */

@@ -5,6 +5,7 @@ import { FAMILIES, Resource, ResourceId } from './game.data';
 import { GameService } from './game.service';
 import { ResourceLine } from './resource-line';
 import { InventoryGroup, ViewState } from './view-state';
+import { PictureComponent } from './picture';
 
 /** How many tiers each group shows. The older ones fold away. */
 const TIERS_SHOWN = 2;
@@ -26,12 +27,13 @@ interface Group {
  * Above the game there is less room, so then it is a row of buttons that show one group at a time.
  */
 @Component({
-  imports: [AmountPipe, Flash, ResourceLine],
+  imports: [AmountPipe, Flash, PictureComponent, ResourceLine],
   selector: 'app-inventory',
   styleUrl: './inventory.css',
   template: `
     @if (compact()) {
       <div class="mana-line" [appFlash]="['mana']">
+        <app-picture of="mana" />
         <span>Mana</span>
         <strong>{{ floor(game.amounts().mana) | amount }}</strong>
         <span class="cap">/ {{ game.caps().mana | amount }}</span>
@@ -40,6 +42,11 @@ interface Group {
         } @else {
           <span class="cap">+{{ game.rate('mana') | amount }}/s</span>
         }
+        <progress
+          aria-label="Storage for Mana"
+          [value]="game.amounts().mana"
+          [max]="game.caps().mana"
+        ></progress>
       </div>
       <div class="groups" role="group" aria-label="Inventory">
         @for (group of groups(); track group.id) {
@@ -50,6 +57,7 @@ interface Group {
             [appFlash]="group.ids"
             (click)="toggle(group.id)"
           >
+            <app-picture [of]="group.id" />
             <span class="name">
               {{ group.name }}
               <span aria-hidden="true">{{ group.id === view.openGroup() ? '▴' : '▾' }}</span>
@@ -80,7 +88,7 @@ interface Group {
       <app-resource-line [resource]="mana" [appFlash]="['mana']" />
       @for (group of groups(); track group.id) {
         <details open>
-          <summary>{{ group.name }}</summary>
+          <summary><app-picture [of]="group.id" />{{ group.name }}</summary>
           @for (resource of group.resources; track resource.id) {
             <app-resource-line [resource]="resource" [appFlash]="[resource.id]" />
           }

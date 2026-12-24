@@ -16,6 +16,8 @@ import { Inventory } from './inventory';
 import { LogView } from './log-view';
 import { Magic } from './magic';
 import { MomentCard } from './moment-card';
+import { PictureComponent } from './picture';
+import { PlaceScene, placeColour } from './place-scene';
 import { PrestigeService } from './prestige.service';
 import { ScreenService } from './screen.service';
 import { Settings } from './settings';
@@ -51,6 +53,8 @@ const LINES_SHOWN = 20;
     Magic,
     MomentCard,
     PercentPipe,
+    PictureComponent,
+    PlaceScene,
     Settings,
     RitualBar,
     SideTask,
@@ -65,6 +69,8 @@ const LINES_SHOWN = 20;
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
+  // A style that starts with -- is a variable. Everything on the page can use this one.
+  host: { '[style.--place]': 'placeColour(activeTab())' },
 })
 export class App {
   protected readonly game = inject(GameService);
@@ -142,6 +148,7 @@ export class App {
     return Math.ceil(left * this.game.loopSeconds(task));
   });
 
+  protected readonly placeColour = placeColour;
   protected readonly bonusNames = BONUS_NAMES;
   protected readonly names = RESOURCE_NAMES;
 }

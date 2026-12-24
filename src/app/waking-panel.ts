@@ -1,22 +1,24 @@
 import { Component, computed, inject } from '@angular/core';
 import { Cost } from './cost';
-import { TIERS } from './game.data';
+import { ResourceId, TIERS } from './game.data';
 import { GameService } from './game.service';
 import {
   AWAKE,
   CIRCLES,
   GIFTS,
   GIFT_REWARD_TEXT,
+  Gift,
   OMENS,
   WAKING_COST,
   WAKING_LEVEL,
 } from './waking.data';
 import { WakingCircles } from './waking-circles';
 import { WakingService } from './waking.service';
+import { PictureComponent } from './picture';
 
 /** The Waking area of the Story tab: the great ritual, step by step. */
 @Component({
-  imports: [Cost, WakingCircles],
+  imports: [Cost, PictureComponent, WakingCircles],
   selector: 'app-waking-panel',
   styles: `
     .top {
@@ -32,22 +34,27 @@ import { WakingService } from './waking.service';
     }
     h3 {
       margin: 0;
-      font-size: 1rem;
     }
     .step {
       display: grid;
       gap: 0.5rem;
       border-color: var(--accent);
+      background: linear-gradient(160deg, #f4bd5824, transparent 60%), var(--surface);
+    }
+    .step app-cost {
+      border-radius: 8px;
+      overflow: hidden;
     }
     .step p {
       margin: 0;
     }
-    .page,
+    .quote,
     ul,
     ol {
-      font-family: Georgia, 'Times New Roman', serif;
+      font-family: var(--story-font);
+      font-size: 1.125rem;
     }
-    .page {
+    .quote {
       font-style: italic;
     }
     ul,
@@ -59,6 +66,18 @@ import { WakingService } from './waking.service';
       padding: 0;
       line-height: 1.5;
       list-style: none;
+    }
+    /* Each circle that is drawn has a small one of its own. */
+    ol li:not(.unread) {
+      padding-left: 1.75rem;
+      background: radial-gradient(
+          circle,
+          var(--accent) 0 2px,
+          transparent 3px 5px,
+          var(--accent) 6px 7px,
+          transparent 8px
+        )
+        0 0.125rem / 1.125rem 1.125rem no-repeat;
     }
     li strong,
     li .bonus {
@@ -91,7 +110,7 @@ import { WakingService } from './waking.service';
     @if (waking.nextCircle(); as circle) {
       <section class="note step" aria-label="The next circle">
         <h3>Next: the {{ circle.name }}</h3>
-        <p class="page">“{{ circle.page }}”</p>
+        <p class="quote">“{{ circle.page }}”</p>
         <p class="fact">
           <span>Level {{ circle.level }} in every skill</span>
           <span [class.risky]="game.lowestLevel() < circle.level">
@@ -124,7 +143,10 @@ import { WakingService } from './waking.service';
             [disabled]="!game.canGive(gift)"
             (click)="game.give(gift)"
           >
-            <span class="card-name">{{ gift.name }}</span>
+            <span class="card-top">
+              <app-picture class="well" [of]="giftPicture(gift)" />
+              <span class="card-name">{{ gift.name }}</span>
+            </span>
             @if (given) {
               <span>{{ gift.text }}</span>
               <span class="bonus">{{ giftReward }}</span>
@@ -138,7 +160,7 @@ import { WakingService } from './waking.service';
     } @else if (!waking.woken()) {
       <section class="note step" aria-label="The last word">
         <h3>One word</h3>
-        <p class="page">“Stand in the middle. You know what to say.”</p>
+        <p class="quote">“Stand in the middle. You know what to say.”</p>
         <p class="fact">
           <span>Level {{ wakingLevel }} in every skill</span>
           <span [class.risky]="game.lowestLevel() < wakingLevel">
@@ -201,6 +223,11 @@ export class WakingPanel {
   protected readonly lastTier = TIERS.length;
   protected readonly wakingLevel = WAKING_LEVEL;
   protected readonly wakingCost = WAKING_COST;
+
+  /** What a gift is mostly made of. */
+  protected giftPicture({ cost }: Gift): ResourceId {
+    return Object.keys(cost)[0] as ResourceId;
+  }
 
   /** The skill that holds the player back, such as "Mining is 12". */
   protected readonly lowestText = computed(() => {

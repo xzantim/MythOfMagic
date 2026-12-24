@@ -86,7 +86,10 @@
             [attr.aria-pressed]="item.id === heirloom()"
             (click)="heirloom.set(item.id === heirloom() ? null : item.id)"
           >
-            <span class="card-name">{{ game.itemName(item) }}</span>
+            <span class="card-top">
+              <app-picture class="well" [of]="item.id" />
+              <span class="card-name">{{ game.itemName(item) }}</span>
+            </span>
             @if (game.enchantmentName(item); as enchantment) {
               <span class="enchantment">{{ enchantment }}</span>
             }
@@ -183,8 +186,11 @@
         [disabled]="!prestige.canBuy(boost)"
         (click)="prestige.buy(boost)"
       >
-        <span class="card-name">
-          {{ boost.name }} ({{ prestige.boosts()[boost.id] }}/{{ maxRank }})
+        <span class="card-top">
+          <app-picture class="well" [of]="boost.picture" />
+          <span class="card-name">
+            {{ boost.name }} ({{ prestige.boosts()[boost.id] }}/{{ maxRank }})
+          </span>
         </span>
         <span>{{ boost.description }}</span>
         <span>Now ×{{ prestige.multipliers()[boost.id] | amount }}</span>

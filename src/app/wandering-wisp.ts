@@ -29,13 +29,14 @@ const GIFT_MS = 3_000;
       padding: 0;
       border: none;
       border-radius: 50%;
-      background: radial-gradient(circle, #fff6d5 0 12%, #e0b64a 26%, #8b4dff88 48%, #8b4dff00 70%);
+      box-shadow: none;
+      background: radial-gradient(circle, #fffbe6 0 12%, #ffd77a 26%, #5fb8ff80 48%, #5fb8ff00 70%);
       font-weight: 700;
       pointer-events: auto;
       animation: drift 6s ease-in-out infinite alternate;
     }
     button:active:enabled {
-      background: radial-gradient(circle, #ffffff 0 20%, #e0b64a 40%, #8b4dff00 70%);
+      background: radial-gradient(circle, #ffffff 0 20%, #ffd77a 40%, #5fb8ff00 70%);
     }
     .count {
       position: absolute;

@@ -50,7 +50,7 @@ interface Spot {
       margin: 0;
       padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
       border: none;
-      background: radial-gradient(circle at 50% 45%, #2a1a48, var(--background) 65%);
+      background: radial-gradient(circle at 50% 45%, #223f5c, var(--background) 65%);
       color: var(--text);
       overflow-y: auto;
     }
@@ -68,13 +68,13 @@ interface Spot {
     p {
       margin: 0;
     }
-    .page,
+    .quote,
     .sign {
-      font-family: Georgia, 'Times New Roman', serif;
-      font-size: 1.0625rem;
+      font-family: var(--story-font);
+      font-size: 1.1875rem;
       line-height: 1.5;
     }
-    .page {
+    .quote {
       font-style: italic;
     }
     svg {
@@ -159,7 +159,7 @@ interface Spot {
         <div class="inside">
           <h2>{{ circle.name }}</h2>
           @if (!closed()) {
-            <p class="page">“{{ circle.page }}”</p>
+            <p class="quote">“{{ circle.page }}”</p>
           }
           <svg
             #ground

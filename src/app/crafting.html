@@ -21,7 +21,10 @@
         [disabled]="!game.canAfford(cost)"
         (click)="game.craft(item)"
       >
-        <span class="card-name">{{ item.name }}</span>
+        <span class="card-top">
+          <app-picture class="well" [of]="item.id" />
+          <span class="card-name">{{ item.name }}</span>
+        </span>
         <span>+{{ item.bonus.amount | percent }} {{ bonusNames[item.bonus.id] }}</span>
         @if (game.itemSecondBonus(item); as second) {
           <span>+{{ second.amount | percent: '1.0-1' }} {{ bonusNames[second.id] }}</span>
@@ -65,7 +68,10 @@
         [disabled]="!plan || !game.canAfford(plan.cost)"
         (click)="game.improve(item, wantedLevels())"
       >
-        <span class="card-name">{{ game.itemName(item) }}</span>
+        <span class="card-top">
+          <app-picture class="well" [of]="item.id" />
+          <span class="card-name">{{ game.itemName(item) }}</span>
+        </span>
         <span>+{{ trait.amount | percent: '1.0-1' }} {{ bonusNames[trait.id] }}</span>
         @if (game.itemSecondBonus(item); as second) {
           <span>+{{ second.amount | percent: '1.0-1' }} {{ bonusNames[second.id] }}</span>
@@ -132,7 +138,10 @@
           [disabled]="!game.canWrite(item, word)"
           (click)="game.write(item, word)"
         >
-          <span class="card-name">{{ word.name }}</span>
+          <span class="card-top">
+            <app-picture class="well" [of]="word.bonuses[0].id" />
+            <span class="card-name">{{ word.name }}</span>
+          </span>
           <span>{{ word.meaning }}</span>
           @for (bonus of game.wordBonuses(word, tier); track bonus.id) {
             <span class="bonus">
@@ -198,15 +207,19 @@
           [disabled]="!plan || !game.canAfford(plan.cost)"
           (click)="game.enchant(item, enchantment, wantedLevels())"
         >
+          <span class="card-top">
+            <app-picture class="well" [of]="enchantment.bonus.id" />
+            <span class="card-name">
+              {{ plan ? enchantment.name + ' ' + level : game.enchantmentName(item) }}
+            </span>
+          </span>
           @if (plan) {
-            <span class="card-name">{{ enchantment.name }} {{ level }}</span>
             <span>
               +{{ game.enchantmentAmount(item, enchantment, level) | percent: '1.0-1' }}
               {{ bonusNames[enchantment.bonus.id] }}
             </span>
             <app-cost [cost]="plan.cost" />
           } @else {
-            <span class="card-name">{{ game.enchantmentName(item) }}</span>
             <span>
               {{ level <= enchantment.costs.length ? 'Needs another seal' : 'Highest level' }}
             </span>

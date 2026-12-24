@@ -9,6 +9,7 @@ import { MAX_MASTERY, materialOf } from './mastery.data';
 import { MasteryPanel } from './mastery-panel';
 import { MasteryService } from './mastery.service';
 import { OlderTiers } from './older-tiers';
+import { PictureComponent } from './picture';
 import { PerkService } from './perk.service';
 import { Switch } from './switch';
 import { TaskQueue } from './task-queue';
@@ -27,6 +28,7 @@ const TASKS_SHOWN = 5;
     MasteryPanel,
     OlderTiers,
     PercentPipe,
+    PictureComponent,
     Switch,
     TaskQueue,
   ],

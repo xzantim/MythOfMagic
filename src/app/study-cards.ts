@@ -3,10 +3,11 @@ import { Component, computed, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { PrestigeService } from './prestige.service';
 import { MAX_STUDY_LEVEL, STUDIES, SCHOOLS } from './studies.data';
+import { PictureComponent } from './picture';
 
 /** The Studies area: levels to buy with footnotes, and the pacts with schools. */
 @Component({
-  imports: [AmountPipe, DecimalPipe, PercentPipe],
+  imports: [AmountPipe, DecimalPipe, PercentPipe, PictureComponent],
   selector: 'app-study-cards',
   styles: `
     .buttons,
@@ -21,7 +22,6 @@ import { MAX_STUDY_LEVEL, STUDIES, SCHOOLS } from './studies.data';
     }
     h3 {
       margin: 0;
-      font-size: 1rem;
     }
     .school {
       margin: 1.5rem 0 0.75rem;
@@ -83,8 +83,11 @@ import { MAX_STUDY_LEVEL, STUDIES, SCHOOLS } from './studies.data';
               [disabled]="!prestige.canRaise(study)"
               (click)="prestige.raise(study)"
             >
-              <span class="card-name">
-                {{ study.name }} ({{ prestige.studies()[study.id] }}/{{ maxLevel }})
+              <span class="card-top">
+                <app-picture class="well" [of]="study.effect" />
+                <span class="card-name">
+                  {{ study.name }} ({{ prestige.studies()[study.id] }}/{{ maxLevel }})
+                </span>
               </span>
               <span>Now +{{ prestige.studyBonus(study) | percent }} {{ study.text }}</span>
               <span>

@@ -11,6 +11,7 @@
 
   @let current = progress();
   <div class="skill">
+    <app-picture class="well" [of]="skill().id" />
     <div>
       <h2>{{ skill().name }}: level {{ current.level }}</h2>
       <span>
@@ -101,7 +102,10 @@
         [disabled]="!canTap(task)"
         (click)="tap(task)"
       >
-        <span class="card-name">{{ task.name }}</span>
+        <span class="card-top">
+          <app-picture class="well" [of]="task.produces" />
+          <span class="card-name">{{ task.name }}</span>
+        </span>
         @if (!game.isUnlocked(task)) {
           <span>Needs level {{ task.level }}</span>
         } @else {
@@ -144,9 +148,6 @@
               <span class="risky">Full</span>
             </span>
           }
-          @if (task.cost; as cost) {
-            <app-cost [cost]="cost" />
-          }
           <span class="mastery">
             @let material = materialOf(task);
             @let level = mastery.level(material);
@@ -160,6 +161,9 @@
           </span>
           @if (hint(task); as text) {
             <span class="tap">{{ text }}</span>
+          }
+          @if (task.cost; as cost) {
+            <app-cost [cost]="cost" />
           }
         }
       </button>

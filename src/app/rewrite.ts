@@ -16,10 +16,11 @@ import { BOOSTS, MAX_BOOST_RANK, SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
 import { PerkService } from './perk.service';
 import { StoryService } from './story.service';
+import { PictureComponent } from './picture';
 
 /** The Rewrite area: the seals, the button that starts a new run, and the glyph shop. */
 @Component({
-  imports: [AmountPipe, ChoiceCards],
+  imports: [AmountPipe, ChoiceCards, PictureComponent],
   selector: 'app-rewrite',
   styleUrl: './rewrite.css',
   templateUrl: './rewrite.html',

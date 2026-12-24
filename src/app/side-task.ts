@@ -1,8 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { GameService } from './game.service';
+import { PictureComponent } from './picture';
 
 /** One thin line under the active task, for the side task that the Side work perk allows. */
 @Component({
+  imports: [PictureComponent],
   selector: 'app-side-task',
   styles: `
     section {
@@ -13,6 +15,10 @@ import { GameService } from './game.service';
       border-top: 1px solid var(--line);
       color: var(--muted);
       font-size: 0.8125rem;
+    }
+    app-picture {
+      width: 1.5rem;
+      height: 1.5rem;
     }
     span {
       overflow: hidden;
@@ -31,11 +37,13 @@ import { GameService } from './game.service';
       padding: 0;
       border: none;
       background: none;
+      box-shadow: none;
     }
   `,
   template: `
     @if (game.sideTask(); as task) {
       <section aria-label="Side task">
+        <app-picture [of]="task.produces" />
         <span>{{ game.canStart(task) ? 'Also' : 'Waiting' }}: {{ task.name }}</span>
         <progress
           aria-label="Side task progress"

@@ -1,3 +1,5 @@
+import type { PictureId } from './pictures.data';
+
 export type PerkId =
   | 'nothingWasted'
   | 'fullShelves'
@@ -16,6 +18,8 @@ export type PerkId =
 export interface Perk {
   id: PerkId;
   name: string;
+  /** The drawing beside its name. */
+  picture: PictureId;
   description: string;
   /** How much wisdom it costs. */
   cost: number;
@@ -53,12 +57,14 @@ export const PERKS: Perk[] = [
   {
     id: 'nothingWasted',
     name: 'Nothing wasted',
+    picture: 'refining',
     description: 'A loop that fails gives back half of its materials',
     cost: 2,
   },
   {
     id: 'fullShelves',
     name: 'Full shelves',
+    picture: 'storage',
     description:
       'Stores hold 50% more. You start each telling with 200 of every material at mastery 25 or higher',
     cost: 3,
@@ -66,12 +72,14 @@ export const PERKS: Perk[] = [
   {
     id: 'brighterLure',
     name: 'Brighter lure',
+    picture: 'wisp',
     description: 'Wandering wisps bring twice as much, and up to four of them wait for you',
     cost: 4,
   },
   {
     id: 'standingOrders',
     name: 'Standing orders',
+    picture: 'researchCost',
     description:
       'Your tasks and your queue survive a rewrite, and carry on once you have the levels',
     cost: 5,
@@ -79,48 +87,56 @@ export const PERKS: Perk[] = [
   {
     id: 'goodCorks',
     name: 'Good corks',
+    picture: 'tonic2',
     description: 'Each bottle of a potion lasts 20 minutes instead of 10',
     cost: 5,
   },
   {
     id: 'slowWax',
     name: 'Slow wax',
+    picture: 'lantern',
     description: 'Rituals last 15 minutes instead of 10',
     cost: 6,
   },
   {
     id: 'sideWork',
     name: 'Side work',
+    picture: 'tools5',
     description: 'Run a second task beside the first, at a fifth of the speed',
     cost: 7,
   },
   {
     id: 'secondFamiliar',
     name: 'Two for the road',
+    picture: 'boots1',
     description: 'Take a second familiar along. It helps and learns half as much',
     cost: 8,
   },
   {
     id: 'secondNature',
     name: 'Second nature',
+    picture: 'foraging',
     description: 'Tasks with a material at mastery 50 never fail',
     cost: 8,
   },
   {
     id: 'doubleMeaning',
     name: 'Double meaning',
+    picture: 'woodRune9',
     description: 'The same word works on two of your items at once',
     cost: 9,
   },
   {
     id: 'heirloom',
     name: 'Heirloom',
+    picture: 'locket',
     description: 'Keep one item when you rewrite, along with its improvements and enchantment',
     cost: 10,
   },
   {
     id: 'oldHand',
     name: 'Old hand',
+    picture: 'steadiness',
     description: 'Working with a material at mastery 50 trains the next one of the same kind',
     cost: 13,
   },

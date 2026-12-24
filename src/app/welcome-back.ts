@@ -19,7 +19,8 @@ const MATERIALS_SHOWN = 4;
       padding: 1rem;
       border: 1px solid var(--accent);
       border-radius: var(--radius);
-      background: var(--surface);
+      background: linear-gradient(#f4bd581f, transparent 7rem), var(--surface);
+      box-shadow: var(--lift);
       font-variant-numeric: tabular-nums;
     }
     h2,

@@ -40,6 +40,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: var(--surface);
+      box-shadow: var(--lift);
       font-variant-numeric: tabular-nums;
     }
     .home {
@@ -70,8 +71,9 @@ import { Trip, WayfaringService } from './wayfaring.service';
     blockquote {
       margin: 0 0 0.75rem;
       padding-left: 0.75rem;
-      border-left: 2px solid var(--line);
-      font-family: Georgia, 'Times New Roman', serif;
+      border-left: 3px solid var(--accent-deep);
+      font-family: var(--story-font);
+      font-size: 1.0625rem;
       line-height: 1.5;
     }
     summary {

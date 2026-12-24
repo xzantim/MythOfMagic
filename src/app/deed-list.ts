@@ -24,6 +24,8 @@ import { PrestigeService } from './prestige.service';
       padding: 0.625rem 0.75rem;
       border: 1px solid var(--line);
       border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--lift);
       font-variant-numeric: tabular-nums;
     }
     li span {
@@ -32,14 +34,25 @@ import { PrestigeService } from './prestige.service';
     .count {
       text-align: right;
     }
+    progress {
+      width: 100%;
+      height: 0.3125rem;
+      margin-top: 0.25rem;
+    }
     .description,
-    .reward {
+    .reward,
+    progress {
       grid-column: 1 / -1;
     }
     li .reward {
       color: var(--bonus);
     }
-    .done strong {
+    .done {
+      border-color: #f4bd5859;
+      background: linear-gradient(100deg, #f4bd5821, transparent 60%), var(--surface);
+    }
+    .done strong::before {
+      content: '★ ';
       color: var(--accent);
     }
     summary {
@@ -65,6 +78,7 @@ import { PrestigeService } from './prestige.service';
           <span class="count">{{ have(deed) | amount }} / {{ deed.goal | amount }}</span>
           <span class="description">{{ deed.description }}</span>
           <span class="reward">{{ reward(deed) }}</span>
+          <progress aria-hidden="true" [value]="have(deed)" [max]="deed.goal"></progress>
         </li>
       }
     </ul>

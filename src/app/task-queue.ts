@@ -1,11 +1,12 @@
 import { Component, computed, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
-import { TaskId } from './game.data';
+import { Task, TaskId } from './game.data';
 import { GameService } from './game.service';
+import { PictureComponent } from './picture';
 
 /** The tasks that wait for their turn, with buttons to remove, repeat and restart them. */
 @Component({
-  imports: [AmountPipe],
+  imports: [AmountPipe, PictureComponent],
   selector: 'app-task-queue',
   styles: `
     h2 {
@@ -16,6 +17,16 @@ import { GameService } from './game.service';
       flex-wrap: wrap;
       gap: 0.5rem;
       margin-bottom: 1.25rem;
+    }
+    button {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      padding-inline: 0.75rem;
+    }
+    app-picture {
+      width: 1.5rem;
+      height: 1.5rem;
     }
     .active {
       border-color: var(--accent);
@@ -31,6 +42,9 @@ import { GameService } from './game.service';
           [attr.aria-label]="'Remove ' + entry.name + ' from the queue'"
           (click)="game.removeFromQueue($index)"
         >
+          @if (entry.produces; as produces) {
+            <app-picture [of]="produces" />
+          }
           {{ entry.name }}
           {{ entry.untilFull ? 'until full' : entry.loops ? '×' + (entry.loops | amount) : '' }} ✕
         </button>
@@ -52,10 +66,13 @@ import { GameService } from './game.service';
 export class TaskQueue {
   protected readonly game = inject(GameService);
   protected readonly entries = computed(() =>
-    this.game.queue().map((entry) => ({ ...entry, name: this.nameOf(entry.taskId) })),
+    this.game.queue().map((entry) => {
+      const task = this.taskOf(entry.taskId);
+      return { ...entry, name: task?.name ?? '', produces: task?.produces };
+    }),
   );
 
-  private nameOf(id: TaskId): string {
-    return this.game.tasks.find((task) => task.id === id)?.name ?? '';
+  private taskOf(id: TaskId): Task | undefined {
+    return this.game.tasks.find((task) => task.id === id);
   }
 }

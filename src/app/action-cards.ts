@@ -1,18 +1,19 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
-import { Action, RESOURCE_NAMES } from './game.data';
+import { Action, RESOURCE_NAMES, ResourceId } from './game.data';
 import { GameService } from './game.service';
 import { OlderTiers, newestFirst } from './older-tiers';
 import { Switch } from './switch';
 import { Batch, ViewState } from './view-state';
+import { PictureComponent } from './picture';
 
 /** How many actions show before the older ones are folded away. */
 const ACTIONS_SHOWN = 6;
 
 /** A card for each action in a list. The Magic tab uses it. */
 @Component({
-  imports: [AmountPipe, Cost, OlderTiers, Switch],
+  imports: [AmountPipe, Cost, OlderTiers, PictureComponent, Switch],
   selector: 'app-action-cards',
   template: `
     <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
@@ -25,7 +26,10 @@ const ACTIONS_SHOWN = 6;
           [disabled]="!game.canAfford(action.cost) || game.isFull(action.produces)"
           (click)="game.do(action, times())"
         >
-          <span class="card-name">{{ action.name }}</span>
+          <span class="card-top">
+            <app-picture class="well" [of]="used(action)" />
+            <span class="card-name">{{ action.name }}</span>
+          </span>
           <span>+{{ game.actionOutput(action) | amount }} {{ names[action.produces] }}</span>
           @if (game.isFull(action.produces)) {
             <span class="risky">Your {{ names[action.produces].toLowerCase() }} store is full</span>
@@ -48,6 +52,11 @@ export class ActionCards {
     { id: 'max', name: 'Max' },
   ];
   readonly actions = input.required<Action[]>();
+
+  /** The herb or essence that an action uses up. An action's cost is always one thing. */
+  protected used(action: Action): ResourceId {
+    return Object.keys(action.cost)[0] as ResourceId;
+  }
 
   /** The service stops when the resources run out or the store is full, so Max can ask for any number. */
   protected readonly times = computed(() =>

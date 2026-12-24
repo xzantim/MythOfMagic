@@ -2,9 +2,11 @@ import { Component, computed, inject } from '@angular/core';
 import { GameService } from './game.service';
 import { PrestigeService } from './prestige.service';
 import { RITUALS } from './rituals.data';
+import { PictureComponent } from './picture';
 
 /** The rituals, on every tab once the player has rewritten the myth. Tapping one burns a candle. */
 @Component({
+  imports: [PictureComponent],
   selector: 'app-ritual-bar',
   styles: `
     p {
@@ -25,6 +27,14 @@ import { RITUALS } from './rituals.data';
       font-size: 0.8125rem;
       font-variant-numeric: tabular-nums;
     }
+    app-picture {
+      width: 1.75rem;
+      height: 1.75rem;
+      margin-bottom: 0.125rem;
+    }
+    button:disabled:not(.active) app-picture {
+      filter: saturate(0.3) brightness(0.7);
+    }
     small {
       color: var(--muted);
       font-size: 0.75rem;
@@ -33,6 +43,7 @@ import { RITUALS } from './rituals.data';
     .active {
       border-color: var(--accent);
       background: var(--chosen);
+      box-shadow: 0 0 14px #f4bd584d;
     }
     /* The list of resources is narrow beside the tab's content, so use two rows there. */
     @media (min-width: 901px) {
@@ -57,6 +68,7 @@ import { RITUALS } from './rituals.data';
             [disabled]="!prestige.canPerform()"
             (click)="game.perform(ritual)"
           >
+            <app-picture [of]="ritual.id" />
             {{ ritual.name }}
             <small>{{ left > 0 ? minutes(left) + 'm left' : ritual.text }}</small>
           </button>

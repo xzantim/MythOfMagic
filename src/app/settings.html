@@ -1,90 +1,99 @@
-<h2>Saved game</h2>
-<p>The game saves itself in this browser every few seconds, and again when you leave the page.</p>
-<p role="status">
-  @if (game.saveFailed()) {
-    This browser is blocking saves, so you will lose your progress when you close the page.
-  } @else if (game.lastSaved(); as time) {
-    Last saved at {{ time | date: 'HH:mm:ss' }}.
+<section>
+  <h2>Saved game</h2>
+  <p>The game saves itself in this browser every few seconds, and again when you leave the page.</p>
+  <p role="status">
+    @if (game.saveFailed()) {
+      This browser is blocking saves, so you will lose your progress when you close the page.
+    } @else if (game.lastSaved(); as time) {
+      Last saved at {{ time | date: 'HH:mm:ss' }}.
+    } @else {
+      Not saved yet.
+    }
+  </p>
+  <button type="button" (click)="game.save()">Save now</button>
+</section>
+<section>
+  <h2>Backup</h2>
+  <p>
+    If you clear your browser’s data, your game goes with it, so keep a backup file. You can use one
+    to move your game to another device, too.
+  </p>
+  @if (picked(); as file) {
+    <p>Load {{ file.name }}? It replaces the game you have now.</p>
+    <div class="buttons">
+      <button type="button" (click)="picked.set(null)">Keep my game</button>
+      <button type="button" class="danger" (click)="restore(file.text)">Load the backup</button>
+    </div>
   } @else {
-    Not saved yet.
+    <div class="buttons">
+      <button type="button" (click)="download()">Download a backup</button>
+      <!-- The browser's own file button can't be styled, so it is hidden and this one clicks it. -->
+      <button type="button" (click)="file.click()">Load a backup</button>
+    </div>
   }
-</p>
-<button type="button" (click)="game.save()">Save now</button>
-
-<h2>Backup</h2>
-<p>
-  If you clear your browser’s data, your game goes with it, so keep a backup file. You can use one
-  to move your game to another device, too.
-</p>
-@if (picked(); as file) {
-  <p>Load {{ file.name }}? It replaces the game you have now.</p>
+  <input
+    #file
+    type="file"
+    accept=".json,application/json"
+    aria-label="Backup file"
+    hidden
+    (change)="pick(file)"
+  />
+  <p role="status">{{ message() }}</p>
+</section>
+<section>
+  <h2>Tutorial</h2>
+  <p>
+    @if (tutorial.isOn()) {
+      The tutorial is open. You can stop it here, or start again from the first step.
+    } @else {
+      It shows you round, up to your first building and your first piece of equipment. You keep your
+      progress.
+    }
+  </p>
   <div class="buttons">
-    <button type="button" (click)="picked.set(null)">Keep my game</button>
-    <button type="button" class="danger" (click)="restore(file.text)">Load the backup</button>
+    @if (tutorial.isOn()) {
+      <button type="button" (click)="tutorial.stop()">Stop the tutorial</button>
+    }
+    <button type="button" (click)="tutorial.start()">
+      {{ tutorial.isOn() ? 'Start again' : 'Start the tutorial' }}
+    </button>
   </div>
-} @else {
-  <div class="buttons">
-    <button type="button" (click)="download()">Download a backup</button>
-    <!-- The browser's own file button can't be styled, so it is hidden and this one clicks it. -->
-    <button type="button" (click)="file.click()">Load a backup</button>
-  </div>
-}
-<input
-  #file
-  type="file"
-  accept=".json,application/json"
-  aria-label="Backup file"
-  hidden
-  (change)="pick(file)"
-/>
-<p role="status">{{ message() }}</p>
-
-<h2>Tutorial</h2>
-<p>
-  @if (tutorial.isOn()) {
-    The tutorial is open. You can stop it here, or start again from the first step.
+</section>
+<section>
+  <h2>Celebrations</h2>
+  <p>Level-ups, deeds and chapters pop up for a few seconds. They’re always in the log too.</p>
+  <app-switch
+    label="Which celebrations to show"
+    [options]="celebrationChoices"
+    [(value)]="view.celebrations"
+  />
+</section>
+<section>
+  <h2>Effects</h2>
+  <p>
+    Buttons and the inventory light up for a moment when you spend something, and the price floats
+    up.
+  </p>
+  <app-switch label="Effects when you spend" [options]="effectChoices" [(value)]="view.effects" />
+</section>
+<section>
+  <h2>Small events</h2>
+  <p>
+    Now and then something happens while you work, and you choose what to do about it. They wait for
+    you.
+  </p>
+  <app-switch label="Small events" [options]="effectChoices" [(value)]="view.moments" />
+</section>
+<section>
+  <h2>Delete save</h2>
+  @if (confirmingReset()) {
+    <p>This deletes all your progress and can’t be undone.</p>
+    <div class="buttons">
+      <button type="button" (click)="confirmingReset.set(false)">Keep my game</button>
+      <button type="button" class="danger" (click)="reset()">Delete my progress</button>
+    </div>
   } @else {
-    It shows you round, up to your first building and your first piece of equipment. You keep your
-    progress.
+    <button type="button" (click)="confirmingReset.set(true)">Delete save</button>
   }
-</p>
-<div class="buttons">
-  @if (tutorial.isOn()) {
-    <button type="button" (click)="tutorial.stop()">Stop the tutorial</button>
-  }
-  <button type="button" (click)="tutorial.start()">
-    {{ tutorial.isOn() ? 'Start again' : 'Start the tutorial' }}
-  </button>
-</div>
-
-<h2>Celebrations</h2>
-<p>Level-ups, deeds and chapters pop up for a few seconds. They’re always in the log too.</p>
-<app-switch
-  label="Which celebrations to show"
-  [options]="celebrationChoices"
-  [(value)]="view.celebrations"
-/>
-
-<h2>Effects</h2>
-<p>
-  Buttons and the inventory light up for a moment when you spend something, and the price floats up.
-</p>
-<app-switch label="Effects when you spend" [options]="effectChoices" [(value)]="view.effects" />
-
-<h2>Small events</h2>
-<p>
-  Now and then something happens while you work, and you choose what to do about it. They wait for
-  you.
-</p>
-<app-switch label="Small events" [options]="effectChoices" [(value)]="view.moments" />
-
-<h2>Delete save</h2>
-@if (confirmingReset()) {
-  <p>This deletes all your progress and can’t be undone.</p>
-  <div class="buttons">
-    <button type="button" (click)="confirmingReset.set(false)">Keep my game</button>
-    <button type="button" class="danger" (click)="reset()">Delete my progress</button>
-  </div>
-} @else {
-  <button type="button" (click)="confirmingReset.set(true)">Delete save</button>
-}
+</section>

@@ -5,10 +5,11 @@ import { GameService } from './game.service';
 import { STORES, WARD_SECONDS } from './storage.data';
 import { StorageService } from './storage.service';
 import { TimePipe } from './time.pipe';
+import { PictureComponent } from './picture';
 
 /** The Stores area of the Buildings tab: a card for each store, and the ward. */
 @Component({
-  imports: [AmountPipe, Cost, TimePipe],
+  imports: [AmountPipe, Cost, PictureComponent, TimePipe],
   selector: 'app-store-cards',
   template: `
     <p class="hint">
@@ -24,7 +25,10 @@ import { TimePipe } from './time.pipe';
           [disabled]="!game.canAfford(cost)"
           (click)="game.expand(store)"
         >
-          <span class="card-name">{{ store.name }} ({{ storage.levels()[store.id] }})</span>
+          <span class="card-top">
+            <app-picture class="well" [of]="store.id" />
+            <span class="card-name">{{ store.name }} ({{ storage.levels()[store.id] }})</span>
+          </span>
           <span> Holds {{ game.space(store) | amount }} {{ store.holds }} </span>
           <span class="bonus">Next: {{ game.space(store, 1) | amount }}</span>
           <app-cost [cost]="cost" />
@@ -49,7 +53,10 @@ import { TimePipe } from './time.pipe';
         [disabled]="!storage.canWard() || !game.canAfford(game.wardCost())"
         (click)="game.wardStores()"
       >
-        <span class="card-name">Ward the stores</span>
+        <span class="card-top">
+          <app-picture class="well" [of]="'storage'" />
+          <span class="card-name">Ward the stores</span>
+        </span>
         <span>Everything holds twice as much for {{ hours }} hours</span>
         @if (storage.canWard()) {
           <app-cost [cost]="game.wardCost()" />

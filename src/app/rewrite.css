@@ -13,7 +13,6 @@ h2:not(:first-child) {
 
 h3 {
   margin: 0 0 0.5rem;
-  font-size: 1rem;
 }
 
 ul {
@@ -55,6 +54,31 @@ ol li {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: var(--lift);
+}
+
+/* An open seal shines, and a closed one is only a ring. */
+ol li {
+  padding-left: 3rem;
+  background:
+    radial-gradient(circle, transparent 7px, var(--edge) 8px 9px, transparent 10px) 0.75rem 50% /
+      1.5rem 1.5rem no-repeat,
+    var(--surface);
+}
+
+ol li.open {
+  border-color: #f4bd5859;
+  background:
+    radial-gradient(
+        circle,
+        #fff2c9 2px,
+        var(--accent) 4px 6px,
+        transparent 7px,
+        var(--accent) 9px 10px,
+        transparent 11px
+      )
+      0.75rem 50% / 1.5rem 1.5rem no-repeat,
+    var(--surface);
 }
 
 ol span {

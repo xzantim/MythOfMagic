@@ -23,10 +23,14 @@ export interface DeedState {
   bestImprovement: number;
   /** How many different enchantments the player's items have. */
   enchantmentKinds: number;
-  /** How many slots have an item in them. */
+  /** How many slots have an item in them. Rings don't count here. */
   slotsFilled: number;
   /** The tier of the lowest item that the player wears, or 0 if a slot is empty. */
   outfitTier: number;
+  /** How many rings the player wears. */
+  ringsWorn: number;
+  /** The tier of the lowest ring that the player wears, or 0 if a finger is bare. */
+  ringTier: number;
   /** The mastery levels of all the materials together. */
   masteryLevels: number;
   /** How many familiars the player has found, and the level of the best one. */
@@ -109,7 +113,7 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('refine1', 'What the fire left', 'Refine a drop of essence', 1, total('refined'), 'refining', 2, 'essence refined'),
   earlyDeed('research1', 'A first question', 'Complete a rank of research', 1, total('researched'), 'xp', 1, 'skill XP'),
   earlyDeed('every5', 'A bit of everything', 'Reach level 5 in every skill', 5, ({ lowestLevel }) => lowestLevel, 'taskSpeed', 1, 'task speed'),
-  earlyDeed('slots5', 'Dressed for it', 'Wear something in every slot', 5, ({ slotsFilled }) => slotsFilled, 'xp', 2, 'skill XP'),
+  earlyDeed('slots5', 'Dressed for it', 'Wear something on your hand, head, body, feet and neck', 5, ({ slotsFilled }) => slotsFilled, 'xp', 2, 'skill XP'),
   earlyDeed('enchant1', 'A word in the wood', 'Enchant an item', 1, total('enchanted'), 'enchanting', 2, 'enchantment strength'),
   earlyDeed('buy100', 'A hundred lights', 'Buy 100 upgrades or buildings', 100, total('bought'), 'buildings', 5, 'building output'),
   earlyDeed('level20', 'Getting the hang of it', 'Reach level 20 in any skill', 20, ({ highestLevel }) => highestLevel, 'taskSpeed', 1, 'task speed'),
@@ -117,7 +121,8 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('gather1000', 'Heavy baskets', 'Gather 1,000 materials', 1_000, total('gathered'), 'gathering', 3, 'materials gathered'),
   earlyDeed('research20', 'Ink on your fingers', 'Complete 20 ranks of research', 20, total('researched'), 'researchCost', 2, 'research costs'),
   earlyDeed('empower10', 'Bright enough to read by', 'Empower upgrades or buildings 10 times', 10, total('empowered'), 'magic', 3, 'mana from Magic'),
-  earlyDeed('outfit3', 'All of a kind', 'Wear items of tier 3 or higher in every slot', 3, ({ outfitTier }) => outfitTier, 'xp', 2, 'skill XP'),
+  earlyDeed('outfit3', 'All of a kind', 'Wear items of tier 3 or higher on hand, head, body, feet and neck', 3, ({ outfitTier }) => outfitTier, 'xp', 2, 'skill XP'),
+  earlyDeed('rings10', 'Heavy hands', 'Wear ten rings at once', 10, ({ ringsWorn }) => ringsWorn, 'enchanting', 2, 'enchantment strength'),
   earlyDeed('kinds5', 'A row of runes', 'Have 5 different enchantments on your items', 5, ({ enchantmentKinds }) => enchantmentKinds, 'enchanting', 3, 'enchantment strength'),
   earlyDeed('refine300', 'Still at the crucible', 'Refine 300 drops of essence', 300, total('refined'), 'refining', 3, 'essence refined'),
   earlyDeed('mastery100', 'Old friends', 'Reach 100 mastery levels in total', 100, ({ masteryLevels }) => masteryLevels, 'gathering', 5, 'materials gathered'),
@@ -125,7 +130,7 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('improve10', 'As good as it gets', 'Improve an item to +10', 10, ({ bestImprovement }) => bestImprovement, 'itemCost', 3, 'item costs'),
   earlyDeed('wisp25', 'On first-name terms', 'Catch 25 wandering wisps', 25, total('caught'), 'rareFinds', 5, 'rare finds'),
   earlyDeed('rare50', 'A small hoard', 'Have 50 of each rare material at once', 50, ({ leastRare }) => leastRare, 'rareFinds', 10, 'rare finds'),
-  earlyDeed('outfit5', 'Dressed for a legend', 'Wear items of tier 5 or higher in every slot', 5, ({ outfitTier }) => outfitTier, 'xp', 2, 'skill XP'),
+  earlyDeed('outfit5', 'Dressed for a legend', 'Wear items of tier 5 or higher on hand, head, body, feet and neck', 5, ({ outfitTier }) => outfitTier, 'xp', 2, 'skill XP'),
 ];
 
 export const DEEDS: Deed[] = [
@@ -236,6 +241,14 @@ export const DEEDS: Deed[] = [
     folios: 3,
     goal: 2_500,
     have: ({ totals }) => totals.enchanted,
+  },
+  {
+    id: 'rings8',
+    name: 'More gold than finger',
+    description: 'Wear ten rings of tier 8 or higher at once',
+    folios: 3,
+    goal: 8,
+    have: ({ ringTier }) => ringTier,
   },
   {
     id: 'studies120',

@@ -40,6 +40,12 @@ export interface DeedState {
   familiarLevel: number;
   /** How many notes from the road the player has. */
   notes: number;
+  /** How many different artefacts and blueprints the player has from the ruins. */
+  artefacts: number;
+  blueprints: number;
+  wonders: number;
+  /** How many digs in a row the player has found everything in. */
+  sweeps: number;
   /** How many circles of the Waking the player has drawn, and 1 once they have performed it. */
   circles: number;
   woken: number;
@@ -340,6 +346,46 @@ export const DEEDS: Deed[] = [
     folios: 2,
     goal: 42,
     have: ({ notes }) => notes,
+  },
+  {
+    id: 'sweeps3',
+    name: 'A steady hand',
+    description: 'Find everything in three digs in a row',
+    folios: 1,
+    goal: 3,
+    have: ({ sweeps }) => sweeps,
+  },
+  {
+    id: 'artefacts12',
+    name: 'It’s mostly pots',
+    description: 'Find 12 different artefacts',
+    folios: 1,
+    goal: 12,
+    have: ({ artefacts }) => artefacts,
+  },
+  {
+    id: 'blueprints5',
+    name: 'Reading other people’s plans',
+    description: 'Complete five ancient blueprints',
+    folios: 2,
+    goal: 5,
+    have: ({ blueprints }) => blueprints,
+  },
+  {
+    id: 'wonder1',
+    name: 'The light in the trench',
+    description: 'Dig up a wonder',
+    folios: 5,
+    goal: 1,
+    have: ({ wonders }) => wonders,
+  },
+  {
+    id: 'artefacts40',
+    name: 'No room on the shelf',
+    description: 'Find all 40 artefacts',
+    folios: 4,
+    goal: 40,
+    have: ({ artefacts }) => artefacts,
   },
   quickDeed('In one sitting', 160, 16, 5),
   {

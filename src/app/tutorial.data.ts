@@ -12,6 +12,7 @@ export interface Place {
       { [K in keyof ViewState]: string },
       | 'magicArea'
       | 'gatherArea'
+      | 'digArea'
       | 'family'
       | 'buildingLine'
       | 'equipmentArea'
@@ -57,6 +58,9 @@ const staff = (game: GameService) => game.items.find(({ id }) => id === 'staff1'
 const wisps = (game: GameService) => game.owned().wisp;
 const hasGarden = (game: GameService) => game.owned().garden1 > 0;
 const hasStaff = (game: GameService) => game.isCrafted(staff(game));
+
+const hasDug = (game: GameService) => game.deedState().totals.dug > 0;
+const DIG = { place: { tab: 'Gather' as const, areas: { gatherArea: 'dig', digArea: 'site' } } };
 
 /** Whether the player has all of something that a cost asks for. */
 const has = (game: GameService, cost: Amounts, id: ResourceId) =>
@@ -115,7 +119,7 @@ function makeGoods(game: GameService, id: ResourceId, need: number): Advice {
   };
 }
 
-/** From the book to the first building and the first item, and then past the other screens. */
+/** From the book to the first building, the first item and the first dig, and then past the other screens. */
 export const TUTORIAL: TutorialStep[] = [
   {
     id: 'book',
@@ -291,6 +295,39 @@ export const TUTORIAL: TutorialStep[] = [
       place: { tab: 'Equipment', areas: { equipmentArea: 'crafting' } },
       target: 'crafting-areas',
     }),
+  },
+  {
+    id: 'ruin',
+    title: 'Something under the washing',
+    text: [
+      'The green hump behind your kiln turns out to be a house. People have tried the Waking before you, and what they left is still in the ground.',
+      'Digging goes on beside your active task, so it costs you nothing but a minute.',
+    ],
+    isDone: (game) => game.dig() !== null || hasDug(game),
+    advice: () => ({ ...DIG, text: 'Tap Dig.', target: 'start-dig' }),
+  },
+  {
+    id: 'dig',
+    title: 'Dig it up',
+    text: [
+      'Tap tiles to uncover them. A number says how many of the eight tiles around it hide something, so dig near high numbers and stay away from blanks.',
+      'You get what you’ve uncovered completely before your strokes run out.',
+    ],
+    isDone: hasDug,
+    advice: (game) => ({
+      ...DIG,
+      text: game.dig() ? 'Uncover as much as you can.' : 'Tap Dig.',
+      target: game.dig() ? 'dig-ground' : 'start-dig',
+    }),
+  },
+  {
+    id: 'leads',
+    title: 'Luck and leads',
+    text: [
+      'Most of what comes up is small help. Once in a very long while the ground glows, and then there’s a wonder in it that changes everything.',
+      'Leads turn up by themselves. They make a dig richer and luckier, they lead you to hidden ruins, and your crew can dig them for you when you’re busy.',
+    ],
+    advice: () => ({ ...DIG, text: '', target: 'leads' }),
   },
   {
     id: 'research',

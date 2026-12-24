@@ -253,12 +253,12 @@ describe('Alchemy and Runecrafting', () => {
         waking,
         chaptersRead: 11,
       });
-      // It had finished 11 chapters. There are two new ones among them.
+      // It had finished 11 chapters. There are four new ones among them, with digging.
       const story = TestBed.inject(StoryService);
-      expect(story.finished()).toBe(13);
+      expect(story.finished()).toBe(15);
       expect(story.hasNew()).toBe(false);
       expect(game.sealsReady()).toBe(2);
-      expect(SEALS[1].chapter).toBe(13);
+      expect(SEALS[1].chapter).toBe(15);
     });
 
     it('should leave a new chapter open for a player who has not got that far', () => {
@@ -271,7 +271,7 @@ describe('Alchemy and Runecrafting', () => {
         waking: { ...waking, drawn: 0 },
         chaptersRead: 3,
       });
-      expect(TestBed.inject(StoryService).finished()).toBe(3);
+      expect(TestBed.inject(StoryService).finished()).toBe(4); // three, and one about digging
       expect(game.deedState().totals.brewed).toBe(0);
     });
 

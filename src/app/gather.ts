@@ -2,6 +2,7 @@ import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
+import { DigSite } from './dig-site';
 import { FAMILIES, LEVELS_PER_RUNE, RESOURCE_NAMES, SkillId, Task } from './game.data';
 import { GameService } from './game.service';
 import { MAX_MASTERY, materialOf } from './mastery.data';
@@ -12,9 +13,9 @@ import { Switch } from './switch';
 import { TaskQueue } from './task-queue';
 import { GatherArea, QueueLoops, ViewState } from './view-state';
 
-/** The Gather tab: collect raw materials, refine, process or brew them, or carve runes. */
+/** The Gather tab: collect raw materials, refine, process or brew them, carve runes, or dig in the ruins. */
 @Component({
-  imports: [AmountPipe, Cost, DecimalPipe, MasteryPanel, PercentPipe, Switch, TaskQueue],
+  imports: [AmountPipe, Cost, DecimalPipe, DigSite, MasteryPanel, PercentPipe, Switch, TaskQueue],
   selector: 'app-gather',
   templateUrl: './gather.html',
 })
@@ -33,6 +34,7 @@ export class Gather {
     { id: 'process', name: 'Process' },
     { id: 'brew', name: 'Brew' },
     { id: 'carve', name: 'Carve' },
+    { id: 'dig', name: 'Dig' },
   ];
 
   /** Whether tapping a task adds it to the queue. Otherwise it starts straight away. */
@@ -57,14 +59,16 @@ export class Gather {
   );
   /** The skill that the open area trains. */
   protected readonly skill = computed(() => {
-    const skills: Record<GatherArea, SkillId> = {
+    const skills: Record<Exclude<GatherArea, 'dig'>, SkillId> = {
       gather: this.family().skill,
       refine: 'refining',
       process: 'processing',
       brew: 'alchemy',
       carve: 'runecrafting',
     };
-    return this.game.skills.find(({ id }) => id === skills[this.view.gatherArea()])!;
+    // Archaeology isn't one of the seven skills. The DigSite component shows it instead of the tasks.
+    const area = this.view.gatherArea();
+    return this.game.skills.find(({ id }) => id === skills[area === 'dig' ? 'gather' : area])!;
   });
   protected readonly progress = computed(() => this.game.levels()[this.skill().id]);
 

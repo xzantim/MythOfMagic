@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { formatAmount } from './amount.pipe';
+import { ArchaeologyService } from './archaeology.service';
 import { CHALLENGES, CHALLENGES_CHAPTER, CHALLENGE_LEVEL, ChallengeId } from './challenges.data';
 import { ChallengeRanks, ChallengeService, SavedChallenges } from './challenge.service';
 import { DEEDS, Deed } from './deeds.data';
@@ -113,6 +114,7 @@ export class PrestigeService {
   private readonly feedback = inject(FeedbackService);
   private readonly waking = inject(WakingService);
   private readonly potions = inject(PotionService);
+  private readonly archaeology = inject(ArchaeologyService);
 
   /** How many times the player has started again. */
   readonly rewrites = signal(0);
@@ -260,6 +262,7 @@ export class PrestigeService {
     { name: 'Deeds', effects: this.deedEffects() },
     { name: 'Familiars', effects: this.familiars.effects() },
     ...this.waking.effectSources(),
+    ...this.archaeology.effectSources(),
     ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ name, reward }) => ({
       name: `${name} path, finished`,
       effects: reward,

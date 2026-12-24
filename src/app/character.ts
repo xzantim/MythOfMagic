@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
+import { ArchaeologyService } from './archaeology.service';
 import { CharacterService, percentText } from './character.service';
 import { BONUS_NAMES, RESOURCE_NAMES, Upgrade } from './game.data';
 import { GameService } from './game.service';
@@ -16,6 +17,7 @@ export class Character {
   protected readonly game = inject(GameService);
   protected readonly character = inject(CharacterService);
   protected readonly waking = inject(WakingService);
+  protected readonly archaeology = inject(ArchaeologyService);
   protected readonly bonusNames = BONUS_NAMES;
   protected readonly names = RESOURCE_NAMES;
   protected readonly percent = percentText;

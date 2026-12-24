@@ -1,0 +1,145 @@
+.level {
+  max-width: 34.5rem;
+  margin-bottom: 0.75rem;
+}
+.level h2 {
+  margin-bottom: 0.25rem;
+}
+
+/* The dig and its buttons. No wider than a phone, so the tiles stay close together. */
+.site {
+  max-width: 21rem;
+  margin-bottom: 1.5rem;
+  /* The bars at the top of a phone stay in place when the page scrolls to the dig. */
+  scroll-margin-top: 1rem;
+}
+progress {
+  width: 100%;
+}
+.left {
+  white-space: nowrap;
+}
+.status {
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.status strong {
+  color: var(--accent);
+}
+.strokes {
+  margin-bottom: 0.5rem;
+}
+
+.ground {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+.tile {
+  aspect-ratio: 1;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1;
+}
+/* A slab takes two strokes, so it looks heavier. */
+.tile.slab {
+  border: 3px double var(--muted);
+  background: var(--line);
+}
+.tile.open {
+  border-color: var(--line);
+  background: none;
+  color: var(--muted);
+}
+.tile.open.near {
+  color: var(--bonus);
+}
+.tile.find {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+.tile.whole {
+  background: var(--chosen);
+}
+/* What the player missed shows when the dig is over. */
+.tile.missed {
+  border: 1px dashed var(--edge);
+  background: none;
+  opacity: 0.6;
+}
+.tile.glimmer {
+  border-color: var(--accent);
+  animation: glimmer 0.9s ease-in-out infinite alternate;
+}
+@keyframes glimmer {
+  to {
+    background: var(--accent);
+    box-shadow: 0 0 1rem var(--accent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile.glimmer {
+    background: var(--accent);
+    animation: none;
+  }
+}
+
+.buttons {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+label select {
+  flex: 1;
+  min-width: 0;
+}
+.haul p {
+  margin: 0 0 0.25rem;
+}
+.haul p:last-child {
+  margin: 0;
+}
+.wonder {
+  border-color: var(--accent);
+}
+.wonder strong {
+  color: var(--accent);
+}
+.unknown {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+@media (max-width: 900px) {
+  .site {
+    scroll-margin-top: 13rem;
+  }
+}
+.finds {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  max-width: 38rem;
+  list-style: none;
+}
+.finds li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.finds li p {
+  margin: 0;
+  color: var(--muted);
+}
+.top {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+.top > :last-child {
+  text-align: right;
+}

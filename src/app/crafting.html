@@ -18,6 +18,9 @@
       >
         <span class="card-name">{{ item.name }}</span>
         <span>+{{ item.bonus.amount | percent }} {{ bonusNames[item.bonus.id] }}</span>
+        @if (game.itemSecondBonus(item); as second) {
+          <span>+{{ second.amount | percent: '1.0-1' }} {{ bonusNames[second.id] }}</span>
+        }
         @if (game.itemDrawback(item); as drawback) {
           <span class="risky">
             −{{ -drawback.amount | percent }} {{ bonusNames[drawback.id] }}
@@ -49,6 +52,9 @@
       >
         <span class="card-name">{{ game.itemName(item) }}</span>
         <span>+{{ trait.amount | percent: '1.0-1' }} {{ bonusNames[trait.id] }}</span>
+        @if (game.itemSecondBonus(item); as second) {
+          <span>+{{ second.amount | percent: '1.0-1' }} {{ bonusNames[second.id] }}</span>
+        }
         @if (game.itemDrawback(item); as drawback) {
           <span class="risky">
             −{{ -drawback.amount | percent }} {{ bonusNames[drawback.id] }}

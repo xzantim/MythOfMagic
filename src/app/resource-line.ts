@@ -45,17 +45,22 @@ import { NEARLY_FULL } from './storage.data';
     @let cap = game.caps()[resource().id];
     @let full = have >= cap;
     <span>
-      {{ floor(have) | amount }}<span class="cap"> / {{ cap | amount }}</span>
+      {{ floor(have) | amount }}
+      @if (!resource().isKept) {
+        <span class="cap">/ {{ cap | amount }}</span>
+      }
     </span>
     <span class="rate" [class.risky]="full">
       {{ full ? 'Full' : rate > 0 ? '+' + (rate | amount) + '/s' : '' }}
     </span>
-    <progress
-      [class.full]="have >= cap * nearlyFull"
-      [attr.aria-label]="'Storage for ' + resource().name"
-      [value]="have"
-      [max]="cap"
-    ></progress>
+    @if (!resource().isKept) {
+      <progress
+        [class.full]="have >= cap * nearlyFull"
+        [attr.aria-label]="'Storage for ' + resource().name"
+        [value]="have"
+        [max]="cap"
+      ></progress>
+    }
   `,
 })
 export class ResourceLine {

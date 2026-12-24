@@ -151,8 +151,8 @@ describe('The Waking', () => {
     const prestige = { rewrites: 5, seals: 5 };
     open({ version: 3, savedAt: Date.now(), amounts: {}, totals, prestige, chaptersRead: 13 });
     expect(waking.drawn()).toBe(7);
-    // The story is as far as the old one was, with two chapters about newer skills, and all of it is new.
-    expect(TestBed.inject(StoryService).finished()).toBe(22);
+    // The story is as far as the old one was, with five chapters about newer skills, and all of it is new.
+    expect(TestBed.inject(StoryService).finished()).toBe(25);
     expect(TestBed.inject(StoryService).hasNew()).toBe(true);
     expect(game.maxTier()).toBe(12);
     expect(game.log().join()).toContain('You have 7 of its nine circles already.');

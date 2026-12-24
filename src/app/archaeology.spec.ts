@@ -1,0 +1,412 @@
+import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { App } from './app';
+import {
+  ALL_ARTEFACTS,
+  ANCIENT_LINES,
+  DEVICES,
+  LEAD_SECONDS,
+  MAX_ARCHAEOLOGY,
+  MOST_LEADS,
+  RARITIES,
+  RUINS,
+  WONDER_ODDS,
+  archaeologyLevel,
+  artefactRank,
+  deviceCost,
+  luckFor,
+  pickArtefact,
+  xpForArchaeology,
+} from './archaeology.data';
+import { ArchaeologyService } from './archaeology.service';
+import { CharacterService } from './character.service';
+import {
+  Dig,
+  canStrike,
+  createDig,
+  digByCrew,
+  findAt,
+  glimmerAt,
+  hintAt,
+  isOver,
+  isSwept,
+  readDig,
+  shareFound,
+  strike,
+  wholeFinds,
+} from './dig';
+import { ITEMS, ITEM_LINES, TIERS } from './game.data';
+import { GameService } from './game.service';
+import { SAVE_KEY } from './save.service';
+import { CHAPTERS } from './story.data';
+import { StoryService } from './story.service';
+import { ViewState } from './view-state';
+
+/** Random numbers that are the same each time, so that a test can't fail by bad luck. */
+function seeded(seed: number): () => number {
+  return () => {
+    seed = (seed * 16_807) % 2_147_483_647;
+    return seed / 2_147_483_647;
+  };
+}
+const plan = { level: 1, rich: false, hasPages: true, hasWonder: false };
+
+describe('The digging game', () => {
+  /** A pot in the top left corner, with a slab on its second tile. */
+  const small: Dig = {
+    ruin: 'house',
+    rich: false,
+    strokes: 10,
+    strokesLeft: 10,
+    finds: [
+      { kind: 'shards', tiles: [0, 1], chipped: false },
+      { kind: 'map', tiles: [35], chipped: false },
+    ],
+    slabs: [1],
+    open: [],
+  };
+
+  it('should bury finds that never overlap, in every ruin', () => {
+    const random = seeded(7);
+    for (let each = 0; each < 500; each++) {
+      const ruin = RUINS[each % RUINS.length];
+      const rich = each % 2 === 0;
+      const dig = createDig(ruin.id, { ...plan, rich, hasWonder: each % 3 === 0 }, random);
+      const tiles = dig.finds.flatMap((find) => find.tiles);
+      expect(new Set(tiles).size).toBe(tiles.length);
+      expect(tiles.every((tile) => tile >= 0 && tile < 36)).toBe(true);
+      expect(glimmerAt(dig) !== null).toBe(each % 3 === 0);
+      expect(dig.finds.length).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('should count the tiles with something in them, and take two strokes for a slab', () => {
+    expect(hintAt(small, 7)).toBe(2);
+    expect(hintAt(small, 14)).toBe(0);
+    const once = strike(small, 'trowel', 0);
+    expect(once.strokesLeft).toBe(9);
+    expect(wholeFinds(once)).toEqual([]);
+    const twice = strike(once, 'trowel', 1);
+    expect(twice.strokesLeft).toBe(7);
+    expect(wholeFinds(twice).length).toBe(1);
+    expect(shareFound(twice)).toBeCloseTo(2 / 3);
+    expect(strike(twice, 'trowel', 1)).toBe(twice); // it is open already
+    const all = strike(twice, 'trowel', 35);
+    expect(isSwept(all)).toBe(true);
+    expect(isOver(all)).toBe(true);
+  });
+
+  it('should chip only what the point of the pickaxe hits', () => {
+    const hit = strike(small, 'pick', 0);
+    expect(hit.open.sort((a, b) => a - b)).toEqual([0, 1, 6]);
+    expect(hit.strokesLeft).toBe(7);
+    expect(hit.finds[0].chipped).toBe(true);
+    const beside = strike(small, 'pick', 7);
+    expect(beside.open).toContain(1);
+    expect(beside.finds[0].chipped).toBe(false);
+    // On open ground it is safe, but it needs something left to open.
+    const open = strike(strike(small, 'trowel', 0), 'pick', 0);
+    expect(open.finds[0].chipped).toBe(false);
+    expect(canStrike(open, 'pick', 0)).toBe(false);
+  });
+
+  it('should end when the strokes are too few for what is left', () => {
+    const slabsLeft = { ...small, strokesLeft: 1, open: [0, ...range(2, 36)] };
+    expect(isOver(slabsLeft)).toBe(true);
+    expect(isOver({ ...slabsLeft, strokesLeft: 2 })).toBe(false);
+  });
+
+  it('should always give a wonder up whole, also to the crew', () => {
+    const random = seeded(3);
+    for (let each = 0; each < 100; each++) {
+      const dig = createDig(RUINS[each % 10].id, { ...plan, hasWonder: true }, random);
+      const done = digByCrew(dig, random);
+      expect(isOver(done)).toBe(true);
+      expect(wholeFinds(done).some(({ kind }) => kind === 'wonder')).toBe(true);
+    }
+  });
+
+  it('should not read a broken dig from a save', () => {
+    expect(readDig(small)).toBe(small);
+    expect(readDig(null)).toBeNull();
+    expect(readDig({ ...small, ruin: 'castle' })).toBeNull();
+    expect(readDig({ ...small, open: [99] })).toBeNull();
+    expect(readDig({ ...small, finds: [] })).toBeNull();
+    expect(readDig({ ...small, strokesLeft: 'many' })).toBeNull();
+  });
+});
+
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from }, (_, index) => from + index);
+
+describe('Archaeology', () => {
+  let game: GameService;
+  let archaeology: ArchaeologyService;
+
+  const open = (save?: object) => {
+    TestBed.resetTestingModule();
+    if (save) localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    game = TestBed.inject(GameService);
+    archaeology = TestBed.inject(ArchaeologyService);
+  };
+  /** Uncovers everything that is in the ground, and nothing else. */
+  const digItAllUp = () => {
+    const { finds } = game.dig()!;
+    game.dig.update((dig) => ({ ...dig!, strokesLeft: 99 }));
+    for (const tile of finds.flatMap(({ tiles }) => tiles)) game.strikeAt('trowel', tile);
+  };
+  const allPages = Object.fromEntries(RUINS.map(({ blueprint, pages }) => [blueprint, pages]));
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockImplementation(seeded(11));
+    open();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('should have a blueprint, four artefacts and a wonder in each ruin', () => {
+    const blueprints = [...ANCIENT_LINES, ...DEVICES].map(({ id }) => id);
+    expect(RUINS.map(({ blueprint }) => blueprint).sort()).toEqual(blueprints.sort());
+    expect(new Set(ALL_ARTEFACTS.map(({ id }) => id)).size).toBe(40);
+    for (const { artefacts, wonder } of RUINS) {
+      expect(artefacts.length).toBe(RARITIES.length);
+      expect(wonder.factor).toBeGreaterThanOrEqual(1.5);
+    }
+    for (const { id } of ANCIENT_LINES) {
+      expect(ITEMS.filter(({ line }) => line === id).length).toBe(TIERS.length);
+      expect(ITEM_LINES).toContain(id);
+    }
+  });
+
+  it('should level up to the highest level', () => {
+    for (let level = 2; level <= MAX_ARCHAEOLOGY; level++) {
+      expect(archaeologyLevel(xpForArchaeology(level))).toBe(level);
+      expect(archaeologyLevel(xpForArchaeology(level) - 1)).toBe(level - 1);
+    }
+    expect(archaeologyLevel(1e15)).toBe(MAX_ARCHAEOLOGY);
+  });
+
+  it('should make rare things likelier with luck, and leave wonders very rare', () => {
+    const share = (luck: number, index: number) => {
+      const random = seeded(5);
+      const finds = range(0, 5_000).map(() => pickArtefact(RUINS[0], luck, random()));
+      return finds.filter((each) => each === RUINS[0].artefacts[index]).length / 5_000;
+    };
+    expect(share(1, 0)).toBeCloseTo(0.6, 1);
+    expect(share(1, 3)).toBeLessThan(0.03);
+    expect(share(6, 3)).toBeGreaterThan(share(1, 3) * 2);
+    expect(luckFor(1, false, 0)).toBe(1);
+    expect(luckFor(MAX_ARCHAEOLOGY, true, 99)).toBeCloseTo(12);
+    expect(WONDER_ODDS / 12).toBeGreaterThan(80);
+  });
+
+  it('should pay out a dig that found everything, and count the streak', () => {
+    game.startDig(RUINS[0], false);
+    expect(archaeology.isDigging()).toBe(true);
+    game.startDig(RUINS[0], true); // one at a time
+    expect(game.dig()!.rich).toBe(false);
+    digItAllUp();
+    expect(archaeology.isDigging()).toBe(false);
+    expect(game.lastHaul()!.haul.swept).toBe(true);
+    expect(game.lastHaul()!.haul.xp).toBeCloseTo(150);
+    expect(archaeology.sweeps()).toBe(1);
+    expect(archaeology.luck(false)).toBeCloseTo(1.1);
+    expect(game.deedState().totals.dug).toBe(1);
+
+    game.startDig(RUINS[0], false);
+    while (archaeology.isDigging()) {
+      const dig = game.dig()!;
+      const empty = range(0, 36).find(
+        (tile) => canStrike(dig, 'trowel', tile) && !findAt(dig, tile),
+      );
+      if (empty === undefined) break;
+      game.strikeAt('trowel', empty);
+    }
+    expect(archaeology.sweeps()).toBe(0);
+  });
+
+  it('should bring leads with time, up to a limit, and spend them on the crew', () => {
+    expect(archaeology.leads()).toBe(3);
+    archaeology.pass(LEAD_SECONDS);
+    expect(archaeology.leads()).toBe(4);
+    archaeology.pass(LEAD_SECONDS * 100);
+    expect(archaeology.leads()).toBe(MOST_LEADS);
+    expect(archaeology.secondsToLead()).toBeNull();
+    game.sendCrew(RUINS[0]);
+    const { haul, byCrew } = game.lastHaul()!;
+    expect(byCrew).toBe(true);
+    expect(haul.digs).toBe(MOST_LEADS);
+    expect(haul.xp).toBeGreaterThan(0);
+    expect(archaeology.leads()).toBe(haul.leads);
+    expect(game.amounts().shards).toBe(haul.shards);
+    game.startDig(RUINS[1], false); // still hidden
+    expect(game.dig()).toBeNull();
+  });
+
+  it('should find the next ruin with the level and the leads for it', () => {
+    game.findRuin();
+    expect(archaeology.ruins().length).toBe(1);
+    archaeology.load({ xp: xpForArchaeology(8), leads: 2 });
+    game.findRuin();
+    expect(archaeology.ruins().map(({ id }) => id)).toEqual(['house', 'mill']);
+    expect(archaeology.leads()).toBe(0);
+  });
+
+  it('should open ancient equipment with a blueprint, with two traits', () => {
+    const lines = () => game.nextItems().map(({ line }) => line);
+    game.amounts.update((amounts) => ({ ...amounts, mana: 1e9, plank1: 99, shards: 99 }));
+    const crook = ITEMS.find(({ id }) => id === 'crook1')!;
+    game.craft(crook);
+    expect(game.isCrafted(crook)).toBe(false);
+    expect(lines()).not.toContain('crook');
+    archaeology.load({ pages: { crook: 4 } });
+    expect(lines()).toContain('crook');
+    expect(lines()).not.toContain('crown');
+    game.craft(crook);
+    expect(game.isEquipped(crook)).toBe(true);
+    expect(game.multipliers().magic).toBeCloseTo(1.2);
+    expect(game.multipliers().taskSpeed).toBeCloseTo(1.1);
+    game.improvements.update((all) => ({ ...all, crook1: 10 }));
+    expect(game.multipliers().taskSpeed).toBeCloseTo(1.2);
+  });
+
+  it('should mend devices with shards, also past the size of any store', () => {
+    const clock = DEVICES.find(({ id }) => id === 'clock')!;
+    game.amounts.update((amounts) => ({ ...amounts, shards: 5_000 }));
+    expect(game.isFull('shards')).toBe(false);
+    game.mend(clock);
+    expect(archaeology.rank(clock)).toBe(0);
+    archaeology.load({ pages: allPages });
+    for (let each = 0; each < 12; each++) game.mend(clock);
+    expect(archaeology.rank(clock)).toBe(10);
+    expect(game.amounts().shards).toBe(
+      5_000 - range(0, 10).reduce((sum, rank) => sum + deviceCost(rank), 0),
+    );
+    expect(game.multipliers().taskSpeed).toBeCloseTo(1.1);
+  });
+
+  it('should give small bonuses for artefacts and a massive one for a wonder', () => {
+    archaeology.load({ copies: { spoon: 6, comb: 1 }, wonders: ['archive'] });
+    expect(archaeology.artefactBonus(RUINS[0])).toBeCloseTo(0.006 + 0.015);
+    expect([0, 1, 2, 3, 5, 6, 50].map(artefactRank)).toEqual([0, 1, 1, 2, 2, 3, 3]);
+    expect(game.multipliers().magic).toBeCloseTo(5);
+    const stats = TestBed.inject(CharacterService)
+      .groups()
+      .flatMap((group) => group.stats);
+    expect(stats.find(({ name }) => name === 'Magic upgrades')!.total).toBeCloseTo(4);
+  });
+
+  it('should find a wonder when luck says so, and only once', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    game.startDig(RUINS[0], false);
+    game.strikeAt('trowel', glimmerAt(game.dig()!)!);
+    vi.spyOn(Math, 'random').mockImplementation(seeded(2));
+    digItAllUp();
+    expect(archaeology.wonders()).toEqual(['house']);
+    expect(game.log().join()).toContain('A wonder!');
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    game.startDig(RUINS[0], false);
+    expect(glimmerAt(game.dig()!)).toBeNull();
+  });
+
+  it('should keep everything through a rewrite and a reload, but not a new game', () => {
+    const story = TestBed.inject(StoryService);
+    archaeology.load({ xp: 5_000, leads: 7, ruins: 3, pages: allPages, copies: { spoon: 2 } });
+    game.startDig(RUINS[2], true);
+    game.strikeAt('trowel', 0);
+    game.amounts.update((amounts) => ({ ...amounts, shards: 1_234, mana: 50 }));
+    vi.spyOn(story, 'finished').mockReturnValue(CHAPTERS.length);
+    game.xp.update((xp) => {
+      const next = { ...xp };
+      for (const id of Object.keys(next) as (keyof typeof next)[]) next[id] = 1e9;
+      return next;
+    });
+    game.rewrite();
+    expect(game.amounts()).toMatchObject({ shards: 1_234, mana: 0 });
+    const before = archaeology.save();
+    open();
+    expect(archaeology.save()).toEqual({ ...before, leads: expect.closeTo(before.leads, 2) });
+    expect(game.dig()!.open.length).toBeGreaterThan(0);
+    expect(game.amounts().shards).toBe(1_234);
+    game.reset();
+    expect(archaeology.level()).toBe(1);
+    expect(archaeology.ruins().length).toBe(1);
+    expect(game.amounts().shards).toBe(0);
+  });
+
+  it('should leave ancient equipment on when the best items go on by themselves', () => {
+    archaeology.load({ pages: allPages });
+    game.crafted.set(['crook1', 'tools2']);
+    game.equipped.update((worn) => ({ ...worn, hand: 'crook1' }));
+    game.toggleTask(game.tasks[0]);
+    expect(game.equipped().hand).toBe('crook1');
+  });
+
+  it('should keep the place of an older save in the story, and tell the player about the skill', () => {
+    const totals = {
+      mana: 1e9,
+      gathered: 5e5,
+      processed: 1e4,
+      refined: 3_000,
+      brewed: 500,
+      carved: 1_000,
+      bought: 500,
+      crafted: 100,
+    };
+    const waking = { drawn: 4, given: [], woken: false, omens: 5 };
+    open({ version: 3, savedAt: Date.now(), amounts: {}, totals, waking, chaptersRead: 13 });
+    const story = TestBed.inject(StoryService);
+    expect(story.finished()).toBe(15); // thirteen, and the two about digging that come before them
+    expect(story.hasNew()).toBe(false);
+    expect(game.deedState().totals.dug).toBe(60);
+    expect(game.log().join()).toContain('Archaeology');
+    game.save();
+    open();
+    expect(story.finished()).toBe(15);
+    expect(game.log().join()).not.toContain('Archaeology');
+  });
+
+  it('should show the ground, the blueprints and the finds', async () => {
+    vi.useRealTimers();
+    open();
+    const fixture = TestBed.createComponent(App);
+    const page = fixture.nativeElement as HTMLElement;
+    const view = TestBed.inject(ViewState);
+    const text = () => page.querySelector('app-dig-site')!.textContent!;
+    const button = (name: string) =>
+      [...page.querySelectorAll<HTMLButtonElement>('app-dig-site button')].find((each) =>
+        each.textContent!.includes(name),
+      )!;
+    view.activeTab.set('Gather');
+    view.gatherArea.set('dig');
+    await fixture.whenStable();
+    expect(text()).toContain('Archaeology: level 1');
+    expect(text()).toContain('1 in 1,000');
+    button('Dig with a lead').click();
+    await fixture.whenStable();
+    const tiles = page.querySelectorAll<HTMLButtonElement>('.tile');
+    expect(tiles.length).toBe(36);
+    // A tile must not tell what is in it before it is open.
+    expect(
+      [...tiles].every((tile) =>
+        /covered|slab/.test(tile.ariaLabel ?? tile.getAttribute('aria-label')!),
+      ),
+    ).toBe(true);
+    expect([...tiles].every((tile) => tile.textContent!.trim() === '')).toBe(true);
+    digItAllUp();
+    await fixture.whenStable();
+    expect(text()).toContain('You found everything');
+
+    view.digArea.set('blueprints');
+    await fixture.whenStable();
+    expect(text()).toContain('/ 4');
+    view.digArea.set('finds');
+    await fixture.whenStable();
+    expect(text()).toContain('The turf house');
+    expect(text()).toContain('Legendary');
+  });
+});

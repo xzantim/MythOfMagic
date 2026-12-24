@@ -1,3 +1,5 @@
+import type { AncientLineId } from './archaeology.data';
+
 /**
  * Everything there is to buy, gather, research and craft. This file only describes the game; the
  * rules are in game.service.ts. To rebalance the game or rename a tier, change the lists here.
@@ -24,7 +26,7 @@ export type PotionId = `${'tonic' | 'oil' | 'tincture'}${Tier}`;
 export type RuneId = `${'plantRune' | 'woodRune' | 'metalRune'}${Tier}`;
 export type RareId = 'feyDew' | 'amber' | 'roughGems';
 export type ResourceId =
-  'mana' | RawId | SecondId | ProcessedId | EssenceId | PotionId | RuneId | RareId;
+  'mana' | 'shards' | RawId | SecondId | ProcessedId | EssenceId | PotionId | RuneId | RareId;
 
 export type FamilyId = 'plants' | 'wood' | 'metals';
 export type SkillId =
@@ -79,6 +81,7 @@ export type ItemLineId =
   | 'sandals'
   | 'amulet'
   | 'talisman'
+  | AncientLineId
   | RingLineId;
 export type RingLineId = 'ring' | 'band' | 'signet';
 export type ItemId = `${ItemLineId}${Tier}`;
@@ -171,6 +174,8 @@ export interface Resource {
   group: FamilyId | 'rare' | null;
   /** Rare materials and mana have no tier. */
   tier?: Tier;
+  /** Shards from the ruins fit in any corner, so no store limits them. The player keeps them for good. */
+  isKept?: boolean;
   /** The skill level that lets the player gather this. Only what can be gathered has one. */
   unlock?: { skill: SkillId; level: number };
 }
@@ -276,6 +281,8 @@ export interface Item {
   improvedWith: SecondId;
   /** The base trait. Improving the item makes it stronger. */
   bonus: Bonus;
+  /** The second trait of ancient equipment. Improving the item makes this stronger too. */
+  secondBonus?: Bonus;
   /**
    * What a signet takes away. The amount is negative, and multiplies the finished total: -0.05
    * leaves 95% of it. Nothing makes a drawback stronger or weaker.
@@ -670,6 +677,7 @@ export const RESOURCES: Resource[] = [
   { id: 'feyDew', name: 'Fey dew', group: 'rare' },
   { id: 'amber', name: 'Amber', group: 'rare' },
   { id: 'roughGems', name: 'Rough gems', group: 'rare' },
+  { id: 'shards', name: 'Ancient shards', group: 'rare', isKept: true },
 ];
 
 /** Looks up a resource's name from its id, such as RESOURCE_NAMES['log1']. */
@@ -677,9 +685,12 @@ export const RESOURCE_NAMES = Object.fromEntries(
   RESOURCES.map(({ id, name }) => [id, name]),
 ) as Record<ResourceId, string>;
 
-/** Tasks from this level on give less XP, because ten good rings make them much quicker. */
+/**
+ * Tasks from this level on give less XP, because ten good rings and what comes out of the ruins make
+ * them much quicker.
+ */
 const LATE_TASK_LEVEL = 55;
-const LATE_TASK_XP = 0.23;
+const LATE_TASK_XP = 0.17;
 const taskXp = (xp: number, level: number): number =>
   level >= LATE_TASK_LEVEL ? Math.round(xp * LATE_TASK_XP) : xp;
 
@@ -1158,6 +1169,93 @@ const RINGS: Item[] = [
   ),
 ];
 
+/** Makes every tier of one kind of ancient equipment, which has two traits and takes some shards. */
+function ancientLine(
+  line: AncientLineId,
+  slot: SlotId,
+  family: Family,
+  first: { id: BonusId; amounts: PerTier<number> },
+  second: { id: BonusId; amounts: PerTier<number> },
+): Item[] {
+  return itemLine(line, slot, family, first.id, first.amounts, (tier) => ({
+    [processedId(family, tier)]: 4 + 2 * tier,
+    shards: 3 * tier,
+  })).map((item) => ({
+    ...item,
+    secondBonus: { id: second.id, amount: second.amounts[item.tier - 1] },
+  }));
+}
+
+// The player makes these from blueprints. The first trait is a little weaker than that of the best
+// ordinary item for the slot, and the second makes up for it.
+const ANCIENT_ITEMS: Item[] = [
+  ...ancientLine(
+    'crook',
+    'hand',
+    WOOD,
+    {
+      id: 'magic',
+      amounts: [0.2, 0.5, 1, 1.7, 2.5, 3.6, 4.8, 6.1, 7.6, 9.3, 11.2, 13.2, 15.5, 17.8],
+    },
+    {
+      id: 'taskSpeed',
+      amounts: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4],
+    },
+  ),
+  ...ancientLine(
+    'greaves',
+    'feet',
+    METALS,
+    {
+      id: 'gathering',
+      amounts: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.36, 0.41, 0.47, 0.53, 0.6, 0.66, 0.73, 0.8],
+    },
+    {
+      id: 'taskSpeed',
+      amounts: [0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.24, 0.27, 0.3, 0.33, 0.36, 0.39, 0.42],
+    },
+  ),
+  ...ancientLine(
+    'mantle',
+    'body',
+    PLANTS,
+    {
+      id: 'xp',
+      amounts: [0.13, 0.3, 0.47, 0.64, 0.8, 0.98, 1.15, 1.3, 1.5, 1.65, 1.8, 2, 2.15, 2.35],
+    },
+    {
+      id: 'gathering',
+      amounts: [0.02, 0.04, 0.07, 0.09, 0.12, 0.14, 0.17, 0.19, 0.22, 0.25, 0.28, 0.31, 0.34, 0.38],
+    },
+  ),
+  ...ancientLine(
+    'crown',
+    'head',
+    METALS,
+    {
+      id: 'refineSuccess',
+      amounts: [0.07, 0.09, 0.12, 0.14, 0.17, 0.19, 0.22, 0.25, 0.27, 0.3, 0.32, 0.35, 0.37, 0.4],
+    },
+    {
+      id: 'xp',
+      amounts: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7],
+    },
+  ),
+  ...ancientLine(
+    'locket',
+    'charm',
+    METALS,
+    {
+      id: 'magic',
+      amounts: [0.08, 0.2, 0.35, 0.6, 0.9, 1.4, 1.9, 2.5, 3.1, 3.9, 4.8, 5.7, 6.7, 7.8],
+    },
+    {
+      id: 'rareFinds',
+      amounts: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4],
+    },
+  ),
+];
+
 // Every slot has at least two kinds of item, so the player always has a choice to make.
 export const ITEMS: Item[] = [
   ...itemLine(
@@ -1254,6 +1352,7 @@ export const ITEMS: Item[] = [
     [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48, 0.55, 0.62, 0.7, 0.78, 0.86, 0.95],
     (tier) => ({ [processedId(WOOD, tier)]: 3 + tier, [runeId(PLANTS, tier)]: 2 + tier }),
   ),
+  ...ANCIENT_ITEMS,
   ...RINGS,
 ];
 export const ITEM_LINES: ItemLineId[] = [
@@ -1268,6 +1367,11 @@ export const ITEM_LINES: ItemLineId[] = [
   'sandals',
   'amulet',
   'talisman',
+  'crook',
+  'greaves',
+  'mantle',
+  'crown',
+  'locket',
   'ring',
   'band',
   'signet',

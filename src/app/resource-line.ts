@@ -1,5 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
+import { ExamineService } from './examine.service';
 import { Resource } from './game.data';
 import { GameService } from './game.service';
 import { NEARLY_FULL } from './storage.data';
@@ -10,14 +11,26 @@ import { PictureComponent } from './picture';
   imports: [AmountPipe, PictureComponent],
   selector: 'app-resource-line',
   styles: `
-    :host {
+    button {
       display: grid;
       grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
       gap: 0 0.5rem;
       align-items: center;
+      width: 100%;
+      min-height: 0;
       padding: 0.3125rem 0;
+      border: none;
+      background: none;
+      box-shadow: none;
       font-size: 0.9375rem;
+      text-align: left;
       font-variant-numeric: tabular-nums;
+    }
+    /* Room for a fingertip. */
+    @media (pointer: coarse) {
+      button {
+        min-height: 44px;
+      }
     }
     app-picture {
       grid-row: 1 / 3;
@@ -49,32 +62,35 @@ import { PictureComponent } from './picture';
   `,
   template: `
     @let rate = game.rate(resource().id);
-    <app-picture [of]="resource().id" />
-    <span>{{ resource().name }}</span>
-    @let have = game.amounts()[resource().id];
-    @let cap = game.caps()[resource().id];
-    @let full = have >= cap;
-    <span>
-      {{ floor(have) | amount }}
+    <button type="button" title="Examine" (click)="examine.show(resource())">
+      <app-picture [of]="resource().id" />
+      <span>{{ resource().name }}</span>
+      @let have = game.amounts()[resource().id];
+      @let cap = game.caps()[resource().id];
+      @let full = have >= cap;
+      <span>
+        {{ floor(have) | amount }}
+        @if (!resource().isKept) {
+          <span class="cap">/ {{ cap | amount }}</span>
+        }
+      </span>
+      <span class="rate" [class.risky]="full">
+        {{ full ? 'Full' : rate > 0 ? '+' + (rate | amount) + '/s' : '' }}
+      </span>
       @if (!resource().isKept) {
-        <span class="cap">/ {{ cap | amount }}</span>
+        <progress
+          [class.full]="have >= cap * nearlyFull"
+          [attr.aria-label]="'Storage for ' + resource().name"
+          [value]="have"
+          [max]="cap"
+        ></progress>
       }
-    </span>
-    <span class="rate" [class.risky]="full">
-      {{ full ? 'Full' : rate > 0 ? '+' + (rate | amount) + '/s' : '' }}
-    </span>
-    @if (!resource().isKept) {
-      <progress
-        [class.full]="have >= cap * nearlyFull"
-        [attr.aria-label]="'Storage for ' + resource().name"
-        [value]="have"
-        [max]="cap"
-      ></progress>
-    }
+    </button>
   `,
 })
 export class ResourceLine {
   protected readonly game = inject(GameService);
+  protected readonly examine = inject(ExamineService);
   readonly resource = input.required<Resource>();
   // Round down, so the player never sees 15 mana while a cost of 15 is out of reach.
   protected readonly floor = Math.floor;

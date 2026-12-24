@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import {
   ALL_ARTEFACTS,
   AncientLineId,
@@ -41,6 +41,8 @@ import {
   strike,
   wholeFinds,
 } from './dig';
+import { LostText } from './lore.data';
+import { LoreService } from './lore.service';
 import { Effects } from './paths.data';
 
 /** What one or more digs brought. GameService hands out the shards and what is in the caches. */
@@ -55,6 +57,7 @@ export interface Haul {
   blueprints: Ruin[];
   artefacts: Artefact[];
   wonders: Ruin[];
+  texts: LostText[];
   swept: boolean;
 }
 
@@ -74,6 +77,7 @@ export interface ArchaeologyData {
 /** The ruins and everything that came out of them. All of it stays when the player rewrites the myth. */
 @Injectable({ providedIn: 'root' })
 export class ArchaeologyService {
+  private readonly lore = inject(LoreService);
   private readonly xp = signal(0);
   readonly level = computed(() => archaeologyLevel(this.xp()));
   /** How far the player is towards the next level, from 0 to 1. */
@@ -224,6 +228,7 @@ export class ArchaeologyService {
       blueprints: [...sum.blueprints, ...haul.blueprints],
       artefacts: [...sum.artefacts, ...haul.artefacts],
       wonders: [...sum.wonders, ...haul.wonders],
+      texts: [...sum.texts, ...haul.texts],
       swept: false,
     }));
   }
@@ -255,6 +260,7 @@ export class ArchaeologyService {
       blueprints: [],
       artefacts: [],
       wonders: [],
+      texts: [],
       swept: isSwept(dig),
     };
     const index = ruinIndex(dig.ruin);
@@ -292,6 +298,8 @@ export class ArchaeologyService {
     haul.shards = Math.ceil(pots * potShards(index) * sweep);
     this.xp.update((xp) => xp + haul.xp);
     this.leadsAndPart.update((leads) => leads + haul.leads);
+    const text = wholeFinds(dig).length > 0 ? this.lore.dig(ruin.id, this.ruins()) : null;
+    if (text) haul.texts.push(text);
     return haul;
   }
 

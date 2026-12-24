@@ -22,6 +22,8 @@ import { DEEDS, DeedState } from './deeds.data';
 import { Tool } from './dig';
 import { FamiliarData, FamiliarService } from './familiar.service';
 import { FeedbackService } from './feedback.service';
+import { StrayText } from './lore.data';
+import { LoreData, LoreService } from './lore.service';
 import { FAMILIARS, Familiar, SECOND_TRAIT_LEVEL } from './familiars.data';
 import {
   Action,
@@ -194,6 +196,7 @@ interface SaveData {
   perks: PerkData;
   wayfaring: WayfaringData;
   archaeology: ArchaeologyData;
+  lore: LoreData;
   storage: StorageData;
   sideTaskId: TaskId | null;
   sideElapsed: number;
@@ -317,6 +320,7 @@ export class GameService {
   private readonly waking = inject(WakingService);
   private readonly potions = inject(PotionService);
   private readonly archaeology = inject(ArchaeologyService);
+  private readonly lore = inject(LoreService);
   private readonly moments = inject(MomentService);
 
   readonly resources = RESOURCES;
@@ -622,6 +626,8 @@ export class GameService {
   private lastTick = Date.now();
   /** How many finished chapters the log has mentioned. */
   private chaptersLogged = 0;
+  /** The lost texts outside the ruins that the player has heard about. */
+  private straysLogged: StrayText[] = [];
   /** How many seals were ready when the game last looked. */
   private sealsSeen = 0;
   /** True while the game catches up on time that the player didn't see. */
@@ -688,6 +694,7 @@ export class GameService {
       perks: this.perks.save(),
       wayfaring: this.wayfaring.save(),
       archaeology: this.archaeology.save(),
+      lore: this.lore.save(),
       storage: this.storage.save(),
       sideTaskId: this.chosenSideId(),
       sideElapsed: this.sideElapsed(),
@@ -812,6 +819,7 @@ export class GameService {
     this.wayfaring.load(null);
     this.waking.load(null);
     this.archaeology.load(null);
+    this.lore.load(null);
     this.lastTrip.set(null);
     this.lastHaul.set(null);
     this.clearRun();
@@ -819,6 +827,7 @@ export class GameService {
     this.story.load(0);
     this.story.read.set(0);
     this.chaptersLogged = 0;
+    this.straysLogged = [];
   }
 
   /** Buys something from the Index. */
@@ -1073,6 +1082,7 @@ export class GameService {
       this.addLog(`A wonder! ${wonder.name}: ${wonder.rewardText}, for good.`);
       this.celebrate('wonder', `🌟 ${wonder.name}`, `${wonder.rewardText}, for good.`, true);
     }
+    for (const { title } of haul.texts) this.tellOfText(title);
     for (const ruin of haul.blueprints) {
       this.addLog(`You have every page of the blueprint from ${inText(ruin.name)}.`);
       this.celebrate('blueprint', 'A blueprint is complete', 'See Blueprints, under Dig.', true);
@@ -2087,6 +2097,7 @@ export class GameService {
     this.familiars.load(data.familiars);
     this.wayfaring.load(data.wayfaring); // only familiars that the player has can travel
     this.archaeology.load(data.archaeology);
+    this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
     const empowered = readNumbers(START_OWNED, data.empowered);
@@ -2183,6 +2194,7 @@ export class GameService {
     let chaptersRead = data.waking ? readNumber(data.chaptersRead, 0) : 0;
     chaptersRead = placeAmongAll(chaptersRead, added);
     this.story.read.set(Math.min(chaptersRead, this.story.finished()));
+    this.straysLogged = this.lore.strays();
     this.chaptersLogged = this.story.finished();
     this.sealsSeen = this.sealsReady();
 
@@ -2203,6 +2215,12 @@ export class GameService {
         'The hump behind your kiln is an old house. There’s a new skill, Archaeology: see Dig on the Gather tab.';
       this.addLog(text);
       this.celebrations.celebrate('dig', 'Something is buried here', text, true);
+    }
+    if (!data.lore && this.lore.hasNew()) {
+      const text =
+        'Some old writing has turned up among your runes and bottles. See Lost texts on the Story tab.';
+      this.addLog(text);
+      this.celebrations.celebrate('lore', 'Someone was here before you', text, true);
     }
     // What an older player should have noticed by now comes without a fuss.
     if (!data.waking) this.waking.notice(this.lowestLevel());
@@ -2364,12 +2382,25 @@ export class GameService {
         true,
       );
     }
+    this.findStrays();
     if (this.sealsReady() > this.sealsSeen) {
       this.celebrate('seal', 'A seal is ready to open', 'Rewrite the myth to open it.', true);
     }
     this.sealsSeen = this.sealsReady();
     this.catchingUp = false;
     if (document.visibilityState === 'visible') this.comeBack();
+  }
+
+  /** Tells the player about the texts that turned up while they were doing something else. */
+  private findStrays(): void {
+    const found = this.lore.strays();
+    for (const text of found) if (!this.straysLogged.includes(text)) this.tellOfText(text.title);
+    this.straysLogged = found;
+  }
+
+  private tellOfText(title: string): void {
+    this.addLog(`You found a lost text: ${title}. Read it on the Story tab.`);
+    this.celebrate('lore', 'A lost text', title);
   }
 
   /** Tells the player about the odd things that they have just begun to notice. */

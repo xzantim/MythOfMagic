@@ -1,5 +1,6 @@
 import { Component, booleanAttribute, computed, inject, input } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
+import { ExamineService } from './examine.service';
 import { Flash } from './flash';
 import { FAMILIES, Resource, ResourceId } from './game.data';
 import { GameService } from './game.service';
@@ -32,7 +33,13 @@ interface Group {
   styleUrl: './inventory.css',
   template: `
     @if (compact()) {
-      <div class="mana-line" [appFlash]="['mana']">
+      <button
+        type="button"
+        class="mana-line"
+        title="Examine"
+        [appFlash]="['mana']"
+        (click)="examine.show(mana)"
+      >
         <app-picture of="mana" />
         <span>Mana</span>
         <strong>{{ floor(game.amounts().mana) | amount }}</strong>
@@ -47,7 +54,7 @@ interface Group {
           [value]="game.amounts().mana"
           [max]="game.caps().mana"
         ></progress>
-      </div>
+      </button>
       <div class="groups" role="group" aria-label="Inventory">
         @for (group of groups(); track group.id) {
           <button
@@ -70,6 +77,7 @@ interface Group {
       </div>
       @if (openGroup(); as group) {
         <div class="open">
+          <p class="tip">Tap anything here to examine it.</p>
           @for (resource of group.resources; track resource.id) {
             <app-resource-line [resource]="resource" [appFlash]="[resource.id]" />
           }
@@ -85,6 +93,7 @@ interface Group {
       }
     } @else {
       <h2>Inventory</h2>
+      <p class="tip">Click anything here to examine it.</p>
       <app-resource-line [resource]="mana" [appFlash]="['mana']" />
       @for (group of groups(); track group.id) {
         <details open>
@@ -108,6 +117,7 @@ interface Group {
 export class Inventory {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
+  protected readonly examine = inject(ExamineService);
   /** Whether to take as little room as possible, for phones. */
   readonly compact = input(false, { transform: booleanAttribute });
 

@@ -7,6 +7,7 @@ import { CircleDrawing } from './circle-drawing';
 import { Character } from './character';
 import { Cost } from './cost';
 import { Equipment } from './equipment';
+import { ExamineCard } from './examine-card';
 import { FamiliarService } from './familiar.service';
 import { FloatingNotes } from './floating-notes';
 import { BONUS_NAMES, RESOURCE_NAMES } from './game.data';
@@ -14,6 +15,7 @@ import { GameService } from './game.service';
 import { Gather } from './gather';
 import { Inventory } from './inventory';
 import { LogView } from './log-view';
+import { LoreService } from './lore.service';
 import { Magic } from './magic';
 import { MomentCard } from './moment-card';
 import { PictureComponent } from './picture';
@@ -46,6 +48,7 @@ const LINES_SHOWN = 20;
     CircleDrawing,
     Cost,
     Equipment,
+    ExamineCard,
     FloatingNotes,
     Gather,
     Inventory,
@@ -75,6 +78,7 @@ const LINES_SHOWN = 20;
 export class App {
   protected readonly game = inject(GameService);
   private readonly story = inject(StoryService);
+  private readonly lore = inject(LoreService);
   private readonly prestige = inject(PrestigeService);
   protected readonly familiars = inject(FamiliarService);
   private readonly wayfaring = inject(WayfaringService);
@@ -119,7 +123,8 @@ export class App {
   protected isNew(tab: Tab): boolean {
     if (tab === 'Story') {
       const canGoOn = this.game.canDraw() || this.game.canWake();
-      return this.story.hasNew() || this.prestige.hasNewDeeds() || canGoOn;
+      const canRead = this.story.hasNew() || this.lore.hasNew();
+      return canRead || this.prestige.hasNewDeeds() || canGoOn;
     }
     const familiarNews = this.familiars.hasNew() || this.wayfaring.waiting().length > 0;
     return tab === 'Equipment' && familiarNews;

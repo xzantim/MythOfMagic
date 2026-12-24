@@ -242,6 +242,12 @@
         +{{ archaeology.artefactBonus(each) | percent: '1.0-1' }} {{ each.effectText }}
       </span>
     </app-ruin-scene>
+    @let texts = lore.from(each.id).length;
+    @if (texts > 0) {
+      <button type="button" class="texts" (click)="openTexts()">
+        Lost texts: {{ texts }} of {{ texts + lore.missing(each.id) }}
+      </button>
+    }
     <ul class="finds">
       @if (archaeology.wonders().includes(each.id)) {
         <li class="wonder">
@@ -278,6 +284,16 @@
                   }
                 </span>
               </p>
+              <button
+                type="button"
+                class="examine"
+                [attr.aria-label]="'Examine: ' + artefact.name"
+                (click)="
+                  examine.show({ id: artefact.id, name: artefact.name, text: artefact.text })
+                "
+              >
+                Examine
+              </button>
             }
           </div>
         </li>

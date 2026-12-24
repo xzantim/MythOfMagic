@@ -121,6 +121,17 @@ import { PotionData, PotionService } from './potion.service';
 import { Potion, PotionUse, oilTiles, tonicBottles, tonicSaves } from './potions.data';
 import { convertSave } from './save-conversion';
 import { SaveService } from './save.service';
+import { Doing, OpenRequest, RequestData, RequestService, requestOf } from './request.service';
+import {
+  GOODS_SECONDS,
+  MOST_OF_STORE,
+  REQUESTS,
+  REWARD_CANDLES,
+  REWARD_LEADS,
+  REWARD_LEARNING,
+  RequestReward,
+  ValleyRequest,
+} from './requests.data';
 import { MOONWELL_TRIPS, Ritual, THIRD_EYE_TILES } from './rituals.data';
 import {
   LEVELS_PER_FOUNDATION,
@@ -210,6 +221,7 @@ interface SaveData {
   familiars: FamiliarData;
   perks: PerkData;
   wayfaring: WayfaringData;
+  requests: RequestData;
   archaeology: ArchaeologyData;
   lore: LoreData;
   storage: StorageData;
@@ -336,6 +348,7 @@ export class GameService {
   private readonly familiars = inject(FamiliarService);
   private readonly perks = inject(PerkService);
   private readonly wayfaring = inject(WayfaringService);
+  private readonly requests = inject(RequestService);
   private readonly storage = inject(StorageService);
   private readonly challenges = inject(ChallengeService);
   private readonly celebrations = inject(CelebrationService);
@@ -649,6 +662,8 @@ export class GameService {
     return rates;
   });
 
+  /** Who the player has just helped, and what they gave. */
+  readonly lastHelped = signal<{ who: string; thanks: string; gained: string } | null>(null);
   /** What the last familiar brought home, to show on the Familiars screen. */
   readonly lastTrip = signal<{
     name: string;
@@ -757,6 +772,7 @@ export class GameService {
       archaeology: this.archaeology.save(),
       lore: this.lore.save(),
       storage: this.storage.save(),
+      requests: this.requests.save(),
       sides: this.chosenSideIds().map((taskId) => ({
         taskId,
         elapsed: this.sideElapsed()[taskId] ?? 0,
@@ -827,6 +843,7 @@ export class GameService {
     const keep = this.pickKept(heirloom);
     this.clearRun();
     keep();
+    this.requests.regrade((each) => this.goodsFor(each));
     this.perks.canForget.set(true);
     const opened = this.prestige.seals() - sealsBefore;
     const gained = [
@@ -930,6 +947,8 @@ export class GameService {
     this.moments.load(null);
     this.familiars.load(null);
     this.wayfaring.load(null);
+    this.requests.load(null);
+    this.lastHelped.set(null);
     this.waking.load(null);
     this.archaeology.load(null);
     this.lore.load(null);
@@ -1009,6 +1028,7 @@ export class GameService {
     // A dig that has started already gets its hints now.
     if (ritual.id === 'thirdEye') this.archaeology.showFinds(THIRD_EYE_TILES);
     this.totals.count('performed');
+    this.countForRequests({ kind: 'ritual', ritual: ritual.id });
     this.feedback.gained(ritual.text);
     this.addLog(`You perform the ${ritual.name} ritual. ${ritual.text}.`);
   }
@@ -1017,6 +1037,7 @@ export class GameService {
   catchWisp(): string | null {
     if (!this.wisps.take()) return null;
     this.totals.count('caught');
+    this.countForRequests({ kind: 'wisp' });
     const gifts = this.pickGifts();
     const text = gifts.map((gift) => this.takeGift(gift)).join(', ');
     this.addLog(`A wandering wisp brings you ${text}.`);
@@ -1193,6 +1214,103 @@ export class GameService {
     return 'It found a lead as well, for your next dig.';
   }
 
+  /** Whether people come to the player with requests yet. */
+  readonly hasRequests = computed(
+    () => this.totals.totals().dug > 0 && this.familiars.found().length > 0,
+  );
+
+  /** Whether the player could do everything that somebody asks. */
+  private isAble({ needs, reward }: ValleyRequest): boolean {
+    if (reward === 'candle' && this.prestige.rewrites() === 0) return false;
+    return needs.every((need) => {
+      if (need.kind === 'dig') {
+        return !need.ruin || this.archaeology.ruins().some(({ id }) => id === need.ruin);
+      }
+      if (need.kind === 'trip') return this.canVisit(PLACES.find(({ id }) => id === need.place)!);
+      return need.kind !== 'ritual' || this.prestige.rewrites() > 0;
+    });
+  }
+
+  /** The goods that somebody wants: some minutes of the player's work, but never too much to store. */
+  private goodsFor({ goods }: ValleyRequest): Amounts {
+    const skills = { raw: null, made: 'processing', potion: 'alchemy', rune: 'runecrafting' };
+    const task = this.tasks
+      .filter(
+        (each) =>
+          each.family === goods.family &&
+          (goods.form === 'raw' ? !each.cost : each.skill === skills[goods.form]) &&
+          this.isUnlocked(each),
+      )
+      .reduce((best, each) => (each.level > best.level ? each : best));
+    const loops = (GOODS_SECONDS[goods.form] / this.loopSeconds(task)) * this.successChance(task);
+    const most = this.caps()[task.produces] * MOST_OF_STORE;
+    return { [task.produces]: roundUp(Math.min(loops * this.taskYield(task), most)) };
+  }
+
+  /** Lets the next people come in, if it's time. */
+  private greetVisitors(): void {
+    if (!this.hasRequests()) return;
+    const added = this.requests.fill(
+      REQUESTS.filter((each) => this.isAble(each)),
+      (each) => this.goodsFor(each),
+    );
+    if (added.length === 0) return;
+    const text =
+      added.length === 1
+        ? `${added[0].who.split(',')[0]} has a request for you.`
+        : 'Some people from the valleys have requests for you.';
+    this.addLog(`${text} See Requests on the Explore tab.`);
+    this.celebrate('request', text, 'See Requests on the Explore tab.');
+  }
+
+  /** Counts something that the player did for whoever asked for it. */
+  private countForRequests(done: Doing, amount = 1): void {
+    for (const { who } of this.requests.count(done, amount)) {
+      const text = `You’ve done what ${inText(who.split(',')[0])} asked.`;
+      this.addLog(`${text} Hand over the goods on the Explore tab.`);
+      this.celebrate('request', text, 'Hand over the goods on the Explore tab.');
+    }
+  }
+
+  /** Whether the player can finish one of the requests now. */
+  readonly readyRequests = computed(() => this.requests.open().some((each) => this.canHelp(each)));
+
+  canHelp(request: OpenRequest): boolean {
+    return this.requests.isMet(request) && this.canAfford(request.goods);
+  }
+
+  /** Hands over the goods for a request, and gives the player the reward. */
+  help(open: OpenRequest): void {
+    if (!this.requests.open().includes(open) || !this.canHelp(open)) return;
+    if (!this.pay(open.goods)) return;
+    const { id, who, thanks, reward } = requestOf(open.id);
+    this.requests.remove(id);
+    this.totals.count('helped');
+    const gained = this.takeReward(reward);
+    this.lastHelped.set({ who, thanks, gained });
+    this.feedback.gained(gained);
+    this.addLog(`You helped ${inText(who.split(',')[0])}. ${gained}.`);
+    this.save();
+  }
+
+  /** Gives the player what somebody pays with, and describes it. */
+  private takeReward(reward: RequestReward): string {
+    const learner = this.familiars
+      .party()
+      .find(({ familiar }) => this.familiars.level(familiar.id) < MAX_FAMILIAR_LEVEL)?.familiar;
+    if (reward === 'candle') {
+      this.prestige.bringCandles(REWARD_CANDLES);
+      return `+${REWARD_CANDLES} candles`;
+    }
+    if (reward === 'familiar' && learner) {
+      this.familiars.learn(learner.id, REWARD_LEARNING);
+      return `${learner.name} learned as much as in an hour of work`;
+    }
+    // With nobody to teach, it's leads after all.
+    for (let count = 0; count < REWARD_LEADS; count++) this.archaeology.bringLead();
+    return `+${REWARD_LEADS} leads`;
+  }
+
   /** Lets a familiar in that is back from a trip, and takes what it found. */
   welcomeHome(trip: Trip): void {
     if (trip.secondsLeft > 0 || !this.wayfaring.trips().includes(trip)) return;
@@ -1204,6 +1322,7 @@ export class GameService {
     const levelBefore = this.wayfaring.level();
     const note = this.wayfaring.welcomeHome(trip);
     this.totals.count('trips');
+    this.countForRequests({ kind: 'trip', place: place.id });
     this.lastTrip.set({ name: familiar.name, finds, extra, note });
     this.addLog([`${familiar.name} brought ${finds}.`, extra].filter(Boolean).join(' '));
     const level = this.wayfaring.level();
@@ -1273,6 +1392,8 @@ export class GameService {
       this.addLog('You found everything, and a quarter of a candle with it.');
     }
     this.bringHome(haul, levelBefore, dig?.rich ? LEAD_CACHE_HOURS : CACHE_HOURS, false);
+    if (dig) this.countForRequests({ kind: 'dig', ruin: dig.ruin });
+    if (haul.swept) this.countForRequests({ kind: 'sweep' });
     if (dig?.rich && this.prestige.path() === 'archaeologist') this.buildFromFinds();
   }
 
@@ -1292,7 +1413,9 @@ export class GameService {
   sendCrew(ruin: Ruin): void {
     const levelBefore = this.archaeology.level();
     const haul = this.archaeology.sendCrew(ruin);
-    if (haul) this.bringHome(haul, levelBefore, LEAD_CACHE_HOURS, true);
+    if (!haul) return;
+    this.bringHome(haul, levelBefore, LEAD_CACHE_HOURS, true);
+    this.countForRequests({ kind: 'dig', ruin: ruin.id }, haul.digs);
   }
 
   /** Gives the player what a dig brought, and tells them about the best of it. */
@@ -2040,6 +2163,7 @@ export class GameService {
       [item.id]: levels[item.id] + plan.count,
     }));
     this.totals.count('improved', plan.count);
+    this.countForRequests({ kind: 'improve' }, plan.count);
     this.feedback.gained(this.itemName(item));
     this.addLog(`Improved: ${this.itemName(item)}.`);
   }
@@ -2387,6 +2511,7 @@ export class GameService {
     this.archaeology.load(data.archaeology);
     // Only familiars that the player has can travel, and not the one that is digging.
     this.wayfaring.load(data.wayfaring);
+    this.requests.load(data.requests);
     this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
@@ -2676,6 +2801,7 @@ export class GameService {
     if (working && !this.catchingUp) this.moments.pass(seconds, working.skill);
     this.greet(this.familiars.welcome(this.deedState()));
     this.noticeOmens();
+    this.greetVisitors();
     this.finishDeeds();
     this.lastTick = now;
     if (this.story.finished() > this.chaptersLogged) {
@@ -2748,6 +2874,7 @@ export class GameService {
   /** Plays through some time, stopping whenever the player recalls a level, or a ritual, a potion or the ward ends. */
   private advance(seconds: number): void {
     this.wisps.pass(seconds);
+    this.requests.pass(seconds);
     const { leads, trips, digLuck } = this.prestige.effects();
     this.archaeology.extraLuck.set(digLuck);
     this.archaeology.pass(seconds * leads);
@@ -3162,6 +3289,13 @@ function atLeast<K extends string>(values: Record<K, number>, minimum: number): 
 }
 
 /** Describes amounts in words, such as "50 Mana, 15 Pine logs". */
+/** Rounds up to a number with at most two digits that aren't zero, which is easier to remember. */
+function roundUp(value: number): number {
+  if (value <= 100) return Math.max(1, Math.ceil(value));
+  const unit = 10 ** (Math.floor(Math.log10(value)) - 1);
+  return Math.ceil(value / unit) * unit;
+}
+
 function describeAmounts(amounts: Amounts): string {
   return listAmounts(amounts)
     .filter(({ amount }) => amount > 0)

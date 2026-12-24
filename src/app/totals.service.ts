@@ -19,6 +19,7 @@ export type TotalId =
   | 'caught'
   | 'trips'
   | 'dug'
+  | 'helped'
   | 'rewritten';
 export type Totals = Record<TotalId, number>;
 
@@ -41,6 +42,7 @@ export const TOTALS: { id: TotalId; name: string }[] = [
   { id: 'caught', name: 'Wandering wisps caught' },
   { id: 'trips', name: 'Trips made by familiars' },
   { id: 'dug', name: 'Digs finished' },
+  { id: 'helped', name: 'Requests answered' },
   { id: 'rewritten', name: 'Times the myth was rewritten' },
 ];
 

@@ -86,7 +86,7 @@ export class StoreCards {
     const percent = Math.round((this.game.spaceBonus() - 1) * 100);
     return (
       `Storekeeping research, the Holding enchantment and the Full shelves perk make every store ` +
-      `hold more. Together they come to ${percent < 0 ? '−' : '+'}${Math.abs(percent)}% now. Mastery adds 2% a level for that material ` +
+      `hold more. Together they come to ${percent < 0 ? '−' : '+'}${Math.abs(percent)}% at the moment. Mastery adds 2% a level for that material ` +
       `and what you make from it.`
     );
   });

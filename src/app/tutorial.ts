@@ -104,7 +104,7 @@ const LOOK_MS = 200;
           The tutorial shows you around while you play, as far as your first building, your first
           piece of equipment and your first dig. That takes about ten minutes.
         </p>
-        <p>If you know the way, skip it. You can always start it from Settings.</p>
+        <p>If you’ve played before, you can skip it. You can always start it from Settings.</p>
         <div class="buttons">
           <button type="button" (click)="tutorial.stop()">Skip</button>
           <button type="button" class="special" (click)="tutorial.start()">Show me around</button>

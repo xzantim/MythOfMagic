@@ -144,7 +144,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
       },
     ],
     ending:
-      'Corin Vell, potter. They drew five circles that they were happy with, and a sixth that they threw away.',
+      'Corin Vell, potter. They drew five circles they were happy with, and a sixth they threw away.',
   },
   {
     ruin: 'milestone',
@@ -171,7 +171,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
         title: 'The toll book, last page',
         lines: [
           'A great many people on the road today, all with bundles, all looking for somewhere with more daylight. P. Holloway stood on the crossing and tried to give directions. I counted thirty of her, and no two pointing the same way.',
-          'She still has the eighth ring to do. She told me that it needs one whole person to lie down in it, and she’s been trying since spring to get everybody home on the same night.',
+          'She still has the eighth ring to do. She told me it needs one whole person to lie down in it, and she’s been trying since spring to get everybody home on the same night.',
           'No tolls taken. I gave the last one of her my chair.',
         ],
       },
@@ -237,7 +237,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
         id: 'cistern3',
         title: 'At the foot of the stair',
         lines: [
-          'We drew lots for who’d go up to the hall and tell Mistress Teasel that nobody blamed her. I lost, so I went, and I told her. She said it was kind of us, and that it wasn’t true. We sat for a bit.',
+          'We drew lots for who’d go up to the hall and tell Mistress Teasel that nobody blamed her. I lost, so I went, and I told her. She said it was kind of us, but it wasn’t true. We sat for a bit.',
           'It’s cool down here, and everyone’s come. There’s a cupful left at the bottom. It’s been round the whole village twice, and it’s still full.',
         ],
       },
@@ -251,7 +251,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
         id: 'barrow1',
         title: 'Cut into the doorpost',
         lines: [
-          'Seven done. The eighth wants a night of mine. I’ve told it that it’ll have to wait. Pip has the cough, and I’m sitting up.',
+          'Seven done. The eighth wants a night of mine. I’ve told it to wait. Pip has the cough, and I’m sitting up.',
           'Hale Marrin',
         ],
       },
@@ -304,7 +304,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
         id: 'observatory3',
         title: 'Observing log, last volume',
         lines: [
-          'Tonight. All the instruments agree. Went up to fetch Ilse, so that she could see it.',
+          'Tonight. All the instruments agree. Went up to fetch Ilse, so she could see it.',
           'She’d fallen asleep in her chair with the lamp lit, and so had the rest of the street. My old workings were on the table, under her hand. She’d found it. I dropped a nought in volume 1. It would have done on any night at all.',
           'Clear.',
         ],
@@ -405,7 +405,7 @@ export const RUNE_TEXTS: StrayText[] = [
     title: 'Reap, in forty hands',
     goal: { total: 'carved', amount: 75 },
     lines: ['Reap.', 'Carried, thirty-nine to one.'],
-    note: 'Every stroke was cut by somebody different. The last one is as deep as your finger and much too wide for any human hand. That must be the one that the miller called mice.',
+    note: 'Every stroke was cut by somebody different. The last one is as deep as your finger and much too wide for any human hand. That must be the one the miller called mice.',
   },
   {
     id: 'temper',

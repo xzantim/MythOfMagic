@@ -10,7 +10,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'Cheap and knotty. A floor of it will creak for the rest of its life, usually when you’re trying to be quiet.',
     'Amber-coloured, with a smell of winter evenings. Let one drop fall on the stove, and you’re six years old again.',
     'It makes a saw run as if the wood didn’t mind. Your hands will stick to everything until Friday.',
-    'A trunk and two branches. This is the name that the pines call themselves, and it’s as plain as they are.',
+    'A trunk and two branches. This is what the pines call themselves, and it’s as plain as they are.',
   ),
   // Oak, hazel
   notes(
@@ -23,7 +23,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   ),
   // Willow, ash
   notes(
-    'Willows grow wherever somebody has had a good cry, or so your gran said. It’s true that they’re thickest along the road that leads away from the buried crossroads.',
+    'Willows grow wherever somebody has had a good cry, or so your gran said. They do grow thickest along the road out of the buried crossroads.',
     'The best wood for the handle of a hammer, a spade or an oar. It gives slightly, just when your wrist would otherwise have broken.',
     'It bends as far as you like without complaining. Boats are made of it, and so are cradles.',
     'A thin green essence that weeps through the glass. However well you cork it, the shelf is wet by morning.',
@@ -33,11 +33,11 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   // Teak, cedar
   notes(
     'Teak came up the river as the timbers of a ship, a very long time ago, and took root where it landed. After a storm these trees still smell of salt.',
-    'Moths can’t abide the smell. In the turf house you found a cedar chest with a wedding dress in it, as good as new, that nobody had ever worn.',
+    'Moths can’t abide the smell. In the turf house you found a cedar chest with a wedding dress in it. It was as good as new, and nobody had ever worn it.',
     'Water runs straight off it. So does soup, as you found out when you made a bowl.',
     'The essence rocks gently from side to side, as if the bottle were at sea.',
     'It keeps the rain out of anything. You oiled your boots with it, and now the puddles go round you.',
-    'A hull and a mast. Sailors have it tattooed on their arms for luck, and are often surprised to hear that it only means “tree”.',
+    'A hull and a mast. Sailors have it tattooed on their arms for luck, and are often surprised to hear it only means “tree”.',
   ),
   // Maple, walnut
   notes(
@@ -60,7 +60,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   // Yew, ironwood
   notes(
     'Nobody plants a yew. They stand among the graves, and they’re always older than the graves are. This one has grown round a stone with a name on it, and holds it the way you’d hold a cup.',
-    'You broke two axes on this tree. The third went through, on the day when you thought to ask first.',
+    'You broke two axes on this tree. The third went through, on the day you thought to ask first.',
     'It makes the best bows. It remembers being bent, and will go back to that shape for you as often as you like.',
     'A poison, and a strong one. You keep it on the high shelf and drew a skull on the bottle. The skull has started to smile.',
     'One drop will keep an edge keen for a year. Wash your hands afterwards. Then wash them again.',
@@ -71,14 +71,14 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'A tree that hums, throws sparks and is sometimes on the other side of the path. The scholars argued for years about what to call it, and in the end they were too tired to be clever.',
     'Somebody lives in this tree. You knock before you start and wait a while, until you hear them shuffle over to the other side.',
     'You stack the boards flat at night, and in the morning they’re leaning against the window, looking out.',
-    'Blue sparks in a jar. They’re always on the side that you aren’t looking at.',
+    'Blue sparks in a jar. They’re always on the side you aren’t looking at.',
     'Your tools begin to move a moment before you pick them up. That’s wonderful in a saw, and terrifying in an axe.',
     'If you carve this rune wrongly, it corrects itself. You’ve learned a lot from it.',
   ),
   // Ironbark, alder
   notes(
     'A company of soldiers camped in this wood and leaned their shields against the trees. They never came back for them. The bark has grown in the shape of shields ever since.',
-    'The wood is white until you cut it. Then it turns red while you watch, and people used to believe that it was bleeding. You say sorry to it now, just in case.',
+    'The wood is white until you cut it. Then it turns red while you watch, and people used to believe it was bleeding. You say sorry to it now, just in case.',
     'It took two saws and a chisel to cut one plank. A door made of it will stop a battering ram, or a visiting aunt.',
     'It’s as thick as molten lead, and it clinks when you pour it.',
     'It gives anything a skin as hard as armour. You’ve done the cart, the bucket and, by accident, your left thumb.',
@@ -86,8 +86,8 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   ),
   // Redwood, bloodwood
   notes(
-    'You can’t see the top. A family of crows lives halfway up and believes that this is where the tree ends.',
-    'It’s said to grow only on old battlefields. You asked the tree, and it told you that a dyer lived here once, and that she was a lovely woman.',
+    'You can’t see the top. A family of crows lives halfway up and believes this is where the tree ends.',
+    'It’s said to grow only on old battlefields. You asked the tree, and it told you a dyer lived here once, and she was a lovely woman.',
     'One tree was enough for a whole barn. You’re still using the offcuts as beds.',
     'The drop is taller than the bottle it’s in. You can’t explain it, and measuring didn’t help.',
     'Rub some on your boots before you climb anything. You won’t be any safer, but you’ll stop minding the drop.',
@@ -108,8 +108,8 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'By day there’s nothing here but an empty clearing. At night, by lamplight, there are trees, and you have to fell them before the sun comes up.',
     'Put your ear to a board and you can hear it breathing. Nobody who lives in a house of elder has ever felt alone in it.',
     'It rises a little in the bottle whenever you come into the room, as people used to stand up for their elders.',
-    'For burns, bruises and bad manners. It was your gran’s recipe. She always said that the tree had given it to her.',
-    'A bent back and a stick. It’s the only rune that you’re meant to carve sitting down.',
+    'For burns, bruises and bad manners. It was your gran’s recipe. She always said the tree had given it to her.',
+    'A bent back and a stick. It’s the only rune you’re meant to carve sitting down.',
   ),
   // Rowan, whitebeam
   notes(
@@ -131,7 +131,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   ),
   // Mythwood, runewood
   notes(
-    'It has a ring for every time that anyone began a story with “Once”. The widest of them comes from one wet winter, and one grandfather who couldn’t be stopped.',
+    'It has a ring for every time anyone began a story with “Once”. The widest of them comes from one wet winter, and one grandfather who couldn’t be stopped.',
     'The grain grows in the shape of letters. Joiners used to hunt for logs that spelled something useful, and the beam over the inn door still says “MIND YOUR HEAD”.',
     'It’s warm to the touch, and it listens. If you tell it a story while you plane it, it comes out smoother.',
     'You held it up to the lamp and saw a small golden forest. In the forest was a small golden person, holding a bottle up to a lamp.',
@@ -145,14 +145,14 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'It’s used for the covers of books. If you leave two of them face to face overnight, they borrow each other’s best lines.',
     'A black essence that runs uphill, if there’s a blank page at the top.',
     'Oil a pen with it and it will never blot. It will drag, though, whenever you’re about to write something that isn’t true.',
-    'A pen. You were holding the chisel when it appeared, but you wouldn’t say that you were the one who carved it.',
+    'A pen. You were holding the chisel when it appeared, but you wouldn’t swear that you carved it.',
   ),
   // Bristlecone, lorewood
   notes(
-    'This tree is four thousand years old, and nearly all of it is dead. One strip of bark still climbs to one green branch. It watched all eight makers go by, and says that every one of them was in a hurry.',
-    'Knock on it and it answers a question. It’s never the one that you asked, but within a month you’ll be glad that you wrote it down.',
+    'This tree is four thousand years old, and nearly all of it is dead. One strip of bark still climbs to one green branch. It watched all eight makers go by, and says every one of them was in a hurry.',
+    'Knock on it and it answers a question. It’s never the one you asked, but within a month you’ll be glad you wrote it down.',
     'The grain twists so tightly that you followed it with one finger and lost your place for an hour.',
-    'There’s very little of it, and it took all day. It’s older than the valley, and you feel that you ought to stand up when you pour it.',
+    'There’s very little of it, and it took all day. It’s older than the valley, and you feel you ought to stand up when you pour it.',
     'It makes things last. You put some on a candle, and now you can’t put it out.',
     'It looks nearly worn away, as though thousands of hands had touched it. You carved it this morning.',
   ),
@@ -168,11 +168,11 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   // Driftwood, fogwood
   notes(
     'It washes up at the foot of the hill, on dry grass, with the salt still wet on it. You’ve looked for the sea from every side and never found it.',
-    'Grey, soft at the edges, and never quite where you stacked it. You’ve chalked a line round the pile to prove that it isn’t you.',
-    'This wood has been a ship, a shelf, a gate and then a ship again. It isn’t curious about what you’re going to make of it.',
+    'Grey, soft at the edges, and never quite where you stacked it. You’ve chalked a line round the pile to prove it isn’t you.',
+    'This wood has been a ship, a shelf, a gate and then a ship again. It doesn’t much mind what you make of it next.',
     'There’s a tide in the bottle. It’s high at about ten past four.',
     'For a day you won’t mind where you end up. Tell somebody where you’re supposed to be before you try it.',
-    'A line that wanders in at one side and out at the other. Perrin Holloway cut it into the back of every signpost that she made.',
+    'A line that wanders in at one side and out at the other. Perrin Holloway cut it into the back of every signpost she made.',
   ),
   // Veilwood, shroudwood
   notes(
@@ -185,17 +185,17 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   ),
   // Everwood, sunwood
   notes(
-    'You cut it down, and it’s still standing there. By now you have a barn full of the same tree. It says that it doesn’t mind.',
+    'You cut it down, and it’s still standing there. By now you have a barn full of the same tree. It says it doesn’t mind.',
     'Burn it, and it gives back the warmth of the summer it grew in. This log remembers a good year, before the river slowed. You can hear haymaking in the grate.',
     'However much you saw off, the plank stays the same length. You’ve stopped trying to make it fit.',
     'You poured half of it out, and the bottle is still full. You’ve moved it away from the good tablecloth.',
     'Whatever you oil with it stays exactly as it is now, permanently. Do your cleaning first.',
-    'A loop with no beginning. You carved your way round it four times before you noticed that you could stop.',
+    'A loop with no beginning. You carved your way round it four times before you noticed you could stop.',
   ),
   // Crownoak, goldbough
   notes(
     'Kings were crowned beneath it. Each time, the tree dropped an acorn on the new king’s head, and you could tell the good ones, because they laughed.',
-    'The poems say that a branch of it will take you to the land of the dead and back. You hold on to it tightly, and think about the word “back”.',
+    'The poems say a branch of it will take you to the land of the dead and back. You hold on to it tightly, and think about the word “back”.',
     'Whatever shape of table you make from it, there’s no place at the head. Everyone who sits down is equal.',
     'It stands up tall in the glass, like somebody about to make a speech. You’ve started saying good morning to it.',
     'When you speak, the whole room goes quiet. You’d only wanted somebody to pass the salt.',
@@ -214,14 +214,14 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   notes(
     'It has a single ring, because there was only ever one year before it. When you lay your hand on the bark, you can feel how surprised it is to be a tree.',
     'The initials of every couple who ever lived are carved into it already. You found your own. You aren’t telling anyone whose were next to them.',
-    'This is the plank that every other plank is trying to be.',
+    'This is the plank every other plank is trying to be.',
     'The clearest thing you’ve ever seen. Colours hadn’t been settled when this tree grew, so it borrows the colour of your shirt.',
     'You do everything as if it were the first time. The delight is worth it, but the carpentry is dreadful.',
     'One mark, straight down. Somebody made it in the dark with a burnt stick, to see whether it would stay.',
   ),
   // Worldwood, rootwood
   notes(
-    'You walked through the forest until you saw that it was one branch, and that you hadn’t reached the trunk yet.',
+    'You walked through the forest for an hour before you saw it was all one branch, and you hadn’t reached the trunk yet.',
     'Its roots go down through all eight buried valleys. If you lay your hand on them, you can feel the sleepers’ hearts. You sawed very, very gently.',
     'A single plank, big enough to build a village on. There’s a knot at one end, and somebody already has.',
     'When you look into the bottle, the glass seems very far away, and curved, like a horizon.',
@@ -242,8 +242,8 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'You’re cutting down next year’s tree. There’s hardly a stump yet, only a patch of earth and an acorn, and you leave a coin there to say sorry.',
     'It fell from the sky a long time ago, and part of it is still falling. At night the logs settle in the shed with a sound like distant applause.',
     'Somebody has already marked it in pencil, with a cross where the nail should go. You haven’t decided what to make of it yet, but they seem to know.',
-    'The bottle looks empty, but it’s warm, like a chair that somebody is just about to sit in.',
+    'The bottle looks empty, but it’s warm, like a chair somebody is just about to sit in.',
     'Whatever you mend with it stays mended. One day somebody will turn it over, and wonder who you were.',
-    'An open hand at the end of a long arm. You used to think that it was reaching for something. Now you see that it’s passing something on.',
+    'An open hand at the end of a long arm. You used to think it was reaching for something. Now you see it’s passing something on.',
   ),
 ];

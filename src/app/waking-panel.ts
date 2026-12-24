@@ -220,7 +220,7 @@ import { PictureComponent } from './picture';
               {{ circle.sign }}
             }
             @if ($index === doors && waking.thirdSide()) {
-              <span class="bonus">One of you stays behind to work: a third task at once</span>
+              <span class="bonus">One of you stays behind to work: you can run a third task</span>
             }
             <span class="bonus">{{ circle.rewardText }}</span>
           </li>

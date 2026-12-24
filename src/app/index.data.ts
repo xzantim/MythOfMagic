@@ -64,7 +64,7 @@ export const UNLOCKS: Unlock[] = [
     id: 'foundations',
     name: 'Deep foundations',
     picture: 'tower4',
-    description: 'Start every telling with all your stores two levels bigger',
+    description: 'Start every telling with all your stores two levels higher',
     costs: [3, 5, 7],
   },
   {

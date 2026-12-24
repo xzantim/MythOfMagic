@@ -185,7 +185,7 @@ export const PLACES: Place[] = [
   {
     id: 'cellar',
     name: 'The wax cellar',
-    brings: 'Candles for rituals, even past what you can hold',
+    brings: 'Candles for rituals, even beyond your limit',
     goal: { kind: 'candles' },
     level: 20,
     needsRewrite: true,
@@ -199,14 +199,14 @@ export const PLACES: Place[] = [
   {
     id: 'isle',
     name: 'The candlemaker’s isle',
-    brings: 'Candles for rituals, even past what you can hold',
+    brings: 'Candles for rituals, even beyond your limit',
     goal: { kind: 'candles' },
     level: 25,
     needsRewrite: true,
     likedBy: ['bee', 'spider', 'toad'],
     notes: [
       'The candlemaker is very old. She says she only sells the ones she has already burned. I was home before I thought to ask how.',
-      'She keeps a candle for every story that anybody has finished. Yours is on the shelf, and nobody has lit it yet.',
+      'She keeps a candle for every story anybody has ever finished. Yours is on the shelf, and nobody has lit it yet.',
       'She wanted to know how the book was coming along. I said slowly. She said good.',
     ],
   },
@@ -219,7 +219,7 @@ export const PLACES: Place[] = [
     likedBy: ['snake', 'stag'],
     notes: [
       'It fills itself overnight, and nobody’s sure what with. It fizzes a bit.',
-      'A heron has been standing in it since Tuesday. It says that it’s reading.',
+      'A heron has been standing in it since Tuesday. It says it’s reading.',
       'I had a drink. For about an hour I could tell what the grass was thinking. It was thinking about grass.',
     ],
   },

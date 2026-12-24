@@ -36,7 +36,7 @@ const minutes = (seconds: number): number =>
   `,
   template: `
     @if (rows().length > 0) {
-      <h2>The race with your last telling</h2>
+      <h2>Racing your last telling</h2>
       <p class="hint">How long it took your first skill to reach each tier.</p>
       <table>
         <thead>

@@ -5,6 +5,9 @@ import type { PictureId } from './pictures.data';
 export const FIRST_LEVEL_CAP = 99;
 export const FIRST_MAX_TIER: Tier = 10;
 
+/** The level that the first seal asked for in saves from before folios existed. */
+export const FIRST_SEAL_LEVEL_BEFORE = 55;
+
 /** A step that the player opens by rewriting the myth, once they have reached its goal. */
 export interface Seal {
   /** Every skill must be at least this level. */
@@ -21,7 +24,7 @@ export interface Seal {
 
 /** The seals in order. They are earned, never bought, so nobody can get stuck short of glyphs. */
 export const SEALS: Seal[] = [
-  { level: 55, chapter: 9, levelCap: 99, maxTier: 10, opens: 'Opens the glyph shop' },
+  { level: 41, chapter: 9, levelCap: 99, maxTier: 10, opens: 'Opens the glyph shop' },
   {
     level: 89,
     chapter: 15,

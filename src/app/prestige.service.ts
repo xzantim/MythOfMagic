@@ -27,6 +27,7 @@ import {
   FIRST_LEVEL_CAP,
   FIRST_MAX_TIER,
   MAX_BOOST_RANK,
+  FIRST_SEAL_LEVEL_BEFORE,
   SEALS,
   boostCost,
   glyphsFor,
@@ -577,7 +578,7 @@ export class PrestigeService {
     // reached the seal's goal.
     if (saved && saved.foliosEarned === undefined) {
       for (const { level } of SEALS.slice(0, this.seals())) {
-        this.earnWords(SKILLS.length * xpForLevel(level));
+        this.earnWords(SKILLS.length * xpForLevel(Math.max(level, FIRST_SEAL_LEVEL_BEFORE)));
       }
     }
   }

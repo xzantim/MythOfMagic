@@ -102,8 +102,8 @@ describe('Shortcuts, moments and drawing', () => {
     giveEverything(1e15);
     const next = (line: string) => game.nextItems().find((each) => each.line === line)!.tier;
     expect(next('staff')).toBe(1);
-    TestBed.inject(PrestigeService).seals.set(1); // every skill was at 55, which is tier 7
-    expect(next('staff')).toBe(7);
+    TestBed.inject(PrestigeService).seals.set(1); // every skill was at 41, which is tier 6
+    expect(next('staff')).toBe(6);
     expect(next('ring')).toBe(1);
     giveEverything(0);
     expect(next('staff')).toBe(1);

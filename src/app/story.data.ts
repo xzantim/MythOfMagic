@@ -121,7 +121,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'The Unwriter',
-    goal: { total: 'refined', amount: 600 },
+    goal: { total: 'refined', amount: 400 },
     goalBefore: { total: 'bought', amount: 250 },
     text: [
       'It comes on a night with no wind. You notice it first as a gap in the lamplight, about the height of a man and close enough to read over your shoulder.',

@@ -40,8 +40,6 @@ export interface Home {
 export interface Familiar {
   id: FamiliarId;
   name: string;
-  /** An emoji, so every device brings its own drawing. */
-  picture: string;
   description: string;
   /** What the player reads before they have found it. */
   clue: string;
@@ -76,7 +74,6 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'hedgehog',
     name: 'Hedgehog',
-    picture: '🦔',
     description: 'Comes home with half the hedge stuck to it.',
     clue: 'Something rustles nearby when you go foraging.',
     home: near('foraging'),
@@ -88,7 +85,6 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'squirrel',
     name: 'Squirrel',
-    picture: '🐿️',
     description: 'Has never lost a nut, and won’t tell you where they are.',
     clue: 'Somebody has been at the pine cones where you chop wood.',
     home: near('woodcutting'),
@@ -100,7 +96,6 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'bat',
     name: 'Bat',
-    picture: '🦇',
     description: 'Can hear where the rock is hollow.',
     clue: 'You keep hearing wings while you’re mining.',
     home: near('mining'),
@@ -112,7 +107,6 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'salamander',
     name: 'Salamander',
-    picture: '🦎',
     description: 'Sleeps in the crucible and keeps it warm for you.',
     clue: 'The coals stay hot far too long after you refine.',
     home: near('refining'),
@@ -124,7 +118,6 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'spider',
     name: 'Spider',
-    picture: '🕷️',
     description: 'Mends anything you leave out overnight.',
     clue: 'There’s a thread on the bench that you didn’t spin.',
     home: near('processing'),
@@ -136,7 +129,6 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'moth',
     name: 'Lantern moth',
-    picture: '🦋',
     description: 'Came here after the wisps, and stayed for you.',
     clue: 'Comes to anyone who catches 10 wandering wisps.',
     comes: ({ totals }) => totals.caught >= 10,
@@ -148,7 +140,6 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'cat',
     name: 'Inkwell cat',
-    picture: '🐈',
     description: 'Walked across a wet page, and has been in the myth ever since.',
     clue: 'Turns up on the first page of a new telling.',
     comes: ({ rewrites }) => rewrites >= 1,
@@ -160,7 +151,6 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'stag',
     name: 'Moonlit stag',
-    picture: '🦌',
     description: 'Stops at every fork and waits for you to catch up.',
     clue: 'Silver hoofprints, out where you forage for the rarest plants.',
     home: far('foraging'),
@@ -172,7 +162,6 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'owl',
     name: 'Reading owl',
-    picture: '🦉',
     description: 'Reads over your shoulder and turns the page too soon.',
     clue: 'A long feather, dropped from one of the tallest trees you chop.',
     home: far('woodcutting'),
@@ -184,7 +173,6 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'dragon',
     name: 'Small dragon',
-    picture: '🐉',
     description: 'Insists it’s still growing.',
     clue: 'Warm air is coming up from the deepest of your mines.',
     home: far('mining'),
@@ -196,7 +184,6 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'snake',
     name: 'Glass snake',
-    picture: '🐍',
     description: 'So clear, you can read runes through it.',
     clue: 'Something you can’t quite see is moving in your finest essence.',
     home: far('refining'),
@@ -208,7 +195,6 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'bee',
     name: 'Brass bee',
-    picture: '🐝',
     description: 'You made the wings. You’ve no idea who made the rest.',
     clue: 'Something buzzes round the bench when you process your best materials.',
     home: far('processing'),
@@ -220,7 +206,6 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'toad',
     name: 'Cellar toad',
-    picture: '🐸',
     description: 'Tastes everything first. Has gone blue twice.',
     clue: 'Something under the shelf hiccups while you brew.',
     home: near('alchemy'),
@@ -232,7 +217,6 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'badger',
     name: 'Barrow badger',
-    picture: '🦡',
     description: 'Digs up old letters and arranges them by size.',
     clue: 'Fresh earth by the door, and a rune on it that you didn’t carve.',
     home: near('runecrafting'),

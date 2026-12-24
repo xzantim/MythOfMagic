@@ -1514,7 +1514,7 @@ export class GameService {
 
     for (const { wonder } of haul.wonders) {
       this.addLog(`A wonder! ${wonder.name}: ${wonder.rewardText}, permanently.`);
-      this.celebrate('wonder', `🌟 ${wonder.name}`, `${wonder.rewardText}, permanently.`, true);
+      this.celebrate('wonder', wonder.name, `${wonder.rewardText}, permanently.`, true);
     }
     for (const { title } of haul.texts) this.tellOfText(title);
     for (const ruin of haul.blueprints) {
@@ -3017,11 +3017,11 @@ export class GameService {
     const { leads, digLuck } = this.prestige.effects();
     this.archaeology.extraLuck.set(digLuck);
     this.archaeology.pass(seconds * leads);
-    for (const { id, name, picture } of this.wayfaring.pass(seconds * this.tripSpeed())) {
+    for (const { id, name } of this.wayfaring.pass(seconds * this.tripSpeed())) {
       this.addLog(`${name} is back from a trip. See what it found on the Explore tab.`);
       this.celebrate(
         `trip.${id}`,
-        `${picture} ${name} is back`,
+        `${name} is back`,
         'See what it found, on the Explore tab.',
         true,
       );
@@ -3115,11 +3115,11 @@ export class GameService {
       aside && this.activeTask()
         ? []
         : this.familiars.travel(seconds * this.prestige.effects().learning);
-    for (const { id, name, picture, traits } of grown) {
+    for (const { id, name, traits } of grown) {
       const level = this.familiars.level(id);
       const text = level === SECOND_TRAIT_LEVEL ? `It now helps with ${traits[1].text} too.` : '';
       this.addLog(`${name} is now level ${level}. ${text}`.trim());
-      this.celebrate(`familiar.${id}`, `${picture} ${name} level ${level}`, text);
+      this.celebrate(`familiar.${id}`, `${name} level ${level}`, text);
     }
     const { level } = this.levels()[task.skill];
     this.greet(this.familiars.search(task.skill, level, seconds));
@@ -3127,11 +3127,11 @@ export class GameService {
 
   /** Tells the player about the familiars that they have just found. */
   private greet(familiars: Familiar[]): void {
-    for (const { id, name, picture } of familiars) {
+    for (const { id, name } of familiars) {
       this.addLog(`${name} has found you. See your new familiar on the Equipment tab.`);
       this.celebrate(
         `found.${id}`,
-        `${picture} ${name}`,
+        name,
         'A new familiar has found you. See it on the Equipment tab.',
         true,
       );

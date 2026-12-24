@@ -2,11 +2,13 @@ import { Component, computed, effect, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { DEEDS, Deed } from './deeds.data';
 import { GameService } from './game.service';
+import { PictureComponent } from './picture';
+import { PictureId } from './pictures.data';
 import { PrestigeService } from './prestige.service';
 
 /** The deeds: goals beside the story that give small bonuses or folios. The done ones fold away. */
 @Component({
-  imports: [AmountPipe],
+  imports: [AmountPipe, PictureComponent],
   selector: 'app-deed-list',
   styles: `
     ul {
@@ -19,8 +21,9 @@ import { PrestigeService } from './prestige.service';
     }
     li {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: auto minmax(0, 1fr) auto;
       gap: 0.125rem 0.75rem;
+      align-items: center;
       padding: 0.625rem 0.75rem;
       border: 1px solid var(--line);
       border-radius: var(--radius);
@@ -39,8 +42,18 @@ import { PrestigeService } from './prestige.service';
       height: 0.3125rem;
       margin-top: 0.25rem;
     }
+    .well {
+      grid-row: 1 / 4;
+    }
     .description,
-    .reward,
+    .reward {
+      grid-column: 2 / -1;
+    }
+    strong {
+      font-family: var(--story-font);
+      font-size: 1.125rem;
+      line-height: 1.2;
+    }
     progress {
       grid-column: 1 / -1;
     }
@@ -74,6 +87,7 @@ import { PrestigeService } from './prestige.service';
     <ul>
       @for (deed of toDo(); track deed.id) {
         <li>
+          <app-picture class="well" [of]="picture(deed)" />
           <strong>{{ deed.name }}</strong>
           <span class="count">{{ have(deed) | amount }} / {{ deed.goal | amount: 'round' }}</span>
           <span class="description">{{ deed.description }}</span>
@@ -88,6 +102,7 @@ import { PrestigeService } from './prestige.service';
         <ul>
           @for (deed of done(); track deed.id) {
             <li class="done">
+              <app-picture class="well" [of]="picture(deed)" />
               <strong>{{ deed.name }}</strong>
               <span class="description">{{ deed.description }}</span>
               <span class="reward">{{ reward(deed) }}</span>
@@ -122,6 +137,11 @@ export class DeedList {
 
   protected have(deed: Deed): number {
     return Math.min(deed.goal, deed.have(this.game.deedState()));
+  }
+
+  /** What the deed gives: a bonus, or folios for the book. */
+  protected picture({ bonus }: Deed): PictureId {
+    return bonus?.effect ?? 'leads';
   }
 
   protected reward({ bonus, folios }: Deed): string {

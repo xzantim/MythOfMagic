@@ -16,7 +16,11 @@ import { Component, booleanAttribute, input, model } from '@angular/core';
           [attr.aria-pressed]="option.id === value()"
           (click)="value.set(option.id)"
         >
-          {{ option.name }}
+          @if (option.name.endsWith(news)) {
+            {{ option.name.slice(0, -news.length) }}<span class="news">{{ news }}</span>
+          } @else {
+            {{ option.name }}
+          }
         </button>
       }
     </div>
@@ -27,6 +31,8 @@ export class Switch<T extends string> {
   readonly options = input.required<{ id: T; name: string }[]>();
   /** Whether these are the areas of a tab, which look different from a smaller choice. */
   readonly areas = input(false, { transform: booleanAttribute });
+  /** What a name ends with if there is something new in it. */
+  protected readonly news = ' •';
   /** A model is an input that can also be changed here. The parent uses [(value)] to share it. */
   readonly value = model.required<T>();
 }

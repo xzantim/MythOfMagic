@@ -1,8 +1,24 @@
 import { Component, inject } from '@angular/core';
 import { CelebrationService } from './celebration.service';
+import { PictureComponent } from './picture';
+import { PictureId } from './pictures.data';
+
+/** What a celebration is about has a key such as 'level.mining', and these end in something with a picture. */
+const KINDS_WITH_PICTURE = ['level', 'familiar', 'found', 'trip', 'empower', 'mastery'];
+/** The pictures for some of the others. */
+const PICTURES: Record<string, PictureId> = {
+  archaeology: 'shards',
+  wayfaring: 'trips',
+  wonder: 'digLuck',
+  chapter: 'researchCost',
+  lore: 'leads',
+  blueprint: 'leads',
+  wisdom: 'learning',
+};
 
 /** Shows level-ups, finished deeds and other good news over the page for a few seconds. */
 @Component({
+  imports: [PictureComponent],
   selector: 'app-celebrations',
   styles: `
     :host {
@@ -20,6 +36,9 @@ import { CelebrationService } from './celebration.service';
     }
     div {
       position: relative;
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
       box-sizing: border-box;
       padding: 0.5rem 0.875rem;
       border: 1px solid var(--line);
@@ -104,10 +123,15 @@ import { CelebrationService } from './celebration.service';
             <i aria-hidden="true" [style.--angle]="angle + 'deg'"></i>
           }
         }
-        <strong>{{ item.title }}</strong>
-        @if (item.text) {
-          <p>{{ item.text }}</p>
+        @if (pictureFor(item.key); as picture) {
+          <app-picture class="well" [of]="picture" />
         }
+        <section>
+          <strong>{{ item.title }}</strong>
+          @if (item.text) {
+            <p>{{ item.text }}</p>
+          }
+        </section>
       </div>
     }
   `,
@@ -116,5 +140,10 @@ import { CelebrationService } from './celebration.service';
 })
 export class Celebrations {
   protected readonly celebrations = inject(CelebrationService);
+  protected pictureFor(key: string): PictureId | null {
+    const [kind, id] = key.split('.');
+    return KINDS_WITH_PICTURE.includes(kind) ? (id as PictureId) : (PICTURES[kind] ?? null);
+  }
+
   protected readonly angles = Array.from({ length: 14 }, (_, index) => (index * 360) / 14);
 }

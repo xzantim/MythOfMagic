@@ -31,7 +31,7 @@ const LONGEST_WAIT = 10 * 24 * 3_600;
     /* What the player can pay for has a warm light under it. */
     :host(.ready) {
       border-top-color: #f4bd5880;
-      background: linear-gradient(#f4bd5826, #f4bd580d);
+      background: linear-gradient(#f4bd5817, transparent), #0a131c99;
     }
     .line {
       display: grid;

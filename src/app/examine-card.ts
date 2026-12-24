@@ -14,7 +14,7 @@ import { PictureComponent } from './picture';
     dialog {
       box-sizing: border-box;
       width: min(26rem, 100vw - 1.5rem);
-      padding: 1.25rem;
+      padding: 1.5rem;
       border: 1px solid var(--accent);
       border-radius: var(--radius);
       background: linear-gradient(#f4bd5814, transparent 8rem), var(--surface);
@@ -41,6 +41,9 @@ import { PictureComponent } from './picture';
     p {
       margin: 0;
     }
+    h2 {
+      font-size: 1.5rem;
+    }
     .have {
       color: var(--muted);
       font-variant-numeric: tabular-nums;
@@ -55,6 +58,7 @@ import { PictureComponent } from './picture';
   template: `
     <dialog
       #dialog
+      class="framed"
       aria-labelledby="examine-title"
       (close)="examine.close()"
       (click)="$event.target === dialog && examine.close()"

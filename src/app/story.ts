@@ -37,7 +37,8 @@ import { WakingSummary } from './waking-summary';
       margin-bottom: 1.5rem;
     }
     article h2 {
-      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      font-size: 1.625rem;
     }
     p {
       margin: 0 0 0.75rem;
@@ -84,7 +85,7 @@ import { WakingSummary } from './waking-summary';
     } @else {
       <app-waking-summary data-tour="waking" />
       @let newest = chapters()[0];
-      <article class="page" data-tour="chapter">
+      <article class="page framed" data-tour="chapter">
         <h2>{{ newest.title }}</h2>
         @for (paragraph of newest.text; track $index) {
           <p>{{ paragraph }}</p>

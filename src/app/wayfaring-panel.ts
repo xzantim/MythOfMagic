@@ -6,6 +6,7 @@ import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
 import { Amounts, PotionId, RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
+import { PictureComponent } from './picture';
 import { POTIONS, Potion, tonicBottles, tonicSaves } from './potions.data';
 import { PrestigeService } from './prestige.service';
 import { TimePipe } from './time.pipe';
@@ -22,7 +23,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
 
 /** The trips of the familiars that stay at home, and a small form to send the next one. */
 @Component({
-  imports: [AmountPipe, Cost, PercentPipe, TimePipe],
+  imports: [AmountPipe, Cost, PercentPipe, PictureComponent, TimePipe],
   selector: 'app-wayfaring-panel',
   styles: `
     :host {
@@ -30,8 +31,11 @@ import { Trip, WayfaringService } from './wayfaring.service';
       max-width: 34.5rem;
       margin-bottom: 1.5rem;
     }
+    /* The bar under it is line enough. */
     h2 {
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.375rem;
+      padding: 0;
+      background: none;
     }
     .level {
       width: 100%;
@@ -49,8 +53,18 @@ import { Trip, WayfaringService } from './wayfaring.service';
       box-shadow: var(--lift);
       font-variant-numeric: tabular-nums;
     }
+    /* The familiar on the left, and where it is beside it. */
+    .traveller {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .traveller .well {
+      border-radius: 50%;
+    }
     .home {
       border-color: var(--accent);
+      background: linear-gradient(160deg, #f4bd581f, transparent 60%), var(--surface);
     }
     .trip p,
     .form p {
@@ -114,17 +128,19 @@ import { Trip, WayfaringService } from './wayfaring.service';
 
     @for (trip of wayfaring.trips(); track trip.familiar) {
       <div class="trip" [class.home]="trip.secondsLeft === 0">
-        <p>
-          <span class="companion" aria-hidden="true">{{ who(trip.familiar).picture }}</span>&ngsp;
-          <strong>{{ who(trip.familiar).name }}</strong>
-          @if (trip.secondsLeft === 0) {
-            is back from {{ inText(where(trip.place)) }}.
-          } @else {
-            has gone to {{ inText(where(trip.place)) }}. Back in
-            @let left = trip.secondsLeft / game.tripSpeed();
-            {{ left < 60 ? 'less than a minute' : (left | time) }}.
-          }
-        </p>
+        <div class="traveller">
+          <app-picture class="well" [of]="trip.familiar" />
+          <p>
+            <strong>{{ who(trip.familiar).name }}</strong>
+            @if (trip.secondsLeft === 0) {
+              is back from {{ inText(where(trip.place)) }}.
+            } @else {
+              has gone to {{ inText(where(trip.place)) }}. Back in
+              @let left = trip.secondsLeft / game.tripSpeed();
+              {{ left < 60 ? 'less than a minute' : (left | time) }}.
+            }
+          </p>
+        </div>
         @if (trip.secondsLeft === 0) {
           <div class="buttons">
             <button type="button" class="special" (click)="game.welcomeHome(trip)">

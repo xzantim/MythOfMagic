@@ -159,7 +159,7 @@ interface SaveData {
    * Goes up when old saves need converting, which save-conversion.ts does. Adding a field doesn't
    * need that: load() uses the start value for anything that an older save doesn't have.
    */
-  version: 4;
+  version: 5;
   /** The moment the game had reached, in milliseconds since 1970. */
   savedAt: number;
   amounts: Record<ResourceId, number>;
@@ -651,7 +651,7 @@ export class GameService {
   /** Everything that a save holds. */
   private saveData(): SaveData {
     return {
-      version: 4,
+      version: 5,
       savedAt: this.lastTick,
       amounts: this.amounts(),
       owned: this.owned(),
@@ -2028,7 +2028,7 @@ export class GameService {
     if (typeof saved !== 'object' || saved === null) return;
     const data: Partial<SaveData> = convertSave({ ...saved });
     const welcome =
-      saved.version === 4
+      saved.version === 5
         ? 'Welcome back.'
         : 'Welcome back. The game has grown, and a few things have new names. Nothing of yours was lost.';
 
@@ -2598,6 +2598,7 @@ export class GameService {
 
   /** Throws away what doesn't fit of some resources that were just produced, and nothing else. */
   private putAway(produced: Amounts): void {
+    if (Object.keys(produced).length === 0) return;
     const caps = this.caps();
     this.amounts.update((amounts) => {
       const next = { ...amounts };
@@ -2627,6 +2628,8 @@ export class GameService {
 
   /** Adds some resources, or takes them away if the sign is -1. */
   private add(changes: Amounts, sign: 1 | -1 = 1): void {
+    // Copying the whole list takes a while, so don't do it for nothing.
+    if (Object.keys(changes).length === 0) return;
     this.amounts.update((amounts) => {
       const next = { ...amounts };
       for (const { id, amount } of listAmounts(changes)) next[id] += sign * amount;
@@ -2720,7 +2723,7 @@ function describeAmounts(amounts: Amounts): string {
 function parseBackup(text: string): Partial<SaveData> | null {
   try {
     const data = JSON.parse(text);
-    const known = [1, 2, 3, 4].includes(data?.version);
+    const known = [1, 2, 3, 4, 5].includes(data?.version);
     return known && typeof data.amounts === 'object' && data.amounts !== null ? data : null;
   } catch {
     return null;

@@ -131,7 +131,8 @@ import { PictureComponent } from './picture';
     } @else if (!waking.giftsDone()) {
       <h2>Nine gifts: {{ waking.given().length }} given</h2>
       <p class="hint">
-        Give them in any order. They come from the materials of tier {{ lastTier }}.
+        Give them in any order. They come from the materials of tiers {{ firstTier }} to
+        {{ lastTier }}.
       </p>
       <div class="cards">
         @for (gift of gifts; track gift.id) {
@@ -220,6 +221,8 @@ export class WakingPanel {
   protected readonly gifts = GIFTS;
   protected readonly giftReward = GIFT_REWARD_TEXT;
   protected readonly awake = AWAKE;
+  /** The gifts come from the last four tiers. */
+  protected readonly firstTier = TIERS.length - 3;
   protected readonly lastTier = TIERS.length;
   protected readonly wakingLevel = WAKING_LEVEL;
   protected readonly wakingCost = WAKING_COST;

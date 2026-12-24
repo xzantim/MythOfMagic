@@ -1,4 +1,4 @@
-import { FAMILIES, Family, FamilyId, PotionId, TIERS, Tier, potionId } from './game.data';
+import { FAMILIES, Family, FamilyId, PotionId, STEPS, TIERS, Tier, potionId } from './game.data';
 import { Effects } from './paths.data';
 
 export type PotionUseId = 'mind' | 'fingers' | 'tools' | 'lamps' | 'bench' | 'walls';
@@ -12,7 +12,7 @@ export interface PotionUse {
   /** What it makes better, for the end of "+10% ...". */
   text: string;
   improves: (keyof Effects)[];
-  /** The bonus that a potion of tier 1 gives, and what each tier after it adds. */
+  /** The bonus that a potion of tier 1 gives, and what each whole step up after it adds. */
   first: number;
   perTier: number;
 }
@@ -81,7 +81,7 @@ export const POTION_USES: PotionUse[] = [
 
 /** What a use adds with a potion of some tier: 0.1 is 10%. */
 export const potionBonus = ({ first, perTier }: PotionUse, tier: Tier): number =>
-  first + perTier * (tier - 1);
+  first + perTier * (STEPS[tier - 1] - 1);
 
 /** A potion that the player can use. */
 export interface Potion {

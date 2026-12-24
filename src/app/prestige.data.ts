@@ -3,7 +3,7 @@ import type { PictureId } from './pictures.data';
 
 /** The highest level and tier before any seal has raised them. */
 export const FIRST_LEVEL_CAP = 99;
-export const FIRST_MAX_TIER: Tier = 9;
+export const FIRST_MAX_TIER: Tier = 10;
 
 /** A step that the player opens by rewriting the myth, once they have reached its goal. */
 export interface Seal {
@@ -21,48 +21,48 @@ export interface Seal {
 
 /** The seals in order. They are earned, never bought, so nobody can get stuck short of glyphs. */
 export const SEALS: Seal[] = [
-  { level: 55, chapter: 9, levelCap: 99, maxTier: 9, opens: 'Opens the glyph shop' },
+  { level: 55, chapter: 9, levelCap: 99, maxTier: 10, opens: 'Opens the glyph shop' },
   {
     level: 89,
     chapter: 15,
     levelCap: 115,
-    maxTier: 11,
-    opens: 'Raises the level limit to 115 and opens tiers 10 and 11',
+    maxTier: 12,
+    opens: 'Raises the level limit to 115 and opens tiers 11 and 12',
   },
   {
     level: 115,
     chapter: 18,
     levelCap: 130,
-    maxTier: 12,
-    opens: 'Raises the level limit to 130 and opens tier 12',
+    maxTier: 14,
+    opens: 'Raises the level limit to 130 and opens tiers 13 and 14',
   },
   {
     level: 130,
     chapter: 21,
     levelCap: 145,
-    maxTier: 13,
-    opens: 'Raises the level limit to 145 and opens tier 13',
+    maxTier: 17,
+    opens: 'Raises the level limit to 145 and opens tiers 15, 16 and 17',
   },
   {
     level: 145,
     chapter: 25,
     levelCap: 160,
-    maxTier: 14,
-    opens: 'Raises the level limit to 160 and opens tier 14',
+    maxTier: 20,
+    opens: 'Raises the level limit to 160 and opens tiers 18, 19 and 20',
   },
   {
     level: 160,
     chapter: 28,
     levelCap: 175,
-    maxTier: 15,
-    opens: 'Raises the level limit to 175 and opens tier 15',
+    maxTier: 23,
+    opens: 'Raises the level limit to 175 and opens tiers 21, 22 and 23',
   },
   {
     level: 175,
     chapter: 32,
     levelCap: 200,
-    maxTier: 16,
-    opens: 'Raises the level limit to 200, the highest there is, and opens tier 16',
+    maxTier: 27,
+    opens: 'Raises the level limit to 200, the highest there is, and opens tiers 24 to 27',
   },
 ];
 

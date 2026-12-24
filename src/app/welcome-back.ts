@@ -72,12 +72,14 @@ const MATERIALS_SHOWN = 4;
           }
           @if (report.mana > 0) {
             <li>
-              <span>Mana</span><span>+{{ report.mana | amount }}</span>
+              <span>Mana{{ report.manaFull ? ' (full)' : '' }}</span>
+              <span>{{ report.mana | amount }} made</span>
             </li>
           }
           @for (material of best(); track material.name) {
             <li>
-              <span>{{ material.name }}</span><span>+{{ material.gained | amount }}</span>
+              <span>{{ material.name }}{{ material.full ? ' (full)' : '' }}</span
+              ><span>+{{ material.gained | amount }}</span>
             </li>
           }
         </ul>
@@ -87,11 +89,18 @@ const MATERIALS_SHOWN = 4;
             <ul>
               @for (material of rest(); track material.name) {
                 <li>
-                  <span>{{ material.name }}</span><span>+{{ material.gained | amount }}</span>
+                  <span>{{ material.name }}{{ material.full ? ' (full)' : '' }}</span
+                  ><span>+{{ material.gained | amount }}</span>
                 </li>
               }
             </ul>
           </details>
+        }
+        @if (anyFull()) {
+          <p class="hint">
+            Some of your stores filled up, and the rest didn’t fit. You can make them bigger under
+            Stores on the Buildings tab.
+          </p>
         }
         @if (report.task; as task) {
           @if (!task.stillWorking) {
@@ -114,6 +123,9 @@ const MATERIALS_SHOWN = 4;
 export class WelcomeBack {
   protected readonly game = inject(GameService);
   private readonly materials = computed(() => this.game.awayReport()?.materials ?? []);
+  protected readonly anyFull = computed(
+    () => this.game.awayReport()?.manaFull || this.materials().some(({ full }) => full),
+  );
   protected readonly best = computed(() => this.materials().slice(0, MATERIALS_SHOWN));
   protected readonly rest = computed(() => this.materials().slice(MATERIALS_SHOWN));
 }

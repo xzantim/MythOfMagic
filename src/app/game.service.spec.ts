@@ -204,13 +204,13 @@ describe('GameService', () => {
     vi.advanceTimersByTime(4_000);
     game.save();
 
-    reopenAfter(3_600_000);
-    expect(game.amounts().mana).toBeCloseTo(5 + 3_604 * 0.5);
-    expect(game.amounts().plant1).toBe(360);
+    reopenAfter(1_800_000);
+    expect(game.amounts().mana).toBeCloseTo(5 + 1_804 * 0.5);
+    expect(game.amounts().plant1).toBe(180);
     expect(game.taskElapsed()).toBeCloseTo(4);
     expect(game.awayReport()).toMatchObject({
-      seconds: 3_600,
-      materials: [{ name: 'Fey dew' }, { name: 'Herbs', gained: 360 }],
+      seconds: 1_800,
+      materials: [{ name: 'Fey dew' }, { name: 'Herbs', gained: 180 }],
       task: { name: 'Forage herbs', stillWorking: true },
     });
   });
@@ -228,7 +228,7 @@ describe('GameService', () => {
     hideFor(30_000);
     expect(game.awayReport()).toBeNull();
     hideFor(600_000);
-    expect(game.awayReport()?.materials).toEqual([{ name: 'Herbs', gained: 60 }]);
+    expect(game.awayReport()?.materials).toEqual([{ name: 'Herbs', gained: 60, full: false }]);
   });
 
   it('should say how long ago the work ran out', () => {
@@ -1425,9 +1425,9 @@ describe('GameService', () => {
     game.owned.update((owned) => ({ ...owned, wisp: 1 }));
     game.perform(ritual('moonwell'));
     game.save();
-    reopenAfter(3_600_000);
-    // 10 minutes at twice the mana, then 50 without the ritual.
-    expect(game.amounts().mana).toBeCloseTo(0.5 * 60 * (10 * 2 + 50));
+    reopenAfter(1_200_000);
+    // 10 minutes at twice the mana, then 10 without the ritual.
+    expect(game.amounts().mana).toBeCloseTo(0.5 * 60 * (10 * 2 + 10));
   });
 
   it('should give folios for a deed, but only once', () => {

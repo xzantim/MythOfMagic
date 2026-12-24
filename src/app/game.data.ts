@@ -52,6 +52,7 @@ export type ResearchId =
   | 'baskets'
   | 'distillation'
   | 'craftsmanship'
+  | 'storekeeping'
   | 'thrift';
 export type SlotId = 'hand' | 'head' | 'body' | 'feet' | 'charm';
 export type ItemLineId =
@@ -81,7 +82,8 @@ export type EnchantmentId =
   | 'insight'
   | 'fortune'
   | 'thrift'
-  | 'scholar';
+  | 'scholar'
+  | 'holding';
 
 /** The things that equipment, enchantments and research can improve. */
 export type BonusId =
@@ -96,7 +98,8 @@ export type BonusId =
   | 'refineSuccess'
   | 'steadiness'
   | 'itemDiscount'
-  | 'researchDiscount';
+  | 'researchDiscount'
+  | 'storage';
 
 /** Amounts of some resources, such as a cost. Partial means it doesn't have to list them all. */
 export type Amounts = Partial<Record<ResourceId, number>>;
@@ -426,6 +429,7 @@ export const BONUS_NAMES: Record<BonusId, string> = {
   steadiness: 'steadiness in mining and processing',
   itemDiscount: 'discount on items',
   researchDiscount: 'discount on research',
+  storage: 'storage space',
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -860,6 +864,16 @@ export const RESEARCH: Research[] = [
     })),
   },
   {
+    id: 'storekeeping',
+    name: 'Storekeeping',
+    bonus: { id: 'storage', amount: 0.1 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(700, 6, tier),
+      [secondId(WOOD, tier)]: 6 + 3 * tier,
+      [processedId(PLANTS, tier)]: 3 + tier,
+    })),
+  },
+  {
     id: 'thrift',
     name: 'Thrift',
     bonus: { id: 'itemDiscount', amount: 0.03 },
@@ -1034,6 +1048,7 @@ export const ENCHANTMENTS: Enchantment[] = [
   enchantment('fortune', 'Fortune', { id: 'rareFinds', amount: 0.25 }, [PLANTS, WOOD, METALS]),
   enchantment('thrift', 'Thrift', { id: 'itemDiscount', amount: 0.03 }, [WOOD, METALS]),
   enchantment('scholar', 'Scholar', { id: 'researchDiscount', amount: 0.04 }, [PLANTS, WOOD]),
+  enchantment('holding', 'Holding', { id: 'storage', amount: 0.1 }, [METALS]),
 ];
 
 // ---------------------------------------------------------------------------------------------

@@ -51,7 +51,8 @@ export const PERKS: Perk[] = [
   {
     id: 'fullShelves',
     name: 'Full shelves',
-    description: 'Start each telling with 200 of every material you have at mastery 25 or higher',
+    description:
+      'Stores hold half as much again, and you start each telling with 200 of every material you have at mastery 25 or higher',
     cost: 3,
   },
   {

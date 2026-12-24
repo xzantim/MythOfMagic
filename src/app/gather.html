@@ -111,6 +111,12 @@
             <span>{{ game.rareChance(task) | percent: '1.0-1' }}</span>
           </span>
         }
+        @if (game.isFull(task.produces)) {
+          <span class="fact">
+            <span>Store</span>
+            <span class="risky">Full</span>
+          </span>
+        }
         @if (task.cost; as cost) {
           <app-cost [cost]="cost" />
         }

@@ -36,7 +36,12 @@
   <div class="mana-line">
     <span>Mana</span>
     <strong>{{ floor(game.amounts().mana) | amount }}</strong>
-    <span class="rate">+{{ game.rate('mana') | amount }}/s</span>
+    <span class="cap">/ {{ game.caps().mana | amount }}</span>
+    @if (game.isFull('mana')) {
+      <span class="rate risky">Full</span>
+    } @else {
+      <span class="rate">+{{ game.rate('mana') | amount }}/s</span>
+    }
   </div>
 
   <!-- Outside the tab content, so it shows whichever tab is open. -->
@@ -53,7 +58,9 @@
       </span>
       <span class="task-reward">
         {{ secondsLeft() }}s ·
-        @if (game.lastResult(); as result) {
+        @if (game.isFull(task.produces)) {
+          <span class="risky">{{ names[task.produces] }} full, still earning XP</span>
+        } @else if (game.lastResult(); as result) {
           <span [class.risky]="result === 'failed'">{{ result }}</span>
         } @else {
           {{ names[task.produces] }}

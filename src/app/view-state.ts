@@ -4,6 +4,8 @@ import { Tab } from './tab-icon';
 
 export type MagicArea = 'actions' | 'upgrades';
 export type GatherArea = 'gather' | 'refine' | 'process';
+/** The lines of buildings, and the stores beside them. */
+export type BuildingArea = BuildingLineId | 'stores';
 export type EquipmentArea = 'equipment' | 'crafting' | 'familiars';
 export type CraftingArea = 'make' | 'improve' | 'enchant';
 export type StoryArea = 'chapters' | 'deeds' | 'rewrite' | 'index' | 'studies';
@@ -40,11 +42,12 @@ export class ViewState {
   readonly magicArea = this.remember<MagicArea>('magicArea', ['actions', 'upgrades']);
   readonly gatherArea = this.remember<GatherArea>('gatherArea', ['gather', 'refine', 'process']);
   readonly family = this.remember<FamilyId>('family', ['plants', 'wood', 'metals']);
-  readonly buildingLine = this.remember<BuildingLineId>('buildingLine', [
+  readonly buildingLine = this.remember<BuildingArea>('buildingLine', [
     'garden',
     'camp',
     'mine',
     'tower',
+    'stores',
   ]);
   readonly equipmentArea = this.remember<EquipmentArea>('equipmentArea', [
     'equipment',

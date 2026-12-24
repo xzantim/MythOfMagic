@@ -60,7 +60,7 @@ describe('Alchemy and Runecrafting', () => {
   it('should have a potion and a rune for each tier of each family, made from what is there by then', () => {
     for (const skill of ['alchemy', 'runecrafting']) {
       const tasks = TASKS.filter((each) => each.skill === skill);
-      expect(tasks.length).toBe(FAMILIES.length * 16);
+      expect(tasks.length).toBe(FAMILIES.length * 27);
       for (const { cost, level, family } of tasks) {
         for (const id of Object.keys(cost!)) {
           const source = TASKS.find(({ produces }) => produces === id)!;

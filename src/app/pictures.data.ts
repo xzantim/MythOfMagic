@@ -383,6 +383,96 @@ const DRAWINGS = {
     ['shine', 'M28 22a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],
     ['gold line', 'M24 3v6M10 7l3 5M38 7l-3 5'],
   ],
+  owlParliament: [
+    ['bark', 'M2 37h44v5H2z'],
+    ['dark', 'M13 6l5 4h12l5-4v22c0 7-5 11-11 11s-11-4-11-11z'],
+    ['tint', 'M16 21h16v7c0 5-3 8-8 8s-8-3-8-8z'],
+    ['light', 'M19 21a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM29 21a5 5 0 1 0 0-10 5 5 0 0 0 0 10z'],
+    ['night', 'M19 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM29 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],
+    ['gold', 'M22 20h4l-2 5z'],
+    ['light line', 'M20 28l2 2 2-2 2 2 2-2'],
+  ],
+  inkwell: [
+    ['iron', 'M10 24h28l5 20H5z'],
+    ['steel', 'M10 24h9l-3 20H5z'],
+    ['dark', 'M24 29a14 5 0 1 0 0-10 14 5 0 0 0 0 10z'],
+    ['tint', 'M24 27a10 3 0 1 0 0-6 10 3 0 0 0 0 6z'],
+    ['paper', 'M25 24C24 14 30 5 43 2c-1 10-6 17-15 19z'],
+    ['ink line', 'M25 24C29 16 34 10 40 5'],
+  ],
+  mirrorLake: [
+    ['iron', 'M2 25L14 8l8 10 8-14 16 21z'],
+    ['light', 'M14 8l4 5-4 2-4-1zM30 4l5 7-5 2-4-2z'],
+    ['dark', 'M2 25h44c0 11-10 18-22 18S2 36 2 25z'],
+    ['tint', 'M6 27h36c-2 8-9 13-18 13S8 35 6 27z'],
+    ['light line', 'M13 31h13M22 35h12'],
+  ],
+  cometKite: [
+    ['dark', 'M30 2l15 15-20 14-9-9z'],
+    ['tint', 'M30 2l-3 18-11 2z'],
+    ['light', 'M30 2l15 15-18 3z'],
+    ['bark line', 'M30 2l-5 29M16 22l29-5'],
+    ['gold line', 'M25 31c-6 0-4 7-10 7s-4 6-11 7'],
+    ['tint', 'M13 34l6 3-5 5zM5 39l5 4-6 3z'],
+  ],
+  fogFerry: [
+    ['wood', 'M23 6h3v26h-3z'],
+    ['paper', 'M26 8c11 4 14 11 14 20H26z'],
+    ['tint', 'M23 11c-8 4-11 10-11 17h11z'],
+    ['bark', 'M5 30h38l-6 10H11z'],
+    ['light', 'M36 27h5v5h-5z'],
+    ['light line', 'M2 39h14M20 43h22M32 38h14'],
+  ],
+  sleepingGiant: [
+    ['dark', 'M1 42c1-10 7-13 12-13 1-10 7-17 15-17 9 0 13 7 13 15 4 3 6 8 6 15z'],
+    ['tint', 'M5 40c1-6 5-8 11-8 0-9 5-16 12-16 6 0 9 5 9 13 3 2 5 6 5 11z'],
+    ['ink line', 'M20 27c2 2 4 2 6 0M31 27c1 2 3 2 5 0M25 34c2 1 5 1 7 0'],
+    ['leaf', 'M27 14C22 12 21 7 22 3c5 1 7 5 6 11zM29 14c0-5 3-8 8-8 0 5-3 8-8 8z'],
+    ['dark', 'M1 40h46v5H1z'],
+  ],
+  candleCrown: [
+    ['gold', 'M5 28l6 5 7-7 6 7 6-7 7 7 6-5-3 16H8z'],
+    ['tint', 'M8 38h32l-1 6H9z'],
+    ['paper', 'M9 17h5v14H9zM21 14h6v16h-6zM34 17h5v14h-5z'],
+    [
+      'light',
+      'M11 15c-3-3-1-6 1-9 2 3 3 6 0 9zM24 12c-4-4-1-7 0-11 2 4 4 7 0 11zM36 15c-3-3-1-6 1-9 2 3 3 6 0 9z',
+    ],
+  ],
+  starWheel: [
+    ['dark line', 'M24 44a20 20 0 1 0 0-40 20 20 0 0 0 0 40z'],
+    [
+      'gold line',
+      'M24 39a15 15 0 1 0 0-30 15 15 0 0 0 0 30zM24 9v30M9 24h30M13 13l22 22M35 13L13 35',
+    ],
+    ['tint', 'M24 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'],
+    [
+      'light',
+      'M24 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM44 27a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM24 47a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 27a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+    ],
+  ],
+  worldEgg: [
+    ['bark', 'M4 35h40c-2 7-10 11-20 11S6 42 4 35z'],
+    ['dark', 'M24 2c9 0 15 13 15 22 0 10-6 16-15 16S9 34 9 24C9 15 15 2 24 2z'],
+    ['tint', 'M24 5c7 0 12 11 12 19 0 8-5 13-12 13s-12-5-12-13C12 16 17 5 24 5z'],
+    ['leaf', 'M18 12c5-1 7 2 5 5s-1 5-5 5-5-9 0-10zM30 23c5 0 5 5 2 8s-7 1-6-2 1-6 4-6z'],
+    ['shine', 'M29 9c3 2 5 6 5 10-3-3-5-6-5-10z'],
+    ['bark line', 'M6 38l14 4M42 38l-14 4M13 36l22 5'],
+  ],
+  everyKey: [
+    ['gold', 'M22 18h5v26h-5z'],
+    ['gold', 'M27 32h9v4h-9zM27 39h12v5H27z'],
+    ['dark', 'M24 23a11 11 0 1 0 0-22 11 11 0 0 0 0 22z'],
+    ['tint', 'M24 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z'],
+    ['light', 'M24 6l2 4 4 2-4 2-2 4-2-4-4-2 4-2z'],
+  ],
+  morrowStar: [
+    ['gold line', 'M24 1v8M24 32v6M3 21h8M37 21h8M9 6l5 5M39 6l-5 5'],
+    ['tint', 'M24 7l5 9 10 5-10 5-5 9-5-9-10-5 10-5z'],
+    ['light', 'M24 14l3 5 5 2-5 2-3 5-3-5-5-2 5-2z'],
+    ['dark', 'M2 38c12-5 32-5 44 0v7H2z'],
+    ['light line', 'M8 41c10-3 22-3 32 0'],
+  ],
 
   // Buildings.
   garden: [
@@ -660,21 +750,21 @@ export interface Picture {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Colours. The materials have sixteen each, one for each tier, in the order of FAMILIES.
+// Colours. The materials have 27 each, one for each tier, in the order of FAMILIES.
 // ---------------------------------------------------------------------------------------------
 
 const PLANT_TINTS =
-  '#7fb95a #cfd4f2 #e2743c #8fd3e8 #f3dc7a #9fb58a #d6485a #f5b335 #9a6be0 #7f97c9 #d777c4 #4fc3a1 #f08fa8 #b9a7ea #ecd9a0 #ffb59c';
+  '#7fb95a #cfd4f2 #e2743c #8fd3e8 #f3dc7a #9fb58a #d6485a #f5b335 #a86fa0 #9a6be0 #7f97c9 #d777c4 #4fc3a1 #6fa0c4 #f08fa8 #5560b8 #c98a5a #b9a7ea #a8d0dc #c3a0d8 #ecd9a0 #e8c34a #ff9f7a #ffb59c #6fd08a #f4e6b0 #ff7fb0';
 const SECOND_PLANT_TINTS =
-  '#d9a066 #5f7fd6 #7be3b0 #e4556b #aebfd8 #8d9a86 #f0693a #e2b84f #7b63c9 #a267a8 #8f9fe6 #4db6c4 #e79a5b #86ab8c #ffd36b #ff8fa0';
+  '#d9a066 #5f7fd6 #7be3b0 #e4556b #aebfd8 #8d9a86 #f0693a #e2b84f #8a78b0 #7b63c9 #a267a8 #8f9fe6 #4db6c4 #c4d070 #e79a5b #4a5aa8 #b0a060 #86ab8c #c0dce8 #d090d0 #ffd36b #f0c040 #ffa070 #ff8fa0 #70c890 #f0e0c0 #ff90c0';
 const WOOD_TINTS =
-  '#c89255 #a8743f #a9a25a #b8793a #dd9a52 #a4503c #8c5a3a #4fb0a6 #bd4a3a #6a5a72 #c2b28c #c9684a #9d7be0 #6fa08a #7fbf6a #f0c878';
+  '#c89255 #a8743f #a9a25a #b8793a #dd9a52 #a4503c #8c5a3a #4fb0a6 #7d7468 #bd4a3a #6a5a72 #c2b28c #c9684a #b06a78 #9d7be0 #4c5a8c #d8a878 #6fa08a #a8b8b4 #a78bbd #7fbf6a #e0a838 #f08a60 #f0c878 #5aa870 #e8dcc0 #ff9fb0';
 const SECOND_WOOD_TINTS =
-  '#e3d6b8 #bd9159 #cdbb93 #b5613f #7f583c #5c5166 #8a8f96 #7fd0dc #a8323f #9fb0e0 #b9cfd0 #ded2b0 #e08ac8 #92a9b8 #f2b34c #c9a0ff';
+  '#e3d6b8 #bd9159 #cdbb93 #b5613f #7f583c #5c5166 #8a8f96 #7fd0dc #8ca070 #a8323f #9fb0e0 #b9cfd0 #ded2b0 #5f8a78 #e08ac8 #6a78b0 #b89868 #92a9b8 #a8b4c4 #7a6a98 #f2b34c #f0c850 #ff8050 #c9a0ff #8a6a4a #d8e0f0 #ffc8d8';
 const METAL_TINTS =
-  '#d8804a #a3a9b2 #d5dde6 #f0c040 #6fb7e6 #5fae7c #53c3d1 #e89a55 #8a6bb5 #6d6f9c #b85a6a #8fd0b8 #e6766c #a9c8ff #f7d774 #ff9e6b';
+  '#d8804a #a3a9b2 #d5dde6 #f0c040 #6fb7e6 #5fae7c #53c3d1 #e89a55 #7a78a8 #8a6bb5 #6d6f9c #b85a6a #8fd0b8 #5fb0a0 #e6766c #4858a0 #c8a878 #a9c8ff #90b0d8 #c090c8 #f7d774 #e8b830 #ff8c70 #ff9e6b #58b080 #e0e8f8 #ffb0d0';
 const SECOND_METAL_TINTS =
-  '#c3ccd2 #9fb6c4 #c9c3ac #4d7be0 #b7f0a0 #b9c2d8 #e2603f #8fe0c0 #c7b8ff #f0964a #c3b5e8 #7fc7e0 #ef6f8f #8fc3f0 #e4d5ff #ffe9b0';
+  '#c3ccd2 #9fb6c4 #c9c3ac #4d7be0 #b7f0a0 #b9c2d8 #e2603f #8fe0c0 #5a5870 #c7b8ff #f0964a #c3b5e8 #7fc7e0 #a0b8f0 #ef6f8f #5868b8 #d0b088 #8fc3f0 #d0dce8 #d8a0e0 #e4d5ff #ffd040 #ffa088 #ffe9b0 #70c0a0 #c8d8ff #ffd8a0';
 
 const tintsOf = (list: string): string[] => list.split(' ');
 
@@ -707,12 +797,23 @@ const PLANT_SHAPES: Shape[] = [
   'thistle',
   'flower',
   'flower',
+  'flower',
   'sprig',
   'thistle',
   'fern',
+  'sprig',
   'flower',
-  'bell',
+  'flower',
   'root',
+  'bell',
+  'bell',
+  'fern',
+  'root',
+  'flower',
+  'flower',
+  'flower',
+  'sprig',
+  'flower',
   'flower',
 ];
 const BERRY_SHAPES: Shape[] = [
@@ -724,14 +825,25 @@ const BERRY_SHAPES: Shape[] = [
   'mushroom',
   'berries',
   'moss',
+  'berries',
   'mushroom',
   'berries',
   'berries',
   'mushroom',
   'mushroom',
+  'mushroom',
+  'berries',
   'moss',
+  'moss',
+  'mushroom',
   'berries',
   'berries',
+  'moss',
+  'mushroom',
+  'berries',
+  'mushroom',
+  'berries',
+  'moss',
 ];
 
 /** The start of an id that is drawn like something else. */
@@ -777,6 +889,17 @@ const SINGLES: Record<
   nameWell: ['nameWell', '#7fe0e6'],
   secondDawn: ['secondDawn', '#ffb052'],
   openEye: ['openEye', '#4fc0b0'],
+  owlParliament: ['owlParliament', '#c9a06a'],
+  inkwell: ['inkwell', '#6f7fe0'],
+  mirrorLake: ['mirrorLake', '#7fd0e0'],
+  cometKite: ['cometKite', '#ff8a5c'],
+  fogFerry: ['fogFerry', '#a8c4d8'],
+  sleepingGiant: ['sleepingGiant', '#7fb878'],
+  candleCrown: ['candleCrown', '#f2c040'],
+  starWheel: ['starWheel', '#ff9ec0'],
+  worldEgg: ['worldEgg', '#5fc89a'],
+  everyKey: ['everyKey', '#e8d8a0'],
+  morrowStar: ['morrowStar', '#ffa0c8'],
 
   magic: ['mana', '#7fa8ff'],
   herbalism: ['essence', '#8cc26a'],

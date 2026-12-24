@@ -122,7 +122,7 @@ describe('The Waking', () => {
       expect(level).toBeGreaterThan(last);
       last = level;
       // The last seal before this circle says how high the tiers go.
-      const maxTier = SEALS.filter((seal) => seal.level < level).at(-1)?.maxTier ?? 9;
+      const maxTier = SEALS.filter((seal) => seal.level < level).at(-1)?.maxTier ?? 10;
       for (const id of Object.keys(cost)) {
         const tier = RESOURCES.find((resource) => resource.id === id)?.tier ?? 1;
         expect(tier).toBeLessThanOrEqual(maxTier);
@@ -160,7 +160,7 @@ describe('The Waking', () => {
     // The story is as far as the old one was, with five chapters about newer skills, and all of it is new.
     expect(TestBed.inject(StoryService).finished()).toBe(25);
     expect(TestBed.inject(StoryService).hasNew()).toBe(true);
-    expect(game.maxTier()).toBe(14);
+    expect(game.maxTier()).toBe(20);
     expect(game.log().join()).toContain('You have 7 of its nine circles already.');
 
     open({ version: 3, savedAt: Date.now(), amounts: {}, waking: { drawn: 99, given: ['x', 3] } });

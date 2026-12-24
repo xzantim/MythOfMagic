@@ -1,5 +1,5 @@
 import { ANCIENT_LINES, DEVICES } from './archaeology.data';
-import { BONUS_NAMES, BonusId, ITEMS, RESOURCES, UPGRADES } from './game.data';
+import { BONUS_NAMES, BonusId, ITEMS, RESOURCES, TIERS, UPGRADES } from './game.data';
 import { UNLOCKS } from './index.data';
 import { PERKS } from './perks.data';
 import { PictureId, partsOf, pictureOf } from './pictures.data';
@@ -30,7 +30,7 @@ describe('pictures', () => {
       const tints = RESOURCES.filter(({ id }) => new RegExp(`^${start}\\d`).test(id)).map(
         ({ id }) => pictureOf(id).tint,
       );
-      expect(new Set(tints).size, start).toBe(16);
+      expect(new Set(tints).size, start).toBe(TIERS.length);
     }
   });
 });

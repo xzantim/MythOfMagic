@@ -1,12 +1,4 @@
-import {
-  ItemId,
-  ResearchId,
-  ResourceId,
-  TaskId,
-  UpgradeId,
-  xpForLevel,
-  xpToNext,
-} from './game.data';
+import { ItemId, ResearchId, ResourceId, TaskId, UpgradeId, xpToNext } from './game.data';
 import { UnlockId } from './index.data';
 import { PrestigeData } from './prestige.service';
 import { RitualId } from './rituals.data';
@@ -103,72 +95,90 @@ const DEEDS: Record<string, string> = {
 const TOTALS: Record<string, TotalId> = { sung: 'performed' };
 
 /**
- * Version 4 put two new tiers between the old ones, so everything above tier 9 has another number.
+ * Versions 4 and 5 put new tiers between the old ones, so many things have another number.
  * An id is the kind of thing and then its tier, and a task has the kind of work in front of that.
  */
 const TIER_ID =
   /^((?:gather|refine|process|brew|carve|consume|channel)\.)?(plant|log|ore|berry|timber|stone|cloth|plank|bar|plantEssence|woodEssence|metalEssence|tonic|oil|tincture|plantRune|woodRune|metalRune|garden|camp|mine|tower|staff|tools|hood|circlet|mask|robe|apron|boots|sandals|amulet|talisman|crook|greaves|mantle|crown|locket|ring|band|signet)(\d+)$/;
-/** What the old tiers from 10 to 14 are now. */
-const NEW_TIERS: Record<number, number> = { 10: 11, 11: 13, 12: 14, 13: 15, 14: 16 };
-const newTier = (tier: number): number => NEW_TIERS[tier] ?? tier;
+/** What each tier of an older version is called now. A tier that isn't in the list keeps its number. */
+type TierMap = Record<number, number>;
+const VERSION_4_TIERS: TierMap = { 10: 11, 11: 13, 12: 14, 13: 15, 14: 16 };
+/** Version 5 put eleven more between them, the first of them after tier 8. */
+const VERSION_5_TIERS: TierMap = { 9: 10, 10: 11, 11: 12, 12: 13, 13: 15, 14: 18, 15: 21, 16: 24 };
 
-/** How much XP each level took before version 4. Past level 99 it is less than now. */
-const oldXpToNext = (level: number): number =>
-  Math.round(80 * 1.1 ** (Math.min(level, 99) - 1) * 1.08 ** Math.max(0, level - 99));
+/** How much XP a level takes to finish. */
+type Curve = (level: number) => number;
+/** Up to level 99 every version is the same. After that, version 4 and 5 made the levels longer. */
+const firstLevels: Curve = (level) => 80 * 1.1 ** (Math.min(level, 99) - 1);
+const version3Xp: Curve = (level) =>
+  Math.round(firstLevels(level) * 1.08 ** Math.max(0, level - 99));
+const version4Xp: Curve = (level) =>
+  Math.round(
+    firstLevels(level) *
+      1.15 ** Math.max(0, Math.min(level, 131) - 99) *
+      1.08 ** Math.max(0, level - 131),
+  );
 /** No level could be higher than this. */
-const OLD_TOP_LEVEL = 200;
+const TOP_LEVEL = 200;
 
 type Values = Record<string, unknown>;
 
 /** Brings a save from any version up to the newest layout, one version at a time. */
 export function convertSave(saved: Values): Values {
-  const version = saved['version'];
-  if (version === 4) return saved;
-  if (version === 3) return convertVersion3(saved);
-  return convertVersion3(convertVersion2(version === 2 ? saved : convertVersion1(saved)));
+  let save = saved;
+  if (![2, 3, 4, 5].includes(save['version'] as number)) save = convertVersion1(save);
+  if (save['version'] === 2) save = convertVersion2(save);
+  if (save['version'] === 3) save = moveTiers(save, 4, VERSION_4_TIERS, version3Xp, version4Xp);
+  if (save['version'] === 4) save = moveTiers(save, 5, VERSION_5_TIERS, version4Xp, xpToNext);
+  return save;
 }
 
-/** Turns a version 3 save into the version 4 layout. */
-function convertVersion3(old: Values): Values {
-  const converted = renumber(old) as Values;
+/** Turns a save into the next version, which has more tiers and longer levels. */
+function moveTiers(old: Values, version: number, tiers: TierMap, from: Curve, to: Curve): Values {
+  const converted = renumber(old, tiers) as Values;
   const words = Object.entries(asValues(converted['words'])).map(([item, word]) => {
     const { id, tier } = asValues(word);
-    return [item, { id, tier: typeof tier === 'number' ? newTier(tier) : tier }];
+    return [item, { id, tier: typeof tier === 'number' ? (tiers[tier] ?? tier) : tier }];
   });
   const xp = Object.entries(asValues(old['xp'])).map(([skill, amount]) => [
     skill,
-    typeof amount === 'number' ? sameLevelXp(amount) : amount,
+    typeof amount === 'number' ? sameLevelXp(amount, from, to) : amount,
   ]);
   return {
     ...converted,
-    version: 4,
+    version,
     xp: Object.fromEntries(xp),
     ...(old['words'] ? { words: Object.fromEntries(words) } : {}),
   };
 }
 
 /** Gives every id in a save its new tier, however deep it is inside. */
-function renumber(value: unknown): unknown {
+function renumber(value: unknown, tiers: TierMap): unknown {
   if (typeof value === 'string') {
-    return value.replace(TIER_ID, (_, work = '', kind, tier) => work + kind + newTier(+tier));
+    return value.replace(
+      TIER_ID,
+      (_, work = '', kind, tier) => work + kind + (tiers[+tier] ?? tier),
+    );
   }
-  if (Array.isArray(value)) return value.map(renumber);
+  if (Array.isArray(value)) return value.map((each) => renumber(each, tiers));
   if (typeof value !== 'object' || value === null) return value;
   return Object.fromEntries(
-    Object.entries(value).map(([key, inside]) => [renumber(key), renumber(inside)]),
+    Object.entries(value).map(([key, inside]) => [renumber(key, tiers), renumber(inside, tiers)]),
   );
 }
 
 /** The XP that now gives the same level, and the same share of the way to the next one. */
-function sameLevelXp(xp: number): number {
+function sameLevelXp(xp: number, from: Curve, to: Curve): number {
   let level = 1;
   let left = xp;
-  while (level < OLD_TOP_LEVEL && left >= oldXpToNext(level)) {
-    left -= oldXpToNext(level);
+  let total = 0;
+  while (level < TOP_LEVEL && left >= from(level)) {
+    left -= from(level);
+    total += to(level);
     level++;
   }
   if (level < 99) return xp; // nothing has changed down here
-  return xpForLevel(level) + Math.min(1, left / oldXpToNext(level)) * xpToNext(level);
+  return total + Math.min(1, left / from(level)) * to(level);
 }
 
 /** Turns a version 2 save into the version 3 layout. */

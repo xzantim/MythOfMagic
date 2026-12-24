@@ -11,7 +11,10 @@ import {
   BONUS_NAMES,
   BonusId,
   EnchantmentId,
+  ITEMS,
+  ITEM_LINES,
   ItemId,
+  MAGIC_UPGRADES,
   ResourceId,
   SECOND_LEVELS,
   TIER_LEVELS,
@@ -160,9 +163,9 @@ describe('GameService', () => {
     game.improve(staff, Infinity);
     game.enchant(staff, power, Infinity);
     expect(game.improvements().staff1).toBe(10);
-    expect(game.enchanted().staff1).toEqual({ id: 'power', level: 9 });
+    expect(game.enchanted().staff1).toEqual({ id: 'power', level: 10 });
     expect(game.planImprovement(staff)).toBeNull();
-    expect(TestBed.inject(TotalsService).totals()).toMatchObject({ improved: 10, enchanted: 9 });
+    expect(TestBed.inject(TotalsService).totals()).toMatchObject({ improved: 10, enchanted: 10 });
   });
 
   it('should produce mana over time', () => {
@@ -315,7 +318,7 @@ describe('GameService', () => {
     expect(game.amounts().plant1).toBeCloseTo(1);
   });
 
-  it('should add a bonus for each rank of research, up to nine without the seals', () => {
+  it('should add a bonus for each rank of research, up to ten without the seals', () => {
     const herbLore = game.research[0];
     give({ mana: 350, plant1: 21 });
     game.learn(herbLore);
@@ -326,9 +329,9 @@ describe('GameService', () => {
 
     giveEverything();
     for (let i = 0; i < 20; i++) game.learn(herbLore);
-    expect(game.ranks().herbLore).toBe(9);
+    expect(game.ranks().herbLore).toBe(10);
     expect(game.researchCost(herbLore)).toBe(null);
-    expect(game.multipliers().herbalism).toBeCloseTo(5.5);
+    expect(game.multipliers().herbalism).toBeCloseTo(6);
   });
 
   it('should craft an item once and use only the equipped one', () => {
@@ -464,9 +467,9 @@ describe('GameService', () => {
       },
     });
     expect(game.equipped().hand).toBe(null);
-    expect(game.ranks()).toMatchObject({ herbLore: old ? 0 : 16, masonry: 0 });
+    expect(game.ranks()).toMatchObject({ herbLore: old ? 0 : 27, masonry: 0 });
     expect(game.improvements()).toMatchObject({ staff1: 10, staff2: 0 });
-    expect(game.enchanted()).toEqual({ staff2: { id: 'power', level: 16 } });
+    expect(game.enchanted()).toEqual({ staff2: { id: 'power', level: 27 } });
   });
 
   it('should improve an item up to +10, for 15% more each time', () => {
@@ -487,7 +490,7 @@ describe('GameService', () => {
     expect(game.multipliers().magic).toBeCloseTo(1.5);
   });
 
-  it('should add an enchantment on top of the base trait, up to level 9 without the seals', () => {
+  it('should add an enchantment on top of the base trait, up to level 10 without the seals', () => {
     giveEverything();
     const staff = item('staff1');
     game.craft(staff);
@@ -504,8 +507,8 @@ describe('GameService', () => {
       roughGems: 2,
     });
     for (let i = 0; i < 20; i++) game.enchant(staff, power);
-    expect(game.enchantmentName(staff)).toBe('Power 9');
-    expect(game.multipliers().magic).toBeCloseTo(1.25 + 2.7);
+    expect(game.enchantmentName(staff)).toBe('Power 10');
+    expect(game.multipliers().magic).toBeCloseTo(1.25 + 3);
 
     game.enchant(staff, enchantment('swiftness')); // replaces Power
     expect(game.multipliers().magic).toBeCloseTo(1.25);
@@ -664,7 +667,7 @@ describe('GameService', () => {
     expect(missing).toEqual(['gathering']);
   });
 
-  it('should have sixteen tiers of everything, with steady steps up in level', () => {
+  it('should have every tier of everything, with steady steps up in level', () => {
     for (const list of [
       game.upgrades,
       game.actions.filter(({ id }) => id.startsWith('consume')),
@@ -672,12 +675,14 @@ describe('GameService', () => {
       ...game.research.map(({ costs }) => costs),
       ...game.enchantments.map(({ costs }) => costs),
     ]) {
-      expect(list.length).toBe(16);
+      expect(list.length).toBe(TIER_LEVELS.length);
     }
-    expect(game.items.length).toBe(19 * 16);
-    expect(game.tasks.length).toBe(6 * 3 * 16); // two to gather, and one each to refine, process, brew and carve
+    expect(game.items.length).toBe(19 * 27);
+    expect(game.tasks.length).toBe(6 * 3 * 27); // two to gather, and one each to refine, process, brew and carve
     const gaps = TIER_LEVELS.slice(1).map((level, index) => level - TIER_LEVELS[index]);
-    expect(gaps).toEqual([4, 6, 8, 10, 12, 14, 16, 18, 11, 10, 12, 13, 15, 15, 15]);
+    expect(gaps).toEqual([
+      4, 6, 8, 10, 12, 14, 16, 9, 9, 11, 10, 12, 6, 7, 4, 4, 7, 4, 4, 7, 4, 4, 7, 6, 5, 5,
+    ]);
   });
 
   it('should need less extra XP for each level past 131', () => {
@@ -690,8 +695,8 @@ describe('GameService', () => {
       }
     };
     expect(needed(99) / needed(98)).toBeCloseTo(1.1);
-    expect(needed(131) / needed(130)).toBeCloseTo(1.15);
-    expect(needed(132) / needed(131)).toBeCloseTo(1.08);
+    expect(needed(131) / needed(130)).toBeCloseTo(1.165);
+    expect(needed(132) / needed(131)).toBeCloseTo(1.115);
   });
 
   it('should stop at level 99', () => {
@@ -1039,10 +1044,10 @@ describe('GameService', () => {
     expect(prestige().boosts()).toEqual({ insight: 10, resonance: 0, haste: 0, bounty: 0 });
   });
 
-  it('should open the tiers after 9 with the seals, and never before', () => {
+  it('should open the tiers after 10 with the seals, and never before', () => {
     giveEverything();
     give({ mana: 1e20 });
-    const loom = game.upgrades[10];
+    const loom = game.upgrades[11];
     game.buy(loom);
     expect(game.owned().dreamLoom).toBe(0);
     expect(game.levels().mining.level).toBe(1);
@@ -1050,25 +1055,25 @@ describe('GameService', () => {
     prestige().seals.set(2);
     game.xp.update((xp) => ({ ...xp, mining: 1e16 }));
     game.buy(loom);
-    game.buy(game.upgrades[11]);
+    game.buy(game.upgrades[12]);
     expect(game.owned()).toMatchObject({ dreamLoom: 1, paperMoon: 0 });
     expect(game.levels().mining.level).toBe(115);
-    expect(game.isUnlocked(task('gather.ore11'))).toBe(true);
-    expect(game.isUnlocked(task('gather.ore12'))).toBe(false);
-    for (let i = 0; i < 20; i++) game.learn(game.research[0]);
-    expect(game.ranks().herbLore).toBe(11);
+    expect(game.isUnlocked(task('gather.ore12'))).toBe(true);
+    expect(game.isUnlocked(task('gather.ore13'))).toBe(false);
+    for (let i = 0; i < 30; i++) game.learn(game.research[0]);
+    expect(game.ranks().herbLore).toBe(12);
 
     prestige().seals.set(3);
     game.learn(game.research[0]);
-    expect(game.ranks().herbLore).toBe(12);
+    expect(game.ranks().herbLore).toBe(13);
 
     prestige().seals.set(5);
     expect(game.levels().mining.level).toBe(160);
-    expect(game.maxTier()).toBe(14);
+    expect(game.maxTier()).toBe(20);
     prestige().seals.set(SEALS.length);
     expect(game.levels().mining.level).toBe(200);
-    for (let i = 0; i < 20; i++) game.learn(game.research[0]);
-    expect(game.ranks().herbLore).toBe(16);
+    for (let i = 0; i < 30; i++) game.learn(game.research[0]);
+    expect(game.ranks().herbLore).toBe(27);
   });
 
   it('should tell the whole story in order, each goal higher than the last of its kind', () => {
@@ -1282,7 +1287,7 @@ describe('GameService', () => {
 
     SECOND_LEVELS.forEach((level, index) => {
       expect(level).toBeGreaterThan(TIER_LEVELS[index]);
-      expect(level).toBeLessThan(TIER_LEVELS[index + 1] ?? 191);
+      expect(level).toBeLessThan(TIER_LEVELS[index + 1] ?? 200);
     });
   });
 
@@ -1585,7 +1590,7 @@ describe('GameService', () => {
   it('should fill the fingers of a save from when there was one ring', () => {
     const crafted = Array.from({ length: 14 }, (_, index) => `ring${index + 1}`);
     openSave({ version: 3, crafted: [...crafted, 'amulet1'], equipped: { charm: 'ring11' } });
-    expect(game.wornRings().map(({ tier }) => tier)).toEqual([5, 6, 7, 8, 9, 11, 13, 14, 15, 16]);
+    expect(game.wornRings().map(({ tier }) => tier)).toEqual([5, 6, 7, 8, 10, 12, 15, 18, 21, 24]);
     expect(game.equipped().charm).toBeNull();
     expect(game.log().join()).toContain('ten rings');
     game.save();
@@ -1595,7 +1600,7 @@ describe('GameService', () => {
 
   it('should learn about a material from all three kinds of work with it', () => {
     const mastery = TestBed.inject(MasteryService);
-    expect(MATERIALS.length).toBe(96);
+    expect(MATERIALS.length).toBe(6 * 27);
     game.toggleTask(task('gather.plant1'));
     vi.advanceTimersByTime(90_500); // 9 loops of 10 seconds
     expect(mastery.level('plant1')).toBe(1);
@@ -2040,23 +2045,74 @@ describe('GameService', () => {
       mastery: { log11: 5_000 },
     });
     expect(game.amounts()).toMatchObject({
-      plant9: 9,
-      plant10: 0,
-      plant11: 10,
-      log13: 11,
-      metalEssence16: 14,
+      plant9: 0,
+      plant10: 9,
+      plant11: 0,
+      plant12: 10,
+      log15: 11,
+      metalEssence24: 14,
     });
-    expect(game.owned()).toMatchObject({ garden11: 3, dreamLoom: 2 });
-    expect(game.itemName(item('staff14'))).toContain('+4');
-    expect(game.isEquipped(item('staff14'))).toBe(true);
-    expect(game.wordOn(item('staff14'))?.tier).toBe(13);
-    expect(game.queue()[0].taskId).toBe('gather.berry14');
+    expect(game.owned()).toMatchObject({ garden12: 3, dreamLoom: 2 });
+    expect(game.itemName(item('staff18'))).toContain('+4');
+    expect(game.isEquipped(item('staff18'))).toBe(true);
+    expect(game.wordOn(item('staff18'))?.tier).toBe(15);
+    expect(game.queue()[0].taskId).toBe('gather.berry18');
     expect(prestige().deedsDone()).toEqual(expect.arrayContaining(['ritual10', 'rewrite1']));
-    expect(TestBed.inject(MasteryService).level('log13')).toBeGreaterThan(0);
+    expect(TestBed.inject(MasteryService).level('log15')).toBeGreaterThan(0);
 
     const { xpIntoLevel, xpNeeded, ...now } = game.levels().mining;
     expect(now.level + xpIntoLevel / xpNeeded!).toBeCloseTo(level);
     expect(game.levels().foraging.level).toBe(50);
+  });
+
+  it('should give the things of a version 4 save their new tiers, and keep the levels', () => {
+    const needs = (each: number) =>
+      Math.round(
+        80 *
+          1.1 ** (Math.min(each, 99) - 1) *
+          1.15 ** Math.max(0, Math.min(each, 131) - 99) *
+          1.08 ** Math.max(0, each - 131),
+      );
+    let mining = needs(181) / 2; // half of the way to level 182
+    for (let each = 1; each < 181; each++) mining += needs(each);
+    openSave({
+      version: 4,
+      savedAt: Date.now(),
+      amounts: { plant8: 8, plant9: 9, log16: 16 },
+      crafted: ['staff16', 'ring12'],
+      equipped: { hand: 'staff16' },
+      words: { staff16: { id: 'glow', tier: 15 } },
+      xp: { mining },
+      activeTaskId: 'gather.ore10',
+      prestige: { seals: 7 },
+    });
+    expect(game.amounts()).toMatchObject({ plant8: 8, plant9: 0, plant10: 9, log16: 0, log24: 16 });
+    expect(game.crafted()).toEqual(['staff24', 'ring13']);
+    expect(game.itemName(item('staff24'))).toContain('Firstwood');
+    expect(game.wordOn(item('staff24'))?.tier).toBe(21);
+    expect(game.activeTaskId()).toBe('gather.ore11');
+    const { xpIntoLevel, xpNeeded, level } = game.levels().mining;
+    expect(level + xpIntoLevel / xpNeeded!).toBeCloseTo(181.5);
+
+    game.save();
+    reopenAfter(0);
+    expect(game.crafted()).toEqual(['staff24', 'ring13']); // it only happens once
+  });
+
+  it('should make every price and reward go up with the tier', () => {
+    const goesUp = (values: number[]) => {
+      expect(values).toEqual([...values].sort((a, b) => a - b));
+      expect(new Set(values).size).toBe(values.length);
+    };
+    goesUp(TIER_LEVELS);
+    goesUp(MAGIC_UPGRADES.map(({ baseCost }) => baseCost.mana!));
+    goesUp(MAGIC_UPGRADES.map(({ perSecond }) => perSecond));
+    const changing = ['band', 'signet']; // their trait changes from tier to tier
+    for (const line of ITEM_LINES.filter((each) => !changing.includes(each))) {
+      const items = ITEMS.filter((each) => each.line === line);
+      goesUp(items.map(({ bonus }) => bonus.amount));
+      goesUp(items.map(({ cost }) => cost.mana!));
+    }
   });
 
   const wayfaring = () => TestBed.inject(WayfaringService);

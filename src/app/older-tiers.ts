@@ -8,7 +8,7 @@ export function newestFirst<T>(list: T[], most: number, showOlder: boolean): T[]
 }
 
 /**
- * The button under a list of cards that shows or hides the older tiers. With sixteen tiers the
+ * The button under a list of cards that shows or hides the older tiers. With so many tiers the
  * player would otherwise scroll past a dozen cards that they hardly use any more.
  */
 @Component({

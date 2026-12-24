@@ -16,6 +16,7 @@ import { POTIONS, oilTiles, tonicBottles, tonicSaves } from './potions.data';
 import { PrestigeService } from './prestige.service';
 import { RITUALS, THIRD_EYE_TILES } from './rituals.data';
 import { SAVE_KEY } from './save.service';
+import { MORNING } from './test-time';
 import { ViewState } from './view-state';
 import { PLACES } from './wayfaring.data';
 import { WayfaringService } from './wayfaring.service';
@@ -125,7 +126,7 @@ describe('Links between the systems', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: MORNING });
     game = TestBed.inject(GameService);
     archaeology = TestBed.inject(ArchaeologyService);
     wayfaring = TestBed.inject(WayfaringService);

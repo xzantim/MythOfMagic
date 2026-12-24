@@ -8,6 +8,7 @@ import { FeedbackService } from './feedback.service';
 import { RESOURCES, SKILLS, xpForLevel } from './game.data';
 import { GameService } from './game.service';
 import { PrestigeService } from './prestige.service';
+import { MORNING } from './test-time';
 import { formatTime } from './time.pipe';
 import { TotalsService } from './totals.service';
 import { ViewState } from './view-state';
@@ -43,7 +44,7 @@ describe('Small things that make the game nicer', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: MORNING });
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
     TestBed.resetTestingModule();
     game = TestBed.inject(GameService);

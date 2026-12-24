@@ -8,6 +8,8 @@ export interface TitleState extends DeedState {
   deeds: number;
   /** How often the player has finished the whole quest line of each guild. */
   guildLines: Record<GuildId, number>;
+  /** The most days in a row that the player has ever come back. */
+  mostDays: number;
 }
 
 /**
@@ -63,6 +65,35 @@ const GUILD_TITLES: Title[] = GUILDS.map(({ id, name }) => ({
   goal: 1,
   have: ({ guildLines }) => Math.min(1, guildLines[id]),
   ...GUILD_REWARDS[id],
+}));
+
+/** For coming back every day. The goal is the number of days in a row. */
+export const VISIT_TITLES: Title[] = [
+  {
+    id: 'days7',
+    name: 'The Early Riser',
+    effects: { taskSpeed: 1.02 },
+    rewardText: '+2% task speed',
+    goal: 7,
+  },
+  {
+    id: 'days14',
+    name: 'The Light in the Window',
+    effects: { xp: 1.03 },
+    rewardText: '+3% skill XP',
+    goal: 14,
+  },
+  {
+    id: 'days30',
+    name: 'As Sure as Sunrise',
+    effects: { taskSpeed: 1.03, xp: 1.03 },
+    rewardText: '+3% task speed and +3% skill XP',
+    goal: 30,
+  },
+].map((title) => ({
+  ...title,
+  description: `Come back ${title.goal} days in a row`,
+  have: ({ mostDays }: TitleState) => mostDays,
 }));
 
 /** Saves hold the ids, so don't change those. */
@@ -212,4 +243,5 @@ export const TITLES: Title[] = [
     goal: 1,
     have: ({ woken }) => woken,
   },
+  ...VISIT_TITLES,
 ];

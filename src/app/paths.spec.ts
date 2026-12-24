@@ -12,6 +12,7 @@ import { PotionService } from './potion.service';
 import { SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
 import { CANDLE_SECONDS } from './rituals.data';
+import { MORNING } from './test-time';
 import { PLACES } from './wayfaring.data';
 import { WayfaringService } from './wayfaring.service';
 
@@ -21,7 +22,7 @@ describe('Paths', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: MORNING });
     vi.spyOn(Math, 'random').mockReturnValue(0.999);
     game = TestBed.inject(GameService);
     prestige = TestBed.inject(PrestigeService);

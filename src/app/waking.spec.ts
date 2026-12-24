@@ -8,6 +8,7 @@ import { PrestigeService } from './prestige.service';
 import { SAVE_KEY } from './save.service';
 import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
+import { MORNING } from './test-time';
 import { ViewState } from './view-state';
 import { CIRCLES, GIFTS, OMENS, STANDINGS, WAKING_LEVEL, WAKING_SCENE } from './waking.data';
 import { WakingService } from './waking.service';
@@ -43,7 +44,7 @@ describe('The Waking', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: MORNING });
     open();
   });
   afterEach(() => vi.useRealTimers());

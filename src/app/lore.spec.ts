@@ -14,6 +14,7 @@ import { GUILDS, GuildId, PARTS } from './guilds.data';
 import { RUIN_TEXTS, RUNE_TEXTS, STRAY_TEXTS } from './lore.data';
 import { LoreService } from './lore.service';
 import { CHAPTERS } from './story.data';
+import { MORNING } from './test-time';
 import { TotalsService } from './totals.service';
 import { useOf } from './uses.data';
 import { ViewState } from './view-state';
@@ -201,7 +202,7 @@ describe('Lost texts', () => {
   });
 
   it('should turn up while carving, and tell the player once', () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: MORNING });
     const game = TestBed.inject(GameService);
     TestBed.inject(TotalsService).count('carved', 10);
     vi.advanceTimersByTime(1_000);

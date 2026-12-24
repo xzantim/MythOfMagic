@@ -19,7 +19,7 @@ import { AmountPipe } from './amount.pipe';
     }
     :host(.ready) {
       border-top-color: #f4bd5880;
-      background: linear-gradient(#f4bd5826, #f4bd580d);
+      background: linear-gradient(#f4bd5817, transparent), #0a131c99;
     }
     .short {
       color: var(--warning);

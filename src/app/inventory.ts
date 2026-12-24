@@ -69,7 +69,10 @@ interface Group {
               <span aria-hidden="true">{{ group.id === view.openGroup() ? '▴' : '▾' }}</span>
             </span>
             <span [class.risky]="group.full">
-              {{ group.total | amount }}{{ group.full ? ' (full)' : '' }}
+              {{ group.total | amount }}
+              @if (group.full) {
+                <span class="full"> (full)</span>
+              }
             </span>
           </button>
         }

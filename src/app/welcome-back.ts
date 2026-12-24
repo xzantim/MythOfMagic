@@ -14,7 +14,7 @@ const MATERIALS_SHOWN = 4;
     dialog {
       box-sizing: border-box;
       width: min(30rem, 100vw - 1.5rem);
-      padding: 1.25rem 1.25rem 0;
+      padding: 1.5rem 1.5rem 0;
       border: 1px solid var(--accent);
       border-radius: var(--radius);
       background: linear-gradient(#f4bd5814, transparent 8rem), var(--surface);
@@ -28,6 +28,11 @@ const MATERIALS_SHOWN = 4;
     dialog::backdrop {
       background: #060c12cc;
     }
+    /* The gold line goes round everything in here, not only what is in view. */
+    .inside::before {
+      inset: -0.9375rem -0.9375rem 0.3125rem;
+      z-index: 1;
+    }
     .inside {
       display: grid;
       gap: 0.75rem;
@@ -38,13 +43,16 @@ const MATERIALS_SHOWN = 4;
       position: sticky;
       bottom: 0;
       display: grid;
-      padding-bottom: 1.25rem;
+      padding-bottom: 1.5rem;
       background: var(--surface);
     }
     h2,
     p,
     ul {
       margin: 0;
+    }
+    h2 {
+      font-size: 1.5rem;
     }
     ul {
       display: grid;
@@ -70,7 +78,7 @@ const MATERIALS_SHOWN = 4;
     <!-- Escape closes it too. A tap beside it doesn't, because the news would be gone. -->
     <dialog #dialog aria-labelledby="away-title" (close)="game.awayReport.set(null)">
       @if (game.awayReport(); as report) {
-        <div class="inside">
+        <div class="inside framed">
           <h2 id="away-title">Welcome back. You were away for {{ report.seconds | time }}.</h2>
           @if (report.chapters > 0) {
             <p class="bonus">

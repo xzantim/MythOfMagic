@@ -18,7 +18,7 @@ import { WakingService } from './waking.service';
     }
     section {
       display: grid;
-      grid-template-columns: 6.5rem minmax(0, 1fr);
+      grid-template-columns: 7rem minmax(0, 1fr);
       gap: 1rem;
       align-items: center;
       padding: 0.75rem;
@@ -48,7 +48,7 @@ import { WakingService } from './waking.service';
     }
   `,
   template: `
-    <section aria-label="The Waking">
+    <section class="plain" aria-label="The Waking">
       <app-waking-circles />
       <div>
         <h2>{{ heading() }}</h2>

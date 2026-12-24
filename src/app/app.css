@@ -4,11 +4,21 @@
   flex-direction: column;
   /* dvh is the height that is really visible: phone address bars slide in and out. */
   min-height: 100dvh;
-  /* The colour of the open tab, high up on the page, as if the light comes from there. */
-  background: linear-gradient(
-    color-mix(in srgb, var(--place) 16%, var(--background)),
-    var(--background) 30rem
-  );
+}
+
+/* The sky behind the whole game, which stays where it is while the page scrolls. It has the colour
+   of the open tab high up, as if the light comes from there, and a star chart down in the corner. */
+:host::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    url('./sky-chart.svg') calc(100% + 11rem) calc(100% + 9rem) / 84rem no-repeat,
+    linear-gradient(
+      color-mix(in srgb, var(--place) 24%, var(--background)),
+      var(--background) 34rem
+    );
 }
 
 header {
@@ -17,7 +27,7 @@ header {
   gap: 1rem;
   align-items: center;
   justify-content: space-between;
-  height: 4.5rem;
+  height: 5.25rem;
   padding: 0 1rem;
 }
 
@@ -34,13 +44,13 @@ h1,
 
 h1 {
   margin: 0;
-  color: var(--accent);
+  /* Gold leaf: the letters are cut out of this. */
+  background: linear-gradient(#fff3cf 18%, var(--accent) 48%, var(--accent-deep) 82%) text;
+  color: transparent;
   font-family: var(--title-font);
-  font-size: 2.375rem;
+  font-size: 2.625rem;
   line-height: 1.2;
-  text-shadow:
-    0 2px 3px #000000b3,
-    0 0 22px #f4bd5866;
+  filter: drop-shadow(0 2px 2px #000000b3) drop-shadow(0 0 12px #f4bd5859);
 }
 
 /* Keeps the tabs and the active task in view while the page scrolls. */
@@ -146,6 +156,15 @@ nav .tab.active {
   font-weight: 600;
 }
 
+/* The familiars that came along, in front of the name of the task. */
+.companion {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.25rem 0.125rem -0.25rem 0;
+  vertical-align: middle;
+}
+
 /* One line, so a long result can't make the bar taller. */
 .task-reward {
   overflow: hidden;
@@ -232,6 +251,18 @@ footer p {
   }
 }
 
+/* What the player has just opened comes up out of the dark. */
+main > * {
+  animation: appear 0.25s ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
 /* On phones and narrow windows, put the resources above the tab's content. */
 @media (max-width: 900px) {
   .layout {
@@ -272,6 +303,10 @@ footer p {
 
 /* On phones, move the tabs to the bottom of the screen, where a thumb can reach them. */
 @media (max-width: 600px) {
+  :host::before {
+    background-size: 52rem, auto;
+  }
+
   :host {
     /* Room for the tabs, so they never cover the end of the page. */
     padding-bottom: calc(var(--tabs-height) + env(safe-area-inset-bottom));
@@ -422,6 +457,10 @@ footer p {
 
 /* On the narrowest phones the name of the task needs all the room. */
 @media (max-width: 350px) {
+  h1 {
+    font-size: 1.25rem;
+  }
+
   nav .tab {
     gap: 0.125rem;
     font-size: 0.65rem;
@@ -471,7 +510,8 @@ footer p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .active-task .well {
+  .active-task .well,
+  main > * {
     animation: none;
   }
 }

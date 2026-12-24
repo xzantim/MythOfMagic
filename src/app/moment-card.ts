@@ -3,9 +3,11 @@ import { GameService } from './game.service';
 import { MomentService } from './moment.service';
 import { Moment } from './moments.data';
 import { PrestigeService } from './prestige.service';
+import { TabIcon } from './tab-icon';
 
 /** A small button that says that something has happened, and the dialog that it opens. */
 @Component({
+  imports: [TabIcon],
   selector: 'app-moment-card',
   styles: `
     .call {
@@ -24,6 +26,7 @@ import { PrestigeService } from './prestige.service';
       box-shadow:
         inset 0 1px 0 #ffffff26,
         0 4px 16px #000000b3;
+      color: #d9fff0;
       font-size: 0.875rem;
       animation: arrive 0.4s ease-out;
     }
@@ -36,7 +39,7 @@ import { PrestigeService } from './prestige.service';
     dialog {
       box-sizing: border-box;
       width: min(26rem, 100vw - 1.5rem);
-      padding: 1.25rem;
+      padding: 1.5rem;
       border: 1px solid var(--accent);
       border-radius: var(--radius);
       background: linear-gradient(#f4bd5814, transparent 8rem), var(--surface);
@@ -59,6 +62,10 @@ import { PrestigeService } from './prestige.service';
       font-family: var(--story-font);
       font-size: 1.125rem;
       line-height: 1.5;
+    }
+    h2 {
+      text-align: center;
+      font-size: 1.5rem;
     }
     .choices button {
       display: grid;
@@ -114,10 +121,10 @@ import { PrestigeService } from './prestige.service';
   template: `
     @if (moments.waiting(); as moment) {
       <button type="button" class="call" (click)="open(moment)">
-        <span aria-hidden="true">✨</span> <span class="title">{{ moment.title }}</span>
+        <app-tab-icon tab="Magic" /> <span class="title">{{ moment.title }}</span>
       </button>
     }
-    <dialog #dialog aria-labelledby="moment-title" (close)="shown.set(null)">
+    <dialog #dialog class="framed" aria-labelledby="moment-title" (close)="shown.set(null)">
       @if (shown(); as moment) {
         <div class="inside">
           <h2 id="moment-title">{{ moment.title }}</h2>

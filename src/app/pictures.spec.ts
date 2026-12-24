@@ -1,5 +1,6 @@
 import { ANCIENT_LINES, DEVICES } from './archaeology.data';
 import { BONUS_NAMES, BonusId, ITEMS, RESOURCES, TIERS, UPGRADES } from './game.data';
+import { FAMILIARS } from './familiars.data';
 import { UNLOCKS } from './index.data';
 import { PERKS } from './perks.data';
 import { PictureId, partsOf, pictureOf } from './pictures.data';
@@ -12,7 +13,9 @@ describe('pictures', () => {
   // The ids are put together from names and tiers, so TypeScript can't check that they all work.
   it('has a drawing and a colour for everything', () => {
     const ids: PictureId[] = [
-      ...[...RESOURCES, ...UPGRADES, ...ITEMS, ...STORES, ...RITUALS].map(({ id }) => id),
+      ...[...RESOURCES, ...UPGRADES, ...ITEMS, ...STORES, ...RITUALS, ...FAMILIARS].map(
+        ({ id }) => id,
+      ),
       ...[...ANCIENT_LINES, ...DEVICES].map(({ id }) => id),
       ...(Object.keys(BONUS_NAMES) as BonusId[]),
       ...STUDIES.map(({ effect }) => effect),

@@ -96,6 +96,19 @@ const PLACES: Record<Tab, Place> = {
   Settings: HILL,
 };
 
+/** A fir tree that stands at a point, for the woods on the hills. */
+const fir = (x: number, y: number, size: number): string =>
+  `M${x} ${y - size}l${size * 0.28} ${size}h${-size * 0.56}z`;
+
+/** Groups of firs on the hills to the left and right, which only a wide screen shows. */
+const WOODS = [-640, -470, -330, -205, -90, 20, 330, 470, 560, 690, 800, 930]
+  .flatMap((start, group) =>
+    Array.from({ length: 5 + (group % 4) }, (_, index) =>
+      fir(start + index * 9, 58, 14 + ((index * 7 + group * 5) % 13)),
+    ),
+  )
+  .join('');
+
 /** The colour of a tab. The whole page takes some of it. */
 export const placeColour = (tab: Tab): string => PLACES[tab].colour;
 
@@ -109,8 +122,9 @@ export const placeColour = (tab: Tab): string => PLACES[tab].colour;
         radial-gradient(circle at 12% 30%, #fff 0 0.75px, transparent 1.25px) 0 0 / 97px 41px,
         radial-gradient(circle at 70% 60%, #ffffffb3 0 0.5px, transparent 1px) 0 0 / 61px 29px,
         linear-gradient(
-          color-mix(in srgb, var(--place) 26%, #0a1220),
-          color-mix(in srgb, var(--place) 88%, #0a1220) 92%
+          color-mix(in srgb, var(--place) 20%, #080f1c),
+          color-mix(in srgb, var(--place) 62%, #0d1630) 45%,
+          color-mix(in srgb, var(--place) 78%, #ffb76b) 88%
         );
       transition: background-color 0.4s;
       overflow: hidden;
@@ -131,8 +145,49 @@ export const placeColour = (tab: Tab): string => PLACES[tab].colour;
         translate: calc(-50% + 0.625rem) 0;
       }
     }
+    /* Three rows of hills. The further away, the more of the evening light is on them. */
+    .furthest {
+      fill: color-mix(in srgb, var(--place) 66%, #2b2a4a);
+    }
     .far {
-      fill: color-mix(in srgb, var(--place) 42%, #0a1220);
+      fill: color-mix(in srgb, var(--place) 36%, #0d1528);
+    }
+    .woods {
+      fill: color-mix(in srgb, var(--place) 22%, #0a1220);
+    }
+    .mist {
+      fill: url(#mist);
+    }
+    .moon {
+      fill: #fff3d6;
+      filter: drop-shadow(0 0 5px #fff3d6) drop-shadow(0 0 16px #ffe3a899);
+    }
+    /* Now and then a star falls. */
+    .falling {
+      stroke: url(#falling);
+      stroke-width: 1.5;
+      animation: fall 17s linear infinite;
+    }
+    @keyframes fall {
+      0%,
+      92% {
+        opacity: 0;
+        transform: translate(60px, -30px);
+      }
+      94% {
+        opacity: 1;
+      }
+      98%,
+      100% {
+        opacity: 0;
+        transform: translate(-90px, 45px);
+      }
+    }
+    /* There is only room for these beside a wide game. */
+    @media (max-width: 1100px) {
+      .moon {
+        display: none;
+      }
     }
     .near {
       fill: color-mix(in srgb, var(--place) 9%, #0a131c);
@@ -167,14 +222,42 @@ export const placeColour = (tab: Tab): string => PLACES[tab].colour;
       .light {
         animation: none;
       }
+      .falling {
+        display: none;
+      }
     }
   `,
   template: `
     <svg viewBox="0 0 400 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="mist" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity="0" />
+          <stop offset="1" stop-color="#ffe9c9" stop-opacity="0.22" />
+        </linearGradient>
+        <linearGradient
+          id="falling"
+          gradientUnits="userSpaceOnUse"
+          x1="250"
+          y1="24"
+          x2="298"
+          y2="0"
+        >
+          <stop offset="0" stop-color="#fff" />
+          <stop offset="1" stop-color="#fff" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <path class="falling" d="M250 24L298 0" />
+      <path class="moon" d="M290 -13a13 13 0 1 0 13 20 15 15 0 0 1-13-20z" />
+      <path
+        class="furthest"
+        d="M-900 66V34l60-14 50 12 80-22 70 24 60-10 90 16 70-22 60 14 80-20 70 26 60-12 50 10 60-22 60 16 70-24 60 22 90-14 60 18 80-24 70 20 60-14 90 20 70-18 80 14v30z"
+      />
       <path
         class="far"
         d="M-700 66V46q90-30 190 0t210-8 160 2 150-6 130 6 140-14 150 12 170-6 190 4 200-8 200 6v26z"
       />
+      <path class="woods" [attr.d]="woods" />
+      <path class="mist" d="M-900 34h2200v32h-2200z" />
       <!-- A list with one place in it: a new tab makes a new group, which starts the animation. -->
       @for (each of [place()]; track each) {
         <g>
@@ -183,12 +266,16 @@ export const placeColour = (tab: Tab): string => PLACES[tab].colour;
           <path class="light" [attr.d]="each.light" />
         </g>
       }
-      <path class="near" d="M-700 66v-8q170-8 340-3t330-3 230 3 240-2 280 4 280-5v14z" />
+      <path
+        class="near"
+        d="M-900 70V57c120-6 240-6 360-2s220 4 340 0 240-1 400-1 240 3 360 1 240-5 360-1 240 3 380-1v17z"
+      />
     </svg>
   `,
   host: { '[style.--place]': 'place().colour' },
 })
 export class PlaceScene {
+  protected readonly woods = WOODS;
   readonly tab = input.required<Tab>();
   protected readonly place = computed(() => PLACES[this.tab()]);
 }

@@ -53,7 +53,7 @@
       }
       <span class="task-name">
         @for (each of familiars.party(); track each.familiar.id) {
-          <span class="companion" [title]="each.familiar.name">{{ each.familiar.picture }}</span>
+          <app-picture class="companion" [of]="each.familiar.id" [title]="each.familiar.name" />
         }
         {{ task.name }}
         @if (game.loopsLeft(); as left) {

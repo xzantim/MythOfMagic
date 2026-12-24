@@ -23,7 +23,7 @@ import { TOTALS } from './totals.service';
     @if (story.next(); as next) {
       <div>
         <span>
-          Chapter {{ next.number }}: {{ next.have | amount }} /
+          Chapter {{ next.number }}: {{ floor(next.have) | amount }} /
           {{ next.goal.amount | amount: 'round' }}
           {{ name() }}
         </span>
@@ -38,6 +38,7 @@ import { TOTALS } from './totals.service';
 })
 export class StoryGoal {
   protected readonly story = inject(StoryService);
+  protected readonly floor = Math.floor;
   /** What the goal counts, in the middle of a line, such as "essence refined". */
   protected readonly name = computed(() => {
     const { total: goal, amount } = this.story.next()?.goal ?? {};

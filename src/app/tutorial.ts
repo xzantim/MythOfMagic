@@ -21,7 +21,7 @@ function find(name: string): Element | null {
     section {
       position: fixed;
       right: 1rem;
-      bottom: 6rem;
+      bottom: 6.75rem;
       z-index: 3;
       box-sizing: border-box;
       display: grid;

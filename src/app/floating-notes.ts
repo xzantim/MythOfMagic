@@ -14,13 +14,14 @@ import { FeedbackService } from './feedback.service';
       border: 1px solid var(--line);
       border-radius: 8px;
       box-shadow: 0 4px 12px #00000080;
-      background: color-mix(in srgb, var(--background) 85%, transparent);
+      background: color-mix(in srgb, var(--background) 94%, transparent);
       font-size: 0.875rem;
       font-weight: 650;
       line-height: 1.3;
-      white-space: nowrap;
-      /* A very long name breaks instead of leaving a narrow screen. */
-      max-width: 9rem;
+      /* As wide as the words, but a very long name breaks instead of leaving a narrow screen. */
+      width: max-content;
+      max-width: 11rem;
+      box-sizing: border-box;
       text-align: center;
       font-variant-numeric: tabular-nums;
       /* Taps go through to the page. */

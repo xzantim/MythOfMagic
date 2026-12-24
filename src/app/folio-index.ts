@@ -13,7 +13,13 @@ import { Price } from './price';
   template: `
     <h2>The Index: {{ prestige.folios() | amount }} folios</h2>
     @if (prestige.rewrites() === 0) {
-      <p class="hint">Rewrite the myth to earn your first folios.</p>
+      <p class="hint">
+        {{
+          prestige.folios() > 0
+            ? 'You can spend these on permanent upgrades once you have rewritten the myth for the first time.'
+            : 'Rewrite the myth to earn your first folios.'
+        }}
+      </p>
     } @else {
       <p class="hint">Folios buy permanent upgrades, which work straight away.</p>
       <p class="hint">

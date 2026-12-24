@@ -29,7 +29,7 @@ const MOST_LINES = 3;
 /** The highest that a note may start, so that it can float up without leaving the screen. */
 const HIGHEST = 72;
 /** Room for half of a long note at the sides of the screen. */
-const SIDE = 72;
+const SIDE = 92;
 
 /**
  * Shows the player that something was used up, bought or improved. The services that do the work

@@ -24,8 +24,21 @@ import { QuestBoard } from './quest-board';
 import { QuestLine } from './quest-line';
 import { QuestPlanner } from './quest-planner.service';
 import { ActiveQuest, QUESTS, QuestService, questOf } from './quest.service';
+import { ENDLESS_TITLES } from './endless-quests.data';
+import { makeUp } from './endless-quests';
+import { endlessText } from './endless-texts.data';
 import { PEOPLE } from './quest-list.data';
-import { BOONS, BoonId, MOST_BOON, MOST_QUESTS, Need, OFFERS, sizeOf } from './quests.data';
+import {
+  BOONS,
+  BoonId,
+  GIFTS,
+  GIFT_EVERY,
+  MOST_BOON,
+  MOST_QUESTS,
+  Need,
+  OFFERS,
+  sizeOf,
+} from './quests.data';
 import { RITUALS } from './rituals.data';
 import { STORES } from './storage.data';
 import { TotalsService } from './totals.service';
@@ -243,11 +256,16 @@ describe('Quests', () => {
       const start = game.backup();
       const possible = QUESTS.filter((quest) => planner.isPossible(quest));
       expect(possible.length).toBeGreaterThanOrEqual(least);
-      const played = possible.filter((quest, index) => {
+      // Some that the game makes up too, one for each person.
+      const madeUp = PEOPLE.map((person) =>
+        makeUp(person, (quest) => planner.isPossible(quest))!,
+      ).filter((quest) => quest);
+      expect(madeUp.length).toBeGreaterThan(MOST_QUESTS + OFFERS);
+      const written = possible.filter((quest, index) => {
         if (level === 12) return true;
         return level === 75 ? !early.includes(quest) : index % 8 === 0;
       });
-      for (const { id, needs } of played) {
+      for (const { id, needs } of [...written, ...madeUp]) {
         game.restore(start);
         take(id);
         needs.forEach((need, index) => {
@@ -301,8 +319,101 @@ describe('Quests', () => {
       expect(quests.active().length).toBe(MOST_QUESTS);
     }
     expect(TestBed.inject(TotalsService).totals().helped).toBe(300);
-    // Everybody goes through their list before anything comes round again.
+    // Everybody goes through their list before the game makes anything up.
+    const left = QUESTS.filter(
+      (quest) => planner.isPossible(quest) && !quests.done().includes(quest.id),
+    );
+    expect(left).toEqual([]);
     expect(quests.done().length).toBeGreaterThan(190);
+    expect(quests.active().every(({ id }) => id.includes('~'))).toBe(true);
+  });
+
+  it.each([1, 12, 200])('should never run out of quests at level %i', (level) => {
+    reach(level, 2);
+    quests.load({ done: QUESTS.map(({ id }) => id) });
+    for (let count = 0; count < 100; count++) {
+      while (!quests.isFull()) {
+        planner.update();
+        expect(quests.board().length).toBe(OFFERS);
+        planner.accept(quests.board()[0]);
+      }
+      const { id } = quests.active()[count % MOST_QUESTS];
+      quests.giveUp(id);
+    }
+    const sizes = PEOPLE.flatMap((person) =>
+      [1, 2, 3, 4, 5].flatMap(() => makeUp(person, (quest) => planner.isPossible(quest)) ?? []),
+    ).map(sizeOf);
+    for (const size of [0, 1, 2]) expect(sizes).toContain(size);
+  });
+
+  it('should make up quests with words for everything they ask for', () => {
+    reach(75, 1);
+    quests.done.set(QUESTS.map(({ id }) => id));
+    const seen = new Set<string>();
+    const kinds = new Set<string>();
+    for (let count = 0; count < 300; count++) {
+      quests.board.set([]);
+      planner.update();
+      expect(quests.board().length).toBe(OFFERS);
+      for (const id of quests.board()) {
+        const quest = questOf(id);
+        seen.add(id);
+        expect(planner.isPossible(quest), id).toBe(true);
+        const { ask, thanks } = endlessText(quest);
+        quest.needs.forEach((need) => kinds.add(need.kind));
+        // Each thing has a sentence of its own, after the reason.
+        expect(ask, id).not.toMatch(/undefined|[{}*]/);
+        expect(ask.split(/[.?!] /).length, id).toBeGreaterThan(quest.needs.length);
+        expect(thanks.length, id).toBeGreaterThan(10);
+        expect(planner.offers().find((offer) => offer.quest.id === id)!.reward).toMatch(/\d|hour/);
+      }
+    }
+    expect(seen.size).toBeGreaterThan(1_100);
+    expect(kinds.size).toBeGreaterThan(15);
+    planner.update();
+    const [first] = quests.board();
+    planner.accept(first);
+    const saved = JSON.parse(JSON.stringify(quests.save()));
+    quests.load(null);
+    quests.load(saved);
+    expect(quests.save()).toEqual(saved);
+    expect(quests.active()[0].id).toBe(first);
+    quests.load({ board: ['geese~9~xp~dig.3', 'geese~1~gold~dig.3', 'geese~1~xp~dig.1e9'] });
+    expect(quests.board()).toEqual([]);
+  });
+
+  it('should have a title and words of its own for every reason that people have', () => {
+    const titles = [...Object.values(ENDLESS_TITLES).flat(), ...QUESTS.map(({ title }) => title)];
+    expect(new Set(titles).size).toBe(titles.length);
+    for (const { id } of PEOPLE) {
+      const asks = ENDLESS_TITLES[id].map(
+        (_, reason) => endlessText(questOf(`${id}~${reason}~xp~dig.3`)).ask,
+      );
+      expect(asks.length).toBeGreaterThan(0);
+      expect(new Set(asks).size).toBe(asks.length);
+    }
+  });
+
+  it('should give something permanent for every ten quests', () => {
+    reach(45, 0);
+    const prestige = TestBed.inject(PrestigeService);
+    const totals = TestBed.inject(TotalsService);
+    const before = prestige.effects().gathering;
+    totals.count('helped', GIFT_EVERY - 1);
+    expect(quests.gifts()).toEqual([]);
+    take('geese2');
+    quests.count({ kind: 'work', skill: 'foraging', resource: 'plant27' }, 1e9);
+    planner.finish('geese2');
+    expect(quests.gifts()).toEqual([GIFTS[0]]);
+    expect(game.log().join()).toContain('10 quests done. The valleys thank you with +3% materials');
+    game.rewrite();
+    expect(prestige.effects().gathering).toBeCloseTo(before * (1 + GIFTS[0].amount));
+    // After the last gift they start again, and add up.
+    totals.count('helped', GIFT_EVERY * GIFTS.length);
+    expect(quests.gifts().length).toBe(GIFTS.length);
+    expect(quests.gifts()[0].amount).toBeCloseTo(2 * GIFTS[0].amount);
+    expect(quests.gifts()[1].amount).toBeCloseTo(GIFTS[1].amount);
+    expect(quests.nextGift()).toBe(GIFTS[1]);
   });
 
   it('should count what the player does for every quest at once, from when they take it on', () => {

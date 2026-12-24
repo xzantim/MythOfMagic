@@ -2,9 +2,10 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { PictureComponent } from './picture';
 import { QuestNeeds } from './quest-needs';
 import { FinishedQuest, QuestPlanner } from './quest-planner.service';
-import { QUEST_TEXTS } from './quest-texts.data';
+import { endlessText } from './endless-texts.data';
+import { QUEST_TEXTS, QuestText } from './quest-texts.data';
 import { QUESTS, QuestService, questOf } from './quest.service';
-import { MOST_QUESTS } from './quests.data';
+import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
 
 /**
  * The quests that the player is on, and the ones that they can take on, on the Explore tab. The
@@ -25,7 +26,8 @@ import { MOST_QUESTS } from './quests.data';
       align-items: start;
       margin-bottom: 1.25rem;
     }
-    article {
+    article,
+    .gift {
       display: grid;
       gap: 0.625rem;
       padding: 0.75rem;
@@ -66,6 +68,35 @@ import { MOST_QUESTS } from './quests.data';
       font-size: 1.0625rem;
       line-height: 1.45;
     }
+    .gift {
+      margin-bottom: 1.25rem;
+    }
+    .gift h3 {
+      margin: 0;
+    }
+    .gift ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+      gap: 0.125rem 1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    summary {
+      min-height: 2.75rem;
+      align-content: center;
+      cursor: pointer;
+    }
+    .count {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .count progress {
+      flex: 1;
+      min-width: 0;
+    }
     .buttons {
       display: flex;
       flex-wrap: wrap;
@@ -92,7 +123,7 @@ import { MOST_QUESTS } from './quests.data';
               <p class="who">Done, for {{ finished.quest.person.name }}</p>
             </div>
           </div>
-          <blockquote>“{{ texts[finished.quest.id].thanks }}”</blockquote>
+          <blockquote>“{{ textOf(finished.quest).thanks }}”</blockquote>
           <p class="bonus">{{ finished.gained }}</p>
           <div class="buttons">
             <button type="button" (click)="last.set(null)">You’re welcome</button>
@@ -114,7 +145,7 @@ import { MOST_QUESTS } from './quests.data';
                 <p class="who">{{ each.quest.person.name }}, {{ each.quest.person.about }}</p>
               </div>
             </div>
-            <blockquote>“{{ texts[each.id].ask }}”</blockquote>
+            <blockquote>“{{ textOf(each.quest).ask }}”</blockquote>
             <app-quest-needs active [quest]="each.quest" [goals]="each.goals" />
             <div class="gives">
               <span class="caption">You get</span>
@@ -140,6 +171,32 @@ import { MOST_QUESTS } from './quests.data';
         }
       </div>
 
+      <section class="gift">
+        <h3>Thanks from the valleys</h3>
+        <p>
+          Every {{ giftEvery }} quests earn you a permanent bonus, which you keep when you rewrite
+          the myth.
+        </p>
+        <div class="gives">
+          <span class="caption">Next, at {{ nextGiftAt() }} quests</span>
+          <span>{{ nextGift() }}</span>
+        </div>
+        <div class="count">
+          <progress aria-hidden="true" [value]="towardsGift()" [max]="giftEvery"></progress>
+          <span>{{ towardsGift() }} / {{ giftEvery }}</span>
+        </div>
+        @if (gifts().length > 0) {
+          <details>
+            <summary>What you have so far ({{ quests.gifts().length }})</summary>
+            <ul class="bonus">
+              @for (gift of gifts(); track gift) {
+                <li>{{ gift }}</li>
+              }
+            </ul>
+          </details>
+        }
+      </section>
+
       <h3>People who need help</h3>
       <div class="quests">
         @for (each of planner.offers(); track each.quest.id) {
@@ -151,7 +208,7 @@ import { MOST_QUESTS } from './quests.data';
                 <p class="who">{{ each.quest.person.name }}, {{ each.quest.person.about }}</p>
               </div>
             </div>
-            <blockquote>“{{ texts[each.quest.id].ask }}”</blockquote>
+            <blockquote>“{{ textOf(each.quest).ask }}”</blockquote>
             <app-quest-needs [quest]="each.quest" [goals]="each.goals" />
             <div class="gives">
               <span class="caption">You get</span>
@@ -173,8 +230,9 @@ import { MOST_QUESTS } from './quests.data';
       <p class="hint">
         What you do counts from when you take a quest on, and once for every quest that asks for it.
         Research that you know already counts too. Quests have no time limit, and they stay with you
-        when you rewrite the myth. You have done {{ quests.done().length }} of the {{ all }}
-        different quests.
+        when you rewrite the myth. You have done {{ quests.done().length }} of the {{ all }} stories
+        from the valleys. When there are none left that you can do, people come with other jobs, and
+        those never run out.
       </p>
     }
   `,
@@ -184,7 +242,7 @@ export class QuestBoard {
   protected readonly quests = inject(QuestService);
   protected readonly most = MOST_QUESTS;
   protected readonly all = QUESTS.length;
-  protected readonly texts = QUEST_TEXTS;
+  protected readonly giftEvery = GIFT_EVERY;
   /** The quest that the player has just handed in, until they say goodbye. */
   protected readonly last = signal<FinishedQuest | null>(null);
   /** The quest that the player may want to give up. They have to say so twice. */
@@ -197,6 +255,22 @@ export class QuestBoard {
       return { ...each, quest, isReady, reward: this.planner.rewardFor(quest).text };
     }),
   );
+
+  protected readonly towardsGift = computed(() => this.quests.finished() % GIFT_EVERY);
+  protected readonly nextGiftAt = computed(
+    () => this.quests.finished() - this.towardsGift() + GIFT_EVERY,
+  );
+  protected readonly nextGift = computed(() => {
+    const { id, amount } = this.quests.nextGift();
+    return boonText(id, amount);
+  });
+  protected readonly gifts = computed(() =>
+    this.quests.gifts().map(({ id, amount }) => boonText(id, amount)),
+  );
+
+  protected textOf(quest: Quest): QuestText {
+    return QUEST_TEXTS[quest.id] ?? endlessText(quest);
+  }
 
   protected finish(id: string): void {
     this.last.set(this.planner.finish(id));

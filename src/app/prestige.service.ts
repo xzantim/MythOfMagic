@@ -366,6 +366,7 @@ export class PrestigeService {
       ...this.activePairs(),
       { name: 'Momentum', effects: this.momentum.effects() },
       { name: 'Quests', effects: this.quests.effects() },
+      { name: 'Thanks from the valleys', effects: this.quests.giftEffects() },
       {
         name: 'Wide arms',
         effects: { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },

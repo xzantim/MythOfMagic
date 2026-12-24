@@ -1842,6 +1842,13 @@ export function levelProgress(xp: number, levelCap: number): LevelProgress {
   return { level: levelCap, xpIntoLevel, xpNeeded: null };
 }
 
+/** Rounds up to a number with at most two digits that aren't zero, which is easier to remember. */
+export function roundUp(value: number): number {
+  if (value <= 100) return Math.max(1, Math.ceil(value));
+  const unit = 10 ** (Math.floor(Math.log10(value)) - 1);
+  return Math.ceil(value / unit) * unit;
+}
+
 /** Multiplies every amount in a cost, and rounds up to whole numbers. */
 export function scaleAmounts(amounts: Amounts, factor: number): Amounts {
   const scaled: Amounts = {};

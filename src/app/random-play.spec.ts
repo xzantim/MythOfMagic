@@ -25,6 +25,8 @@ import { PerkService } from './perk.service';
 import { PERKS } from './perks.data';
 import { POTIONS, POTION_USES } from './potions.data';
 import { PrestigeService } from './prestige.service';
+import { QuestPlanner } from './quest-planner.service';
+import { QuestService } from './quest.service';
 import { RITUALS } from './rituals.data';
 import { STORES } from './storage.data';
 import { SCHOOLS, STUDIES } from './studies.data';
@@ -119,7 +121,9 @@ describe('Random play', () => {
       const familiars = TestBed.inject(FamiliarService);
       const moments = TestBed.inject(MomentService);
       const perks = TestBed.inject(PerkService);
+      const planner = TestBed.inject(QuestPlanner);
       const prestige = TestBed.inject(PrestigeService);
+      const quests = TestBed.inject(QuestService);
       const story = TestBed.inject(StoryService);
       const wayfaring = TestBed.inject(WayfaringService);
 
@@ -201,6 +205,10 @@ describe('Random play', () => {
         () => game.drawCircle(),
         () => game.give(pick(GIFTS)),
         () => game.perform(pick(RITUALS)),
+        () => withAny(quests.board(), (id) => planner.accept(id)),
+        () => withAny(planner.ready(), (id) => planner.finish(id)),
+        () => random() < 0.3 && withAny(quests.board(), (id) => planner.turnAway(id)),
+        () => random() < 0.1 && withAny(quests.active(), ({ id }) => planner.giveUp(id)),
         () => prestige.raise(pick(STUDIES)),
         () => prestige.makePact(pick(SCHOOLS).id),
         () => perks.learn(pick(PERKS)),
@@ -253,6 +261,11 @@ describe('Random play', () => {
         }
         for (const helper of archaeology.helperIds()) {
           check(!wayfaring.isAway(helper), `${helper} digs and travels at once`);
+        }
+        check(quests.active().length <= 3, 'too many quests');
+        for (const { id, goals } of quests.active()) {
+          const isRight = goals.every(({ amount, done }) => amount >= 0 && done <= amount);
+          check(isRight && !quests.board().includes(id), `the quest ${id} is wrong`);
         }
         const dig = archaeology.dig();
         check(!dig || dig.strokesLeft <= dig.strokes, 'more strokes than at the start');

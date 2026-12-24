@@ -122,7 +122,7 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('craft1', 'Made by hand', 'Craft an item', 1, total('crafted'), 'xp', 1, 'skill XP'),
   earlyDeed('familiar1', 'Good company', 'Find a familiar', 1, ({ familiars }) => familiars, 'xp', 1, 'skill XP'),
   earlyDeed('trip1', 'Safe home', 'Welcome a familiar home from a trip', 1, total('trips'), 'rareFinds', 5, 'chance of rare finds'),
-  earlyDeed('help1', 'Good neighbours', 'Answer a request from the valleys', 1, total('helped'), 'xp', 1, 'skill XP'),
+  earlyDeed('help1', 'Good neighbours', 'Complete a quest', 1, total('helped'), 'xp', 1, 'skill XP'),
   earlyDeed('refine1', 'What the fire left', 'Refine a drop of essence', 1, total('refined'), 'refining', 2, 'essence refined'),
   earlyDeed('brew1', 'Shake well', 'Brew a potion', 1, total('brewed'), 'alchemy', 2, 'potions brewed'),
   earlyDeed('carve1', 'A straight line', 'Carve a rune', 1, total('carved'), 'runecrafting', 2, 'runes carved'),
@@ -173,7 +173,7 @@ export const DEEDS: Deed[] = [
   {
     id: 'help10',
     name: 'Ask at the house on the hill',
-    description: 'Answer 10 requests from the valleys',
+    description: 'Complete 10 quests',
     folios: 2,
     goal: 10,
     have: total('helped'),
@@ -181,7 +181,7 @@ export const DEEDS: Deed[] = [
   {
     id: 'help50',
     name: 'Known in three valleys',
-    description: 'Answer 50 requests from the valleys',
+    description: 'Complete 50 quests',
     folios: 4,
     goal: 50,
     have: total('helped'),

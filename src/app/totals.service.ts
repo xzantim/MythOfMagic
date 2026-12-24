@@ -42,7 +42,7 @@ export const TOTALS: { id: TotalId; name: string }[] = [
   { id: 'caught', name: 'Wandering wisps caught' },
   { id: 'trips', name: 'Trips made by familiars' },
   { id: 'dug', name: 'Digs finished' },
-  { id: 'helped', name: 'Requests answered' },
+  { id: 'helped', name: 'Quests completed' },
   { id: 'rewritten', name: 'Times the myth was rewritten' },
 ];
 

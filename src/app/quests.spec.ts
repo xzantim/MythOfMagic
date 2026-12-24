@@ -1,0 +1,528 @@
+import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { RUINS } from './archaeology.data';
+import { ArchaeologyService } from './archaeology.service';
+import { FamiliarService } from './familiar.service';
+import { FAMILIARS } from './familiars.data';
+import {
+  Amounts,
+  MAGIC_UPGRADES,
+  RESOURCES,
+  SKILLS,
+  TIER_LEVELS,
+  UPGRADES,
+  listAmounts,
+  xpForLevel,
+} from './game.data';
+import { GameService } from './game.service';
+import { MomentService } from './moment.service';
+import { PictureId, partsOf, pictureOf } from './pictures.data';
+import { POTIONS, POTION_USES } from './potions.data';
+import { PrestigeService } from './prestige.service';
+import { QUEST_TEXTS } from './quest-texts.data';
+import { QuestBoard } from './quest-board';
+import { QuestLine } from './quest-line';
+import { QuestPlanner } from './quest-planner.service';
+import { ActiveQuest, QUESTS, QuestService, questOf } from './quest.service';
+import { PEOPLE } from './quest-list.data';
+import { BOONS, BoonId, MOST_BOON, MOST_QUESTS, Need, OFFERS, sizeOf } from './quests.data';
+import { RITUALS } from './rituals.data';
+import { STORES } from './storage.data';
+import { TotalsService } from './totals.service';
+import { ViewState } from './view-state';
+import { PLACES } from './wayfaring.data';
+import { WayfaringService } from './wayfaring.service';
+import { WispService } from './wisp.service';
+
+describe('Quests', () => {
+  let game: GameService;
+  let quests: QuestService;
+  let planner: QuestPlanner;
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+    game = TestBed.inject(GameService);
+    quests = TestBed.inject(QuestService);
+    planner = TestBed.inject(QuestPlanner);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  /** Fills every store as far as it goes, so that the player can pay for what they do. */
+  function stock(): void {
+    const caps = game.caps();
+    const full = Object.fromEntries(
+      RESOURCES.map(({ id }) => [id, Number.isFinite(caps[id]) ? caps[id] : 1_000]),
+    );
+    game.amounts.set(full as ReturnType<GameService['amounts']>);
+  }
+
+  /** Plays the way that somebody would have to get to a level: what they can buy, they have. */
+  function reach(level: number, rewrites: number): void {
+    const save = JSON.parse(game.backup());
+    for (const { id } of SKILLS) save.xp[id] = xpForLevel(level);
+    Object.assign(save.prestige, { rewrites, seals: rewrites, candles: 3 });
+    save.totals.crafted = 1;
+    save.chaptersFinished = level > 40 ? 15 : 0;
+    save.familiars.found = FAMILIARS.slice(0, 1 + Math.floor(level / 15)).map(({ id }) => id);
+    save.wayfaring.seconds = level ** 2 * 100;
+    save.archaeology.ruins = Math.min(RUINS.length, 1 + Math.floor(level / 10));
+    const tier = TIER_LEVELS.filter((least) => least <= level).length;
+    save.storage = {
+      levels: Object.fromEntries(STORES.map(({ id }) => [id, tier + 1])),
+      wardSeconds: 0,
+    };
+    for (const upgrade of UPGRADES) if (upgrade.tier <= tier) save.owned[upgrade.id] = 9;
+    expect(game.restore(JSON.stringify(save))).toBe(true);
+    stock();
+    for (const item of game.nextItems()) game.craft(item);
+    stock();
+    planner.update();
+  }
+
+  /** Does what a need asks for with what a player can tap, until it's done. */
+  function doIt(need: Need, isDone: () => boolean): void {
+    const wisps = TestBed.inject(WispService);
+    const archaeology = TestBed.inject(ArchaeologyService);
+    const wayfaring = TestBed.inject(WayfaringService);
+    const pay = (cost: Amounts) => game.canAfford(cost);
+    const once: Record<Need['kind'], () => unknown> = {
+      give: () => 0,
+      work: () => work(need),
+      train: () => work(need),
+      mana: () => {
+        game.amounts.update((amounts) => ({ ...amounts, mana: 0 }));
+        game.actions.forEach((action) => game.do(action, 100));
+      },
+      learn: () =>
+        game.learn(
+          game.research.find((each) => need.kind === 'learn' && each.id === need.research)!,
+        ),
+      research: () => game.learn(game.learnable()[0]),
+      dig: () => digUp(need.kind === 'dig' ? need.ruin : undefined),
+      sweep: () => digUp(undefined),
+      trip: () => travel(need.kind === 'trip' ? need.place : undefined),
+      trips: () => travel(undefined),
+      ritual: () => {
+        TestBed.inject(PrestigeService).bringCandles(1);
+        game.perform(RITUALS.find(({ id }) => need.kind === 'ritual' && id === need.ritual)!);
+      },
+      wisps: () => {
+        wisps.waiting.set(1);
+        game.catchWisp();
+      },
+      events: () => {
+        TestBed.inject(MomentService).load({ waiting: 'hare', secondsToNext: 100 });
+        game.chooseMoment(0);
+      },
+      craft: () => game.craft(game.nextItems().find((item) => pay(game.craftCost(item)))!),
+      improve: () => game.improve(game.improvable()[0]),
+      enchant: () => {
+        const item = game.usefulItems()[0];
+        const other = game.enchantments.find(
+          (each) =>
+            each.id !== game.enchanted()[item.id]?.id &&
+            pay(game.planEnchantment(item, each)!.cost),
+        );
+        game.enchant(item, other!);
+      },
+      write: () => {
+        const item = game.usefulItems().find(({ slot }) => slot !== 'finger')!;
+        game.write(
+          item,
+          game.words.find((word) => game.canWrite(item, word))!,
+        );
+      },
+      buy: () => game.buy(MAGIC_UPGRADES[0]),
+      store: () => game.expand(STORES.find((store) => pay(game.storeCost(store)))!),
+      empower: () => {
+        for (const upgrade of UPGRADES) {
+          if (game.canEmpower(upgrade)) return game.empower(upgrade);
+        }
+        for (const upgrade of UPGRADES) {
+          const next = game.nextEmpowerment(upgrade);
+          if (next && upgrade.tier <= game.maxTier()) game.buy(upgrade);
+          if (game.canEmpower(upgrade)) return;
+        }
+      },
+      drink: () => {
+        const potion = POTIONS.find(({ id }) => game.amounts()[id] >= 1)!;
+        const use = POTION_USES.find(({ family }) => family === potion.family.id)!;
+        game.usePotion(potion, use);
+        // The effect wears off, so that there's room for the next.
+        vi.advanceTimersByTime(1_000);
+      },
+    };
+    const digUp = (id: string | undefined) => {
+      const ruin = archaeology.ruins().find((each) => !id || each.id === id)!;
+      game.startDig(ruin, false);
+      // With enough strokes the player finds everything. How to do that isn't what this is about.
+      archaeology.dig.update((dig) => dig && { ...dig, strokes: 999, strokesLeft: 999 });
+      for (let turn = 0; turn < 6 && game.dig(); turn++) {
+        for (let tile = 0; tile < 36; tile++) game.strikeAt('trowel', tile);
+      }
+    };
+    const travel = (id: string | undefined) => {
+      const place = PLACES.find((each) => !id || each.id === id)!;
+      const familiar = wayfaring.atHome()[0];
+      game.sendOnTrip(familiar, place, 0.5);
+      vi.setSystemTime(Date.now() + 1_800_000);
+      vi.advanceTimersByTime(200);
+      wayfaring.waiting().forEach((trip) => game.welcomeHome(trip));
+    };
+    const work = ({ kind, ...rest }: Need) => {
+      if (!(kind === 'work' || kind === 'train') || !('skill' in rest)) return;
+      const family = 'family' in rest ? rest.family : null;
+      const task = game.tasks
+        .filter((each) => each.skill === rest.skill && (!family || each.family === family))
+        .filter((each) => game.canStart(each))
+        .sort((a, b) => a.level - b.level)
+        // The second materials count for training only.
+        .filter(({ produces }) => kind === 'train' || !/^(berry|timber|stone)/.test(produces))
+        .at(-1)!;
+      if (game.activeTask() !== task) game.toggleTask(task);
+      vi.setSystemTime(Date.now() + 600_000);
+      vi.advanceTimersByTime(200);
+      stock();
+    };
+    for (let turn = 0; turn < 60 && !isDone(); turn++) {
+      stock();
+      once[need.kind]();
+    }
+  }
+
+  const answer = (id: string) => quests.active().find((each) => each.id === id)!;
+
+  /** Takes a quest on, wherever it is on the board. */
+  function take(id: string): void {
+    quests.board.set([id]);
+    planner.accept(id);
+  }
+
+  it('should have at least 200 different quests, with words for each', () => {
+    expect(QUESTS.length).toBeGreaterThanOrEqual(200);
+    expect(new Set(QUESTS.map(({ id }) => id)).size).toBe(QUESTS.length);
+    expect(new Set(QUESTS.map(({ title }) => title)).size).toBe(QUESTS.length);
+    expect(Object.keys(QUEST_TEXTS).sort()).toEqual(QUESTS.map(({ id }) => id).sort());
+    expect(new Set(Object.values(QUEST_TEXTS).map(({ ask }) => ask)).size).toBe(QUESTS.length);
+    for (const { needs, reward, id } of QUESTS) {
+      expect(needs.length, id).toBeGreaterThanOrEqual(1);
+      expect(needs.length, id).toBeLessThanOrEqual(5);
+      // The same thing twice would hide how much of it somebody wants.
+      const same = needs.map((need) => JSON.stringify({ ...need, minutes: 0, count: 0 }));
+      expect(new Set(same).size, id).toBe(same.length);
+      if (reward.startsWith('boon.')) expect(BOONS[reward.slice(5) as BoonId], id).toBeDefined();
+    }
+    // Every length has its share, so that the rewards do too.
+    for (const size of [0, 1, 2]) {
+      expect(QUESTS.filter((quest) => sizeOf(quest) === size).length).toBeGreaterThan(40);
+    }
+    for (const { picture, name } of PEOPLE) {
+      expect(partsOf(pictureOf(picture as PictureId).shape)?.length, name).toBeGreaterThan(0);
+    }
+  });
+
+  // This plays quests from start to end, with only what the player can tap. Together these play every
+  // one of them. To play them all from each level, which takes a minute, take the filter away.
+  it.each([
+    { level: 12, rewrites: 0, least: 150 },
+    { level: 75, rewrites: 1, least: 220 },
+    { level: 200, rewrites: 7, least: 220 },
+  ])(
+    'should only ask for what the player can do at level $level after $rewrites rewrites',
+    ({ level, rewrites, least }) => {
+      const early = (() => {
+        reach(12, 0);
+        return QUESTS.filter((quest) => planner.isPossible(quest));
+      })();
+      reach(level, rewrites);
+      const start = game.backup();
+      const possible = QUESTS.filter((quest) => planner.isPossible(quest));
+      expect(possible.length).toBeGreaterThanOrEqual(least);
+      const played = possible.filter((quest, index) => {
+        if (level === 12) return true;
+        return level === 75 ? !early.includes(quest) : index % 8 === 0;
+      });
+      for (const { id, needs } of played) {
+        game.restore(start);
+        take(id);
+        needs.forEach((need, index) => {
+          const isDone = () => {
+            const goal = answer(id).goals[index];
+            return planner.have(need, goal) >= goal.amount;
+          };
+          doIt(need, isDone);
+          expect(isDone(), `${id}: ${JSON.stringify(need)}`).toBe(true);
+        });
+        stock();
+        expect(planner.finish(id)?.gained, id).toMatch(/\d|hour/);
+        expect(quests.active(), id).toEqual([]);
+      }
+    },
+    60_000,
+  );
+
+  it('should put four different people on the board once the player has made something', () => {
+    planner.update();
+    expect(planner.isOpen()).toBe(false);
+    expect(quests.board()).toEqual([]);
+    TestBed.inject(TotalsService).count('crafted');
+    planner.update();
+    const people = quests.board().map((id) => questOf(id).person.id);
+    expect(new Set(people).size).toBe(OFFERS);
+    for (const id of quests.board()) expect(planner.isPossible(questOf(id))).toBe(true);
+    const [first] = quests.board();
+    planner.turnAway(first);
+    expect(quests.board().length).toBe(OFFERS);
+    expect(quests.board()).not.toContain(first);
+  });
+
+  it('should let the player take on three at once, as often as they like', () => {
+    reach(30, 1);
+    for (let count = 0; count < MOST_QUESTS; count++) planner.accept(quests.board()[0]);
+    expect(quests.active().length).toBe(MOST_QUESTS);
+    expect(quests.board().length).toBe(OFFERS);
+    planner.accept(quests.board()[0]);
+    expect(quests.active().length).toBe(MOST_QUESTS);
+    // No time goes by here, and still there is always another one.
+    for (let count = 0; count < 300; count++) {
+      const [{ id, goals }] = quests.active();
+      quests.active.update(([first, ...others]) => [
+        { ...first, goals: goals.map((goal) => ({ ...goal, amount: 0 })) },
+        ...others,
+      ]);
+      stock();
+      expect(planner.finish(id)).not.toBeNull();
+      planner.accept(quests.board()[0]);
+      expect(quests.active().length).toBe(MOST_QUESTS);
+    }
+    expect(TestBed.inject(TotalsService).totals().helped).toBe(300);
+    // Everybody goes through their list before anything comes round again.
+    expect(quests.done().length).toBeGreaterThan(190);
+  });
+
+  it('should count what the player does for every quest at once, from when they take it on', () => {
+    reach(30, 1);
+    quests.count({ kind: 'dig', ruin: 'house' });
+    quests.load({ active: [], board: [] });
+    take('geese1');
+    take('well1');
+    const done = () => quests.active().map(({ goals }) => goals.map((goal) => goal.done));
+    expect(done()).toEqual([
+      [0, 0],
+      [0, 0, 0],
+    ]);
+    quests.count({ kind: 'dig', ruin: 'house' });
+    quests.count({ kind: 'dig', ruin: 'mill' });
+    quests.count({ kind: 'dig', ruin: 'mill' }, 9);
+    expect(done()).toEqual([
+      [0, 1],
+      [0, 3, 0],
+    ]);
+  });
+
+  it('should count better materials too, but not worse ones or others', () => {
+    reach(30, 1);
+    take('geese2');
+    const { resource } = answer('geese2').goals[0];
+    expect(resource).toBe('plant5');
+    const gather = (id: 'plant4' | 'plant6' | 'berry6') =>
+      quests.count({ kind: 'work', skill: 'foraging', resource: id });
+    gather('plant4');
+    gather('berry6');
+    expect(answer('geese2').goals[0].done).toBe(0);
+    gather('plant6');
+    expect(answer('geese2').goals[0].done).toBe(1);
+  });
+
+  it('should take the goods once, and give the reward once', () => {
+    reach(30, 1);
+    take('geese1');
+    const archaeology = TestBed.inject(ArchaeologyService);
+    const leads = archaeology.leads();
+    const { resource, amount } = answer('geese1').goals[0];
+    expect(planner.finish('geese1')).toBeNull();
+    quests.count({ kind: 'dig', ruin: 'house' }, 2);
+    game.amounts.update((amounts) => ({ ...amounts, [resource!]: amount - 1 }));
+    expect(planner.finish('geese1')).toBeNull();
+    game.amounts.update((amounts) => ({ ...amounts, [resource!]: amount + 5 }));
+    planner.update();
+    expect(planner.ready()).toEqual(['geese1']);
+    expect(game.log().join()).toContain('Quest ready: Wheezing geese.');
+    expect(planner.finish('geese1')?.gained).toBe('+2 leads');
+    expect(planner.finish('geese1')).toBeNull();
+    expect(game.amounts()[resource!]).toBe(5);
+    expect(archaeology.leads()).toBe(leads + 2);
+  });
+
+  it('should count research that the player has done already', () => {
+    reach(30, 1);
+    const need = questOf('geese9').needs.findIndex(({ kind }) => kind === 'learn');
+    const goal = () => planner.goalsOf(questOf('geese9'))[need];
+    expect(goal().amount).toBe(1);
+    const greenThumb = game.research.find(({ id }) => id === 'greenThumb')!;
+    for (let rank = 0; rank < 30; rank++) {
+      stock();
+      const cost = game.researchCost(greenThumb);
+      if (cost && listAmounts(cost).every(({ id }) => !/1[0-9]|[6-9]$/.test(id))) {
+        game.learn(greenThumb);
+      }
+    }
+    // There is no next rank that a player at level 30 can get the materials for.
+    const rank = game.ranks().greenThumb;
+    expect(rank).toBeGreaterThan(1);
+    expect(goal().amount).toBe(rank);
+    expect(planner.isPossible(questOf('geese9'))).toBe(true);
+    take('geese9');
+    expect(planner.have(questOf('geese9').needs[need], answer('geese9').goals[need])).toBe(rank);
+  });
+
+  it('should add boons to the bonuses until the myth is rewritten, but only so many', () => {
+    reach(45, 0);
+    const prestige = TestBed.inject(PrestigeService);
+    const before = prestige.effects().gathering;
+    for (let count = 0; count < 40; count++)
+      quests.addBoon('gathering', quests.boonStep('gathering', 2));
+    expect(quests.boons().gathering).toBe(MOST_BOON);
+    expect(prestige.effects().gathering).toBeCloseTo(before * (1 + MOST_BOON));
+    expect(prestige.effectSources().map(({ name }) => name)).toContain('Quests');
+    // After that they teach the player something instead.
+    expect(planner.rewardFor(questOf('geese2')).text).toMatch(/XP$/);
+    quests.addBoon('itemCost', 0.05);
+    expect(quests.effects().itemCost).toBeCloseTo(0.95);
+    game.rewrite();
+    expect(quests.boons()).toEqual({});
+    expect(prestige.effects().gathering).toBeCloseTo(before);
+  });
+
+  it('should keep quests through a rewrite, with goals for the first materials again', () => {
+    reach(45, 0);
+    take('geese1');
+    take('fence2');
+    quests.count({ kind: 'dig', ruin: 'house' });
+    const wood = answer('fence2').goals[0];
+    const half = Math.ceil(wood.amount / 2);
+    quests.count({ kind: 'work', skill: 'woodcutting', resource: wood.resource! }, half);
+    game.rewrite();
+    expect(planner.ready()).toEqual([]);
+    planner.update();
+    expect(answer('geese1').goals.map(({ done }) => done)).toEqual([0, 1]);
+    expect(answer('geese1').goals[0].resource).toBe('plant1');
+    const { amount, done, resource } = answer('fence2').goals[0];
+    expect(resource).toBe('log1');
+    expect(done / amount).toBeCloseTo(0.5, 0);
+    expect(done).toBeLessThan(amount);
+  });
+
+  it('should let the player off trips when their familiars rest for a whole telling', () => {
+    reach(45, 0);
+    take('fence1');
+    const isTrip = ({ needs }: { needs: Need[] }) => needs.some(({ kind }) => /^trip/.test(kind));
+    game.rewrite();
+    // As in the telling of the beekeeper.
+    TestBed.inject(FamiliarService).resting.set(true);
+    planner.update();
+    expect(answer('fence1').goals[1]).toEqual({ amount: 0, done: 0 });
+    expect(QUESTS.filter((quest) => planner.isPossible(quest)).some(isTrip)).toBe(false);
+  });
+
+  it('should leave small events out when the player has switched them off', () => {
+    reach(60, 1);
+    TestBed.inject(ViewState).moments.set('off');
+    const possible = QUESTS.filter((quest) => planner.isPossible(quest));
+    expect(possible.some(({ needs }) => needs.some(({ kind }) => kind === 'events'))).toBe(false);
+  });
+
+  it('should keep quests in a save, and leave out what is broken', () => {
+    reach(60, 1);
+    take('geese1');
+    take('fence2');
+    quests.count({ kind: 'dig', ruin: 'house' });
+    quests.addBoon('xp', 0.01);
+    const saved = JSON.parse(JSON.stringify(quests.save()));
+    quests.load(null);
+    expect(quests.active()).toEqual([]);
+    quests.load(saved);
+    expect(quests.save()).toEqual(saved);
+    const broken = {
+      active: [{ id: 'nobody1' }, null, { id: 'geese1', goals: 'x' }] as unknown as ActiveQuest[],
+      board: ['geese1', 'nobody', 'well1', 'well1'],
+      done: 'geese1' as unknown as string[],
+      boons: { xp: -4, gathering: 99, nonsense: 1 } as Record<string, number>,
+    };
+    quests.load(broken);
+    expect(quests.active().map(({ id }) => id)).toEqual(['geese1']);
+    expect(quests.board()).toEqual(['well1']);
+    expect(quests.boons()).toEqual({ gathering: MOST_BOON });
+  });
+
+  it('should turn the requests of an older save into quests', () => {
+    reach(60, 1);
+    const save = JSON.parse(game.backup());
+    delete save.quests;
+    save.requests = {
+      open: [
+        { id: 'wedding', done: [1, 1], goods: { cloth3: 50 } },
+        { id: 'well', done: [3, 0], goods: { ore3: 50 } },
+        { id: 'moon', done: [0, 2], goods: { tonic3: 5 } },
+      ],
+      secondsToNext: 300,
+      recent: [],
+    };
+    expect(game.restore(JSON.stringify(save))).toBe(true);
+    planner.update();
+    expect(quests.active().map(({ id }) => questOf(id).title)).toEqual([
+      'Saturday',
+      'Pennies',
+      'At the full moon',
+    ]);
+    const done = quests.active().map(({ goals }) => goals.map((goal) => goal.done));
+    expect(done).toEqual([
+      [0, 1, 1],
+      [0, 3, 0],
+      [0, 2, 0],
+    ]);
+    for (const { goals } of quests.active()) {
+      for (const { amount } of goals) expect(amount).toBeGreaterThan(0);
+    }
+  });
+
+  it('should show the board, and hand in a quest there', () => {
+    reach(30, 1);
+    quests.load({ board: ['geese1', 'well1', 'kiln1', 'fence1'] });
+    const board = TestBed.createComponent(QuestBoard);
+    const line = TestBed.createComponent(QuestLine);
+    const page: HTMLElement = board.nativeElement;
+    const update = () => {
+      board.detectChanges();
+      line.detectChanges();
+    };
+    const press = (text: string) => {
+      const buttons = [...page.querySelectorAll('button')];
+      buttons.find((each) => each.textContent?.includes(text))!.click();
+      update();
+    };
+    update();
+    expect(page.textContent).toContain(QUEST_TEXTS['geese1'].ask);
+    press('Take it on');
+    expect(quests.active().map(({ id }) => id)).toEqual(['geese1']);
+    expect(line.nativeElement.textContent).toContain('Wheezing geese');
+    quests.count({ kind: 'dig', ruin: 'house' }, 2);
+    update();
+    expect(line.nativeElement.textContent).toContain('Ready');
+    press('Hand it in');
+    expect(page.textContent).toContain(QUEST_TEXTS['geese1'].thanks);
+    expect(quests.active()).toEqual([]);
+
+    // Giving up takes two taps.
+    press('Take it on');
+    press('Give up');
+    expect(quests.active().length).toBe(1);
+    press('Give up, and lose progress');
+    expect(quests.active()).toEqual([]);
+  });
+});

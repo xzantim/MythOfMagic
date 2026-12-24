@@ -8,7 +8,7 @@ export const MOMENTUM = [
   { id: 'dig', name: 'Dig' },
   { id: 'trip', name: 'Trip' },
   { id: 'ritual', name: 'Ritual' },
-  { id: 'request', name: 'Request' },
+  { id: 'request', name: 'Quest' },
 ] as const;
 export type MomentumId = (typeof MOMENTUM)[number]['id'];
 

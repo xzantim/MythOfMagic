@@ -7,7 +7,7 @@ import { TUTORIAL } from './tutorial.data';
 
 export type MagicArea = 'actions' | 'upgrades' | 'potions';
 export type ProcessingArea = 'process' | 'refine' | 'brew' | 'carve';
-export type ExploreArea = 'dig' | 'trips' | 'requests';
+export type ExploreArea = 'dig' | 'trips' | 'quests';
 /** The lines of buildings, and the stores beside them. */
 export type BuildingArea = BuildingLineId | 'stores';
 export type EquipmentArea = 'equipment' | 'crafting' | 'familiars';
@@ -50,7 +50,7 @@ export class ViewState {
     'brew',
     'carve',
   ]);
-  readonly exploreArea = this.remember<ExploreArea>('exploreArea', ['dig', 'trips', 'requests']);
+  readonly exploreArea = this.remember<ExploreArea>('exploreArea', ['dig', 'trips', 'quests']);
   readonly digArea = this.remember<DigArea>('digArea', ['site', 'blueprints', 'finds']);
   readonly digHelper = this.remember<DigHelper>('digHelper', [
     'companion',

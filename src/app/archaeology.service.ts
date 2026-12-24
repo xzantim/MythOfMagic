@@ -33,6 +33,7 @@ import {
 import {
   Dig,
   DigPlan,
+  Helper,
   Tool,
   createDig,
   digByCrew,
@@ -81,7 +82,7 @@ export interface ArchaeologyData {
 }
 
 /** What the player brings along to a dig, besides their tools. */
-export type DigHelp = Pick<DigPlan, 'helper' | 'lit' | 'shown'>;
+export type DigHelp = Pick<DigPlan, 'helper' | 'second' | 'lit' | 'shown'>;
 
 /** The ruins and everything that came out of them. All of it stays when the player rewrites the myth. */
 @Injectable({ providedIn: 'root' })
@@ -131,8 +132,12 @@ export class ArchaeologyService {
     const dig = this.dig();
     return dig !== null && !isOver(dig);
   });
-  /** The familiar that is busy in the dig, if any. */
-  readonly helperId = computed(() => (this.isDigging() ? (this.dig()!.helper?.id ?? null) : null));
+  /** The familiars that are busy in the dig, if any. */
+  readonly helperIds = computed(() =>
+    this.isDigging()
+      ? [this.dig()!.helper, this.dig()!.second].flatMap((each) => (each ? [each.id] : []))
+      : [],
+  );
   /** What the player's path does for their luck. GameService sets it. */
   readonly extraLuck = signal(1);
   /** How many digs in a row the player has found everything in. */
@@ -200,9 +205,14 @@ export class ArchaeologyService {
    * How lucky the player's next dig is with this familiar. The crew's digs don't profit from the
    * player's streak, and no familiar goes with them.
    */
-  luck(rich: boolean, byCrew = false, helper: Dig['helper'] = null): number {
+  luck(
+    rich: boolean,
+    byCrew = false,
+    helper: Helper | null = null,
+    second: Helper | null = null,
+  ): number {
     const luck = luckFor(this.level(), rich, byCrew ? 0 : this.sweeps());
-    return luck * this.extraLuck() * (1 + helpWith({ helper }, 'luck'));
+    return luck * this.extraLuck() * (1 + helpWith({ helper, second }, 'luck'));
   }
 
   /** Follows leads to the next hidden ruin. Returns it, or null if the player can't yet. */
@@ -220,7 +230,7 @@ export class ArchaeologyService {
   start(ruin: Ruin, rich: boolean, help: DigHelp = {}): boolean {
     if (!this.canStart(ruin, rich)) return false;
     if (rich) this.takeLeads(1);
-    this.dig.set(this.plan(ruin, rich, this.luck(rich, false, help.helper), help));
+    this.dig.set(this.plan(ruin, rich, this.luck(rich, false, help.helper, help.second), help));
     this.lastRuin.set(ruin.id);
     return true;
   }
@@ -241,7 +251,7 @@ export class ArchaeologyService {
     const next = strike(dig, tool, tile);
     this.dig.set(next);
     if (!isOver(next)) return null;
-    const luck = this.luck(next.rich, false, next.helper);
+    const luck = this.luck(next.rich, false, next.helper, next.second);
     this.sweeps.update((sweeps) => (isSwept(next) ? sweeps + 1 : 0));
     return this.collect(next, luck);
   }

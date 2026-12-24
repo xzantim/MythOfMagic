@@ -77,6 +77,7 @@ describe('The Waking', () => {
       woken: false,
       omens: 0,
       name: '',
+      thirdSide: false,
     });
   });
 

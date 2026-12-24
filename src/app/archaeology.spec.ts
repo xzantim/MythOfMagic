@@ -140,7 +140,7 @@ describe('The digging game', () => {
   });
 
   it('should not read a broken dig from a save', () => {
-    expect(readDig(small)).toEqual(small);
+    expect(readDig(small)).toEqual({ ...small, second: null });
     expect(readDig(null)).toBeNull();
     expect(readDig({ ...small, ruin: 'castle' })).toBeNull();
     expect(readDig({ ...small, open: [99] })).toBeNull();

@@ -19,7 +19,8 @@ import {
   EXTRA_QUEUE_PLACES,
 } from './challenges.data';
 import { DEEDS, DeedState } from './deeds.data';
-import { Tool } from './dig';
+import { Helper, Tool } from './dig';
+import { REFILL_SECONDS, SWEEP_CANDLE } from './prestige.data';
 import { FamiliarData, FamiliarService } from './familiar.service';
 import { FeedbackService } from './feedback.service';
 import { StrayText } from './lore.data';
@@ -112,6 +113,7 @@ import {
   SHELF_AMOUNT,
   SHELF_MASTERY,
   SIDE_SPEED,
+  SIDE_WORK_SPEED,
   WASTE_RETURNED,
   WORD_USES,
 } from './perks.data';
@@ -160,7 +162,7 @@ import {
   leadChance,
 } from './wayfaring.data';
 import { Trip, WayfaringData, WayfaringService } from './wayfaring.service';
-import { AWAKE, Gift, WAKING_COST, WAKING_LEVEL } from './waking.data';
+import { AWAKE, DOORS, DRAUGHT_LEVEL, Gift, OMENS, WAKING_COST, WAKING_LEVEL } from './waking.data';
 import { WakingData, WakingService } from './waking.service';
 import { MOMENT_LUCK, MOMENT_SECONDS, Moment, MomentChoice, MomentReward } from './moments.data';
 import { MomentData, MomentService } from './moment.service';
@@ -211,8 +213,10 @@ interface SaveData {
   archaeology: ArchaeologyData;
   lore: LoreData;
   storage: StorageData;
-  sideTaskId: TaskId | null;
-  sideElapsed: number;
+  sides: { taskId: TaskId; elapsed: number }[];
+  /** Older saves have one side task, in these two instead. */
+  sideTaskId?: TaskId | null;
+  sideElapsed?: number;
 }
 
 /** A task that waits for its turn, and how many loops to do. null means no limit. */
@@ -387,14 +391,19 @@ export class GameService {
   readonly repeatQueue = signal(false);
   /** True after the player presses Stop, so that the queue doesn't start again by itself. */
   private readonly queuePaused = signal(false);
-  private readonly chosenSideId = signal<TaskId | null>(null);
-  /** The slow task beside the active one, for a player with that perk. It waits when it has to. */
-  readonly sideTaskId = computed(() => (this.perks.has('sideWork') ? this.chosenSideId() : null));
-  readonly sideTask = computed(
-    () => this.tasks.find((task) => task.id === this.sideTaskId()) ?? null,
+  /** How many tasks can run beside the active one. The first seal gives one, and there is a secret. */
+  readonly sidePlaces = computed(
+    () => (this.prestige.hasRule('sideTask') ? 1 : 0) + (this.waking.thirdSide() ? 1 : 0),
   );
-  /** How much of the side task's current loop is done, from 0 up to the task's `seconds`. */
-  readonly sideElapsed = signal(0);
+  private readonly chosenSideIds = signal<TaskId[]>([]);
+  /** The tasks beside the active one. Each waits when it has to. */
+  readonly sideTasks = computed(() =>
+    this.chosenSideIds()
+      .slice(0, this.sidePlaces())
+      .map((id) => this.tasks.find((task) => task.id === id)!),
+  );
+  /** How much of each side task's current loop is done, from 0 up to the task's `seconds`. */
+  readonly sideElapsed = signal<Partial<Record<TaskId, number>>>({});
   /** What the last finished loop gave, such as "+1 Herbs" or "failed". */
   readonly lastResult = signal<string | null>(null);
   /** Total experience in each skill. */
@@ -671,6 +680,8 @@ export class GameService {
   private chaptersLogged = 0;
   /** The lost texts outside the ruins that the player has heard about. */
   private straysLogged: StrayText[] = [];
+  /** The loops that finish now belong to a step of this many seconds, for the race. */
+  private stepSeconds = 0;
   /** Whether the player's path had come to its turn when the game last looked. */
   private turnSeen = false;
   /** How many seals were ready when the game last looked. */
@@ -746,8 +757,10 @@ export class GameService {
       archaeology: this.archaeology.save(),
       lore: this.lore.save(),
       storage: this.storage.save(),
-      sideTaskId: this.chosenSideId(),
-      sideElapsed: this.sideElapsed(),
+      sides: this.chosenSideIds().map((taskId) => ({
+        taskId,
+        elapsed: this.sideElapsed()[taskId] ?? 0,
+      })),
     };
   }
 
@@ -832,6 +845,32 @@ export class GameService {
       this.addLog(`${title}. ${challengeReward}.${more}`);
       this.celebrate('challenge', title, `${challengeReward}.${more}`, true);
     }
+    if (sealsBefore === 0 && this.sidePlaces() > 0) this.tellOfSideTask();
+    this.save();
+  }
+
+  /** Tells the player that they can do two things at once now. */
+  private tellOfSideTask(): void {
+    const text = 'You can run a second task beside the first now. Tap Side on the Gather tab.';
+    this.addLog(text);
+    this.celebrate('side', 'Two tasks at once', text, true);
+  }
+
+  /** Whether the Circle of Doors has a way out that nobody has told the player about. */
+  readonly hasDraught = computed(
+    () =>
+      this.waking.drawn() > DOORS &&
+      !this.waking.thirdSide() &&
+      (OMENS[this.waking.omens() - 1]?.level ?? 0) >= DRAUGHT_LEVEL,
+  );
+
+  /** The secret: one of the player's selves stays behind and works on a third task. */
+  leaveByThirdSide(): void {
+    if (!this.hasDraught()) return;
+    this.waking.thirdSide.set(true);
+    const text = 'One of you stays behind to work, so you can run a third task at once.';
+    this.addLog(`You leave the Circle of Doors by the third side. ${text}`);
+    this.celebrate('third', 'You leave by the third side', text, true);
     this.save();
   }
 
@@ -855,7 +894,7 @@ export class GameService {
     const active = activeId ? [queued(activeId, this.loopsLeft(), this.untilFull())] : [];
     const queue = [...active, ...this.queue()];
     const repeat = this.repeatQueue();
-    const sideId = this.sideTaskId();
+    const sideIds = this.chosenSideIds();
     const { shards } = this.amounts();
 
     return () => {
@@ -873,7 +912,7 @@ export class GameService {
       if (this.perks.has('standingOrders')) {
         this.queue.set(queue.slice(0, this.queuePlaces() + 1)); // the active task has a place too
         this.repeatQueue.set(repeat);
-        this.chosenSideId.set(sideId);
+        this.chosenSideIds.set(sideIds);
       }
       if (this.perks.has('fullShelves')) {
         const known = MATERIALS.filter((id) => this.mastery.level(id) >= SHELF_MASTERY);
@@ -978,24 +1017,30 @@ export class GameService {
   catchWisp(): string | null {
     if (!this.wisps.take()) return null;
     this.totals.count('caught');
-    const gift = this.pickGift();
-    let text: string;
-    const factor = this.wisps.giftFactor();
-    if (gift.kind === 'candle') {
-      this.prestige.addCandle(gift.amount * factor);
-      text = factor === 1 ? 'a quarter of a candle' : 'half a candle';
-    } else {
-      const id = gift.kind === 'mana' ? 'mana' : gift.produces;
-      const amount = gift.amount * factor;
-      this.receive({ [id]: amount });
-      text = `+${describeAmounts({ [id]: amount })}`;
-    }
+    const gifts = this.pickGifts();
+    const text = gifts.map((gift) => this.takeGift(gift)).join(', ');
     this.addLog(`A wandering wisp brings you ${text}.`);
     return text;
   }
 
-  /** Chooses what a wisp brings. It grows with what the player makes, so it stays worth a tap. */
-  private pickGift(): WispGift {
+  /** Takes one thing from a wisp, and describes it. */
+  private takeGift(gift: WispGift): string {
+    const factor = this.wisps.giftFactor();
+    if (gift.kind === 'candle') {
+      this.prestige.addCandle(gift.amount * factor);
+      return factor === 1 ? 'a quarter of a candle' : 'half a candle';
+    }
+    const id = gift.kind === 'mana' ? 'mana' : gift.produces;
+    const amount = gift.amount * factor;
+    this.receive({ [id]: amount });
+    return `+${describeAmounts({ [id]: amount })}`;
+  }
+
+  /**
+   * Chooses what a wisp brings: one thing, or all of them with the last seal. It grows with what the
+   * player makes, so it stays worth a tap.
+   */
+  private pickGifts(): WispGift[] {
     const gifts: WispGift[] = [
       {
         kind: 'mana',
@@ -1016,7 +1061,8 @@ export class GameService {
     if (this.prestige.rewrites() > 0 && this.prestige.secondsToCandle() !== null) {
       gifts.push({ kind: 'candle', amount: WISP_CANDLE });
     }
-    return gifts[Math.floor(Math.random() * gifts.length)];
+    if (this.prestige.hasRule('fullWisps')) return gifts;
+    return [gifts[Math.floor(Math.random() * gifts.length)]];
   }
 
   /** The work that a moment is about: the active task, or else the best one for the same skill. */
@@ -1077,11 +1123,22 @@ export class GameService {
     const moment = this.moments.waiting();
     const choice = moment?.choices[index];
     if (!moment || !choice) return null;
+    this.moments.finish();
+    const { text, gained } = this.makeChoice(moment, choice);
+    if (!this.prestige.hasRule('bothChoices')) return { text, gained };
+    const other = this.makeChoice(moment, moment.choices[1 - index]);
+    return { text, gained: [gained, other.gained].filter(Boolean).join(', ') || null };
+  }
+
+  /** Gives the player what one choice brings. */
+  private makeChoice(
+    moment: Moment,
+    choice: MomentChoice,
+  ): { text: string; gained: string | null } {
     const reward = this.momentReward(moment, choice);
     const { skill } = this.momentTask(moment);
     const { made, xp } = this.momentGains(moment, choice);
     const gained = this.momentText(moment, choice);
-    this.moments.finish();
     if (choice.reward === 'luck' && Math.random() >= MOMENT_LUCK) {
       this.addLog(`${moment.title}. ${choice.badLuck}`);
       return { text: choice.badLuck!, gained: null };
@@ -1143,6 +1200,7 @@ export class GameService {
     const place = PLACES.find(({ id }) => id === trip.place)!;
     const finds = this.takeFinds(place, trip.hours * this.wayfaring.bonus(familiar, place));
     const extra = this.findOnTheWay(this.leadChance(familiar, place, trip.hours));
+    if (this.prestige.hasRule('refills')) this.potions.extend(trip.hours * REFILL_SECONDS);
     const levelBefore = this.wayfaring.level();
     const note = this.wayfaring.welcomeHome(trip);
     this.totals.count('trips');
@@ -1176,20 +1234,29 @@ export class GameService {
     withLead: boolean,
     familiar: Familiar | null = null,
     oil: Potion | null = null,
+    second: Familiar | null = null,
   ): void {
     if (!this.archaeology.canStart(ruin, withLead)) return;
     this.archaeology.extraLuck.set(this.prestige.effects().digLuck);
     if (oil && !this.pay({ [oil.id]: 1 })) return;
-    const comes =
-      familiar &&
-      this.familiars.found().includes(familiar.id) &&
-      !this.wayfaring.isAway(familiar.id);
+    const helper = this.asHelper(familiar);
+    const isPair = this.prestige.hasRule('secondHelper') && second !== familiar;
     this.archaeology.start(ruin, withLead, {
-      helper: comes ? { id: familiar.id, level: this.familiars.level(familiar.id) } : null,
+      helper,
+      second: helper && isPair ? this.asHelper(second) : null,
       lit: oil ? oilTiles(oil.tier) : 0,
       shown: this.prestige.ritualSeconds().thirdEye > 0 ? THIRD_EYE_TILES : 0,
     });
     this.lastHaul.set(null);
+  }
+
+  /** A familiar as it is in a dig, or null if it can't come. */
+  private asHelper(familiar: Familiar | null): Helper | null {
+    const comes =
+      familiar &&
+      this.familiars.found().includes(familiar.id) &&
+      !this.wayfaring.isAway(familiar.id);
+    return comes ? { id: familiar.id, level: this.familiars.level(familiar.id) } : null;
   }
 
   /** Uses a tool on a tile of the dig. */
@@ -1198,7 +1265,13 @@ export class GameService {
     const levelBefore = this.archaeology.level();
     const haul = this.archaeology.strike(tool, tile);
     if (!haul) return;
-    if (dig?.helper) this.familiars.learn(dig.helper.id, LEARNED_FROM_DIG);
+    for (const each of [dig?.helper, dig?.second]) {
+      if (each) this.familiars.learn(each.id, LEARNED_FROM_DIG);
+    }
+    if (dig?.rich && haul.swept && this.prestige.hasRule('sweepCandles')) {
+      this.prestige.addCandle(SWEEP_CANDLE);
+      this.addLog('You found everything, and a quarter of a candle with it.');
+    }
     this.bringHome(haul, levelBefore, dig?.rich ? LEAD_CACHE_HOURS : CACHE_HOURS, false);
     if (dig?.rich && this.prestige.path() === 'archaeologist') this.buildFromFinds();
   }
@@ -1344,8 +1417,8 @@ export class GameService {
     this.storage.load(null);
     this.setActive(null);
     this.lastTask.set(null);
-    this.chosenSideId.set(null);
-    this.sideElapsed.set(0);
+    this.chosenSideIds.set([]);
+    this.sideElapsed.set({});
     this.queue.set([]);
     this.repeatQueue.set(false);
     this.queuePaused.set(false);
@@ -1370,10 +1443,13 @@ export class GameService {
   /** How much of a resource the player gains each second on average, for display. */
   rate(id: ResourceId): number {
     const active = this.activeTask();
-    const side = this.sideTask();
     let rate = this.upgradeRates()[id] ?? 0;
     if (active?.produces === id) rate += this.taskRate(active);
-    if (side?.produces === id && this.canStart(side)) rate += this.taskRate(side) * SIDE_SPEED;
+    this.sideTasks().forEach((side, place) => {
+      if (side.produces === id && this.canStart(side)) {
+        rate += this.taskRate(side) * this.sideSpeed(place);
+      }
+    });
     return rate;
   }
 
@@ -2170,12 +2246,27 @@ export class GameService {
     this.addLog(`${stopping ? 'Stopped' : 'Started'}: ${task.name}.`);
   }
 
-  /** Makes a task the side task, or stops it. It needs no materials yet, because it can wait. */
+  isAside(id: TaskId): boolean {
+    return this.sideTasks().some((task) => task.id === id);
+  }
+
+  /** How fast a side task goes. Only the first one gets quicker with the perk. */
+  private sideSpeed(place: number): number {
+    return place === 0 && this.perks.has('sideWork') ? SIDE_WORK_SPEED : SIDE_SPEED;
+  }
+
+  /**
+   * Makes a task a side task, or stops it. It needs no materials yet, because it can wait. With no
+   * place left it takes that of the oldest one.
+   */
   toggleSideTask(task: Task): void {
-    const stopping = this.sideTaskId() === task.id;
-    if (!this.perks.has('sideWork') || (!stopping && !this.isUnlocked(task))) return;
-    this.chosenSideId.set(stopping ? null : task.id);
-    this.sideElapsed.set(0);
+    const stopping = this.isAside(task.id);
+    if (this.sidePlaces() === 0 || (!stopping && !this.isUnlocked(task))) return;
+    const others = this.sideTasks()
+      .map(({ id }) => id)
+      .filter((id) => id !== task.id);
+    this.chosenSideIds.set(stopping ? others : [...others, task.id].slice(-this.sidePlaces()));
+    this.sideElapsed.update((all) => ({ ...all, [task.id]: 0 }));
     this.addLog(`${stopping ? 'Stopped' : 'Started'} on the side: ${task.name}.`);
   }
 
@@ -2359,9 +2450,13 @@ export class GameService {
       this.untilFull.set(data.untilFull === true);
       this.loopsDone.set(Math.floor(readNumber(data.loopsDone, 0)));
     }
-    const side = this.tasks.find(({ id }) => id === data.sideTaskId);
-    this.chosenSideId.set(side?.id ?? null);
-    this.sideElapsed.set(side ? readNumber(data.sideElapsed, 0) % side.seconds : 0);
+    const oldSide = { taskId: data.sideTaskId, elapsed: data.sideElapsed };
+    const sides = (Array.isArray(data.sides) ? data.sides : [oldSide]).flatMap((side) => {
+      const task = this.tasks.find(({ id }) => id === side?.taskId);
+      return task ? [{ id: task.id, elapsed: readNumber(side.elapsed, 0) % task.seconds }] : [];
+    });
+    this.chosenSideIds.set([...new Set(sides.map(({ id }) => id))].slice(0, this.sidePlaces()));
+    this.sideElapsed.set(Object.fromEntries(sides.map(({ id, elapsed }) => [id, elapsed])));
     this.queue.set(
       (Array.isArray(data.queue) ? data.queue : [])
         .filter((entry) => this.tasks.some(({ id }) => id === entry?.taskId))
@@ -2410,6 +2505,11 @@ export class GameService {
     const news = 'You can wear ten rings at once now, so your best ones are on your fingers.';
     const text = !data.rings && worn.length > 0 ? `${welcome} ${news}` : welcome;
     this.logEntries.set([logEntry(text)]);
+    if (!data.sides && this.sidePlaces() > 0) {
+      const text = 'You can run a second task beside the first now. Tap Side on the Gather tab.';
+      this.addLog(text);
+      this.celebrations.celebrate('side', 'Two tasks at once', text, true);
+    }
     if (!hasNewSkills && this.lowestLevel() > 1) {
       const text =
         'There are two new skills, Alchemy and Runecrafting. You start both at the level of your weakest skill.';
@@ -2672,12 +2772,14 @@ export class GameService {
       );
       const step = Math.min(left, Math.max(0.001, change));
       const isCarver = this.prestige.path() === 'runecrafter' && this.isWorkingOn('runecrafting');
+      this.stepSeconds = step;
       const produced = this.produce(step);
       this.work(step);
-      this.workAside(step);
+      this.sideTasks().forEach((task, place) => this.workAside(task, step, this.sideSpeed(place)));
       this.putAway(produced);
       this.storage.pass(step);
-      this.potions.pass(step);
+      const isStill = this.prestige.hasRule('stillPotions') && this.prestige.isRitualOn();
+      if (!isStill) this.potions.pass(step);
       this.prestige.pass(step, isCarver ? CARVING_CANDLES : 1);
       left -= step;
     } while (left > 0);
@@ -2685,8 +2787,10 @@ export class GameService {
 
   /** Whether one of the player's tasks trains this skill now. */
   private isWorkingOn(skill: SkillId): boolean {
-    const side = this.sideTask();
-    return this.activeTask()?.skill === skill || (side?.skill === skill && this.canStart(side));
+    return (
+      this.activeTask()?.skill === skill ||
+      this.sideTasks().some((side) => side.skill === skill && this.canStart(side))
+    );
   }
 
   /** Moves the active task on, and then the queue if there is time left. */
@@ -2731,14 +2835,14 @@ export class GameService {
     return Math.ceil(room / Math.max(0.01, this.successChance(task) * this.taskYield(task)));
   }
 
-  /** Moves the side task on. Without the materials for a loop it stands still until they come. */
-  private workAside(seconds: number): void {
-    const task = this.sideTask();
-    if (!task || !this.canStart(task)) return;
-    const elapsed = this.sideElapsed() + seconds * this.taskSpeed(task) * SIDE_SPEED;
+  /** Moves a side task on. Without the materials for a loop it stands still until they come. */
+  private workAside(task: Task, seconds: number, speed: number): void {
+    if (!this.canStart(task)) return;
+    const elapsed = (this.sideElapsed()[task.id] ?? 0) + seconds * this.taskSpeed(task) * speed;
     const affordable = this.affordableTimes(task.cost ?? {});
     const loops = Math.min(Math.floor(elapsed / task.seconds), affordable);
-    this.sideElapsed.set(loops < affordable ? elapsed % task.seconds : 0);
+    const rest = loops < affordable ? elapsed % task.seconds : 0;
+    this.sideElapsed.update((all) => ({ ...all, [task.id]: rest }));
     if (loops > 0) this.finishLoops(task, loops, true);
   }
 
@@ -2892,11 +2996,13 @@ export class GameService {
 
   private addXp(skill: SkillId, amount: number): void {
     const levelBefore = this.levels()[skill].level;
+    const xpBefore = this.xp()[skill];
     this.xp.update((xp) => ({ ...xp, [skill]: xp[skill] + amount }));
     const { level } = this.levels()[skill];
     if (level > levelBefore) {
       const name = this.skills.find(({ id }) => id === skill)?.name;
       this.addLog(`${name} is now level ${level}.`);
+      this.race(levelBefore, level, xpBefore, amount);
       const unlocked = this.tasks
         .filter((task) => task.skill === skill && task.level > levelBefore && task.level <= level)
         .map((task) => task.name);
@@ -2907,6 +3013,24 @@ export class GameService {
         unlocked.length > 0,
       );
     }
+  }
+
+  /** Notes the time when a level brings the first skill to a new tier, to race the last telling. */
+  private race(before: number, after: number, xpBefore: number, gained: number): void {
+    TIER_LEVELS.forEach((level, index) => {
+      if (level <= before || level > after) return;
+      // After a while away one step can bring many levels, so work out when in it this one came.
+      const share = Math.min(1, (xpForLevel(level) - xpBefore) / gained);
+      const tier = index + 1;
+      const ahead = this.prestige.reachTier(
+        tier,
+        this.prestige.runSeconds() + this.stepSeconds * share,
+      );
+      if (ahead === null || Math.abs(ahead) < 60) return;
+      const text = `${formatTime(Math.abs(ahead))} ${ahead > 0 ? 'ahead of' : 'behind'} your last telling`;
+      this.addLog(`Tier ${tier}: ${text}.`);
+      this.celebrate('race', `Tier ${tier}`, text);
+    });
   }
 
   /**

@@ -5,6 +5,7 @@ import { GameService } from './game.service';
 import {
   AWAKE,
   CIRCLES,
+  DOORS,
   GIFTS,
   GIFT_REWARD_TEXT,
   Gift,
@@ -87,6 +88,18 @@ import { PictureComponent } from './picture';
     }
     li .bonus {
       font-size: 0.875rem;
+    }
+    /* A button, but only for whoever tries it. */
+    .sign {
+      display: block;
+      min-height: 0;
+      padding: 0;
+      border: none;
+      background: none;
+      box-shadow: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
     }
     .unread {
       color: var(--muted);
@@ -198,7 +211,17 @@ import { PictureComponent } from './picture';
         @if ($index < waking.drawn()) {
           <li>
             <strong>{{ circle.name }}</strong>
-            {{ circle.sign }}
+            @if ($index === doors && game.hasDraught()) {
+              <!-- It looks like the others. Whoever has read the page closely may try it. -->
+              <button type="button" class="sign" (click)="game.leaveByThirdSide()">
+                {{ circle.sign }}
+              </button>
+            } @else {
+              {{ circle.sign }}
+            }
+            @if ($index === doors && waking.thirdSide()) {
+              <span class="bonus">One of you stays behind to work: a third task at once</span>
+            }
             <span class="bonus">{{ circle.rewardText }}</span>
           </li>
         }
@@ -228,6 +251,7 @@ export class WakingPanel {
   protected readonly game = inject(GameService);
   protected readonly waking = inject(WakingService);
   protected readonly circles = CIRCLES;
+  protected readonly doors = DOORS;
   protected readonly gifts = GIFTS;
   protected readonly giftReward = GIFT_REWARD_TEXT;
   protected readonly awake = AWAKE;

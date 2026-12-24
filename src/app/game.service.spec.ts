@@ -1957,15 +1957,15 @@ describe('GameService', () => {
     expect(game.amounts().plant1).toBe(Math.floor(used / 2));
   });
 
-  it('should run a slow side task that waits for its materials', () => {
+  it('should run a side task at half speed that waits for its materials', () => {
     const chop = task('gather.log1');
     game.toggleSideTask(chop);
-    expect(game.sideTask()).toBe(null); // needs the perk
-    learn('sideWork');
+    expect(game.sideTasks()).toEqual([]); // needs the first seal
+    prestige().seals.set(1);
     game.toggleSideTask(chop);
     game.toggleTask(task('gather.plant1'));
     const loop = game.loopSeconds(chop) * 1_000;
-    vi.advanceTimersByTime(loop * 4.8);
+    vi.advanceTimersByTime(loop * 1.8);
     expect(game.amounts().log1).toBe(0);
     vi.advanceTimersByTime(loop * 0.4);
     expect(game.amounts().log1).toBeGreaterThan(0);
@@ -1974,12 +1974,12 @@ describe('GameService', () => {
     game.toggleSideTask(task('process.log1'));
     give({ log1: 0, mana: 1e6 });
     vi.advanceTimersByTime(60_000);
-    expect(game.sideElapsed()).toBe(0);
-    expect(game.sideTaskId()).toBe('process.log1');
+    expect(game.sideElapsed()['process.log1']).toBe(0);
+    expect(game.isAside('process.log1')).toBe(true);
     give({ log1: 100, mana: 1e6 });
     game.save();
     reopenAfter(600_000);
-    expect(game.sideTaskId()).toBe('process.log1');
+    expect(game.isAside('process.log1')).toBe(true);
     expect(game.amounts().plank1).toBeGreaterThan(0);
   });
 
@@ -1993,6 +1993,7 @@ describe('GameService', () => {
     game.enchant(item('staff1'), enchantment('power'));
     game.toggleTask(task('gather.plant2'));
     game.addToQueue(task('gather.log1'), 100);
+    prestige().seals.set(1);
     game.toggleSideTask(task('gather.ore1'));
 
     game.rewrite(null, null, 'staff1');
@@ -2002,7 +2003,7 @@ describe('GameService', () => {
     expect(game.enchantmentName(item('staff1'))).toBe('Power 1');
     expect(game.amounts().plant1).toBe(200);
     expect(game.amounts().cloth1).toBe(0);
-    expect(game.sideTaskId()).toBe('gather.ore1');
+    expect(game.isAside('gather.ore1')).toBe(true);
     vi.advanceTimersByTime(1_000);
     expect(game.activeTaskId()).toBe('gather.log1'); // plant2 waits for its level
     expect(game.queue().map(({ taskId }) => taskId)).toEqual(['gather.plant2']);

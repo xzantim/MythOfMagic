@@ -20,17 +20,42 @@ export interface Seal {
   maxTier: Tier;
   /** What the player gets, for the list of seals. */
   opens: string;
+  /** The rule that changes for ever once this seal is open. */
+  rule: string;
 }
+
+/** How many seals it takes for each of those rules. The other services look at these. */
+export const SEALS_FOR = {
+  sideTask: 1,
+  secondHelper: 2,
+  refills: 3,
+  sweepCandles: 4,
+  stillPotions: 5,
+  bothChoices: 6,
+  fullWisps: 7,
+};
+/** A familiar that comes home makes each potion last this much longer, for each hour of its trip. */
+export const REFILL_SECONDS = 10 * 60;
+/** The share of a candle for finding everything in a dig with a lead. */
+export const SWEEP_CANDLE = 0.25;
 
 /** The seals in order. They are earned, never bought, so nobody can get stuck short of glyphs. */
 export const SEALS: Seal[] = [
-  { level: 41, chapter: 9, levelCap: 99, maxTier: 10, opens: 'Opens the glyph shop' },
+  {
+    level: 41,
+    chapter: 9,
+    levelCap: 99,
+    maxTier: 10,
+    opens: 'Opens the glyph shop',
+    rule: 'You can run a second task beside the first, at half speed.',
+  },
   {
     level: 89,
     chapter: 15,
     levelCap: 115,
     maxTier: 12,
     opens: 'Raises the level limit to 115 and opens tiers 11 and 12',
+    rule: 'Two familiars can help in the same dig.',
   },
   {
     level: 115,
@@ -38,6 +63,7 @@ export const SEALS: Seal[] = [
     levelCap: 130,
     maxTier: 14,
     opens: 'Raises the level limit to 130 and opens tiers 13 and 14',
+    rule: 'When a familiar comes home, the potions you’re using last 10 minutes longer for each hour it was away.',
   },
   {
     level: 130,
@@ -45,6 +71,7 @@ export const SEALS: Seal[] = [
     levelCap: 145,
     maxTier: 17,
     opens: 'Raises the level limit to 145 and opens tiers 15, 16 and 17',
+    rule: 'Finding everything in a dig with a lead gives you a quarter of a candle.',
   },
   {
     level: 145,
@@ -52,6 +79,7 @@ export const SEALS: Seal[] = [
     levelCap: 160,
     maxTier: 20,
     opens: 'Raises the level limit to 160 and opens tiers 18, 19 and 20',
+    rule: 'Your potions don’t run down while a ritual is on.',
   },
   {
     level: 160,
@@ -59,6 +87,7 @@ export const SEALS: Seal[] = [
     levelCap: 175,
     maxTier: 23,
     opens: 'Raises the level limit to 175 and opens tiers 21, 22 and 23',
+    rule: 'In small events, you get what both choices give.',
   },
   {
     level: 175,
@@ -66,6 +95,7 @@ export const SEALS: Seal[] = [
     levelCap: 200,
     maxTier: 27,
     opens: 'Raises the level limit to 200, the highest there is, and opens tiers 24 to 27',
+    rule: 'Wandering wisps bring everything they can, instead of one thing.',
   },
 ];
 

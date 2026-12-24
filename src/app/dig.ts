@@ -22,6 +22,12 @@ export interface Find {
   chipped: boolean;
 }
 
+/** A familiar in a dig, with the level that it had at the start. */
+export interface Helper {
+  id: FamiliarId;
+  level: number;
+}
+
 export interface Dig {
   ruin: RuinId;
   /** Whether the player followed a lead here. Then there is more in the ground. */
@@ -36,7 +42,9 @@ export interface Dig {
   /** Covered tiles that the player can see into, thanks to a familiar, an oil or a ritual. */
   known: number[];
   /** The familiar that came along, with the level that it had at the start. */
-  helper: { id: FamiliarId; level: number } | null;
+  helper: Helper | null;
+  /** A second one, for a player with that seal. Older digs don't have this. */
+  second?: Helper | null;
   /** How many more times the pickaxe takes only one stroke. */
   lightPicks: number;
 }
@@ -135,16 +143,18 @@ export interface DigPlan {
   /** Without pages left to find, their share goes to the other finds. */
   hasPages: boolean;
   hasWonder: boolean;
-  helper?: Dig['helper'];
+  helper?: Helper | null;
+  second?: Helper | null;
   /** How many tiles an oil lights up, whatever is in them. */
   lit?: number;
   /** How many tiles with something in them a ritual shows. */
   shown?: number;
 }
 
-/** How much a dig gets from its familiar's knack, or 0 if that one can't do this. */
-export function helpWith({ helper }: Pick<Dig, 'helper'>, id: KnackId): number {
-  return helper && KNACKS[helper.id].id === id ? KNACKS[helper.id].amount(helper.level) : 0;
+/** How much a dig gets from its familiars' knacks, or 0 if none of them can do this. */
+export function helpWith({ helper, second }: Pick<Dig, 'helper' | 'second'>, id: KnackId): number {
+  const able = [helper, second].find((each) => each && KNACKS[each.id].id === id);
+  return able ? KNACKS[able.id].amount(able.level) : 0;
 }
 
 /** Takes some things from a list by chance, or all of them if there are fewer. */
@@ -198,14 +208,14 @@ function prepare(dig: Dig, { lit = 0, shown = 0 }: DigPlan, random: () => number
  * what it gives.
  */
 export function createDig(ruin: RuinId, plan: DigPlan, random: () => number = Math.random): Dig {
-  const { level, rich, hasPages, hasWonder, helper = null } = plan;
+  const { level, rich, hasPages, hasWonder, helper = null, second = null } = plan;
   const index = ruinIndex(ruin);
   const pick = <T>(list: T[]): T => list[Math.floor(random() * list.length)];
   const wanted: FindKind = hasPages ? 'page' : 'artefact';
   const weightOf = (kind: (typeof FIND_KINDS)[number]) => {
     if (kind.id === 'page' && !hasPages) return 0;
     const weight = rich ? kind.richWeight : kind.weight;
-    return kind.id === wanted ? weight * (1 + helpWith({ helper }, 'pages')) : weight;
+    return kind.id === wanted ? weight * (1 + helpWith({ helper, second }, 'pages')) : weight;
   };
   const all = FIND_KINDS.reduce((sum, kind) => sum + weightOf(kind), 0);
 
@@ -234,9 +244,9 @@ export function createDig(ruin: RuinId, plan: DigPlan, random: () => number = Ma
     { length: 3 + index },
     () => bare.splice(Math.floor(random() * bare.length), 1)[0],
   );
-  const strokes = strokesFor(level, rich) + helpWith({ helper }, 'strokes');
-  const lightPicks = helpWith({ helper }, 'lightPicks');
-  const ground = { ruin, rich, finds, slabs, open: [], known: [], helper, lightPicks };
+  const strokes = strokesFor(level, rich) + helpWith({ helper, second }, 'strokes');
+  const lightPicks = helpWith({ helper, second }, 'lightPicks');
+  const ground = { ruin, rich, finds, slabs, open: [], known: [], helper, second, lightPicks };
   return prepare({ ...ground, strokesLeft: strokes, strokes }, plan, random);
 }
 
@@ -375,14 +385,15 @@ export function readDig(saved: unknown): Dig | null {
   if (!valid) return null;
   // A dig from before familiars could help has none of these.
   const { helper, known, lightPicks } = dig;
-  const isHelper =
-    FAMILIARS.some(({ id }) => id === helper?.id) &&
-    Number.isInteger(helper!.level) &&
-    helper!.level >= 1 &&
-    helper!.level <= MAX_FAMILIAR_LEVEL;
+  const isHelper = (each: Helper | null | undefined) =>
+    FAMILIARS.some(({ id }) => id === each?.id) &&
+    Number.isInteger(each!.level) &&
+    each!.level >= 1 &&
+    each!.level <= MAX_FAMILIAR_LEVEL;
   return {
     ...dig,
-    helper: isHelper ? helper : null,
+    helper: isHelper(helper) ? helper : null,
+    second: isHelper(dig.second) && dig.second!.id !== helper?.id ? dig.second : null,
     known: areTiles(known) ? known : [],
     lightPicks: Number.isInteger(lightPicks) && lightPicks > 0 ? lightPicks : 0,
   };

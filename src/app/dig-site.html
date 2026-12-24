@@ -34,7 +34,7 @@
           @if (dig.rich) {
             <span class="tag">Lead</span>
           }
-          @if (digging(); as familiar) {
+          @for (familiar of digging(); track familiar.id) {
             <span class="tag" [attr.aria-label]="familiar.name + ' is helping'">
               {{ familiar.picture }}
             </span>
@@ -125,6 +125,25 @@
         </label>
         @if (helperKnack(); as text) {
           <p class="extra bonus">{{ text }}</p>
+        }
+        @if (seconds().length > 0) {
+          <label class="choice">
+            And
+            <select
+              [value]="second()?.id ?? 'none'"
+              (change)="chooseSecond($any($event.target).value)"
+            >
+              <option value="none" [selected]="!second()">Nobody else</option>
+              @for (each of seconds(); track each.id) {
+                <option [value]="each.id" [selected]="each === second()">
+                  {{ each.name }}, level {{ familiars.level(each.id) }}
+                </option>
+              }
+            </select>
+          </label>
+          @if (secondKnack(); as text) {
+            <p class="extra bonus">{{ text }}</p>
+          }
         }
       }
       @if (oils().length > 0) {

@@ -7,7 +7,6 @@ import { GameService } from './game.service';
 import { MAX_MASTERY, materialOf } from './mastery.data';
 import { MasteryService } from './mastery.service';
 import { PictureComponent } from './picture';
-import { PerkService } from './perk.service';
 import { Switch } from './switch';
 import { TaskQueue } from './task-queue';
 import { ProcessingArea, QueueLoops, ViewState } from './view-state';
@@ -24,7 +23,6 @@ export class TaskList {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
   protected readonly mastery = inject(MasteryService);
-  protected readonly perks = inject(PerkService);
   protected readonly maxMastery = MAX_MASTERY;
   protected readonly materialOf = materialOf;
   protected readonly names = RESOURCE_NAMES;
@@ -32,14 +30,15 @@ export class TaskList {
 
   /** Whether tapping a task adds it to the queue. Otherwise it starts straight away. */
   protected readonly queueing = computed(() => this.view.tapMode() === 'queue');
-  /** Whether tapping a task makes it the side task. That needs a perk. */
+  /** Whether tapping a task makes it a side task. That needs the first seal. */
   protected readonly aside = computed(
-    () => this.view.tapMode() === 'side' && this.perks.has('sideWork'),
+    () => this.view.tapMode() === 'side' && this.game.sidePlaces() > 0,
   );
-  /** The task whose card stands out: the one that a tap would stop. */
-  protected readonly chosenId = computed(() =>
-    this.aside() ? this.game.sideTaskId() : this.game.activeTaskId(),
-  );
+  /** Whether a task's card stands out: a tap would stop it. */
+  protected isChosen({ id }: Task): boolean {
+    return this.aside() ? this.game.isAside(id) : id === this.game.activeTaskId();
+  }
+
   protected readonly loopChoices: { id: QueueLoops; name: string }[] = [
     { id: '10', name: '×10' },
     { id: '100', name: '×100' },
@@ -111,7 +110,7 @@ export class TaskList {
   /** What tapping a task does, for the bottom of its card. */
   protected hint(task: Task): string {
     if (this.aside()) {
-      return task.id === this.game.sideTaskId() ? 'Tap to stop' : 'Tap to run on the side';
+      return this.game.isAside(task.id) ? 'Tap to stop' : 'Tap to run on the side';
     }
     if (this.queueing()) {
       return this.game.canQueue(task) ? 'Tap to queue' : 'The queue is full';

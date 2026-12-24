@@ -228,6 +228,10 @@ export interface Omen {
   text: string;
 }
 
+/** From here on, the Circle of Doors can be left by a third side. Only an omen hints at it. */
+export const DRAUGHT_LEVEL = 165;
+export const DOORS = CIRCLES.findIndex(({ name }) => name === 'Circle of Doors');
+
 export const OMENS: Omen[] = [
   { level: 6, text: 'You catch yourself drawing the first circle in spilt salt.' },
   { level: 10, text: 'The wisps settle wherever you’re about to look.' },
@@ -264,6 +268,10 @@ export const OMENS: Omen[] = [
   {
     level: 163,
     text: 'In the market they lower their voices as you pass. You can hear them anyway.',
+  },
+  {
+    level: DRAUGHT_LEVEL,
+    text: 'There’s a draught in the book. It’s coming from one of your circles.',
   },
   { level: 167, text: 'You no longer cast a shadow. It’s about somewhere, and seems happy.' },
   { level: 174, text: 'You tried to remember being small. You remembered the sea instead.' },

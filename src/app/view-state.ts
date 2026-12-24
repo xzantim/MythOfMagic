@@ -57,6 +57,11 @@ export class ViewState {
     'none',
     ...FAMILIARS.map(({ id }) => id),
   ]);
+  /** The second familiar in a dig, for a player with that seal. */
+  readonly digSecond = this.remember<FamiliarId | 'none'>('digSecond', [
+    'none',
+    ...FAMILIARS.map(({ id }) => id),
+  ]);
   /** The oil that lights every dig, for as long as the player has some. */
   readonly digOil = this.remember<PotionId | 'none'>('digOil', [
     'none',

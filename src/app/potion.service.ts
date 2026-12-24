@@ -89,6 +89,18 @@ export class PotionService {
     this.secondsLeft.update((all) => ({ ...all, [id]: left + bottles * this.bottleSeconds() }));
   }
 
+  /** Makes every potion that is working last longer, up to the most that the player can drink ahead. */
+  extend(seconds: number): void {
+    this.secondsLeft.update((all) =>
+      Object.fromEntries(
+        Object.entries(all).map(([id, left]) => [
+          id,
+          Math.max(left, Math.min(MOST_POTION_SECONDS, left + seconds)),
+        ]),
+      ),
+    );
+  }
+
   /** Lets some time go by. */
   pass(seconds: number): void {
     const before = this.secondsLeft();

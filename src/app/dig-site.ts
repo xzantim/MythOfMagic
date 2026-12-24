@@ -28,7 +28,7 @@ import {
 } from './archaeology.data';
 import { ArchaeologyService, inText } from './archaeology.service';
 import { Cost } from './cost';
-import { PICK_STROKES, Tool, glimmerAt, pickStrokes } from './dig';
+import { Helper, PICK_STROKES, Tool, glimmerAt, pickStrokes } from './dig';
 import { DigGround } from './dig-ground';
 import { DigHaul } from './dig-haul';
 import { FAMILIARS, Familiar, FamiliarId } from './familiars.data';
@@ -138,10 +138,24 @@ export class DigSite {
     const helper = this.helper();
     return helper && knackText(helper.id, this.familiars.level(helper.id));
   });
-  /** The one that is digging along now. */
-  protected readonly digging = computed(() =>
-    FAMILIARS.find(({ id }) => id === this.game.dig()?.helper?.id),
+  /** Everyone who could be the second one. */
+  protected readonly seconds = computed(() =>
+    this.prestige.hasRule('secondHelper') && this.helper()
+      ? this.helpers().filter((each) => each !== this.helper())
+      : [],
   );
+  protected readonly second = computed<Familiar | null>(
+    () => this.seconds().find(({ id }) => id === this.view.digSecond()) ?? null,
+  );
+  protected readonly secondKnack = computed(() => {
+    const second = this.second();
+    return second && knackText(second.id, this.familiars.level(second.id));
+  });
+  /** The ones that are digging along now. */
+  protected readonly digging = computed(() => {
+    const dig = this.game.dig();
+    return FAMILIARS.filter(({ id }) => id === dig?.helper?.id || id === dig?.second?.id);
+  });
   protected readonly oils = computed(() =>
     POTIONS.filter(({ id, family }) => family.id === 'wood' && this.game.amounts()[id] >= 1),
   );
@@ -201,16 +215,20 @@ export class DigSite {
   }
 
   protected luck(rich: boolean): number {
-    return this.archaeology.luck(rich, false, this.asHelper());
+    const [helper, second] = [this.helper(), this.second()].map((each) => this.asHelper(each));
+    return this.archaeology.luck(rich, false, helper, second);
   }
 
-  private asHelper(): { id: FamiliarId; level: number } | null {
-    const helper = this.helper();
-    return helper && { id: helper.id, level: this.familiars.level(helper.id) };
+  private asHelper(familiar: Familiar | null): Helper | null {
+    return familiar && { id: familiar.id, level: this.familiars.level(familiar.id) };
   }
 
   protected chooseHelper(id: string): void {
     this.view.digHelper.set(id as DigHelper);
+  }
+
+  protected chooseSecond(id: string): void {
+    this.view.digSecond.set(id as FamiliarId | 'none');
   }
 
   protected chooseOil(id: string): void {
@@ -224,7 +242,7 @@ export class DigSite {
 
   protected start(withLead: boolean): void {
     this.chosenTool.set('trowel');
-    this.game.startDig(this.ruin(), withLead, this.helper(), this.oil());
+    this.game.startDig(this.ruin(), withLead, this.helper(), this.oil(), this.second());
     // Brings the whole ground onto a phone's screen, once Angular has drawn it. The tests have no
     // real screen to scroll.
     afterNextRender(

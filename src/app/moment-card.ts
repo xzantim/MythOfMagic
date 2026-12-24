@@ -2,6 +2,7 @@ import { Component, ElementRef, effect, inject, signal, viewChild } from '@angul
 import { GameService } from './game.service';
 import { MomentService } from './moment.service';
 import { Moment } from './moments.data';
+import { PrestigeService } from './prestige.service';
 
 /** A small button that says that something has happened, and the dialog that it opens. */
 @Component({
@@ -126,6 +127,9 @@ import { Moment } from './moments.data';
             <button type="button" (click)="shown.set(null)">Back to work</button>
           } @else {
             <p>{{ moment.text }}</p>
+            @if (prestige.hasRule('bothChoices')) {
+              <p class="bonus">You get what both choices give.</p>
+            }
             <div class="choices">
               @for (choice of moment.choices; track choice.name) {
                 <button type="button" (click)="outcome.set(game.chooseMoment($index))">
@@ -142,6 +146,7 @@ import { Moment } from './moments.data';
 })
 export class MomentCard {
   protected readonly game = inject(GameService);
+  protected readonly prestige = inject(PrestigeService);
   protected readonly moments = inject(MomentService);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   /** The one in the dialog. It stays there after the choice, to show what came of it. */

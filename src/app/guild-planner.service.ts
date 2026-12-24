@@ -8,13 +8,19 @@ import {
   GuildPart,
   MOST_PART_RANKS,
   fitNeed,
+  Topic,
+  TopicKey,
   guildOf,
   paceFor,
 } from './guilds.data';
+import { LoreService } from './lore.service';
 import { MomentumService } from './momentum.service';
 import { PrestigeService } from './prestige.service';
 import { QuestPlanner } from './quest-planner.service';
 import { boonText } from './quests.data';
+import { CHAPTERS } from './story.data';
+import { StoryService } from './story.service';
+import { WakingService } from './waking.service';
 import { FeedbackService } from './feedback.service';
 
 /** How often to look whether the next part can open, in milliseconds. */
@@ -41,6 +47,9 @@ export class GuildPlanner {
   private readonly prestige = inject(PrestigeService);
   private readonly momentum = inject(MomentumService);
   private readonly feedback = inject(FeedbackService);
+  private readonly lore = inject(LoreService);
+  private readonly story = inject(StoryService);
+  private readonly waking = inject(WakingService);
 
   /** The levels of all the player's skills together. */
   readonly totalLevel = computed(() => {
@@ -67,6 +76,15 @@ export class GuildPlanner {
   readonly progress = computed(() => {
     const active = this.guilds.active();
     return active ? this.planner.progress(this.guilds.needs(), active.goals) : 0;
+  });
+
+  /** What the player knows enough about to ask their guild. */
+  readonly topics = computed<Topic[]>(() => {
+    const guild = this.guilds.current();
+    if (!guild) return [];
+    const ranks = this.guilds.ranks()[guild.id];
+    const told = ranks.filter((times) => times > 0).length;
+    return guild.topics.filter(({ after, stories }) => told >= stories && this.knows(after));
   });
 
   /**
@@ -99,6 +117,13 @@ export class GuildPlanner {
       }
     }
     this.known = now;
+  }
+
+  private knows(key: TopicKey): boolean {
+    if (key === 'woken') return this.waking.woken();
+    if ('ruin' in key) return this.lore.missing(key.ruin) === 0;
+    if ('circles' in key) return this.waking.drawn() >= key.circles;
+    return CHAPTERS.slice(0, this.story.finished()).some(({ title }) => title === key.chapter);
   }
 
   /** Opens the next part once the player's skills are high enough and they can do all of it. */
@@ -144,6 +169,7 @@ export class GuildPlanner {
     if (!this.game.pay(this.planner.goodsOf(this.guilds.needs(), active.goals))) return null;
     const index = this.guilds.part();
     const gained = this.rewardText(guild.id, index);
+    const hadAll = this.hasEveryLine();
     this.guilds.finish();
     this.momentum.add('request');
     this.feedback.gained(gained);
@@ -151,10 +177,20 @@ export class GuildPlanner {
     if (this.guilds.isLineDone()) {
       this.game.addLog(`You’ve finished the quest line of ${inSentence(guild.name)}.`);
     }
+    if (this.hasEveryLine() && !hadAll) {
+      const text = 'Read what they found under Lost texts, on the Story tab.';
+      this.game.addLog(`All five guilds have sat down to supper together. ${text}`);
+      this.game.celebrate('lore', 'All five guilds sit down together', text, true);
+    }
     this.known = null; // the next part may be ready at once, and the player is looking at it
     this.update();
     this.game.save();
     return { guild, index, part, gained };
+  }
+
+  /** Whether the player has ever finished the quest line of every guild. */
+  private hasEveryLine(): boolean {
+    return Object.values(this.guilds.lines()).every((lines) => lines > 0);
   }
 
   /** What a part would give now. */

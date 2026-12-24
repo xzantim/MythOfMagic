@@ -128,7 +128,7 @@ export class Story {
   protected readonly areas = computed<{ id: StoryArea; name: string }[]>(() => [
     { id: 'chapters', name: this.story.hasNew() ? 'Story •' : 'Story' },
     { id: 'waking', name: this.game.canDraw() || this.game.canWake() ? 'Waking •' : 'Waking' },
-    ...(this.lore.found().length > 0
+    ...(this.lore.count() > 0
       ? [{ id: 'lore' as const, name: this.lore.hasNew() ? 'Lost texts •' : 'Lost texts' }]
       : []),
     { id: 'deeds', name: this.prestige.hasNewDeeds() ? 'Deeds •' : 'Deeds' },

@@ -1,3 +1,4 @@
+import type { RuinId } from './archaeology.data';
 import type { PictureId } from './pictures.data';
 import {
   Gift,
@@ -56,7 +57,23 @@ export interface Guild {
   focus: string;
   picture: PictureId;
   parts: GuildPart[];
+  /** What the player can ask the speaker about while they are in the guild. */
+  topics: Topic[];
 }
+
+/** Something to ask a guild about. What they say is in guild-stories.data.ts. */
+export interface Topic {
+  id: string;
+  /** What the player asks about, after the word "about". */
+  about: string;
+  /** What the player must have found out first, so that nobody gives the story away. */
+  after: TopicKey;
+  /** How many of the guild's own stories they must have heard, when the answer builds on those. */
+  stories: number;
+}
+
+/** Every text from a ruin, a number of circles, a finished chapter or the Waking itself. */
+export type TopicKey = { ruin: RuinId } | { circles: number } | { chapter: string } | 'woken';
 
 /** How often the bonus of the same part adds up, over several tellings. */
 export const MOST_PART_RANKS = 3;
@@ -103,6 +120,16 @@ const part = (title: string, bonus: Gift, ...needs: (GuildNeed | Need)[]): Guild
 });
 /** Something that not everybody can do in every telling, and what to do then. */
 const or = (need: Need, instead: Need): GuildNeed => ({ need, instead });
+const topic = (id: string, about: string, after: TopicKey, stories = 0): Topic => ({
+  id,
+  about,
+  after,
+  stories,
+});
+/** Every guild has something to say about these two. */
+const aboutKeeper = (stories: number): Topic =>
+  topic('keeper', 'the one who did the Waking before', { chapter: 'Whose dream it is' }, stories);
+const aboutNow = (stories: number): Topic => topic('awake', 'how things are now', 'woken', stories);
 const plus = (id: Gift['id'], percent: number): Gift => ({ id, amount: percent / 100 });
 
 /**
@@ -138,6 +165,13 @@ export const GUILDS: Guild[] = [
         give('plants', 'raw', 4),
       ),
     ],
+    topics: [
+      topic('aldery', 'Nan Aldery', { ruin: 'house' }, 2),
+      topic('mill', 'the Mill Company', { ruin: 'mill' }, 3),
+      topic('weather', 'the rain', { circles: 5 }),
+      aboutKeeper(0),
+      aboutNow(0),
+    ],
   },
   {
     id: 'builders',
@@ -171,6 +205,13 @@ export const GUILDS: Guild[] = [
         give('metals', 'made', 6),
       ),
     ],
+    topics: [
+      topic('vell', 'Corin Vell', { ruin: 'kilns' }, 1),
+      topic('teasel', 'Orla Teasel', { ruin: 'hall' }, 5),
+      topic('floorboards', 'your floorboards', { circles: 6 }),
+      aboutKeeper(0),
+      aboutNow(6),
+    ],
   },
   {
     id: 'rangers',
@@ -198,6 +239,13 @@ export const GUILDS: Guild[] = [
         train('foraging', 9),
         train('woodcutting', 4),
       ),
+    ],
+    topics: [
+      topic('holloway', 'Perrin Holloway', { ruin: 'milestone' }, 3),
+      topic('marrin', 'Hale Marrin', { ruin: 'barrow' }, 5),
+      topic('doors', 'being in three places', { circles: 7 }),
+      aboutKeeper(4),
+      aboutNow(6),
     ],
   },
   {
@@ -237,6 +285,13 @@ export const GUILDS: Guild[] = [
         mana(15),
       ),
     ],
+    topics: [
+      topic('finch', 'Aldous Finch', { ruin: 'observatory' }, 2),
+      topic('hearth', 'the lamps', { circles: 4 }, 1),
+      topic('sleep', 'not sleeping', { circles: 8 }, 5),
+      aboutKeeper(5),
+      aboutNow(5),
+    ],
   },
   {
     id: 'scholars',
@@ -270,8 +325,19 @@ export const GUILDS: Guild[] = [
         or(research(1), train('runecrafting', 5)),
       ),
     ],
+    topics: [
+      topic('list', 'the list in the archive', { ruin: 'archive' }, 3),
+      topic('workshop', 'the first workshop', { ruin: 'workshop' }),
+      topic('names', 'what things are called', { circles: 3 }),
+      aboutKeeper(2),
+      aboutNow(2),
+    ],
   },
 ];
 
 export const PARTS = 6;
+/** The ids of what the guilds have to tell. The words are in guild-stories.data.ts. */
+export const storyId = (guild: GuildId, part: number): string => `guild.${guild}.${part}`;
+export const ALL_GUILDS_STORY_ID = 'guild.all';
+export const topicId = (guild: GuildId, topic: string): string => `talk.${guild}.${topic}`;
 export const guildOf = (id: GuildId): Guild => GUILDS.find((guild) => guild.id === id)!;

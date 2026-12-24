@@ -5,11 +5,12 @@ import { LostText, RUIN_TEXTS, RUNE_TEXTS, STRAY_TEXTS } from './lore.data';
 import { LoreService } from './lore.service';
 import { MAKERS } from './makers.data';
 import { PrestigeService } from './prestige.service';
+import { GuildStories } from './guild-stories';
 import { LostTextView } from './lost-text-view';
 
 /** Everything that the player has found of those who tried the Waking before them. */
 @Component({
-  imports: [LostTextView],
+  imports: [GuildStories, LostTextView],
   selector: 'app-lost-texts',
   styles: `
     section {
@@ -27,10 +28,10 @@ import { LostTextView } from './lost-text-view';
     }
   `,
   template: `
-    <h2>Lost texts: {{ lore.found().length }} of {{ lore.total }}</h2>
+    <h2>Lost texts: {{ lore.count() }} of {{ lore.total }}</h2>
     <p class="hint">
       Others had the book before you. What they left behind is in the ruins, on the runes you carve
-      and in a few places you wouldn’t think to look.
+      and in a few places you wouldn’t think to look. The guilds have kept some of it too.
     </p>
     @for (place of places(); track place.name) {
       <section>
@@ -47,6 +48,18 @@ import { LostTextView } from './lost-text-view';
           <app-lost-text [text]="place.page" />
         }
       </section>
+    }
+    @if (lore.guildStories().length > 0) {
+      <!-- The browser fetches this part, with all its words, the first time that it is needed. -->
+      @defer (on immediate) {
+        <app-guild-stories />
+      } @placeholder {
+        <p class="hint">You ask round the guilds.</p>
+      } @error {
+        <p class="hint">
+          The stories from the guilds didn’t arrive. Reload the page and try again.
+        </p>
+      }
     }
   `,
 })

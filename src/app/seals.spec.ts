@@ -7,6 +7,7 @@ import { FamiliarService } from './familiar.service';
 import { SKILLS, SkillId, TaskId, xpForLevel } from './game.data';
 import { GameService } from './game.service';
 import { MomentService } from './moment.service';
+import { PerkService } from './perk.service';
 import { POTIONS, POTION_USES } from './potions.data';
 import { PotionService } from './potion.service';
 import { SEALS, SEALS_FOR } from './prestige.data';
@@ -143,6 +144,19 @@ describe('Seals and side tasks', () => {
     expect(potionLeft()).toBeLessThan(before);
   });
 
+  it('should not take tiny steps for a potion that stands still and is almost empty', () => {
+    prestige.seals.set(5);
+    prestige.rewrites.set(5);
+    brew();
+    TestBed.inject(PotionService).secondsLeft.set({ plants: 0.001 });
+    prestige.perform(RITUALS[0]);
+    const pass = vi.spyOn(prestige, 'pass');
+    vi.setSystemTime(Date.now() + 3_600_000);
+    vi.advanceTimersByTime(100);
+    expect(pass.mock.calls.length).toBeLessThan(10);
+    expect(potionLeft()).toBeUndefined();
+  });
+
   it('should give what both choices give with the sixth seal', () => {
     game.toggleTask(task('gather.plant1'));
     const moments = TestBed.inject(MomentService);
@@ -165,6 +179,18 @@ describe('Seals and side tasks', () => {
     expect(text).toContain('Mana');
     expect(text).toContain('Herbs');
     expect(text).toContain('candle');
+  });
+
+  it('should say how much of a candle a wisp brings', () => {
+    prestige.seals.set(7);
+    prestige.rewrites.set(7);
+    prestige.maker.set('beekeeper');
+    const wisps = TestBed.inject(WispService);
+    TestBed.inject(PerkService).learned.set(['brighterLure']);
+    prestige.candles.set(0);
+    wisps.waiting.set(1);
+    expect(game.catchWisp()).toContain('a whole candle');
+    expect(prestige.candles()).toBeCloseTo(1);
   });
 
   it('should race the last telling', () => {

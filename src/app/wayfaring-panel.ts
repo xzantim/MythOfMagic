@@ -121,7 +121,8 @@ import { Trip, WayfaringService } from './wayfaring.service';
             is back from {{ inText(where(trip.place)) }}.
           } @else {
             has gone to {{ inText(where(trip.place)) }}. Back in
-            {{ trip.secondsLeft < 60 ? 'less than a minute' : (trip.secondsLeft | time) }}.
+            @let left = trip.secondsLeft / game.tripSpeed();
+            {{ left < 60 ? 'less than a minute' : (left | time) }}.
           }
         </p>
         @if (trip.secondsLeft === 0) {
@@ -142,7 +143,11 @@ import { Trip, WayfaringService } from './wayfaring.service';
     }
 
     @if (wayfaring.trips().length < wayfaring.most()) {
-      @if (wayfaring.atHome().length === 0) {
+      @if (familiars.resting()) {
+        <p class="hint">
+          Your familiars are staying at home in this telling, so nobody can go on a trip.
+        </p>
+      } @else if (wayfaring.atHome().length === 0) {
         <p class="hint">
           Any familiar you leave at home can go on trips for you. Find another one, or leave the one
           travelling with you behind, under Familiars on the Equipment tab.
@@ -210,8 +215,10 @@ import { Trip, WayfaringService } from './wayfaring.service';
             @if (tonic(); as chosen) {
               <span>
                 Back {{ tonicSaves(chosen.tier) | percent }} sooner, in
-                {{ hours() * 3600 * (1 - tonicSaves(chosen.tier)) | time }}
+                {{ (hours() * 3600 * (1 - tonicSaves(chosen.tier))) / game.tripSpeed() | time }}
               </span>
+            } @else if (game.tripSpeed() > 1) {
+              <span>Back in {{ (hours() * 3600) / game.tripSpeed() | time }}</span>
             }
           </div>
           @if (tonic(); as chosen) {

@@ -338,6 +338,14 @@ const START_EQUIPPED: Equipped = {
   charm: null,
 };
 const START_IMPROVEMENTS = zeroForEach(ITEMS);
+/** What a wisp's part of a candle is called: a quarter, or more if something doubles its gifts. */
+const CANDLE_SHARES: Record<number, string> = {
+  0.25: 'a quarter of a candle',
+  0.5: 'half a candle',
+  1: 'a whole candle',
+};
+/** The materials of one kind have the same id but for the tier: plant1, plant2 and so on. */
+const KIND_OF = new Map(MATERIALS.map((id) => [id, id.replace(/\d+$/, '')]));
 const START_LOG = 'A wisp drifts in from the dark...';
 
 /** Holds all the game's state. Components read the signals and call methods such as buy(). */
@@ -710,6 +718,9 @@ export class GameService {
   private turnSeen = false;
   /** How many seals were ready when the game last looked. */
   private sealsSeen = 0;
+  /** True inside advance(). Then everything writes in one copy of the amounts: see changeAmounts(). */
+  private isAdvancing = false;
+  private draft: Record<ResourceId, number> | null = null;
   /** True while the game catches up on time that the player didn't see. */
   private catchingUp = false;
 
@@ -1097,7 +1108,7 @@ export class GameService {
     const factor = this.wisps.giftFactor() * this.byHand();
     if (gift.kind === 'candle') {
       this.prestige.addCandle(gift.amount * factor);
-      return ['a quarter of a candle', 'half a candle', 'a whole candle'][Math.log2(factor)];
+      return CANDLE_SHARES[gift.amount * factor] ?? 'some of a candle';
     }
     const id = gift.kind === 'mana' ? 'mana' : gift.produces;
     const amount = gift.amount * factor;
@@ -1234,13 +1245,21 @@ export class GameService {
     return this.wayfaring.level() >= level && (!needsRewrite || this.prestige.rewrites() > 0);
   }
 
+  /** How many times as fast as usual familiars travel now. */
+  readonly tripSpeed = computed(
+    () =>
+      this.prestige.effects().trips *
+      (this.prestige.ritualSeconds().moonwell > 0 ? MOONWELL_TRIPS : 1),
+  );
+
   /** Sends a familiar on a trip. A tonic, if the player gives it one, makes it quicker. */
   sendOnTrip(familiar: Familiar, place: Place, hours: number, tonic: Potion | null = null): void {
     if (!this.canVisit(place) || !this.wayfaring.canSend(familiar, place)) return;
     if (tonic && !this.pay({ [tonic.id]: tonicBottles(hours) })) return;
     const saved = tonic ? tonicSaves(tonic.tier) : 0;
     this.wayfaring.send(familiar, place, hours, saved);
-    const time = tonic ? formatTime(hours * 3_600 * (1 - saved)) : describeHours(hours);
+    const speed = (1 - saved) / this.tripSpeed();
+    const time = speed === 1 ? describeHours(hours) : formatTime(hours * 3_600 * speed);
     this.addLog(`${familiar.name} sets off on a trip, and will be back in ${time}.`);
   }
 
@@ -1915,17 +1934,26 @@ export class GameService {
     );
   }
 
+  /**
+   * The way that a potion is working already, for an Alchemist who has it on: there it works in both
+   * ways, so more of it adds time whichever use they pick. For everyone else it's the use they pick.
+   */
+  useOf(potion: Potion, use: PotionUse): PotionUse {
+    const active = this.potions.active()[potion.family.id];
+    return this.prestige.path() === 'alchemist' && active?.potion === potion ? active.use : use;
+  }
+
   /** How many bottles a tap uses: fewer than asked if the player has no more, or has enough for hours. */
   bottlesToUse(potion: Potion, use: PotionUse, wanted: number): number {
     const inStock = this.affordableTimes({ [potion.id]: 1 });
-    return Math.min(wanted, inStock, this.potions.room(potion, use));
+    return Math.min(wanted, inStock, this.potions.room(potion, this.useOf(potion, use)));
   }
 
   /** Uses some bottles of a potion. */
   usePotion(potion: Potion, use: PotionUse, bottles = 1): void {
     const count = this.bottlesToUse(potion, use, bottles);
     if (count < 1 || !this.pay({ [potion.id]: count })) return;
-    this.potions.drink(potion, use, count);
+    this.potions.drink(potion, this.useOf(potion, use), count);
     this.feedback.gained(use.text);
     this.addLog(`Used: ${describeAmounts({ [potion.id]: count })}, ${use.name}.`);
   }
@@ -2690,6 +2718,7 @@ export class GameService {
     this.straysLogged = this.lore.strays();
     this.chaptersLogged = this.story.finished();
     this.sealsSeen = this.sealsReady();
+    this.turnSeen = this.prestige.canTurn(this.lowestLevel());
 
     this.lastTick = readNumber(data.savedAt, Date.now());
     this.lastSaved.set(this.lastTick);
@@ -2945,13 +2974,28 @@ export class GameService {
   private advance(seconds: number): void {
     this.wisps.pass(seconds);
     this.requests.pass(seconds);
+    this.isAdvancing = true;
+    try {
+      this.playThrough(seconds);
+    } finally {
+      this.isAdvancing = false;
+      // A fresh copy, so that Angular sees everything that has changed since the first one.
+      if (this.draft) this.amounts.set(Object.assign({}, this.draft));
+      this.draft = null;
+    }
+  }
+
+  private playThrough(seconds: number): void {
     let left = seconds;
     do {
+      // A potion that stands still doesn't end. Without this, one with hardly any time left would cut
+      // hours away into steps as short as that.
+      const isStill = this.prestige.hasRule('stillPotions') && this.prestige.isRitualOn();
       // Never less than a millisecond, so that rounding can't make this go on for ever.
       const change = Math.min(
         this.prestige.secondsToChange(),
         this.storage.secondsToChange(),
-        this.potions.secondsToChange(),
+        isStill ? Infinity : this.potions.secondsToChange(),
       );
       const step = Math.min(left, Math.max(0.001, change));
       const isCarver = this.prestige.path() === 'runecrafter' && this.isWorkingOn('runecrafting');
@@ -2962,7 +3006,6 @@ export class GameService {
       this.sideTasks().forEach((task, place) => this.workAside(task, step, this.sideSpeed(place)));
       this.putAway(produced);
       this.storage.pass(step);
-      const isStill = this.prestige.hasRule('stillPotions') && this.prestige.isRitualOn();
       if (!isStill) this.potions.pass(step);
       this.prestige.pass(step, isCarver ? CARVING_CANDLES : 1);
       left -= step;
@@ -2971,11 +3014,10 @@ export class GameService {
 
   /** Brings the next lead and the familiars on trips closer. Rituals change how fast that goes. */
   private passOutside(seconds: number): void {
-    const { leads, trips, digLuck } = this.prestige.effects();
+    const { leads, digLuck } = this.prestige.effects();
     this.archaeology.extraLuck.set(digLuck);
     this.archaeology.pass(seconds * leads);
-    const moonlit = this.prestige.ritualSeconds().moonwell > 0 ? MOONWELL_TRIPS : 1;
-    for (const { id, name, picture } of this.wayfaring.pass(seconds * moonlit * trips)) {
+    for (const { id, name, picture } of this.wayfaring.pass(seconds * this.tripSpeed())) {
       this.addLog(`${name} is back from a trip. See what it found on the Explore tab.`);
       this.celebrate(
         `trip.${id}`,
@@ -3142,12 +3184,12 @@ export class GameService {
   private taughtBy(task: Task): MaterialId {
     const id = materialOf(task);
     if (!this.perks.has('oldHand') || this.mastery.level(id) < MAX_MASTERY) return id;
-    // The materials of one kind have the same id but for the tier: plant1, plant2 and so on.
-    const kind = (each: string) => each.replace(/\d+$/, '');
-    const tier = (each: string) => Number(each.slice(kind(each).length));
+    const kind = KIND_OF.get(id)!;
+    const tier = (each: string) => Number(each.slice(kind.length));
+    // This runs for every loop, so the slowest question comes last.
     const others = MATERIALS.filter(
       (each) =>
-        kind(each) === kind(id) && this.isMet(each) && this.mastery.level(each) < MAX_MASTERY,
+        KIND_OF.get(each) === kind && this.mastery.level(each) < MAX_MASTERY && this.isMet(each),
     );
     // The next one up, or else the highest one below.
     return others.find((each) => tier(each) > tier(id)) ?? others.at(-1) ?? id;
@@ -3249,14 +3291,12 @@ export class GameService {
   private putAway(produced: Amounts): void {
     if (Object.keys(produced).length === 0) return;
     const caps = this.caps();
-    this.amounts.update((amounts) => {
-      const next = { ...amounts };
+    this.changeAmounts((amounts) => {
       for (const { id, amount } of listAmounts(produced)) {
         // An older save can hold more than fits. That stays, so only the new part can go.
         const before = Math.max(0, amounts[id] - amount);
-        next[id] = Math.max(before, Math.min(caps[id], amounts[id]));
+        amounts[id] = Math.max(before, Math.min(caps[id], amounts[id]));
       }
-      return next;
     });
   }
 
@@ -3279,13 +3319,26 @@ export class GameService {
   private add(changes: Amounts, sign: 1 | -1 = 1): void {
     // Copying the whole list takes a while, so don't do it for nothing.
     if (Object.keys(changes).length === 0) return;
-    this.amounts.update((amounts) => {
-      // The build turns { ...amounts } into something many times slower than this, and a long time
-      // away can come through here a hundred thousand times.
-      const next = Object.assign({}, amounts);
-      for (const { id, amount } of listAmounts(changes)) next[id] += sign * amount;
-      return next;
+    this.changeAmounts((amounts) => {
+      for (const { id, amount } of listAmounts(changes)) amounts[id] += sign * amount;
     });
+  }
+
+  /**
+   * Writes in a copy of the amounts, because Angular only sees a change when a signal gets a new
+   * object. Copying takes a while, and a long time away can come through here a hundred thousand
+   * times, which would freeze the page. So advance() makes one copy, and everything in it shares that.
+   */
+  private changeAmounts(change: (amounts: Record<ResourceId, number>) => void): void {
+    if (this.draft) {
+      change(this.draft);
+      return;
+    }
+    // The build turns { ...amounts } into something many times slower than this.
+    const next = Object.assign({}, this.amounts());
+    change(next);
+    this.amounts.set(next);
+    if (this.isAdvancing) this.draft = next;
   }
 
   /**
@@ -3362,7 +3415,6 @@ function atLeast<K extends string>(values: Record<K, number>, minimum: number): 
   return raised;
 }
 
-/** Describes amounts in words, such as "50 Mana, 15 Pine logs". */
 /** Rounds up to a number with at most two digits that aren't zero, which is easier to remember. */
 function roundUp(value: number): number {
   if (value <= 100) return Math.max(1, Math.ceil(value));
@@ -3370,6 +3422,7 @@ function roundUp(value: number): number {
   return Math.ceil(value / unit) * unit;
 }
 
+/** Describes amounts in words, such as "50 Mana, 15 Pine logs". */
 function describeAmounts(amounts: Amounts): string {
   return listAmounts(amounts)
     .filter(({ amount }) => amount > 0)

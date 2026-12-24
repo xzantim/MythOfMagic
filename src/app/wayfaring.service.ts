@@ -73,15 +73,18 @@ export class WayfaringService {
   );
   /** The familiars that could go: found, not travelling with the player, not digging, and not away. */
   readonly atHome = computed(() =>
-    FAMILIARS.filter(
-      ({ id }) =>
-        !this.familiars.resting() &&
-        this.familiars.found().includes(id) &&
-        !this.familiars.party().some(({ familiar }) => familiar.id === id) &&
-        !this.archaeology.helperIds().includes(id) &&
-        !this.isAway(id),
-    ),
+    this.familiars.resting() ? [] : FAMILIARS.filter(({ id }) => this.isFree(id)),
   );
+
+  private isFree(id: FamiliarId): boolean {
+    return (
+      this.familiars.found().includes(id) &&
+      id !== this.familiars.companionId() &&
+      id !== this.familiars.secondId() &&
+      !this.archaeology.helperIds().includes(id) &&
+      !this.isAway(id)
+    );
+  }
 
   isAway(id: FamiliarId): boolean {
     return this.trips().some(({ familiar }) => familiar === id);
@@ -163,20 +166,22 @@ export class WayfaringService {
     this.notes.set(notes);
     this.trips.set([]);
     for (const trip of Array.isArray(saved?.trips) ? saved.trips : []) {
-      const familiar = this.atHome().find(({ id }) => id === trip?.familiar);
+      // Not from atHome(), which is empty in Nan Aldery's telling. Whoever left before that is still
+      // on the road.
+      const familiar = FAMILIARS.find(({ id }) => id === trip?.familiar && this.isFree(id));
       const place = PLACES.find(({ id }) => id === trip?.place);
       const hours = SAVED_HOURS.find((each) => each === trip?.hours * worth);
-      if (!familiar || !place || !hours || !this.send(familiar, place, hours)) continue;
+      if (!familiar || !place || !hours) continue;
+      if (this.trips().length >= this.most() || this.level() < place.level) continue;
+      this.familiars.leaveParty(familiar.id);
       const left = isAmount(trip.secondsLeft) ? trip.secondsLeft : 0;
       // Trips from before the tonics take exactly as long as their hours.
       const length = isAmount(trip.length) ? Math.min(trip.length, hours * 3_600) : hours * 3_600;
-      this.trips.update((trips) =>
-        trips.map((each) =>
-          each.familiar === familiar.id
-            ? { ...each, length, secondsLeft: Math.min(left, length) }
-            : each,
-        ),
-      );
+      const secondsLeft = Math.min(left, length);
+      this.trips.update((trips) => [
+        ...trips,
+        { familiar: familiar.id, place: place.id, hours, length, secondsLeft },
+      ]);
     }
   }
 }

@@ -68,13 +68,14 @@ import { GameService } from './game.service';
         @let level = familiars.level(familiar.id);
         @let isAway = wayfaring.isAway(familiar.id);
         @let isSecond = familiar.id === familiars.secondId();
-        @let isCompanion = familiar.id === familiars.companionId() || isSecond;
+        @let isCompanion =
+          !familiars.resting() && (familiar.id === familiars.companionId() || isSecond);
         <button
           type="button"
           class="card"
           [class.active]="isCompanion"
           [attr.aria-pressed]="isCompanion"
-          [disabled]="isAway"
+          [disabled]="isAway || familiars.resting()"
           (click)="familiars.toggle(familiar)"
         >
           <span class="picture" aria-hidden="true">{{ familiar.picture }}</span>
@@ -104,11 +105,13 @@ import { GameService } from './game.service';
           <span>{{
             isAway
               ? 'On a trip'
-              : isSecond
-                ? 'Comes along too, and helps half as much'
-                : isCompanion
-                  ? 'Travels with you'
-                  : 'Tap to take along'
+              : familiars.resting()
+                ? 'Staying at home in this telling'
+                : isSecond
+                  ? 'Comes along too, and helps half as much'
+                  : isCompanion
+                    ? 'Travels with you'
+                    : 'Tap to take along'
           }}</span>
         </button>
       }

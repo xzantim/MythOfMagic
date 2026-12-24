@@ -8,6 +8,7 @@ import { ResourceId, SKILLS, SkillId, xpForLevel } from './game.data';
 import { GameService } from './game.service';
 import { PATHS, PathId } from './paths.data';
 import { POTIONS, POTION_USES } from './potions.data';
+import { PotionService } from './potion.service';
 import { SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
 import { CANDLE_SECONDS } from './rituals.data';
@@ -129,6 +130,34 @@ describe('Paths', () => {
     walk('alchemist');
     expect(prestige.effects().xp).toBeCloseTo(1 + 0.065 * 1.25);
     expect(prestige.effects().gathering).toBeCloseTo(1 + 0.065 * 1.25);
+  });
+
+  it('should add up the bottles of an Alchemist, whichever use they pick', () => {
+    const tonic = POTIONS.find(({ id }) => id === 'tonic1')!;
+    const [first, second] = POTION_USES.filter(({ family }) => family === 'plants');
+    const potions = TestBed.inject(PotionService);
+    const useBoth = () => {
+      potions.load(null);
+      game.amounts.update((amounts) => ({ ...amounts, tonic1: 2 }));
+      game.usePotion(tonic, first);
+      game.usePotion(tonic, second);
+      return potions.secondsLeft().plants;
+    };
+    expect(useBoth()).toBe(potions.bottleSeconds());
+    walk('alchemist');
+    expect(useBoth()).toBe(2 * potions.bottleSeconds());
+  });
+
+  it('should say how long a trip really takes for an Explorer', () => {
+    const [hedgehog, second] = FAMILIARS;
+    TestBed.inject(FamiliarService).load({
+      found: [hedgehog.id, second.id],
+      companion: second.id,
+    });
+    walk('explorer');
+    expect(game.tripSpeed()).toBeCloseTo(1.5);
+    game.sendOnTrip(hedgehog, PLACES[0], 1);
+    expect(game.log()[0]).toContain('back in 40m');
   });
 
   it('should bring candles twice as fast while a Runecrafter carves', () => {

@@ -166,6 +166,7 @@ describe('Storage', () => {
       refined: 1e9,
       brewed: 1e9,
       carved: 1e9,
+      dug: 1e6,
       bought: 1e9,
       mana: 1e12,
       crafted: 1e6,

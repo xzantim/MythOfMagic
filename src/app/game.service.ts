@@ -1,5 +1,15 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { formatAmount } from './amount.pipe';
+import {
+  CACHE_HOURS,
+  DEVICE_RANKS,
+  Device,
+  LEAD_CACHE_HOURS,
+  Ruin,
+  deviceCost,
+  isAncientLine,
+} from './archaeology.data';
+import { ArchaeologyData, ArchaeologyService, Haul, inText } from './archaeology.service';
 import { CelebrationService } from './celebration.service';
 import { ChallengeService } from './challenge.service';
 import {
@@ -9,6 +19,7 @@ import {
   EXTRA_QUEUE_PLACES,
 } from './challenges.data';
 import { DEEDS, DeedState } from './deeds.data';
+import { Tool } from './dig';
 import { FamiliarData, FamiliarService } from './familiar.service';
 import { FeedbackService } from './feedback.service';
 import { FAMILIARS, Familiar, SECOND_TRAIT_LEVEL } from './familiars.data';
@@ -176,6 +187,7 @@ interface SaveData {
   familiars: FamiliarData;
   perks: PerkData;
   wayfaring: WayfaringData;
+  archaeology: ArchaeologyData;
   storage: StorageData;
   sideTaskId: TaskId | null;
   sideElapsed: number;
@@ -292,6 +304,7 @@ export class GameService {
   private readonly feedback = inject(FeedbackService);
   private readonly waking = inject(WakingService);
   private readonly potions = inject(PotionService);
+  private readonly archaeology = inject(ArchaeologyService);
 
   readonly resources = RESOURCES;
   readonly skills = SKILLS;
@@ -430,6 +443,10 @@ export class GameService {
       familiars: this.familiars.found().length,
       familiarLevel: this.familiars.highestLevel(),
       notes: this.wayfaring.noteCount(),
+      artefacts: this.archaeology.artefactCount(),
+      blueprints: this.archaeology.blueprintCount(),
+      wonders: this.archaeology.wonders().length,
+      sweeps: this.archaeology.sweeps(),
       circles: this.waking.drawn(),
       woken: this.waking.woken() ? 1 : 0,
       runSeconds: this.prestige.knowsRunStart() ? this.prestige.runSeconds() : Infinity,
@@ -469,6 +486,8 @@ export class GameService {
       .flatMap((item) => {
         const name = this.itemName(item);
         const sources = [{ name, bonus: this.itemBonus(item) }];
+        const second = this.itemSecondBonus(item);
+        if (second) sources.push({ name, bonus: second });
         const extra = this.enchantmentBonus(item);
         if (extra) {
           sources.push({ name: `${this.enchantmentName(item)} on ${item.name}`, bonus: extra });
@@ -542,8 +561,10 @@ export class GameService {
     const spaces = Object.fromEntries(
       STORES.map((store) => [store.id, this.space(store)]),
     ) as Record<StoreId, number>;
+    const kept = this.resources.filter(({ isKept }) => isKept).map(({ id }) => id);
     return Object.fromEntries(
       PLACES_FOR.map(({ id, store, material }) => {
+        if (kept.includes(id)) return [id, Infinity];
         const mastery = material ? this.mastery.level(material) : 0;
         return [id, Math.floor(spaces[store] * (1 + SPACE_PER_MASTERY * mastery))];
       }),
@@ -563,6 +584,11 @@ export class GameService {
 
   /** What the last familiar brought home, to show on the Familiars screen. */
   readonly lastTrip = signal<{ name: string; finds: string; note: string | null } | null>(null);
+
+  /** The dig that the player is busy with, or the last one. */
+  readonly dig = this.archaeology.dig;
+  /** What the last dig, or the crew, brought home, to show on the Dig screen. */
+  readonly lastHaul = signal<{ haul: Haul; materials: string; byCrew: boolean } | null>(null);
 
   /** When the game last saved, in milliseconds since 1970. */
   readonly lastSaved = signal<number | null>(null);
@@ -641,6 +667,7 @@ export class GameService {
       familiars: this.familiars.save(),
       perks: this.perks.save(),
       wayfaring: this.wayfaring.save(),
+      archaeology: this.archaeology.save(),
       storage: this.storage.save(),
       sideTaskId: this.chosenSideId(),
       sideElapsed: this.sideElapsed(),
@@ -727,8 +754,10 @@ export class GameService {
     const queue = [...active, ...this.queue()];
     const repeat = this.repeatQueue();
     const sideId = this.sideTaskId();
+    const { shards } = this.amounts();
 
     return () => {
+      this.add({ shards });
       if (item && this.perks.has('heirloom')) {
         this.crafted.set([item.id]);
         this.putOn(item);
@@ -760,7 +789,9 @@ export class GameService {
     this.familiars.load(null);
     this.wayfaring.load(null);
     this.waking.load(null);
+    this.archaeology.load(null);
     this.lastTrip.set(null);
+    this.lastHaul.set(null);
     this.clearRun();
     this.totals.totals.set(START_TOTALS);
     this.story.read.set(0);
@@ -911,11 +942,80 @@ export class GameService {
     }
   }
 
+  /** Follows some leads to a ruin that nobody has found yet. */
+  findRuin(): void {
+    const ruin = this.archaeology.search();
+    if (!ruin) return;
+    this.addLog(`You’ve found ${inText(ruin.name)}. ${ruin.description}`);
+    this.celebrate('ruin', ruin.name, 'You’ve found a hidden ruin.', true);
+    this.save();
+  }
+
+  /** Starts a dig in a ruin. With a lead it holds more, and luck is better. */
+  startDig(ruin: Ruin, withLead: boolean): void {
+    if (this.archaeology.start(ruin, withLead)) this.lastHaul.set(null);
+  }
+
+  /** Uses a tool on a tile of the dig. */
+  strikeAt(tool: Tool, tile: number): void {
+    const dig = this.dig();
+    const levelBefore = this.archaeology.level();
+    const haul = this.archaeology.strike(tool, tile);
+    if (haul) this.bringHome(haul, levelBefore, dig?.rich ? LEAD_CACHE_HOURS : CACHE_HOURS, false);
+  }
+
+  /** Lets the crew dig up every lead that the player has. */
+  sendCrew(ruin: Ruin): void {
+    const levelBefore = this.archaeology.level();
+    const haul = this.archaeology.sendCrew(ruin);
+    if (haul) this.bringHome(haul, levelBefore, LEAD_CACHE_HOURS, true);
+  }
+
+  /** Gives the player what a dig brought, and tells them about the best of it. */
+  private bringHome(haul: Haul, levelBefore: number, cacheHours: number, byCrew: boolean): void {
+    this.totals.count('dug', haul.digs);
+    this.receive({ shards: haul.shards });
+    const family = FAMILIES[Math.floor(Math.random() * FAMILIES.length)].id;
+    const materials =
+      haul.caches > 0
+        ? this.takeFinds({ goal: { kind: 'materials', family } }, haul.caches * cacheHours)
+        : '';
+    this.lastHaul.set({ haul, materials, byCrew });
+
+    for (const { wonder } of haul.wonders) {
+      this.addLog(`A wonder! ${wonder.name}: ${wonder.rewardText}, for good.`);
+      this.celebrate('wonder', `🌟 ${wonder.name}`, `${wonder.rewardText}, for good.`, true);
+    }
+    for (const ruin of haul.blueprints) {
+      this.addLog(`You have every page of the blueprint from ${inText(ruin.name)}.`);
+      this.celebrate('blueprint', 'A blueprint is complete', 'See Blueprints, under Dig.', true);
+    }
+    const level = this.archaeology.level();
+    if (level > levelBefore) {
+      this.addLog(`Archaeology is now level ${level}.`);
+      const { hidden } = this.archaeology;
+      const near = hidden() && hidden()!.level > levelBefore && hidden()!.level <= level;
+      const text = near ? 'You could find another ruin now.' : '';
+      this.celebrate('archaeology', `Archaeology level ${level}`, text, !!near);
+    }
+    this.save();
+  }
+
+  /** Mends an ancient device by one more rank. */
+  mend(device: Device): void {
+    if (!this.archaeology.canMend(device)) return;
+    if (!this.pay({ shards: deviceCost(this.archaeology.rank(device)) })) return;
+    this.archaeology.mend(device);
+    const rank = this.archaeology.rank(device);
+    this.feedback.gained(`${device.name} ${rank}`);
+    this.addLog(`Mended: ${device.name}, ${rank} of ${DEVICE_RANKS}.`);
+  }
+
   /**
    * Gives the player what a trip found, and describes it. `hours` has the bonuses in it already.
    * Like the gifts of wisps, it grows with what the player can do now.
    */
-  private takeFinds({ goal }: Place, hours: number): string {
+  private takeFinds({ goal }: Pick<Place, 'goal'>, hours: number): string {
     const seconds = hours * 3_600;
     if (goal.kind === 'candles') {
       const candles = hours * CANDLES_PER_HOUR;
@@ -1373,8 +1473,8 @@ export class GameService {
 
   /** Makes an item, and equips it if its slot is empty or, for a ring, a finger is free. */
   craft(item: Item): void {
-    if (this.isCrafted(item) || item.tier > this.maxTier() || !this.pay(this.craftCost(item)))
-      return;
+    if (this.isCrafted(item) || item.tier > this.maxTier() || !this.isKnown(item.line)) return;
+    if (!this.pay(this.craftCost(item))) return;
 
     this.crafted.update((ids) => [...ids, item.id]);
     this.totals.count('crafted');
@@ -1383,9 +1483,14 @@ export class GameService {
     if (this.hasRoomFor(item)) this.toggleEquipped(item);
   }
 
+  /** Whether the player knows how to make a kind of item. Ancient ones take a blueprint. */
+  private isKnown(line: ItemLineId): boolean {
+    return !isAncientLine(line) || this.archaeology.knows(line);
+  }
+
   /** The next item to make of each kind: one tier above the best that the player has made. */
   readonly nextItems = computed(() =>
-    ITEM_LINES.flatMap((line) => {
+    ITEM_LINES.filter((line) => this.isKnown(line)).flatMap((line) => {
       const tiers = this.items.filter((item) => item.line === line);
       const best = tiers.map((item) => this.isCrafted(item)).lastIndexOf(true);
       return tiers.slice(0, this.maxTier()).slice(best + 1, best + 2);
@@ -1403,6 +1508,13 @@ export class GameService {
   /** The item's base trait, with its improvements. */
   itemBonus({ id, bonus }: Item): Bonus {
     return { ...bonus, amount: bonus.amount * (1 + IMPROVEMENT_STEP * this.improvements()[id]) };
+  }
+
+  /** The second trait of ancient equipment, with its improvements, or null for anything else. */
+  itemSecondBonus({ id, secondBonus }: Item): Bonus | null {
+    if (!secondBonus) return null;
+    const strength = 1 + IMPROVEMENT_STEP * this.improvements()[id];
+    return { ...secondBonus, amount: secondBonus.amount * strength };
   }
 
   /** What a signet takes away, or null. The amount is negative, such as -0.05 for 5% less. */
@@ -1612,6 +1724,9 @@ export class GameService {
     this.equipped.update((equipped) => {
       const next = { ...equipped };
       for (const { id } of slots) {
+        // The player chose to wear something ancient, and it has traits for every kind of work.
+        const worn = this.items.find((item) => item.id === equipped[id]);
+        if (worn && isAncientLine(worn.line)) continue;
         const made = this.items.filter((item) => item.line === lines[id] && this.isCrafted(item));
         next[id] = made.at(-1)?.id ?? equipped[id];
       }
@@ -1694,6 +1809,7 @@ export class GameService {
     this.wisps.load(data.wisps);
     this.familiars.load(data.familiars);
     this.wayfaring.load(data.wayfaring); // only familiars that the player has can travel
+    this.archaeology.load(data.archaeology);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
     const empowered = readNumbers(START_OWNED, data.empowered);
@@ -1770,17 +1886,19 @@ export class GameService {
       data.totals ? readNumbers(START_TOTALS, data.totals) : this.estimateTotals(),
     );
 
-    // Alchemy and Runecrafting came later, with a chapter each. Whoever is past those keeps their place.
+    // Some skills came later, with chapters of their own. Whoever is past those keeps their place.
     const hasNewSkills = data.totals?.brewed !== undefined;
-    if (!hasNewSkills) {
-      for (const { goal } of this.story.missedChapters(['brewed', 'carved'])) {
-        this.totals.count(goal.total as TotalId, goal.amount);
-      }
+    const added = (['brewed', 'carved', 'dug'] as const).filter(
+      (id) => data.totals?.[id] === undefined,
+    );
+    for (const { goal } of this.story.missedChapters(added)) {
+      const total = goal.total as TotalId;
+      this.totals.count(total, goal.amount - this.totals.totals()[total]);
     }
 
     // A save from before the Waking has read another story, so all of this one is new.
     let chaptersRead = data.waking ? readNumber(data.chaptersRead, 0) : 0;
-    if (!hasNewSkills) chaptersRead = placeAmongAll(chaptersRead, ['brewed', 'carved']);
+    chaptersRead = placeAmongAll(chaptersRead, added);
     this.story.read.set(Math.min(chaptersRead, this.story.finished()));
     this.chaptersLogged = this.story.finished();
     this.sealsSeen = this.sealsReady();
@@ -1796,6 +1914,12 @@ export class GameService {
         'There are two new skills, Alchemy and Runecrafting. You start both at the level of your weakest skill.';
       this.addLog(`${text} See Brew and Carve on the Gather tab.`);
       this.celebrations.celebrate('skills', 'Two new skills', text, true);
+    }
+    if (!data.archaeology && this.totals.totals().bought > 0) {
+      const text =
+        'The hump behind your kiln is an old house. There’s a new skill, Archaeology: see Dig on the Gather tab.';
+      this.addLog(text);
+      this.celebrations.celebrate('dig', 'Something is buried here', text, true);
     }
     // What an older player should have noticed by now comes without a fuss.
     if (!data.waking) this.waking.notice(this.lowestLevel());
@@ -1996,6 +2120,7 @@ export class GameService {
   /** Plays through some time, stopping whenever the player recalls a level, or a ritual, a potion or the ward ends. */
   private advance(seconds: number): void {
     this.wisps.pass(seconds);
+    this.archaeology.pass(seconds);
     for (const { id, name, picture } of this.wayfaring.pass(seconds)) {
       this.addLog(`${name} is back from a trip. It is waiting on the Equipment tab.`);
       this.celebrate(`trip.${id}`, `${picture} ${name} is back`, 'See what it found.', true);

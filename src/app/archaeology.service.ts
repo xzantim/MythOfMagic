@@ -1,0 +1,356 @@
+import { Injectable, computed, signal } from '@angular/core';
+import {
+  ALL_ARTEFACTS,
+  AncientLineId,
+  Artefact,
+  BlueprintId,
+  DEVICES,
+  DEVICE_RANKS,
+  Device,
+  DeviceId,
+  FIRST_LEADS,
+  LEAD_SECONDS,
+  LEAD_XP,
+  MAX_ARCHAEOLOGY,
+  MOST_LEADS,
+  RARITIES,
+  RUINS,
+  Ruin,
+  RuinId,
+  SWEEP_BONUS,
+  WONDER_ODDS,
+  XP_FOR_WORK,
+  archaeologyLevel,
+  artefactRank,
+  digXp,
+  luckFor,
+  pickArtefact,
+  potShards,
+  ruinIndex,
+  xpForArchaeology,
+} from './archaeology.data';
+import {
+  Dig,
+  Tool,
+  createDig,
+  digByCrew,
+  isOver,
+  isSwept,
+  readDig,
+  shareFound,
+  strike,
+  wholeFinds,
+} from './dig';
+import { Effects } from './paths.data';
+
+/** What one or more digs brought. GameService hands out the shards and what is in the caches. */
+export interface Haul {
+  digs: number;
+  xp: number;
+  shards: number;
+  caches: number;
+  leads: number;
+  pages: number;
+  /** The ruins whose blueprint is complete with those pages. */
+  blueprints: Ruin[];
+  artefacts: Artefact[];
+  wonders: Ruin[];
+  swept: boolean;
+}
+
+/** What a save holds about Archaeology. */
+export interface ArchaeologyData {
+  xp: number;
+  leads: number;
+  ruins: number;
+  sweeps: number;
+  pages: Partial<Record<BlueprintId, number>>;
+  copies: Record<string, number>;
+  wonders: RuinId[];
+  devices: Partial<Record<DeviceId, number>>;
+  dig: Dig | null;
+}
+
+/** The ruins and everything that came out of them. All of it stays when the player rewrites the myth. */
+@Injectable({ providedIn: 'root' })
+export class ArchaeologyService {
+  private readonly xp = signal(0);
+  readonly level = computed(() => archaeologyLevel(this.xp()));
+  /** How far the player is towards the next level, from 0 to 1. */
+  readonly progress = computed(() => {
+    const level = this.level();
+    if (level === MAX_ARCHAEOLOGY) return 1;
+    const start = xpForArchaeology(level);
+    return (this.xp() - start) / (xpForArchaeology(level + 1) - start);
+  });
+
+  /** A part of a lead means that the next one is on its way. */
+  private readonly leadsAndPart = signal(FIRST_LEADS);
+  readonly leads = computed(() => Math.floor(this.leadsAndPart()));
+  /** How many ruins the player has found. They find them in order. */
+  private readonly ruinsFound = signal(1);
+  readonly ruins = computed(() => RUINS.slice(0, this.ruinsFound()));
+  /** The next ruin that is still hidden, or null once they are all found. */
+  readonly hidden = computed(() => RUINS.at(this.ruinsFound()) ?? null);
+
+  /** The pages of each blueprint, the copies of each artefact and the ranks of each device. */
+  readonly pages = signal<Partial<Record<BlueprintId, number>>>({});
+  readonly copies = signal<Record<string, number>>({});
+  readonly devices = signal<Partial<Record<DeviceId, number>>>({});
+  /** The ruins whose wonder the player has. */
+  readonly wonders = signal<RuinId[]>([]);
+  readonly artefactCount = computed(
+    () => ALL_ARTEFACTS.filter(({ id }) => this.copies()[id] > 0).length,
+  );
+  readonly blueprintCount = computed(() => RUINS.filter((ruin) => this.hasBlueprint(ruin)).length);
+
+  /** The dig that the player is busy with, or the last one, so that they can still look at it. */
+  readonly dig = signal<Dig | null>(null);
+  readonly isDigging = computed(() => {
+    const dig = this.dig();
+    return dig !== null && !isOver(dig);
+  });
+  /** How many digs in a row the player has found everything in. */
+  readonly sweeps = signal(0);
+
+  /** How long one lead takes. The old road makes it quicker. */
+  private readonly leadSeconds = computed(() => {
+    const road = DEVICES.find(({ id }) => id === 'road')!;
+    return LEAD_SECONDS / (1 + road.step * this.rank(road));
+  });
+  /** How long until the next lead, or null while the player has as many as they can. */
+  readonly secondsToLead = computed(() => {
+    const leads = this.leadsAndPart();
+    return leads < MOST_LEADS ? (1 - (leads % 1)) * this.leadSeconds() : null;
+  });
+
+  /** What the finds change for good, with names for the Character screen. */
+  readonly effectSources = computed<{ name: string; effects: Partial<Effects> }[]>(() => [
+    ...RUINS.filter((ruin) => this.artefactBonus(ruin) > 0).map((ruin) => ({
+      name: `Artefacts from ${inText(ruin.name)}`,
+      effects: { [ruin.effect]: 1 + this.artefactBonus(ruin) },
+    })),
+    ...DEVICES.filter((device) => device.effect && this.rank(device) > 0).map((device) => ({
+      name: `${device.name} ${this.rank(device)}`,
+      effects: { [device.effect!]: 1 + device.step * this.rank(device) },
+    })),
+    ...RUINS.filter(({ id }) => this.wonders().includes(id)).map(({ wonder }) => ({
+      name: wonder.name,
+      effects: { [wonder.effect]: wonder.factor },
+    })),
+  ]);
+
+  /** What the artefacts from a ruin add together: 0.01 is 1%. */
+  artefactBonus({ artefacts }: Ruin): number {
+    return artefacts.reduce(
+      (sum, { id }, index) => sum + RARITIES[index].step * artefactRank(this.copies()[id] ?? 0),
+      0,
+    );
+  }
+
+  hasBlueprint({ blueprint, pages }: Ruin): boolean {
+    return (this.pages()[blueprint] ?? 0) >= pages;
+  }
+
+  /** Whether the player can make this kind of ancient equipment. */
+  knows(line: AncientLineId): boolean {
+    return this.hasBlueprint(RUINS.find(({ blueprint }) => blueprint === line)!);
+  }
+
+  rank({ id }: Device): number {
+    return this.devices()[id] ?? 0;
+  }
+
+  canMend(device: Device): boolean {
+    const ruin = RUINS.find(({ blueprint }) => blueprint === device.id)!;
+    return this.hasBlueprint(ruin) && this.rank(device) < DEVICE_RANKS;
+  }
+
+  mend(device: Device): void {
+    if (!this.canMend(device)) return;
+    this.devices.update((ranks) => ({ ...ranks, [device.id]: this.rank(device) + 1 }));
+  }
+
+  /** How lucky the player's next dig is. The crew's digs don't profit from the player's streak. */
+  luck(rich: boolean, byCrew = false): number {
+    return luckFor(this.level(), rich, byCrew ? 0 : this.sweeps());
+  }
+
+  /** Follows leads to the next hidden ruin. Returns it, or null if the player can't yet. */
+  search(): Ruin | null {
+    const ruin = this.hidden();
+    if (!ruin || this.level() < ruin.level || !this.takeLeads(ruin.leads)) return null;
+    this.ruinsFound.update((count) => count + 1);
+    return ruin;
+  }
+
+  /** Starts a dig, unless one is still going on. A rich one takes a lead. */
+  start(ruin: Ruin, rich: boolean): boolean {
+    if (this.isDigging() || !this.ruins().includes(ruin)) return false;
+    if (rich && !this.takeLeads(1)) return false;
+    this.dig.set(this.plan(ruin, rich, this.luck(rich)));
+    return true;
+  }
+
+  /** Uses a tool on a tile. Returns what the dig brought if that ended it. */
+  strike(tool: Tool, tile: number): Haul | null {
+    const dig = this.dig();
+    if (!dig || isOver(dig)) return null;
+    const next = strike(dig, tool, tile);
+    this.dig.set(next);
+    if (!isOver(next)) return null;
+    const luck = this.luck(next.rich);
+    this.sweeps.update((sweeps) => (isSwept(next) ? sweeps + 1 : 0));
+    return this.collect(next, luck);
+  }
+
+  /** Lets the crew follow every lead at once. Returns what they brought, or null without leads. */
+  sendCrew(ruin: Ruin): Haul | null {
+    const leads = this.leads();
+    if (leads === 0 || !this.ruins().includes(ruin) || !this.takeLeads(leads)) return null;
+    const luck = this.luck(true, true);
+    const hauls: Haul[] = [];
+    // One after another, so that a wonder or the last page can't turn up twice.
+    for (let each = 0; each < leads; each++) {
+      hauls.push(this.collect(digByCrew(this.plan(ruin, true, luck)), luck));
+    }
+    return hauls.reduce((sum, haul) => ({
+      digs: sum.digs + haul.digs,
+      xp: sum.xp + haul.xp,
+      shards: sum.shards + haul.shards,
+      caches: sum.caches + haul.caches,
+      leads: sum.leads + haul.leads,
+      pages: sum.pages + haul.pages,
+      blueprints: [...sum.blueprints, ...haul.blueprints],
+      artefacts: [...sum.artefacts, ...haul.artefacts],
+      wonders: [...sum.wonders, ...haul.wonders],
+      swept: false,
+    }));
+  }
+
+  private takeLeads(count: number): boolean {
+    if (this.leads() < count) return false;
+    this.leadsAndPart.update((leads) => leads - count);
+    return true;
+  }
+
+  private plan(ruin: Ruin, rich: boolean, luck: number): Dig {
+    return createDig(ruin.id, {
+      level: this.level(),
+      rich,
+      hasPages: !this.hasBlueprint(ruin),
+      hasWonder: !this.wonders().includes(ruin.id) && Math.random() < luck / WONDER_ODDS,
+    });
+  }
+
+  /** Takes home what a finished dig uncovered. */
+  private collect(dig: Dig, luck: number): Haul {
+    const haul: Haul = {
+      digs: 1,
+      xp: 0,
+      shards: 0,
+      caches: 0,
+      leads: 0,
+      pages: 0,
+      blueprints: [],
+      artefacts: [],
+      wonders: [],
+      swept: isSwept(dig),
+    };
+    const index = ruinIndex(dig.ruin);
+    const ruin = RUINS[index];
+    const sweep = isSwept(dig) ? SWEEP_BONUS : 1;
+    const share = XP_FOR_WORK + (1 - XP_FOR_WORK) * shareFound(dig);
+    haul.xp = digXp(index) * share * sweep * (dig.rich ? LEAD_XP : 1);
+    let pots = 0;
+    for (const { kind, chipped } of wholeFinds(dig)) {
+      if (kind === 'wonder') {
+        // The crew can have been quicker, while the player had a dig open.
+        if (this.wonders().includes(ruin.id)) continue;
+        this.wonders.update((ids) => [...ids, ruin.id]);
+        haul.wonders.push(ruin);
+      } else if (kind === 'map') {
+        haul.leads++;
+      } else if (kind === 'cache') {
+        haul.caches += chipped ? 0.5 : 1;
+      } else if (kind === 'shards') {
+        pots += chipped ? 0.5 : 1;
+      } else if (chipped || (kind === 'page' && this.hasBlueprint(ruin))) {
+        pots += 0.5; // the bits that are left of it, or one page too many
+      } else if (kind === 'page') {
+        const have = this.pages()[ruin.blueprint] ?? 0;
+        this.pages.update((pages) => ({ ...pages, [ruin.blueprint]: have + 1 }));
+        haul.pages++;
+        if (this.hasBlueprint(ruin)) haul.blueprints.push(ruin);
+      } else {
+        const artefact = pickArtefact(ruin, luck, Math.random());
+        const have = this.copies()[artefact.id] ?? 0;
+        this.copies.update((copies) => ({ ...copies, [artefact.id]: have + 1 }));
+        haul.artefacts.push(artefact);
+      }
+    }
+    haul.shards = Math.ceil(pots * potShards(index) * sweep);
+    this.xp.update((xp) => xp + haul.xp);
+    this.leadsAndPart.update((leads) => leads + haul.leads);
+    return haul;
+  }
+
+  /** Lets some time go by, which brings leads. */
+  pass(seconds: number): void {
+    if (this.leadsAndPart() >= MOST_LEADS) return;
+    this.leadsAndPart.update((leads) => Math.min(MOST_LEADS, leads + seconds / this.leadSeconds()));
+  }
+
+  save(): ArchaeologyData {
+    return {
+      xp: this.xp(),
+      leads: this.leadsAndPart(),
+      ruins: this.ruinsFound(),
+      sweeps: this.sweeps(),
+      pages: this.pages(),
+      copies: this.copies(),
+      wonders: this.wonders(),
+      devices: this.devices(),
+      dig: this.isDigging() ? this.dig() : null,
+    };
+  }
+
+  /** Reads a save. Older ones have nothing here, so the player starts at the turf house. */
+  load(saved: Partial<ArchaeologyData> | null | undefined): void {
+    this.xp.set(readAmount(saved?.xp));
+    this.leadsAndPart.set(readAmount(saved?.leads, FIRST_LEADS));
+    this.ruinsFound.set(Math.min(Math.max(1, readCount(saved?.ruins)), RUINS.length));
+    this.sweeps.set(readCount(saved?.sweeps));
+    this.pages.set(
+      Object.fromEntries(
+        RUINS.map(({ blueprint, pages }) => [
+          blueprint,
+          Math.min(readCount(saved?.pages?.[blueprint]), pages),
+        ]),
+      ),
+    );
+    this.copies.set(
+      Object.fromEntries(ALL_ARTEFACTS.map(({ id }) => [id, readCount(saved?.copies?.[id])])),
+    );
+    const wonders: unknown = saved?.wonders;
+    this.wonders.set(
+      RUINS.map(({ id }) => id).filter((id) => Array.isArray(wonders) && wonders.includes(id)),
+    );
+    this.devices.set(
+      Object.fromEntries(
+        DEVICES.map(({ id }) => [id, Math.min(readCount(saved?.devices?.[id]), DEVICE_RANKS)]),
+      ),
+    );
+    const dig = readDig(saved?.dig);
+    this.dig.set(dig && !isOver(dig) ? dig : null);
+  }
+}
+
+/** A name in the middle of a sentence. */
+export const inText = (name: string): string => name.replace(/^The/, 'the');
+
+function readAmount(value: unknown, fallback = 0): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback;
+}
+
+const readCount = (value: unknown): number => Math.floor(readAmount(value));

@@ -1,0 +1,290 @@
+<div class="level">
+  <h2>Archaeology: level {{ archaeology.level() }}</h2>
+  @if (archaeology.level() < maxLevel) {
+    <progress
+      aria-label="Archaeology progress to the next level"
+      [value]="archaeology.progress()"
+    ></progress>
+  }
+</div>
+<app-switch label="Site, blueprints or finds" [options]="areas" [(value)]="view.digArea" />
+
+@if (view.digArea() === 'site') {
+  @if (!archaeology.isDigging()) {
+    <p class="status" data-tour="leads">
+      Leads: <strong>{{ archaeology.leads() }}</strong>
+      @if (archaeology.secondsToLead(); as seconds) {
+        (next in {{ seconds < 60 ? 'less than a minute' : (seconds | time) }})
+      } @else {
+        (enough for now)
+      }
+    </p>
+  }
+
+  <div class="site" #site>
+    @if (game.dig(); as dig) {
+      <div class="status top">
+        <span>{{ digRuin()?.name }}{{ dig.rich ? ', with a lead' : '' }}</span>
+        <span class="left">
+          Strokes: <strong>{{ dig.strokesLeft }}</strong>
+        </span>
+      </div>
+      <progress
+        class="strokes"
+        aria-label="Strokes left"
+        [value]="dig.strokesLeft"
+        [max]="dig.strokes"
+      ></progress>
+      @if (glimmer() !== null) {
+        <p class="bonus" role="status">Something down there is shining.</p>
+      }
+      <div class="ground" role="group" aria-label="The ground" data-tour="dig-ground">
+        @for (tile of tiles(); track tile.index) {
+          <button
+            type="button"
+            class="tile"
+            [class.slab]="tile.slab"
+            [class.open]="tile.open"
+            [class.near]="tile.open && tile.hint > 0"
+            [class.find]="tile.open && tile.picture"
+            [class.whole]="tile.whole"
+            [class.missed]="tile.missed"
+            [class.glimmer]="tile.index === glimmer()"
+            [disabled]="!tile.canStrike"
+            [attr.aria-label]="tile.label"
+            (click)="game.strikeAt(tool(), tile.index)"
+          >
+            @if (tile.picture && (tile.open || tile.missed)) {
+              <span class="companion">{{ tile.picture }}</span>
+            } @else if (tile.open && tile.hint > 0) {
+              {{ tile.hint }}
+            }
+          </button>
+        }
+      </div>
+    }
+
+    @if (archaeology.isDigging()) {
+      <app-switch label="Tool" [options]="tools" [(value)]="chosenTool" />
+      <p class="hint">
+        @if (tool() === 'pick') {
+          Opens a tile and the four beside it, slabs too, for {{ pickStrokes }} strokes. If the tile
+          you tap hides something, you chip it. Tap open ground to be safe.
+        } @else {
+          Opens one tile for 1 stroke, or 2 if there’s a slab on it. The number is how many of the
+          eight tiles around it hide something.
+        }
+      </p>
+    } @else {
+      @if (game.lastHaul(); as last) {
+        <div class="note haul" [class.wonder]="last.haul.wonders.length > 0" role="status">
+          @if (last.byCrew) {
+            <p>
+              Your crew followed {{ last.haul.digs }} {{ last.haul.digs === 1 ? 'lead' : 'leads' }}.
+            </p>
+          } @else if (last.haul.swept) {
+            <p class="bonus">You found everything: 50% more XP and shards.</p>
+          }
+          @for (ruin of last.haul.wonders; track ruin.id) {
+            <p>
+              <strong>{{ ruin.wonder.name }}!</strong> {{ ruin.wonder.text }}
+            </p>
+            <p>
+              <strong>{{ ruin.wonder.rewardText }}, for good.</strong>
+            </p>
+          }
+          @for (find of haulArtefacts(); track $index) {
+            <p>
+              {{ find.name }}
+              <span [class.bonus]="find.rarity > 1"
+                >({{ rarities[find.rarity].name.toLowerCase() }})</span
+              >
+              @if (find.isNew) {
+                <span class="bonus">New</span>
+              }
+            </p>
+          }
+          @if (last.haul.pages > 0) {
+            <p>{{ last.haul.pages }} blueprint {{ last.haul.pages === 1 ? 'page' : 'pages' }}</p>
+          }
+          @if (last.haul.leads > 0) {
+            <p>{{ last.haul.leads }} {{ last.haul.leads === 1 ? 'lead' : 'leads' }}</p>
+          }
+          @if (last.haul.shards > 0) {
+            <p>{{ last.haul.shards | amount }} ancient shards</p>
+          }
+          @if (last.materials) {
+            <p>{{ last.materials }}</p>
+          }
+          <p>{{ last.haul.xp | amount }} XP</p>
+        </div>
+      }
+
+      @if (archaeology.ruins().length > 1) {
+        <label class="choice">
+          Ruin
+          <select [value]="ruin().id" (change)="chosenRuin.set($any($event.target).value)">
+            @for (each of archaeology.ruins(); track each.id) {
+              <option [value]="each.id" [selected]="each.id === ruin().id">{{ each.name }}</option>
+            }
+          </select>
+        </label>
+      }
+      <div class="buttons">
+        <button
+          type="button"
+          [class.special]="archaeology.leads() > 0"
+          [disabled]="archaeology.leads() === 0"
+          (click)="start(true)"
+        >
+          Dig with a lead
+        </button>
+        <button
+          type="button"
+          data-tour="start-dig"
+          [class.special]="archaeology.leads() === 0"
+          (click)="start(false)"
+        >
+          Dig
+        </button>
+        @if (archaeology.leads() > 0) {
+          <button type="button" (click)="game.sendCrew(ruin())">
+            Send the crew on
+            {{ archaeology.leads() === 1 ? 'your lead' : 'all ' + archaeology.leads() + ' leads' }}
+          </button>
+        }
+      </div>
+      <p class="hint">
+        A lead means more in the ground, twice the XP, fuller caches and twice the luck. The crew
+        uses leads for you, but finds less than you would.
+      </p>
+    }
+  </div>
+
+  @if (!archaeology.isDigging()) {
+    <h2>Your luck: ×{{ archaeology.luck(false) | number: '1.0-2' }}</h2>
+    <p class="hint">
+      @if (hasWonder()) {
+        You already have the wonder from {{ inText(ruin().name) }}.
+      } @else {
+        The chance of a wonder here is 1 in {{ odds(false) | amount }}, or 1 in
+        {{ odds(true) | amount }} with a lead.
+      }
+      Luck helps with rare artefacts too.
+    </p>
+    <p class="hint">
+      It grows with your level, and with every dig in a row where you find everything ({{
+        archaeology.sweeps()
+      }}
+      now, and up to {{ mostSweeps }} count).
+    </p>
+
+    @if (archaeology.hidden(); as next) {
+      <h2>A hidden ruin</h2>
+      <p class="hint">
+        There’s another one out there. Finding it takes Archaeology level {{ next.level }} and
+        {{ next.leads }} leads. Things are buried deeper there, and worth more.
+      </p>
+      <div class="site">
+        <button
+          type="button"
+          [disabled]="archaeology.level() < next.level || archaeology.leads() < next.leads"
+          (click)="game.findRuin()"
+        >
+          {{
+            archaeology.level() < next.level
+              ? 'Needs level ' + next.level
+              : 'Search for it (' + next.leads + ' leads)'
+          }}
+        </button>
+      </div>
+    }
+  }
+} @else if (view.digArea() === 'blueprints') {
+  <p class="hint">
+    Each ruin hides one blueprint, in pages. You keep it for good. Shards are what all of these are
+    made with, and you keep those as well when you rewrite the myth.
+  </p>
+  <div class="cards">
+    @for (plan of plans(); track plan.ruin.id) {
+      @if (!plan.isDone) {
+        <div class="card unknown">
+          <span class="card-name">{{ plan.pages > 0 ? plan.name : 'Unknown blueprint' }}</span>
+          <span>From {{ inText(plan.ruin.name) }}</span>
+          <span class="fact">
+            <span>Pages</span>
+            <span>{{ plan.pages }} / {{ plan.ruin.pages }}</span>
+          </span>
+        </div>
+      } @else if (plan.device; as device) {
+        @let rank = archaeology.rank(device);
+        @let cost = { shards: deviceCost(rank) };
+        <button
+          type="button"
+          class="card"
+          [class.active]="rank === deviceRanks"
+          [disabled]="rank === deviceRanks || !game.canAfford(cost)"
+          (click)="game.mend(device)"
+        >
+          <span class="card-name">{{ device.name }} ({{ rank }}/{{ deviceRanks }})</span>
+          <span>{{ device.description }}</span>
+          <span class="bonus">
+            +{{ device.step | percent }} {{ device.text }} for each rank, for good
+          </span>
+          @if (rank < deviceRanks) {
+            <app-cost [cost]="cost" />
+          }
+        </button>
+      } @else {
+        <button type="button" class="card" (click)="openCrafting()">
+          <span class="card-name">{{ plan.name }}</span>
+          <span>{{ plan.description }}</span>
+          <span class="bonus">Ancient equipment</span>
+          <span>Tap to go to Crafting</span>
+        </button>
+      }
+    }
+  </div>
+} @else {
+  <p class="hint">
+    You have {{ archaeology.artefactCount() }} of {{ allArtefacts }} artefacts and
+    {{ archaeology.wonders().length }} of {{ allRuins }} wonders. {{ copiesForRank[1] }} copies make
+    an artefact mended, and {{ copiesForRank[2] }} make it whole. Each step adds the bonus again.
+  </p>
+  @for (each of archaeology.ruins(); track each.id) {
+    <h2>{{ each.name }}</h2>
+    <p class="hint">
+      Together:
+      <span class="bonus">
+        +{{ archaeology.artefactBonus(each) | percent: '1.0-1' }} {{ each.effectText }}
+      </span>
+    </p>
+    <ul class="finds">
+      @if (archaeology.wonders().includes(each.id)) {
+        <li>
+          <div class="top">
+            <strong>🌟 {{ each.wonder.name }}</strong>
+            <span class="bonus">{{ each.wonder.rewardText }}</span>
+          </div>
+          <p>{{ each.wonder.text }}</p>
+        </li>
+      }
+      @for (artefact of each.artefacts; track artefact.id) {
+        @let copies = archaeology.copies()[artefact.id] ?? 0;
+        <li>
+          <div class="top">
+            <span>
+              <strong>{{ copies > 0 ? artefact.name : 'Not found yet' }}</strong>
+              {{ rarities[$index].name }}
+            </span>
+            <span class="bonus">+{{ rarities[$index].step | percent: '1.0-1' }}</span>
+          </div>
+          @if (copies > 0) {
+            <p>{{ artefact.text }}</p>
+            <p>{{ copies }} found, {{ rankNames[artefactRank(copies) - 1] }}</p>
+          }
+        </li>
+      }
+    </ul>
+  }
+}

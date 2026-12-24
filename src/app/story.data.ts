@@ -50,6 +50,15 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
+    title: 'Under the washing',
+    goal: { total: 'dug', amount: 5 },
+    text: [
+      'There has always been a green hump behind the kiln. You’d hung your washing on it for years before the prop went through the roof.',
+      'It’s a house, a low one, with turf on top. You go in with a trowel and a jam jar for the small things. There’s a table under all that earth, about the size of yours, and somebody has drawn a circle on it. It wasn’t done in flour. It has been burned into the wood.',
+      'The wisp won’t come further than the doorstep. When you hold the lamp up to see why, there’s another wisp on the wall, painted, with the date scratched under it. You work it out twice on your fingers. It’s eleven hundred years ago last Tuesday.',
+    ],
+  },
+  {
     title: 'Lights on the hill',
     goal: { total: 'bought', amount: 75 },
     text: [
@@ -151,6 +160,16 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
+    title: 'What the others left',
+    goal: { total: 'dug', amount: 60 },
+    text: [
+      'You lay everything out on the workshop floor in the order that it came up: spoons, lamps, seals, and a comb with a red hair in it. Then you put the book down in the middle and go through its eight tellings again, with a pencil.',
+      'It takes until morning, but they match. This spoon is in the third telling, and that lamp is on the last page of the fifth. When a valley went to sleep the grass came up over it, and the next maker built on top without knowing.',
+      'The blueprints are theirs as well. Each of them worked something out that the next one had to do without. You pin the pages up over the bench, side by side, for what must be the first time.',
+      '“I never went back to look,” says the Unwriter. It picks up the spoon, and puts it in its left hand without having to think.',
+    ],
+  },
+  {
     title: 'Something like a cat',
     goal: { total: 'drawn', amount: 4 },
     text: [
@@ -231,6 +250,16 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
+    title: 'The light in the trench',
+    goal: { total: 'dug', amount: 150 },
+    text: [
+      'You’ve got a good eye by now. You can tell a wall from a stone by the way the trowel sulks. You’ve hired a crew, too, or at any rate some people turned up with spades and wouldn’t leave.',
+      'They come for you at dusk because the trench is glowing. By the time that you get there it has stopped. “It does that,” says the oldest of them. “My gran saw one come up once. She wouldn’t say what it was. But she never carried a bucket again in her life. They just came along behind her.”',
+      'You ask how often it happens. They all look at their boots. “It’s mostly pots,” somebody says.',
+      'You dig there until you can’t see your hands. It’s mostly pots.',
+    ],
+  },
+  {
     title: 'More than two sides',
     goal: { total: 'drawn', amount: 7 },
     text: [
@@ -286,6 +315,16 @@ export const CHAPTERS: Chapter[] = [
       'You tell the others. It’s quiet in the workshop for a bit. “So somebody has to sit up with the world,” the old woman says finally. “And it’s been the same one the whole time? No wonder.”',
       'They set about being practical. The first maker’s sister draws up a list. The child from the market tests you: can you hold up a barn for an hour? Can you hold it up and have a conversation? Can you find one particular hen, in any of nine valleys, without looking?',
       'You can. It gets easier. What’s hard is putting the barn down afterwards and being the size of a person, with only the one pair of hands, and somebody asking whether you take milk.',
+    ],
+  },
+  {
+    title: 'The bottom of the trench',
+    goal: { total: 'dug', amount: 300 },
+    text: [
+      'Under the ninth valley is the eighth, and under the eighth the seventh. You’ve been keeping a drawing of it, and you’ve had to paste on extra paper twice. At the bottom, where there ought to be bare rock, there’s a swept floor.',
+      'It’s older than any of the eight tellings. There’s one circle on it, and it’s finished, and in the dust beside it are the marks of two knees. They’re quite small. Whoever first woke the world had to kneel down to do it, the same as you.',
+      '“I always thought that they’d have been taller,” says the first maker, holding the lamp.',
+      'You put the earth back, all of it, by hand. You leave them your second-best trowel, in case.',
     ],
   },
   {

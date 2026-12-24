@@ -98,8 +98,8 @@ const LOOK_MS = 200;
           have a long way to go.
         </p>
         <p>
-          The tutorial shows you around while you play, as far as your first building and your first
-          piece of equipment. That takes about ten minutes.
+          The tutorial shows you around while you play, as far as your first building, your first
+          piece of equipment and your first dig. That takes about ten minutes.
         </p>
         <p>If you know the way, skip it. You can always start it from Settings.</p>
         <div class="buttons">

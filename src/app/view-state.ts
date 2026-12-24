@@ -4,12 +4,13 @@ import { Tab } from './tab-icon';
 import { TUTORIAL } from './tutorial.data';
 
 export type MagicArea = 'actions' | 'upgrades' | 'potions';
-export type GatherArea = 'gather' | 'refine' | 'process' | 'brew' | 'carve';
+export type GatherArea = 'gather' | 'refine' | 'process' | 'brew' | 'carve' | 'dig';
 /** The lines of buildings, and the stores beside them. */
 export type BuildingArea = BuildingLineId | 'stores';
 export type EquipmentArea = 'equipment' | 'crafting' | 'familiars';
 export type CraftingArea = 'make' | 'improve' | 'enchant' | 'write';
 export type StoryArea = 'chapters' | 'waking' | 'deeds' | 'rewrite' | 'index' | 'studies';
+export type DigArea = 'site' | 'blueprints' | 'finds';
 export type Batch = '1' | '10' | 'max';
 /** How many upgrades one tap buys. 'double' buys up to the next empowerment. */
 export type BuyAmount = '1' | '10' | 'double' | 'max';
@@ -44,7 +45,9 @@ export class ViewState {
     'process',
     'brew',
     'carve',
+    'dig',
   ]);
+  readonly digArea = this.remember<DigArea>('digArea', ['site', 'blueprints', 'finds']);
   readonly family = this.remember<FamilyId>('family', ['plants', 'wood', 'metals']);
   readonly buildingLine = this.remember<BuildingArea>('buildingLine', [
     'garden',

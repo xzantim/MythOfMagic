@@ -25,6 +25,10 @@ import { GameService } from './game.service';
       line-height: 1.6;
       font-variant-numeric: tabular-nums;
     }
+    .count {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
   `,
   template: `
     <h2>Log</h2>
@@ -33,7 +37,12 @@ import { GameService } from './game.service';
       @for (entry of game.logEntries(); track entry) {
         <li>
           <time>{{ entry.at | date: 'HH:mm:ss' }}</time>
-          <span>{{ entry.text }}</span>
+          <span>
+            {{ entry.text }}
+            @if (entry.count > 1) {
+              <span class="count">×{{ entry.count }}</span>
+            }
+          </span>
         </li>
       }
     </ol>

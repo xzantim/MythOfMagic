@@ -3,7 +3,6 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Cost } from './cost';
 import { BONUS_NAMES, Item, ItemId, MOST_PUSHES, TIERS, wordCost } from './game.data';
 import { GameService } from './game.service';
-import { PerkService } from './perk.service';
 import { Switch } from './switch';
 import { CraftingArea, LevelAmount, ViewState } from './view-state';
 import { PictureComponent } from './picture';
@@ -17,7 +16,6 @@ import { PictureComponent } from './picture';
 export class Crafting {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
-  protected readonly perks = inject(PerkService);
   protected readonly bonusNames = BONUS_NAMES;
   protected readonly areas: { id: CraftingArea; name: string }[] = [
     { id: 'make', name: 'Make' },
@@ -62,6 +60,11 @@ export class Crafting {
       !this.game.workingWords().some((each) => each.item === item)
     );
   }
+
+  /** On how many items the same word works, in words. */
+  protected readonly wordUses = computed(
+    () => ['one item', 'two items', 'three items'][this.game.wordUses() - 1],
+  );
 
   protected readonly mostPushes = MOST_PUSHES;
   /** Whether the player knows about ancient shards. */

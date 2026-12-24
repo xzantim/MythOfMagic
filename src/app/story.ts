@@ -149,6 +149,9 @@ export class Story {
     // An effect runs again whenever a signal that it reads changes. While the chapters are open, the
     // player sees a new chapter as soon as it is finished, so it counts as read.
     effect(() => {
+      // An area can go away, such as Studies when the player starts the whole game again.
+      const isThere = this.areas().some(({ id }) => id === this.view.storyArea());
+      if (!isThere) this.view.storyArea.set('chapters');
       if (this.view.storyArea() === 'chapters') this.story.read.set(this.story.finished());
     });
   }

@@ -83,7 +83,7 @@ export class WakingScene {
   /** Before the last part the player says their name, if they wrote one in the last circle. */
   protected readonly buttonText = computed(() => {
     if (this.isLast()) return 'Good morning';
-    if (this.index() === NAME_PART) return this.waking.name() || 'Say it';
+    if (this.index() === NAME_PART) return this.waking.name().trim() || 'Say it';
     return 'Go on';
   });
 

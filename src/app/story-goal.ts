@@ -40,8 +40,10 @@ export class StoryGoal {
   protected readonly story = inject(StoryService);
   /** What the goal counts, in the middle of a line, such as "essence refined". */
   protected readonly name = computed(() => {
-    const goal = this.story.next()?.goal.total;
-    if (goal === 'drawn') return 'circles of the Waking drawn';
+    const { total: goal, amount } = this.story.next()?.goal ?? {};
+    if (goal === 'drawn') {
+      return `${amount === 1 ? 'circle' : 'circles'} of the Waking drawn`;
+    }
     if (goal === 'given') return 'gifts given for the Waking';
     if (goal === 'rewritten') return 'rewrite of the myth';
     if (goal === 'woken') return 'Waking performed';

@@ -10,6 +10,8 @@ export interface FloatingNote {
   x: number;
   y: number;
   gained: string[];
+  /** How many more things the player gained than there is room for. */
+  more: number;
   used: string[];
 }
 
@@ -22,7 +24,7 @@ export interface AmountChange {
 
 const NOTE_MS = 1_400;
 const MOST_NOTES = 5;
-/** Three prices say enough. The log has the rest. */
+/** This many things and prices say enough. The log has the rest. */
 const MOST_LINES = 3;
 /** The highest that a note may start, so that it can float up without leaving the screen. */
 const HIGHEST = 72;
@@ -41,8 +43,17 @@ export class FeedbackService {
   readonly changes = signal<Partial<Record<ResourceId, AmountChange>>>({});
 
   /** The button whose tap the game is dealing with right now. */
-  private tapped: { button: Element; box: DOMRect; key: number | null } | null = null;
+  private tapped: {
+    button: Element;
+    box: DOMRect;
+    /** The key of its note, once it has one. */
+    key: number | null;
+    /** Whether the button has lit up for this tap. */
+    isLit: boolean;
+  } | null = null;
   private lastKey = 0;
+  /** What was used so far, while one tap does many things. */
+  private sum: Amounts | null = null;
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
 
   constructor() {
@@ -51,7 +62,12 @@ export class FeedbackService {
     // at the very end. What happens in between comes from this tap, and not from a task.
     const start = ({ target }: Event) => {
       const button = target instanceof Element ? target.closest('button') : null;
-      this.tapped = button && { button, box: button.getBoundingClientRect(), key: null };
+      this.tapped = button && {
+        button,
+        box: button.getBoundingClientRect(),
+        key: null,
+        isLit: false,
+      };
     };
     const end = () => (this.tapped = null);
     document.addEventListener('click', start, true);
@@ -63,8 +79,24 @@ export class FeedbackService {
     });
   }
 
+  /** Does many things for one tap, and then shows everything that they used as one sum. */
+  together(work: () => void): void {
+    const sum: Amounts = {};
+    this.sum = sum;
+    try {
+      work();
+    } finally {
+      this.sum = null;
+      this.used(sum);
+    }
+  }
+
   /** Some resources were used, by a tap or by a task. */
   used(cost: Amounts): void {
+    if (this.sum) {
+      for (const { id, amount } of listAmounts(cost)) this.sum[id] = (this.sum[id] ?? 0) + amount;
+      return;
+    }
     this.change(cost, 'used');
     for (const { name, amount } of listAmounts(cost)) {
       if (amount > 0) this.usedUp(`${formatAmount(amount)} ${nameFor(name, amount)}`);
@@ -83,8 +115,14 @@ export class FeedbackService {
 
   /** The tap bought or improved something. The button lights up for a moment as well. */
   gained(text: string): void {
-    this.note((note) => ({ ...note, gained: [...note.gained, text] }));
-    if (!this.isOn() || !this.tapped) return;
+    this.note((note) =>
+      note.gained.length < MOST_LINES
+        ? { ...note, gained: [...note.gained, text] }
+        : { ...note, more: note.more + 1 },
+    );
+    // Once for each tap is enough, however much it did.
+    if (!this.isOn() || !this.tapped || this.tapped.isLit) return;
+    this.tapped.isLit = true;
     animate(this.tapped.button, [
       { boxShadow: '0 0 0 2px var(--accent), 0 0 18px var(--accent)' },
       { boxShadow: '0 0 0 2px transparent, 0 0 18px transparent' },
@@ -114,7 +152,7 @@ export class FeedbackService {
       tapped.key = key;
       const { left, width, top } = tapped.box;
       const x = Math.max(SIDE, Math.min(window.innerWidth - SIDE, left + width / 2));
-      const note = { key, x, y: Math.max(HIGHEST, top), gained: [], used: [] };
+      const note = { key, x, y: Math.max(HIGHEST, top), gained: [], more: 0, used: [] };
       this.notes.update((notes) => [...notes, note].slice(-MOST_NOTES));
       const timer = setTimeout(() => {
         this.timers.delete(timer);

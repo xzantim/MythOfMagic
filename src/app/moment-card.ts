@@ -139,7 +139,7 @@ import { TabIcon } from './tab-icon';
             }
             <div class="choices">
               @for (choice of moment.choices; track choice.name) {
-                <button type="button" (click)="outcome.set(game.chooseMoment($index))">
+                <button type="button" (click)="choose($index)">
                   <span>{{ choice.name }}</span>
                   <small class="bonus">{{ game.momentText(moment, choice) }}</small>
                 </button>
@@ -167,6 +167,13 @@ export class MomentCard {
       if (this.shown() && !dialog.open) dialog.showModal?.();
       if (!this.shown() && dialog.open) dialog.close();
     });
+  }
+
+  protected choose(index: number): void {
+    const outcome = this.game.chooseMoment(index);
+    this.outcome.set(outcome);
+    // Another tab can have dealt with it already, and then there is nothing left to choose.
+    if (!outcome) this.shown.set(null);
   }
 
   protected open(moment: Moment): void {

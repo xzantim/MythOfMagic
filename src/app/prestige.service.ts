@@ -648,6 +648,10 @@ export class PrestigeService {
     if (!this.canRaise(study)) return;
     this.feedback.usedUp(countOf(this.raiseCost(study), 'footnote'));
     this.feedback.gained(study.name);
+    this.addLevel(study);
+  }
+
+  private addLevel(study: Study): void {
     this.studies.update((levels) => ({ ...levels, [study.id]: levels[study.id] + 1 }));
   }
 
@@ -663,7 +667,12 @@ export class PrestigeService {
 
   /** Spends the footnotes on the lowest study again and again, until there are too few left. */
   raiseLowest(): void {
-    while (this.canRaiseLowest()) this.raise(this.lowestStudy());
+    const before = this.footnotes();
+    let levels = 0;
+    for (; this.canRaiseLowest(); levels++) this.addLevel(this.lowestStudy());
+    if (levels === 0) return;
+    this.feedback.usedUp(countOf(before - this.footnotes(), 'footnote'));
+    this.feedback.gained(`+${levels} ${levels === 1 ? 'level' : 'levels'}`);
   }
 
   /** The folios that the next rank of an unlock costs, or null after the last one. */

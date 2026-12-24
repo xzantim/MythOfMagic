@@ -19,6 +19,9 @@ import { FeedbackService } from './feedback.service';
       font-weight: 650;
       line-height: 1.3;
       white-space: nowrap;
+      /* A very long name breaks instead of leaving a narrow screen. */
+      max-width: 9rem;
+      text-align: center;
       font-variant-numeric: tabular-nums;
       /* Taps go through to the page. */
       pointer-events: none;
@@ -58,6 +61,9 @@ import { FeedbackService } from './feedback.service';
       <div [style.left.px]="note.x" [style.top.px]="note.y">
         @for (line of note.gained; track $index) {
           <span class="gained">{{ line }}</span>
+        }
+        @if (note.more > 0) {
+          <span class="gained">and {{ note.more }} more</span>
         }
         @for (line of note.used; track $index) {
           <span class="used">{{ line }}</span>

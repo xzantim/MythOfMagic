@@ -183,6 +183,7 @@ describe('App', () => {
       mana: 0,
       manaFull: false,
       materials: [],
+      hadSideTask: false,
       task: null,
     });
     await fixture.whenStable();

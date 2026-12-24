@@ -137,7 +137,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
             } @else {
               has gone to {{ inText(where(trip.place)) }}. Back in
               @let left = trip.secondsLeft / game.tripSpeed();
-              {{ left < 60 ? 'less than a minute' : (left | time) }}.
+              {{ left | time }}.
             }
           </p>
         </div>
@@ -146,7 +146,10 @@ import { Trip, WayfaringService } from './wayfaring.service';
             <button type="button" class="special" (click)="game.welcomeHome(trip)">
               See what it found
             </button>
-            <button type="button" (click)="again(trip)">Collect and resend</button>
+            <!-- In Nan Aldery's telling a familiar that comes home stays there. -->
+            @if (!familiars.resting()) {
+              <button type="button" (click)="again(trip)">Collect and resend</button>
+            }
           </div>
         } @else {
           <progress

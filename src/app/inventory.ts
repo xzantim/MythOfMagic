@@ -2,7 +2,7 @@ import { Component, booleanAttribute, computed, inject, input } from '@angular/c
 import { AmountPipe } from './amount.pipe';
 import { ExamineService } from './examine.service';
 import { Flash } from './flash';
-import { FAMILIES, Resource, ResourceId } from './game.data';
+import { FAMILIES, RESOURCES, Resource, ResourceId } from './game.data';
 import { GameService } from './game.service';
 import { ResourceLine } from './resource-line';
 import { InventoryGroup, ViewState } from './view-state';
@@ -21,6 +21,13 @@ interface Group {
   /** Whether something that the player still needs has no more room. */
   full: boolean;
 }
+
+/** Every group with all that belongs in it, the newest tier first, because the player needs that one most. */
+const GROUPS = [...FAMILIES, { id: 'rare' as const, name: 'Rare' }].map(({ id, name }) => ({
+  id,
+  name,
+  all: RESOURCES.filter(({ group }) => group === id).sort((a, b) => (b.tier ?? 0) - (a.tier ?? 0)),
+}));
 
 /**
  * Everything that the player has. Beside the game it is a list with groups that open and close.
@@ -108,32 +115,41 @@ export class Inventory {
   readonly compact = input(false, { transform: booleanAttribute });
 
   protected readonly mana = this.game.resources[0];
-  /** Groups with nothing to show are left out. */
+  /**
+   * What is in each group. The amounts change all the time, but this seldom does. `equal` tells
+   * Angular when two answers are the same, so that it leaves the lists on the page alone.
+   */
+  private readonly members = computed(
+    () =>
+      GROUPS.map(({ id, name, all }) => {
+        const resources = all.filter((resource) => this.game.isShown(resource));
+        return { id, name, resources, ids: resources.map((resource) => resource.id) };
+      }).filter(({ ids }) => ids.length > 0), // groups with nothing to show are left out
+    {
+      equal: (a, b) =>
+        a.length === b.length &&
+        a.every(({ id, ids }, index) => id === b[index].id && String(ids) === String(b[index].ids)),
+    },
+  );
   protected readonly groups = computed<Group[]>(() =>
-    [...FAMILIES, { id: 'rare' as const, name: 'Rare' }]
-      .map(({ id, name }) => {
-        // The newest tier first, because the player needs that one most.
-        const resources = this.game.resources
-          .filter((resource) => resource.group === id && this.game.isShown(resource))
-          .sort((a, b) => (b.tier ?? 0) - (a.tier ?? 0));
-        const highest = Math.max(...resources.map(({ tier }) => tier ?? 0));
-        const amounts = this.game.amounts();
-        return {
-          id,
-          name,
-          resources,
-          ids: resources.map((resource) => resource.id),
-          total: resources.reduce((sum, resource) => sum + Math.floor(amounts[resource.id]), 0),
-          // Rare materials and old tiers are often full without being needed, so they don't count.
-          full:
-            id !== 'rare' &&
-            resources.some(
-              (resource) =>
-                (resource.tier ?? 0) > highest - TIERS_NEEDED && this.game.isFull(resource.id),
-            ),
-        };
-      })
-      .filter(({ ids }) => ids.length > 0),
+    this.members().map(({ id, name, resources, ids }) => {
+      const highest = Math.max(...resources.map(({ tier }) => tier ?? 0));
+      const amounts = this.game.amounts();
+      return {
+        id,
+        name,
+        resources,
+        ids,
+        total: resources.reduce((sum, resource) => sum + Math.floor(amounts[resource.id]), 0),
+        // Rare materials and old tiers are often full without being needed, so they don't count.
+        full:
+          id !== 'rare' &&
+          resources.some(
+            (resource) =>
+              (resource.tier ?? 0) > highest - TIERS_NEEDED && this.game.isFull(resource.id),
+          ),
+      };
+    }),
   );
   protected readonly openGroup = computed(
     () => this.groups().find(({ id }) => id === this.view.openGroup()) ?? null,

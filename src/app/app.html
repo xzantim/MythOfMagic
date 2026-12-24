@@ -211,7 +211,7 @@
     <button type="button" (click)="activeTab.set('Log')">Full log</button>
     <div class="lines">
       @for (entry of game.logEntries().slice(0, linesShown); track entry) {
-        <p>{{ entry.text }}</p>
+        <p>{{ entry.text }}{{ entry.count > 1 ? ' ×' + entry.count : '' }}</p>
       }
     </div>
   </footer>

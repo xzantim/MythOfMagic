@@ -183,7 +183,7 @@ app-find-picture {
 }
 @keyframes turn {
   to {
-    rotate: 1turn;
+    transform: rotate(1turn);
   }
 }
 

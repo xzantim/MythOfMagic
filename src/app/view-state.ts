@@ -1,6 +1,7 @@
 import { Injectable, Signal, WritableSignal, effect, signal } from '@angular/core';
 import { BuildingLineId, FamilyId } from './game.data';
 import { Tab } from './tab-icon';
+import { TUTORIAL } from './tutorial.data';
 
 export type MagicArea = 'actions' | 'upgrades';
 export type GatherArea = 'gather' | 'refine' | 'process';
@@ -16,6 +17,9 @@ export type LevelAmount = '1' | 'max';
 export type TapMode = 'start' | 'queue' | 'side';
 export type CelebrationChoice = 'all' | 'big' | 'off';
 export type QueueLoops = '10' | '100' | '1000' | 'all';
+export type InventoryGroup = FamilyId | 'rare';
+/** 'new' means that the player hasn't said yet whether they want it. */
+export type TutorialChoice = 'new' | 'on' | 'off';
 
 /** Apart from the game's own save, because losing it does no harm. */
 export const VIEW_KEY = 'myth-of-magic.view';
@@ -37,6 +41,8 @@ export class ViewState {
     'Equipment',
     'Research',
     'Story',
+    'Character',
+    'Log',
     'Settings',
   ]);
   readonly magicArea = this.remember<MagicArea>('magicArea', ['actions', 'upgrades']);
@@ -74,13 +80,31 @@ export class ViewState {
   readonly buyAmount = this.remember<BuyAmount>('buyAmount', ['1', '10', 'double', 'max']);
   /** How many improvements or enchantment levels one tap buys. */
   readonly levelAmount = this.remember<LevelAmount>('levelAmount', ['1', 'max']);
-  /** Whether the goal, the rituals and the resources are open. Only phones fold them away. */
+  /** Which group of the inventory is open where there is only room for one. */
+  readonly openGroup = this.remember<InventoryGroup | 'none'>('openGroup', [
+    'none',
+    'plants',
+    'wood',
+    'metals',
+    'rare',
+  ]);
+  /** Whether the goal and the rituals are open. Only small screens fold them away. */
   readonly panelOpen = this.remember('panelOpen', [false, true]);
   /** Whether Gather explains refining and processing. */
   readonly showHelp = this.remember('showHelp', [true, false]);
 
   /** Which good news pops up on the screen. */
   readonly celebrations = this.remember<CelebrationChoice>('celebrations', ['all', 'big', 'off']);
+  /** Whether buttons and the inventory light up when something is used, bought or made. */
+  readonly effects = this.remember<'on' | 'off'>('effects', ['on', 'off']);
+
+  readonly tutorial = this.remember<TutorialChoice>('tutorial', ['new', 'on', 'off']);
+  readonly tutorialStep = this.remember<string>(
+    'tutorialStep',
+    TUTORIAL.map(({ id }) => id),
+  );
+  /** Whether the tutorial is folded into a small button. */
+  readonly tutorialHidden = this.remember('tutorialHidden', [false, true]);
 
   constructor() {
     // An effect runs again whenever a signal that it reads changes, so this saves every change.

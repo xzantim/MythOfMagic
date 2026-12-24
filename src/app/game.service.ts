@@ -10,6 +10,7 @@ import {
 } from './challenges.data';
 import { DEEDS, DeedState } from './deeds.data';
 import { FamiliarData, FamiliarService } from './familiar.service';
+import { FeedbackService } from './feedback.service';
 import { FAMILIARS, Familiar, SECOND_TRAIT_LEVEL } from './familiars.data';
 import {
   Action,
@@ -202,6 +203,19 @@ interface Departure {
   task: Task | null;
 }
 
+/** Something that happened, for the log. */
+export interface LogEntry {
+  text: string;
+  /** When, in milliseconds since 1970. */
+  at: number;
+}
+
+/** A bonus and what gives it, such as "Herb lore 2". */
+export interface BonusSource {
+  name: string;
+  bonus: Bonus;
+}
+
 /** Several of the same thing, bought at once. */
 export interface Purchase {
   count: number;
@@ -216,7 +230,7 @@ type EnchantedItems = Partial<Record<ItemId, Enchanted>>;
 
 const TICK_MS = 100;
 const AUTOSAVE_MS = 10_000;
-const MAX_LOG_LINES = 50;
+const MAX_LOG_LINES = 200;
 /** Being away for less than this, such as to answer a message, is not worth a report. */
 const AWAY_SECONDS = 5 * 60;
 const QUEUE_PLACES = 3;
@@ -254,6 +268,7 @@ export class GameService {
   private readonly storage = inject(StorageService);
   private readonly challenges = inject(ChallengeService);
   private readonly celebrations = inject(CelebrationService);
+  private readonly feedback = inject(FeedbackService);
 
   readonly resources = RESOURCES;
   readonly skills = SKILLS;
@@ -316,7 +331,10 @@ export class GameService {
   /** How many times each item has been improved. */
   readonly improvements = signal(START_IMPROVEMENTS);
   readonly enchanted = signal<EnchantedItems>({});
-  readonly log = signal<string[]>([START_LOG]);
+  /** What has happened since the page opened, the newest first. */
+  readonly logEntries = signal<LogEntry[]>([logEntry(START_LOG)]);
+  /** Only the texts of the log. */
+  readonly log = computed(() => this.logEntries().map(({ text }) => text));
 
   /** Each skill's level, and how far it is towards the next one. */
   readonly levels = computed(() => {
@@ -391,6 +409,30 @@ export class GameService {
   });
   readonly canRewrite = computed(() => this.prestige.canRewrite(this.lowestLevel()));
 
+  /** The bonuses from finished research, equipped items and their enchantments. They add together. */
+  readonly bonusSources = computed<BonusSource[]>(() => {
+    const strength = this.prestige.effects().equipment;
+    const research = this.research
+      .filter(({ id }) => this.ranks()[id] > 0)
+      .map((each) => ({
+        name: `${each.name} ${this.ranks()[each.id]}`,
+        bonus: this.researchBonus(each),
+      }));
+    const items = this.items
+      .filter((item) => this.isEquipped(item))
+      .flatMap((item) => {
+        const name = this.itemName(item);
+        const sources = [{ name, bonus: this.itemBonus(item) }];
+        const extra = this.enchantmentBonus(item);
+        if (extra) {
+          sources.push({ name: `${this.enchantmentName(item)} on ${item.name}`, bonus: extra });
+        }
+        return sources;
+      })
+      .map(({ name, bonus }) => ({ name, bonus: { ...bonus, amount: bonus.amount * strength } }));
+    return [...research, ...items];
+  });
+
   /**
    * What each kind of output is multiplied by: 1 plus the bonuses from finished research,
    * equipped items and their enchantments. The boosts from glyphs and the player's path then
@@ -416,15 +458,7 @@ export class GameService {
       researchDiscount: 1,
       storage: 1,
     };
-    const add = ({ id, amount }: Bonus) => (totals[id] += amount);
-    for (const research of this.research) add(this.researchBonus(research));
-    for (const item of this.items) {
-      if (!this.isEquipped(item)) continue;
-      const strength = this.prestige.effects().equipment;
-      for (const bonus of [this.itemBonus(item), this.enchantmentBonus(item)]) {
-        if (bonus) add({ ...bonus, amount: bonus.amount * strength });
-      }
-    }
+    for (const { bonus } of this.bonusSources()) totals[bonus.id] += bonus.amount;
     for (const ring of this.wornRings()) {
       if (ring.drawback) totals[ring.drawback.id] *= 1 + ring.drawback.amount;
     }
@@ -685,6 +719,7 @@ export class GameService {
     if (!this.prestige.canPerform()) return;
     this.prestige.perform(ritual);
     this.totals.count('performed');
+    this.feedback.gained(ritual.text);
     this.addLog(`You perform the ${ritual.name} ritual. ${ritual.text}.`);
   }
 
@@ -841,7 +876,7 @@ export class GameService {
     this.rings.set([]);
     this.improvements.set(START_IMPROVEMENTS);
     this.enchanted.set({});
-    this.log.set([START_LOG]);
+    this.logEntries.set([logEntry(START_LOG)]);
   }
 
   /** How much of a resource the player gains each second on average, for display. */
@@ -884,6 +919,7 @@ export class GameService {
 
     this.empowered.update((all) => ({ ...all, [upgrade.id]: all[upgrade.id] + 1 }));
     this.totals.count('empowered');
+    this.feedback.gained(`${upgrade.name} ×2`);
     this.addLog(`Empowered: ${upgrade.name}. Output doubled.`);
     this.celebrate(`empower.${upgrade.id}`, `${upgrade.name} ×2`, 'Output doubled.');
   }
@@ -938,6 +974,7 @@ export class GameService {
     this.storage.raise(store.id);
     this.totals.count('bought');
     const level = this.storage.levels()[store.id];
+    this.feedback.gained(`${store.name} ${level}`);
     this.addLog(`Built: ${store.name} ${level} for ${describeAmounts(cost)}.`);
   }
 
@@ -950,6 +987,7 @@ export class GameService {
   wardStores(): void {
     if (!this.storage.canWard() || !this.pay(this.wardCost())) return;
     this.storage.ward();
+    this.feedback.gained('Stores ×2');
     this.addLog(`You ward the stores. They hold twice as much for ${WARD_SECONDS / 3_600} hours.`);
   }
 
@@ -1036,6 +1074,7 @@ export class GameService {
 
     this.owned.update((owned) => ({ ...owned, [upgrade.id]: owned[upgrade.id] + count }));
     this.totals.count('bought', count);
+    this.feedback.gained(`+${count} ${upgrade.name}`);
     const times = count > 1 ? `${count} × ` : '';
     if (log) this.addLog(`Bought: ${times}${upgrade.name} for ${describeAmounts(cost)}.`);
   }
@@ -1060,6 +1099,8 @@ export class GameService {
     this.pay(cost);
     const produced = this.actionOutput(action) * count;
     this.make({ [action.produces]: produced });
+    this.feedback.made({ [action.produces]: produced });
+    this.feedback.gained(`+${describeAmounts({ [action.produces]: produced })}`);
     this.addLog(
       `${action.name}: used ${describeAmounts(cost)}, made ${describeAmounts({ [action.produces]: produced })}.`,
     );
@@ -1160,6 +1201,7 @@ export class GameService {
 
     this.ranks.update((ranks) => ({ ...ranks, [research.id]: ranks[research.id] + 1 }));
     this.totals.count('researched');
+    this.feedback.gained(`${research.name} ${this.ranks()[research.id]}`);
     this.addLog(`Researched: ${research.name} ${this.ranks()[research.id]}.`);
   }
 
@@ -1204,6 +1246,7 @@ export class GameService {
 
     this.crafted.update((ids) => [...ids, item.id]);
     this.totals.count('crafted');
+    this.feedback.gained(item.name);
     this.addLog(`Crafted: ${item.name}.`);
     if (this.hasRoomFor(item)) this.toggleEquipped(item);
   }
@@ -1269,6 +1312,7 @@ export class GameService {
       [item.id]: levels[item.id] + plan.count,
     }));
     this.totals.count('improved', plan.count);
+    this.feedback.gained(this.itemName(item));
     this.addLog(`Improved: ${this.itemName(item)}.`);
   }
 
@@ -1323,6 +1367,7 @@ export class GameService {
     const level = this.nextEnchantmentLevel(item, enchantment) + plan.count - 1;
     this.enchanted.update((all) => ({ ...all, [item.id]: { id: enchantment.id, level } }));
     this.totals.count('enchanted', plan.count);
+    this.feedback.gained(`${enchantment.name} ${level}`);
     this.addLog(`Enchanted: ${item.name} with ${enchantment.name} ${level}.`);
   }
 
@@ -1550,7 +1595,8 @@ export class GameService {
     this.lastSaved.set(this.lastTick);
     this.leave();
     const news = 'You can wear ten rings at once now, so your best ones are on your fingers.';
-    this.log.set(!data.rings && worn.length > 0 ? [`${welcome} ${news}`] : [welcome]);
+    const text = !data.rings && worn.length > 0 ? `${welcome} ${news}` : welcome;
+    this.logEntries.set([logEntry(text)]);
     this.tick();
   }
 
@@ -1849,6 +1895,7 @@ export class GameService {
     const made: Amounts = { [task.produces]: roll(normal * this.taskYield(task)) };
     if (task.rare) made[task.rare.id] = rares;
     this.make(made);
+    if (!this.catchingUp) this.feedback.made(made);
 
     const xp = task.xp * (worked + (loops - worked) * FAILED_XP);
     this.addXp(task.skill, xp * this.multipliers().xp);
@@ -1981,6 +2028,7 @@ export class GameService {
   private pay(cost: Amounts): boolean {
     if (!this.canAfford(cost)) return false;
     this.add(cost, -1);
+    if (!this.catchingUp) this.feedback.used(cost);
     return true;
   }
 
@@ -2019,8 +2067,13 @@ export class GameService {
   }
 
   private addLog(message: string): void {
-    this.log.update((lines) => [message, ...lines].slice(0, MAX_LOG_LINES));
+    this.logEntries.update((lines) => [logEntry(message), ...lines].slice(0, MAX_LOG_LINES));
   }
+}
+
+/** Makes a line for the log, with the time on it. */
+function logEntry(text: string): LogEntry {
+  return { text, at: Date.now() };
 }
 
 /**

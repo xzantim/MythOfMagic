@@ -1,8 +1,10 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { formatAmount } from './amount.pipe';
 import { CHALLENGES, CHALLENGES_CHAPTER, CHALLENGE_LEVEL, ChallengeId } from './challenges.data';
 import { ChallengeRanks, ChallengeService, SavedChallenges } from './challenge.service';
 import { DEEDS, Deed } from './deeds.data';
 import { FamiliarService } from './familiar.service';
+import { FeedbackService } from './feedback.service';
 import { PerkService } from './perk.service';
 import { WAX_FACTOR } from './perks.data';
 import { SKILLS, xpForLevel } from './game.data';
@@ -106,6 +108,7 @@ export class PrestigeService {
   private readonly familiars = inject(FamiliarService);
   private readonly perks = inject(PerkService);
   private readonly challenges = inject(ChallengeService);
+  private readonly feedback = inject(FeedbackService);
 
   /** How many times the player has started again. */
   readonly rewrites = signal(0);
@@ -177,7 +180,7 @@ export class PrestigeService {
   );
   private readonly ritualEffects = computed(() =>
     RITUALS.filter(({ id }) => this.activeRituals().split(',').includes(id)).map(
-      ({ effects }) => effects,
+      ({ name, effects }) => ({ name: `${name} ritual`, effects }),
     ),
   );
 
@@ -233,18 +236,32 @@ export class PrestigeService {
     ),
   );
 
-  /** Everything that this run's path and challenge change, and what stays for ever. */
+  /**
+   * Everything that this run's path and challenge change, and what stays for ever, each with a name
+   * for the Character screen.
+   */
+  readonly effectSources = computed<{ name: string; effects: Partial<Effects> }[]>(() => [
+    { name: `${this.currentPath()?.name} path`, effects: this.currentPath()?.effects ?? {} },
+    {
+      name: `${this.currentChallenge()?.name} challenge`,
+      effects: this.currentChallenge()?.effects ?? {},
+    },
+    { name: 'Studies', effects: this.studyEffects() },
+    ...this.ritualEffects(),
+    {
+      name: 'Wide arms',
+      effects: { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },
+    },
+    { name: 'Deeds', effects: this.deedEffects() },
+    { name: 'Familiars', effects: this.familiars.effects() },
+    ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ name, reward }) => ({
+      name: `${name} path, finished`,
+      effects: reward,
+    })),
+  ]);
+  /** All of those multiplied together. */
   readonly effects = computed(() =>
-    combineEffects([
-      this.currentPath()?.effects ?? {},
-      this.currentChallenge()?.effects ?? {},
-      this.studyEffects(),
-      ...this.ritualEffects(),
-      { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },
-      this.deedEffects(),
-      this.familiars.effects(),
-      ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ reward }) => reward),
-    ]),
+    combineEffects(this.effectSources().map(({ effects }) => effects)),
   );
 
   readonly glyphs = computed(() => {
@@ -361,6 +378,8 @@ export class PrestigeService {
 
   buy(boost: Boost): void {
     if (!this.canBuy(boost)) return;
+    this.feedback.usedUp(countOf(this.cost(boost), 'glyph'));
+    this.feedback.gained(boost.name);
     this.boosts.update((ranks) => ({ ...ranks, [boost.id]: ranks[boost.id] + 1 }));
   }
 
@@ -404,6 +423,7 @@ export class PrestigeService {
   perform({ id }: Ritual): void {
     if (!this.canPerform()) return;
     this.candles.update((candles) => candles - 1);
+    this.feedback.usedUp('1 candle');
     const seconds = RITUAL_SECONDS * (this.perks.has('slowWax') ? WAX_FACTOR : 1);
     this.ritualSeconds.update((rituals) => ({ ...rituals, [id]: rituals[id] + seconds }));
   }
@@ -438,6 +458,8 @@ export class PrestigeService {
 
   raise(study: Study): void {
     if (!this.canRaise(study)) return;
+    this.feedback.usedUp(countOf(this.raiseCost(study), 'footnote'));
+    this.feedback.gained(study.name);
     this.studies.update((levels) => ({ ...levels, [study.id]: levels[study.id] + 1 }));
   }
 
@@ -468,6 +490,8 @@ export class PrestigeService {
 
   unlock(unlock: Unlock): void {
     if (!this.canUnlock(unlock)) return;
+    this.feedback.usedUp(countOf(this.unlockCost(unlock), 'folio'));
+    this.feedback.gained(unlock.name);
     this.unlocks.update((ranks) => ({ ...ranks, [unlock.id]: ranks[unlock.id] + 1 }));
   }
 
@@ -546,6 +570,11 @@ export class PrestigeService {
       }
     }
   }
+}
+
+/** Describes a price such as "1 glyph" or "3 folios". */
+function countOf(amount: number | null, name: string): string {
+  return `${formatAmount(amount ?? 0)} ${name}${amount === 1 ? '' : 's'}`;
 }
 
 /** Reads a whole number from a save, or 0 if there is no sensible one. */

@@ -17,6 +17,7 @@ import { Batch, ViewState } from './view-state';
         <button
           type="button"
           class="card"
+          [attr.data-tour]="action.id"
           [disabled]="!game.canAfford(action.cost) || game.isFull(action.produces)"
           (click)="game.do(action, times())"
         >

@@ -348,6 +348,37 @@ select {
   filter: grayscale(1) sepia(1) saturate(2.5);
 }
 
+/* What the tutorial talks about now. It is inside the edge, so that nothing cuts it off. */
+[data-tour-now] {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: var(--radius);
+  animation: point 1.2s ease-in-out infinite alternate;
+}
+
+/* When the page scrolls to one of these, it stays clear of the bars at the top and the card. */
+[data-tour] {
+  scroll-margin-block: 1rem calc(1rem + var(--tutorial-room, 0px));
+}
+
+@keyframes point {
+  to {
+    outline-color: var(--bonus);
+  }
+}
+
+@media (max-width: 900px) {
+  [data-tour] {
+    scroll-margin-block: 10rem calc(4.5rem + var(--tutorial-room, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tour-now] {
+    animation: none;
+  }
+}
+
 /* On phones, two cards side by side. */
 @media (max-width: 600px) {
   .cards {

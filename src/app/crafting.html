@@ -1,4 +1,9 @@
-<app-switch label="Make, improve or enchant" [options]="areas" [(value)]="view.craftingArea" />
+<app-switch
+  data-tour="crafting-areas"
+  label="Make, improve or enchant"
+  [options]="areas"
+  [(value)]="view.craftingArea"
+/>
 
 @if (view.craftingArea() === 'make') {
   <div class="cards">
@@ -7,6 +12,7 @@
       <button
         type="button"
         class="card"
+        [attr.data-tour]="item.id"
         [disabled]="!game.canAfford(cost)"
         (click)="game.craft(item)"
       >

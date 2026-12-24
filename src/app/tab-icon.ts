@@ -1,7 +1,15 @@
 import { Component, computed, input } from '@angular/core';
 
 export type Tab =
-  'Magic' | 'Gather' | 'Buildings' | 'Equipment' | 'Research' | 'Story' | 'Settings';
+  | 'Magic'
+  | 'Gather'
+  | 'Buildings'
+  | 'Equipment'
+  | 'Research'
+  | 'Story'
+  | 'Character'
+  | 'Log'
+  | 'Settings';
 
 /** The lines of each icon, drawn on a 24 by 24 grid. */
 const PATHS: Record<Tab, string> = {
@@ -17,6 +25,10 @@ const PATHS: Record<Tab, string> = {
   Research: 'M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14',
   // A quill and the line it writes.
   Story: 'M20 3C11 4 7 9 6 17l-2 4M6 17c7 0 11-4 14-14M12 21h8',
+  // A head and shoulders.
+  Character: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3-6 8-6s8 2 8 6',
+  // A list.
+  Log: 'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',
   // Three sliders.
   Settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 4v6M9 14v6M4 12h16',
 };

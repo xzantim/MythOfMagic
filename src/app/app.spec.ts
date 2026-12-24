@@ -35,7 +35,7 @@ describe('App', () => {
     const game = TestBed.inject(GameService);
     game.toggleTask(game.tasks[0]);
     const tabs = compiled.querySelectorAll<HTMLButtonElement>('.tab');
-    expect(tabs.length).toBe(7);
+    expect(tabs.length).toBe(9);
     for (const tab of tabs) {
       tab.click();
       await fixture.whenStable();

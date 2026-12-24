@@ -22,6 +22,19 @@
   /* Coral is for what is missing, or may go wrong. */
   --warning: #ff9e8c;
 
+  /* What the ruins are made of, and what lies in them. Each has a lighter and a darker side. The
+     ground has a colour of its own in each ruin: see Ruin.earth. */
+  --stone: #857c96;
+  --stone-light: #aca3bd;
+  --stone-dark: #544c66;
+  --clay: #cf7a4b;
+  --clay-dark: #8f4a2c;
+  --wood: #9a6a3c;
+  --wood-dark: #61401f;
+  --paper: #ecdcb4;
+  --paper-dark: #bfa673;
+  --ink: #4a3a7a;
+
   --radius: 10px;
   /* Tells the browser to draw its own parts, such as the select list, in dark colours. */
   color-scheme: dark;

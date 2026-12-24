@@ -33,6 +33,7 @@ import {
   readDig,
   shareFound,
   strike,
+  turnsOf,
   wholeFinds,
 } from './dig';
 import { ITEMS, ITEM_LINES, TIERS } from './game.data';
@@ -78,6 +79,15 @@ describe('The digging game', () => {
       expect(glimmerAt(dig) !== null).toBe(each % 3 === 0);
       expect(dig.finds.length).toBeGreaterThanOrEqual(4);
     }
+  });
+
+  it('should know which way round a find lies, so that its drawing fits', () => {
+    const lies = (tiles: number[]) => turnsOf({ kind: 'artefact', tiles, chipped: false });
+    // The head of the lion is the first tile. Its body turns around it.
+    expect(lies([0, 6, 7])).toBe(0);
+    expect(lies([1, 0, 6])).toBe(1);
+    expect(lies([7, 1, 0])).toBe(2);
+    expect(lies([6, 7, 1])).toBe(3);
   });
 
   it('should count the tiles with something in them, and take two strokes for a slab', () => {
@@ -397,6 +407,11 @@ describe('Archaeology', () => {
       ),
     ).toBe(true);
     expect([...tiles].every((tile) => tile.textContent!.trim() === '')).toBe(true);
+    expect(page.querySelector('.tile app-find-picture')).toBeNull();
+    const buried = TestBed.inject(GameService).dig()!.finds[0].tiles[0];
+    tiles[buried].click();
+    await fixture.whenStable();
+    expect(tiles[buried].querySelector('app-find-picture')).not.toBeNull();
     digItAllUp();
     await fixture.whenStable();
     expect(text()).toContain('You found everything');

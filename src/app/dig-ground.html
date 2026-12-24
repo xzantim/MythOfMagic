@@ -1,0 +1,62 @@
+<div class="ground" #ground role="group" aria-label="The ground" [style.--earth]="earth()">
+  @for (tile of tiles(); track tile.index) {
+    @let away = hit()?.opened?.get(tile.index);
+    <button
+      type="button"
+      class="tile"
+      [class]="'look' + ((tile.index * 7) % 5)"
+      [class.slab]="tile.slab"
+      [class.open]="tile.open"
+      [class.below]="tile.below"
+      [class.beside]="tile.beside"
+      [class.whole]="tile.whole"
+      [class.just-whole]="isJustWhole(tile)"
+      [class.missed]="tile.missed"
+      [class.glimmer]="tile.index === glimmer()"
+      [class.fresh]="away !== undefined"
+      [style.--away]="away"
+      [style.--near]="tile.open && !tile.find ? tile.hint : 0"
+      [style.--sides]="tile.sides"
+      [disabled]="!tile.canStrike"
+      [attr.aria-label]="tile.label"
+      (click)="strike(tile.index)"
+    >
+      @if (tile.find; as find) {
+        <app-find-picture [kind]="find.kind" [part]="find.part" [turns]="find.turns" />
+      } @else if (tile.open && tile.hint > 0) {
+        <span class="number">{{ tile.hint }}</span>
+      }
+      @if (tile.slab || (tile.open && tile.find?.chipped)) {
+        <svg class="crack" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M14 4l5 12-7 8 9 7-3 13M19 16l12 3 5-8M21 31l12 3" />
+        </svg>
+      }
+      @if (away !== undefined) {
+        <!-- What was on top of it breaks up. -->
+        <span class="lid" aria-hidden="true"></span>
+        @for (angle of crumbs; track angle) {
+          <i aria-hidden="true" [style.--angle]="angle + 'deg'"></i>
+        }
+      }
+    </button>
+  }
+
+  @if (shine(); as middle) {
+    <span
+      class="shine"
+      aria-hidden="true"
+      [style.left]="left(middle)"
+      [style.top]="top(middle)"
+    ></span>
+  }
+  <!-- With a new key, Angular draws the tool again, so that it moves again. -->
+  @for (each of hit() ? [hit()!] : []; track each.key) {
+    <app-tool-icon
+      class="swing"
+      aria-hidden="true"
+      [tool]="each.tool"
+      [style.left]="left(each.tile)"
+      [style.top]="top(each.tile)"
+    />
+  }
+</div>

@@ -42,6 +42,8 @@ export interface Ruin {
   id: RuinId;
   name: string;
   description: string;
+  /** The colour of the ground there. */
+  earth: string;
   /** The Archaeology level that the player needs before they can look for it. */
   level: number;
   /** The leads that it takes to find it. */
@@ -127,6 +129,7 @@ export const RUINS: Ruin[] = [
   {
     id: 'house',
     name: 'The turf house',
+    earth: '#7a5434',
     description: 'A green hump behind the kiln, with a chimney. You’ve been hanging washing on it.',
     level: 1,
     leads: 0,
@@ -159,6 +162,7 @@ export const RUINS: Ruin[] = [
   {
     id: 'mill',
     name: 'The drowned mill',
+    earth: '#4a6a70',
     description:
       'Under the pond, until you found the sluice. The eels have been very decent about it.',
     level: 8,
@@ -192,6 +196,7 @@ export const RUINS: Ruin[] = [
   {
     id: 'kilns',
     name: 'The kiln field',
+    earth: '#9c4f33',
     description: 'Eleven kilns in a row. The last one is still slightly warm.',
     level: 16,
     leads: 3,
@@ -228,6 +233,7 @@ export const RUINS: Ruin[] = [
   {
     id: 'milestone',
     name: 'The buried crossroads',
+    earth: '#7d6b3f',
     description: 'Four paved roads meet under a field of turnips. None of them is on your map.',
     level: 25,
     leads: 4,
@@ -268,6 +274,7 @@ export const RUINS: Ruin[] = [
   {
     id: 'hall',
     name: 'The weavers’ hall',
+    earth: '#74477c',
     description: 'The roof came down in one piece, so everything under it is where it was left.',
     level: 35,
     leads: 5,
@@ -296,6 +303,7 @@ export const RUINS: Ruin[] = [
   {
     id: 'cistern',
     name: 'The black cistern',
+    earth: '#46587a',
     description:
       'Sixty steps down, and dry. Your voice comes back a moment late, and slightly bored.',
     level: 45,
@@ -333,6 +341,7 @@ export const RUINS: Ruin[] = [
   {
     id: 'barrow',
     name: 'The long barrow',
+    earth: '#5f7440',
     description: 'You knocked first. It seemed polite, and the door did open.',
     level: 56,
     leads: 7,
@@ -365,6 +374,7 @@ export const RUINS: Ruin[] = [
   {
     id: 'observatory',
     name: 'The sunken observatory',
+    earth: '#46549a',
     description: 'A tower, built downwards. At the bottom, at noon, you can see the stars.',
     level: 67,
     leads: 8,
@@ -405,6 +415,7 @@ export const RUINS: Ruin[] = [
   {
     id: 'archive',
     name: 'The scraped archive',
+    earth: '#948668',
     description:
       'Nine thousand scrolls and no words. The Unwriter has been here, and took its time.',
     level: 79,
@@ -438,6 +449,7 @@ export const RUINS: Ruin[] = [
   {
     id: 'workshop',
     name: 'The first workshop',
+    earth: '#99702a',
     description:
       'It has your bench, your shelf and your window. It’s older than the hill on top of it.',
     level: 92,

@@ -1085,7 +1085,12 @@ export class GameService {
     for (const { title } of haul.texts) this.tellOfText(title);
     for (const ruin of haul.blueprints) {
       this.addLog(`You have every page of the blueprint from ${inText(ruin.name)}.`);
-      this.celebrate('blueprint', 'A blueprint is complete', 'See Blueprints, under Dig.', true);
+      this.celebrate(
+        'blueprint',
+        'A blueprint is complete',
+        'See Blueprints, under Dig on the Explore tab.',
+        true,
+      );
     }
     const level = this.archaeology.level();
     if (level > levelBefore) {
@@ -2207,12 +2212,12 @@ export class GameService {
     if (!hasNewSkills && this.lowestLevel() > 1) {
       const text =
         'There are two new skills, Alchemy and Runecrafting. You start both at the level of your weakest skill.';
-      this.addLog(`${text} See Alchemy and Runecrafting on the Gather tab.`);
+      this.addLog(`${text} See Alchemy and Runecrafting on the Processing tab.`);
       this.celebrations.celebrate('skills', 'Two new skills', text, true);
     }
     if (!data.archaeology && this.totals.totals().bought > 0) {
       const text =
-        'The hump behind your kiln is an old house. There’s a new skill, Archaeology: see Dig on the Gather tab.';
+        'The hump behind your kiln is an old house. There’s a new skill, Archaeology: see Dig on the Explore tab.';
       this.addLog(text);
       this.celebrations.celebrate('dig', 'Something is buried here', text, true);
     }
@@ -2438,8 +2443,13 @@ export class GameService {
     this.wisps.pass(seconds);
     this.archaeology.pass(seconds);
     for (const { id, name, picture } of this.wayfaring.pass(seconds)) {
-      this.addLog(`${name} is back from a trip. It is waiting on the Equipment tab.`);
-      this.celebrate(`trip.${id}`, `${picture} ${name} is back`, 'See what it found.', true);
+      this.addLog(`${name} is back from a trip. It is waiting on the Explore tab.`);
+      this.celebrate(
+        `trip.${id}`,
+        `${picture} ${name} is back`,
+        'See what it found, on the Explore tab.',
+        true,
+      );
     }
     let left = seconds;
     do {

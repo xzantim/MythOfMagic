@@ -80,7 +80,9 @@ const GIFT_MS = 3_000;
     /* Above the tabs on a phone. */
     @media (max-width: 600px) {
       :host {
-        bottom: calc(4.5rem + env(safe-area-inset-bottom) + var(--tutorial-room, 0px));
+        bottom: calc(
+          var(--tabs-height) + 0.75rem + env(safe-area-inset-bottom) + var(--tutorial-room, 0px)
+        );
       }
     }
   `,

@@ -35,7 +35,7 @@ describe('App', () => {
     const game = TestBed.inject(GameService);
     game.toggleTask(game.tasks[0]);
     const tabs = compiled.querySelectorAll<HTMLButtonElement>('.tab');
-    expect(tabs.length).toBe(9);
+    expect(tabs.length).toBe(11);
     for (const tab of tabs) {
       tab.click();
       await fixture.whenStable();
@@ -78,7 +78,7 @@ describe('App', () => {
     await fixture.whenStable();
     [...compiled.querySelectorAll<HTMLButtonElement>('nav .tab')][2].click();
     await fixture.whenStable();
-    const names = [...compiled.querySelectorAll('app-gather > .cards .card-name')].map((name) =>
+    const names = [...compiled.querySelectorAll('app-task-list .card-name')].map((name) =>
       name.textContent?.trim(),
     );
     expect(names).toEqual([
@@ -126,8 +126,8 @@ describe('App', () => {
     let fixture = TestBed.createComponent(App);
     const main = () => (fixture.nativeElement as HTMLElement).querySelector('main')?.textContent;
     const view = TestBed.inject(ViewState);
-    view.activeTab.set('Gather');
-    view.gatherArea.set('refine');
+    view.activeTab.set('Processing');
+    view.processingArea.set('refine');
     await fixture.whenStable();
     expect(main()).toContain('Refining: level 1');
 
@@ -135,7 +135,7 @@ describe('App', () => {
     fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     expect(main()).toContain('The Waking: 0 of 9 circles drawn');
-    TestBed.inject(ViewState).activeTab.set('Gather');
+    TestBed.inject(ViewState).activeTab.set('Processing');
     await fixture.whenStable();
     expect(main()).toContain('Refining: level 1');
   });

@@ -4,7 +4,8 @@ import { Tab } from './tab-icon';
 import { TUTORIAL } from './tutorial.data';
 
 export type MagicArea = 'actions' | 'upgrades' | 'potions';
-export type GatherArea = 'gather' | 'refine' | 'process' | 'brew' | 'carve' | 'dig';
+export type ProcessingArea = 'process' | 'refine' | 'brew' | 'carve';
+export type ExploreArea = 'dig' | 'trips';
 /** The lines of buildings, and the stores beside them. */
 export type BuildingArea = BuildingLineId | 'stores';
 export type EquipmentArea = 'equipment' | 'crafting' | 'familiars';
@@ -39,14 +40,13 @@ export class ViewState {
   readonly activeTab = signal<Tab>('Story');
   readonly storyArea = signal<StoryArea>('chapters');
   readonly magicArea = this.remember<MagicArea>('magicArea', ['actions', 'upgrades', 'potions']);
-  readonly gatherArea = this.remember<GatherArea>('gatherArea', [
-    'gather',
-    'refine',
+  readonly processingArea = this.remember<ProcessingArea>('processingArea', [
     'process',
+    'refine',
     'brew',
     'carve',
-    'dig',
   ]);
+  readonly exploreArea = this.remember<ExploreArea>('exploreArea', ['dig', 'trips']);
   readonly digArea = this.remember<DigArea>('digArea', ['site', 'blueprints', 'finds']);
   readonly family = this.remember<FamilyId>('family', ['plants', 'wood', 'metals']);
   readonly buildingLine = this.remember<BuildingArea>('buildingLine', [
@@ -93,7 +93,7 @@ export class ViewState {
   ]);
   /** Whether the goal and the rituals are open. Only small screens fold them away. */
   readonly panelOpen = this.remember('panelOpen', [false, true]);
-  /** Whether Gather explains the skills that use materials up. */
+  /** Whether Processing explains the skills that use materials up. */
   readonly showHelp = this.remember('showHelp', [true, false]);
 
   /** Which good news pops up on the screen. */

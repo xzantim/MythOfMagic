@@ -90,7 +90,9 @@ import { CelebrationService } from './celebration.service';
     /* Above the tabs on a phone too. */
     @media (max-width: 600px) {
       :host {
-        bottom: calc(9.25rem + env(safe-area-inset-bottom) + var(--tutorial-room, 0px));
+        bottom: calc(
+          var(--tabs-height) + 4.75rem + env(safe-area-inset-bottom) + var(--tutorial-room, 0px)
+        );
       }
     }
   `,

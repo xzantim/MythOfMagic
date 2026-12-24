@@ -72,7 +72,9 @@ import { Moment } from './moments.data';
       .call {
         right: auto;
         left: 0.75rem;
-        bottom: calc(4.5rem + env(safe-area-inset-bottom) + var(--tutorial-room, 0px));
+        bottom: calc(
+          var(--tabs-height) + 0.75rem + env(safe-area-inset-bottom) + var(--tutorial-room, 0px)
+        );
         justify-content: center;
         min-width: 44px;
         padding-inline: 0.75rem;

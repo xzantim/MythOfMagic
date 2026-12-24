@@ -391,8 +391,8 @@ describe('Archaeology', () => {
       [...page.querySelectorAll<HTMLButtonElement>('app-dig-site button')].find((each) =>
         each.textContent!.includes(name),
       )!;
-    view.activeTab.set('Gather');
-    view.gatherArea.set('dig');
+    view.activeTab.set('Explore');
+    view.exploreArea.set('dig');
     await fixture.whenStable();
     expect(text()).toContain('Archaeology: level 1');
     expect(text()).toContain('1 in 1,000');

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { GameService } from './game.service';
 import { TimePipe } from './time.pipe';
@@ -6,22 +6,36 @@ import { TimePipe } from './time.pipe';
 /** How many materials show before the player asks for all of them. */
 const MATERIALS_SHOWN = 4;
 
-/** What the player gained while they were away. It stays until they close it. */
+/** What the player gained while they were away, in a dialog over the page. It stays until they close it. */
 @Component({
   imports: [AmountPipe, TimePipe],
   selector: 'app-welcome-back',
   styles: `
-    section {
-      display: grid;
-      gap: 0.5rem;
-      max-width: 38rem;
-      margin: 0.75rem;
-      padding: 1rem;
+    dialog {
+      box-sizing: border-box;
+      width: min(30rem, 100vw - 1.5rem);
+      padding: 1.25rem 1.25rem 0;
       border: 1px solid var(--accent);
       border-radius: var(--radius);
-      background: linear-gradient(#f4bd581f, transparent 7rem), var(--surface);
-      box-shadow: var(--lift);
+      background: linear-gradient(#f4bd5814, transparent 8rem), var(--surface);
+      box-shadow: 0 12px 48px #000000cc;
+      color: var(--text);
+    }
+    dialog::backdrop {
+      background: #060c12cc;
+    }
+    .inside {
+      display: grid;
+      gap: 0.75rem;
       font-variant-numeric: tabular-nums;
+    }
+    /* Stays in view when there is so much news that the dialog scrolls. */
+    .end {
+      position: sticky;
+      bottom: 0;
+      display: grid;
+      padding-bottom: 1.25rem;
+      background: var(--surface);
     }
     h2,
     p,
@@ -49,84 +63,105 @@ const MATERIALS_SHOWN = 4;
     }
   `,
   template: `
-    @if (game.awayReport(); as report) {
-      <section aria-label="While you were away">
-        <h2>Welcome back. You were away for {{ report.seconds | time }}.</h2>
-        @if (report.chapters > 0) {
-          <p class="bonus">
-            {{ report.chapters === 1 ? 'A new chapter is' : report.chapters + ' new chapters are' }}
-            waiting on the Story tab.
-          </p>
-        }
-        @for (name of report.familiars; track name) {
-          <p class="bonus">{{ name }} has found you. See your new familiar on the Equipment tab.</p>
-        }
-        @for (name of report.travellers; track name) {
-          <p class="bonus">{{ name }} is back from a trip and waiting on the Equipment tab.</p>
-        }
-        <ul>
-          @for (level of report.levels; track level.name) {
-            <li>
-              <span>{{ level.name }}</span>
-              <span class="bonus">level {{ level.from }} to {{ level.to }}</span>
-            </li>
-          }
-          @if (report.mana > 0) {
-            <li>
-              <span>Mana{{ report.manaFull ? ' (full)' : '' }}</span>
-              <span>{{ report.mana | amount }} made</span>
-            </li>
-          }
-          @for (material of best(); track material.name) {
-            <li>
-              <span>{{ material.name }}{{ material.full ? ' (full)' : '' }}</span
-              ><span>+{{ material.gained | amount }}</span>
-            </li>
-          }
-        </ul>
-        @if (rest().length > 0) {
-          <details>
-            <summary>{{ rest().length }} more materials</summary>
-            <ul>
-              @for (material of rest(); track material.name) {
-                <li>
-                  <span>{{ material.name }}{{ material.full ? ' (full)' : '' }}</span
-                  ><span>+{{ material.gained | amount }}</span>
-                </li>
-              }
-            </ul>
-          </details>
-        }
-        @if (anyFull()) {
-          <p class="hint">
-            Some of your stores filled up, and the rest didn’t fit. You can make them bigger under
-            Stores on the Buildings tab.
-          </p>
-        }
-        @if (report.task; as task) {
-          @if (!task.stillWorking) {
-            <p class="risky">
-              Your last task, {{ task.name }}, ended {{ task.idleSeconds | time }} ago. You have
-              been idle since.
+    <!-- Escape closes it too. A tap beside it doesn't, because the news would be gone. -->
+    <dialog #dialog aria-labelledby="away-title" (close)="game.awayReport.set(null)">
+      @if (game.awayReport(); as report) {
+        <div class="inside">
+          <h2 id="away-title">Welcome back. You were away for {{ report.seconds | time }}.</h2>
+          @if (report.chapters > 0) {
+            <p class="bonus">
+              {{
+                report.chapters === 1 ? 'A new chapter is' : report.chapters + ' new chapters are'
+              }}
+              waiting on the Story tab.
             </p>
           }
-        } @else {
-          <p class="hint">
-            You left without a task. If you start one before you go, it carries on while you are
-            away.
-          </p>
-        }
-        <button type="button" (click)="game.awayReport.set(null)">Carry on</button>
-      </section>
-    }
+          @for (name of report.familiars; track name) {
+            <p class="bonus">
+              {{ name }} has found you. See your new familiar on the Equipment tab.
+            </p>
+          }
+          @for (name of report.travellers; track name) {
+            <p class="bonus">{{ name }} is back from a trip and waiting on the Explore tab.</p>
+          }
+          <ul>
+            @for (level of report.levels; track level.name) {
+              <li>
+                <span>{{ level.name }}</span>
+                <span class="bonus">level {{ level.from }} to {{ level.to }}</span>
+              </li>
+            }
+            @if (report.mana > 0) {
+              <li>
+                <span>Mana{{ report.manaFull ? ' (full)' : '' }}</span>
+                <span>{{ report.mana | amount }} made</span>
+              </li>
+            }
+            @for (material of best(); track material.name) {
+              <li>
+                <span>{{ material.name }}{{ material.full ? ' (full)' : '' }}</span
+                ><span>+{{ material.gained | amount }}</span>
+              </li>
+            }
+          </ul>
+          @if (rest().length > 0) {
+            <details>
+              <summary>{{ rest().length }} more materials</summary>
+              <ul>
+                @for (material of rest(); track material.name) {
+                  <li>
+                    <span>{{ material.name }}{{ material.full ? ' (full)' : '' }}</span
+                    ><span>+{{ material.gained | amount }}</span>
+                  </li>
+                }
+              </ul>
+            </details>
+          }
+          @if (anyFull()) {
+            <p class="hint">
+              Some of your stores filled up, and the rest didn’t fit. You can make them bigger under
+              Stores on the Buildings tab.
+            </p>
+          }
+          @if (report.task; as task) {
+            @if (!task.stillWorking) {
+              <p class="risky">
+                Your last task, {{ task.name }}, ended {{ task.idleSeconds | time }} ago. You have
+                been idle since.
+              </p>
+            }
+          } @else {
+            <p class="hint">
+              You left without a task. If you start one before you go, it carries on while you are
+              away.
+            </p>
+          }
+          <div class="end">
+            <button type="button" class="special" (click)="game.awayReport.set(null)">
+              Carry on
+            </button>
+          </div>
+        </div>
+      }
+    </dialog>
   `,
 })
 export class WelcomeBack {
   protected readonly game = inject(GameService);
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly materials = computed(() => this.game.awayReport()?.materials ?? []);
   protected readonly anyFull = computed(
     () => this.game.awayReport()?.manaFull || this.materials().some(({ full }) => full),
   );
   protected readonly best = computed(() => this.materials().slice(0, MATERIALS_SHOWN));
   protected readonly rest = computed(() => this.materials().slice(MATERIALS_SHOWN));
+
+  constructor() {
+    effect(() => {
+      const dialog = this.dialog().nativeElement;
+      // The tests run without a real browser, which has no dialogs.
+      if (this.game.awayReport() && !dialog.open) dialog.showModal?.();
+      if (!this.game.awayReport() && dialog.open) dialog.close();
+    });
+  }
 }

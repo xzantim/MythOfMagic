@@ -42,7 +42,7 @@ import { ToolIcon } from './tool-icon';
 import { DigArea, ViewState } from './view-state';
 import { PictureComponent } from './picture';
 
-/** The Dig area of the Gather tab: the digging game, the blueprints and everything from the ruins. */
+/** The Dig area of the Explore tab: the digging game, the blueprints and everything from the ruins. */
 @Component({
   imports: [
     AmountPipe,

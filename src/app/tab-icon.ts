@@ -3,6 +3,8 @@ import { Component, computed, input } from '@angular/core';
 export type Tab =
   | 'Magic'
   | 'Gather'
+  | 'Processing'
+  | 'Explore'
   | 'Buildings'
   | 'Equipment'
   | 'Research'
@@ -17,6 +19,11 @@ const PATHS: Record<Tab, string> = {
   Magic: 'M11 3l2.2 6.8L20 12l-6.8 2.2L11 21l-2.2-6.8L2 12l6.8-2.2zM19 3v4M17 5h4',
   // A leaf.
   Gather: 'M5 19C4 9 10 4 20 4c0 10-5 16-13 14M5 21c1-6 4-9 9-11',
+  // A cauldron with steam over it.
+  Processing:
+    'M3 10h18M5 10c-2 6 1 10 7 10s9-4 7-10M7 19l-1 2M17 19l1 2M9 7c-1.5-1.5 1.5-2.5 0-4M15 7c-1.5-1.5 1.5-2.5 0-4',
+  // A compass.
+  Explore: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM16 8l-2.5 5.5L8 16l2.5-5.5z',
   // A tower.
   Buildings: 'M6 21V10l-1-1V4h3v2h3V4h2v2h3V4h3v5l-1 1v11zM10 21v-5a2 2 0 0 1 4 0v5',
   // A shield.

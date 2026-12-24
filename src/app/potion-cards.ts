@@ -115,7 +115,7 @@ import { PictureComponent } from './picture';
           </button>
         }
       } @empty {
-        <p class="hint">None in stock. You can brew some under Alchemy on the Gather tab.</p>
+        <p class="hint">None in stock. You can brew some under Alchemy on the Processing tab.</p>
       }
     </div>
     <app-older-tiers [count]="older()" />

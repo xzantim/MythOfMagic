@@ -81,7 +81,7 @@ const LOOK_MS = 200;
     @media (max-width: 600px) {
       section {
         right: 0.5rem;
-        bottom: calc(4.25rem + env(safe-area-inset-bottom));
+        bottom: calc(var(--tabs-height) + 0.5rem + env(safe-area-inset-bottom));
         width: calc(100vw - 1rem);
         padding: 0.25rem 0.75rem 0.75rem;
         font-size: 0.9375rem;

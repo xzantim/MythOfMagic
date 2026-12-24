@@ -48,6 +48,22 @@ const PLACES: Record<Tab, Place> = {
     lines: 'M220 58V38h7v4',
     light: 'M225 42h4v6h-4z',
   },
+  // A mill with its wheel, and a kiln that is lit.
+  Processing: {
+    colour: '#9468c4',
+    shape: 'M166 58V40h-4l22-16 22 16h-4v18zM210 58c0-20 4-28 9-31V14h8v13c5 3 9 11 9 31z',
+    lines:
+      'M223 10q-4-3 0-6t0-5M240 46a10 10 0 1 0 20 0 10 10 0 1 0-20 0M250 36v20M240 46h20M243 39l14 14M257 39l-14 14',
+    light: 'M218 58v-8a5 5 0 0 1 10 0v8zM180 40h8v7h-8z',
+  },
+  // What is left of a temple, with a lantern in the arch and a spade in the ground.
+  Explore: {
+    colour: '#a8943a',
+    shape:
+      'M170 58V26h-3v-5h14v5h-3v32zM187 58V41l3-3 2 3 3-2v19zM202 58V22h-3v-6h40v6h-3v36h-8V37a9 9 0 0 0-18 0v21zM242 58c3-9 20-9 24 0z',
+    lines: 'M219 28v11M254 52V32M250 32h8',
+    light: 'M217 39h4v7h-4z',
+  },
   // Towers and roofs of all sizes.
   Buildings: {
     colour: '#c4653f',

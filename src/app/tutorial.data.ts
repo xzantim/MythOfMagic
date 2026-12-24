@@ -11,7 +11,8 @@ export interface Place {
     Pick<
       { [K in keyof ViewState]: string },
       | 'magicArea'
-      | 'gatherArea'
+      | 'processingArea'
+      | 'exploreArea'
       | 'digArea'
       | 'family'
       | 'buildingLine'
@@ -47,7 +48,7 @@ export interface TutorialStep {
 const WISPS = 5;
 const FORAGE: Advice = {
   text: 'Tap Forage herbs.',
-  place: { tab: 'Gather', areas: { gatherArea: 'gather', family: 'plants' } },
+  place: { tab: 'Gather', areas: { family: 'plants' } },
   target: 'gather.plant1',
 };
 
@@ -60,7 +61,7 @@ const hasGarden = (game: GameService) => game.owned().garden1 > 0;
 const hasStaff = (game: GameService) => game.isCrafted(staff(game));
 
 const hasDug = (game: GameService) => game.deedState().totals.dug > 0;
-const DIG = { place: { tab: 'Gather' as const, areas: { gatherArea: 'dig', digArea: 'site' } } };
+const DIG = { place: { tab: 'Explore' as const, areas: { exploreArea: 'dig', digArea: 'site' } } };
 
 /** Whether the player has all of something that a cost asks for. */
 const has = (game: GameService, cost: Amounts, id: ResourceId) =>
@@ -105,7 +106,7 @@ function makeGoods(game: GameService, id: ResourceId, need: number): Advice {
     }
     return {
       text: `You need ${rawNeed} for this. Tap ${gather.name}.`,
-      place: { tab: 'Gather', areas: { gatherArea: 'gather', ...areas } },
+      place: { tab: 'Gather', areas },
       target: gather.id,
       progress,
     };
@@ -114,7 +115,7 @@ function makeGoods(game: GameService, id: ResourceId, need: number): Advice {
   if (game.amounts().mana < mana) return getMana(game, mana);
   return {
     text: `Tap ${process.name}.`,
-    place: { tab: 'Gather', areas: { gatherArea: 'process', ...areas } },
+    place: { tab: 'Processing', areas: { processingArea: 'process', ...areas } },
     target: process.id,
   };
 }
@@ -204,7 +205,7 @@ export const TUTORIAL: TutorialStep[] = [
       game.activeTaskId() === 'gather.log1' || game.amounts().log1 >= 10 || hasGarden(game),
     advice: () => ({
       text: 'Tap Chop pine.',
-      place: { tab: 'Gather', areas: { gatherArea: 'gather', family: 'wood', tapMode: 'start' } },
+      place: { tab: 'Gather', areas: { family: 'wood', tapMode: 'start' } },
       target: 'gather.log1',
     }),
   },
@@ -226,7 +227,7 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'planks',
     title: 'Saw planks',
     text: [
-      'Under Process, two logs and a little mana make a plank. It goes wrong now and then, and that uses up the logs.',
+      'On the Processing tab, two logs and a little mana make a plank. It goes wrong now and then, and that uses up the logs.',
     ],
     isDone: (game) => hasGarden(game) || has(game, game.cost(garden(game)), 'plank1'),
     advice: (game) => makeGoods(game, 'plank1', game.cost(garden(game)).plank1!),
@@ -288,7 +289,7 @@ export const TUTORIAL: TutorialStep[] = [
     title: 'Improve and enchant',
     text: [
       'You’re wearing your staff now. Improve makes an item stronger, and Enchant gives it a second bonus.',
-      'Enchanting takes essence, which you get under Refine on the Gather tab. Later you can carve that into runes, and write words on your items.',
+      'Enchanting takes essence, which you get under Refine on the Processing tab. Later you can carve that into runes, and write words on your items.',
     ],
     advice: () => ({
       text: '',

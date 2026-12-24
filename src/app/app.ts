@@ -8,6 +8,7 @@ import { Character } from './character';
 import { Cost } from './cost';
 import { Equipment } from './equipment';
 import { ExamineCard } from './examine-card';
+import { Explore } from './explore';
 import { FamiliarService } from './familiar.service';
 import { FloatingNotes } from './floating-notes';
 import { BONUS_NAMES, RESOURCE_NAMES } from './game.data';
@@ -24,6 +25,7 @@ import { PrestigeService } from './prestige.service';
 import { ScreenService } from './screen.service';
 import { Settings } from './settings';
 import { SideTask } from './side-task';
+import { Processing } from './processing';
 import { RitualBar } from './ritual-bar';
 import { Story } from './story';
 import { StoryGoal } from './story-goal';
@@ -49,6 +51,7 @@ const LINES_SHOWN = 20;
     Cost,
     Equipment,
     ExamineCard,
+    Explore,
     FloatingNotes,
     Gather,
     Inventory,
@@ -58,6 +61,7 @@ const LINES_SHOWN = 20;
     PercentPipe,
     PictureComponent,
     PlaceScene,
+    Processing,
     Settings,
     RitualBar,
     SideTask,
@@ -92,6 +96,8 @@ export class App {
     'Story',
     'Magic',
     'Gather',
+    'Processing',
+    'Explore',
     'Buildings',
     'Equipment',
     'Research',
@@ -126,8 +132,8 @@ export class App {
       const canRead = this.story.hasNew() || this.lore.hasNew();
       return canRead || this.prestige.hasNewDeeds() || canGoOn;
     }
-    const familiarNews = this.familiars.hasNew() || this.wayfaring.waiting().length > 0;
-    return tab === 'Equipment' && familiarNews;
+    if (tab === 'Explore') return this.wayfaring.waiting().length > 0;
+    return tab === 'Equipment' && this.familiars.hasNew();
   }
 
   /** What the folded panel on a phone says about what is inside. */

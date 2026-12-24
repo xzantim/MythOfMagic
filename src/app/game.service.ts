@@ -637,7 +637,10 @@ export class GameService {
     this.load();
 
     const ticker = setInterval(() => this.tick(), TICK_MS);
-    const autosave = setInterval(() => this.save(), AUTOSAVE_MS);
+    // A tab in the background has saved already, and must not get in the way of one that is in use.
+    const autosave = setInterval(() => {
+      if (document.visibilityState === 'visible') this.save();
+    }, AUTOSAVE_MS);
     // Runs when the player closes the page or switches away from it. Phones often close a page in
     // the background without warning, so this is the last safe moment to save.
     const onVisibilityChange = () => {
@@ -645,6 +648,7 @@ export class GameService {
         this.save();
         this.leave();
       } else {
+        this.followOtherTab();
         this.tick();
       }
     };
@@ -702,9 +706,22 @@ export class GameService {
   }
 
   save(): void {
+    if (this.followOtherTab()) return;
     const saved = this.saves.save(this.saveData());
     this.saveFailed.set(!saved);
     if (saved) this.lastSaved.set(Date.now());
+  }
+
+  /**
+   * Goes on from where another tab got to, if the player has played there since. Without this, an old
+   * tab would write its own older game over the newer one. Returns whether it did.
+   */
+  private followOtherTab(): boolean {
+    if (!this.saves.isChangedElsewhere()) return false;
+    this.clear();
+    this.load();
+    this.addLog('You played in another tab, so this one has caught up with it.');
+    return true;
   }
 
   /** The whole game as text, for the player to keep in a file. */
@@ -724,6 +741,7 @@ export class GameService {
 
   /** Deletes all progress and starts a new game. */
   reset(): void {
+    if (this.saves.isChangedElsewhere()) this.saves.load(); // or save() would bring that game back
     this.clear();
     this.save();
   }
@@ -797,7 +815,7 @@ export class GameService {
         if (written) this.written.set({ [item.id]: written });
       }
       if (this.perks.has('standingOrders')) {
-        this.queue.set(queue.slice(0, this.queuePlaces()));
+        this.queue.set(queue.slice(0, this.queuePlaces() + 1)); // the active task has a place too
         this.repeatQueue.set(repeat);
         this.chosenSideId.set(sideId);
       }
@@ -2173,7 +2191,9 @@ export class GameService {
       (Array.isArray(data.queue) ? data.queue : [])
         .filter((entry) => this.tasks.some(({ id }) => id === entry?.taskId))
         .map(({ taskId, loops, untilFull }) => queued(taskId, readLoops(loops), untilFull === true))
-        .slice(0, this.queuePlaces()),
+        // One more than the player can add: the active task waits here too when a repeating queue
+        // stands still.
+        .slice(0, this.queuePlaces() + 1),
     );
     this.repeatQueue.set(data.repeatQueue === true);
     this.queuePaused.set(data.queuePaused === true);
@@ -2535,7 +2555,9 @@ export class GameService {
     const loops = this.activeLoops();
     const untilFull = this.untilFull();
     this.setActive(null);
-    if (this.repeatQueue()) {
+    // A task that the player started by hand, while a full queue waited for materials, has no place
+    // to go back to.
+    if (this.repeatQueue() && this.queue().length <= this.queuePlaces()) {
       // No log line here: a short task could fill the log in a minute.
       this.queue.update((queue) => [...queue, queued(task.id, loops, untilFull)]);
     } else {
@@ -2729,7 +2751,9 @@ export class GameService {
     // Copying the whole list takes a while, so don't do it for nothing.
     if (Object.keys(changes).length === 0) return;
     this.amounts.update((amounts) => {
-      const next = { ...amounts };
+      // The build turns { ...amounts } into something many times slower than this, and a long time
+      // away can come through here a hundred thousand times.
+      const next = Object.assign({}, amounts);
       for (const { id, amount } of listAmounts(changes)) next[id] += sign * amount;
       return next;
     });

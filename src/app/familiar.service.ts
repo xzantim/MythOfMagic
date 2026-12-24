@@ -125,6 +125,11 @@ export class FamiliarService {
     }
   }
 
+  /** Forgets that a familiar was the second one. A player without that perk can send it on a trip. */
+  leaveParty(id: FamiliarId): void {
+    if (this.chosenSecond() === id) this.chosenSecond.set(null);
+  }
+
   /** Lets everyone who travels along learn from some work. Returns the ones with a new level. */
   travel(seconds: number): Familiar[] {
     const grown: Familiar[] = [];

@@ -23,8 +23,13 @@ export function formatAmount(value: number, style?: 'round'): string {
   }
   // Small numbers need decimals, because a building can make 0.015 a second.
   const maximumFractionDigits = value >= 1_000 ? 0 : value >= 10 ? 1 : value >= 1 ? 2 : 3;
-  return value.toLocaleString('en', { maximumFractionDigits });
+  return FORMATS[maximumFractionDigits].format(value);
 }
+
+/** One for each number of decimals. Making one is slow, so toLocaleString() each time would be too. */
+const FORMATS = [0, 1, 2, 3].map(
+  (maximumFractionDigits) => new Intl.NumberFormat('en', { maximumFractionDigits }),
+);
 
 /** A pipe formats a value inside a template: {{ 1234567 | amount }} shows 1.23M. */
 @Pipe({ name: 'amount' })

@@ -1,0 +1,249 @@
+import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ArchaeologyService } from './archaeology.service';
+import { CHALLENGES } from './challenges.data';
+import { DEVICES } from './archaeology.data';
+import { FAMILIARS } from './familiars.data';
+import { FamiliarService } from './familiar.service';
+import {
+  BUILDING_LINES,
+  ENCHANTMENTS,
+  MAGIC_ACTIONS,
+  MAGIC_UPGRADES,
+  RESOURCES,
+  SKILLS,
+  TASKS,
+  UPGRADES,
+  WORDS,
+  xpForLevel,
+} from './game.data';
+import { GameService } from './game.service';
+import { MATERIALS } from './mastery.service';
+import { MomentService } from './moment.service';
+import { PATHS } from './paths.data';
+import { PerkService } from './perk.service';
+import { PERKS } from './perks.data';
+import { POTIONS, POTION_USES } from './potions.data';
+import { PrestigeService } from './prestige.service';
+import { RITUALS } from './rituals.data';
+import { STORES } from './storage.data';
+import { SCHOOLS, STUDIES } from './studies.data';
+import { StoryService } from './story.service';
+import { GIFTS } from './waking.data';
+import { PLACES, TRIP_HOURS } from './wayfaring.data';
+import { WayfaringService } from './wayfaring.service';
+
+/** How long a slow test may take. The usual 5 seconds can be too short on a busy computer. */
+const SLOW_TEST_MS = 60_000;
+
+/**
+ * Plays the real game by pressing anything at random, and checks after every step that nothing
+ * impossible has happened. The other tests look at one system at a time. This one finds the trouble
+ * between them. The "random" numbers come from a seed, so the same test always plays the same game.
+ */
+describe('Random play', () => {
+  const START = Date.UTC(2026, 0, 1);
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+    vi.setSystemTime(START);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  /** Returns a function like Math.random() that gives the same numbers each time for one seed. */
+  function randomFrom(seed: number): () => number {
+    let state = seed;
+    return () => {
+      state = (state * 48_271) % 2_147_483_647;
+      return state / 2_147_483_647;
+    };
+  }
+
+  /** Starts from a save at this level, with some of everything. */
+  function startAt(level: number, seals: number): GameService {
+    const game = TestBed.inject(GameService);
+    const save = JSON.parse(game.backup());
+    for (const { id } of SKILLS) save.xp[id] = xpForLevel(level);
+    for (const { id } of RESOURCES)
+      save.amounts[id] = id === 'mana' ? 10 ** (3 + level / 11) : 3_000;
+    for (const id of MATERIALS) save.mastery[id] = 1_500 * level;
+    save.storage = {
+      levels: Object.fromEntries(STORES.map(({ id }) => [id, Math.floor(level / 8)])),
+      wardSeconds: 0,
+    };
+    save.chaptersFinished = Math.min(30, Math.floor(level / 5));
+    Object.assign(save.prestige, { rewrites: seals, seals });
+    Object.assign(save.prestige, { foliosEarned: seals * 20, footnotesEarned: seals * 60 });
+    save.familiars.found = FAMILIARS.slice(0, Math.floor(level / 13)).map(({ id }) => id);
+    save.wayfaring.seconds = level * 5_000;
+    save.archaeology.xp = level * 900;
+    expect(game.restore(JSON.stringify(save))).toBe(true);
+    return game;
+  }
+
+  it.each([
+    { level: 1, seals: 0, seed: 11 },
+    { level: 45, seals: 1, seed: 12 },
+    { level: 120, seals: 2, seed: 13 },
+    { level: 200, seals: 7, seed: 14 },
+  ])(
+    'should never reach an impossible state from level $level',
+    ({ level, seals, seed }) => {
+      const random = randomFrom(seed);
+      vi.spyOn(Math, 'random').mockImplementation(randomFrom(seed + 1_000));
+      const game = startAt(level, seals);
+      const archaeology = TestBed.inject(ArchaeologyService);
+      const familiars = TestBed.inject(FamiliarService);
+      const moments = TestBed.inject(MomentService);
+      const perks = TestBed.inject(PerkService);
+      const prestige = TestBed.inject(PrestigeService);
+      const story = TestBed.inject(StoryService);
+      const wayfaring = TestBed.inject(WayfaringService);
+
+      const pick = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)];
+      /** Does something with a random one from the list, if there is one. */
+      const withAny = <T>(list: readonly T[], act: (each: T) => unknown) => {
+        if (list.length > 0) act(pick(list));
+      };
+      /** Plays on as if the page had been asleep, which is much quicker than running every timer. */
+      const pass = (seconds: number) => {
+        vi.setSystemTime(Date.now() + seconds * 1_000);
+        vi.advanceTimersByTime(500);
+      };
+
+      const steps: (() => unknown)[] = [
+        () =>
+          withAny(
+            TASKS.filter((task) => game.canStart(task)),
+            (task) => game.toggleTask(task),
+          ),
+        () =>
+          withAny(
+            TASKS.filter((task) => game.isUnlocked(task)),
+            (task) => game.toggleSideTask(task),
+          ),
+        () =>
+          withAny(
+            TASKS.filter((task) => game.canQueue(task)),
+            (task) => game.addToQueue(task, pick([10, 100, null]), random() < 0.3),
+          ),
+        () => game.repeatQueue.set(random() < 0.7),
+        () => game.do(pick(MAGIC_ACTIONS), pick([1, 10, Infinity])),
+        () => game.buy(pick(UPGRADES), pick([1, 10, Infinity])),
+        () => game.buyAll(pick([MAGIC_UPGRADES, ...BUILDING_LINES.map(({ tiers }) => tiers)])),
+        () => game.empowerAll(UPGRADES),
+        () => game.learnAll(),
+        () => game.craftAll(),
+        () => game.improveAll(),
+        () =>
+          withAny(game.usefulItems(), (item) =>
+            game.enchant(item, pick(ENCHANTMENTS), pick([1, Infinity])),
+          ),
+        () => withAny(game.usefulItems(), (item) => game.write(item, pick(WORDS))),
+        () => withAny(game.usefulItems(), (item) => game.toggleEquipped(item)),
+        () => game.expand(pick(STORES)),
+        () => game.wardStores(),
+        () => {
+          const potion = pick(POTIONS);
+          const uses = POTION_USES.filter(({ family }) => family === potion.family.id);
+          return game.usePotion(potion, pick(uses), pick([1, Infinity]));
+        },
+        () => game.catchWisp(),
+        () => moments.waiting() && game.chooseMoment(random() < 0.5 ? 0 : 1),
+        () =>
+          withAny(wayfaring.atHome(), (familiar) =>
+            game.sendOnTrip(familiar, pick(PLACES), pick(TRIP_HOURS)),
+          ),
+        () => withAny(wayfaring.waiting(), (trip) => game.welcomeHome(trip)),
+        () =>
+          withAny(
+            FAMILIARS.filter(({ id }) => !wayfaring.isAway(id)),
+            (each) => familiars.toggle(each),
+          ),
+        () => game.sendCrew(pick(archaeology.ruins())),
+        () => game.findRuin(),
+        () => game.mend(pick(DEVICES)),
+        () => game.drawCircle(),
+        () => game.give(pick(GIFTS)),
+        () => game.perform(pick(RITUALS)),
+        () => prestige.raise(pick(STUDIES)),
+        () => prestige.makePact(pick(SCHOOLS).id),
+        () => perks.learn(pick(PERKS)),
+        () => random() < 0.3 && perks.forget(),
+        () =>
+          random() < 0.2 &&
+          game.rewrite(
+            pick([null, ...PATHS.map(({ id }) => id)]),
+            pick([null, ...CHALLENGES.map(({ id }) => id)]),
+            null,
+          ),
+        () => pass(1),
+        () => pass(60),
+        () => pass(600),
+        () => random() < 0.3 && pass(8 * 3_600),
+      ];
+
+      let totals = game.deedState().totals;
+      let chapters = story.finished();
+      for (let step = 0; step < 400; step++) {
+        pick(steps)();
+
+        const wrong: string[] = [];
+        const check = (isRight: boolean, what: string) => isRight || wrong.push(what);
+        for (const [id, amount] of Object.entries(game.amounts())) {
+          check(Number.isFinite(amount) && amount > -1e-6, `${id} is ${amount}`);
+        }
+        const totalsNow = game.deedState().totals;
+        for (const id of Object.keys(totals) as (keyof typeof totals)[]) {
+          check(totalsNow[id] >= totals[id], `the total of ${id} went down`);
+        }
+        totals = totalsNow;
+        check(story.finished() >= chapters, 'a chapter is gone');
+        chapters = story.finished();
+        const purses = [
+          perks.wisdom(),
+          prestige.folios(),
+          prestige.footnotes(),
+          archaeology.leads(),
+        ];
+        check(
+          purses.every((amount) => amount >= 0),
+          `spent too much: ${purses.join()}`,
+        );
+        check(new Set(game.rings()).size === game.rings().length, 'a ring is on two fingers');
+        check(game.rings().length <= 10, 'too many rings');
+        check(game.queue().length <= game.queuePlaces() + 1, 'too many tasks in the queue');
+        for (const { familiar } of familiars.party()) {
+          check(!wayfaring.isAway(familiar.id), `${familiar.name} is in two places`);
+        }
+        check(!/NaN|undefined|Infinity/.test(game.log().join()), `odd text: ${game.log()[0]}`);
+        expect(wrong, `after step ${step}`).toEqual([]);
+      }
+
+      // Whatever happened, a backup must bring back the same game.
+      pass(1);
+      const before = JSON.parse(game.backup());
+      expect(game.restore(JSON.stringify(before))).toBe(true);
+      const after = JSON.parse(game.backup());
+      for (const part of [
+        'amounts',
+        'owned',
+        'xp',
+        'mastery',
+        'familiars',
+        'wayfaring',
+        'archaeology',
+      ]) {
+        expect(after[part], part).toEqual(before[part]);
+      }
+      expect(after.prestige.pacts).toEqual(before.prestige.pacts);
+      expect(after.queue).toEqual(before.queue);
+    },
+    SLOW_TEST_MS,
+  );
+});

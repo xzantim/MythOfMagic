@@ -1811,6 +1811,12 @@ export function xpToNext(level: number): number {
   );
 }
 
+/**
+ * What xpToNext() returns for each level that has been asked for. The game works out the levels again
+ * after every finished loop, so looking them up is much faster than doing all the sums each time.
+ */
+const XP_TO_NEXT: number[] = [];
+
 /** The total experience that a skill needs to reach a level. */
 export function xpForLevel(level: number): number {
   let xp = 0;
@@ -1824,7 +1830,7 @@ export function xpForLevel(level: number): number {
 export function levelProgress(xp: number, levelCap: number): LevelProgress {
   let xpIntoLevel = xp;
   for (let level = 1; level < levelCap; level++) {
-    const xpNeeded = xpToNext(level);
+    const xpNeeded = (XP_TO_NEXT[level] ??= xpToNext(level));
     if (xpIntoLevel < xpNeeded) return { level, xpIntoLevel, xpNeeded };
     xpIntoLevel -= xpNeeded;
   }

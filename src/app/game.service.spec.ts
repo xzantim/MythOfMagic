@@ -407,6 +407,25 @@ describe('GameService', () => {
     game = TestBed.inject(GameService);
   }
 
+  it('should go on from another tab instead of writing over it', () => {
+    game.save();
+    const newer = JSON.parse(localStorage.getItem(SAVE_KEY)!);
+    localStorage.setItem(
+      SAVE_KEY,
+      JSON.stringify({ ...newer, owned: { ...newer.owned, wisp: 7 } }),
+    );
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    vi.advanceTimersByTime(60_000); // this tab is in the background, so it writes nothing
+    expect(JSON.parse(localStorage.getItem(SAVE_KEY)!).owned.wisp).toBe(7);
+
+    visibility.mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(game.owned().wisp).toBe(7);
+    game.save();
+    expect(JSON.parse(localStorage.getItem(SAVE_KEY)!).owned.wisp).toBe(7);
+    expect(game.log()[0]).toContain('another tab');
+  });
+
   it('should convert a save from when there were three tiers', () => {
     openSave({
       version: 1,
@@ -1985,6 +2004,55 @@ describe('GameService', () => {
     vi.advanceTimersByTime(1_000);
     expect(game.activeTaskId()).toBe('gather.log1'); // plant2 waits for its level
     expect(game.queue().map(({ taskId }) => taskId)).toEqual(['gather.plant2']);
+  });
+
+  it('should keep every task of a full repeating queue through a rewrite and a save', () => {
+    learn('standingOrders');
+    reach(LEVEL_55, 9);
+    game.toggleTask(task('gather.plant2'));
+    while (game.canQueue(task('gather.plant3'))) game.addToQueue(task('gather.plant3'), 100);
+    game.repeatQueue.set(true);
+    const waiting = game.queue().length + 1; // with the active one
+
+    game.rewrite(null, null, null); // nothing in the queue can start at level 1
+    expect(game.activeTask()).toBe(null);
+    expect(game.queue().length).toBe(waiting);
+    game.save();
+    reopenAfter(1_000);
+    expect(game.queue().length).toBe(waiting);
+    expect(game.canQueue(task('gather.plant1'))).toBe(false);
+
+    // Work that the player starts by hand meanwhile doesn't push the queue past its places.
+    give({ log1: 1, mana: 1e6 });
+    game.toggleTask(task('process.log1'));
+    vi.advanceTimersByTime(600_000);
+    expect(game.activeTask()).toBe(null);
+    expect(game.queue().length).toBe(waiting);
+  });
+
+  it('should never have a familiar on a trip and in the party', () => {
+    learn('secondFamiliar');
+    findFamiliars();
+    const perks = TestBed.inject(PerkService);
+    familiars().toggle(familiar('squirrel'));
+    expect(familiars().secondId()).toBe('squirrel');
+
+    perks.load({ learned: [], canForget: false }); // the player takes the wisdom back
+    game.sendOnTrip(familiar('squirrel'), place('orchard'), 1);
+    expect(wayfaring().isAway('squirrel')).toBe(true);
+    learn('secondFamiliar');
+    expect(familiars().secondId()).toBe(null);
+  });
+
+  it('should remember which pact is the oldest', () => {
+    const load = (pacts: string[]) =>
+      prestige().load({ ...prestige().save(), unlocks: { secondPact: 1 }, pacts } as never);
+    load(['memory', 'hearth']);
+    expect(prestige().save().pacts).toEqual(['memory', 'hearth']);
+    prestige().makePact('hand');
+    expect(prestige().save().pacts).toEqual(['hearth', 'hand']);
+    load(['nonsense']);
+    expect(prestige().save().pacts.length).toBe(1);
   });
 
   it('should keep nothing extra through a rewrite without the perks', () => {

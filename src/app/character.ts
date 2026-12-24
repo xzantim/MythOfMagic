@@ -3,6 +3,7 @@ import { AmountPipe } from './amount.pipe';
 import { CharacterService, percentText } from './character.service';
 import { BONUS_NAMES, RESOURCE_NAMES, Upgrade } from './game.data';
 import { GameService } from './game.service';
+import { WakingService } from './waking.service';
 
 /** The Character screen: levels, equipment, every bonus with its sources, and what the player owns. */
 @Component({
@@ -14,6 +15,7 @@ import { GameService } from './game.service';
 export class Character {
   protected readonly game = inject(GameService);
   protected readonly character = inject(CharacterService);
+  protected readonly waking = inject(WakingService);
   protected readonly bonusNames = BONUS_NAMES;
   protected readonly names = RESOURCE_NAMES;
   protected readonly percent = percentText;

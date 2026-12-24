@@ -27,6 +27,7 @@ import { Tutorial } from './tutorial';
 import { ViewState } from './view-state';
 import { WanderingWisp } from './wandering-wisp';
 import { WayfaringService } from './wayfaring.service';
+import { WakingScene } from './waking-scene';
 import { WelcomeBack } from './welcome-back';
 
 /** How many lines of the log are at the bottom of the page. The Log screen has them all. */
@@ -53,6 +54,7 @@ const LINES_SHOWN = 20;
     StoryGoal,
     TabIcon,
     Tutorial,
+    WakingScene,
     WanderingWisp,
     WelcomeBack,
   ],
@@ -73,12 +75,12 @@ export class App {
 
   /** The tabs in the bar. The others have a button beside the title instead, to leave room. */
   protected readonly tabs: Tab[] = [
+    'Story',
     'Magic',
     'Gather',
     'Buildings',
     'Equipment',
     'Research',
-    'Story',
   ];
   protected readonly moreTabs: Tab[] = ['Character', 'Log', 'Settings'];
   protected readonly view = inject(ViewState);
@@ -105,7 +107,10 @@ export class App {
 
   /** The tabs that have something new for the player. */
   protected isNew(tab: Tab): boolean {
-    if (tab === 'Story') return this.story.hasNew() || this.prestige.hasNewDeeds();
+    if (tab === 'Story') {
+      const canGoOn = this.game.canDraw() || this.game.canWake();
+      return this.story.hasNew() || this.prestige.hasNewDeeds() || canGoOn;
+    }
     const familiarNews = this.familiars.hasNew() || this.wayfaring.waiting().length > 0;
     return tab === 'Equipment' && familiarNews;
   }

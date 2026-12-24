@@ -9,7 +9,7 @@ export type GatherArea = 'gather' | 'refine' | 'process';
 export type BuildingArea = BuildingLineId | 'stores';
 export type EquipmentArea = 'equipment' | 'crafting' | 'familiars';
 export type CraftingArea = 'make' | 'improve' | 'enchant';
-export type StoryArea = 'chapters' | 'deeds' | 'rewrite' | 'index' | 'studies';
+export type StoryArea = 'chapters' | 'waking' | 'deeds' | 'rewrite' | 'index' | 'studies';
 export type Batch = '1' | '10' | 'max';
 /** How many upgrades one tap buys. 'double' buys up to the next empowerment. */
 export type BuyAmount = '1' | '10' | 'double' | 'max';
@@ -25,7 +25,7 @@ export type TutorialChoice = 'new' | 'on' | 'off';
 export const VIEW_KEY = 'myth-of-magic.view';
 
 /**
- * Remembers what the player last looked at. Angular destroys a tab's component when the player
+ * Remembers what the player last chose on each tab. Angular destroys a tab's component when the player
  * leaves the tab, but a service lives as long as the page. The browser keeps it for the next visit.
  */
 @Injectable({ providedIn: 'root' })
@@ -34,17 +34,9 @@ export class ViewState {
   private readonly remembered: Record<string, Signal<unknown>> = {};
   private readonly saved = readSaved();
 
-  readonly activeTab = this.remember<Tab>('activeTab', [
-    'Magic',
-    'Gather',
-    'Buildings',
-    'Equipment',
-    'Research',
-    'Story',
-    'Character',
-    'Log',
-    'Settings',
-  ]);
+  /** Not remembered: every visit opens on the story. */
+  readonly activeTab = signal<Tab>('Story');
+  readonly storyArea = signal<StoryArea>('chapters');
   readonly magicArea = this.remember<MagicArea>('magicArea', ['actions', 'upgrades']);
   readonly gatherArea = this.remember<GatherArea>('gatherArea', ['gather', 'refine', 'process']);
   readonly family = this.remember<FamilyId>('family', ['plants', 'wood', 'metals']);
@@ -64,13 +56,6 @@ export class ViewState {
     'make',
     'improve',
     'enchant',
-  ]);
-  readonly storyArea = this.remember<StoryArea>('storyArea', [
-    'chapters',
-    'deeds',
-    'rewrite',
-    'index',
-    'studies',
   ]);
   /** Whether tapping a task starts it now, adds it to the queue or makes it the side task. */
   readonly tapMode = this.remember<TapMode>('tapMode', ['start', 'queue', 'side']);

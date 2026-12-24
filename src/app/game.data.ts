@@ -2,17 +2,17 @@
  * Everything there is to buy, gather, research and craft. This file only describes the game; the
  * rules are in game.service.ts. To rebalance the game or rename a tier, change the lists here.
  *
- * Almost everything has eleven tiers that follow the same pattern, so the lists near the end of this
- * file are built with a loop over TIERS instead of being typed out 33 times.
+ * Almost everything has fourteen tiers that follow the same pattern, so the lists near the end of this
+ * file are built with a loop over TIERS instead of being typed out 42 times.
  */
 
-export type Tier = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
-export const TIERS: Tier[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+export type Tier = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
+export const TIERS: Tier[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
 /** A list with exactly one thing for each tier. TypeScript reports it if one is missing. */
-export type PerTier<T> = [T, T, T, T, T, T, T, T, T, T, T];
+export type PerTier<T> = [T, T, T, T, T, T, T, T, T, T, T, T, T, T];
 
 // These types join text and a tier: `plant${Tier}` means 'plant1', 'plant2' and so on up to
-// 'plant11'. TypeScript then reports a mistake such as 'plant12' while you type it.
+// 'plant14'. TypeScript then reports a mistake such as 'plant15' while you type it.
 export type RawId = `${'plant' | 'log' | 'ore'}${Tier}`;
 /** The second material of each tier, which unlocks between that tier and the next. */
 export type SecondId = `${'berry' | 'timber' | 'stone'}${Tier}`;
@@ -34,7 +34,10 @@ export type MagicId =
   | 'astralGate'
   | 'worldTree'
   | 'dreamLoom'
-  | 'mythHeart';
+  | 'mythHeart'
+  | 'nameWell'
+  | 'secondDawn'
+  | 'openEye';
 export type BuildingLineId = 'garden' | 'camp' | 'mine' | 'tower';
 export type UpgradeId = MagicId | `${BuildingLineId}${Tier}`;
 export type ActionId = `consume.${RawId}` | `channel.${EssenceId}`;
@@ -119,7 +122,7 @@ export type DrawbackId =
 /** Amounts of some resources, such as a cost. Partial means it doesn't have to list them all. */
 export type Amounts = Partial<Record<ResourceId, number>>;
 
-/** A kind of material to gather. Each has its own skill, eleven tiers and rare material. */
+/** A kind of material to gather. Each has its own skill, fourteen tiers and rare material. */
 export interface Family {
   id: FamilyId;
   name: string;
@@ -302,6 +305,9 @@ export const FAMILIES: Family[] = [
       'Voidorchid',
       'Dreamthistle',
       'Mythbloom',
+      'Hushbell',
+      'Haloroot',
+      'Wakeflower',
     ],
     seconds: [
       'Fieldcaps',
@@ -315,6 +321,9 @@ export const FAMILIES: Family[] = [
       'Nightcaps',
       'Sleepberries',
       'Talecaps',
+      'Stillmoss',
+      'Ambrosia',
+      'Firstfruit',
     ],
     nameInTask: (tier) => `${tier.toLowerCase()}s`,
     raw: 'plant',
@@ -344,6 +353,9 @@ export const FAMILIES: Family[] = [
       'Redwood',
       'Elder',
       'Mythwood',
+      'Wychelm',
+      'Everwood',
+      'Firstwood',
     ],
     seconds: [
       'Birch',
@@ -357,6 +369,9 @@ export const FAMILIES: Family[] = [
       'Bloodwood',
       'Ghostwood',
       'Runewood',
+      'Mistwood',
+      'Sunwood',
+      'Namewood',
     ],
     nameInTask: (tier) => tier.toLowerCase(),
     raw: 'log',
@@ -386,6 +401,9 @@ export const FAMILIES: Family[] = [
       'Necrite',
       'Banite',
       'Animica',
+      'Aetherium',
+      'Empyrium',
+      'Primordium',
     ],
     seconds: [
       'Tin',
@@ -399,6 +417,9 @@ export const FAMILIES: Family[] = [
       'Starmetal',
       'Dreamsilver',
       'Heartstone',
+      'Skysteel',
+      'Soulsilver',
+      'Godstone',
     ],
     nameInTask: (tier) => tier.toLowerCase(),
     raw: 'ore',
@@ -459,32 +480,47 @@ export const BONUS_NAMES: Record<BonusId, string> = {
 // Balance. Each list has one number per tier.
 // ---------------------------------------------------------------------------------------------
 
-/** The skill level that unlocks each tier. The gaps keep growing: 4, 6, 8, and up to 25. */
-export const TIER_LEVELS: PerTier<number> = [1, 5, 11, 19, 29, 41, 55, 71, 89, 110, 135];
+/**
+ * The skill level that unlocks each tier. The gaps grow from 4 to 25. The last three tiers are 15
+ * apart, so that each of the last tellings opens a new one.
+ */
+export const TIER_LEVELS: PerTier<number> = [
+  1, 5, 11, 19, 29, 41, 55, 71, 89, 110, 135, 150, 165, 180,
+];
 
 /** The level that unlocks each tier's second material, about halfway to the next tier. */
-export const SECOND_LEVELS: PerTier<number> = [3, 8, 15, 24, 35, 48, 63, 80, 99, 122, 147];
+export const SECOND_LEVELS: PerTier<number> = [
+  3, 8, 15, 24, 35, 48, 63, 80, 99, 122, 147, 157, 172, 187,
+];
 
 /** Higher tiers take longer, but give more experience for each second spent. */
-const GATHER_SECONDS: PerTier<number> = [10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40];
-const GATHER_XP: PerTier<number> = [10, 18, 32, 56, 95, 160, 260, 420, 680, 1100, 1780];
+const GATHER_SECONDS: PerTier<number> = [10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 43, 46, 49];
+const GATHER_XP: PerTier<number> = [
+  10, 18, 32, 56, 95, 160, 260, 420, 680, 1100, 1780, 2880, 4660, 7540,
+];
 /** The second material of a tier takes this much longer than the first, and gives more XP. */
 const SECOND_EXTRA_SECONDS = 1.5;
-const SECOND_XP: PerTier<number> = [13, 24, 42, 73, 123, 205, 330, 535, 865, 1400, 2250];
+const SECOND_XP: PerTier<number> = [
+  13, 24, 42, 73, 123, 205, 330, 535, 865, 1400, 2250, 3640, 5890, 9530,
+];
 const GATHER_RARE_CHANCE: PerTier<number> = [
-  0.04, 0.045, 0.05, 0.055, 0.06, 0.065, 0.07, 0.075, 0.08, 0.085, 0.09,
+  0.04, 0.045, 0.05, 0.055, 0.06, 0.065, 0.07, 0.075, 0.08, 0.085, 0.09, 0.095, 0.1, 0.105,
 ];
 
 /** Refining and processing use up this many raw materials each time. */
 const RAW_COST = 2;
-const REFINE_SECONDS: PerTier<number> = [6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26];
-const REFINE_XP: PerTier<number> = [12, 22, 40, 70, 120, 200, 330, 540, 880, 1430, 2320];
+const REFINE_SECONDS: PerTier<number> = [6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32];
+const REFINE_XP: PerTier<number> = [
+  12, 22, 40, 70, 120, 200, 330, 540, 880, 1430, 2320, 3760, 6090, 9860,
+];
 const REFINE_RARE_CHANCE: PerTier<number> = [
-  0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.2,
+  0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.21, 0.22, 0.23,
 ];
 
-const PROCESS_SECONDS: PerTier<number> = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
-const PROCESS_XP: PerTier<number> = [8, 14, 24, 40, 66, 105, 170, 280, 440, 700, 1110];
+const PROCESS_SECONDS: PerTier<number> = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+const PROCESS_XP: PerTier<number> = [
+  8, 14, 24, 40, 66, 105, 170, 280, 440, 700, 1110, 1790, 2900, 4700,
+];
 
 /** The chance that a loop works at the level that unlocks it. Foraging and chopping never fail. */
 const REFINE_SUCCESS = 0.2;
@@ -532,7 +568,7 @@ export const RING_ENCHANTMENT = 0.25;
 
 const FIRST_LEVEL_XP = 80;
 const LEVEL_XP_GROWTH = 1.1;
-/** Past this level, each one needs only 8% more XP than the last. There are 61 more to go. */
+/** Past this level, each one needs only 8% more XP than the last. There are 91 more to go. */
 const STEEP_LEVELS = 99;
 const LATE_LEVEL_XP_GROWTH = 1.08;
 
@@ -684,6 +720,9 @@ const MAGIC_NAMES: PerTier<[MagicId, string]> = [
   ['worldTree', 'World tree'],
   ['dreamLoom', 'Dream loom'],
   ['mythHeart', 'Heart of the myth'],
+  ['nameWell', 'Well of names'],
+  ['secondDawn', 'Second dawn'],
+  ['openEye', 'Open eye'],
 ];
 export const MAGIC_UPGRADES: Upgrade[] = MAGIC_NAMES.map(([id, name], index) => ({
   id,
@@ -708,6 +747,9 @@ const TOWER_NAMES: PerTier<string> = [
   'Celestial palace',
   'Dream palace',
   'Tower of the myth',
+  'Hushed spire',
+  'Palace of the dawn',
+  'Waking tower',
 ];
 
 /** Makes a line of buildings that gathers one family's materials at half the speed of a player. */
@@ -978,6 +1020,9 @@ const RINGS: Item[] = [
     trait('taskSpeed', 0.45),
     trait('taskSpeed', 0.5),
     trait('taskSpeed', 0.55),
+    trait('taskSpeed', 0.6),
+    trait('taskSpeed', 0.65),
+    trait('taskSpeed', 0.7),
   ]),
   ...ringLine('band', WOOD, [
     trait('gathering', 0.03),
@@ -991,6 +1036,9 @@ const RINGS: Item[] = [
     trait('magic', 0.9),
     trait('xp', 0.5),
     trait('gathering', 0.18),
+    trait('magic', 1.6),
+    trait('xp', 0.7),
+    trait('gathering', 0.25),
   ]),
   // Signets are about twice as strong as the others, and also take some of a rare material.
   ...ringLine(
@@ -1008,6 +1056,9 @@ const RINGS: Item[] = [
       bargain('magic', 1.8, 'buildings', 0.1),
       bargain('taskSpeed', 0.85, 'xp', 0.08),
       bargain('xp', 1, 'taskSpeed', 0.08),
+      bargain('gathering', 0.4, 'refineSuccess', 0.08),
+      bargain('magic', 3.2, 'buildings', 0.12),
+      bargain('taskSpeed', 1.15, 'storage', 0.15),
     ],
     (tier) => ({ amber: tier }),
   ),
@@ -1021,7 +1072,7 @@ export const ITEMS: Item[] = [
     'hand',
     WOOD,
     'magic',
-    [0.25, 0.6, 1.2, 2, 3, 4.2, 5.6, 7.2, 9, 11, 13.2],
+    [0.25, 0.6, 1.2, 2, 3, 4.2, 5.6, 7.2, 9, 11, 13.2, 15.6, 18.2, 21],
     (tier) => ({
       [processedId(WOOD, tier)]: 3 + 2 * tier,
       [processedId(METALS, tier)]: tier,
@@ -1032,7 +1083,7 @@ export const ITEMS: Item[] = [
     'hand',
     METALS,
     'taskSpeed',
-    [0.2, 0.45, 0.7, 0.95, 1.2, 1.45, 1.7, 1.95, 2.2, 2.45, 2.7],
+    [0.2, 0.45, 0.7, 0.95, 1.2, 1.45, 1.7, 1.95, 2.2, 2.45, 2.7, 2.95, 3.2, 3.45],
     (tier) => ({
       [processedId(WOOD, tier)]: 2 + tier,
       [processedId(METALS, tier)]: 3 + tier,
@@ -1043,7 +1094,7 @@ export const ITEMS: Item[] = [
     'head',
     PLANTS,
     'herbalism',
-    [0.25, 0.5, 0.8, 1.2, 1.6, 2.1, 2.7, 3.3, 4, 4.8, 5.7],
+    [0.25, 0.5, 0.8, 1.2, 1.6, 2.1, 2.7, 3.3, 4, 4.8, 5.7, 6.7, 7.8, 9],
     (tier) => ({ [processedId(PLANTS, tier)]: 4 + tier }),
   ),
   ...itemLine(
@@ -1051,7 +1102,7 @@ export const ITEMS: Item[] = [
     'head',
     METALS,
     'refineSuccess',
-    [0.08, 0.11, 0.14, 0.17, 0.2, 0.23, 0.26, 0.29, 0.32, 0.35, 0.38],
+    [0.08, 0.11, 0.14, 0.17, 0.2, 0.23, 0.26, 0.29, 0.32, 0.35, 0.38, 0.41, 0.44, 0.47],
     (tier) => ({ [processedId(METALS, tier)]: 3 + tier, feyDew: tier }),
   ),
   ...itemLine(
@@ -1059,7 +1110,7 @@ export const ITEMS: Item[] = [
     'body',
     PLANTS,
     'processing',
-    [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48, 0.55, 0.62, 0.7],
+    [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48, 0.55, 0.62, 0.7, 0.78, 0.86, 0.95],
     (tier) => ({ [processedId(PLANTS, tier)]: 4 + tier }),
   ),
   ...itemLine(
@@ -1067,7 +1118,7 @@ export const ITEMS: Item[] = [
     'feet',
     METALS,
     'gathering',
-    [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48, 0.55, 0.62, 0.7],
+    [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48, 0.55, 0.62, 0.7, 0.78, 0.86, 0.95],
     (tier) => ({ [processedId(PLANTS, tier)]: 2 + tier, [processedId(METALS, tier)]: 2 + tier }),
   ),
   ...itemLine(
@@ -1075,7 +1126,7 @@ export const ITEMS: Item[] = [
     'feet',
     WOOD,
     'buildings',
-    [0.15, 0.35, 0.55, 0.75, 0.95, 1.15, 1.35, 1.55, 1.75, 1.95, 2.15],
+    [0.15, 0.35, 0.55, 0.75, 0.95, 1.15, 1.35, 1.55, 1.75, 1.95, 2.15, 2.35, 2.55, 2.75],
     (tier) => ({ [processedId(PLANTS, tier)]: 2 + tier, [processedId(WOOD, tier)]: 3 + tier }),
   ),
   ...itemLine(
@@ -1083,7 +1134,7 @@ export const ITEMS: Item[] = [
     'body',
     PLANTS,
     'xp',
-    [0.15, 0.35, 0.55, 0.75, 0.95, 1.15, 1.35, 1.55, 1.75, 1.95, 2.15],
+    [0.15, 0.35, 0.55, 0.75, 0.95, 1.15, 1.35, 1.55, 1.75, 1.95, 2.15, 2.35, 2.55, 2.75],
     (tier) => ({ [processedId(PLANTS, tier)]: 6 + 2 * tier }),
   ),
   ...itemLine(
@@ -1091,7 +1142,7 @@ export const ITEMS: Item[] = [
     'charm',
     METALS,
     'magic',
-    [0.1, 0.25, 0.4, 0.7, 1.1, 1.6, 2.2, 2.9, 3.7, 4.6, 5.6],
+    [0.1, 0.25, 0.4, 0.7, 1.1, 1.6, 2.2, 2.9, 3.7, 4.6, 5.6, 6.7, 7.9, 9.2],
     (tier) => ({ [processedId(METALS, tier)]: 3 + tier, roughGems: tier }),
   ),
   ...RINGS,

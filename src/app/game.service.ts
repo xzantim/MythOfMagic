@@ -126,6 +126,8 @@ import {
   describeHours,
 } from './wayfaring.data';
 import { Trip, WayfaringData, WayfaringService } from './wayfaring.service';
+import { AWAKE, Gift, WAKING_COST, WAKING_LEVEL } from './waking.data';
+import { WakingData, WakingService } from './waking.service';
 import { START_TOTALS, Totals, TotalsService, totalOf } from './totals.service';
 
 /** What is written to local storage. */
@@ -151,6 +153,7 @@ interface SaveData {
   enchanted: EnchantedItems;
   totals: Totals;
   chaptersRead: number;
+  waking: WakingData;
   activeLoops: number | null;
   loopsDone: number;
   queue: QueuedTask[];
@@ -269,6 +272,7 @@ export class GameService {
   private readonly challenges = inject(ChallengeService);
   private readonly celebrations = inject(CelebrationService);
   private readonly feedback = inject(FeedbackService);
+  private readonly waking = inject(WakingService);
 
   readonly resources = RESOURCES;
   readonly skills = SKILLS;
@@ -404,6 +408,8 @@ export class GameService {
       familiars: this.familiars.found().length,
       familiarLevel: this.familiars.highestLevel(),
       notes: this.wayfaring.noteCount(),
+      circles: this.waking.drawn(),
+      woken: this.waking.woken() ? 1 : 0,
       runSeconds: this.prestige.knowsRunStart() ? this.prestige.runSeconds() : Infinity,
     };
   });
@@ -574,6 +580,7 @@ export class GameService {
       enchanted: this.enchanted(),
       totals: this.totals.totals(),
       chaptersRead: this.story.read(),
+      waking: this.waking.save(),
       activeLoops: this.activeLoops(),
       loopsDone: this.loopsDone(),
       queue: this.queue(),
@@ -701,6 +708,7 @@ export class GameService {
     this.wisps.load(null);
     this.familiars.load(null);
     this.wayfaring.load(null);
+    this.waking.load(null);
     this.lastTrip.set(null);
     this.clearRun();
     this.totals.totals.set(START_TOTALS);
@@ -712,6 +720,59 @@ export class GameService {
   unlock(unlock: Unlock): void {
     this.prestige.unlock(unlock);
     this.applyUnlocks();
+  }
+
+  /** Whether the player can draw the next circle of the Waking now. */
+  readonly canDraw = computed(() => {
+    const circle = this.waking.nextCircle();
+    return !!circle && this.lowestLevel() >= circle.level && this.canAfford(circle.cost);
+  });
+
+  /** Draws the next circle of the Waking. */
+  drawCircle(): void {
+    const circle = this.waking.nextCircle();
+    if (!circle || !this.canDraw() || !this.pay(circle.cost)) return;
+    this.waking.drawn.update((drawn) => drawn + 1);
+    this.feedback.gained(circle.name);
+    this.addLog(`You draw the ${circle.name}. ${circle.sign} ${circle.rewardText}.`);
+    this.celebrate('circle', circle.name, circle.sign, true);
+    this.save();
+  }
+
+  /** Whether the player can give a gift now. That starts after the last circle. */
+  canGive(gift: Gift): boolean {
+    return (
+      this.waking.circlesDone() &&
+      !this.waking.given().includes(gift.id) &&
+      this.canAfford(gift.cost)
+    );
+  }
+
+  /** Gives one of the nine gifts. It stays given through every rewrite. */
+  give(gift: Gift): void {
+    if (!this.canGive(gift) || !this.pay(gift.cost)) return;
+    this.waking.given.update((given) => [...given, gift.id]);
+    this.feedback.gained(gift.name);
+    this.addLog(`You give: ${gift.name}. ${gift.text}`);
+    this.celebrate('gift', gift.name, gift.text, true);
+    this.save();
+  }
+
+  readonly canWake = computed(
+    () =>
+      this.waking.giftsDone() &&
+      !this.waking.woken() &&
+      this.lowestLevel() >= WAKING_LEVEL &&
+      this.canAfford(WAKING_COST),
+  );
+
+  /** Performs the Waking, the end of the main story. */
+  wake(): void {
+    if (!this.canWake() || !this.pay(WAKING_COST)) return;
+    this.waking.woken.set(true);
+    this.waking.sceneOpen.set(true);
+    this.addLog(`You perform the Waking. ${AWAKE.rewardText}.`);
+    this.save();
   }
 
   /** Starts a ritual, or makes it last longer. */
@@ -1517,6 +1578,7 @@ export class GameService {
         : 'Welcome back. The game has grown, and a few things have new names. Nothing of yours was lost.';
 
     this.prestige.load(data.prestige); // first, because it decides how high levels can go
+    this.waking.load(data.waking, this.prestige.sealLevel());
     this.mastery.load(data.mastery);
     this.perks.load(data.perks); // mastery pays for them, so after that
     this.wisps.load(data.wisps);
@@ -1587,7 +1649,9 @@ export class GameService {
       data.totals ? readNumbers(START_TOTALS, data.totals) : this.estimateTotals(),
     );
 
-    this.story.read.set(Math.min(readNumber(data.chaptersRead, 0), this.story.finished()));
+    // A save from before the Waking has read another story, so all of this one is new.
+    const chaptersRead = data.waking ? readNumber(data.chaptersRead, 0) : 0;
+    this.story.read.set(Math.min(chaptersRead, this.story.finished()));
     this.chaptersLogged = this.story.finished();
     this.sealsSeen = this.sealsReady();
 
@@ -1597,6 +1661,21 @@ export class GameService {
     const news = 'You can wear ten rings at once now, so your best ones are on your fingers.';
     const text = !data.rings && worn.length > 0 ? `${welcome} ${news}` : welcome;
     this.logEntries.set([logEntry(text)]);
+    // What an older player should have noticed by now comes without a fuss.
+    if (!data.waking) this.waking.notice(this.lowestLevel());
+    if (!data.waking && this.story.finished() > 0) {
+      const drawn = this.waking.drawn();
+      const kept = drawn > 0 ? ` You have ${drawn} of its nine circles already.` : '';
+      this.addLog(
+        `The story has a new beginning, about a great ritual in your book.${kept} See the Story tab.`,
+      );
+      this.celebrations.celebrate(
+        'story',
+        'The story has a new beginning',
+        'Open The book in the crate, at the bottom of the Story tab.',
+        true,
+      );
+    }
     this.tick();
   }
 
@@ -1727,6 +1806,7 @@ export class GameService {
     this.advance(seconds);
     this.autoBuy();
     this.greet(this.familiars.welcome(this.deedState()));
+    this.noticeOmens();
     this.finishDeeds();
     this.lastTick = now;
     if (this.story.finished() > this.chaptersLogged) {
@@ -1745,6 +1825,13 @@ export class GameService {
     this.sealsSeen = this.sealsReady();
     this.catchingUp = false;
     if (document.visibilityState === 'visible') this.comeBack();
+  }
+
+  /** Tells the player about the odd things that they have just begun to notice. */
+  private noticeOmens(): void {
+    const texts = this.waking.notice(this.lowestLevel());
+    for (const text of texts) this.addLog(text);
+    if (texts.length > 0) this.celebrate('omen', 'You notice something', texts.at(-1));
   }
 
   /** Rewards the deeds that the player has just done. */

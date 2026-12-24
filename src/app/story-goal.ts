@@ -37,8 +37,12 @@ import { TOTALS } from './totals.service';
 })
 export class StoryGoal {
   protected readonly story = inject(StoryService);
-  /** The total's name in the middle of a line, such as "essence refined". */
-  protected readonly name = computed(() =>
-    TOTALS.find(({ id }) => id === this.story.next()?.goal.total)?.name.toLowerCase(),
-  );
+  /** What the goal counts, in the middle of a line, such as "essence refined". */
+  protected readonly name = computed(() => {
+    const goal = this.story.next()?.goal.total;
+    if (goal === 'drawn') return 'circles of the Waking drawn';
+    if (goal === 'given') return 'gifts given for the Waking';
+    if (goal === 'woken') return 'Waking performed';
+    return TOTALS.find(({ id }) => id === goal)?.name.toLowerCase();
+  });
 }

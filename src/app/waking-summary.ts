@@ -1,0 +1,113 @@
+import { Component, computed, inject } from '@angular/core';
+import { GameService } from './game.service';
+import { ViewState } from './view-state';
+import { CIRCLES, GIFTS, WAKING_LEVEL } from './waking.data';
+import { WakingCircles } from './waking-circles';
+import { WakingService } from './waking.service';
+
+/** How far the player is with the great ritual, at the top of the Story tab. */
+@Component({
+  imports: [WakingCircles],
+  selector: 'app-waking-summary',
+  styles: `
+    :host {
+      display: block;
+      max-width: 38rem;
+      margin-bottom: 1.25rem;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    h2,
+    p {
+      margin: 0;
+    }
+    div {
+      display: grid;
+      gap: 0.375rem;
+      font-variant-numeric: tabular-nums;
+    }
+    p {
+      font-size: 0.9375rem;
+    }
+    progress {
+      width: 100%;
+    }
+    button {
+      justify-self: start;
+    }
+  `,
+  template: `
+    <section aria-label="The Waking">
+      <app-waking-circles />
+      <div>
+        <h2>{{ heading() }}</h2>
+        <p>{{ step().text }}</p>
+        @if (step().need) {
+          <progress
+            aria-label="Progress to the next step of the Waking"
+            [value]="step().have"
+            [max]="step().need"
+          ></progress>
+        }
+        <button type="button" [class.special]="isReady()" (click)="view.storyArea.set('waking')">
+          {{ isReady() ? 'Go to the ritual' : 'Look at the ritual' }}
+        </button>
+      </div>
+    </section>
+  `,
+})
+export class WakingSummary {
+  private readonly game = inject(GameService);
+  private readonly waking = inject(WakingService);
+  protected readonly view = inject(ViewState);
+
+  protected readonly heading = computed(() => {
+    if (this.waking.woken()) return 'You are awake';
+    if (this.waking.circlesDone()) {
+      return `The Waking: ${this.waking.given().length} of ${GIFTS.length} gifts given`;
+    }
+    return `The Waking: ${this.waking.drawn()} of ${CIRCLES.length} circles drawn`;
+  });
+  protected readonly isReady = computed(() => this.game.canDraw() || this.game.canWake());
+
+  /** What the ritual needs now, with how far the player is if that can be counted. */
+  protected readonly step = computed<{ text: string; have: number; need: number }>(() => {
+    const lowest = this.game.lowestLevel();
+    const circle = this.waking.nextCircle();
+    if (circle) {
+      const text =
+        lowest < circle.level
+          ? `You aren’t strong enough for the ${circle.name} yet. It takes level ${circle.level} in every skill, and your lowest is ${lowest}.`
+          : this.game.canDraw()
+            ? `You can draw the ${circle.name} now.`
+            : `You’re strong enough for the ${circle.name}. Now it needs its materials.`;
+      return { text, have: Math.min(lowest, circle.level), need: circle.level };
+    }
+    if (!this.waking.giftsDone()) {
+      const given = this.waking.given().length;
+      return {
+        text: 'The circles are ready. They want nine gifts.',
+        have: given,
+        need: GIFTS.length,
+      };
+    }
+    if (this.waking.woken()) {
+      return { text: 'All nine valleys are up. The story goes on, if you do.', have: 0, need: 0 };
+    }
+    return {
+      text: this.game.canWake()
+        ? 'Everything is in place. Say the word.'
+        : `Only the word is left. It takes level ${WAKING_LEVEL} in every skill and a sea of mana.`,
+      have: Math.min(lowest, WAKING_LEVEL),
+      need: WAKING_LEVEL,
+    };
+  });
+}

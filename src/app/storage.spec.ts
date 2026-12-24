@@ -21,6 +21,7 @@ import { SAVE_KEY } from './save.service';
 import { STORES, StoreId, WARD_SECONDS, storePrice, storeSpace } from './storage.data';
 import { StorageService } from './storage.service';
 import { TotalsService } from './totals.service';
+import { WakingService } from './waking.service';
 
 describe('Storage', () => {
   let game: GameService;
@@ -170,6 +171,7 @@ describe('Storage', () => {
       improved: 1e6,
       researched: 1e6,
     }));
+    TestBed.inject(WakingService).drawn.set(2); // the story needs these too
     prestige.foliosEarned.set(8);
     game.unlock(UNLOCKS.find(({ id }) => id === 'foundations')!);
     game.rewrite();

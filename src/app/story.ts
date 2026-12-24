@@ -1,23 +1,40 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { CHAPTERS, PROLOGUE } from './story.data';
 import { DeedList } from './deed-list';
+import { FolioIndex } from './folio-index';
+import { GameService } from './game.service';
 import { PrestigeService } from './prestige.service';
-import { StudyCards } from './study-cards';
 import { Rewrite } from './rewrite';
 import { StoryService } from './story.service';
+import { StudyCards } from './study-cards';
 import { Switch } from './switch';
 import { TotalsList } from './totals-list';
-import { FolioIndex } from './folio-index';
 import { StoryArea, ViewState } from './view-state';
+import { WakingPanel } from './waking-panel';
+import { WakingSummary } from './waking-summary';
 
-/** The Story tab: the chapters so far, newest first, and the areas for rewriting the myth. */
+/**
+ * The Story tab, where the game opens. It has the great ritual and the newest chapter at the top,
+ * the older chapters folded away below, and areas for everything else about the myth.
+ */
 @Component({
-  imports: [DeedList, StudyCards, Rewrite, Switch, TotalsList, FolioIndex],
+  imports: [
+    DeedList,
+    FolioIndex,
+    Rewrite,
+    StudyCards,
+    Switch,
+    TotalsList,
+    WakingPanel,
+    WakingSummary,
+  ],
   selector: 'app-story',
   styles: `
     article {
       max-width: 38rem;
-      margin-bottom: 2rem;
+      /* Room for the tutorial's ring, without moving the text. */
+      margin: 0 -0.5rem 1.5rem;
+      padding: 0.25rem 0.5rem;
     }
     p {
       margin: 0 0 0.75rem;
@@ -25,20 +42,29 @@ import { StoryArea, ViewState } from './view-state';
       font-size: 1.0625rem;
       line-height: 1.6;
     }
+    details {
+      max-width: 38rem;
+      border-top: 1px solid var(--line);
+    }
     summary {
       min-height: 44px;
       align-content: center;
       cursor: pointer;
     }
+    .totals {
+      margin-top: 1.5rem;
+    }
   `,
   template: `
     <app-switch
       areas
-      label="Chapters, deeds, rewriting, the Index or studies"
+      label="The story, the Waking, deeds, rewriting, the Index or studies"
       [options]="areas()"
       [(value)]="view.storyArea"
     />
-    @if (view.storyArea() === 'deeds') {
+    @if (view.storyArea() === 'waking') {
+      <app-waking-panel />
+    } @else if (view.storyArea() === 'deeds') {
       <app-deed-list />
     } @else if (view.storyArea() === 'rewrite') {
       <app-rewrite />
@@ -47,21 +73,26 @@ import { StoryArea, ViewState } from './view-state';
     } @else if (view.storyArea() === 'studies') {
       <app-study-cards />
     } @else {
-      @for (chapter of chapters(); track chapter.number) {
-        <article>
-          <h2>Chapter {{ chapter.number }}: {{ chapter.title }}</h2>
-          @for (paragraph of chapter.text; track $index) {
-            <p>{{ paragraph }}</p>
-          }
-        </article>
-      }
-      <article>
-        <h2>The blank book</h2>
-        @for (paragraph of prologue; track $index) {
+      <app-waking-summary data-tour="waking" />
+      @let newest = chapters()[0];
+      <article data-tour="chapter">
+        <h2>{{ newest.title }}</h2>
+        @for (paragraph of newest.text; track $index) {
           <p>{{ paragraph }}</p>
         }
       </article>
-      <details>
+      @if (chapters().length > 1) {
+        <h2>Earlier</h2>
+        @for (chapter of chapters().slice(1); track chapter.title) {
+          <details>
+            <summary>{{ chapter.title }}</summary>
+            @for (paragraph of chapter.text; track $index) {
+              <p>{{ paragraph }}</p>
+            }
+          </details>
+        }
+      }
+      <details class="totals">
         <summary>Your lifetime totals</summary>
         <app-totals-list />
       </details>
@@ -70,23 +101,28 @@ import { StoryArea, ViewState } from './view-state';
 })
 export class Story {
   private readonly story = inject(StoryService);
+  private readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
   private readonly prestige = inject(PrestigeService);
-  /** A dot marks the areas that have something new. */
+  /** A dot marks the areas that have something new, or something to do. */
   protected readonly areas = computed<{ id: StoryArea; name: string }[]>(() => [
-    { id: 'chapters', name: this.story.hasNew() ? 'Chapters •' : 'Chapters' },
+    { id: 'chapters', name: this.story.hasNew() ? 'Story •' : 'Story' },
+    { id: 'waking', name: this.game.canDraw() || this.game.canWake() ? 'Waking •' : 'Waking' },
     { id: 'deeds', name: this.prestige.hasNewDeeds() ? 'Deeds •' : 'Deeds' },
     { id: 'rewrite', name: 'Rewrite' },
     { id: 'index', name: 'Index' },
     { id: 'studies', name: 'Studies' },
   ]);
-  protected readonly prologue = PROLOGUE;
 
-  /** The finished chapters, newest first. */
+  /** What the player can read, newest first. The last one is how the book came to them. */
   protected readonly chapters = computed(() =>
-    CHAPTERS.slice(0, this.story.finished())
-      .map((chapter, index) => ({ ...chapter, number: index + 1 }))
-      .reverse(),
+    [
+      { title: 'The book in the crate', text: PROLOGUE },
+      ...CHAPTERS.slice(0, this.story.finished()).map(({ title, text }, index) => ({
+        title: `Chapter ${index + 1}: ${title}`,
+        text,
+      })),
+    ].reverse(),
   );
 
   constructor() {

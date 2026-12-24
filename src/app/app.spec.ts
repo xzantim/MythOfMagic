@@ -76,7 +76,7 @@ describe('App', () => {
     game.xp.update((xp) => ({ ...xp, foraging: 400 })); // level 5
     const compiled = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
-    [...compiled.querySelectorAll<HTMLButtonElement>('nav .tab')][1].click();
+    [...compiled.querySelectorAll<HTMLButtonElement>('nav .tab')][2].click();
     await fixture.whenStable();
     const names = [...compiled.querySelectorAll('app-gather > .cards .card-name')].map((name) =>
       name.textContent?.trim(),
@@ -94,6 +94,10 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const compiled = fixture.nativeElement as HTMLElement;
     const nav = () => compiled.querySelector('nav')?.textContent;
+    const tabs = () => compiled.querySelectorAll<HTMLButtonElement>('nav .tab');
+    await fixture.whenStable();
+    expect(compiled.querySelector('main')?.textContent).toContain('The book in the crate');
+    tabs()[1].click();
     await fixture.whenStable();
     expect(nav()).not.toContain('New');
 
@@ -101,7 +105,7 @@ describe('App', () => {
     await fixture.whenStable();
     expect(nav()).toContain('New');
 
-    [...compiled.querySelectorAll<HTMLButtonElement>('nav .tab')][5].click();
+    tabs()[0].click();
     await fixture.whenStable();
     expect(compiled.querySelector('main')?.textContent).toContain('Chapter 1: The first word');
     expect(nav()).not.toContain('New');
@@ -118,7 +122,7 @@ describe('App', () => {
     expect(older?.textContent).not.toContain('Moonpetals');
   });
 
-  it('should open on the tab and area that the player last looked at', async () => {
+  it('should always open on the story, and remember what the player chose on the other tabs', async () => {
     let fixture = TestBed.createComponent(App);
     const main = () => (fixture.nativeElement as HTMLElement).querySelector('main')?.textContent;
     const view = TestBed.inject(ViewState);
@@ -130,12 +134,15 @@ describe('App', () => {
     TestBed.resetTestingModule();
     fixture = TestBed.createComponent(App);
     await fixture.whenStable();
+    expect(main()).toContain('The Waking: 0 of 9 circles drawn');
+    TestBed.inject(ViewState).activeTab.set('Gather');
+    await fixture.whenStable();
     expect(main()).toContain('Refining: level 1');
   });
 
   it('should ignore a damaged view', async () => {
-    localStorage.setItem(VIEW_KEY, '{"activeTab":"Nowhere","batch":7}');
-    expect(TestBed.inject(ViewState).activeTab()).toBe('Magic');
+    localStorage.setItem(VIEW_KEY, '{"family":"Nowhere","batch":7}');
+    expect(TestBed.inject(ViewState).family()).toBe('plants');
     TestBed.resetTestingModule();
     localStorage.setItem(VIEW_KEY, 'null');
     expect(TestBed.inject(ViewState).batch()).toBe('1');

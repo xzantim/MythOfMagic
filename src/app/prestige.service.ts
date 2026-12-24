@@ -53,6 +53,7 @@ import {
 } from './rituals.data';
 import { StoryService } from './story.service';
 import { TotalsService } from './totals.service';
+import { WakingService } from './waking.service';
 
 /** What a save holds about prestige. */
 export interface PrestigeData {
@@ -109,6 +110,7 @@ export class PrestigeService {
   private readonly perks = inject(PerkService);
   private readonly challenges = inject(ChallengeService);
   private readonly feedback = inject(FeedbackService);
+  private readonly waking = inject(WakingService);
 
   /** How many times the player has started again. */
   readonly rewrites = signal(0);
@@ -254,6 +256,7 @@ export class PrestigeService {
     },
     { name: 'Deeds', effects: this.deedEffects() },
     { name: 'Familiars', effects: this.familiars.effects() },
+    ...this.waking.effectSources(),
     ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ name, reward }) => ({
       name: `${name} path, finished`,
       effects: reward,
@@ -281,6 +284,8 @@ export class PrestigeService {
   private readonly lastSeal = computed(() =>
     this.seals() > 0 ? SEALS.at(this.seals() - 1) : undefined,
   );
+  /** The level that the last open seal asked for, or 0 while none is open. */
+  readonly sealLevel = computed(() => this.lastSeal()?.level ?? 0);
   readonly levelCap = computed(() => this.lastSeal()?.levelCap ?? FIRST_LEVEL_CAP);
   readonly maxTier = computed(() => this.lastSeal()?.maxTier ?? FIRST_MAX_TIER);
   /** The next seal, or null once they are all open. */

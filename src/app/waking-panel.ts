@@ -1,0 +1,205 @@
+import { Component, computed, inject } from '@angular/core';
+import { Cost } from './cost';
+import { GameService } from './game.service';
+import { AWAKE, CIRCLES, GIFTS, OMENS, WAKING_COST, WAKING_LEVEL } from './waking.data';
+import { WakingCircles } from './waking-circles';
+import { WakingService } from './waking.service';
+
+/** The Waking area of the Story tab: the great ritual, step by step. */
+@Component({
+  imports: [Cost, WakingCircles],
+  selector: 'app-waking-panel',
+  styles: `
+    .top {
+      display: grid;
+      grid-template-columns: 11rem minmax(0, 1fr);
+      gap: 1rem;
+      align-items: center;
+      max-width: 38rem;
+      margin-bottom: 1rem;
+    }
+    .top p:last-child {
+      margin-bottom: 0;
+    }
+    h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .step {
+      display: grid;
+      gap: 0.5rem;
+      border-color: var(--accent);
+    }
+    .step p {
+      margin: 0;
+    }
+    .page,
+    ul,
+    ol {
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+    .page {
+      font-style: italic;
+    }
+    ul,
+    ol {
+      display: grid;
+      gap: 0.75rem;
+      max-width: 38rem;
+      margin: 0 0 1.5rem;
+      padding: 0;
+      line-height: 1.5;
+      list-style: none;
+    }
+    li strong,
+    li .bonus {
+      display: block;
+      font-family: system-ui, sans-serif;
+      font-size: 0.9375rem;
+    }
+    li .bonus {
+      font-size: 0.875rem;
+    }
+    .unread {
+      color: var(--muted);
+    }
+    @media (max-width: 600px) {
+      .top {
+        grid-template-columns: 7.5rem minmax(0, 1fr);
+      }
+    }
+  `,
+  template: `
+    <div class="top">
+      <app-waking-circles />
+      <div>
+        <h2>The Waking</h2>
+        <p>
+          The great ritual in your book, and the reason for everything else. It takes nine circles,
+          nine gifts and one word.
+        </p>
+        <p class="hint">Whatever you finish here stays when you rewrite the myth.</p>
+      </div>
+    </div>
+
+    @if (waking.nextCircle(); as circle) {
+      <section class="note step" aria-label="The next circle">
+        <h3>Next: the {{ circle.name }}</h3>
+        <p class="page">“{{ circle.page }}”</p>
+        <p class="fact">
+          <span>Level {{ circle.level }} in every skill</span>
+          <span [class.risky]="game.lowestLevel() < circle.level">
+            {{ lowestText() }}
+          </span>
+        </p>
+        <app-cost [cost]="circle.cost" />
+        <p class="bonus">{{ circle.rewardText }}, for good</p>
+        <button
+          type="button"
+          class="special"
+          [disabled]="!game.canDraw()"
+          (click)="game.drawCircle()"
+        >
+          Draw the circle
+        </button>
+      </section>
+    } @else if (!waking.giftsDone()) {
+      <h2>Nine gifts: {{ waking.given().length }} given</h2>
+      <p class="hint">Give them in any order. They come from the materials of tier 14.</p>
+      <div class="cards">
+        @for (gift of gifts; track gift.id) {
+          @let given = waking.given().includes(gift.id);
+          <button
+            type="button"
+            class="card"
+            [class.active]="given"
+            [disabled]="!game.canGive(gift)"
+            (click)="game.give(gift)"
+          >
+            <span class="card-name">{{ gift.name }}</span>
+            @if (given) {
+              <span>{{ gift.text }}</span>
+            } @else {
+              <app-cost [cost]="gift.cost" />
+            }
+          </button>
+        }
+      </div>
+    } @else if (!waking.woken()) {
+      <section class="note step" aria-label="The last word">
+        <h3>One word</h3>
+        <p class="page">“Stand in the middle. You know what to say.”</p>
+        <p class="fact">
+          <span>Level {{ wakingLevel }} in every skill</span>
+          <span [class.risky]="game.lowestLevel() < wakingLevel">
+            {{ lowestText() }}
+          </span>
+        </p>
+        <app-cost [cost]="wakingCost" />
+        <button type="button" class="special" [disabled]="!game.canWake()" (click)="game.wake()">
+          Perform the Waking
+        </button>
+      </section>
+    } @else {
+      <section class="note step" aria-label="The Waking is done">
+        <h3>You are awake</h3>
+        <p>The world is in good hands. There are rather a lot of them.</p>
+        <p class="bonus">{{ awake.rewardText }}</p>
+        <button type="button" (click)="waking.sceneOpen.set(true)">Remember that morning</button>
+      </section>
+    }
+
+    <h2>Circles: {{ waking.drawn() }} of {{ circles.length }}</h2>
+    <ol>
+      @for (circle of circles; track circle.name) {
+        @if ($index < waking.drawn()) {
+          <li>
+            <strong>{{ circle.name }}</strong>
+            {{ circle.sign }}
+            <span class="bonus">{{ circle.rewardText }}</span>
+          </li>
+        }
+      }
+      @if (circlesHidden() > 0) {
+        <li class="unread">
+          {{
+            circlesHidden() === 1
+              ? 'The last one is still too small to read.'
+              : 'The other ' + circlesHidden() + ' are still too small to read.'
+          }}
+        </li>
+      }
+    </ol>
+
+    <h2>Things you’ve noticed</h2>
+    <ul>
+      @for (omen of omens(); track omen.level) {
+        <li>{{ omen.text }}</li>
+      } @empty {
+        <li class="unread">Nothing out of the ordinary, so far.</li>
+      }
+    </ul>
+  `,
+})
+export class WakingPanel {
+  protected readonly game = inject(GameService);
+  protected readonly waking = inject(WakingService);
+  protected readonly circles = CIRCLES;
+  protected readonly gifts = GIFTS;
+  protected readonly awake = AWAKE;
+  protected readonly wakingLevel = WAKING_LEVEL;
+  protected readonly wakingCost = WAKING_COST;
+
+  /** The skill that holds the player back, such as "Mining is 12". */
+  protected readonly lowestText = computed(() => {
+    const lowest = this.game.lowestLevel();
+    const skill = this.game.skills.find(({ id }) => this.game.levels()[id].level === lowest);
+    return `${skill?.name} is ${lowest}`;
+  });
+  /** The circles after the next one. */
+  protected readonly circlesHidden = computed(() =>
+    Math.max(0, CIRCLES.length - this.waking.drawn() - 1),
+  );
+  /** The newest first. */
+  protected readonly omens = computed(() => OMENS.slice(0, this.waking.omens()).reverse());
+}

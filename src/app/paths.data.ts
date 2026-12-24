@@ -59,7 +59,7 @@ export interface Path {
 }
 
 /** The story must have finished this chapter before the player can pick a path. */
-export const PATHS_CHAPTER = 6;
+export const PATHS_CHAPTER = 8;
 
 export const PATHS: Path[] = [
   {

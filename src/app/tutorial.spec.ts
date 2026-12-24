@@ -34,7 +34,7 @@ describe('New player screens', () => {
     await fixture.whenStable();
     button('Start the tutorial').click();
     await fixture.whenStable();
-    expect(card()).toContain('Pick some herbs');
+    expect(card()).toContain('The book');
 
     TestBed.inject(TutorialService).offer();
     game.amounts.update((amounts) => ({ ...amounts, mana: 15 }));
@@ -48,6 +48,10 @@ describe('New player screens', () => {
     const tutorial = TestBed.inject(TutorialService);
     const view = TestBed.inject(ViewState);
     tutorial.start();
+    expect(tutorial.advice()?.target).toBe('chapter'); // the story, and then the goal of the game
+    tutorial.next();
+    expect(tutorial.advice()?.target).toBe('waking');
+    tutorial.next();
     expect(tutorial.advice()?.target).toBe('tab.Gather');
     view.activeTab.set('Gather');
     view.family.set('wood');
@@ -89,6 +93,7 @@ describe('New player screens', () => {
     const { fixture, page, game } = await open();
     const view = TestBed.inject(ViewState);
     const feedback = TestBed.inject(FeedbackService);
+    view.activeTab.set('Magic');
     view.magicArea.set('upgrades');
     game.amounts.update((amounts) => ({ ...amounts, mana: 100 }));
     await fixture.whenStable();

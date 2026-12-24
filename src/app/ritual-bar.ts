@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { GameService } from './game.service';
 import { PrestigeService } from './prestige.service';
-import { RITUALS } from './rituals.data';
+import { RITUALS, RITUAL_PAIRS, RitualPair } from './rituals.data';
 import { PictureComponent } from './picture';
 
 /** The rituals, on every tab once the player has rewritten the myth. Tapping one burns a candle. */
@@ -46,6 +46,12 @@ import { PictureComponent } from './picture';
       background: var(--chosen);
       box-shadow: 0 0 14px #f4bd584d;
     }
+    summary {
+      min-height: 44px;
+      align-content: center;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
     /* The list of resources is narrow beside the tab's content, so use two rows there. */
     @media (min-width: 901px) {
       div {
@@ -79,6 +85,21 @@ import { PictureComponent } from './picture';
           </button>
         }
       </div>
+      @for (pair of prestige.activePairs(); track pair.id) {
+        <p class="bonus">{{ pair.name }}: {{ pair.text }}</p>
+      }
+      @if (prestige.pairsFound().length > 0) {
+        <details>
+          <summary>
+            Pairs of rituals: {{ prestige.pairsFound().length }} of {{ pairs.length }}
+          </summary>
+          @for (pair of found(); track pair.id) {
+            <p>
+              <strong>{{ pair.name }}</strong> ({{ namesOf(pair) }}): {{ pair.text }}
+            </p>
+          }
+        </details>
+      }
     }
   `,
 })
@@ -92,6 +113,15 @@ export class RitualBar {
     const seconds = this.prestige.secondsToCandle();
     return seconds === null ? null : this.minutes(seconds);
   });
+
+  protected readonly pairs = RITUAL_PAIRS;
+  protected readonly found = computed(() =>
+    RITUAL_PAIRS.filter(({ id }) => this.prestige.pairsFound().includes(id)),
+  );
+
+  protected namesOf({ rituals }: RitualPair): string {
+    return rituals.map((id) => RITUALS.find((each) => each.id === id)!.name).join(' and ');
+  }
 
   protected minutes(seconds: number): number {
     return Math.ceil(seconds / 60);

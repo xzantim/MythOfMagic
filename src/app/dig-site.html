@@ -173,6 +173,23 @@
           Your Third eye is open, so it marks {{ eyeTiles }} tiles with something buried in them.
         </p>
       }
+      @if (archaeology.trail() === 'found') {
+        <div class="card light">
+          <span>Your familiar has seen where the wisp went. The ground there is still warm.</span>
+          <span class="gives">
+            <span class="caption">You get</span>
+            <span>A dig as good as one with a lead, and luck ×{{ trailLuck }}</span>
+          </span>
+          <button type="button" class="special" (click)="start(true, true)">
+            Dig where the wisp went
+          </button>
+        </div>
+      } @else if (archaeology.trail() === 'lost') {
+        <p class="extra bonus">
+          A wisp got away from you and left a trail. The next familiar that comes home from a trip
+          can tell you where it goes.
+        </p>
+      }
       <div class="buttons">
         <button
           type="button"

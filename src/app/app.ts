@@ -18,6 +18,7 @@ import { Inventory } from './inventory';
 import { LogView } from './log-view';
 import { LoreService } from './lore.service';
 import { Magic } from './magic';
+import { MomentumLine } from './momentum-line';
 import { MomentCard } from './moment-card';
 import { PictureComponent } from './picture';
 import { PlaceScene, placeColour } from './place-scene';
@@ -57,6 +58,7 @@ const LINES_SHOWN = 20;
     Inventory,
     LogView,
     Magic,
+    MomentumLine,
     MomentCard,
     PercentPipe,
     PictureComponent,

@@ -48,3 +48,57 @@ export const RITUALS: Ritual[] = [
     also: 'Digs hint',
   },
 ];
+
+/** Two rituals that do something more while both are on. The player has to find out by trying. */
+export interface RitualPair {
+  id: string;
+  name: string;
+  rituals: [RitualId, RitualId];
+  text: string;
+  effects: Partial<Effects>;
+}
+
+export const RITUAL_PAIRS: RitualPair[] = [
+  {
+    id: 'haymaking',
+    name: 'Haymaking',
+    rituals: ['hourglass', 'harvest'],
+    text: 'Building output ×2',
+    effects: { buildings: 2 },
+  },
+  {
+    id: 'highTide',
+    name: 'High tide',
+    rituals: ['hourglass', 'moonwell'],
+    text: 'Trips go 50% faster again',
+    effects: { trips: 1.5 },
+  },
+  {
+    id: 'longLesson',
+    name: 'The long lesson',
+    rituals: ['hourglass', 'thirdEye'],
+    text: 'Familiars that travel with you learn three times as fast',
+    effects: { learning: 3 },
+  },
+  {
+    id: 'moonPlough',
+    name: 'Ploughing by moonlight',
+    rituals: ['harvest', 'moonwell'],
+    text: 'Leads come three times as fast',
+    effects: { leads: 3 },
+  },
+  {
+    id: 'gleaning',
+    name: 'Gleaning',
+    rituals: ['harvest', 'thirdEye'],
+    text: 'Chance of rare finds ×2',
+    effects: { rareFinds: 2 },
+  },
+  {
+    id: 'treasureMoon',
+    name: 'Treasure moon',
+    rituals: ['moonwell', 'thirdEye'],
+    text: 'Luck in digs ×2',
+    effects: { digLuck: 2 },
+  },
+];

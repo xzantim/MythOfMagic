@@ -45,6 +45,8 @@ export interface Dig {
   helper: Helper | null;
   /** A second one, for a player with that seal. Older digs don't have this. */
   second?: Helper | null;
+  /** Whether a wisp led the player here, which makes them very lucky. */
+  trail?: boolean;
   /** How many more times the pickaxe takes only one stroke. */
   lightPicks: number;
 }
@@ -145,6 +147,7 @@ export interface DigPlan {
   hasWonder: boolean;
   helper?: Helper | null;
   second?: Helper | null;
+  trail?: boolean;
   /** How many tiles an oil lights up, whatever is in them. */
   lit?: number;
   /** How many tiles with something in them a ritual shows. */
@@ -247,6 +250,7 @@ export function createDig(ruin: RuinId, plan: DigPlan, random: () => number = Ma
   const strokes = strokesFor(level, rich) + helpWith({ helper, second }, 'strokes');
   const lightPicks = helpWith({ helper, second }, 'lightPicks');
   const ground = { ruin, rich, finds, slabs, open: [], known: [], helper, second, lightPicks };
+  if (plan.trail) Object.assign(ground, { trail: true });
   return prepare({ ...ground, strokesLeft: strokes, strokes }, plan, random);
 }
 

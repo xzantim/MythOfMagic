@@ -122,6 +122,10 @@ export const LEAD_LUCK = 2;
 export const SWEEP_LUCK = 0.1;
 export const MOST_SWEEPS = 10;
 
+/** One wisp in this many leads the player to a dig, where luck is this many times as good. */
+export const WISPS_PER_TRAIL = 15;
+export const TRAIL_LUCK = 5;
+
 export const DEVICE_RANKS = 10;
 
 const artefact = (id: string, name: string, text: string): Artefact => ({ id, name, text });

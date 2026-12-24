@@ -6,6 +6,7 @@ import {
   Device,
   LEAD_CACHE_HOURS,
   Ruin,
+  WISPS_PER_TRAIL,
   deviceCost,
   isAncientLine,
 } from './archaeology.data';
@@ -175,6 +176,7 @@ import {
 import { Trip, WayfaringData, WayfaringService } from './wayfaring.service';
 import { AWAKE, DOORS, DRAUGHT_LEVEL, Gift, OMENS, WAKING_COST, WAKING_LEVEL } from './waking.data';
 import { WakingData, WakingService } from './waking.service';
+import { MomentumData, MomentumService } from './momentum.service';
 import { MOMENT_LUCK, MOMENT_SECONDS, Moment, MomentChoice, MomentReward } from './moments.data';
 import { MomentData, MomentService } from './moment.service';
 import { familiarInText } from './near-moments.data';
@@ -222,6 +224,7 @@ interface SaveData {
   perks: PerkData;
   wayfaring: WayfaringData;
   requests: RequestData;
+  momentum: MomentumData;
   archaeology: ArchaeologyData;
   lore: LoreData;
   storage: StorageData;
@@ -349,6 +352,7 @@ export class GameService {
   private readonly perks = inject(PerkService);
   private readonly wayfaring = inject(WayfaringService);
   private readonly requests = inject(RequestService);
+  private readonly momentum = inject(MomentumService);
   private readonly storage = inject(StorageService);
   private readonly challenges = inject(ChallengeService);
   private readonly celebrations = inject(CelebrationService);
@@ -773,6 +777,7 @@ export class GameService {
       lore: this.lore.save(),
       storage: this.storage.save(),
       requests: this.requests.save(),
+      momentum: this.momentum.left(),
       sides: this.chosenSideIds().map((taskId) => ({
         taskId,
         elapsed: this.sideElapsed()[taskId] ?? 0,
@@ -948,6 +953,7 @@ export class GameService {
     this.familiars.load(null);
     this.wayfaring.load(null);
     this.requests.load(null);
+    this.momentum.load(null);
     this.lastHelped.set(null);
     this.waking.load(null);
     this.archaeology.load(null);
@@ -1029,8 +1035,13 @@ export class GameService {
     if (ritual.id === 'thirdEye') this.archaeology.showFinds(THIRD_EYE_TILES);
     this.totals.count('performed');
     this.countForRequests({ kind: 'ritual', ritual: ritual.id });
+    this.momentum.add('ritual');
     this.feedback.gained(ritual.text);
     this.addLog(`You perform the ${ritual.name} ritual. ${ritual.text}.`);
+    for (const { name, text } of this.prestige.findPairs()) {
+      this.addLog(`Your two rituals run together: ${name}. ${text} while both are on.`);
+      this.celebrate('pair', name, `${text} while both rituals are on.`, true);
+    }
   }
 
   /** Catches a wandering wisp. Returns what it brought, in words, or null if there was none. */
@@ -1041,7 +1052,27 @@ export class GameService {
     const gifts = this.pickGifts();
     const text = gifts.map((gift) => this.takeGift(gift)).join(', ');
     this.addLog(`A wandering wisp brings you ${text}.`);
+    this.momentum.add('wisp');
+    this.leaveTrail();
     return text;
+  }
+
+  /** Now and then a wisp leads somewhere. A familiar has to follow it before the player can dig there. */
+  private leaveTrail(): void {
+    const canFollow = this.familiars.found().length > 0 && this.totals.totals().dug > 0;
+    if (!canFollow || this.archaeology.trail() || Math.random() >= 1 / WISPS_PER_TRAIL) return;
+    this.archaeology.trail.set('lost');
+    const text = 'The next familiar that comes home from a trip can tell you where it goes.';
+    this.addLog(`Another wisp gets away, and it leaves a trail. ${text}`);
+    this.celebrate('trail', 'A wisp leaves a trail', text, true);
+  }
+
+  private followTrail({ name }: Familiar): void {
+    if (this.archaeology.trail() !== 'lost') return;
+    this.archaeology.trail.set('found');
+    const text = 'You can dig there without a lead, on the Explore tab.';
+    this.addLog(`${name} has seen where the wisp went. ${text}`);
+    this.celebrate('trail', `${name} has seen where the wisp went`, text, true);
   }
 
   /** Takes one thing from a wisp, and describes it. */
@@ -1146,8 +1177,12 @@ export class GameService {
     if (!moment || !choice) return null;
     this.moments.finish();
     const { text, gained } = this.makeChoice(moment, choice);
-    if (!this.prestige.hasRule('bothChoices')) return { text, gained };
-    const other = this.makeChoice(moment, moment.choices[1 - index]);
+    const other = this.prestige.hasRule('bothChoices')
+      ? this.makeChoice(moment, moment.choices[1 - index])
+      : null;
+    // Only now, so that the player gets what the buttons said.
+    this.momentum.add('moment');
+    if (!other) return { text, gained };
     return { text, gained: [gained, other.gained].filter(Boolean).join(', ') || null };
   }
 
@@ -1286,6 +1321,7 @@ export class GameService {
     const { id, who, thanks, reward } = requestOf(open.id);
     this.requests.remove(id);
     this.totals.count('helped');
+    this.momentum.add('request');
     const gained = this.takeReward(reward);
     this.lastHelped.set({ who, thanks, gained });
     this.feedback.gained(gained);
@@ -1323,6 +1359,8 @@ export class GameService {
     const note = this.wayfaring.welcomeHome(trip);
     this.totals.count('trips');
     this.countForRequests({ kind: 'trip', place: place.id });
+    this.momentum.add('trip');
+    this.followTrail(familiar);
     this.lastTrip.set({ name: familiar.name, finds, extra, note });
     this.addLog([`${familiar.name} brought ${finds}.`, extra].filter(Boolean).join(' '));
     const level = this.wayfaring.level();
@@ -1354,18 +1392,22 @@ export class GameService {
     familiar: Familiar | null = null,
     oil: Potion | null = null,
     second: Familiar | null = null,
+    onTrail = false,
   ): void {
-    if (!this.archaeology.canStart(ruin, withLead)) return;
+    if (!this.archaeology.canStart(ruin, withLead && !onTrail)) return;
+    if (onTrail && this.archaeology.trail() !== 'found') return;
     this.archaeology.extraLuck.set(this.prestige.effects().digLuck);
     if (oil && !this.pay({ [oil.id]: 1 })) return;
     const helper = this.asHelper(familiar);
     const isPair = this.prestige.hasRule('secondHelper') && second !== familiar;
-    this.archaeology.start(ruin, withLead, {
+    const help = {
       helper,
       second: helper && isPair ? this.asHelper(second) : null,
       lit: oil ? oilTiles(oil.tier) : 0,
       shown: this.prestige.ritualSeconds().thirdEye > 0 ? THIRD_EYE_TILES : 0,
-    });
+    };
+    if (onTrail) this.archaeology.startTrail(ruin, help);
+    else this.archaeology.start(ruin, withLead, help);
     this.lastHaul.set(null);
   }
 
@@ -1392,6 +1434,7 @@ export class GameService {
       this.addLog('You found everything, and a quarter of a candle with it.');
     }
     this.bringHome(haul, levelBefore, dig?.rich ? LEAD_CACHE_HOURS : CACHE_HOURS, false);
+    this.momentum.add('dig');
     if (dig) this.countForRequests({ kind: 'dig', ruin: dig.ruin });
     if (haul.swept) this.countForRequests({ kind: 'sweep' });
     if (dig?.rich && this.prestige.path() === 'archaeologist') this.buildFromFinds();
@@ -2512,6 +2555,7 @@ export class GameService {
     // Only familiars that the player has can travel, and not the one that is digging.
     this.wayfaring.load(data.wayfaring);
     this.requests.load(data.requests);
+    this.momentum.load(data.momentum);
     this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
@@ -2795,7 +2839,10 @@ export class GameService {
     if (seconds >= AWAY_SECONDS) this.leave();
     // The welcome-back card tells the player about a long time away, so don't celebrate it as well.
     this.catchingUp = seconds >= AWAY_SECONDS || document.visibilityState === 'hidden';
+    this.momentum.isAway.set(this.catchingUp);
     this.advance(seconds);
+    if (!this.catchingUp) this.momentum.pass(seconds);
+    this.momentum.isAway.set(false);
     this.autoBuy();
     const working = this.activeTask();
     if (working && !this.catchingUp) this.moments.pass(seconds, working.skill);
@@ -2875,20 +2922,6 @@ export class GameService {
   private advance(seconds: number): void {
     this.wisps.pass(seconds);
     this.requests.pass(seconds);
-    const { leads, trips, digLuck } = this.prestige.effects();
-    this.archaeology.extraLuck.set(digLuck);
-    this.archaeology.pass(seconds * leads);
-    const moonlit = Math.min(seconds, this.prestige.ritualSeconds().moonwell);
-    const travelled = (seconds + moonlit * (MOONWELL_TRIPS - 1)) * trips;
-    for (const { id, name, picture } of this.wayfaring.pass(travelled)) {
-      this.addLog(`${name} is back from a trip. See what it found on the Explore tab.`);
-      this.celebrate(
-        `trip.${id}`,
-        `${picture} ${name} is back`,
-        'See what it found, on the Explore tab.',
-        true,
-      );
-    }
     let left = seconds;
     do {
       // Never less than a millisecond, so that rounding can't make this go on for ever.
@@ -2900,6 +2933,7 @@ export class GameService {
       const step = Math.min(left, Math.max(0.001, change));
       const isCarver = this.prestige.path() === 'runecrafter' && this.isWorkingOn('runecrafting');
       this.stepSeconds = step;
+      this.passOutside(step);
       const produced = this.produce(step);
       this.work(step);
       this.sideTasks().forEach((task, place) => this.workAside(task, step, this.sideSpeed(place)));
@@ -2910,6 +2944,23 @@ export class GameService {
       this.prestige.pass(step, isCarver ? CARVING_CANDLES : 1);
       left -= step;
     } while (left > 0);
+  }
+
+  /** Brings the next lead and the familiars on trips closer. Rituals change how fast that goes. */
+  private passOutside(seconds: number): void {
+    const { leads, trips, digLuck } = this.prestige.effects();
+    this.archaeology.extraLuck.set(digLuck);
+    this.archaeology.pass(seconds * leads);
+    const moonlit = this.prestige.ritualSeconds().moonwell > 0 ? MOONWELL_TRIPS : 1;
+    for (const { id, name, picture } of this.wayfaring.pass(seconds * moonlit * trips)) {
+      this.addLog(`${name} is back from a trip. See what it found on the Explore tab.`);
+      this.celebrate(
+        `trip.${id}`,
+        `${picture} ${name} is back`,
+        'See what it found, on the Explore tab.',
+        true,
+      );
+    }
   }
 
   /** Whether one of the player's tasks trains this skill now. */

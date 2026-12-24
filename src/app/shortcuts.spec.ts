@@ -6,7 +6,6 @@ import { RESOURCES, SKILLS, nameFor, xpForLevel } from './game.data';
 import { GameService } from './game.service';
 import { FIRST_MOMENT_SECONDS, MOMENTS } from './moments.data';
 import { MomentService } from './moment.service';
-import { newestFirst } from './older-tiers';
 import { PrestigeService } from './prestige.service';
 import { ViewState } from './view-state';
 import { WakingService } from './waking.service';
@@ -49,11 +48,6 @@ describe('Shortcuts, moments and drawing', () => {
     expect(nameFor('Dewberries', 1)).toBe('Dewberry');
     expect(nameFor('Moonmoss', 1)).toBe('Moonmoss');
     expect(nameFor('Fey dew', 1)).toBe('Fey dew');
-  });
-
-  it('should put the newest first and fold the oldest away', () => {
-    expect(newestFirst([1, 2, 3, 4], 2, false)).toEqual([4, 3]);
-    expect(newestFirst([1, 2, 3, 4], 2, true)).toEqual([4, 3, 2, 1]);
   });
 
   it('should offer the shortcuts only to a player who knows the game', () => {

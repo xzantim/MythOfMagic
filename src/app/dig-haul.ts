@@ -127,7 +127,7 @@ const count = (amount: number, one: string, more: string) =>
           </p>
           <p>{{ ruin.wonder.text }}</p>
           <p>
-            <strong>{{ ruin.wonder.rewardText }}, for good</strong>
+            <strong>{{ ruin.wonder.rewardText }}, permanently</strong>
           </p>
         </div>
       }

@@ -91,7 +91,7 @@ export const PLACES: Place[] = [
     likedBy: ['hedgehog', 'stag'],
     notes: [
       'The gate was locked, so I went underneath. Nobody has picked here in a hundred years. The wasps are furious about me.',
-      'There’s a bench with two names cut into it. One’s been crossed out, very neatly.',
+      'There’s a bench with two names cut into it. One of them has been crossed out, very neatly.',
       'The trees lean in if you talk to them. I told them about you. They think you work too hard.',
     ],
   },
@@ -197,7 +197,7 @@ export const PLACES: Place[] = [
     likedBy: ['bee', 'spider', 'toad'],
     notes: [
       'The candlemaker is very old. She says she only sells the ones she has already burned. I was home before I thought to ask how.',
-      'She keeps a candle for every story anyone’s finished. Yours is on the shelf, and its wick’s still white.',
+      'She keeps a candle for every story that anybody has finished. Yours is on the shelf, and nobody has lit it yet.',
       'She wanted to know how the book was coming along. I said slowly. She said good.',
     ],
   },
@@ -210,7 +210,7 @@ export const PLACES: Place[] = [
     likedBy: ['snake', 'stag'],
     notes: [
       'It fills itself overnight, and nobody’s sure what with. It fizzes a bit.',
-      'A heron’s been standing in it since Tuesday. It says it’s reading.',
+      'A heron has been standing in it since Tuesday. It says that it’s reading.',
       'I had a drink. For about an hour I could tell what the grass was thinking. It was thinking about grass.',
     ],
   },

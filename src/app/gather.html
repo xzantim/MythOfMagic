@@ -22,7 +22,11 @@
         @if (current.xpNeeded; as needed) {
           {{ floor(current.xpIntoLevel) | amount }} / {{ needed | amount }} XP
         } @else {
-          {{ game.moreSeals() ? 'Level limit reached until the next seal' : 'Highest level' }}
+          {{
+            game.moreSeals()
+              ? 'Level limit reached. Open the next seal to go higher'
+              : 'Highest level'
+          }}
         }
       </span>
     </div>
@@ -66,25 +70,25 @@
   </div>
   @if (view.showHelp() && view.gatherArea() === 'refine') {
     <p class="hint">
-      Refining fails a lot at first, and uses up the materials when it does. It gets safer and
-      quicker with practice. You get essence, and now and then some
+      Refining fails a lot at first, and uses up the materials when it does. It fails less and gets
+      quicker as your level rises. You get essence, and now and then some
       {{ names[family().rare].toLowerCase() }} as well. Enchanting needs both.
     </p>
   } @else if (view.showHelp() && view.gatherArea() === 'process') {
     <p class="hint">
-      Processing makes the cloth, planks and bars that buildings and items need. With practice it
-      gets quicker, fails less and gives you an extra one more often.
+      Processing makes the cloth, planks and bars that buildings and items need. As your level
+      rises, it gets quicker, fails less often and gives you an extra one more often.
     </p>
   } @else if (view.showHelp() && view.gatherArea() === 'brew') {
     <p class="hint">
-      Alchemy makes potions: tonics from plants, oils from wood and tinctures from metal. Each helps
-      you for a while. You use them under Potions on the Magic tab.
+      Alchemy makes potions: tonics from plants, oils from wood and tinctures from metal. Each gives
+      you a bonus for a while. You use them under Potions on the Magic tab.
     </p>
   } @else if (view.showHelp() && view.gatherArea() === 'carve') {
     <p class="hint">
-      Runecrafting turns essence into runes, and never fails. Every {{ levelsPerRune }} levels past
-      what a rune needs, you carve one more at a time. Write words with them under Crafting on the
-      Equipment tab.
+      Runecrafting turns essence into runes, and never fails. For every {{ levelsPerRune }} levels
+      you have above what a rune needs, you carve one more each time. Write words with them under
+      Crafting on the Equipment tab.
     </p>
   }
 
@@ -172,6 +176,5 @@
       </button>
     }
   </div>
-  <app-older-tiers [count]="older()" />
   <app-mastery-panel />
 }

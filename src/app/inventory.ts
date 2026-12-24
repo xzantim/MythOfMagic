@@ -8,14 +8,13 @@ import { ResourceLine } from './resource-line';
 import { InventoryGroup, ViewState } from './view-state';
 import { PictureComponent } from './picture';
 
-/** How many tiers each group shows. The older ones fold away. */
-const TIERS_SHOWN = 2;
+/** Only the newest tiers count towards whether a group is full. */
+const TIERS_NEEDED = 2;
 
 interface Group {
   id: InventoryGroup;
   name: string;
   resources: Resource[];
-  older: Resource[];
   /** All of them, for the light that goes on when one changes. */
   ids: ResourceId[];
   total: number;
@@ -77,37 +76,21 @@ interface Group {
       </div>
       @if (openGroup(); as group) {
         <div class="open">
-          <p class="tip">Tap anything here to examine it.</p>
+          <p class="tip">Tap anything here to see what it’s for.</p>
           @for (resource of group.resources; track resource.id) {
             <app-resource-line [resource]="resource" [appFlash]="[resource.id]" />
-          }
-          @if (group.older.length > 0) {
-            <details>
-              <summary>Older tiers</summary>
-              @for (resource of group.older; track resource.id) {
-                <app-resource-line [resource]="resource" [appFlash]="[resource.id]" />
-              }
-            </details>
           }
         </div>
       }
     } @else {
       <h2>Inventory</h2>
-      <p class="tip">Click anything here to examine it.</p>
+      <p class="tip">Click anything here to see what it’s for.</p>
       <app-resource-line [resource]="mana" [appFlash]="['mana']" />
       @for (group of groups(); track group.id) {
         <details open>
           <summary><app-picture [of]="group.id" />{{ group.name }}</summary>
           @for (resource of group.resources; track resource.id) {
             <app-resource-line [resource]="resource" [appFlash]="[resource.id]" />
-          }
-          @if (group.older.length > 0) {
-            <details class="older">
-              <summary>Older tiers</summary>
-              @for (resource of group.older; track resource.id) {
-                <app-resource-line [resource]="resource" [appFlash]="[resource.id]" />
-              }
-            </details>
           }
         </details>
       }
@@ -126,22 +109,25 @@ export class Inventory {
   protected readonly groups = computed<Group[]>(() =>
     [...FAMILIES, { id: 'rare' as const, name: 'Rare' }]
       .map(({ id, name }) => {
-        const shown = this.game.resources.filter(
-          (resource) => resource.group === id && this.game.isShown(resource),
-        );
-        const highest = Math.max(...shown.map(({ tier }) => tier ?? 0));
-        const isOld = ({ tier }: Resource) => !!tier && tier <= highest - TIERS_SHOWN;
-        const resources = shown.filter((resource) => !isOld(resource));
+        // The newest tier first, because the player needs that one most.
+        const resources = this.game.resources
+          .filter((resource) => resource.group === id && this.game.isShown(resource))
+          .sort((a, b) => (b.tier ?? 0) - (a.tier ?? 0));
+        const highest = Math.max(...resources.map(({ tier }) => tier ?? 0));
         const amounts = this.game.amounts();
         return {
           id,
           name,
           resources,
-          older: shown.filter(isOld),
-          ids: shown.map((resource) => resource.id),
-          total: shown.reduce((sum, resource) => sum + Math.floor(amounts[resource.id]), 0),
-          // Rare materials are often full without being needed, so they don't count.
-          full: id !== 'rare' && resources.some((resource) => this.game.isFull(resource.id)),
+          ids: resources.map((resource) => resource.id),
+          total: resources.reduce((sum, resource) => sum + Math.floor(amounts[resource.id]), 0),
+          // Rare materials and old tiers are often full without being needed, so they don't count.
+          full:
+            id !== 'rare' &&
+            resources.some(
+              (resource) =>
+                (resource.tier ?? 0) > highest - TIERS_NEEDED && this.game.isFull(resource.id),
+            ),
         };
       })
       .filter(({ ids }) => ids.length > 0),

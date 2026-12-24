@@ -105,7 +105,7 @@ export const FAMILIARS: Familiar[] = [
     clue: 'You keep hearing wings while you’re mining.',
     home: near('mining'),
     traits: [
-      { effect: 'rareFinds', perLevel: 0.02, text: 'rare finds' },
+      { effect: 'rareFinds', perLevel: 0.02, text: 'chance of rare finds' },
       { effect: 'taskSpeed', perLevel: 0.002, text: 'task speed' },
     ],
   },
@@ -118,7 +118,7 @@ export const FAMILIARS: Familiar[] = [
     home: near('refining'),
     traits: [
       { effect: 'refining', perLevel: 0.01, text: 'essence refined' },
-      { effect: 'magic', perLevel: 0.01, text: 'mana from Magic' },
+      { effect: 'magic', perLevel: 0.01, text: 'mana from Magic upgrades' },
     ],
   },
   {
@@ -141,7 +141,7 @@ export const FAMILIARS: Familiar[] = [
     clue: 'Comes to anyone who catches 10 wandering wisps.',
     comes: ({ totals }) => totals.caught >= 10,
     traits: [
-      { effect: 'magic', perLevel: 0.015, text: 'mana from Magic' },
+      { effect: 'magic', perLevel: 0.015, text: 'mana from Magic upgrades' },
       { effect: 'xp', perLevel: 0.002, text: 'skill XP' },
     ],
   },
@@ -154,7 +154,7 @@ export const FAMILIARS: Familiar[] = [
     comes: ({ rewrites }) => rewrites >= 1,
     traits: [
       { effect: 'equipment', perLevel: 0.01, text: 'equipment strength' },
-      { effect: 'rareFinds', perLevel: 0.01, text: 'rare finds' },
+      { effect: 'rareFinds', perLevel: 0.01, text: 'chance of rare finds' },
     ],
   },
   {
@@ -202,7 +202,7 @@ export const FAMILIARS: Familiar[] = [
     home: far('refining'),
     traits: [
       { effect: 'enchanting', perLevel: 0.01, text: 'enchantment strength' },
-      { effect: 'magic', perLevel: 0.01, text: 'mana from Magic' },
+      { effect: 'magic', perLevel: 0.01, text: 'mana from Magic upgrades' },
     ],
   },
   {

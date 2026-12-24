@@ -58,7 +58,7 @@ export const PERKS: Perk[] = [
     id: 'nothingWasted',
     name: 'Nothing wasted',
     picture: 'refining',
-    description: 'A loop that fails gives back half of its materials',
+    description: 'When a task fails, you get half of the materials back',
     cost: 2,
   },
   {
@@ -137,7 +137,8 @@ export const PERKS: Perk[] = [
     id: 'oldHand',
     name: 'Old hand',
     picture: 'steadiness',
-    description: 'Working with a material at mastery 50 trains the next one of the same kind',
+    description:
+      'Working with a material at mastery 50 raises your mastery of the next one of the same kind instead',
     cost: 13,
   },
 ];

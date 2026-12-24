@@ -13,7 +13,7 @@ import { MagicArea, ViewState } from './view-state';
   template: `
     <app-switch
       areas
-      label="Actions, upgrades or potions"
+      label="Make mana, upgrades or potions"
       [options]="areas"
       [(value)]="view.magicArea"
     />
@@ -30,7 +30,7 @@ export class Magic {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
   protected readonly areas: { id: MagicArea; name: string }[] = [
-    { id: 'actions', name: 'Actions' },
+    { id: 'actions', name: 'Make mana' },
     { id: 'upgrades', name: 'Upgrades' },
     { id: 'potions', name: 'Potions' },
   ];

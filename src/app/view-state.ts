@@ -81,8 +81,6 @@ export class ViewState {
   readonly buyAmount = this.remember<BuyAmount>('buyAmount', ['1', '10', 'double', 'max']);
   /** How many improvements or enchantment levels one tap buys. */
   readonly levelAmount = this.remember<LevelAmount>('levelAmount', ['1', 'max']);
-  /** Whether lists of cards show the older tiers too. */
-  readonly showOlder = this.remember('showOlder', [false, true]);
   /** Which group of the inventory is open where there is only room for one. */
   readonly openGroup = this.remember<InventoryGroup | 'none'>('openGroup', [
     'none',

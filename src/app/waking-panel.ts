@@ -120,7 +120,7 @@ import { PictureComponent } from './picture';
         <app-cost [cost]="circle.cost" />
         <p class="gives">
           <span class="caption">You get</span>
-          <span>{{ circle.rewardText }}, for good</span>
+          <span>{{ circle.rewardText }}, permanently</span>
         </p>
         <button
           type="button"
@@ -157,7 +157,7 @@ import { PictureComponent } from './picture';
             } @else {
               <span class="gives">
                 <span class="caption">You get</span>
-                <span>{{ giftReward }}, for good</span>
+                <span>{{ giftReward }}, permanently</span>
               </span>
               <app-cost [cost]="gift.cost" />
             }
@@ -177,7 +177,7 @@ import { PictureComponent } from './picture';
         <app-cost [cost]="wakingCost" />
         <p class="gives">
           <span class="caption">You get</span>
-          <span>{{ awake.rewardText }}, for good</span>
+          <span>{{ awake.rewardText }}, permanently</span>
         </p>
         <button type="button" class="special" [disabled]="!game.canWake()" (click)="game.wake()">
           Perform the Waking
@@ -186,7 +186,7 @@ import { PictureComponent } from './picture';
     } @else {
       <section class="note step" aria-label="The Waking is done">
         <h3>{{ waking.name() || 'You' }} {{ waking.name() ? 'is' : 'are' }} awake</h3>
-        <p>The world is in good hands. There are rather a lot of them.</p>
+        <p>You hold up the world now, and it’s in good hands. You have rather a lot of them.</p>
         <p class="bonus">{{ awake.rewardText }}</p>
         <button type="button" (click)="waking.sceneOpen.set(true)">Remember that morning</button>
       </section>

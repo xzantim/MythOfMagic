@@ -27,7 +27,7 @@ export interface Choice<T extends string> {
           <span class="card-name">{{ choice.name }}</span>
           <span>{{ choice.description }}</span>
           <span class="bonus">
-            {{ done().includes(choice.id) ? 'Yours for good:' : 'Reward:' }}
+            {{ done().includes(choice.id) ? 'Yours permanently:' : 'Reward:' }}
             {{ choice.rewardText }}
           </span>
         </button>

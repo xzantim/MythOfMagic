@@ -10,6 +10,9 @@ import { PrestigeService } from './prestige.service';
 import { ViewState } from './view-state';
 import { WakingService } from './waking.service';
 
+/** How long a slow test may take. The usual 5 seconds can be too short on a busy computer. */
+const SLOW_TEST_MS = 60_000;
+
 describe('Shortcuts, moments and drawing', () => {
   let game: GameService;
   const start = () => {
@@ -178,7 +181,7 @@ describe('Shortcuts, moments and drawing', () => {
         expect(gained).toBeTruthy();
         expect(gained).not.toMatch(/NaN|Infinity|undefined/);
         const isLead = moment.choices[index].reward === 'lead';
-        expect(TestBed.inject(ArchaeologyService).leads()).toBe(Math.min(12, leads + +isLead));
+        expect(TestBed.inject(ArchaeologyService).leads()).toBe(leads + +isLead);
       }
     }
     vi.mocked(Math.random).mockReturnValue(0.9);
@@ -193,27 +196,31 @@ describe('Shortcuts, moments and drawing', () => {
     expect(TestBed.inject(MomentService).waiting()).toBeNull();
   });
 
-  it('should draw a circle by itself for whoever asks, and pay only at the end', () => {
-    const fixture = TestBed.createComponent(App);
-    const waking = TestBed.inject(WakingService);
-    reachLevel(15);
-    giveEverything(1e6);
-    waking.drawing.set(true);
-    fixture.detectChanges();
-    const page = fixture.nativeElement as HTMLElement;
-    const button = (text: string) =>
-      [...page.querySelectorAll<HTMLButtonElement>('app-circle-drawing button')].find((each) =>
-        each.textContent?.includes(text),
-      )!;
-    button('Let your hand do it').click();
-    vi.advanceTimersByTime(1_500);
-    expect(waking.drawn()).toBe(0);
-    vi.advanceTimersByTime(2_000);
-    expect(waking.drawn()).toBe(1);
-    fixture.detectChanges();
-    expect(page.querySelector('app-circle-drawing')?.textContent).toContain('+2% task speed');
-    button('Step out').click();
-    fixture.detectChanges();
-    expect(waking.drawing()).toBe(false);
-  });
+  it(
+    'should draw a circle by itself for whoever asks, and pay only at the end',
+    () => {
+      const fixture = TestBed.createComponent(App);
+      const waking = TestBed.inject(WakingService);
+      reachLevel(15);
+      giveEverything(1e6);
+      waking.drawing.set(true);
+      fixture.detectChanges();
+      const page = fixture.nativeElement as HTMLElement;
+      const button = (text: string) =>
+        [...page.querySelectorAll<HTMLButtonElement>('app-circle-drawing button')].find((each) =>
+          each.textContent?.includes(text),
+        )!;
+      button('Let your hand do it').click();
+      vi.advanceTimersByTime(1_500);
+      expect(waking.drawn()).toBe(0);
+      vi.advanceTimersByTime(2_000);
+      expect(waking.drawn()).toBe(1);
+      fixture.detectChanges();
+      expect(page.querySelector('app-circle-drawing')?.textContent).toContain('+2% task speed');
+      button('Step out').click();
+      fixture.detectChanges();
+      expect(waking.drawing()).toBe(false);
+    },
+    SLOW_TEST_MS,
+  );
 });

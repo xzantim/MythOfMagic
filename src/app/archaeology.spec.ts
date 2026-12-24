@@ -246,10 +246,12 @@ describe('Archaeology', () => {
     archaeology.pass(LEAD_SECONDS * 100);
     expect(archaeology.leads()).toBe(MOST_LEADS);
     expect(archaeology.secondsToLead()).toBeNull();
+    archaeology.bringLead(); // a gift is never lost, even when there are as many as time brings
+    expect(archaeology.leads()).toBe(MOST_LEADS + 1);
     game.sendCrew(RUINS[0]);
     const { haul, byCrew } = game.lastHaul()!;
     expect(byCrew).toBe(true);
-    expect(haul.digs).toBe(MOST_LEADS);
+    expect(haul.digs).toBe(MOST_LEADS + 1);
     expect(haul.xp).toBeGreaterThan(0);
     expect(archaeology.leads()).toBe(haul.leads);
     expect(game.amounts().shards).toBe(haul.shards);

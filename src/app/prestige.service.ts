@@ -577,8 +577,11 @@ export class PrestigeService {
       studies[id] = readCount(saved?.studies?.[id], MAX_STUDY_LEVEL);
     }
     this.studies.set(studies);
-    this.pacts.set([SCHOOLS[0].id]);
-    for (const id of readIds(SCHOOLS, saved?.pacts)) this.makePact(id);
+    // The order matters, because a new pact ends the oldest one. readIds() would sort them.
+    const made: SchoolId[] = Array.isArray(saved?.pacts) ? saved.pacts : [];
+    const pacts = [...new Set(made)].filter((id) => SCHOOLS.some((school) => school.id === id));
+    const most = 1 + this.unlocks().secondPact;
+    this.pacts.set(pacts.length > 0 ? pacts.slice(-most) : [SCHOOLS[0].id]);
     // A save from before folios existed gets the words for each open seal, as if that run had only just
     // reached the seal's goal.
     if (saved && saved.foliosEarned === undefined) {

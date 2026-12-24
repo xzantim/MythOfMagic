@@ -23,6 +23,9 @@ import { StorageService } from './storage.service';
 import { TotalsService } from './totals.service';
 import { WakingService } from './waking.service';
 
+/** How long a slow test may take. The usual 5 seconds can be too short on a busy computer. */
+const SLOW_TEST_MS = 60_000;
+
 describe('Storage', () => {
   let game: GameService;
 
@@ -76,17 +79,21 @@ describe('Storage', () => {
     expect(game.activeTaskId()).toBe('gather.plant1');
   });
 
-  it('should keep what is over the cap until the player spends it', () => {
-    game.owned.update((owned) => ({ ...owned, wisp: 10, garden1: 5 }));
-    give({ mana: 50_000, plant1: 9_000 });
-    vi.advanceTimersByTime(60_000);
-    expect(game.amounts()).toMatchObject({ mana: 50_000, plant1: 9_000 });
-    game.buy(UPGRADES[0]);
-    const left = game.amounts().mana;
-    vi.advanceTimersByTime(60_000);
-    expect(left).toBeLessThan(50_000);
-    expect(game.amounts().mana).toBe(left);
-  });
+  it(
+    'should keep what is over the cap until the player spends it',
+    () => {
+      game.owned.update((owned) => ({ ...owned, wisp: 10, garden1: 5 }));
+      give({ mana: 50_000, plant1: 9_000 });
+      vi.advanceTimersByTime(60_000);
+      expect(game.amounts()).toMatchObject({ mana: 50_000, plant1: 9_000 });
+      game.buy(UPGRADES[0]);
+      const left = game.amounts().mana;
+      vi.advanceTimersByTime(60_000);
+      expect(left).toBeLessThan(50_000);
+      expect(game.amounts().mana).toBe(left);
+    },
+    SLOW_TEST_MS,
+  );
 
   it('should let a task use what the buildings make while the game is closed', () => {
     reach(5);

@@ -94,6 +94,7 @@ export class WayfaringService {
       this.level() >= place.level &&
       this.atHome().includes(familiar);
     if (!canGo) return false;
+    this.familiars.leaveParty(familiar.id);
     const trip = { familiar: familiar.id, place: place.id, hours, secondsLeft: hours * 3_600 };
     this.trips.update((trips) => [...trips, trip]);
     return true;

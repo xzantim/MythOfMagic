@@ -303,9 +303,9 @@ export class ArchaeologyService {
     return haul;
   }
 
-  /** Gives the player a lead that they came across, if they have room for it. */
+  /** Gives the player a lead that they came across. Like the ones from a dig, it can go over the most. */
   bringLead(): void {
-    this.leadsAndPart.update((leads) => Math.max(leads, Math.min(MOST_LEADS, leads + 1)));
+    this.leadsAndPart.update((leads) => leads + 1);
   }
 
   /** Lets some time go by, which brings leads. */

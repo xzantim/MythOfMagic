@@ -1,15 +1,17 @@
-import { PercentPipe } from '@angular/common';
+import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Cost } from './cost';
 import { BONUS_NAMES, Item, ItemId, MOST_PUSHES, TIERS, wordCost } from './game.data';
 import { GameService } from './game.service';
+import { ItemQuality } from './item-quality';
+import { QUALITIES } from './qualities.data';
 import { Switch } from './switch';
 import { CraftingArea, LevelAmount, ViewState } from './view-state';
 import { PictureComponent } from './picture';
 
 /** The Crafting area: make, improve and enchant items, and write words on them. */
 @Component({
-  imports: [Cost, PercentPipe, PictureComponent, Switch],
+  imports: [Cost, DecimalPipe, ItemQuality, PercentPipe, PictureComponent, Switch],
   selector: 'app-crafting',
   templateUrl: './crafting.html',
 })
@@ -17,6 +19,7 @@ export class Crafting {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
   protected readonly bonusNames = BONUS_NAMES;
+  protected readonly qualities = QUALITIES;
   protected readonly areas: { id: CraftingArea; name: string }[] = [
     { id: 'make', name: 'Make' },
     { id: 'improve', name: 'Improve' },

@@ -122,6 +122,14 @@ import {
 } from './perks.data';
 import { PotionData, PotionService } from './potion.service';
 import { Potion, PotionUse, oilTiles, tonicBottles, tonicSaves } from './potions.data';
+import {
+  LEGENDARY_NAMES,
+  QUALITIES,
+  Qualities,
+  Quality,
+  inSentence,
+  pickQuality,
+} from './qualities.data';
 import { convertSave } from './save-conversion';
 import { SaveService } from './save.service';
 import { Doing, OldRequestData, QuestData, QuestService } from './quest.service';
@@ -195,6 +203,7 @@ interface SaveData {
   xp: Record<SkillId, number>;
   research: Record<ResearchId, number>;
   crafted: ItemId[];
+  qualities: Qualities;
   equipped: Equipped;
   rings: ItemId[];
   improvements: Record<ItemId, number>;
@@ -471,6 +480,8 @@ export class GameService {
   /** How many ranks of each research the player has finished. */
   readonly ranks = signal(START_RANKS);
   readonly crafted = signal<ItemId[]>([]);
+  /** The items that turned out better than usual. */
+  readonly qualities = signal<Qualities>({});
   readonly equipped = signal(START_EQUIPPED);
   /** The rings that the player wears, up to one for each finger. */
   readonly rings = signal<ItemId[]>([]);
@@ -615,11 +626,14 @@ export class GameService {
         if (second) sources.push({ name, bonus: second });
         const extra = this.enchantmentBonus(item);
         if (extra) {
-          sources.push({ name: `${this.enchantmentName(item)} on ${item.name}`, bonus: extra });
+          sources.push({
+            name: `${this.enchantmentName(item)} on ${this.shortName(item)}`,
+            bonus: extra,
+          });
         }
         for (const { word, tier } of this.workingWords().filter((each) => each.item === item)) {
           for (const bonus of this.wordBonuses(word, tier)) {
-            sources.push({ name: `${word.name} on ${item.name}`, bonus });
+            sources.push({ name: `${word.name} on ${this.shortName(item)}`, bonus });
           }
         }
         return sources;
@@ -807,6 +821,7 @@ export class GameService {
       xp: this.xp(),
       research: this.ranks(),
       crafted: this.crafted(),
+      qualities: this.qualities(),
       equipped: this.equipped(),
       rings: this.rings(),
       improvements: this.improvements(),
@@ -981,6 +996,7 @@ export class GameService {
   private pickKept(heirloom: ItemId | null): () => void {
     const item = this.items.find((each) => each.id === heirloom && this.isCrafted(each));
     const improvements = item ? this.improvements()[item.id] : 0;
+    const quality = item && this.qualities()[item.id];
     const enchanted = item && this.enchanted()[item.id];
     const written = item && this.written()[item.id];
     const activeId = this.activeTaskId();
@@ -994,6 +1010,7 @@ export class GameService {
       this.add({ shards });
       if (item && this.perks.has('heirloom')) {
         this.crafted.set([item.id]);
+        if (quality) this.qualities.set({ [item.id]: quality });
         this.putOn(item);
         this.improvements.update((all) => ({
           ...all,
@@ -1587,6 +1604,7 @@ export class GameService {
     this.ranks.set(START_RANKS);
     this.applyUnlocks();
     this.crafted.set([]);
+    this.qualities.set({});
     this.equipped.set(START_EQUIPPED);
     this.rings.set([]);
     this.improvements.set(START_IMPROVEMENTS);
@@ -2124,16 +2142,39 @@ export class GameService {
 
     this.crafted.update((ids) => [...ids, item.id]);
     this.totals.count('crafted');
+    this.rollQuality(item);
     this.note({ kind: 'craft' });
     const isRoom = this.hasRoomFor(item);
     const older = isRoom ? null : this.weakerThan(item);
     if (older) this.takeOff(older);
     if (isRoom || older) this.putOn(item);
     if (!tell) return;
-    this.feedback.gained(item.name);
-    this.addLog(`Crafted: ${item.name}.`);
-    if (isRoom) this.addLog(`Equipped: ${item.name}.`);
-    if (older) this.addLog(`Equipped: ${item.name}, in place of ${older.name}.`);
+    const name = this.itemName(item);
+    this.feedback.gained(name);
+    this.addLog(`Crafted: ${name}.`);
+    if (isRoom) this.addLog(`Equipped: ${name}.`);
+    if (older) this.addLog(`Equipped: ${name}, in place of ${this.itemName(older)}.`);
+  }
+
+  /** Decides by chance whether an item that the player has just made is better than usual. */
+  private rollQuality(item: Item): void {
+    const quality = pickQuality(Math.random());
+    if (!quality) return;
+    this.qualities.update((all) => ({ ...all, [item.id]: quality.id }));
+    if (quality.id === 'fine') return; // there are too many of these to stop for each one
+    this.totals.count(quality.id);
+    const isLegendary = quality.id === 'legendary';
+    const text = isLegendary
+      ? `You’ve made a legendary ${inSentence(item.name)}. It’s ${quality.text}.`
+      : `This one is ${quality.text}.`;
+    this.celebrate(`craft.${item.id}`, this.itemName(item), text, isLegendary);
+    if (isLegendary) this.addLog(text);
+  }
+
+  /** The item's quality, or null if there is nothing special about it. */
+  itemQuality({ id }: Item): Quality | null {
+    const quality = this.qualities()[id];
+    return quality ? QUALITIES[quality] : null;
   }
 
   /** Makes everything that the player can pay for. */
@@ -2148,8 +2189,8 @@ export class GameService {
       }
     });
     if (made.length === 0) return;
-    const names = (items: Item[]) => items.map(({ name }) => name).join(', ');
-    made.forEach(({ name }) => this.feedback.gained(name));
+    const names = (items: Item[]) => items.map((item) => this.itemName(item)).join(', ');
+    made.forEach((item) => this.feedback.gained(this.itemName(item)));
     this.addLog(`Crafted: ${names(made)}.`);
     const worn = made.filter((item) => this.isEquipped(item));
     if (worn.length > 0) this.addLog(`Equipped: ${names(worn)}.`);
@@ -2202,25 +2243,36 @@ export class GameService {
     }),
   );
 
-  /** The two best items of each kind, and whatever is equipped. Older ones only add clutter. */
+  /**
+   * The two best items of each kind, and whatever is equipped or legendary. Other old ones only add
+   * clutter.
+   */
   readonly usefulItems = computed(() => {
     const best = ITEM_LINES.flatMap((line) =>
       this.items.filter((item) => item.line === line && this.isCrafted(item)).slice(-2),
     );
-    return this.items.filter((item) => best.includes(item) || this.isEquipped(item));
+    return this.items.filter(
+      (item) =>
+        best.includes(item) || this.isEquipped(item) || this.qualities()[item.id] === 'legendary',
+    );
   });
 
-  /** The item's base trait, with its improvements, now or after some more of them. */
-  itemBonus({ id, bonus }: Item, more = 0): Bonus {
-    const strength = 1 + IMPROVEMENT_STEP * (this.improvements()[id] + more);
-    return { ...bonus, amount: bonus.amount * strength };
+  /** How many times as strong an item is as a plain one, now or after some more improvements. */
+  private itemStrength(item: Item, more: number): number {
+    const quality = this.itemQuality(item)?.strength ?? 1;
+    return quality * (1 + IMPROVEMENT_STEP * (this.improvements()[item.id] + more));
   }
 
-  /** The second trait of ancient equipment, with its improvements, or null for anything else. */
-  itemSecondBonus({ id, secondBonus }: Item, more = 0): Bonus | null {
+  /** The item's base trait, with its quality and improvements, now or after some more of them. */
+  itemBonus(item: Item, more = 0): Bonus {
+    return { ...item.bonus, amount: item.bonus.amount * this.itemStrength(item, more) };
+  }
+
+  /** The second trait of ancient equipment, in the same way, or null for anything else. */
+  itemSecondBonus(item: Item, more = 0): Bonus | null {
+    const { secondBonus } = item;
     if (!secondBonus) return null;
-    const strength = 1 + IMPROVEMENT_STEP * (this.improvements()[id] + more);
-    return { ...secondBonus, amount: secondBonus.amount * strength };
+    return { ...secondBonus, amount: secondBonus.amount * this.itemStrength(item, more) };
   }
 
   /** What a signet takes away, or null. The amount is negative, such as -0.05 for 5% less. */
@@ -2228,10 +2280,19 @@ export class GameService {
     return drawback ?? null;
   }
 
-  /** The item's name with its improvements, such as "Oak staff +3". */
-  itemName({ id, name }: Item): string {
-    const level = this.improvements()[id];
+  /** The item's name with its improvements, such as "Fine oak staff +3". */
+  itemName(item: Item): string {
+    const level = this.improvements()[item.id];
+    const name = this.shortName(item);
     return level > 0 ? `${name} +${level}` : name;
+  }
+
+  /** The same without its improvements. A legendary item has a name of its own. */
+  shortName({ id, line, name }: Item): string {
+    const quality = this.qualities()[id];
+    if (!quality) return name;
+    if (quality === 'legendary') return LEGENDARY_NAMES[line];
+    return `${QUALITIES[quality].name} ${inSentence(name)}`;
   }
 
   readonly maxImprovements = computed(
@@ -2355,7 +2416,7 @@ export class GameService {
     this.note({ kind: 'enchant' }, plan.count);
     if (!tell) return;
     this.feedback.gained(`${enchantment.name} ${level}`);
-    this.addLog(`Enchanted: ${item.name} with ${enchantment.name} ${level}.`);
+    this.addLog(`Enchanted: ${this.shortName(item)} with ${enchantment.name} ${level}.`);
   }
 
   /** How many levels past its limit the item's enchantment is. */
@@ -2384,7 +2445,7 @@ export class GameService {
     if (!this.isCrafted(item) || !cost || !this.pay(cost)) return;
     this.pushed.set({ item: item.id, levels: this.pushLevels(item) + 1 });
     this.feedback.gained(this.enchantmentName(item)!);
-    this.addLog(`Pushed past its limit: ${this.enchantmentName(item)} on ${item.name}.`);
+    this.addLog(`Pushed past its limit: ${this.enchantmentName(item)} on ${this.shortName(item)}.`);
   }
 
   /** The enchantments on worn items that the player can pay to raise now, the lowest first. */
@@ -2412,7 +2473,9 @@ export class GameService {
     });
     if (stronger.size === 0) return;
     for (const item of stronger) this.feedback.gained(this.enchantmentName(item)!);
-    const list = [...stronger].map((item) => `${item.name} with ${this.enchantmentName(item)}`);
+    const list = [...stronger].map(
+      (item) => `${this.shortName(item)} with ${this.enchantmentName(item)}`,
+    );
     this.addLog(`Enchanted: ${list.join(', ')}.`);
   }
 
@@ -2454,7 +2517,7 @@ export class GameService {
     this.totals.count('inscribed');
     this.note({ kind: 'write' });
     this.feedback.gained(word.name);
-    this.addLog(`Wrote ${word.name} on ${item.name}.`);
+    this.addLog(`Wrote ${word.name} on ${this.shortName(item)}.`);
   }
 
   /**
@@ -2468,7 +2531,7 @@ export class GameService {
     if (removing) this.takeOff(item);
     else if (item.slot === 'finger' && !this.hasRoomFor(item)) return;
     else this.putOn(item);
-    this.addLog(`${removing ? 'Took off' : 'Equipped'}: ${item.name}.`);
+    this.addLog(`${removing ? 'Took off' : 'Equipped'}: ${this.shortName(item)}.`);
   }
 
   private putOn({ id, slot }: Item): void {
@@ -2662,6 +2725,12 @@ export class GameService {
     }
     this.ranks.set(ranks);
     this.crafted.set(readIds(this.items, data.crafted));
+    const qualities: Qualities = {};
+    for (const id of this.crafted()) {
+      const quality = data.qualities?.[id];
+      if (quality && Object.hasOwn(QUALITIES, quality)) qualities[id] = quality;
+    }
+    this.qualities.set(qualities);
     const equipped = { ...START_EQUIPPED };
     for (const item of this.items) {
       if (item.slot === 'finger' || !this.isCrafted(item)) continue;

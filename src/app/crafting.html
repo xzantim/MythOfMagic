@@ -11,6 +11,14 @@
       Make all you can
     </button>
   }
+  <p class="hint">
+    What you make can turn out fine (1 in {{ qualities.fine.oneIn }}, +{{
+      qualities.fine.strength - 1 | percent
+    }}), superb (1 in {{ qualities.superb.oneIn }}, +{{ qualities.superb.strength - 1 | percent }})
+    or legendary (1 in {{ qualities.legendary.oneIn | number }}, +{{
+      qualities.legendary.strength - 1 | percent
+    }}).
+  </p>
   <div class="cards">
     @for (item of game.nextItems(); track item.id) {
       @let cost = game.craftCost(item);
@@ -75,6 +83,7 @@
           <app-picture class="well" [of]="item.id" />
           <span class="card-name">{{ game.itemName(item) }}</span>
         </span>
+        <app-quality [item]="item" />
         @let more = plan ? plan.count : 0;
         <span class="gives">
           <span class="caption">{{ plan ? 'You get' : 'It gives' }}</span>

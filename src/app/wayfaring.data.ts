@@ -71,6 +71,15 @@ export const LIKED_BONUS = 0.5;
 /** A familiar learns on a trip too, but slower than beside the player. */
 export const TRIP_LEARNING = 0.375;
 
+/**
+ * A trip of this many hours finds a lead about two times in three. A longer one does so more
+ * often, but never for certain.
+ */
+const LEAD_HOURS = 5;
+export const leadChance = (hours: number): number => 1 - Math.exp(-hours / LEAD_HOURS);
+/** How often it is a scrap of map instead, while there is a hidden ruin to find. */
+export const SCRAP_SHARE = 0.5;
+
 /** All the seconds of trips that it takes to reach a level. */
 export const tripsForLevel = (level: number): number =>
   (FIRST_LEVEL_SECONDS * level * (level - 1)) / 2;

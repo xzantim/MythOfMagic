@@ -73,6 +73,9 @@ import { PictureComponent } from './picture';
       One tonic, one oil and one tincture can work at the same time. Each bottle lasts
       {{ potions.bottleSeconds() / 60 }} minutes, and you can stack up to 12 hours of the same one.
     </p>
+    <p class="hint">
+      On the Explore tab, an oil can light up a dig and a tonic can make a familiar’s trip shorter.
+    </p>
     <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
     <div class="cards">
       @for (potion of inStock(); track potion.id) {

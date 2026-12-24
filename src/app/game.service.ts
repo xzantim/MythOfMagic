@@ -24,7 +24,7 @@ import { FamiliarData, FamiliarService } from './familiar.service';
 import { FeedbackService } from './feedback.service';
 import { StrayText } from './lore.data';
 import { LoreData, LoreService } from './lore.service';
-import { FAMILIARS, Familiar, SECOND_TRAIT_LEVEL } from './familiars.data';
+import { FAMILIARS, Familiar, MAX_FAMILIAR_LEVEL, SECOND_TRAIT_LEVEL } from './familiars.data';
 import {
   Action,
   Amounts,
@@ -53,6 +53,8 @@ import {
   MAGIC_ACTIONS,
   MAGIC_UPGRADES,
   MAX_DISCOUNT,
+  MOST_PUSHES,
+  PUSH_SHARDS,
   MAX_IMPROVEMENTS,
   REFINE_SUCCESS_PER_LEVEL,
   RESEARCH,
@@ -92,6 +94,7 @@ import {
   wordCost,
 } from './game.data';
 import { LEVELS_PER_HEAD_START, Unlock } from './index.data';
+import { LEARNED_FROM_DIG } from './knacks.data';
 import { EXTRA_MASTERY, MAX_MASTERY, MaterialId, XP_MASTERY, materialOf } from './mastery.data';
 import { MATERIALS, MasteryData, MasteryService } from './mastery.service';
 import { PathId } from './paths.data';
@@ -107,10 +110,10 @@ import {
   WORD_USES,
 } from './perks.data';
 import { PotionData, PotionService } from './potion.service';
-import { Potion, PotionUse } from './potions.data';
+import { Potion, PotionUse, oilTiles, tonicBottles, tonicSaves } from './potions.data';
 import { convertSave } from './save-conversion';
 import { SaveService } from './save.service';
-import { Ritual } from './rituals.data';
+import { MOONWELL_TRIPS, Ritual, THIRD_EYE_TILES } from './rituals.data';
 import {
   LEVELS_PER_FOUNDATION,
   PLACES_FOR,
@@ -146,13 +149,16 @@ import {
   PLACES,
   RARE_SHARE,
   TRIP_SHARE,
+  SCRAP_SHARE,
   describeHours,
+  leadChance,
 } from './wayfaring.data';
 import { Trip, WayfaringData, WayfaringService } from './wayfaring.service';
 import { AWAKE, Gift, WAKING_COST, WAKING_LEVEL } from './waking.data';
 import { WakingData, WakingService } from './waking.service';
-import { MOMENT_LUCK, MOMENT_SECONDS, Moment, MomentChoice } from './moments.data';
+import { MOMENT_LUCK, MOMENT_SECONDS, Moment, MomentChoice, MomentReward } from './moments.data';
 import { MomentData, MomentService } from './moment.service';
+import { familiarInText } from './near-moments.data';
 import { START_TOTALS, TotalId, Totals, TotalsService, totalOf } from './totals.service';
 
 /** What is written to local storage. */
@@ -176,6 +182,7 @@ interface SaveData {
   rings: ItemId[];
   improvements: Record<ItemId, number>;
   enchanted: EnchantedItems;
+  pushed: Pushed | null;
   words: WrittenItems;
   potions: PotionData;
   totals: Totals;
@@ -271,6 +278,12 @@ export interface Written {
   tier: Tier;
 }
 type WrittenItems = Partial<Record<ItemId, Written>>;
+
+/** The one enchantment that ancient shards push past its limit, and by how many levels. */
+export interface Pushed {
+  item: ItemId;
+  levels: number;
+}
 
 const TICK_MS = 100;
 const AUTOSAVE_MS = 10_000;
@@ -389,6 +402,7 @@ export class GameService {
   /** How many times each item has been improved. */
   readonly improvements = signal(START_IMPROVEMENTS);
   readonly enchanted = signal<EnchantedItems>({});
+  readonly pushed = signal<Pushed | null>(null);
   readonly written = signal<WrittenItems>({});
   /** What has happened since the page opened, the newest first. */
   readonly logEntries = signal<LogEntry[]>([logEntry(START_LOG)]);
@@ -604,7 +618,13 @@ export class GameService {
   });
 
   /** What the last familiar brought home, to show on the Familiars screen. */
-  readonly lastTrip = signal<{ name: string; finds: string; note: string | null } | null>(null);
+  readonly lastTrip = signal<{
+    name: string;
+    finds: string;
+    /** The lead or the scrap of map that it found as well, in a sentence. */
+    extra: string | null;
+    note: string | null;
+  } | null>(null);
 
   /** The dig that the player is busy with, or the last one. */
   readonly dig = this.archaeology.dig;
@@ -678,6 +698,7 @@ export class GameService {
       rings: this.rings(),
       improvements: this.improvements(),
       enchanted: this.enchanted(),
+      pushed: this.pushed(),
       words: this.written(),
       potions: this.potions.save(),
       totals: this.totals.totals(),
@@ -911,6 +932,8 @@ export class GameService {
   perform(ritual: Ritual): void {
     if (!this.prestige.canPerform()) return;
     this.prestige.perform(ritual);
+    // A dig that has started already gets its hints now.
+    if (ritual.id === 'thirdEye') this.archaeology.showFinds(THIRD_EYE_TILES);
     this.totals.count('performed');
     this.feedback.gained(ritual.text);
     this.addLog(`You perform the ${ritual.name} ritual. ${ritual.text}.`);
@@ -964,15 +987,23 @@ export class GameService {
   /** The work that a moment is about: the active task, or else the best one for the same skill. */
   private momentTask(moment: Moment): Task {
     const active = this.activeTask();
-    if (active?.skill === moment.skill) return active;
+    if (active && (!moment.skill || active.skill === moment.skill)) return active;
+    const skill = moment.skill ?? 'foraging';
     return this.tasks
-      .filter((task) => task.skill === moment.skill && this.isUnlocked(task))
+      .filter((task) => task.skill === skill && this.isUnlocked(task))
       .reduce((best, task) => (task.level > best.level ? task : best));
   }
 
-  /** What a choice in a moment is worth now: some resources, some XP, or neither for a lead. */
-  private momentGains(moment: Moment, { reward }: MomentChoice): { made: Amounts; xp: number } {
-    if (reward === 'lead') return { made: {}, xp: 0 };
+  /** What a choice gives now. A familiar with nothing left to learn teaches the player instead. */
+  private momentReward({ familiar }: Moment, { reward }: MomentChoice): MomentReward {
+    const isTaught = !familiar || this.familiars.level(familiar) === MAX_FAMILIAR_LEVEL;
+    return reward === 'learn' && isTaught ? 'xp' : reward;
+  }
+
+  /** What a choice in a moment is worth now: some resources, some XP, or neither. */
+  private momentGains(moment: Moment, choice: MomentChoice): { made: Amounts; xp: number } {
+    const reward = this.momentReward(moment, choice);
+    if (reward === 'lead' || reward === 'learn') return { made: {}, xp: 0 };
     const seconds = MOMENT_SECONDS[reward];
     if (reward === 'mana') {
       const mana = Math.ceil(Math.max(WISP_LEAST_MANA, this.rate('mana') * seconds));
@@ -991,9 +1022,14 @@ export class GameService {
 
   /** What a choice gives, in words, for its button. */
   momentText(moment: Moment, choice: MomentChoice): string {
-    if (choice.reward === 'lead') return 'A lead, for digging';
+    const reward = this.momentReward(moment, choice);
+    if (reward === 'lead') return 'A lead, for digging';
+    if (reward === 'learn') {
+      const minutes = MOMENT_SECONDS.learn / 60;
+      return `Teaches ${familiarInText(moment.familiar!)} as much as ${minutes} minutes of work`;
+    }
     const { made, xp } = this.momentGains(moment, choice);
-    if (xp > 0) return `+${formatAmount(xp)} ${this.skillName(moment.skill)} XP`;
+    if (xp > 0) return `+${formatAmount(xp)} ${this.skillName(this.momentTask(moment).skill)} XP`;
     const goods = describeAmounts(made);
     return choice.reward === 'luck' ? `Even chances: ${goods}, or nothing` : `+${goods}`;
   }
@@ -1006,6 +1042,8 @@ export class GameService {
     const moment = this.moments.waiting();
     const choice = moment?.choices[index];
     if (!moment || !choice) return null;
+    const reward = this.momentReward(moment, choice);
+    const { skill } = this.momentTask(moment);
     const { made, xp } = this.momentGains(moment, choice);
     const gained = this.momentText(moment, choice);
     this.moments.finish();
@@ -1013,8 +1051,9 @@ export class GameService {
       this.addLog(`${moment.title}. ${choice.badLuck}`);
       return { text: choice.badLuck!, gained: null };
     }
-    if (choice.reward === 'lead') this.archaeology.bringLead();
-    if (xp > 0) this.addXp(moment.skill, xp);
+    if (reward === 'lead') this.archaeology.bringLead();
+    if (reward === 'learn') this.familiars.learn(moment.familiar!, MOMENT_SECONDS.learn);
+    if (xp > 0) this.addXp(skill, xp);
     this.receive(made);
     const text = choice.reward === 'luck' ? `+${describeAmounts(made)}` : gained;
     this.addLog(`${moment.title}. ${text}.`);
@@ -1030,11 +1069,36 @@ export class GameService {
     return this.wayfaring.level() >= level && (!needsRewrite || this.prestige.rewrites() > 0);
   }
 
-  sendOnTrip(familiar: Familiar, place: Place, hours: number): void {
-    if (!this.canVisit(place) || !this.wayfaring.send(familiar, place, hours)) return;
-    this.addLog(
-      `${familiar.name} sets off on a trip, and will be back in ${describeHours(hours)}.`,
-    );
+  /** Sends a familiar on a trip. A tonic, if the player gives it one, makes it quicker. */
+  sendOnTrip(familiar: Familiar, place: Place, hours: number, tonic: Potion | null = null): void {
+    if (!this.canVisit(place) || !this.wayfaring.canSend(familiar, place)) return;
+    if (tonic && !this.pay({ [tonic.id]: tonicBottles(hours) })) return;
+    const saved = tonic ? tonicSaves(tonic.tier) : 0;
+    this.wayfaring.send(familiar, place, hours, saved);
+    const time = tonic ? formatTime(hours * 3_600 * (1 - saved)) : describeHours(hours);
+    this.addLog(`${familiar.name} sets off on a trip, and will be back in ${time}.`);
+  }
+
+  /** How likely a trip is to find a lead or a scrap of map as well, from 0 to 1. */
+  leadChance(familiar: Familiar, place: Place, hours: number): number {
+    return leadChance(hours * this.wayfaring.bonus(familiar, place));
+  }
+
+  /** Lets a trip find something for the digs, with some luck. Returns that in a sentence, or null. */
+  private findOnTheWay(chance: number): string | null {
+    if (Math.random() >= chance) return null;
+    const ruin = this.archaeology.hidden();
+    if (ruin && this.archaeology.canUseScrap() && Math.random() < SCRAP_SHARE) {
+      this.archaeology.bringScrap();
+      const left = this.archaeology.leadsToHidden();
+      const now =
+        left === 0
+          ? 'You don’t need any more leads to find it.'
+          : `Finding it now takes ${left === 1 ? '1 lead' : `${left} leads`}.`;
+      return `It found a scrap of map to a hidden ruin as well. ${now}`;
+    }
+    this.archaeology.bringLead();
+    return 'It found a lead as well, for your next dig.';
   }
 
   /** Lets a familiar in that is back from a trip, and takes what it found. */
@@ -1043,11 +1107,12 @@ export class GameService {
     const familiar = FAMILIARS.find(({ id }) => id === trip.familiar)!;
     const place = PLACES.find(({ id }) => id === trip.place)!;
     const finds = this.takeFinds(place, trip.hours * this.wayfaring.bonus(familiar, place));
+    const extra = this.findOnTheWay(this.leadChance(familiar, place, trip.hours));
     const levelBefore = this.wayfaring.level();
     const note = this.wayfaring.welcomeHome(trip);
     this.totals.count('trips');
-    this.lastTrip.set({ name: familiar.name, finds, note });
-    this.addLog(`${familiar.name} brought ${finds}.`);
+    this.lastTrip.set({ name: familiar.name, finds, extra, note });
+    this.addLog([`${familiar.name} brought ${finds}.`, extra].filter(Boolean).join(' '));
     const level = this.wayfaring.level();
     if (level > levelBefore) {
       this.addLog(`Wayfaring is now level ${level}.`);
@@ -1067,9 +1132,28 @@ export class GameService {
     this.save();
   }
 
-  /** Starts a dig in a ruin. With a lead it holds more, and luck is better. */
-  startDig(ruin: Ruin, withLead: boolean): void {
-    if (this.archaeology.start(ruin, withLead)) this.lastHaul.set(null);
+  /**
+   * Starts a dig in a ruin. With a lead it holds more, and luck is better. The player can take any
+   * familiar that isn't on a trip, and use a bottle of oil to see more.
+   */
+  startDig(
+    ruin: Ruin,
+    withLead: boolean,
+    familiar: Familiar | null = null,
+    oil: Potion | null = null,
+  ): void {
+    if (!this.archaeology.canStart(ruin, withLead)) return;
+    if (oil && !this.pay({ [oil.id]: 1 })) return;
+    const comes =
+      familiar &&
+      this.familiars.found().includes(familiar.id) &&
+      !this.wayfaring.isAway(familiar.id);
+    this.archaeology.start(ruin, withLead, {
+      helper: comes ? { id: familiar.id, level: this.familiars.level(familiar.id) } : null,
+      lit: oil ? oilTiles(oil.tier) : 0,
+      shown: this.prestige.ritualSeconds().thirdEye > 0 ? THIRD_EYE_TILES : 0,
+    });
+    this.lastHaul.set(null);
   }
 
   /** Uses a tool on a tile of the dig. */
@@ -1077,7 +1161,9 @@ export class GameService {
     const dig = this.dig();
     const levelBefore = this.archaeology.level();
     const haul = this.archaeology.strike(tool, tile);
-    if (haul) this.bringHome(haul, levelBefore, dig?.rich ? LEAD_CACHE_HOURS : CACHE_HOURS, false);
+    if (!haul) return;
+    if (dig?.helper) this.familiars.learn(dig.helper.id, LEARNED_FROM_DIG);
+    this.bringHome(haul, levelBefore, dig?.rich ? LEAD_CACHE_HOURS : CACHE_HOURS, false);
   }
 
   /** Lets the crew dig up every lead that the player has. */
@@ -1226,6 +1312,7 @@ export class GameService {
     this.rings.set([]);
     this.improvements.set(START_IMPROVEMENTS);
     this.enchanted.set({});
+    this.pushed.set(null);
     this.written.set({});
     this.potions.load(null);
     this.logEntries.set([logEntry(START_LOG)]);
@@ -1859,7 +1946,7 @@ export class GameService {
     if (!current || !enchantment) return null;
     return {
       ...enchantment.bonus,
-      amount: this.enchantmentAmount(item, enchantment, current.level),
+      amount: this.enchantmentAmount(item, enchantment, current.level + this.pushLevels(item)),
     };
   }
 
@@ -1873,7 +1960,9 @@ export class GameService {
   enchantmentName(item: Item): string | null {
     const current = this.enchanted()[item.id];
     const enchantment = this.enchantments.find(({ id }) => id === current?.id);
-    return current && enchantment ? `${enchantment.name} ${current.level}` : null;
+    if (!current || !enchantment) return null;
+    const levels = this.pushLevels(item);
+    return `${enchantment.name} ${current.level}${levels > 0 ? ` +${levels}` : ''}`;
   }
 
   /**
@@ -1902,9 +1991,39 @@ export class GameService {
 
     const level = this.nextEnchantmentLevel(item, enchantment) + plan.count - 1;
     this.enchanted.update((all) => ({ ...all, [item.id]: { id: enchantment.id, level } }));
+    if (this.pushed()?.item === item.id) this.pushed.set(null);
     this.totals.count('enchanted', plan.count);
     this.feedback.gained(`${enchantment.name} ${level}`);
     this.addLog(`Enchanted: ${item.name} with ${enchantment.name} ${level}.`);
+  }
+
+  /** How many levels past its limit the item's enchantment is. */
+  pushLevels(item: Item): number {
+    const pushed = this.pushed();
+    return pushed?.item === item.id ? pushed.levels : 0;
+  }
+
+  /**
+   * What the next push past the limit costs, or null if the item's enchantment isn't at its limit
+   * yet or can't go any further.
+   */
+  pushCost(item: Item): Amounts | null {
+    const current = this.enchanted()[item.id];
+    const enchantment = this.enchantments.find(({ id }) => id === current?.id);
+    const levels = this.pushLevels(item);
+    if (!enchantment || this.planEnchantment(item, enchantment) || levels >= MOST_PUSHES) {
+      return null;
+    }
+    return { shards: PUSH_SHARDS * (levels + 1) };
+  }
+
+  /** Pushes an item's enchantment one level past its limit. Only one can be, so another one goes back. */
+  push(item: Item): void {
+    const cost = this.pushCost(item);
+    if (!this.isCrafted(item) || !cost || !this.pay(cost)) return;
+    this.pushed.set({ item: item.id, levels: this.pushLevels(item) + 1 });
+    this.feedback.gained(this.enchantmentName(item)!);
+    this.addLog(`Pushed past its limit: ${this.enchantmentName(item)} on ${item.name}.`);
   }
 
   /** The enchantments on worn items that the player can pay to raise now, the lowest first. */
@@ -2124,8 +2243,9 @@ export class GameService {
     this.wisps.load(data.wisps);
     this.moments.load(data.moments);
     this.familiars.load(data.familiars);
-    this.wayfaring.load(data.wayfaring); // only familiars that the player has can travel
     this.archaeology.load(data.archaeology);
+    // Only familiars that the player has can travel, and not the one that is digging.
+    this.wayfaring.load(data.wayfaring);
     this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
@@ -2165,6 +2285,11 @@ export class GameService {
     }
     this.improvements.set(improvements);
     this.enchanted.set(enchanted);
+    const pushedItem = this.items.find(({ id }) => id === data.pushed?.item);
+    if (pushedItem && this.isCrafted(pushedItem) && this.pushCost(pushedItem)) {
+      const levels = Math.min(Math.floor(readNumber(data.pushed?.levels, 0)), MOST_PUSHES);
+      if (levels > 0) this.pushed.set({ item: pushedItem.id, levels });
+    }
     const written: WrittenItems = {};
     for (const item of this.items) {
       const current = data.words?.[item.id];
@@ -2468,7 +2593,9 @@ export class GameService {
   private advance(seconds: number): void {
     this.wisps.pass(seconds);
     this.archaeology.pass(seconds);
-    for (const { id, name, picture } of this.wayfaring.pass(seconds)) {
+    const moonlit = Math.min(seconds, this.prestige.ritualSeconds().moonwell);
+    const travelled = seconds + moonlit * (MOONWELL_TRIPS - 1);
+    for (const { id, name, picture } of this.wayfaring.pass(travelled)) {
       this.addLog(`${name} is back from a trip. See what it found on the Explore tab.`);
       this.celebrate(
         `trip.${id}`,

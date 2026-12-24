@@ -9,6 +9,7 @@ import {
   Device,
   DeviceId,
   FIRST_LEADS,
+  LEADS_PER_SCRAP,
   LEAD_SECONDS,
   LEAD_XP,
   MAX_ARCHAEOLOGY,
@@ -31,13 +32,16 @@ import {
 } from './archaeology.data';
 import {
   Dig,
+  DigPlan,
   Tool,
   createDig,
   digByCrew,
+  helpWith,
   isOver,
   isSwept,
   readDig,
   shareFound,
+  showFinds,
   strike,
   wholeFinds,
 } from './dig';
@@ -72,7 +76,12 @@ export interface ArchaeologyData {
   wonders: RuinId[];
   devices: Partial<Record<DeviceId, number>>;
   dig: Dig | null;
+  scraps: number;
+  lastRuin: RuinId | null;
 }
+
+/** What the player brings along to a dig, besides their tools. */
+export type DigHelp = Pick<DigPlan, 'helper' | 'lit' | 'shown'>;
 
 /** The ruins and everything that came out of them. All of it stays when the player rewrites the myth. */
 @Injectable({ providedIn: 'root' })
@@ -96,6 +105,14 @@ export class ArchaeologyService {
   readonly ruins = computed(() => RUINS.slice(0, this.ruinsFound()));
   /** The next ruin that is still hidden, or null once they are all found. */
   readonly hidden = computed(() => RUINS.at(this.ruinsFound()) ?? null);
+  /** The scraps of map to that ruin. Familiars bring them home from trips. */
+  readonly scraps = signal(0);
+  /** The leads that finding it takes now, which is fewer with scraps of map. */
+  readonly leadsToHidden = computed(() =>
+    Math.max(0, (this.hidden()?.leads ?? 0) - LEADS_PER_SCRAP * this.scraps()),
+  );
+  /** Where the player or the crew dug last. */
+  readonly lastRuin = signal<RuinId | null>(null);
 
   /** The pages of each blueprint, the copies of each artefact and the ranks of each device. */
   readonly pages = signal<Partial<Record<BlueprintId, number>>>({});
@@ -114,6 +131,8 @@ export class ArchaeologyService {
     const dig = this.dig();
     return dig !== null && !isOver(dig);
   });
+  /** The familiar that is busy in the dig, if any. */
+  readonly helperId = computed(() => (this.isDigging() ? (this.dig()!.helper?.id ?? null) : null));
   /** How many digs in a row the player has found everything in. */
   readonly sweeps = signal(0);
 
@@ -175,25 +194,42 @@ export class ArchaeologyService {
     this.devices.update((ranks) => ({ ...ranks, [device.id]: this.rank(device) + 1 }));
   }
 
-  /** How lucky the player's next dig is. The crew's digs don't profit from the player's streak. */
-  luck(rich: boolean, byCrew = false): number {
-    return luckFor(this.level(), rich, byCrew ? 0 : this.sweeps());
+  /**
+   * How lucky the player's next dig is with this familiar. The crew's digs don't profit from the
+   * player's streak, and no familiar goes with them.
+   */
+  luck(rich: boolean, byCrew = false, helper: Dig['helper'] = null): number {
+    const luck = luckFor(this.level(), rich, byCrew ? 0 : this.sweeps());
+    return luck * (1 + helpWith({ helper }, 'luck'));
   }
 
   /** Follows leads to the next hidden ruin. Returns it, or null if the player can't yet. */
   search(): Ruin | null {
     const ruin = this.hidden();
-    if (!ruin || this.level() < ruin.level || !this.takeLeads(ruin.leads)) return null;
+    if (!ruin || this.level() < ruin.level || !this.takeLeads(this.leadsToHidden())) {
+      return null;
+    }
+    this.scraps.set(0);
     this.ruinsFound.update((count) => count + 1);
     return ruin;
   }
 
   /** Starts a dig, unless one is still going on. A rich one takes a lead. */
-  start(ruin: Ruin, rich: boolean): boolean {
-    if (this.isDigging() || !this.ruins().includes(ruin)) return false;
-    if (rich && !this.takeLeads(1)) return false;
-    this.dig.set(this.plan(ruin, rich, this.luck(rich)));
+  start(ruin: Ruin, rich: boolean, help: DigHelp = {}): boolean {
+    if (!this.canStart(ruin, rich)) return false;
+    if (rich) this.takeLeads(1);
+    this.dig.set(this.plan(ruin, rich, this.luck(rich, false, help.helper), help));
+    this.lastRuin.set(ruin.id);
     return true;
+  }
+
+  canStart(ruin: Ruin, rich: boolean): boolean {
+    return !this.isDigging() && this.ruins().includes(ruin) && (!rich || this.leads() > 0);
+  }
+
+  /** Shows the player some tiles of the dig that have something in them. */
+  showFinds(count: number): void {
+    if (this.isDigging()) this.dig.update((dig) => showFinds(dig!, count));
   }
 
   /** Uses a tool on a tile. Returns what the dig brought if that ended it. */
@@ -203,7 +239,7 @@ export class ArchaeologyService {
     const next = strike(dig, tool, tile);
     this.dig.set(next);
     if (!isOver(next)) return null;
-    const luck = this.luck(next.rich);
+    const luck = this.luck(next.rich, false, next.helper);
     this.sweeps.update((sweeps) => (isSwept(next) ? sweeps + 1 : 0));
     return this.collect(next, luck);
   }
@@ -212,6 +248,7 @@ export class ArchaeologyService {
   sendCrew(ruin: Ruin): Haul | null {
     const leads = this.leads();
     if (leads === 0 || !this.ruins().includes(ruin) || !this.takeLeads(leads)) return null;
+    this.lastRuin.set(ruin.id);
     const luck = this.luck(true, true);
     const hauls: Haul[] = [];
     // One after another, so that a wonder or the last page can't turn up twice.
@@ -239,8 +276,9 @@ export class ArchaeologyService {
     return true;
   }
 
-  private plan(ruin: Ruin, rich: boolean, luck: number): Dig {
+  private plan(ruin: Ruin, rich: boolean, luck: number, help: DigHelp = {}): Dig {
     return createDig(ruin.id, {
+      ...help,
       level: this.level(),
       rich,
       hasPages: !this.hasBlueprint(ruin),
@@ -267,9 +305,11 @@ export class ArchaeologyService {
     const ruin = RUINS[index];
     const sweep = isSwept(dig) ? SWEEP_BONUS : 1;
     const share = XP_FOR_WORK + (1 - XP_FOR_WORK) * shareFound(dig);
-    haul.xp = digXp(index) * share * sweep * (dig.rich ? LEAD_XP : 1);
+    haul.xp = digXp(index) * share * sweep * (dig.rich ? LEAD_XP : 1) * (1 + helpWith(dig, 'xp'));
     let pots = 0;
-    for (const { kind, chipped } of wholeFinds(dig)) {
+    let repairs = helpWith(dig, 'mend');
+    for (const { kind, chipped: damaged } of wholeFinds(dig)) {
+      const chipped = damaged && repairs-- <= 0;
       if (kind === 'wonder') {
         // The crew can have been quicker, while the player had a dig open.
         if (this.wonders().includes(ruin.id)) continue;
@@ -295,7 +335,8 @@ export class ArchaeologyService {
         haul.artefacts.push(artefact);
       }
     }
-    haul.shards = Math.ceil(pots * potShards(index) * sweep);
+    haul.caches *= 1 + helpWith(dig, 'caches');
+    haul.shards = Math.ceil(pots * potShards(index) * sweep * (1 + helpWith(dig, 'shards')));
     this.xp.update((xp) => xp + haul.xp);
     this.leadsAndPart.update((leads) => leads + haul.leads);
     const text = wholeFinds(dig).length > 0 ? this.lore.dig(ruin.id, this.ruins()) : null;
@@ -306,6 +347,15 @@ export class ArchaeologyService {
   /** Gives the player a lead that they came across. Like the ones from a dig, it can go over the most. */
   bringLead(): void {
     this.leadsAndPart.update((leads) => leads + 1);
+  }
+
+  /** Whether another scrap of map would make the next ruin easier to find. */
+  canUseScrap(): boolean {
+    return this.leadsToHidden() > 0;
+  }
+
+  bringScrap(): void {
+    if (this.canUseScrap()) this.scraps.update((scraps) => scraps + 1);
   }
 
   /** Lets some time go by, which brings leads. */
@@ -325,6 +375,8 @@ export class ArchaeologyService {
       wonders: this.wonders(),
       devices: this.devices(),
       dig: this.isDigging() ? this.dig() : null,
+      scraps: this.scraps(),
+      lastRuin: this.lastRuin(),
     };
   }
 
@@ -334,6 +386,9 @@ export class ArchaeologyService {
     this.leadsAndPart.set(readAmount(saved?.leads, FIRST_LEADS));
     this.ruinsFound.set(Math.min(Math.max(1, readCount(saved?.ruins)), RUINS.length));
     this.sweeps.set(readCount(saved?.sweeps));
+    const most = Math.ceil((this.hidden()?.leads ?? 0) / LEADS_PER_SCRAP);
+    this.scraps.set(Math.min(readCount(saved?.scraps), most));
+    this.lastRuin.set(this.ruins().find(({ id }) => id === saved?.lastRuin)?.id ?? null);
     this.pages.set(
       Object.fromEntries(
         RUINS.map(({ blueprint, pages }) => [

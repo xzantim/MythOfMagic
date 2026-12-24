@@ -1,5 +1,7 @@
 import { Injectable, Signal, WritableSignal, effect, signal } from '@angular/core';
-import { BuildingLineId, FamilyId } from './game.data';
+import { FAMILIARS, FamiliarId } from './familiars.data';
+import { BuildingLineId, FamilyId, PotionId } from './game.data';
+import { POTIONS } from './potions.data';
 import { Tab } from './tab-icon';
 import { TUTORIAL } from './tutorial.data';
 
@@ -22,6 +24,8 @@ export type QueueLoops = '10' | '100' | '1000' | 'full' | 'all';
 export type InventoryGroup = FamilyId | 'rare';
 /** 'new' means that the player hasn't said yet whether they want it. */
 export type TutorialChoice = 'new' | 'on' | 'off';
+/** Who comes along to a dig: always the companion, one familiar in particular, or nobody. */
+export type DigHelper = FamiliarId | 'companion' | 'none';
 
 /** Apart from the game's own save, because losing it does no harm. */
 export const VIEW_KEY = 'myth-of-magic.view';
@@ -48,6 +52,16 @@ export class ViewState {
   ]);
   readonly exploreArea = this.remember<ExploreArea>('exploreArea', ['dig', 'trips']);
   readonly digArea = this.remember<DigArea>('digArea', ['site', 'blueprints', 'finds']);
+  readonly digHelper = this.remember<DigHelper>('digHelper', [
+    'companion',
+    'none',
+    ...FAMILIARS.map(({ id }) => id),
+  ]);
+  /** The oil that lights every dig, for as long as the player has some. */
+  readonly digOil = this.remember<PotionId | 'none'>('digOil', [
+    'none',
+    ...POTIONS.filter(({ family }) => family.id === 'wood').map(({ id }) => id),
+  ]);
   readonly family = this.remember<FamilyId>('family', ['plants', 'wood', 'metals']);
   readonly buildingLine = this.remember<BuildingArea>('buildingLine', [
     'garden',

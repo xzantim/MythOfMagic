@@ -77,6 +77,8 @@ export const MAX_ARCHAEOLOGY = 100;
 export const LEAD_SECONDS = 15 * 60;
 /** New leads stop coming when the player has this many. Scraps of map can still add more. */
 export const MOST_LEADS = 12;
+/** A scrap of map from a trip makes the next hidden ruin this many leads easier to find. */
+export const LEADS_PER_SCRAP = 2;
 /** Enough to try them out straight away. */
 export const FIRST_LEADS = 3;
 

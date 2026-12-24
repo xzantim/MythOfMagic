@@ -26,6 +26,8 @@ interface Tile {
   hint: number;
   /** What is in it. The template only gets it once the tile is open, even when the dig is over. */
   find: { kind: FindKind; part: number; turns: number; chipped: boolean } | null;
+  /** Whether the player can see into it although it is still covered, and if something is there. */
+  known: 'find' | 'empty' | null;
   whole: boolean;
   /** The gold line around a whole find, as a box-shadow on the outer sides of its tiles. */
   sides: string | null;
@@ -88,7 +90,10 @@ export class DigGround {
       const hint = hintAt(dig, index);
       const place = `Row ${rowOf(index) + 1}, column ${columnOf(index) + 1}`;
       // A screen reader must not give away more than the screen does.
-      const seen = kind && open ? kind.name : open ? `${hint} near` : slab ? 'slab' : 'covered';
+      const known = open || !dig.known.includes(index) ? null : find ? 'find' : 'empty';
+      const inside = known === 'find' ? ', something in it' : known ? `, empty, ${hint} near` : '';
+      const covered = (slab ? 'slab' : 'covered') + inside;
+      const seen = kind && open ? kind.name : open ? `${hint} near` : covered;
       const isTop = rowOf(index) === 0;
       const isLeft = columnOf(index) === 0;
       const isRight = columnOf(index) === DIG_SIZE - 1;
@@ -115,6 +120,7 @@ export class DigGround {
                 chipped: find.chipped,
               }
             : null,
+        known,
         whole,
         sides: sides.join() || null,
         below: open && (isTop || !dig.open.includes(index - DIG_SIZE)),

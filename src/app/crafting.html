@@ -213,6 +213,46 @@
         A ring is small, so it holds only a quarter of an enchantment’s strength.
       }
     </p>
+    @if (game.enchantmentBonus(item); as bonus) {
+      @let push = game.pushCost(item);
+      @let pushed = game.pushLevels(item);
+      @if (hasShards() && (push || pushed > 0)) {
+        <h2>Push it past its limit</h2>
+        <p class="hint">
+          Essence can’t make this enchantment any stronger. Ancient shards can push it up to
+          {{ mostPushes }} levels further, until you rewrite the myth. Only one of your enchantments
+          can be pushed at a time.
+        </p>
+        <div class="cards">
+          <button
+            type="button"
+            class="card"
+            [class.active]="pushed > 0"
+            [disabled]="!push || !game.canAfford(push)"
+            (click)="game.push(item)"
+          >
+            <span class="card-top">
+              <app-picture class="well" of="shards" />
+              <span class="card-name">Push {{ pushed }}/{{ mostPushes }}</span>
+            </span>
+            @if (push) {
+              <span class="gives">
+                <span class="caption">You get</span>
+                <span>+{{ pushedAmount(item) | percent: '1.0-1' }} {{ bonusNames[bonus.id] }}</span>
+                <span class="now">up from +{{ bonus.amount | percent: '1.0-1' }}</span>
+              </span>
+              @if (otherPushed(item); as other) {
+                <span class="risky">Ends the push on your {{ other.name }}</span>
+              }
+              <app-cost [cost]="push" />
+            } @else {
+              <span>It can’t go any further</span>
+            }
+          </button>
+        </div>
+        <h2>Enchantments</h2>
+      }
+    }
     <app-switch label="How many levels" [options]="levelAmounts" [(value)]="view.levelAmount" />
     <div class="cards">
       @for (enchantment of game.enchantments; track enchantment.id) {
@@ -245,6 +285,9 @@
                 </span>
               }
             </span>
+            @if (game.pushLevels(item) > 0) {
+              <span class="risky">Ends the push on this item, and its shards are gone</span>
+            }
             <app-cost [cost]="plan.cost" />
           } @else {
             <span>

@@ -1,10 +1,12 @@
+import type { RuinId } from './archaeology.data';
+import type { FamiliarId } from './familiars.data';
 import { SkillId } from './game.data';
 
 /**
- * What a choice gives. Everything but a lead is worth some seconds of the work that the player is
+ * What a choice gives. 'learn' teaches the familiar that the moment is about. Everything but a lead is worth some seconds of the work that the player is
  * doing, so it stays worth a tap for the whole game. Luck means either a lot of goods or nothing.
  */
-export type MomentReward = 'goods' | 'xp' | 'rare' | 'mana' | 'luck' | 'lead';
+export type MomentReward = 'goods' | 'xp' | 'rare' | 'mana' | 'luck' | 'lead' | 'learn';
 
 export interface MomentChoice {
   name: string;
@@ -18,7 +20,12 @@ export interface MomentChoice {
 /** Something small that happens while the player works, with two ways to deal with it. */
 export interface Moment {
   id: string;
-  skill: SkillId;
+  /** The work that it happens in. One about a familiar or a ruin fits any work. */
+  skill?: SkillId;
+  /** Only happens while this familiar travels with the player. */
+  familiar?: FamiliarId;
+  /** Only happens to a player who dug here last. */
+  ruin?: RuinId;
   title: string;
   text: string;
   choices: [MomentChoice, MomentChoice];
@@ -31,7 +38,16 @@ export const SHORTEST_CALM = 4 * 60;
 export const LONGEST_CALM = 8 * 60;
 
 /** How many seconds of work each kind of reward is worth. */
-export const MOMENT_SECONDS = { goods: 60, xp: 60, rare: 120, mana: 120, luck: 140 };
+export const MOMENT_SECONDS = {
+  goods: 60,
+  xp: 60,
+  rare: 120,
+  mana: 120,
+  luck: 140,
+  learn: 20 * 60,
+};
+/** How often it is about the player's familiar or their last ruin, instead of their work. */
+export const NEAR_SHARE = 0.35;
 /** How often a gamble works. */
 export const MOMENT_LUCK = 0.5;
 

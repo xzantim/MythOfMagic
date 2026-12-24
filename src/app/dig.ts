@@ -1,4 +1,6 @@
 import { RuinId, ruinIndex } from './archaeology.data';
+import { FAMILIARS, FamiliarId, MAX_FAMILIAR_LEVEL } from './familiars.data';
+import { KNACKS, KnackId } from './knacks.data';
 
 /**
  * The rules of the digging mini game. These are plain functions without anything from Angular: each
@@ -31,6 +33,12 @@ export interface Dig {
   slabs: number[];
   /** The tiles that the player has uncovered. */
   open: number[];
+  /** Covered tiles that the player can see into, thanks to a familiar, an oil or a ritual. */
+  known: number[];
+  /** The familiar that came along, with the level that it had at the start. */
+  helper: { id: FamiliarId; level: number } | null;
+  /** How many more times the pickaxe takes only one stroke. */
+  lightPicks: number;
 }
 
 /** What there is to find, with the shape that it has in the ground, as rows and columns from its corner. */
@@ -51,7 +59,7 @@ export const FIND_KINDS: {
   { id: 'artefact', name: 'Artefact', picture: '🗿', shape: [[0, 0], [1, 0], [1, 1]], weight: 12, richWeight: 20 },
   // prettier-ignore
   { id: 'page', name: 'Blueprint page', picture: '📜', shape: [[0, 0], [0, 1], [1, 0], [1, 1]], weight: 8, richWeight: 14 },
-  { id: 'map', name: 'Scrap of map', picture: '🧭', shape: [[0, 0]], weight: 8, richWeight: 8 },
+  { id: 'map', name: 'Lead', picture: '🧭', shape: [[0, 0]], weight: 8, richWeight: 8 },
   // Its weight is 0, because luck decides about it before the rest.
   // prettier-ignore
   { id: 'wonder', name: 'Wonder', picture: '🌟', shape: [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]], weight: 0, richWeight: 0 },
@@ -59,6 +67,7 @@ export const FIND_KINDS: {
 
 /** What one use of each tool takes. */
 export const PICK_STROKES = 3;
+const LIGHT_PICK_STROKES = 1;
 const SLAB_STROKES = 2;
 const FIRST_STROKES = 14;
 /** Each of these many levels gives one more stroke. */
@@ -126,21 +135,78 @@ export interface DigPlan {
   /** Without pages left to find, their share goes to the other finds. */
   hasPages: boolean;
   hasWonder: boolean;
+  helper?: Dig['helper'];
+  /** How many tiles an oil lights up, whatever is in them. */
+  lit?: number;
+  /** How many tiles with something in them a ritual shows. */
+  shown?: number;
+}
+
+/** How much a dig gets from its familiar's knack, or 0 if that one can't do this. */
+export function helpWith({ helper }: Pick<Dig, 'helper'>, id: KnackId): number {
+  return helper && KNACKS[helper.id].id === id ? KNACKS[helper.id].amount(helper.level) : 0;
+}
+
+/** Takes some things from a list by chance, or all of them if there are fewer. */
+function draw<T>(list: T[], count: number, random: () => number): T[] {
+  const left = [...list];
+  const drawn: T[] = [];
+  while (drawn.length < count && left.length > 0) {
+    drawn.push(left.splice(Math.floor(random() * left.length), 1)[0]);
+  }
+  return drawn;
+}
+
+/** Shows the player some more tiles that have something in them. */
+export function showFinds(dig: Dig, count: number, random: () => number = Math.random): Dig {
+  const tiles = dig.finds
+    .flatMap((find) => find.tiles)
+    .filter((tile) => !dig.open.includes(tile) && !dig.known.includes(tile));
+  return { ...dig, known: [...dig.known, ...draw(tiles, count, random)] };
+}
+
+/** What the cat likes best. A wonder isn't here, because it shines through the ground already. */
+const BEST_FIRST: FindKind[] = ['page', 'artefact', 'cache', 'shards', 'map'];
+
+/** Lets the familiar do its part before the first stroke, and shows what the oil and the ritual do. */
+function prepare(dig: Dig, { lit = 0, shown = 0 }: DigPlan, random: () => number): Dig {
+  const buried = dig.finds.flatMap(({ tiles }) => tiles);
+  const empty = Array.from({ length: TILES }, (_, tile) => tile).filter(
+    (tile) => !buried.includes(tile) && !dig.slabs.includes(tile),
+  );
+  const cleared = draw(dig.slabs, helpWith(dig, 'clearSlabs'), random);
+  const best = BEST_FIRST.map((kind) => dig.finds.find((find) => find.kind === kind)).find(Boolean);
+  const known = [
+    ...draw(dig.slabs, helpWith(dig, 'underSlabs'), random),
+    ...draw(best?.tiles ?? [], helpWith(dig, 'markBest'), random),
+  ];
+  dig = {
+    ...dig,
+    slabs: dig.slabs.filter((tile) => !cleared.includes(tile)),
+    open: draw(empty, helpWith(dig, 'openEmpty'), random),
+    known,
+  };
+  dig = showFinds(dig, helpWith(dig, 'markFinds') + shown, random);
+  const dark = Array.from({ length: TILES }, (_, tile) => tile).filter(
+    (tile) => !dig.open.includes(tile) && !dig.known.includes(tile),
+  );
+  return { ...dig, known: [...dig.known, ...draw(dark, lit, random)] };
 }
 
 /**
  * Buries some finds. `random` works like Math.random(), and is an argument so that a test can decide
  * what it gives.
  */
-export function createDig(
-  ruin: RuinId,
-  { level, rich, hasPages, hasWonder }: DigPlan,
-  random: () => number = Math.random,
-): Dig {
+export function createDig(ruin: RuinId, plan: DigPlan, random: () => number = Math.random): Dig {
+  const { level, rich, hasPages, hasWonder, helper = null } = plan;
   const index = ruinIndex(ruin);
   const pick = <T>(list: T[]): T => list[Math.floor(random() * list.length)];
-  const weightOf = (kind: (typeof FIND_KINDS)[number]) =>
-    kind.id === 'page' && !hasPages ? 0 : rich ? kind.richWeight : kind.weight;
+  const wanted: FindKind = hasPages ? 'page' : 'artefact';
+  const weightOf = (kind: (typeof FIND_KINDS)[number]) => {
+    if (kind.id === 'page' && !hasPages) return 0;
+    const weight = rich ? kind.richWeight : kind.weight;
+    return kind.id === wanted ? weight * (1 + helpWith({ helper }, 'pages')) : weight;
+  };
   const all = FIND_KINDS.reduce((sum, kind) => sum + weightOf(kind), 0);
 
   const finds: Find[] = [];
@@ -168,8 +234,10 @@ export function createDig(
     { length: 3 + index },
     () => bare.splice(Math.floor(random() * bare.length), 1)[0],
   );
-  const strokes = strokesFor(level, rich);
-  return { ruin, rich, strokesLeft: strokes, strokes, finds, slabs, open: [] };
+  const strokes = strokesFor(level, rich) + helpWith({ helper }, 'strokes');
+  const lightPicks = helpWith({ helper }, 'lightPicks');
+  const ground = { ruin, rich, finds, slabs, open: [], known: [], helper, lightPicks };
+  return prepare({ ...ground, strokesLeft: strokes, strokes }, plan, random);
 }
 
 /** The find that a tile belongs to, whether the player knows it or not. */
@@ -194,12 +262,16 @@ export const isWhole = (dig: Dig, { tiles }: Find): boolean =>
 export const wholeFinds = (dig: Dig): Find[] => dig.finds.filter((find) => isWhole(dig, find));
 export const isSwept = (dig: Dig): boolean => wholeFinds(dig).length === dig.finds.length;
 
+/** The strokes that the pickaxe takes now. */
+export const pickStrokes = ({ lightPicks }: Dig): number =>
+  lightPicks > 0 ? LIGHT_PICK_STROKES : PICK_STROKES;
+
 /** The strokes that a tool takes on a tile, or null if it can't be used there. */
 export function strokeCost(dig: Dig, tool: Tool, tile: number): number | null {
   if (tool === 'pick') {
     // The point can go in where the ground is open already. Something has to be left to break.
     const closed = [tile, ...around(tile, false)].some((each) => !dig.open.includes(each));
-    return closed ? PICK_STROKES : null;
+    return closed ? pickStrokes(dig) : null;
   }
   if (dig.open.includes(tile)) return null;
   return dig.slabs.includes(tile) ? SLAB_STROKES : 1;
@@ -220,9 +292,10 @@ export function strike(dig: Dig, tool: Tool, tile: number): Dig {
   const wonder = dig.finds.find(({ kind }) => kind === 'wonder');
   if (wonder && hit.some((each) => wonder.tiles.includes(each))) hit.push(...wonder.tiles);
   const chips = tool === 'pick' && !dig.open.includes(tile);
-  return {
+  const next: Dig = {
     ...dig,
     strokesLeft: dig.strokesLeft - strokeCost(dig, tool, tile)!,
+    lightPicks: tool === 'pick' ? Math.max(0, dig.lightPicks - 1) : dig.lightPicks,
     open: [...new Set([...dig.open, ...hit])],
     finds: dig.finds.map((find) =>
       chips && find.kind !== 'wonder' && find.tiles.includes(tile)
@@ -230,6 +303,12 @@ export function strike(dig: Dig, tool: Tool, tile: number): Dig {
         : find,
     ),
   };
+  // The badger gives a stroke back for each find, up to a number of them.
+  const paid = (each: Dig) => Math.min(wholeFinds(each).length, helpWith(dig, 'strokeBack'));
+  const back = paid(next) - paid(dig);
+  return back > 0
+    ? { ...next, strokesLeft: Math.min(next.strokes, next.strokesLeft + back) }
+    : next;
 }
 
 /** A dig is over when everything is found, or when the strokes left are too few for any tile. */
@@ -293,5 +372,18 @@ export function readDig(saved: unknown): Dig | null {
         areTiles(find.tiles) &&
         find.tiles.length > 0,
     );
-  return valid ? dig : null;
+  if (!valid) return null;
+  // A dig from before familiars could help has none of these.
+  const { helper, known, lightPicks } = dig;
+  const isHelper =
+    FAMILIARS.some(({ id }) => id === helper?.id) &&
+    Number.isInteger(helper!.level) &&
+    helper!.level >= 1 &&
+    helper!.level <= MAX_FAMILIAR_LEVEL;
+  return {
+    ...dig,
+    helper: isHelper ? helper : null,
+    known: areTiles(known) ? known : [],
+    lightPicks: Number.isInteger(lightPicks) && lightPicks > 0 ? lightPicks : 0,
+  };
 }

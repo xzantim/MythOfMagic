@@ -2307,7 +2307,7 @@ describe('GameService', () => {
     });
     expect(wayfaring().level()).toBe(1);
     expect(wayfaring().noteCount()).toBe(3);
-    expect(wayfaring().trips()).toEqual([trip]);
+    expect(wayfaring().trips()).toEqual([{ ...trip, length: 4 * 3_600 }]);
     load({ trips: 7 });
     expect(wayfaring().trips()).toEqual([]);
   });

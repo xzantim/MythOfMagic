@@ -1664,6 +1664,11 @@ function enchantment(
   };
 }
 
+/** Ancient shards push one enchantment up to this many levels past its limit. */
+export const MOST_PUSHES = 3;
+/** The shards for the first of those levels. The second takes twice as many, and so on. */
+export const PUSH_SHARDS = 50;
+
 // There is at least one for each skill and each kind of thing to do.
 export const ENCHANTMENTS: Enchantment[] = [
   enchantment('power', 'Power', { id: 'magic', amount: 0.3 }, [METALS]),

@@ -47,7 +47,7 @@ export const SEALS: Seal[] = [
     levelCap: 99,
     maxTier: 10,
     opens: 'Opens the glyph shop',
-    rule: 'You can run a second task beside the first, at half speed.',
+    rule: 'You can run a second task alongside the first, at half speed.',
   },
   {
     level: 89,
@@ -87,7 +87,7 @@ export const SEALS: Seal[] = [
     levelCap: 175,
     maxTier: 23,
     opens: 'Raises the level limit to 175 and opens tiers 21, 22 and 23',
-    rule: 'In small events, you get what both choices give.',
+    rule: 'In small events, you get the rewards of both choices.',
   },
   {
     level: 175,
@@ -95,7 +95,7 @@ export const SEALS: Seal[] = [
     levelCap: 200,
     maxTier: 27,
     opens: 'Raises the level limit to 200, the highest there is, and opens tiers 24 to 27',
-    rule: 'Wandering wisps bring everything they can, instead of one thing.',
+    rule: 'Wandering wisps bring all their gifts at once, instead of just one.',
   },
 ];
 

@@ -27,13 +27,13 @@
     <strong>The telling of {{ maker.name }}</strong>
     <p>{{ maker.description }} {{ maker.rule }}</p>
     @if (maker.id === 'astronomer') {
-      <p>{{ prestige.isGoodTime() ? 'It’s a good time now.' : 'It isn’t a good time now.' }}</p>
+      <p>{{ prestige.isGoodTime() ? 'Now is a good time.' : 'Now isn’t a good time.' }}</p>
     }
     @if (prestige.makersDone().includes(maker.id)) {
       <p>You have their last page already, so this one is just for fun.</p>
     } @else {
       <p>To finish it, reach level {{ makerLevel }} in every skill and then rewrite.</p>
-      <p class="bonus">Reward: a last page for their story. {{ maker.rewardText }}</p>
+      <p class="bonus">Reward: the last page of their story. {{ maker.rewardText }}</p>
     }
   </div>
 }
@@ -71,7 +71,7 @@
   @if (confirming()) {
     <div class="compare">
       <div>
-        <h3>What starts again</h3>
+        <h3>What you lose</h3>
         <ul>
           <li>Mana and materials</li>
           <li>Magic and buildings</li>
@@ -147,11 +147,11 @@
       <p class="hint">Challenges open at chapter {{ challengesChapter }}.</p>
     }
     @if (prestige.knownMakers().length > 0) {
-      <h3>Or tell it their way</h3>
+      <h3>Or tell it like an earlier maker</h3>
       <p class="hint">
         You’ve found what some of the earlier makers left behind. Tell the myth the way one of them
-        did, reach level {{ makerLevel }} in every skill, and you find a last page for their story
-        when you rewrite. It can’t go together with a challenge.
+        did, reach level {{ makerLevel }} in every skill, and you’ll find the last page of their
+        story when you rewrite. You can’t combine this with a challenge.
       </p>
       <app-choice-cards
         [choices]="prestige.knownMakers()"

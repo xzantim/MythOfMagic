@@ -34,7 +34,7 @@ const USES: Record<FamilyId, TierNotes> = {
       'You need bars for camps, mines and towers, for tools, jewellery and boots, and for some research.',
     essence: 'Spend it on enchantments and research, or carve it into runes.',
     potion:
-      'Put it on the workbench to make more of everything, or on the walls so that your buildings produce more, for a while. Use it under Potions on the Magic tab. Some research needs it too.',
+      'Put it on the workbench to make more of everything, or on the walls to make your buildings produce more, for a while. Use it under Potions on the Magic tab. Some research needs it too.',
     rune: 'Combine plant, wood and metal runes to write words on your items, which give them more bonuses. Some research needs them too.',
   },
 };

@@ -185,7 +185,7 @@ export const FAMILIARS: Familiar[] = [
     id: 'dragon',
     name: 'Small dragon',
     picture: '🐉',
-    description: 'Insists that it’s still growing.',
+    description: 'Insists it’s still growing.',
     clue: 'Warm air is coming up from the deepest of your mines.',
     home: far('mining'),
     traits: [

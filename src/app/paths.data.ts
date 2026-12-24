@@ -169,7 +169,7 @@ export const PATHS: Path[] = [
     id: 'enchanter',
     name: 'Enchanter',
     description: 'Enchantments are 40% stronger. You can only improve items up to +5.',
-    rule: 'The same word works on one more of your items.',
+    rule: 'You can have the same word working on one more item.',
     effects: { enchanting: 1.4 },
     maxImprovements: 5,
     turns: [
@@ -183,7 +183,7 @@ export const PATHS: Path[] = [
     id: 'archaeologist',
     name: 'Archaeologist',
     description: 'Leads come twice as fast. Magic upgrades give 25% less.',
-    rule: 'Each dig that you finish yourself with a lead puts up a building for free. It’s the kind you have fewest of.',
+    rule: 'Each time you use a lead on a dig of your own, you also get a free building, of whichever kind you have fewest of.',
     effects: { leads: 2, magic: 0.75 },
     turns: [
       { name: 'Keen eye', text: 'Luck in digs ×2', effects: { digLuck: 2 } },
@@ -199,7 +199,7 @@ export const PATHS: Path[] = [
     rule: 'Familiars on a trip still help you half as much as if they were travelling with you.',
     effects: { trips: 1.5, gathering: 0.85 },
     turns: [
-      { name: 'Longer legs', text: 'Trips are 50% faster again', effects: { trips: 1.5 } },
+      { name: 'Longer legs', text: 'Trips are another 50% faster', effects: { trips: 1.5 } },
       {
         name: 'Good company',
         text: 'The familiars that travel with you learn twice as fast, and skills gain 5% more XP',
@@ -213,10 +213,14 @@ export const PATHS: Path[] = [
     id: 'alchemist',
     name: 'Alchemist',
     description: 'Potions are 25% stronger. Refining makes 25% less essence.',
-    rule: 'A bottle works in both ways at once, whichever use you pick.',
+    rule: 'Every potion has two uses, and one bottle gives you both at once.',
     effects: { potions: 1.25, refining: 0.75 },
     turns: [
-      { name: 'Stronger still', text: 'Potions are 20% stronger again', effects: { potions: 1.2 } },
+      {
+        name: 'Stronger still',
+        text: 'Potions are another 20% stronger',
+        effects: { potions: 1.2 },
+      },
       { name: 'Big cauldron', text: 'You brew twice as many potions', effects: { alchemy: 2 } },
     ],
     reward: { potions: 1.1 },
@@ -230,7 +234,7 @@ export const PATHS: Path[] = [
     rule: 'Candles come twice as fast while you’re carving runes.',
     effects: { runecrafting: 1.5, words: 2, enchanting: 0.75 },
     turns: [
-      { name: 'Loud words', text: 'Words are 50% stronger again', effects: { words: 1.5 } },
+      { name: 'Loud words', text: 'Words are another 50% stronger', effects: { words: 1.5 } },
       { name: 'Quick chisel', text: '+10% task speed', effects: { taskSpeed: 1.1 } },
     ],
     reward: { words: 1.15 },

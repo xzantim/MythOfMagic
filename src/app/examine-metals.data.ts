@@ -6,11 +6,11 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   // Copper, tin
   notes(
     'Green on the outside and pink within. There’s so much of it under the hill that the well water tastes of pennies.',
-    'Tin cries out when you bend it. The old miners say that you get used to it, and then they change the subject.',
+    'Tin cries out when you bend it. The old miners say you get used to it, and then they change the subject.',
     'A soft metal that warms in your hand and dents at a touch. Every pan in the valley still shows the mark of every spoon.',
     'A thin red essence. It leaves a green ring on the shelf, and another one on your thumb.',
     'Dab it on a wall and the wall stands up a little straighter.',
-    'Two crossed strokes and an upright. It’s the first rune that a smith learns, and it means “mind your fingers”.',
+    'Two crossed strokes and an upright. It’s the first rune a smith learns, and it means “mind your fingers”.',
   ),
   // Iron, zinc
   notes(
@@ -51,7 +51,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   // Adamantite, titanium
   notes(
     'Only an adamantite pick can break it. Ask an old smith how anybody came by the first pick, and he’ll look into his beer.',
-    'They say that it was the giants’ bones. The miller’s family always claimed to know a giant, and said that he was no trouble as long as you fed him.',
+    'They say it was once the bones of giants. The miller’s family always claimed to know a giant, and said he was no trouble as long as you fed him.',
     'Nothing scratches it, bends it or moves it. You stubbed your toe on a bar this morning, and the bar didn’t notice.',
     'It has set hard in the bottle, with the stopper inside. It still works. You just can’t get it out.',
     'It makes your skin so hard that a blow won’t hurt you. You can’t feel a tickle, either, and you hadn’t expected to miss that.',
@@ -88,7 +88,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   notes(
     'It grows in old graveyards, on the iron of the fences. People expect it to be gloomy, but it’s a peaceful metal to work with, and very quiet.',
     'It fell from the sky one night, eleven hundred years ago, and went straight through the roof of a barn. The cow was never the same again. She’d begun to give advice.',
-    'However long you hold it, it stays cold. After a while you have the feeling that it’s holding your hand as well.',
+    'However long you hold it, it stays cold. After a while you get the feeling it’s holding your hand as well.',
     'You’ve never seen anything keep so still.',
     'For one minute, your heart stops. You’ll be very well rested afterwards.',
     'A bone, a hinge and a gate. It should only be carved by somebody who has had their supper, and has people waiting for them at home.',
@@ -100,13 +100,13 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'A bar of it casts a shadow, but it has no shine at all. You put one down somewhere in this room, and you’re still looking for it.',
     'It slid out under the door while you weren’t looking. You’ve asked your own shadow to keep an eye on it.',
     'Nobody will notice you for an hour. Three people tried to sit on you.',
-    'It has to be carved with the lamp behind you, so that your own shadow falls on the stone. You never quite see what you’ve written.',
+    'It has to be carved with the lamp behind you, so your own shadow falls on the stone. You never quite see what you’ve written.',
   ),
   // Banite, dreamsilver
   notes(
     'Every curse has to land somewhere, and it lands on this. You wear gloves, you’re polite to it, and you never say anybody’s name while you’re down there.',
     'You dig it up in your sleep. In the morning it’s there on the pillow, with fresh earth on it.',
-    'Weathercocks used to be made of it, so that they could take the blame for the weather.',
+    'Weathercocks used to be made of it, so they could take the blame for the weather.',
     'It mutters to itself all night long. You moved it next to the honey, and it has been a little sweeter since.',
     'Whatever anybody wishes on you, this sends it back to them. You were touched to find that most of it was good luck.',
     'A knot with no loose end. Bad luck climbs in to undo it, and never finds its way out again.',
@@ -117,7 +117,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'Shout at it, and it answers in eleven hundred years. Today it called “Pip! Supper!”, in the voice of a shepherd. You put down your pick for a while.',
     'Press your thumb into it and the print stays for ever. The last few bars all have small, smudged marks on them, because the wisp wanted to help.',
     'It holds a memory of everyone who ever worked in the mine. They seem to be getting on very well.',
-    'You remember where you left it, whatever it was. You also remember a red ball that you lost in a hedge when you were four.',
+    'You remember where you left it, whatever it was. You also remember a red ball you lost in a hedge when you were four.',
     'It looks like your own signature, from before you’d settled on how to write it.',
   ),
   // Omenite, moonsteel
@@ -132,7 +132,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   // Animica, heartstone
   notes(
     'It runs like a vein beneath all nine valleys, and it has a pulse. You’ve timed it. It beats more slowly than it did when you first came down here.',
-    'A stone with a heartbeat that you can hear from the top of the shaft. When a baby won’t sleep, the miners bring it here, and hold it close to the seam.',
+    'A stone with a heartbeat you can hear from the top of the shaft. When a baby won’t sleep, the miners bring it here, and hold it close to the seam.',
     'Leave two bars in the dark, and by morning they’ll have moved together. If one of them is ever lost, the other knows.',
     'It beats softly in your hand. After a minute, you can’t tell its heart from your own.',
     'For the broken-hearted. It doesn’t mend anything. It only keeps time for you, until you can do it yourself again.',
@@ -141,7 +141,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   // Atramite, inkstone
   notes(
     'When the scribes at the archive saw what was being done to their books, they poured all their ink down the drain. It ran deep into the hill, and turned to metal there.',
-    'Grind it with a little water, and it makes an ink that no knife can scrape off. The librarian at the archive wrote with nothing else, once it was too late.',
+    'Grind it with a little water, and it makes an ink no knife can scrape off. The librarian at the archive wrote with nothing else, once it was too late.',
     'Printers cast their letters from it. Whatever is printed with it can never be unprinted.',
     'It leans over your shoulder while you write, and shudders whenever you leave out a comma.',
     'Whatever you sign today will be binding. You now own a goose.',
@@ -149,10 +149,10 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   ),
   // Lorium, lorestone
   notes(
-    'Every nugget knows exactly one fact. This one knows that the third step is loose. You haven’t found out which stairs it means, so you’re careful on all of them.',
-    'Long ago, a mason carved the whole Myth into one of these, and then found that it was too heavy to move. It became the doorstep, and everyone who lived there grew wiser on the way home.',
+    'Every nugget knows exactly one fact. This one knows the third step is loose. You haven’t found out which stairs it means, so you’re careful on all of them.',
+    'Long ago, a mason carved the whole Myth into one of these, and then found it was too heavy to move. It became the doorstep, and everyone who lived there grew wiser on the way home.',
     'Each bar comes out of the mould already stamped with its weight, the date, and one piece of advice.',
-    'It knew that you’d pick up this bottle next.',
+    'It knew you’d pick up this bottle next.',
     'You’ll be right about everything until sunset. It’s best not to go to any parties.',
     'A page with the corner turned down. Somebody meant to come back to this.',
   ),
@@ -168,7 +168,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   // Nebulite, cloudsilver
   notes(
     'A small bright mist turns inside it. Through a lens you can see stars being born there, and beside one of them is a tiny valley where the lights are going out.',
-    'Every cloud has a silver lining, the proverb says. It doesn’t say that you have to stand on a wet hill with a bucket to collect it.',
+    'Every cloud has a silver lining, the proverb says. It doesn’t say you have to stand on a wet hill with a bucket to collect it.',
     'You can put your hand into the bar, right up to the wrist. There’s a breeze in there.',
     'You look into the bottle as you’d look out of a window at night. There’s far more room in there than there ought to be.',
     'You’ll think slowly, about enormous things, for several hours. By the time you come back, the kettle will have boiled dry.',
@@ -188,7 +188,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'It fell from the highest heaven, still burning, and it lights the tunnel like noon. The moles have complained.',
     'It weighs as much as the soul of whoever is holding it. A sleeping baby made it heavier. To everyone’s surprise, so did a tax collector.',
     'It’s white-hot, but it won’t burn you. It asked your name first.',
-    'This is the fire that every other fire is a picture of.',
+    'This is the fire every other fire is a picture of.',
     'It burns away your doubts. You’ve kept one or two of them in a tin, because you make better soup with them.',
     'A flame with a door in it. Somebody has left the door ajar.',
   ),
@@ -196,7 +196,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   notes(
     'Nine crowns were made from the first seam. Eight of them lie under eight valleys now, on nobody’s head. The ore keeps mentioning the ninth to you, and you keep changing the subject.',
     'It buys loyalty, but only from people who would have given it for nothing. The last queen spent all of hers on a bridge.',
-    'Every time you turn round, the bars have rearranged themselves so that you’re standing in the middle.',
+    'Every time you turn round, the bars have rearranged themselves so you’re standing in the middle.',
     'It catches all the light in the room, and then shares it out fairly.',
     'Your word will be law until midnight. You gave everybody the day off, and went to bed.',
     'An empty throne. Seen from behind, the same rune means “beggar”.',
@@ -212,25 +212,25 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   ),
   // Primordium, godstone
   notes(
-    'This was here before there was anywhere for it to be. It had been hoping that you’d give it a name. You gave it a good one, and it has been whispering it to itself ever since.',
+    'This was here before there was anywhere for it to be. It had been hoping you’d give it a name. You gave it a good one, and it has been whispering it to itself ever since.',
     'The gods are carved from this. You turned a piece over, and on it were two small dents, side by side, where somebody had once knelt.',
     'Wherever you put it down, that becomes the middle of the room.',
     'It isn’t very bright, or very big. But every other bottle on the shelf has turned to face it.',
-    'Nothing happens when you drink it. Then you notice that whatever it does has been happening all your life.',
-    'A blank stone. You carved it for an hour and it’s still blank, and it’s the best work that you’ve ever done.',
+    'Nothing happens when you drink it. Then you notice that whatever it does, it’s been doing all your life.',
+    'A blank stone. You carved it for an hour and it’s still blank, and it’s the best work you’ve ever done.',
   ),
   // Terrium, worldstone
   notes(
     'This is the weight that keeps everything else in its place. When you lifted one lump, the whole hill sighed. You promised to bring it back when you’ve finished.',
-    'There’s a map of the world on it. You found your own hill, and on the hill there was a dot. You waved, and you’re almost sure that the dot waved first.',
+    'There’s a map of the world on it. You found your own hill, and on the hill there was a dot. You waved, and you’re almost sure the dot waved first.',
     'It takes nine people to lift one bar. You’ve been carrying them two at a time, and hadn’t noticed until somebody screamed.',
     'It pulls gently at everything near it. Moths fly round the bottle in circles, and so do the smaller spoons.',
-    'You feel the full weight on your shoulders, and you know that you can bear it. It isn’t any lighter. You’ve only got stronger.',
-    'Somebody standing with their arms raised, under a square. You always took it for a dancer. Now you see that they’re holding something up.',
+    'You feel the full weight on your shoulders, and you know you can bear it. It isn’t any lighter. You’ve just got stronger.',
+    'Somebody standing with their arms raised, under a square. You always took it for a dancer. Now you can see they’re holding something up.',
   ),
   // Verithium, oathsilver
   notes(
-    'You can only find it by admitting the truth. You stood in the dark and said that you’d have drawn the circles anyway, even if you’d known what they cost. The whole wall lit up.',
+    'You can only find it by admitting the truth. You stood in the dark and said you’d have drawn the circles anyway, even if you’d known what they cost. The whole wall lit up.',
     'A promise made over it can’t be broken. The first maker asked you for a small piece and wouldn’t say why. You’ve since seen their sister wearing it.',
     'It rings true, and for a moment afterwards everything else in the room does too. You found a cracked cup that way.',
     'Perfectly clear, all the way through. There’s nothing hidden in it at all.',
@@ -240,10 +240,10 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   // Eternium, morrowgold
   notes(
     'Nothing that touches it can grow any older. There’s a pick stuck in the seam, with a glove still on the handle. The glove is warm.',
-    'This is money that you haven’t earned yet. You’ve found it surprisingly easy to give away.',
+    'This is money you haven’t earned yet. You’ve found it surprisingly easy to give away.',
     'You poured this bar only once, but it has been here ever since the world began. A long way on from now, somebody is leaning on it and looking out at the lamps.',
     'It’s the same drop of light that fell from your very first armful of herbs. You’d know it anywhere.',
     'It lasts for ever, and that’s all it does. You’ve given up trying to choose who should have it. You put a little on the doorstep instead, where everyone will walk on it.',
-    'A line that you begin and never finish. Nobody has ever finished it. The next carver picks up the chisel where the last one put it down.',
+    'A line you begin and never finish. Nobody has ever finished it. The next carver picks up the chisel where the last one put it down.',
   ),
 ];

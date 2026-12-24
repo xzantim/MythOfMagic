@@ -455,7 +455,8 @@ export class ArchaeologyService {
 }
 
 /** A name in the middle of a sentence. */
-export const inText = (name: string): string => name.replace(/^The/, 'the');
+export const inText = (name: string): string =>
+  name.replace(/^(The|A) /, (word) => word.toLowerCase());
 
 function readAmount(value: unknown, fallback = 0): number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback;

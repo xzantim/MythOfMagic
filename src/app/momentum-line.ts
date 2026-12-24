@@ -24,7 +24,7 @@ import { MOMENTUM, MOST_MOMENTUM, MomentumService } from './momentum.service';
         Momentum: <span class="bonus">+{{ bonus | percent }} task speed and skill XP</span>
         <small>{{ running() }}</small>
         @if (bonus < most) {
-          <small>Something different adds 2%, up to 10%.</small>
+          <small>Each different thing you do adds 2%, up to 10%.</small>
         }
       </p>
     }

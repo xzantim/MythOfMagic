@@ -6,6 +6,7 @@ import { ChallengeRanks, ChallengeService, SavedChallenges } from './challenge.s
 import { DEEDS, Deed } from './deeds.data';
 import { FamiliarService } from './familiar.service';
 import { FeedbackService } from './feedback.service';
+import { MomentumService } from './momentum.service';
 import { PerkService } from './perk.service';
 import { PotionService } from './potion.service';
 import { WAX_FACTOR } from './perks.data';
@@ -51,6 +52,8 @@ import {
   CANDLE_SECONDS,
   FIRST_CANDLES,
   RITUALS,
+  RITUAL_PAIRS,
+  RitualPair,
   RITUAL_SECONDS,
   Ritual,
   RitualId,
@@ -86,6 +89,7 @@ export interface PrestigeData {
   pacts: SchoolId[];
   candles: number;
   ritualSeconds: Record<RitualId, number>;
+  pairsFound: string[];
   deedsDone: string[];
   deedsSeen: number;
   knowsRunStart: boolean;
@@ -128,6 +132,7 @@ export class PrestigeService {
   private readonly potions = inject(PotionService);
   private readonly archaeology = inject(ArchaeologyService);
   private readonly wayfaring = inject(WayfaringService);
+  private readonly momentum = inject(MomentumService);
 
   /** How many times the player has started again. */
   readonly rewrites = signal(0);
@@ -201,6 +206,13 @@ export class PrestigeService {
       .filter((id) => this.ritualSeconds()[id] > 0)
       .join(),
   );
+  /** The hidden pairs whose rituals are both on. */
+  readonly activePairs = computed(() => {
+    const active = this.activeRituals().split(',');
+    return RITUAL_PAIRS.filter(({ rituals }) => rituals.every((id) => active.includes(id)));
+  });
+  /** The pairs that the player has found so far. */
+  readonly pairsFound = signal<string[]>([]);
   /** Whether any ritual is on. */
   readonly isRitualOn = computed(() => this.activeRituals() !== '');
   private readonly ritualEffects = computed(() =>
@@ -299,6 +311,8 @@ export class PrestigeService {
       },
       { name: 'Studies', effects: this.studyEffects() },
       ...this.ritualEffects(),
+      ...this.activePairs(),
+      { name: 'Momentum', effects: this.momentum.effects() },
       {
         name: 'Wide arms',
         effects: { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },
@@ -521,6 +535,14 @@ export class PrestigeService {
     this.ritualSeconds.update((rituals) => ({ ...rituals, [id]: rituals[id] + seconds }));
   }
 
+  /** Notes down the pairs that are on. Returns the ones that the player hadn't found before. */
+  findPairs(): RitualPair[] {
+    const found = this.pairsFound();
+    const added = this.activePairs().filter(({ id }) => !found.includes(id));
+    if (added.length > 0) this.pairsFound.set([...found, ...added.map(({ id }) => id)]);
+    return added;
+  }
+
   hasPact(school: SchoolId): boolean {
     return this.pacts().includes(school);
   }
@@ -611,6 +633,7 @@ export class PrestigeService {
       pacts: this.pacts(),
       candles: this.candles(),
       ritualSeconds: this.ritualSeconds(),
+      pairsFound: this.pairsFound(),
       deedsDone: this.deedsDone(),
       deedsSeen: this.deedsSeen(),
       knowsRunStart: this.knowsRunStart(),
@@ -649,6 +672,7 @@ export class PrestigeService {
     const rituals = { ...START_RITUALS };
     for (const { id } of RITUALS) rituals[id] = readSeconds(saved?.ritualSeconds?.[id]);
     this.ritualSeconds.set(rituals);
+    this.pairsFound.set(readIds(RITUAL_PAIRS, saved?.pairsFound));
     this.deedsDone.set(readIds(DEEDS, saved?.deedsDone));
     // Older saves didn't keep this, so there it counts every deed as seen.
     this.deedsSeen.set(readCount(saved?.deedsSeen ?? this.deedsDone().length));

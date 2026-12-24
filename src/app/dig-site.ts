@@ -22,6 +22,7 @@ import {
   RARITIES,
   RUINS,
   RuinId,
+  TRAIL_LUCK,
   WONDER_ODDS,
   artefactRank,
   deviceCost,
@@ -191,6 +192,7 @@ export class DigSite {
 
   protected readonly maxLevel = MAX_ARCHAEOLOGY;
   protected readonly mostSweeps = MOST_SWEEPS;
+  protected readonly trailLuck = TRAIL_LUCK;
   /** With this few strokes left, the bar changes its colour. */
   protected readonly fewStrokes = 3;
   protected readonly deviceRanks = DEVICE_RANKS;
@@ -240,9 +242,9 @@ export class DigSite {
     return { [id]: 1 };
   }
 
-  protected start(withLead: boolean): void {
+  protected start(withLead: boolean, onTrail = false): void {
     this.chosenTool.set('trowel');
-    this.game.startDig(this.ruin(), withLead, this.helper(), this.oil(), this.second());
+    this.game.startDig(this.ruin(), withLead, this.helper(), this.oil(), this.second(), onTrail);
     // Brings the whole ground onto a phone's screen, once Angular has drawn it. The tests have no
     // real screen to scroll.
     afterNextRender(

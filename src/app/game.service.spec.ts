@@ -1511,17 +1511,17 @@ describe('GameService', () => {
     game.perform(ritual('thirdEye'));
     expect(prestige().candles()).toBe(1);
     expect(totals().performed).toBe(2);
-    expect(game.multipliers()).toMatchObject({ taskSpeed: 1.5, xp: 1.5 });
+    expect(game.multipliers()).toMatchObject({ taskSpeed: 1.5 * 1.02, xp: 1.5 * 1.02 });
     game.perform(ritual('hourglass')); // makes it last twice as long
     game.perform(ritual('harvest')); // out of candles
     expect(prestige().effects().gathering).toBe(1);
 
     vi.advanceTimersByTime(10 * 60_000 + 1_000);
     // The cat came with the rewrite, and the deed for a familiar gives 1% XP.
-    expect(game.multipliers()).toMatchObject({ taskSpeed: 1.5, xp: 1.01 });
+    expect(game.multipliers()).toMatchObject({ taskSpeed: 1.5 * 1.02, xp: 1.01 * 1.02 });
     game.save();
     reopenAfter(10 * 60_000);
-    expect(game.multipliers().taskSpeed).toBe(1);
+    expect(game.multipliers().taskSpeed).toBeCloseTo(1.02);
     expect(prestige().candles()).toBeCloseTo(1, 1); // one for every 20 minutes
     prestige().pass(24 * 3_600);
     expect(prestige().candles()).toBe(3);
@@ -1730,7 +1730,7 @@ describe('GameService', () => {
     game.catchWisp();
     expect(game.amounts().mana).toBe(25 + 180);
     vi.mocked(Math.random).mockReturnValue(0.99);
-    expect(game.catchWisp()).toBe('+12 Herbs'); // two minutes of 10-second loops
+    expect(game.catchWisp()).toBe('+13 Herbs'); // two minutes of 10-second loops, with some momentum
 
     prestige().rewrites.set(1);
     prestige().candles.set(1);

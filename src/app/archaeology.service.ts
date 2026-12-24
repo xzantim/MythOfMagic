@@ -19,6 +19,7 @@ import {
   Ruin,
   RuinId,
   SWEEP_BONUS,
+  TRAIL_LUCK,
   WONDER_ODDS,
   XP_FOR_WORK,
   archaeologyLevel,
@@ -79,10 +80,13 @@ export interface ArchaeologyData {
   dig: Dig | null;
   scraps: number;
   lastRuin: RuinId | null;
+  trail: Trail | null;
 }
 
+export type Trail = 'lost' | 'found';
+
 /** What the player brings along to a dig, besides their tools. */
-export type DigHelp = Pick<DigPlan, 'helper' | 'second' | 'lit' | 'shown'>;
+export type DigHelp = Pick<DigPlan, 'helper' | 'second' | 'lit' | 'shown' | 'trail'>;
 
 /** The ruins and everything that came out of them. All of it stays when the player rewrites the myth. */
 @Injectable({ providedIn: 'root' })
@@ -140,6 +144,11 @@ export class ArchaeologyService {
   );
   /** What the player's path does for their luck. GameService sets it. */
   readonly extraLuck = signal(1);
+  /**
+   * The trail of a wisp: 'lost' while nobody has followed it yet, and 'found' once a familiar has
+   * seen where it goes. Then the next dig there is free.
+   */
+  readonly trail = signal<Trail | null>(null);
   /** How many digs in a row the player has found everything in. */
   readonly sweeps = signal(0);
 
@@ -210,9 +219,15 @@ export class ArchaeologyService {
     byCrew = false,
     helper: Helper | null = null,
     second: Helper | null = null,
+    trail = false,
   ): number {
     const luck = luckFor(this.level(), rich, byCrew ? 0 : this.sweeps());
-    return luck * this.extraLuck() * (1 + helpWith({ helper, second }, 'luck'));
+    return (
+      (trail ? TRAIL_LUCK : 1) *
+      luck *
+      this.extraLuck() *
+      (1 + helpWith({ helper, second }, 'luck'))
+    );
   }
 
   /** Follows leads to the next hidden ruin. Returns it, or null if the player can't yet. */
@@ -239,6 +254,16 @@ export class ArchaeologyService {
     return !this.isDigging() && this.ruins().includes(ruin) && (!rich || this.leads() > 0);
   }
 
+  /** Starts the dig where a wisp's trail ends. It's as good as one with a lead, but luckier. */
+  startTrail(ruin: Ruin, help: DigHelp = {}): boolean {
+    if (this.trail() !== 'found' || !this.canStart(ruin, false)) return false;
+    this.trail.set(null);
+    const luck = this.luck(true, false, help.helper, help.second, true);
+    this.dig.set(this.plan(ruin, true, luck, { ...help, trail: true }));
+    this.lastRuin.set(ruin.id);
+    return true;
+  }
+
   /** Shows the player some tiles of the dig that have something in them. */
   showFinds(count: number): void {
     if (this.isDigging()) this.dig.update((dig) => showFinds(dig!, count));
@@ -251,7 +276,7 @@ export class ArchaeologyService {
     const next = strike(dig, tool, tile);
     this.dig.set(next);
     if (!isOver(next)) return null;
-    const luck = this.luck(next.rich, false, next.helper, next.second);
+    const luck = this.luck(next.rich, false, next.helper, next.second, next.trail);
     this.sweeps.update((sweeps) => (isSwept(next) ? sweeps + 1 : 0));
     return this.collect(next, luck);
   }
@@ -389,6 +414,7 @@ export class ArchaeologyService {
       dig: this.isDigging() ? this.dig() : null,
       scraps: this.scraps(),
       lastRuin: this.lastRuin(),
+      trail: this.trail(),
     };
   }
 
@@ -401,6 +427,8 @@ export class ArchaeologyService {
     const most = Math.ceil((this.hidden()?.leads ?? 0) / LEADS_PER_SCRAP);
     this.scraps.set(Math.min(readCount(saved?.scraps), most));
     this.lastRuin.set(this.ruins().find(({ id }) => id === saved?.lastRuin)?.id ?? null);
+    const trail = saved?.trail;
+    this.trail.set(trail === 'lost' || trail === 'found' ? trail : null);
     this.pages.set(
       Object.fromEntries(
         RUINS.map(({ blueprint, pages }) => [

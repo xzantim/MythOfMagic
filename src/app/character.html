@@ -19,6 +19,9 @@
       <div class="item">
         <strong>{{ game.itemName(item) }}</strong>
         <span>{{ percent(trait.amount) }} {{ bonusNames[trait.id] }}</span>
+        @if (game.itemDrawback(item); as drawback) {
+          <span class="risky">{{ percent(drawback.amount) }} {{ bonusNames[drawback.id] }}</span>
+        }
         @if (extra) {
           <span class="enchantment">
             {{ game.enchantmentName(item) }}: {{ percent(extra.amount) }}

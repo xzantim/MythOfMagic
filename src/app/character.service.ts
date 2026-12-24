@@ -111,8 +111,18 @@ export class CharacterService {
 
   private work(stat: StatData): Stat {
     const added = this.added(stat);
+    const drawbacks = this.drawbacks(stat);
     const factors = this.factors(stat).filter(({ factor }) => factor !== 1);
-    let sum = added.reduce((total, { amount }) => total + amount, 0);
+    let sum = added
+      .filter(({ id }) => id === null)
+      .reduce((total, { amount }) => total + amount, 0);
+    // A drawback takes its share off one bonus, before any others are added to it.
+    for (const id of stat.bonuses) {
+      let part = 1;
+      for (const each of added) if (each.id === id) part += each.amount;
+      for (const each of drawbacks) if (each.id === id) part *= each.factor;
+      sum += part - 1;
+    }
     if (stat.isPrice) sum = -Math.min(MAX_DISCOUNT, sum);
     const total = factors.reduce((product, { factor }) => product * factor, 1 + sum) - 1;
     // Sums of numbers such as 0.1 are off by a tiny bit, so don't compare with exactly 0.
@@ -128,7 +138,7 @@ export class CharacterService {
           text: percentText(stat.isPrice ? -amount : amount),
           bad: amount < 0,
         })),
-        ...factors.map(({ name, factor }) => ({
+        ...[...drawbacks, ...factors].map(({ name, factor }) => ({
           name,
           text: `×${formatAmount(factor)}`,
           bad: stat.isPrice ? factor > 1 : factor < 1,
@@ -137,20 +147,30 @@ export class CharacterService {
     };
   }
 
-  /** What adds together. */
-  private added({ bonuses }: StatData): { name: string; amount: number }[] {
-    const added = this.game
+  /** What adds together. What doesn't come from a bonus has no id. */
+  private added({ bonuses }: StatData): { name: string; id: BonusId | null; amount: number }[] {
+    const added: { name: string; id: BonusId | null; amount: number }[] = this.game
       .bonusSources()
       .filter(({ bonus }) => bonuses.includes(bonus.id))
-      .map(({ name, bonus }) => ({ name, amount: bonus.amount }));
+      .map(({ name, bonus }) => ({ name, ...bonus }));
     const { level } = this.game.levels().processing;
     if (bonuses.includes('processing') && level > 1) {
       added.push({
         name: `Processing level ${level}`,
+        id: null,
         amount: EXTRA_PER_PROCESSING_LEVEL * (level - 1),
       });
     }
     return added;
+  }
+
+  /** What the rings on the player's fingers take away. */
+  private drawbacks({ bonuses }: StatData): { name: string; id: BonusId; factor: number }[] {
+    return this.game.wornRings().flatMap((ring) => {
+      const drawback = this.game.itemDrawback(ring);
+      if (!drawback || !bonuses.includes(drawback.id)) return [];
+      return [{ name: ring.name, id: drawback.id, factor: 1 + drawback.amount }];
+    });
   }
 
   /** What multiplies that sum. A factor of 1 changes nothing. */

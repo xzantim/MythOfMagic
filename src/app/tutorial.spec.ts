@@ -136,6 +136,10 @@ describe('New player screens', () => {
       body: 'robe1',
       head: 'hood1',
     }));
+    // Every signet has a drawback, and together they touch most of the bonuses.
+    const signets = game.items.filter(({ line }) => line === 'signet').map(({ id }) => id);
+    game.crafted.update((ids) => [...ids, ...signets]);
+    game.rings.set(signets.slice(0, 10));
     game.improvements.update((all) => ({ ...all, staff1: 4 }));
     game.enchanted.set({
       staff1: { id: 'swiftness', level: 2 },
@@ -157,6 +161,7 @@ describe('New player screens', () => {
     expect(total('Task speed')).toBeCloseTo(multipliers.taskSpeed);
     expect(total('Skill XP')).toBeCloseTo(multipliers.xp);
     expect(total('Storage space')).toBeCloseTo(game.spaceBonus());
+    expect(total('Rare finds')).toBeCloseTo(multipliers.rareFinds);
     const task = (id: string) => game.tasks.find((each) => each.id === id)!;
     expect(total('Foraging')).toBeCloseTo(game.taskYield(task('gather.plant1')));
     expect(total('Processing')).toBeCloseTo(game.taskYield(task('process.log1')));

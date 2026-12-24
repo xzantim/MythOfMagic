@@ -160,8 +160,8 @@ import { Trip, WayfaringService } from './wayfaring.service';
     @if (wayfaring.trips().length < wayfaring.most()) {
       @if (wayfaring.atHome().length === 0) {
         <p class="hint">
-          Any familiar that you leave at home can go on trips for you. Find another one, or leave
-          the one travelling with you behind, under Familiars on the Equipment tab.
+          Any familiar you leave at home can go on trips for you. Find another one, or leave the one
+          travelling with you behind, under Familiars on the Equipment tab.
         </p>
       } @else {
         <div class="form">

@@ -189,7 +189,7 @@ export const DEEDS: Deed[] = [
   {
     id: 'maker1',
     name: 'In somebody else’s boots',
-    description: 'Finish a telling the way of an earlier maker',
+    description: 'Finish a telling the way an earlier maker did',
     folios: 3,
     goal: 1,
     have: ({ makersDone }) => makersDone,
@@ -197,7 +197,7 @@ export const DEEDS: Deed[] = [
   {
     id: 'maker8',
     name: 'Eight last pages',
-    description: 'Finish a telling the way of all eight earlier makers',
+    description: 'Finish a telling the way each of the eight earlier makers did',
     folios: 10,
     goal: 8,
     have: ({ makersDone }) => makersDone,

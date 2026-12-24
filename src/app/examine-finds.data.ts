@@ -1,14 +1,14 @@
 /** What the player sees in the resources that have no tier. */
 export const OTHER_NOTES: Record<'mana' | 'shards' | 'feyDew' | 'amber' | 'roughGems', string> = {
-  mana: 'Light that you can pour. It drips from herbs and wisps and old stones, and it’s always faintly warm, like a bed that somebody has just got out of. You’ve never found out where it comes from. It seems to run a little slower every year.',
+  mana: 'Light you can pour. It drips from herbs and wisps and old stones, and it’s always faintly warm, like a bed somebody has just got out of. You’ve never found out where it comes from. It seems to run a little slower every year.',
   shards:
     'Broken pieces from the buried valleys: rims, handles, the corner of a tile. None of them fit together, because they come from eight different kitchens. If you leave the box alone overnight, though, they all turn to face the same way.',
   feyDew:
-    'Three bright drops, and none of them is wet. They say that the fair folk weep it when they hear the end of a good story. You once told a story to an empty field, to find out, and went home with a thimbleful.',
+    'Three bright drops, and none of them is wet. They say the fair folk weep it when they hear the end of a good story. You once told a story to an empty field, to find out, and went home with a thimbleful.',
   amber:
     'There’s something caught in every piece: a gnat, a seed or a spark. In this one a wisp is curled up, fast asleep. Most evenings you put it near the fire, in case it’s cold.',
   roughGems:
-    'They look like gravel until they’re wet. An old miner told you that they’re the eyes of the hill, and that it can spare a few. You put the first one back, because it was looking at you.',
+    'They look like gravel until they’re wet. An old miner told you they’re the eyes of the hill, and it can spare a few. You put the first one back, because it was looking at you.',
 };
 
 /** What a closer look at each artefact shows, on top of what the player saw when they dug it up. */
@@ -16,10 +16,10 @@ export const ARTEFACT_NOTES: Record<string, string> = {
   // The turf house
   spoon:
     'There’s garden soil deep in the grain of the handle, and it’s much older than the house. So the woman who lived here didn’t make the spoon. She dug it up too, and thought it was too good to waste.',
-  lamp: 'Somebody has scratched a tally underneath, with one mark for each night that the lamp burned until morning. The first few are a week apart. By the end there isn’t room for a fingernail between them.',
-  comb: 'Three of the teeth are missing at one end, and the gap has been filed smooth so that it won’t pull. The hair is long, and it was cut with a knife. She had nobody to plait it for her.',
+  lamp: 'Somebody has scratched a tally underneath, with one mark for each night the lamp burned until morning. The first few are a week apart. By the end there isn’t room for a fingernail between them.',
+  comb: 'Three of the teeth are missing at one end, and the gap has been filed smooth so it won’t pull. The hair is long, and it was cut with a knife. She had nobody to plait it for her.',
   hearthstone:
-    'You follow the grooves with your finger. The first four tries at the second circle all stop in the same place. That must be where her nerve ran out, each time, before it didn’t.',
+    'You follow the grooves with your finger. The first four tries at the second circle all stop in the same place. That must be where her nerve ran out. The fifth goes all the way round.',
 
   // The drowned mill
   sack: 'Turn it over and there are forty thumbprints round the edge, one for each household. In the middle there’s one more. It’s the size of a saucer, and it bent the whole seal.',
@@ -31,8 +31,8 @@ export const ARTEFACT_NOTES: Record<string, string> = {
   // The kiln field
   tile: 'There’s a number on the back, 188, and the word “No”.',
   thumb:
-    'On the base it says “second”, for a pot that isn’t good enough to sell. That’s been crossed out, and under it is written “not even a second”. You think it’s the nicest pot that you’ve ever held.',
-  cat: 'You tap the tile, and it rings, and goes on ringing. All the dust on the floor draws itself into a circle. Then it stops, and you’re holding a tile that somebody threw away.',
+    'On the base it says “second”, for a pot that isn’t good enough to sell. That’s been crossed out, and under it is written “not even a second”. You think it’s the nicest pot you’ve ever held.',
+  cat: 'You tap the tile, and it rings, and goes on ringing. All the dust on the floor draws itself into a circle. Then it stops, and you’re holding a tile somebody threw away.',
   crucible:
     'You turn it round for an hour, looking for a flaw, and there isn’t one. On the bottom, where only the potter would ever have looked, it says “Still not right.”',
 
@@ -54,7 +54,7 @@ export const ARTEFACT_NOTES: Record<string, string> = {
     'You look at the last row through a lens. One window is still lit, in the weavers’ hall itself. There’s a girl in it, four stitches high, with a needle in her hand.',
 
   // The black cistern
-  cup: 'No two links of the chain are the same. Whenever the water dropped, somebody added a few more so that the cup could still reach. The last yard is made of bent hairpins.',
+  cup: 'No two links of the chain are the same. Whenever the water dropped, somebody added a few more so the cup could still reach. The last yard is made of bent hairpins.',
   coin: 'One side has been rubbed smooth by a thumb. Somebody stood here holding it for a very long time before they let it go.',
   float:
     'It used to show how deep the water was. There’s a line for full and a line for low. Far below them both, somebody has scratched a third with a nail, and written “hello, floor”.',
@@ -69,7 +69,7 @@ export const ARTEFACT_NOTES: Record<string, string> = {
 
   // The sunken observatory
   chart:
-    'You find the extra star. There’s a note beside it in green pencil: “This one’s me. I.” It’s the only star on the whole chart that he’s given a face.',
+    'You find the extra star. There’s a note beside it in green pencil: “This one’s me. I.” It’s the only star on the whole chart he’s given a face.',
   lens: 'There’s gravy on it.',
   stool:
     'Underneath there’s a tally, in green, of every supper that was carried down here and went cold. She gave up counting at nine thousand, and drew a small pie.',
@@ -83,7 +83,7 @@ export const ARTEFACT_NOTES: Record<string, string> = {
     'There’s a list of loans on the back. It’s the same book again and again, and beside each date the librarian has written “returned (lighter)”.',
   blade:
     'It broke off in the binding of a book that didn’t want to be opened. The edge has been sharpened night after night, for longer than any knife could need. Somebody was putting off using it.',
-  page: 'On the back is a list of everything that the librarian managed to hide: one page, one pencil and a biscuit. The biscuit has been crossed out.',
+  page: 'On the back is a list of everything the librarian managed to hide: one page, one pencil and a biscuit. The biscuit has been crossed out.',
 
   // The first workshop
   apron:

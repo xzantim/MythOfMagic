@@ -320,7 +320,7 @@ describe('Links between the systems', () => {
     const familiars = TestBed.inject(FamiliarService);
     const before = familiars.save().travelled.bat ?? 0;
     expect(game.momentText(moments.waiting()!, moments.waiting()!.choices[1])).toBe(
-      'Teaches the bat as much as 20 minutes of work',
+      '20 minutes’ worth of experience for the bat',
     );
     game.chooseMoment(1);
     expect(familiars.save().travelled.bat).toBe(before + MOMENT_SECONDS.learn);

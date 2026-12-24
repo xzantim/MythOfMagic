@@ -135,7 +135,7 @@ import { TabIcon } from './tab-icon';
           } @else {
             <p>{{ moment.text }}</p>
             @if (prestige.hasRule('bothChoices')) {
-              <p class="bonus">You get what both choices give.</p>
+              <p class="bonus">You get the rewards of both choices.</p>
             }
             <div class="choices">
               @for (choice of moment.choices; track choice.name) {

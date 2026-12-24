@@ -887,7 +887,7 @@ export class GameService {
 
   /** Tells the player that they can do two things at once now. */
   private tellOfSideTask(): void {
-    const text = 'You can run a second task beside the first now. Tap Side on the Gather tab.';
+    const text = 'You can run a second task alongside the first now. Tap Side on the Gather tab.';
     this.addLog(text);
     this.celebrate('side', 'Two tasks at once', text, true);
   }
@@ -904,7 +904,7 @@ export class GameService {
   leaveByThirdSide(): void {
     if (!this.hasDraught()) return;
     this.waking.thirdSide.set(true);
-    const text = 'One of you stays behind to work, so you can run a third task at once.';
+    const text = 'One of you stays behind to work, so you can run a third task at the same time.';
     this.addLog(`You leave the Circle of Doors by the third side. ${text}`);
     this.celebrate('third', 'You leave by the third side', text, true);
     this.save();
@@ -916,7 +916,7 @@ export class GameService {
     this.prestige.turn.set(index);
     const { name, text } = this.prestige.currentTurn()!;
     this.feedback.gained(name);
-    this.addLog(`Your path turns: ${name}. ${text}.`);
+    this.addLog(`You choose ${name}. ${text}.`);
     this.save();
   }
 
@@ -1097,7 +1097,7 @@ export class GameService {
     const factor = this.wisps.giftFactor() * this.byHand();
     if (gift.kind === 'candle') {
       this.prestige.addCandle(gift.amount * factor);
-      return factor === 1 ? 'a quarter of a candle' : 'half a candle';
+      return ['a quarter of a candle', 'half a candle', 'a whole candle'][Math.log2(factor)];
     }
     const id = gift.kind === 'mana' ? 'mana' : gift.produces;
     const amount = gift.amount * factor;
@@ -1176,12 +1176,12 @@ export class GameService {
     if (reward === 'lead') return 'A lead, for digging';
     if (reward === 'learn') {
       const minutes = MOMENT_SECONDS.learn / 60;
-      return `Teaches ${familiarInText(moment.familiar!)} as much as ${minutes} minutes of work`;
+      return `${minutes} minutes’ worth of experience for ${familiarInText(moment.familiar!)}`;
     }
     const { made, xp } = this.momentGains(moment, choice);
     if (xp > 0) return `+${formatAmount(xp)} ${this.skillName(this.momentTask(moment).skill)} XP`;
     const goods = describeAmounts(made);
-    return choice.reward === 'luck' ? `Even chances: ${goods}, or nothing` : `+${goods}`;
+    return choice.reward === 'luck' ? `50/50 chance: ${goods}, or nothing` : `+${goods}`;
   }
 
   /**
@@ -1310,7 +1310,7 @@ export class GameService {
     if (added.length === 0) return;
     const text =
       added.length === 1
-        ? `${added[0].who.split(',')[0]} has a request for you.`
+        ? `There’s a request from ${inText(added[0].who.split(',')[0])}.`
         : 'Some people from the valleys have requests for you.';
     this.addLog(`${text} See Requests on the Explore tab.`);
     this.celebrate('request', text, 'See Requests on the Explore tab.');
@@ -1358,7 +1358,7 @@ export class GameService {
     }
     if (reward === 'familiar' && learner) {
       this.familiars.learn(learner.id, REWARD_LEARNING);
-      return `${learner.name} learned as much as in an hour of work`;
+      return `${learner.name} gained an hour’s worth of experience`;
     }
     // With nobody to teach, it's leads after all.
     for (let count = 0; count < REWARD_LEADS; count++) this.archaeology.bringLead();
@@ -2698,7 +2698,7 @@ export class GameService {
     const text = !data.rings && worn.length > 0 ? `${welcome} ${news}` : welcome;
     this.logEntries.set([logEntry(text)]);
     if (!data.sides && this.sidePlaces() > 0) {
-      const text = 'You can run a second task beside the first now. Tap Side on the Gather tab.';
+      const text = 'You can run a second task alongside the first now. Tap Side on the Gather tab.';
       this.addLog(text);
       this.celebrations.celebrate('side', 'Two tasks at once', text, true);
     }

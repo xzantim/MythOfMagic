@@ -135,7 +135,7 @@ export const MAKERS: Maker[] = [
       title: 'A letter home, on damp paper',
       lines: [
         'Dear Mam,',
-        'This morning she went out and didn’t ask for anything. She stood in the yard and said that she was sorry, she’d been short with it, and it should do as it liked. Nothing happened, so we had breakfast.',
+        'This morning she went out and didn’t ask for anything. She stood in the yard and said she was sorry she’d been short with it, and it should do as it liked. Nothing happened, so we had breakfast.',
         'It started at ten. We’ve got every pot in the hall out under the leaks and Mistress Teasel is dancing. The ink’s running, so I’ll finish this tomorrow.',
         'Your Wyn',
       ],
@@ -155,7 +155,7 @@ export const MAKERS: Maker[] = [
       title: 'The sixty-second notch',
       lines: [
         '“Cough’s gone. We both slept until noon.”',
-        'And further down: “He asked what the ring was for. I said it wanted a night of mine. He said that he’d had plenty lately and I could have one of his.”',
+        'And further down: “He asked what the ring was for. I said it wanted a night of mine. He said he’d had plenty lately, and I could have one of his.”',
         '“We drew it together. He did the middle, as he’s small enough to sit in it.”',
       ],
     },
@@ -174,7 +174,7 @@ export const MAKERS: Maker[] = [
       title: 'Observing log, a loose sheet',
       lines: [
         'Went up at six, when Ilse called. It was rabbit.',
-        'Showed her the table of favourable nights. She looked at it for about as long as it takes to butter a slice of bread, and said that I’d dropped a nought.',
+        'Showed her the table of favourable nights. She looked at it for about as long as it takes to butter a slice of bread, and said I’d dropped a nought.',
         'Drew the sixth on the kitchen floor after the washing-up. Cloudy.',
       ],
       note: 'In green: “He never even looked up to check. I.”',

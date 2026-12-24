@@ -116,7 +116,7 @@ export const COMPANION_MOMENTS: Moment[] = [
     id: 'with.cat',
     familiar: 'cat',
     title: 'The cat is on your notes',
-    text: 'The inkwell cat is lying across your notes with one paw on the line that you need.',
+    text: 'The inkwell cat is lying across your notes with one paw on the line you need.',
     choices: [
       {
         name: 'Read round the cat',
@@ -134,7 +134,7 @@ export const COMPANION_MOMENTS: Moment[] = [
     id: 'with.stag',
     familiar: 'stag',
     title: 'The stag has stopped',
-    text: 'The moonlit stag has stopped where the path divides, and it’s looking down the way that you never take.',
+    text: 'The moonlit stag has stopped where the path forks, and it’s looking down the way you never take.',
     choices: [
       {
         name: 'Follow it',
@@ -320,12 +320,12 @@ export const RUIN_MOMENTS: Moment[] = [
     id: 'near.milestone',
     ruin: 'milestone',
     title: 'A cart on the old road',
-    text: 'You can hear a cart on the buried crossroads, going the way that nobody goes. There’s no cart.',
+    text: 'You can hear a cart at the buried crossroads, setting off down the road nobody uses. There’s no cart to be seen.',
     choices: [
       {
         name: 'Walk along beside it',
         reward: 'lead',
-        text: 'The sound turns off the road at a gatepost that you’ve never noticed. You leave a ribbon on it.',
+        text: 'The sound turns off the road at a gatepost you’ve never noticed before. You leave a ribbon on it.',
       },
       {
         name: 'Ask it for a lift',
@@ -421,7 +421,7 @@ export const RUIN_MOMENTS: Moment[] = [
         name: 'Hold it over a candle',
         reward: 'luck',
         text: 'The rest of the page comes up brown. It’s a list of what they had in their stores, and where they hid it.',
-        badLuck: 'The scroll catches fire. You do still have the word.',
+        badLuck: 'The scroll catches fire. At least you still have the word.',
       },
     ],
   },
@@ -429,7 +429,7 @@ export const RUIN_MOMENTS: Moment[] = [
     id: 'near.workshop',
     ruin: 'workshop',
     title: 'Your bench has been tidied',
-    text: 'Your tools are laid out in the order that you saw in the first workshop. You didn’t do that.',
+    text: 'Your tools are laid out in the order you saw in the first workshop. You didn’t do it.',
     choices: [
       {
         name: 'Leave them that way',

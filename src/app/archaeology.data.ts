@@ -389,7 +389,7 @@ export const RUINS: Ruin[] = [
       artefact(
         'chart',
         'Star chart',
-        'It’s accurate, apart from one extra star that somebody must have been fond of.',
+        'It’s accurate, apart from one extra star somebody must have been fond of.',
       ),
       artefact(
         'lens',

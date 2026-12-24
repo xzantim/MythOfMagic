@@ -16,8 +16,8 @@ const inText = (name: string): string => name.replace(/^The/, 'the');
 
 const REWARDS: Record<RequestReward, string> = {
   leads: '2 leads, for digging',
-  candle: '2 candles, even past what you can hold',
-  familiar: 'The familiar beside you learns as much as in an hour of work',
+  candle: '2 candles, even if that’s over your limit',
+  familiar: 'An hour’s worth of experience for the familiar travelling with you',
 };
 
 /** The people from the valleys who need the player's help, on the Explore tab. */
@@ -103,7 +103,7 @@ const REWARDS: Record<RequestReward, string> = {
     @if (!game.hasRequests()) {
       <p class="hint">
         Nobody has asked you for anything yet. Once you’ve finished a dig and found a familiar, word
-        gets round.
+        will get round.
       </p>
     } @else {
       @if (game.lastHelped(); as last) {
@@ -143,19 +143,23 @@ const REWARDS: Record<RequestReward, string> = {
             >
               Hand it over
             </button>
-            <button type="button" (click)="turnAway(each)">Turn away</button>
+            <button type="button" (click)="turnAway(each)">Turn down</button>
           </div>
         </article>
       }
       <p class="hint">
         @if (requests.isFull()) {
-          Nobody new comes while three people are waiting.
+          Nobody else will come while three people are waiting.
         } @else {
-          Somebody new comes in
-          {{ requests.secondsToNext() < 60 ? 'a minute' : (requests.secondsToNext() | time) }}.
+          The next person will be here in
+          {{
+            requests.secondsToNext() < 60
+              ? 'less than a minute'
+              : (requests.secondsToNext() | time)
+          }}.
         }
-        Whatever you do counts for everyone who asked for it. They’ll wait as long as you like, and
-        they’re still here after you rewrite the myth.
+        If two people ask for the same thing, doing it once counts for both. They’ll wait as long as
+        it takes, even if you rewrite the myth.
       </p>
     }
   `,
@@ -180,9 +184,9 @@ export class RequestBoard {
       case 'sweep':
         return 'Find everything in a dig';
       case 'trip':
-        return `Welcome a familiar home from ${inText(PLACES.find(({ id }) => id === need.place)!.name)}`;
+        return `Send a familiar to ${inText(PLACES.find(({ id }) => id === need.place)!.name)} and back`;
       case 'ritual':
-        return `Perform ${RITUALS.find(({ id }) => id === need.ritual)!.name}`;
+        return `Perform the ${RITUALS.find(({ id }) => id === need.ritual)!.name} ritual`;
       case 'wisp':
         return 'Catch wandering wisps';
       case 'improve':

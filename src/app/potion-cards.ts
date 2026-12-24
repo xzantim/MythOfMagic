@@ -104,7 +104,7 @@ import { PictureComponent } from './picture';
               </span>
             </span>
             @if (isFull) {
-              <span>You have taken 12 hours’ worth, which is the most you can</span>
+              <span>You have 12 hours’ worth in use, which is the most you can</span>
             } @else if (!isActive && potions.active()[potion.family.id]; as other) {
               <span class="risky">Ends your {{ names[other.potion.id].toLowerCase() }}</span>
             }

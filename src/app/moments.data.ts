@@ -298,7 +298,7 @@ export const MOMENTS: Moment[] = [
       {
         name: 'Put the kettle on',
         reward: 'lead',
-        text: 'They tell you about a wall that their pig dug up. You ask them to show you on the map.',
+        text: 'They tell you about a wall their pig dug up. You ask them to show you on the map.',
       },
       {
         name: 'Ask them to help',
@@ -348,7 +348,7 @@ export const MOMENTS: Moment[] = [
     id: 'letter',
     skill: 'runecrafting',
     title: 'A new letter',
-    text: 'Your hand has just cut a letter that you’ve never seen.',
+    text: 'Your hand has just cut a letter you’ve never seen before.',
     choices: [
       {
         name: 'Work out what it says',

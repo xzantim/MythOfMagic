@@ -65,7 +65,7 @@ export const REQUESTS: ValleyRequest[] = [
     needs: [{ kind: 'dig', ruin: 'house', count: 2 }],
     reward: 'leads',
     thanks:
-      'They’re home, and in a foul temper. One of them was sitting on this map. I think it’s yours by now.',
+      'They’re home, and in a foul temper. One of them had been sitting on this map. I think it’s meant for you.',
   },
   {
     id: 'fence',
@@ -85,7 +85,7 @@ export const REQUESTS: ValleyRequest[] = [
     needs: [{ kind: 'wisp', count: 3 }],
     reward: 'leads',
     thanks:
-      'It’s properly dark in my lamps again. You see a lot from up a ladder at night, so I’ve marked two spots for you where the ground glows.',
+      'The brackets are straight, and there’s nothing in my lamps but flame. You see a lot from up a ladder at night, so I’ve marked two spots for you where the ground glows.',
   },
   {
     id: 'shelves',
@@ -141,12 +141,12 @@ export const REQUESTS: ValleyRequest[] = [
     needs: [{ kind: 'dig', ruin: 'mill', count: 2 }],
     reward: 'leads',
     thanks:
-      'There’s a wheel, then. That’s more than I had yesterday. The deeds had two more plots marked on them, and I’m not buying anything else, so you have them.',
+      'There’s a wheel, then. That’s more than I had yesterday. The deeds had two more plots marked on them, and I’m not buying anything else, so you can have them.',
   },
   {
     id: 'wedding',
     who: 'Ansel Reed, who is getting married',
-    text: 'It’s on Saturday and I’ve only just started. I need cloth for the tables, somebody to fetch blossom from the whispering hills, and it would be lovely if a few wisps could be there. Caught ones, so they stay.',
+    text: 'It’s on Saturday and I’ve only just started. I need cloth for the tables, and somebody to fetch blossom from the whispering hills. It would be lovely to have a couple of wisps there too, if you can catch them.',
     goods: { family: 'plants', form: 'made' },
     needs: [
       { kind: 'trip', place: 'hills', count: 1 },
@@ -192,7 +192,7 @@ export const REQUESTS: ValleyRequest[] = [
   {
     id: 'harvest',
     who: 'The whole village of Lower Senn',
-    text: 'The barley’s late and the whole village is worried. Could you perform a Harvest where we can all see it? Bring some of your own crop too, so there’s something on the table while we wait.',
+    text: 'The barley’s late and the whole village is worried. Could you perform a Harvest where we can all see it? Bring some of your own crop too, so there’s something on the table while we wait, and catch a couple of wisps for the children.',
     goods: { family: 'plants', form: 'raw' },
     needs: [
       { kind: 'ritual', ritual: 'harvest', count: 1 },
@@ -244,7 +244,7 @@ export const REQUESTS: ValleyRequest[] = [
   {
     id: 'moon',
     who: 'Isolde Fane, a midwife',
-    text: 'There are three babies due and they all want to come at the full moon. Give me a Moonwell, so they can stop waiting for it. I need tonics for the mothers, and get the wisps away from the cradles.',
+    text: 'There are three babies due and they all want to come at the full moon. Could you perform a Moonwell, so they needn’t wait for it? I’ll need tonics for the mothers too, and somebody to catch the wisps that keep getting into the cradles.',
     goods: { family: 'plants', form: 'potion' },
     needs: [
       { kind: 'ritual', ritual: 'moonwell', count: 1 },
@@ -270,7 +270,7 @@ export const REQUESTS: ValleyRequest[] = [
   {
     id: 'cistern',
     who: 'The water board, both of them',
-    text: 'We’re responsible for the black cistern, and neither of us will go down there. Please dig in it twice and tell us that it’s fine. Bars for a new grating too, a strong one.',
+    text: 'We’re responsible for the black cistern, and neither of us will go down there. Please dig there twice, look round with a Third eye, and tell us it’s fine. We’ll also need bars for a new grating, a strong one.',
     goods: { family: 'metals', form: 'made' },
     needs: [
       { kind: 'dig', ruin: 'cistern', count: 2 },
@@ -283,7 +283,7 @@ export const REQUESTS: ValleyRequest[] = [
   {
     id: 'stars',
     who: 'Edda Quill, who is nine',
-    text: 'I’m going to be an astronomer. My mum says I can’t go to the sunken observatory, so can you go, and tell me what’s there? I want some runes with stars on. I’ll swap you.',
+    text: 'I’m going to be an astronomer. My mum says I can’t go to the sunken observatory, so can you go, and tell me what’s there? Please can I have some runes with stars on, and can you catch two wisps so I can see them close up?',
     goods: { family: 'metals', form: 'rune' },
     needs: [
       { kind: 'dig', ruin: 'observatory', count: 2 },

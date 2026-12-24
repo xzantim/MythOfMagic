@@ -83,7 +83,7 @@ export const PERKS: Perk[] = [
     name: 'Standing orders',
     picture: 'researchCost',
     description:
-      'Your tasks and your queue survive a rewrite, and carry on once you have the levels',
+      'Your tasks and your queue survive a rewrite, and carry on once your levels are high enough',
     cost: 5,
   },
   {
@@ -140,7 +140,7 @@ export const PERKS: Perk[] = [
     name: 'Old hand',
     picture: 'steadiness',
     description:
-      'Working with a material at mastery 50 raises your mastery of the next one of the same kind instead',
+      'Once a material is at mastery 50, working with it raises your mastery of the next one of the same kind',
     cost: 13,
   },
 ];

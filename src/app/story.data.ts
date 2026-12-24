@@ -265,7 +265,7 @@ export const CHAPTERS: Chapter[] = [
     goal: { total: 'gathered', amount: 120_000_000 },
     goalBefore: { total: 'gathered', amount: 15_000_000 },
     text: [
-      'It has rings, like any tree. You count them out of habit and get far too many for its height, so you look closer. There’s one for every time that anyone, anywhere, has begun a story with “Once”.',
+      'It has rings, like any tree. You count them out of habit and get far too many for its height, so you look closer. There’s one for every time anyone, anywhere, has begun a story with “Once”.',
       'You’d been expecting nine.',
       'You sit down against the trunk and eat your lunch. It tells you its name, which takes most of the afternoon. It asks for yours. You tell it, and it says it has heard that one before, a long time ago, before there was a tree to hear it with.',
     ],

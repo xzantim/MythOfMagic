@@ -29,8 +29,8 @@ import { LostTextView } from './lost-text-view';
   template: `
     <h2>Lost texts: {{ lore.found().length }} of {{ lore.total }}</h2>
     <p class="hint">
-      Others had the book before you. What they left behind is in the ruins, on the runes that you
-      carve and in a few places where you wouldn’t look for it.
+      Others had the book before you. What they left behind is in the ruins, on the runes you carve
+      and in a few places you wouldn’t think to look.
     </p>
     @for (place of places(); track place.name) {
       <section>

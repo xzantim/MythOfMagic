@@ -76,7 +76,7 @@ export class ActionCards {
     return [
       {
         name: 'Consume plants',
-        hint: 'Eat the plants that you’ve foraged. This is the quickest way to get mana.',
+        hint: 'Eat the plants you’ve foraged. This is the quickest way to get mana.',
         actions: newest.filter(({ id }) => id.startsWith('consume.')),
       },
       {

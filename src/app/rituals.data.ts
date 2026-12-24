@@ -45,7 +45,7 @@ export const RITUALS: Ritual[] = [
     name: 'Third eye',
     text: 'XP ×1.5',
     effects: { xp: 1.5 },
-    also: 'Digs hint',
+    also: 'Dig clues',
   },
 ];
 
@@ -70,7 +70,7 @@ export const RITUAL_PAIRS: RitualPair[] = [
     id: 'highTide',
     name: 'High tide',
     rituals: ['hourglass', 'moonwell'],
-    text: 'Trips go 50% faster again',
+    text: 'Trips are another 50% faster',
     effects: { trips: 1.5 },
   },
   {

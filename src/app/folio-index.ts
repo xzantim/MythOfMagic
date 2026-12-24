@@ -4,10 +4,11 @@ import { GameService } from './game.service';
 import { UNLOCKS } from './index.data';
 import { PrestigeService } from './prestige.service';
 import { PictureComponent } from './picture';
+import { Price } from './price';
 
 /** The Index: the unlocks that the player buys with folios, where deeds earn more. */
 @Component({
-  imports: [AmountPipe, PictureComponent],
+  imports: [AmountPipe, PictureComponent, Price],
   selector: 'app-folio-index',
   template: `
     <h2>The Index: {{ prestige.folios() | amount }} folios</h2>
@@ -36,8 +37,15 @@ import { PictureComponent } from './picture';
                 {{ unlock.name }} ({{ prestige.unlocks()[unlock.id] }}/{{ unlock.costs.length }})
               </span>
             </span>
-            <span>{{ unlock.description }}</span>
-            <span>{{ cost === null ? 'Complete' : cost + ' folios' }}</span>
+            <span class="gives">
+              <span class="caption">You get</span>
+              <span>{{ unlock.description }}</span>
+            </span>
+            @if (cost === null) {
+              <span>Complete</span>
+            } @else {
+              <app-price [amount]="cost" [have]="prestige.folios()" one="folio" />
+            }
           </button>
         }
       </div>

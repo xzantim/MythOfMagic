@@ -161,12 +161,15 @@
                 {{ research.name }} ({{ game.ranks()[research.id] }}/{{ research.costs.length }})
               </span>
             </span>
-            <span>
-              +{{ research.bonus.amount | percent }} {{ bonusNames[research.bonus.id] }} each rank
-            </span>
-            <span class="fact">
-              <span>Now</span>
-              <span class="bonus">+{{ game.researchBonus(research).amount | percent }}</span>
+            <span class="gives">
+              <span class="caption">You get</span>
+              <span>
+                +{{ research.bonus.amount | percent }} {{ bonusNames[research.bonus.id] }}
+                @if (!cost) {
+                  each rank
+                }
+              </span>
+              <span class="now"> +{{ game.researchBonus(research).amount | percent }} so far </span>
             </span>
             @if (cost) {
               <app-cost [cost]="cost" />

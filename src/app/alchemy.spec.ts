@@ -282,6 +282,28 @@ describe('Alchemy and Runecrafting', () => {
     });
   });
 
+  it('should show for each tap what it uses and what it gives', () => {
+    open();
+    const [consume] = game.actions;
+    game.amounts.update((all) => ({ ...all, mana: 0, plant1: 4 }));
+    // Ten times isn't possible, so the card shows what four times uses and makes.
+    const plan = game.planAction(consume, 10);
+    expect(plan).toMatchObject({ count: 4, cost: { plant1: 4 } });
+    expect(plan.output).toBeCloseTo(4 * game.actionOutput(consume));
+    game.do(consume, 10);
+    expect(game.amounts()).toMatchObject({ plant1: 0, mana: plan.output });
+    // With nothing left it still shows the price of one.
+    expect(game.planAction(consume, 10)).toMatchObject({ count: 1, cost: { plant1: 1 } });
+
+    giveEverything(1e6);
+    const staff = item('staff1');
+    game.craft(staff);
+    const after = game.itemBonus(staff, 1).amount;
+    expect(after).toBeGreaterThan(game.itemBonus(staff).amount);
+    game.improve(staff);
+    expect(game.itemBonus(staff).amount).toBeCloseTo(after);
+  });
+
   it('should show potions, brewing, carving and words on the screen', async () => {
     vi.useRealTimers();
     open();
@@ -296,10 +318,20 @@ describe('Alchemy and Runecrafting', () => {
     view.gatherArea.set('brew');
     await fixture.whenStable();
     expect(text()).toContain('Alchemy: level 1');
-    expect(text()).toContain('Brew herb tonic');
+    // Plants, wood and metals share one list, so there is nothing to switch.
+    for (const name of ['Brew herb tonic', 'Press pine oil', 'Distil copper tincture']) {
+      expect(text()).toContain(name);
+    }
+    expect(page.querySelector('[aria-label="Kind of material"]')).toBeNull();
+    const brewCard = page.querySelector('[data-tour="brew.plant1"]')!.textContent!;
+    expect(brewCard).toContain('You get');
+    expect(brewCard).toMatch(/\+1\s+Herb tonic/);
+    expect(brewCard).toMatch(/\+[\d.]+ XP/);
+    expect(brewCard).toContain('Cost');
     view.gatherArea.set('carve');
     await fixture.whenStable();
     expect(text()).toContain('Carve herb runes');
+    expect(text()).toContain('Carve copper runes');
     expect(text()).toContain('in 15 levels');
 
     view.activeTab.set('Magic');

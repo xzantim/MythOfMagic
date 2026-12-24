@@ -3,10 +3,11 @@ import { ChallengeService } from './challenge.service';
 import { PerkService } from './perk.service';
 import { LEVELS_PER_WISDOM, PERKS } from './perks.data';
 import { PictureComponent } from './picture';
+import { Price } from './price';
 
 /** The perks, and the wisdom to learn them with. */
 @Component({
-  imports: [PictureComponent],
+  imports: [PictureComponent, Price],
   selector: 'app-perk-list',
   styles: `
     h2 {
@@ -48,8 +49,15 @@ import { PictureComponent } from './picture';
             <app-picture class="well" [of]="perk.picture" />
             <span class="card-name">{{ perk.name }}</span>
           </span>
-          <span>{{ perk.description }}</span>
-          <span class="bonus">{{ learned ? 'Learned' : perk.cost + ' wisdom' }}</span>
+          <span class="gives">
+            <span class="caption">You get</span>
+            <span>{{ perk.description }}</span>
+          </span>
+          @if (learned) {
+            <span>Learned</span>
+          } @else {
+            <app-price [amount]="perk.cost" [have]="perks.wisdom()" one="wisdom" many="wisdom" />
+          }
         </button>
       }
     </div>

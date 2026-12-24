@@ -19,6 +19,7 @@ const ACTIONS_SHOWN = 6;
     <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
     <div class="cards">
       @for (action of shown(); track action.id) {
+        @let plan = game.planAction(action, times());
         <button
           type="button"
           class="card"
@@ -30,11 +31,14 @@ const ACTIONS_SHOWN = 6;
             <app-picture class="well" [of]="used(action)" />
             <span class="card-name">{{ action.name }}</span>
           </span>
-          <span>+{{ game.actionOutput(action) | amount }} {{ names[action.produces] }}</span>
+          <span class="gives">
+            <span class="caption">You get</span>
+            <span>+{{ plan.output | amount }} {{ names[action.produces] }}</span>
+          </span>
           @if (game.isFull(action.produces)) {
             <span class="risky">Your {{ names[action.produces].toLowerCase() }} store is full</span>
           }
-          <app-cost [cost]="action.cost" />
+          <app-cost [cost]="plan.cost" />
         </button>
       }
     </div>

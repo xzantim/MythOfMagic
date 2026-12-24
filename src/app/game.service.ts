@@ -1102,45 +1102,60 @@ export class GameService {
    * Gives the player what a trip found, and describes it. `hours` has the bonuses in it already.
    * Like the gifts of wisps, it grows with what the player can do now.
    */
-  private takeFinds({ goal }: Pick<Place, 'goal'>, hours: number): string {
-    const seconds = hours * 3_600;
-    if (goal.kind === 'candles') {
+  private takeFinds(place: Pick<Place, 'goal'>, hours: number): string {
+    const { kind } = place.goal;
+    if (kind === 'candles') this.prestige.bringCandles(hours * CANDLES_PER_HOUR);
+    if (kind === 'footnotes') this.prestige.bringFootnotes(hours * FOOTNOTES_PER_HOUR);
+    const text = this.describeFinds(place, hours);
+    this.receive(this.findsOf(place, hours));
+    return text;
+  }
+
+  /** What a trip would bring if the familiar came home now, for the form that sends it. */
+  expectedFinds(familiar: Familiar, place: Place, hours: number): string {
+    return this.describeFinds(place, hours * this.wayfaring.bonus(familiar, place));
+  }
+
+  private describeFinds(place: Pick<Place, 'goal'>, hours: number): string {
+    const { kind } = place.goal;
+    if (kind === 'candles') {
       const candles = hours * CANDLES_PER_HOUR;
-      this.prestige.bringCandles(candles);
       return `${formatAmount(candles)} ${candles === 1 ? 'candle' : 'candles'}`;
     }
-    if (goal.kind === 'footnotes') {
+    if (kind === 'footnotes') {
       const footnotes = hours * FOOTNOTES_PER_HOUR;
-      this.prestige.bringFootnotes(footnotes);
       if (footnotes < 1) return 'part of a footnote';
       return `${formatAmount(footnotes)} ${footnotes === 1 ? 'footnote' : 'footnotes'}`;
     }
+    return describeAmounts(this.findsOf(place, hours)) || 'nothing but a story';
+  }
 
+  /** The mana or the materials from a trip. It has nothing in it for candles and footnotes. */
+  private findsOf({ goal }: Pick<Place, 'goal'>, hours: number): Amounts {
+    const seconds = hours * 3_600;
+    if (goal.kind === 'candles' || goal.kind === 'footnotes') return {};
+    if (goal.kind === 'mana') return { mana: Math.ceil(this.rate('mana') * seconds * MANA_SHARE) };
+
+    // The best four tasks of a family, or for the market the best one of each family.
+    const gathering = this.tasks
+      .filter((task) => !task.cost && this.isUnlocked(task))
+      .sort((a, b) => b.level - a.level);
+    const tasks =
+      goal.kind === 'materials'
+        ? gathering.filter(({ family }) => family === goal.family).slice(0, 4)
+        : FAMILIES.map(({ id }) => gathering.find(({ family }) => family === id)!);
+    const share = goal.kind === 'materials' ? TRIP_SHARE : RARE_SHARE;
     const finds: Amounts = {};
-    if (goal.kind === 'mana') {
-      finds.mana = Math.ceil(this.rate('mana') * seconds * MANA_SHARE);
-    } else {
-      // The best four tasks of a family, or for the market the best one of each family.
-      const gathering = this.tasks
-        .filter((task) => !task.cost && this.isUnlocked(task))
-        .sort((a, b) => b.level - a.level);
-      const tasks =
-        goal.kind === 'materials'
-          ? gathering.filter(({ family }) => family === goal.family).slice(0, 4)
-          : FAMILIES.map(({ id }) => gathering.find(({ family }) => family === id)!);
-      const share = goal.kind === 'materials' ? TRIP_SHARE : RARE_SHARE;
-      for (const task of tasks) {
-        const loops =
-          ((seconds * share) / tasks.length / this.loopSeconds(task)) * this.successChance(task);
-        if (goal.kind === 'materials') {
-          finds[task.produces] = Math.ceil(loops * this.taskYield(task));
-        } else if (task.rare) {
-          finds[task.rare.id] = Math.ceil(loops * this.rareChance(task));
-        }
+    for (const task of tasks) {
+      const loops =
+        ((seconds * share) / tasks.length / this.loopSeconds(task)) * this.successChance(task);
+      if (goal.kind === 'materials') {
+        finds[task.produces] = Math.ceil(loops * this.taskYield(task));
+      } else if (task.rare) {
+        finds[task.rare.id] = Math.ceil(loops * this.rareChance(task));
       }
     }
-    this.receive(finds);
-    return describeAmounts(finds) || 'nothing but a story';
+    return finds;
   }
 
   /** Gives the player what the Index says every run has at least. */
@@ -1429,15 +1444,30 @@ export class GameService {
     return action.producesAmount * (action.boostedBy ? this.multipliers()[action.boostedBy] : 1);
   }
 
+  /** How many times an action can go on: fewer than asked when the materials or the room run out. */
+  private possibleTimes(action: Action, times: number): number {
+    const { produces } = action;
+    const room = Math.max(0, this.caps()[produces] - this.amounts()[produces]);
+    const useful = Math.ceil(room / this.actionOutput(action));
+    return Math.min(times, this.affordableTimes(action.cost), useful);
+  }
+
+  /** What a tap on an action uses and makes. It is at least for one time, so that there is a price. */
+  planAction(action: Action, times: number): Purchase & { output: number } {
+    const count = Math.max(1, this.possibleTimes(action, times));
+    return {
+      count,
+      cost: scaleAmounts(action.cost, count),
+      output: this.actionOutput(action) * count,
+    };
+  }
+
   /**
    * Does an action a number of times. It stops when the player can't afford more, or when the store
    * is full, so that no herbs go to waste.
    */
   do(action: Action, times = 1): void {
-    const { produces } = action;
-    const room = Math.max(0, this.caps()[produces] - this.amounts()[produces]);
-    const useful = Math.ceil(room / this.actionOutput(action));
-    const count = Math.min(times, this.affordableTimes(action.cost), useful);
+    const count = this.possibleTimes(action, times);
     if (count === 0) return;
 
     const cost = scaleAmounts(action.cost, count);
@@ -1451,13 +1481,15 @@ export class GameService {
     );
   }
 
-  /** Uses some bottles of a potion. It stops when the player has no more, or has enough for hours. */
+  /** How many bottles a tap uses: fewer than asked if the player has no more, or has enough for hours. */
+  bottlesToUse(potion: Potion, use: PotionUse, wanted: number): number {
+    const inStock = this.affordableTimes({ [potion.id]: 1 });
+    return Math.min(wanted, inStock, this.potions.room(potion, use));
+  }
+
+  /** Uses some bottles of a potion. */
   usePotion(potion: Potion, use: PotionUse, bottles = 1): void {
-    const count = Math.min(
-      bottles,
-      this.affordableTimes({ [potion.id]: 1 }),
-      this.potions.room(potion, use),
-    );
+    const count = this.bottlesToUse(potion, use, bottles);
     if (count < 1 || !this.pay({ [potion.id]: count })) return;
     this.potions.drink(potion, use, count);
     this.feedback.gained(use.text);
@@ -1540,6 +1572,11 @@ export class GameService {
     }
     // Both start at 1, so count that once.
     return (bonuses[skill] + bonuses.gathering - 1) * effects.gathering;
+  }
+
+  /** The experience for a loop that works, with bonuses. */
+  taskXp(task: Task): number {
+    return task.xp * this.multipliers().xp;
   }
 
   /** The chance of a rare material in each loop that works. It can't pass 100%. */
@@ -1700,15 +1737,16 @@ export class GameService {
     return this.items.filter((item) => best.includes(item) || this.isEquipped(item));
   });
 
-  /** The item's base trait, with its improvements. */
-  itemBonus({ id, bonus }: Item): Bonus {
-    return { ...bonus, amount: bonus.amount * (1 + IMPROVEMENT_STEP * this.improvements()[id]) };
+  /** The item's base trait, with its improvements, now or after some more of them. */
+  itemBonus({ id, bonus }: Item, more = 0): Bonus {
+    const strength = 1 + IMPROVEMENT_STEP * (this.improvements()[id] + more);
+    return { ...bonus, amount: bonus.amount * strength };
   }
 
   /** The second trait of ancient equipment, with its improvements, or null for anything else. */
-  itemSecondBonus({ id, secondBonus }: Item): Bonus | null {
+  itemSecondBonus({ id, secondBonus }: Item, more = 0): Bonus | null {
     if (!secondBonus) return null;
-    const strength = 1 + IMPROVEMENT_STEP * this.improvements()[id];
+    const strength = 1 + IMPROVEMENT_STEP * (this.improvements()[id] + more);
     return { ...secondBonus, amount: secondBonus.amount * strength };
   }
 
@@ -2157,7 +2195,7 @@ export class GameService {
     if (!hasNewSkills && this.lowestLevel() > 1) {
       const text =
         'There are two new skills, Alchemy and Runecrafting. You start both at the level of your weakest skill.';
-      this.addLog(`${text} See Brew and Carve on the Gather tab.`);
+      this.addLog(`${text} See Alchemy and Runecrafting on the Gather tab.`);
       this.celebrations.celebrate('skills', 'Two new skills', text, true);
     }
     if (!data.archaeology && this.totals.totals().bought > 0) {

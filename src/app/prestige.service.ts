@@ -431,12 +431,17 @@ export class PrestigeService {
     return this.rewrites() > 0 && this.candles() >= 1;
   }
 
+  /** How long one candle makes a ritual last. */
+  readonly ritualLength = computed(
+    () => RITUAL_SECONDS * (this.perks.has('slowWax') ? WAX_FACTOR : 1),
+  );
+
   /** Burns a candle to start a ritual, or to make it last longer. */
   perform({ id }: Ritual): void {
     if (!this.canPerform()) return;
     this.candles.update((candles) => candles - 1);
     this.feedback.usedUp('1 candle');
-    const seconds = RITUAL_SECONDS * (this.perks.has('slowWax') ? WAX_FACTOR : 1);
+    const seconds = this.ritualLength();
     this.ritualSeconds.update((rituals) => ({ ...rituals, [id]: rituals[id] + seconds }));
   }
 

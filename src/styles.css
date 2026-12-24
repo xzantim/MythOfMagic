@@ -233,7 +233,8 @@ progress::-moz-progress-bar {
 }
 
 /* The price fills the bottom of a card from edge to edge. */
-.card > app-cost {
+.card > app-cost,
+.card > app-price {
   margin: auto calc(-1 * var(--pad)) calc(-1 * var(--pad));
   padding: 0.5rem var(--pad);
 }
@@ -338,6 +339,25 @@ progress::-moz-progress-bar {
 
 .enchantment {
   color: var(--bonus);
+}
+
+/* The two parts of every card: what a tap gives, and what it costs. Both start with a small label. */
+.caption {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.gives {
+  display: grid;
+  gap: 0.125rem;
+  color: var(--bonus);
+}
+
+/* What the player has already, beside what they would get. */
+.gives .now {
+  color: var(--muted);
 }
 
 /* A small box beside the running text, such as for the challenge that is going on. */

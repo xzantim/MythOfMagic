@@ -127,7 +127,11 @@ export class DigSite {
 
   /** The familiars that could come along: all but the ones on a trip. */
   protected readonly helpers = computed(() =>
-    FAMILIARS.filter(({ id }) => this.familiars.found().includes(id) && !this.wayfaring.isAway(id)),
+    this.familiars.resting()
+      ? []
+      : FAMILIARS.filter(
+          ({ id }) => this.familiars.found().includes(id) && !this.wayfaring.isAway(id),
+        ),
   );
   /** The one that comes to the next dig, or null if nobody does. */
   protected readonly helper = computed<Familiar | null>(() => {

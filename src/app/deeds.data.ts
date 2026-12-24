@@ -6,6 +6,7 @@ export interface DeedState {
   totals: Totals;
   rewrites: number;
   pathsDone: number;
+  makersDone: number;
   /** How many challenges have given all of their lasting reward. */
   challengesDone: number;
   /** All the finished ranks of all the challenges together. */
@@ -184,6 +185,22 @@ export const DEEDS: Deed[] = [
     folios: 4,
     goal: 50,
     have: total('helped'),
+  },
+  {
+    id: 'maker1',
+    name: 'In somebody else’s boots',
+    description: 'Finish a telling the way of an earlier maker',
+    folios: 3,
+    goal: 1,
+    have: ({ makersDone }) => makersDone,
+  },
+  {
+    id: 'maker8',
+    name: 'Eight last pages',
+    description: 'Finish a telling the way of all eight earlier makers',
+    folios: 10,
+    goal: 8,
+    have: ({ makersDone }) => makersDone,
   },
   {
     id: 'challenge1',

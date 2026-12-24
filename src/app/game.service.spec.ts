@@ -2372,6 +2372,7 @@ describe('GameService', () => {
     const everything = {
       totals: Object.fromEntries(Object.keys(totals()).map((id) => [id, 1e6])) as Totals,
       rewrites: 100,
+      makersDone: 8,
       pathsDone: PATHS.length,
       challengesDone: CHALLENGES.length,
       challengeRanks: CHALLENGES.length * MAX_CHALLENGE_RANK,

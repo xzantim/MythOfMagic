@@ -8,6 +8,7 @@ import {
   STRAY_TEXTS,
   StrayText,
 } from './lore.data';
+import { MAKERS } from './makers.data';
 import { TotalsService } from './totals.service';
 
 /** What a save holds about the lost texts. The strays follow from the totals. */
@@ -91,7 +92,9 @@ export class LoreService {
       ),
     );
     const read: unknown = saved?.read;
-    const known = [...DUG_TEXTS, ...ALL_STRAYS].map(({ id }) => id);
+    const known = [...DUG_TEXTS, ...ALL_STRAYS, ...MAKERS.map(({ page }) => page)].map(
+      ({ id }) => id,
+    );
     this.read.set(known.filter((id) => Array.isArray(read) && read.includes(id)));
   }
 }

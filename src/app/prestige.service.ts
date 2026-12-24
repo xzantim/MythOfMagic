@@ -6,6 +6,19 @@ import { ChallengeRanks, ChallengeService, SavedChallenges } from './challenge.s
 import { DEEDS, Deed } from './deeds.data';
 import { FamiliarService } from './familiar.service';
 import { FeedbackService } from './feedback.service';
+import { LoreService } from './lore.service';
+import {
+  GOOD_PERIOD,
+  GOOD_SECONDS,
+  GOOD_SPEED,
+  MAKERS,
+  MAKER_LEVEL,
+  MakerId,
+  POOR_SPEED,
+  SHEPHERD_AWAY,
+  SHEPHERD_HERE,
+  WEAVER_RITUALS,
+} from './makers.data';
 import { MomentumService } from './momentum.service';
 import { PerkService } from './perk.service';
 import { PotionService } from './potion.service';
@@ -75,6 +88,8 @@ export interface PrestigeData {
   /** Which of the path's two turns the player took: 0, 1, or null while they haven't. */
   turn: number | null;
   pathsDone: PathId[];
+  maker: MakerId | null;
+  makersDone: MakerId[];
   challenge: ChallengeId | null;
   challengeProgress: ChallengeRanks;
   /** The rank that this run is trying, if it has a challenge. */
@@ -133,6 +148,7 @@ export class PrestigeService {
   private readonly archaeology = inject(ArchaeologyService);
   private readonly wayfaring = inject(WayfaringService);
   private readonly momentum = inject(MomentumService);
+  private readonly lore = inject(LoreService);
 
   /** How many times the player has started again. */
   readonly rewrites = signal(0);
@@ -231,6 +247,7 @@ export class PrestigeService {
   readonly secondsToChange = computed(() =>
     Math.min(
       this.secondsToRecall(),
+      this.secondsToGoodOrPoor(),
       ...Object.values(this.ritualSeconds()).filter((left) => left > 0),
     ),
   );
@@ -248,6 +265,38 @@ export class PrestigeService {
   readonly path = signal<PathId | null>(null);
   /** The paths that have given their lasting reward. */
   readonly pathsDone = signal<PathId[]>([]);
+
+  /** The earlier maker whose way this telling goes, if the player picked one. */
+  readonly maker = signal<MakerId | null>(null);
+  readonly currentMaker = computed(() => MAKERS.find(({ id }) => id === this.maker()) ?? null);
+  /** The makers whose telling the player has finished. */
+  readonly makersDone = signal<MakerId[]>([]);
+  /** The ones that the player knows something about, from the ruins. */
+  readonly knownMakers = computed(() =>
+    MAKERS.filter(({ ruin }) => this.lore.from(ruin).length > 0),
+  );
+  /** Whether it's the good part of the hour in Aldous Finch's telling. */
+  readonly isGoodTime = computed(
+    () => this.maker() === 'astronomer' && this.runSeconds() % GOOD_PERIOD < GOOD_SECONDS,
+  );
+  /** What the telling changes, also where that depends on the time. */
+  private readonly makerEffects = computed<Partial<Effects>>(() => {
+    const maker = this.currentMaker();
+    if (maker?.id === 'shepherd') {
+      return { taskSpeed: this.momentum.isAway() ? SHEPHERD_AWAY : SHEPHERD_HERE };
+    }
+    if (maker?.id === 'astronomer') {
+      return { taskSpeed: this.isGoodTime() ? GOOD_SPEED : POOR_SPEED };
+    }
+    return maker?.effects ?? {};
+  });
+  /** The name, in the middle of a sentence. */
+  private readonly makerName = computed(() => this.currentMaker()?.name.replace(/^The/, 'the'));
+  private readonly secondsToGoodOrPoor = computed(() => {
+    if (this.maker() !== 'astronomer') return Infinity;
+    const now = this.runSeconds() % GOOD_PERIOD;
+    return (now < GOOD_SECONDS ? GOOD_SECONDS : GOOD_PERIOD) - now;
+  });
   readonly currentPath = computed(() => PATHS.find(({ id }) => id === this.path()) ?? null);
   /** Which of the path's two turns the player took, or null while they haven't. */
   readonly turn = signal<number | null>(null);
@@ -309,6 +358,7 @@ export class PrestigeService {
         name: `${this.currentChallenge()?.name} challenge`,
         effects: this.currentChallenge()?.effects ?? {},
       },
+      { name: `The way of ${this.makerName()}`, effects: this.makerEffects() },
       { name: 'Studies', effects: this.studyEffects() },
       ...this.ritualEffects(),
       ...this.activePairs(),
@@ -324,6 +374,10 @@ export class PrestigeService {
       ...this.archaeology.effectSources(),
       ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ name, reward }) => ({
         name: `${name} path, finished`,
+        effects: reward,
+      })),
+      ...MAKERS.filter(({ id }) => this.makersDone().includes(id)).map(({ name, reward }) => ({
+        name: `The last page of ${name.replace(/^The/, 'the')}`,
         effects: reward,
       })),
     ],
@@ -435,6 +489,18 @@ export class PrestigeService {
       this.challenges.finish(challenge, this.challengeRank());
     }
     this.challenge.set(null);
+    const maker = this.maker();
+    if (maker && lowestLevel >= MAKER_LEVEL && !this.makersDone().includes(maker)) {
+      this.makersDone.update((done) => [...done, maker]);
+    }
+    this.pickMaker(null);
+  }
+
+  /** Sets whose way the run that is about to start goes. It can't have a challenge as well. */
+  pickMaker(maker: MakerId | null): void {
+    if (maker && (this.challenge() || !this.knownMakers().some(({ id }) => id === maker))) return;
+    this.maker.set(maker);
+    this.familiars.resting.set(maker === 'beekeeper');
   }
 
   /**
@@ -523,7 +589,10 @@ export class PrestigeService {
 
   /** How long one candle makes a ritual last. */
   readonly ritualLength = computed(
-    () => RITUAL_SECONDS * (this.perks.has('slowWax') ? WAX_FACTOR : 1),
+    () =>
+      RITUAL_SECONDS *
+      (this.perks.has('slowWax') ? WAX_FACTOR : 1) *
+      (this.maker() === 'weaver' ? WEAVER_RITUALS : 1),
   );
 
   /** Burns a candle to start a ritual, or to make it last longer. */
@@ -620,6 +689,8 @@ export class PrestigeService {
       path: this.path(),
       turn: this.turn(),
       pathsDone: this.pathsDone(),
+      maker: this.maker(),
+      makersDone: this.makersDone(),
       challenge: this.challenge(),
       challengeProgress: this.challenges.ranks(),
       challengeRank: this.challengeRank(),
@@ -654,6 +725,9 @@ export class PrestigeService {
     const turn = saved?.turn;
     this.turn.set(this.path() && (turn === 0 || turn === 1) ? turn : null);
     this.pathsDone.set(readIds(PATHS, saved?.pathsDone));
+    this.maker.set(MAKERS.find(({ id }) => id === saved?.maker)?.id ?? null);
+    this.familiars.resting.set(this.maker() === 'beekeeper');
+    this.makersDone.set(readIds(MAKERS, saved?.makersDone));
     this.challenge.set(CHALLENGES.find(({ id }) => id === saved?.challenge)?.id ?? null);
     this.challenges.load(saved);
     const challenge = this.challenge();

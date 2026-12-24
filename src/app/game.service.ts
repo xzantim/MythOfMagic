@@ -176,6 +176,7 @@ import {
 import { Trip, WayfaringData, WayfaringService } from './wayfaring.service';
 import { AWAKE, DOORS, DRAUGHT_LEVEL, Gift, OMENS, WAKING_COST, WAKING_LEVEL } from './waking.data';
 import { WakingData, WakingService } from './waking.service';
+import { BY_HAND, MILL_SIDE_SPEED, MakerId } from './makers.data';
 import { MomentumData, MomentumService } from './momentum.service';
 import { MOMENT_LUCK, MOMENT_SECONDS, Moment, MomentChoice, MomentReward } from './moments.data';
 import { MomentData, MomentService } from './moment.service';
@@ -410,7 +411,10 @@ export class GameService {
   private readonly queuePaused = signal(false);
   /** How many tasks can run beside the active one. The first seal gives one, and there is a secret. */
   readonly sidePlaces = computed(
-    () => (this.prestige.hasRule('sideTask') ? 1 : 0) + (this.waking.thirdSide() ? 1 : 0),
+    () =>
+      (this.prestige.hasRule('sideTask') ? 1 : 0) +
+      (this.waking.thirdSide() ? 1 : 0) +
+      (this.prestige.maker() === 'surveyor' ? 1 : 0),
   );
   private readonly chosenSideIds = signal<TaskId[]>([]);
   /** The tasks beside the active one. Each waits when it has to. */
@@ -497,6 +501,7 @@ export class GameService {
       totals: this.totals.totals(),
       rewrites: rewrites(),
       pathsDone: pathsDone().length,
+      makersDone: this.prestige.makersDone().length,
       challengesDone: this.challenges.done().length,
       challengeRanks: this.challenges.total(),
       boostRanks: sum(boosts()),
@@ -831,8 +836,11 @@ export class GameService {
     path: PathId | null = null,
     challenge: ChallengeId | null = null,
     heirloom: ItemId | null = null,
+    maker: MakerId | null = null,
   ): void {
     if (!this.canRewrite()) return;
+    const told = this.prestige.currentMaker();
+    const makersBefore = this.prestige.makersDone().length;
 
     const sealsBefore = this.prestige.seals();
     const glyphs = this.prestige.glyphsWaiting();
@@ -845,6 +853,7 @@ export class GameService {
     this.totals.count('rewritten');
     this.prestige.pickPath(path);
     this.prestige.pickChallenge(challenge);
+    this.prestige.pickMaker(maker);
     const keep = this.pickKept(heirloom);
     this.clearRun();
     keep();
@@ -866,6 +875,11 @@ export class GameService {
       const more = wisdom > wisdomBefore ? ` You have ${wisdom} wisdom to spend on perks.` : '';
       this.addLog(`${title}. ${challengeReward}.${more}`);
       this.celebrate('challenge', title, `${challengeReward}.${more}`, true);
+    }
+    if (told && this.prestige.makersDone().length > makersBefore) {
+      const title = `A last page for ${inText(told.name)}`;
+      this.addLog(`${title}. ${told.rewardText}. Read it under Lost texts on the Story tab.`);
+      this.celebrate('maker', title, `${told.rewardText}. Read it on the Story tab.`, true);
     }
     if (sealsBefore === 0 && this.sidePlaces() > 0) this.tellOfSideTask();
     this.save();
@@ -1027,6 +1041,9 @@ export class GameService {
     this.save();
   }
 
+  /** What the player's own hands bring is worth more in Nan Aldery's telling. */
+  private readonly byHand = computed(() => (this.prestige.maker() === 'beekeeper' ? BY_HAND : 1));
+
   /** Starts a ritual, or makes it last longer. */
   perform(ritual: Ritual): void {
     if (!this.prestige.canPerform()) return;
@@ -1077,7 +1094,7 @@ export class GameService {
 
   /** Takes one thing from a wisp, and describes it. */
   private takeGift(gift: WispGift): string {
-    const factor = this.wisps.giftFactor();
+    const factor = this.wisps.giftFactor() * this.byHand();
     if (gift.kind === 'candle') {
       this.prestige.addCandle(gift.amount * factor);
       return factor === 1 ? 'a quarter of a candle' : 'half a candle';
@@ -1137,7 +1154,7 @@ export class GameService {
   private momentGains(moment: Moment, choice: MomentChoice): { made: Amounts; xp: number } {
     const reward = this.momentReward(moment, choice);
     if (reward === 'lead' || reward === 'learn') return { made: {}, xp: 0 };
-    const seconds = MOMENT_SECONDS[reward];
+    const seconds = MOMENT_SECONDS[reward] * this.byHand();
     if (reward === 'mana') {
       const mana = Math.ceil(Math.max(WISP_LEAST_MANA, this.rate('mana') * seconds));
       return { made: { mana }, xp: 0 };
@@ -1261,6 +1278,7 @@ export class GameService {
       if (need.kind === 'dig') {
         return !need.ruin || this.archaeology.ruins().some(({ id }) => id === need.ruin);
       }
+      if (need.kind === 'trip' && this.familiars.resting()) return false;
       if (need.kind === 'trip') return this.canVisit(PLACES.find(({ id }) => id === need.place)!);
       return need.kind !== 'ritual' || this.prestige.rewrites() > 0;
     });
@@ -1415,6 +1433,7 @@ export class GameService {
   private asHelper(familiar: Familiar | null): Helper | null {
     const comes =
       familiar &&
+      !this.familiars.resting() &&
       this.familiars.found().includes(familiar.id) &&
       !this.wayfaring.isAway(familiar.id);
     return comes ? { id: familiar.id, level: this.familiars.level(familiar.id) } : null;
@@ -1424,8 +1443,10 @@ export class GameService {
   strikeAt(tool: Tool, tile: number): void {
     const dig = this.dig();
     const levelBefore = this.archaeology.level();
-    const haul = this.archaeology.strike(tool, tile);
-    if (!haul) return;
+    const found = this.archaeology.strike(tool, tile);
+    if (!found) return;
+    const twice = this.byHand();
+    const haul = { ...found, shards: found.shards * twice, caches: found.caches * twice };
     for (const each of [dig?.helper, dig?.second]) {
       if (each) this.familiars.learn(each.id, LEARNED_FROM_DIG);
     }
@@ -1951,6 +1972,7 @@ export class GameService {
 
   /** The chance that a loop works. It rises with the player's level and with bonuses. */
   successChance(task: Task): number {
+    if (this.prestige.maker() === 'potter') return 1;
     if (task.successChance === undefined) return 1;
     if (this.perks.has('secondNature') && this.mastery.level(materialOf(task)) === MAX_MASTERY) {
       // The Brittle glass challenge still makes refining harder.
@@ -2419,6 +2441,7 @@ export class GameService {
 
   /** How fast a side task goes. Only the first one gets quicker with the perk. */
   private sideSpeed(place: number): number {
+    if (this.prestige.maker() === 'mill') return MILL_SIDE_SPEED;
     return place === 0 && this.perks.has('sideWork') ? SIDE_WORK_SPEED : SIDE_SPEED;
   }
 

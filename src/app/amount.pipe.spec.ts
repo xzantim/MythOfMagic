@@ -11,4 +11,10 @@ describe('formatAmount', () => {
   ])('should show %d as %s', (value, text) => {
     expect(formatAmount(value)).toBe(text);
   });
+
+  it('should leave out the zeros of a number that stands still', () => {
+    expect(formatAmount(540_000_000, 'round')).toBe('540M');
+    expect(formatAmount(6_400_000_000, 'round')).toBe('6.4B');
+    expect(formatAmount(12_345, 'round')).toBe('12,345');
+  });
 });

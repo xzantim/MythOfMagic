@@ -1,20 +1,21 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { CHAPTERS, Chapter } from './story.data';
+import { CHAPTERS, Goal } from './story.data';
 import { TotalsService } from './totals.service';
 import { WakingService } from './waking.service';
 
-type Goal = Chapter['goal']['total'];
+/** What the chapters asked for before they were spread out. */
+const GOALS_BEFORE = CHAPTERS.map(({ goal, goalBefore }) => goalBefore ?? goal);
 
 /** Turns a number of chapters from before the ones for `added` existed into a number of them all. */
-export function placeAmongAll(count: number, added: Goal[]): number {
-  const older = CHAPTERS.filter(({ goal }) => !added.includes(goal.total));
+export function placeAmongAll(count: number, added: Goal['total'][]): number {
+  const older = GOALS_BEFORE.filter(({ total }) => !added.includes(total));
   const last = older.at(Math.min(count, older.length) - 1);
-  return count > 0 && last ? CHAPTERS.indexOf(last) + 1 : 0;
+  return count > 0 && last ? GOALS_BEFORE.indexOf(last) + 1 : 0;
 }
 
 /**
- * Works out how far the story has got. That follows from the totals and the Waking, so it needs no
- * saving.
+ * Works out how far the story has got. That follows from the totals and the Waking. A save also keeps
+ * how many chapters were finished, so that the player never loses one when a goal changes.
  */
 @Injectable({ providedIn: 'root' })
 export class StoryService {
@@ -22,17 +23,23 @@ export class StoryService {
   private readonly waking = inject(WakingService);
 
   /** Everything that a chapter's goal can ask for. */
-  private readonly counts = computed<Record<Chapter['goal']['total'], number>>(() => ({
+  private readonly counts = computed<Record<Goal['total'], number>>(() => ({
     ...this.totals(),
     drawn: this.waking.drawn(),
     given: this.waking.given().length,
     woken: this.waking.woken() ? 1 : 0,
   }));
 
+  /** How many chapters were finished when the game was last saved. */
+  private readonly kept = signal(0);
+
   /** How many chapters are finished. They finish in order, so this stops at the first that isn't. */
   readonly finished = computed(() => {
     const counts = this.counts();
-    const next = CHAPTERS.findIndex(({ goal }) => counts[goal.total] < goal.amount);
+    const kept = this.kept();
+    const next = CHAPTERS.findIndex(
+      ({ goal }, index) => index >= kept && counts[goal.total] < goal.amount,
+    );
     return next === -1 ? CHAPTERS.length : next;
   });
 
@@ -45,15 +52,26 @@ export class StoryService {
   });
 
   /**
-   * For a save from before some chapters existed: the ones that come before the last chapter that
+   * For a save from before some chapters existed: the goals of the ones that come before the last chapter that
    * the player had finished. `added` is what the goals of the newer chapters ask for.
    */
-  missedChapters(added: Goal[]): Chapter[] {
+  missedChapters(added: Goal['total'][]): Goal[] {
+    const older = GOALS_BEFORE.filter(({ total }) => !added.includes(total));
+    const place = placeAmongAll(this.reached(older), added);
+    return GOALS_BEFORE.slice(0, place).filter(({ total }) => added.includes(total));
+  }
+
+  /** Reads how many chapters a save had finished. An older save doesn't say, so its goals do. */
+  load(finished: number | undefined): void {
+    const count = finished ?? this.reached(GOALS_BEFORE);
+    this.kept.set(Math.min(Math.max(0, Math.floor(count)), CHAPTERS.length));
+  }
+
+  /** How many of these goals the player has reached, up to the first that they haven't. */
+  private reached(goals: Goal[]): number {
     const counts = this.counts();
-    const older = CHAPTERS.filter(({ goal }) => !added.includes(goal.total));
-    const next = older.findIndex(({ goal }) => counts[goal.total] < goal.amount);
-    const place = placeAmongAll(next === -1 ? older.length : next, added);
-    return CHAPTERS.slice(0, place).filter(({ goal }) => added.includes(goal.total));
+    const next = goals.findIndex(({ total, amount }) => counts[total] < amount);
+    return next === -1 ? goals.length : next;
   }
 
   /** How many finished chapters the player has seen on the Story tab. This is saved. */

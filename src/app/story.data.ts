@@ -3,6 +3,11 @@ import { TotalId } from './totals.service';
 /** What the player has done towards the Waking, which can also finish a chapter. */
 export type WakingGoal = 'drawn' | 'given' | 'woken';
 
+export interface Goal {
+  total: TotalId | WakingGoal;
+  amount: number;
+}
+
 /** One part of the story. The player reads it once they have made enough of something. */
 export interface Chapter {
   title: string;
@@ -10,7 +15,9 @@ export interface Chapter {
    * What finishes this chapter: a total, or a step of the Waking. Neither ever goes down, so the
    * story doesn't either.
    */
-  goal: { total: TotalId | WakingGoal; amount: number };
+  goal: Goal;
+  /** What it asked for before the chapters were spread out. A save from then keeps its chapters. */
+  goalBefore?: Goal;
   /** The paragraphs that the player gets for reaching the goal. */
   text: string[];
 }
@@ -26,8 +33,9 @@ export const PROLOGUE = [
 ];
 
 /**
- * The chapters in order. Each total is a little below what most players have made by then. The
- * comments say in which telling that is.
+ * The chapters in order. The comments say in which telling the player gets to each. Its total is more
+ * than most players have at the end of the telling before, so that the chapters come one at a time,
+ * and less than they have at the end of its own, so that no seal has to wait for the story.
  */
 export const CHAPTERS: Chapter[] = [
   // The first telling.
@@ -42,7 +50,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'Cloth, plank and bar',
-    goal: { total: 'processed', amount: 150 },
+    goal: { total: 'processed', amount: 30 },
+    goalBefore: { total: 'processed', amount: 150 },
     text: [
       'The book has opinions about materials. Raw logs leave it cold. Lay a sawn plank beside it, though, and within the hour you can read another line of the list. “A floor that has been swept,” it says, and then, in case you were getting ideas: “Not yet.”',
       'You copy it into your own notebook, with the date. You’ve started a page there for everything you know about the Waking. So far it says “Long. Old. Dreamed about it again.”',
@@ -60,7 +69,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'Lights on the hill',
-    goal: { total: 'bought', amount: 75 },
+    goal: { total: 'bought', amount: 110 },
+    goalBefore: { total: 'bought', amount: 75 },
     text: [
       'From the ridge you can count your lanterns. There are more than you remember lighting, and they reach right across a valley that has been dark since before anyone’s grandmother was born.',
       'People have begun to follow them up the hill. They all know there was a Myth. They’ve all had a go at telling it to you, and they all get stuck at the beginning.',
@@ -80,7 +90,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'What the fire leaves',
-    goal: { total: 'refined', amount: 100 },
+    goal: { total: 'refined', amount: 200 },
+    goalBefore: { total: 'refined', amount: 100 },
     text: [
       'Refining is mostly loss. You’ve been keeping a tally, and the crucible takes a good deal more than it gives back. But what you do get is very pure.',
       'As an experiment, you let one drop fall on an empty page. Faint brown letters come up, and under them the marks of a knife. So the pages weren’t blank to begin with. Someone has scraped the Myth out of them, the way scribes used to when parchment was dear.',
@@ -90,9 +101,10 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'The kitchen shelf',
-    goal: { total: 'brewed', amount: 60 },
+    goal: { total: 'brewed', amount: 200 },
+    goalBefore: { total: 'brewed', amount: 60 },
     text: [
-      'It starts with one bottle of tonic, for a headache. By now there are sixty, and you’ve had to move the plates.',
+      'It starts with one bottle of tonic, for a headache. By now there are two hundred, and you’ve had to move the plates.',
       'You label each one with what went in and what it did. Pine oil makes a saw run as if the wood didn’t mind. Copper tincture, dabbed on a wall, makes the wall try harder. Number nineteen says only “hiccups, blue”.',
       'The wisp won’t go near the corked bottles, but it’ll sit for hours by an open one. You hold a tonic up to its light and see the same slow gold in both.',
       'On the list of gifts, a line that was a smudge last week now reads “a meal for a stranger, and something to drink with it”. You look at the shelf. You’d thought this was a hobby.',
@@ -109,7 +121,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'The Unwriter',
-    goal: { total: 'bought', amount: 250 },
+    goal: { total: 'refined', amount: 600 },
+    goalBefore: { total: 'bought', amount: 250 },
     text: [
       'It comes on a night with no wind. You notice it first as a gap in the lamplight, about the height of a man and close enough to read over your shoulder.',
       '“You’re the ninth,” it says. “They all find the book, and they all start on the circles. Not one has got to the end of it. The valley goes to sleep first, with everyone in it, and I’m the one who has to watch. So I take the words out beforehand. It’s kinder.”',
@@ -121,7 +134,8 @@ export const CHAPTERS: Chapter[] = [
   // The second telling.
   {
     title: 'The second telling',
-    goal: { total: 'crafted', amount: 80 },
+    goal: { total: 'rewritten', amount: 1 },
+    goalBefore: { total: 'crafted', amount: 80 },
     text: [
       'Going back to the first word cost you the workshop, the lanterns and most of what you knew. The two circles are where you left them. They’re scorched into a floor that hasn’t been laid yet.',
       'Your hands know this staff. They find the balance of it before the wood is properly cut, because they’ve made it before, in a telling nobody else remembers.',
@@ -140,7 +154,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'The first alphabet',
-    goal: { total: 'carved', amount: 400 },
+    goal: { total: 'carved', amount: 1_500 },
+    goalBefore: { total: 'carved', amount: 400 },
     text: [
       'Now that things tell you their names, you’d like to write them down properly, and ink isn’t up to it. You try cutting them into essence. The letters that come out aren’t any you learned at school.',
       'You can read them, all the same. This one is what oak calls itself. Three of them together make a word, and a word on the head of a hammer makes it a hammer that has been told what it’s for.',
@@ -150,7 +165,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'Whose hand',
-    goal: { total: 'refined', amount: 2_000 },
+    goal: { total: 'refined', amount: 2_500 },
+    goalBefore: { total: 'refined', amount: 2_000 },
     text: [
       'It takes a great deal of essence, but in the end the scraped pages give up nearly everything. There are eight earlier tellings in there, one on top of another. Each has its maker, its valley full of lights and its last page.',
       'Each has its circles too. The makers noted them down as they went. Most of them stopped at five. Two got to seven. One drew the eighth, and wrote underneath, “Very tired. Not afraid.” The rest of that page is empty.',
@@ -181,7 +197,8 @@ export const CHAPTERS: Chapter[] = [
   // The third telling.
   {
     title: 'A thistle that dreams',
-    goal: { total: 'gathered', amount: 1_000_000 },
+    goal: { total: 'gathered', amount: 2_500_000 },
+    goalBefore: { total: 'gathered', amount: 1_000_000 },
     text: [
       'You know every plant in these hills by name now, and this one won’t give you its own. It’s a thistle, warm to the touch, and it twitches in its sleep like a dog.',
       'You plant one behind the workshop to see what it will do. By morning there’s a field of them.',
@@ -201,7 +218,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'The workshop at the end',
-    goal: { total: 'processed', amount: 20_000 },
+    goal: { total: 'processed', amount: 35_000 },
+    goalBefore: { total: 'processed', amount: 20_000 },
     text: [
       'The Unwriter has taken to sitting in the workshop. For three days it only watches. On the fourth it picks up a plane, holds it the wrong way round and ruins a good plank.',
       '“I had a sister,” it tells the plank. “She was in the valley when it went to sleep. I had eight circles drawn. There was only one to go. I stood there with the chalk, thinking about it, and I thought for so long there was nobody left to do it for.”',
@@ -212,7 +230,8 @@ export const CHAPTERS: Chapter[] = [
   // The fourth telling.
   {
     title: 'What people keep',
-    goal: { total: 'bought', amount: 1_600 },
+    goal: { total: 'bought', amount: 2_000 },
+    goalBefore: { total: 'bought', amount: 1_600 },
     text: [
       'A child in the market is telling a page of the Myth you haven’t written yet. The old woman stops to put her right about something. She’s right, too.',
       'You check when you get home. The page is there, and the ink is dry.',
@@ -231,7 +250,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'The eight',
-    goal: { total: 'refined', amount: 9_000 },
+    goal: { total: 'refined', amount: 30_000 },
+    goalBefore: { total: 'refined', amount: 9_000 },
     text: [
       'You pour the last of the crucible over the first page, and eight pairs of hands press up against it from below, as if against a frosted window.',
       'The eight valleys are still there. They lie under this one like sheets in a drawer, and everyone in them is asleep. You put your ear to the paper. They’re all breathing together, very slowly, and so is something else, much bigger, that’s nearly as far gone as they are.',
@@ -242,7 +262,8 @@ export const CHAPTERS: Chapter[] = [
   // The fifth telling.
   {
     title: 'Mythwood',
-    goal: { total: 'gathered', amount: 15_000_000 },
+    goal: { total: 'gathered', amount: 120_000_000 },
+    goalBefore: { total: 'gathered', amount: 15_000_000 },
     text: [
       'It has rings, like any tree. You count them out of habit and get far too many for its height, so you look closer. There’s one for every time that anyone, anywhere, has begun a story with “Once”.',
       'You’d been expecting nine.',
@@ -270,7 +291,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'The missing chapter',
-    goal: { total: 'refined', amount: 15_000 },
+    goal: { total: 'refined', amount: 90_000 },
+    goalBefore: { total: 'refined', amount: 15_000 },
     text: [
       'You give the Unwriter your pen. It needs three nights. It writes a line, strikes it out and writes the same line again, while you keep the lamps filled and your opinions to yourself.',
       'On the fourth morning a woman comes up from the river in wet boots and asks if there’s any breakfast.',
@@ -281,7 +303,8 @@ export const CHAPTERS: Chapter[] = [
   // The sixth telling.
   {
     title: 'Nine lamps',
-    goal: { total: 'crafted', amount: 500 },
+    goal: { total: 'crafted', amount: 600 },
+    goalBefore: { total: 'crafted', amount: 500 },
     text: [
       'You build them with the first maker, as the Unwriter now prefers to be called. There’s one lamp for each valley. The frames are mythwood and the fittings are animica, and getting nine wisps to sit still takes longer than all the rest.',
       'When the ninth is lit the pages turn over by themselves, and the valleys open into one another like the rooms of a house. People stand in the doorways, yawning, and stare at strangers who have their noses.',
@@ -299,7 +322,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'Whose dream it is',
-    goal: { total: 'bought', amount: 3_500 },
+    goal: { total: 'bought', amount: 4_500 },
+    goalBefore: { total: 'bought', amount: 3_500 },
     text: [
       'You can hear it all the time now, underneath everything else. It’s the slow breathing you first heard through the paper. It comes from the ground and the river, and from the wisps, and lately it has been leaving gaps.',
       'So you follow a wisp home, since you no longer sleep and have the time. It goes down through the hill and past the last lamp, and there, where you’d expected a spring, is the one who did the Waking the first time. They’re enormous and very faint. They’re sitting up with their eyes shut, like someone in a warm room who has promised to stay awake.',
@@ -310,7 +334,8 @@ export const CHAPTERS: Chapter[] = [
   // The seventh telling.
   {
     title: 'Practice',
-    goal: { total: 'processed', amount: 450_000 },
+    goal: { total: 'processed', amount: 1_400_000 },
+    goalBefore: { total: 'processed', amount: 450_000 },
     text: [
       'You tell the others. It’s quiet in the workshop for a bit. “So someone’s got to sit up with the world,” the old woman says finally. “And it’s been the same one the whole time? No wonder.”',
       'Then they get practical. The first maker’s sister draws up a list. The child from the market tests you: can you hold up a barn for an hour? Can you hold it up and have a conversation? Can you find one particular hen, in any of nine valleys, without looking?',
@@ -340,7 +365,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'Good advice',
-    goal: { total: 'refined', amount: 75_000 },
+    goal: { total: 'refined', amount: 450_000 },
+    goalBefore: { total: 'refined', amount: 75_000 },
     text: [
       'Everyone has ideas about what you should do first, once you’re whatever you’re going to be. The farmers want a wet April. The child wants a word with whoever thought of wasps.',
       'The old woman waits until they’ve gone. “When I was a girl,” she says, “we used to thank the lamp before we blew it out. Then people got out of the habit.” She turns her cup round on the table. “I don’t suppose it was you we were thanking. But I’d hate you to get tired because nobody said it.”',
@@ -350,7 +376,8 @@ export const CHAPTERS: Chapter[] = [
   // The last telling.
   {
     title: 'The first things',
-    goal: { total: 'gathered', amount: 220_000_000 },
+    goal: { total: 'gathered', amount: 1_450_000_000 },
+    goalBefore: { total: 'gathered', amount: 220_000_000 },
     text: [
       'The list asks for wakeflower, firstwood and primordium. You’d never heard of any of them. You go out to look and they’re simply there, in fields you’ve crossed a thousand times, as if you’d finally grown tall enough to see them.',
       'They were here before the first morning. The wakeflowers are open day and night and turn to watch you pass. The firstwood has one ring. You ask the primordium for its name, and it says it was hoping you’d tell it.',
@@ -390,7 +417,8 @@ export const CHAPTERS: Chapter[] = [
   // The ending is above. These are for players who go on.
   {
     title: 'The child with the book',
-    goal: { total: 'crafted', amount: 1_100 },
+    goal: { total: 'crafted', amount: 1_900 },
+    goalBefore: { total: 'crafted', amount: 1_100 },
     text: [
       'You leave the book on the hill, where she’s bound to find it. The two pages in the middle are blank now. The others have filled up to the edges.',
       'She reads the first word aloud and then stops. “That isn’t how it goes,” she says to the air in general. People do that these days, now that the air tends to answer.',
@@ -399,7 +427,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'Borrowed tools',
-    goal: { total: 'refined', amount: 200_000 },
+    goal: { total: 'refined', amount: 2_000_000 },
+    goalBefore: { total: 'refined', amount: 200_000 },
     text: [
       'She borrows your second-best chisel and doesn’t bring it back. You know precisely where it is, naturally. It’s in the next valley with a boy who got it from his cousin, who got it from her. They keep a better edge on it than you ever did.',
       'There’s a small carving over the boy’s door, of a person with a book. The nose is wrong. He wishes it goodnight.',
@@ -417,7 +446,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'The hand in the margin',
-    goal: { total: 'enchanted', amount: 6_000 },
+    goal: { total: 'enchanted', amount: 16_000 },
+    goalBefore: { total: 'enchanted', amount: 6_000 },
     text: [
       'There’s a new note in the margin, in large, careful letters with one of them backwards. “Who are you?”',
       'It takes you most of an evening to answer, though you’re also doing a tide. You write “I was the ninth”, and cross it out. You write half a page about circles, and cross that out as well. In the end you put “A friend”.',
@@ -426,7 +456,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'What everybody knows',
-    goal: { total: 'crafted', amount: 1_800 },
+    goal: { total: 'crafted', amount: 2_600 },
+    goalBefore: { total: 'crafted', amount: 1_800 },
     text: [
       'She’s an old woman herself by the time she climbs the hill again. The book has got very thick. It’s been rained on at least twice (you’ve apologised), and there’s jam on the ninth telling.',
       '“I did look for the end,” she says. “Whenever I got near it, somebody started again.” She sits down on the bench, and you make it a bit warmer for her. “Do you ever get tired?”',

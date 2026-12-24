@@ -114,8 +114,11 @@ export class Story {
     { id: 'waking', name: this.game.canDraw() || this.game.canWake() ? 'Waking •' : 'Waking' },
     { id: 'deeds', name: this.prestige.hasNewDeeds() ? 'Deeds •' : 'Deeds' },
     { id: 'rewrite', name: 'Rewrite' },
-    { id: 'index', name: 'Index' },
-    { id: 'studies', name: 'Studies' },
+    // There is nothing to do here before the first folios, so a new player has less to take in.
+    ...(this.prestige.rewrites() > 0 || this.prestige.foliosEarned() > 0
+      ? [{ id: 'index' as const, name: 'Index' }]
+      : []),
+    ...(this.prestige.rewrites() > 0 ? [{ id: 'studies' as const, name: 'Studies' }] : []),
   ]);
 
   /** What the player can read, newest first. The last one is how the book came to them. */

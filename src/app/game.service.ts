@@ -178,6 +178,7 @@ interface SaveData {
   potions: PotionData;
   totals: Totals;
   chaptersRead: number;
+  chaptersFinished: number;
   waking: WakingData;
   activeLoops: number | null;
   untilFull: boolean;
@@ -340,6 +341,8 @@ export class GameService {
   readonly activeTask = computed(
     () => this.tasks.find((task) => task.id === this.activeTaskId()) ?? null,
   );
+  /** The task that ended or was stopped last, to start again with one tap. */
+  readonly lastTask = signal<Task | null>(null);
   /** How much of the active task's current loop is done, from 0 up to the task's `seconds`. */
   readonly taskElapsed = signal(0);
   /** How many loops the active task should do, or null if there is no limit. */
@@ -669,6 +672,7 @@ export class GameService {
       potions: this.potions.save(),
       totals: this.totals.totals(),
       chaptersRead: this.story.read(),
+      chaptersFinished: this.story.finished(),
       waking: this.waking.save(),
       activeLoops: this.activeLoops(),
       untilFull: this.untilFull(),
@@ -733,6 +737,7 @@ export class GameService {
     const wisdomBefore = this.perks.wisdom();
     const challengeReward = tried ? this.challenges.rewardText(tried, tried.rank) : '';
     this.prestige.collect(this.lowestLevel(), this.runXp());
+    this.totals.count('rewritten');
     this.prestige.pickPath(path);
     this.prestige.pickChallenge(challenge);
     const keep = this.pickKept(heirloom);
@@ -811,6 +816,7 @@ export class GameService {
     this.lastHaul.set(null);
     this.clearRun();
     this.totals.totals.set(START_TOTALS);
+    this.story.load(0);
     this.story.read.set(0);
     this.chaptersLogged = 0;
   }
@@ -1152,6 +1158,7 @@ export class GameService {
     this.empowered.set(START_OWNED);
     this.storage.load(null);
     this.setActive(null);
+    this.lastTask.set(null);
     this.chosenSideId.set(null);
     this.sideElapsed.set(0);
     this.queue.set([]);
@@ -1928,6 +1935,7 @@ export class GameService {
 
   /** Makes a task the active one, from its first loop. */
   private setActive(id: TaskId | null, loops: number | null = null, untilFull = false): void {
+    if (!id) this.lastTask.set(this.activeTask());
     this.activeTaskId.set(id);
     this.activeLoops.set(loops);
     this.untilFull.set(untilFull);
@@ -2123,10 +2131,15 @@ export class GameService {
     const added = (['brewed', 'carved', 'dug'] as const).filter(
       (id) => data.totals?.[id] === undefined,
     );
-    for (const { goal } of this.story.missedChapters(added)) {
+    for (const goal of this.story.missedChapters(added)) {
       const total = goal.total as TotalId;
       this.totals.count(total, goal.amount - this.totals.totals()[total]);
     }
+    if (data.totals?.rewritten === undefined) {
+      this.totals.count('rewritten', this.prestige.rewrites());
+    }
+    const { chaptersFinished } = data;
+    this.story.load(chaptersFinished === undefined ? undefined : readNumber(chaptersFinished, 0));
 
     // A save from before the Waking has read another story, so all of this one is new.
     let chaptersRead = data.waking ? readNumber(data.chaptersRead, 0) : 0;
@@ -2715,7 +2728,7 @@ function atLeast<K extends string>(values: Record<K, number>, minimum: number): 
 function describeAmounts(amounts: Amounts): string {
   return listAmounts(amounts)
     .filter(({ amount }) => amount > 0)
-    .map(({ name, amount }) => `${formatAmount(amount)} ${nameFor(name, amount)}`)
+    .map(({ name, amount }) => `${formatAmount(amount, 'round')} ${nameFor(name, amount)}`)
     .join(', ');
 }
 

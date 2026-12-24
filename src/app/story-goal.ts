@@ -23,7 +23,8 @@ import { TOTALS } from './totals.service';
     @if (story.next(); as next) {
       <div>
         <span>
-          Chapter {{ next.number }}: {{ next.have | amount }} / {{ next.goal.amount | amount }}
+          Chapter {{ next.number }}: {{ next.have | amount }} /
+          {{ next.goal.amount | amount: 'round' }}
           {{ name() }}
         </span>
         <progress
@@ -42,6 +43,7 @@ export class StoryGoal {
     const goal = this.story.next()?.goal.total;
     if (goal === 'drawn') return 'circles of the Waking drawn';
     if (goal === 'given') return 'gifts given for the Waking';
+    if (goal === 'rewritten') return 'rewrite of the myth';
     if (goal === 'woken') return 'Waking performed';
     return TOTALS.find(({ id }) => id === goal)?.name.toLowerCase();
   });

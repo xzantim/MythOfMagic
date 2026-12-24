@@ -75,7 +75,7 @@ import { PrestigeService } from './prestige.service';
       @for (deed of toDo(); track deed.id) {
         <li>
           <strong>{{ deed.name }}</strong>
-          <span class="count">{{ have(deed) | amount }} / {{ deed.goal | amount }}</span>
+          <span class="count">{{ have(deed) | amount }} / {{ deed.goal | amount: 'round' }}</span>
           <span class="description">{{ deed.description }}</span>
           <span class="reward">{{ reward(deed) }}</span>
           <progress aria-hidden="true" [value]="have(deed)" [max]="deed.goal"></progress>

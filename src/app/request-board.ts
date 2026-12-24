@@ -1,9 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { RUINS } from './archaeology.data';
 import { Cost } from './cost';
+import { listAmounts } from './game.data';
 import { GameService } from './game.service';
+import { PictureComponent } from './picture';
 import { OpenRequest, RequestService, requestOf } from './request.service';
 import { Need, RequestReward } from './requests.data';
+import { PictureId } from './pictures.data';
 import { RITUALS } from './rituals.data';
 import { TimePipe } from './time.pipe';
 import { PLACES } from './wayfaring.data';
@@ -19,7 +22,7 @@ const REWARDS: Record<RequestReward, string> = {
 
 /** The people from the valleys who need the player's help, on the Explore tab. */
 @Component({
-  imports: [Cost, TimePipe],
+  imports: [Cost, PictureComponent, TimePipe],
   selector: 'app-request-board',
   styles: `
     :host {
@@ -39,6 +42,14 @@ const REWARDS: Record<RequestReward, string> = {
     }
     .ready {
       border-color: var(--accent);
+      background: linear-gradient(160deg, #f4bd581f, transparent 60%), var(--surface);
+    }
+    app-cost {
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    blockquote {
+      color: var(--paper);
     }
     h3,
     p,
@@ -60,11 +71,26 @@ const REWARDS: Record<RequestReward, string> = {
     li {
       display: flex;
       gap: 0.5rem;
-      justify-content: space-between;
       font-variant-numeric: tabular-nums;
+    }
+    /* A ring in front of each thing to do. It fills up once that is done. */
+    li::before {
+      content: '';
+      flex: none;
+      box-sizing: border-box;
+      width: 0.8125rem;
+      height: 0.8125rem;
+      margin-top: 0.3125rem;
+      border: 2px solid var(--edge);
+      border-radius: 50%;
+    }
+    li.bonus::before {
+      border-color: var(--bonus);
+      background: radial-gradient(circle, var(--bonus) 0 2.5px, transparent 3px);
     }
     li span:last-child {
       flex: none;
+      margin-left: auto;
     }
     .buttons {
       display: flex;
@@ -90,7 +116,10 @@ const REWARDS: Record<RequestReward, string> = {
       @for (each of requests.open(); track each.id) {
         @let request = requestOf(each.id);
         <article [class.ready]="game.canHelp(each)">
-          <h3>{{ request.who }}</h3>
+          <div class="card-top">
+            <app-picture class="well" [of]="wanted(each)" />
+            <h3>{{ request.who }}</h3>
+          </div>
           <blockquote>“{{ request.text }}”</blockquote>
           <ul>
             @for (need of request.needs; track $index) {
@@ -140,6 +169,11 @@ export class RequestBoard {
   protected readonly requests = inject(RequestService);
   protected readonly requestOf = requestOf;
   protected readonly rewards = REWARDS;
+
+  /** What to draw beside the name: the first of the goods that they ask for. */
+  protected wanted({ goods }: OpenRequest): PictureId {
+    return listAmounts(goods)[0]?.id ?? 'gathering';
+  }
 
   protected describe(need: Need): string {
     switch (need.kind) {

@@ -88,7 +88,7 @@ details[open] > summary::before {
   justify-content: center;
   padding: 0.125rem;
   border-color: var(--line);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
 }
@@ -97,6 +97,22 @@ details[open] > summary::before {
   grid-row: 1 / 3;
   width: 1.375rem;
   height: 1.375rem;
+}
+
+/* No room for the word, so a line along the bottom shows it. Screen readers still say it. */
+.groups button {
+  position: relative;
+  overflow: hidden;
+}
+
+.groups .full {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--warning);
+  overflow: hidden;
+  text-indent: 100%;
+  white-space: nowrap;
 }
 
 .groups button.active {

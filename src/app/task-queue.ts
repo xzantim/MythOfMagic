@@ -28,6 +28,25 @@ import { PictureComponent } from './picture';
       width: 1.5rem;
       height: 1.5rem;
     }
+    .cross {
+      margin-left: auto;
+      color: var(--muted);
+    }
+    @media (max-width: 600px) {
+      div {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      button {
+        gap: 0.375rem;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.8125rem;
+        text-align: left;
+      }
+      button:last-child {
+        justify-content: center;
+      }
+    }
     .active {
       border-color: var(--accent);
       background: var(--chosen);
@@ -45,8 +64,11 @@ import { PictureComponent } from './picture';
           @if (entry.produces; as produces) {
             <app-picture [of]="produces" />
           }
-          {{ entry.name }}
-          {{ entry.untilFull ? 'until full' : entry.loops ? '×' + (entry.loops | amount) : '' }} ✕
+          <span>
+            {{ entry.name }}
+            {{ entry.untilFull ? 'until full' : entry.loops ? '×' + (entry.loops | amount) : '' }}
+          </span>
+          <span class="cross">✕</span>
         </button>
       }
       @if (game.queue().length > 0 && !game.activeTask()) {

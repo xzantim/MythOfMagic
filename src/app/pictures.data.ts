@@ -1,4 +1,6 @@
 import { AncientLineId, DeviceId } from './archaeology.data';
+import { FAMILIAR_DRAWINGS, FAMILIAR_TINTS } from './familiar-pictures.data';
+import { FamiliarId } from './familiars.data';
 import { BonusId, ItemId, MagicId, ResourceId, UpgradeId } from './game.data';
 import { Effects } from './paths.data';
 import { RitualId } from './rituals.data';
@@ -20,7 +22,8 @@ export type PictureId =
   | StoreId
   | AncientLineId
   | DeviceId
-  | RitualId;
+  | RitualId
+  | FamiliarId;
 
 /** The colours that a part of a drawing can have. picture.ts says what each one looks like. */
 export type Paint =
@@ -37,12 +40,14 @@ export type Paint =
   | 'night'
   | 'shine'
   // The same colours, but for a line instead of a filled shape.
-  | `${'tint' | 'dark' | 'light' | 'bark' | 'steel' | 'iron' | 'leaf' | 'gold' | 'ink'} line`;
+  | `${'tint' | 'dark' | 'light' | 'bark' | 'steel' | 'iron' | 'leaf' | 'gold' | 'ink' | 'night'} line`;
 
 /** One shape: its paint, and its outline in the language of SVG paths. */
 export type Part = [Paint, string];
 
 const DRAWINGS = {
+  ...FAMILIAR_DRAWINGS,
+
   // Resources without a tier.
   mana: [
     ['tint', 'M24 3c8 11 15 19 15 27a15 15 0 0 1-30 0c0-8 7-16 15-27z'],
@@ -950,8 +955,11 @@ const SINGLES: Record<
   stones: ['stones', '#8fe3c4'],
 };
 
+const isFamiliar = (id: string): id is FamiliarId => id in FAMILIAR_TINTS;
+
 /** Finds the drawing and the colour for an id. */
 export function pictureOf(id: PictureId): Picture {
+  if (isFamiliar(id)) return { shape: id, tint: FAMILIAR_TINTS[id] };
   const single = SINGLES[id as keyof typeof SINGLES];
   if (single) return { shape: single[0], tint: single[1] };
 

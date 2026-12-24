@@ -36,7 +36,7 @@
           }
           @for (familiar of digging(); track familiar.id) {
             <span class="tag" [attr.aria-label]="familiar.name + ' is helping'">
-              {{ familiar.picture }}
+              <app-picture [of]="familiar.id" />
             </span>
           }
         </span>

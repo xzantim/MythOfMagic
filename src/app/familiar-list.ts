@@ -8,13 +8,14 @@ import {
   Trait,
 } from './familiars.data';
 import { FamiliarService } from './familiar.service';
+import { PictureComponent } from './picture';
 import { knackText } from './knacks.data';
 import { WayfaringService } from './wayfaring.service';
 import { GameService } from './game.service';
 
 /** The familiars: the ones that the player has found, and clues to the others. */
 @Component({
-  imports: [PercentPipe],
+  imports: [PercentPipe, PictureComponent],
   selector: 'app-familiar-list',
   styles: `
     /* A round portrait, with a little light behind the animal. */
@@ -23,18 +24,28 @@ import { GameService } from './game.service';
       align-self: center;
       place-items: center;
       box-sizing: border-box;
-      width: 4.5rem;
-      height: 4.5rem;
-      margin-bottom: 0.25rem;
+      width: 6.5rem;
+      height: 6.5rem;
+      margin: 0.25rem 0 0.375rem;
       border: 2px solid var(--edge);
       border-radius: 50%;
-      background: radial-gradient(circle at 50% 30%, #5f93a8, var(--chosen) 45%, var(--well));
-      box-shadow: inset 0 -6px 12px #00000080;
-      font-size: 2.375rem;
-      line-height: 1;
+      background: radial-gradient(circle at 50% 28%, #4d7f95, var(--chosen) 42%, var(--well) 88%);
+      box-shadow:
+        0 0 0 3px var(--well),
+        0 0 0 4px var(--line),
+        0 0 2.5rem 0.5rem #5f93a838;
+    }
+    .picture app-picture {
+      width: 4.75rem;
+      height: 4.75rem;
+      filter: drop-shadow(0 3px 4px #00000080);
     }
     .active .picture {
       border-color: var(--accent);
+      box-shadow:
+        0 0 0 3px var(--well),
+        0 0 0 4px var(--accent-deep),
+        0 0 2.5rem 0.5rem #f4bd5838;
     }
     div.card {
       border: 1px dashed var(--edge);
@@ -42,10 +53,12 @@ import { GameService } from './game.service';
     }
     .unknown .picture {
       border-style: dashed;
-      background: var(--well);
-      color: transparent;
-      /* The shape of the animal, and nothing else. */
-      text-shadow: 0 0 #45627a;
+      background: radial-gradient(circle at 50% 28%, var(--edge), var(--line) 45%, var(--well) 95%);
+      box-shadow: none;
+    }
+    /* The shape of the animal, and nothing else. */
+    .unknown .picture app-picture {
+      filter: brightness(0) opacity(0.8);
     }
     .later {
       color: var(--muted);
@@ -77,7 +90,7 @@ import { GameService } from './game.service';
           [disabled]="isAway"
           (click)="familiars.toggle(familiar)"
         >
-          <span class="picture" aria-hidden="true">{{ familiar.picture }}</span>
+          <span class="picture"><app-picture [of]="familiar.id" /></span>
           <span class="card-name">{{ familiar.name }}</span>
           <span class="mastery">
             Level {{ level }}
@@ -114,7 +127,7 @@ import { GameService } from './game.service';
       }
       @for (familiar of missing(); track familiar.id) {
         <div class="card unknown">
-          <span class="picture" aria-hidden="true">{{ familiar.picture }}</span>
+          <span class="picture"><app-picture [of]="familiar.id" /></span>
           <span class="card-name">Not found yet</span>
           <span>{{ familiar.clue }}</span>
           <span class="bonus">{{ tracks(familiar) }}</span>

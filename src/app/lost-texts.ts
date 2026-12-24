@@ -17,10 +17,7 @@ import { LostTextView } from './lost-text-view';
       max-width: 38rem;
     }
     h2 {
-      margin-bottom: 0.25rem;
-    }
-    .hint {
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.5rem;
     }
     .ending {
       margin: 0.5rem 0 0;

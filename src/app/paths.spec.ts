@@ -127,8 +127,8 @@ describe('Paths', () => {
     game.usePotion(tonic, mind);
     expect(prestige.effects()).toMatchObject({ xp: 1.065, gathering: 1 });
     walk('alchemist');
-    expect(prestige.effects().xp).toBeCloseTo(1 + 0.065 * 1.5);
-    expect(prestige.effects().gathering).toBeCloseTo(1 + 0.065 * 1.5);
+    expect(prestige.effects().xp).toBeCloseTo(1 + 0.065 * 1.25);
+    expect(prestige.effects().gathering).toBeCloseTo(1 + 0.065 * 1.25);
   });
 
   it('should bring candles twice as fast while a Runecrafter carves', () => {

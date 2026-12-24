@@ -120,13 +120,16 @@ export const PATHS: Path[] = [
   {
     id: 'herbalist',
     name: 'Herbalist',
-    description:
-      'Herbs and essence give three times as much mana. Magic upgrades give half as much.',
+    description: 'Herbs and essence give three times as much mana. Magic upgrades give 25% less.',
     rule: 'Every plant you gather gives some mana straight away, and you keep the plant.',
-    effects: { herbalism: 3, magic: 0.5 },
+    effects: { herbalism: 3, magic: 0.75 },
     turns: [
-      { name: 'Strong tea', text: 'Potions are 50% stronger', effects: { potions: 1.5 } },
-      { name: 'Full baskets', text: '+40% materials gathered', effects: { gathering: 1.4 } },
+      { name: 'Strong tea', text: 'Potions are 30% stronger', effects: { potions: 1.3 } },
+      {
+        name: 'Early mornings',
+        text: '+40% materials gathered and +10% task speed',
+        effects: { gathering: 1.4, taskSpeed: 1.1 },
+      },
     ],
     reward: { herbalism: 1.25 },
     rewardText: '+25% mana from herbs and essence',
@@ -156,7 +159,7 @@ export const PATHS: Path[] = [
     effects: { itemCost: 0.5, xp: 0.75 },
     maxImprovements: 15,
     turns: [
-      { name: 'Masterwork', text: '+25% equipment strength', effects: { equipment: 1.25 } },
+      { name: 'Masterwork', text: '+10% equipment strength', effects: { equipment: 1.1 } },
       { name: 'Good tools', text: '+15% task speed', effects: { taskSpeed: 1.15 } },
     ],
     reward: { itemCost: 0.9 },
@@ -165,9 +168,9 @@ export const PATHS: Path[] = [
   {
     id: 'enchanter',
     name: 'Enchanter',
-    description: 'Enchantments are twice as strong. You can only improve items up to +5.',
+    description: 'Enchantments are 40% stronger. You can only improve items up to +5.',
     rule: 'The same word works on one more of your items.',
-    effects: { enchanting: 2 },
+    effects: { enchanting: 1.4 },
     maxImprovements: 5,
     turns: [
       { name: 'Candlelight', text: 'Candles come twice as fast', effects: { candles: 2 } },
@@ -179,12 +182,12 @@ export const PATHS: Path[] = [
   {
     id: 'archaeologist',
     name: 'Archaeologist',
-    description: 'Leads come twice as fast. Tasks are 10% slower.',
+    description: 'Leads come twice as fast. Magic upgrades give 25% less.',
     rule: 'Each dig that you finish yourself with a lead puts up a building for free. It’s the kind you have fewest of.',
-    effects: { leads: 2, taskSpeed: 0.9 },
+    effects: { leads: 2, magic: 0.75 },
     turns: [
       { name: 'Keen eye', text: 'Luck in digs ×2', effects: { digLuck: 2 } },
-      { name: 'Open trenches', text: '+30% materials gathered', effects: { gathering: 1.3 } },
+      { name: 'Field notes', text: 'Skills gain 10% more XP', effects: { xp: 1.1 } },
     ],
     reward: { leads: 1.15 },
     rewardText: 'Leads come 15% faster',
@@ -199,8 +202,8 @@ export const PATHS: Path[] = [
       { name: 'Longer legs', text: 'Trips are 50% faster again', effects: { trips: 1.5 } },
       {
         name: 'Good company',
-        text: 'The familiars that travel with you learn twice as fast, and skills gain 10% more XP',
-        effects: { learning: 2, xp: 1.1 },
+        text: 'The familiars that travel with you learn twice as fast, and skills gain 5% more XP',
+        effects: { learning: 2, xp: 1.05 },
       },
     ],
     reward: { trips: 1.15 },
@@ -209,11 +212,11 @@ export const PATHS: Path[] = [
   {
     id: 'alchemist',
     name: 'Alchemist',
-    description: 'Potions are 50% stronger. Refining makes 25% less essence.',
+    description: 'Potions are 25% stronger. Refining makes 25% less essence.',
     rule: 'A bottle works in both ways at once, whichever use you pick.',
-    effects: { potions: 1.5, refining: 0.75 },
+    effects: { potions: 1.25, refining: 0.75 },
     turns: [
-      { name: 'Stronger still', text: 'Potions are 50% stronger again', effects: { potions: 1.5 } },
+      { name: 'Stronger still', text: 'Potions are 20% stronger again', effects: { potions: 1.2 } },
       { name: 'Big cauldron', text: 'You brew twice as many potions', effects: { alchemy: 2 } },
     ],
     reward: { potions: 1.1 },
@@ -223,12 +226,12 @@ export const PATHS: Path[] = [
     id: 'runecrafter',
     name: 'Runecrafter',
     description:
-      'You carve 50% more runes and words are twice as strong. Enchantments are half as strong.',
+      'You carve 50% more runes and words are twice as strong. Enchantments are 25% weaker.',
     rule: 'Candles come twice as fast while you’re carving runes.',
-    effects: { runecrafting: 1.5, words: 2, enchanting: 0.5 },
+    effects: { runecrafting: 1.5, words: 2, enchanting: 0.75 },
     turns: [
       { name: 'Loud words', text: 'Words are 50% stronger again', effects: { words: 1.5 } },
-      { name: 'Quick chisel', text: '+15% task speed', effects: { taskSpeed: 1.15 } },
+      { name: 'Quick chisel', text: '+10% task speed', effects: { taskSpeed: 1.1 } },
     ],
     reward: { words: 1.15 },
     rewardText: 'Words are 15% stronger',

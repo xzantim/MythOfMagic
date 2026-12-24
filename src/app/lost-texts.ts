@@ -1,8 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
 import { RUINS } from './archaeology.data';
 import { inText } from './archaeology.service';
-import { RUIN_TEXTS, RUNE_TEXTS, STRAY_TEXTS } from './lore.data';
+import { LostText, RUIN_TEXTS, RUNE_TEXTS, STRAY_TEXTS } from './lore.data';
 import { LoreService } from './lore.service';
+import { MAKERS } from './makers.data';
+import { PrestigeService } from './prestige.service';
 import { LostTextView } from './lost-text-view';
 
 /** Everything that the player has found of those who tried the Waking before them. */
@@ -44,12 +46,22 @@ import { LostTextView } from './lost-text-view';
         } @else if (place.ending) {
           <p class="ending">{{ place.ending }}</p>
         }
+        @if (place.page) {
+          <app-lost-text [text]="place.page" />
+        }
       </section>
     }
   `,
 })
 export class LostTexts {
   protected readonly lore = inject(LoreService);
+  private readonly prestige = inject(PrestigeService);
+
+  /** The last page that the player added to a maker's story, if they have. */
+  private pageOf(ruin: string): LostText | null {
+    const maker = MAKERS.find((each) => each.ruin === ruin);
+    return maker && this.prestige.makersDone().includes(maker.id) ? maker.page : null;
+  }
 
   /** The places where the player has found something. */
   protected readonly places = computed(() => {
@@ -63,6 +75,7 @@ export class LostTexts {
           missing: this.lore.missing(ruin),
           where: `by digging in ${inText(name)}`,
           ending,
+          page: this.pageOf(ruin),
         };
       }),
       ...[
@@ -70,7 +83,7 @@ export class LostTexts {
         { name: 'Here and there', all: STRAY_TEXTS, where: 'as you go about your work' },
       ].map(({ name, all, where }) => {
         const texts = all.filter((text) => strays.includes(text));
-        return { name, texts, missing: all.length - texts.length, where, ending: null };
+        return { name, texts, missing: all.length - texts.length, where, ending: null, page: null };
       }),
     ].filter(({ texts }) => texts.length > 0);
   });

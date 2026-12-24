@@ -75,6 +75,7 @@ export class WayfaringService {
   readonly atHome = computed(() =>
     FAMILIARS.filter(
       ({ id }) =>
+        !this.familiars.resting() &&
         this.familiars.found().includes(id) &&
         !this.familiars.party().some(({ familiar }) => familiar.id === id) &&
         !this.archaeology.helperIds().includes(id) &&

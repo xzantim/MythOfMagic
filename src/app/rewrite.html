@@ -22,6 +22,21 @@
   </div>
   <app-path-turn />
 }
+@if (prestige.currentMaker(); as maker) {
+  <div class="note">
+    <strong>The telling of {{ maker.name }}</strong>
+    <p>{{ maker.description }} {{ maker.rule }}</p>
+    @if (maker.id === 'astronomer') {
+      <p>{{ prestige.isGoodTime() ? 'It’s a good time now.' : 'It isn’t a good time now.' }}</p>
+    }
+    @if (prestige.makersDone().includes(maker.id)) {
+      <p>You have their last page already, so this one is just for fun.</p>
+    } @else {
+      <p>To finish it, reach level {{ makerLevel }} in every skill and then rewrite.</p>
+      <p class="bonus">Reward: a last page for their story. {{ maker.rewardText }}</p>
+    }
+  </div>
+}
 @if (prestige.currentChallenge(); as challenge) {
   <div class="note">
     <strong>Your challenge: {{ challenge.name }}, rank {{ challenge.rank }}</strong>
@@ -125,10 +140,25 @@
       <app-choice-cards
         [choices]="challengeChoices()"
         [done]="challengesMastered()"
-        [(chosen)]="chosenChallenge"
+        [chosen]="chosenChallenge()"
+        (chosenChange)="chooseChallenge($event)"
       />
     } @else {
       <p class="hint">Challenges open at chapter {{ challengesChapter }}.</p>
+    }
+    @if (prestige.knownMakers().length > 0) {
+      <h3>Or tell it their way</h3>
+      <p class="hint">
+        You’ve found what some of the earlier makers left behind. Tell the myth the way one of them
+        did, reach level {{ makerLevel }} in every skill, and you find a last page for their story
+        when you rewrite. It can’t go together with a challenge.
+      </p>
+      <app-choice-cards
+        [choices]="prestige.knownMakers()"
+        [done]="prestige.makersDone()"
+        [chosen]="chosenMaker()"
+        (chosenChange)="chooseMaker($event)"
+      />
     }
     <div class="buttons">
       <button type="button" (click)="confirming.set(false)">Not yet</button>

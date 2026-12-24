@@ -11,6 +11,7 @@ import {
 import { Choice, ChoiceCards } from './choice-cards';
 import { ItemId } from './game.data';
 import { GameService } from './game.service';
+import { MAKER_LEVEL, MakerId } from './makers.data';
 import { PathTurn } from './path-turn';
 import { RaceList } from './race-list';
 import { PATHS, PATHS_CHAPTER, PathId } from './paths.data';
@@ -63,16 +64,35 @@ export class Rewrite {
   protected readonly challengesChapter = CHALLENGES_CHAPTER;
   protected readonly challengeLevel = CHALLENGE_LEVEL;
   protected readonly chosenChallenge = signal<ChallengeId | null>(null);
+  protected readonly makerLevel = MAKER_LEVEL;
+  protected readonly chosenMaker = signal<MakerId | null>(null);
   /** The item that the player wants to keep, if they have that perk. */
   protected readonly heirloom = signal<ItemId | null>(null);
   /** True after the first tap on Rewrite, so that one stray tap can't end the run. */
   protected readonly confirming = signal(false);
 
+  /** A telling can have a challenge or go the way of a maker, so choosing one drops the other. */
+  protected chooseChallenge(id: ChallengeId | null): void {
+    this.chosenChallenge.set(id);
+    if (id) this.chosenMaker.set(null);
+  }
+
+  protected chooseMaker(id: MakerId | null): void {
+    this.chosenMaker.set(id);
+    if (id) this.chosenChallenge.set(null);
+  }
+
   protected rewrite(): void {
-    this.game.rewrite(this.chosenPath(), this.chosenChallenge(), this.heirloom());
+    this.game.rewrite(
+      this.chosenPath(),
+      this.chosenChallenge(),
+      this.heirloom(),
+      this.chosenMaker(),
+    );
     this.heirloom.set(null);
     this.chosenChallenge.set(null);
     this.chosenPath.set(null);
+    this.chosenMaker.set(null);
     this.confirming.set(false);
   }
 }

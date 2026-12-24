@@ -45,9 +45,12 @@ export class FamiliarService {
   readonly secondId = computed(() =>
     this.perks.has('secondFamiliar') ? this.chosenSecond() : null,
   );
+  /** Whether they all stay at home and don't help, as they do in Nan Aldery's telling. */
+  readonly resting = signal(false);
   /** Everyone who travels with the player, and how much of their bonus counts. */
   readonly party = computed(() => {
     const party: { familiar: Familiar; share: number }[] = [];
+    if (this.resting()) return party;
     const add = (wanted: FamiliarId | null, share: number) => {
       const familiar = FAMILIARS.find(({ id }) => id === wanted);
       if (familiar) party.push({ familiar, share });

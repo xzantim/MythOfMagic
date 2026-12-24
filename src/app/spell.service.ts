@@ -82,7 +82,9 @@ export class SpellService {
   }
 
   save(): SpellData {
-    return { known: this.knownIds(), tried: this.tried(), rest: this.rest(), self: this.self() };
+    // In the order of the book, which is how load() reads them.
+    const known = this.known().map(({ id }) => id);
+    return { known, tried: this.tried(), rest: this.rest(), self: this.self() };
   }
 
   /** Reads a save. Older ones have nothing here. */

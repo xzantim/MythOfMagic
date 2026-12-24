@@ -30,6 +30,8 @@ import { QuestService } from './quest.service';
 import { RITUALS } from './rituals.data';
 import { STORES } from './storage.data';
 import { SCHOOLS, STUDIES } from './studies.data';
+import { DreamFighter } from './dream-fighter.service';
+import { DreamService } from './dream.service';
 import { SpellCaster } from './spell-caster.service';
 import { SpellService } from './spell.service';
 import { SPELLS } from './spells.data';
@@ -127,6 +129,8 @@ describe('Random play', () => {
       const perks = TestBed.inject(PerkService);
       const planner = TestBed.inject(QuestPlanner);
       const caster = TestBed.inject(SpellCaster);
+      const dreams = TestBed.inject(DreamService);
+      const fighter = TestBed.inject(DreamFighter);
       const spells = TestBed.inject(SpellService);
       const prestige = TestBed.inject(PrestigeService);
       const quests = TestBed.inject(QuestService);
@@ -214,6 +218,15 @@ describe('Random play', () => {
         () => caster.attempt(pick(SPELLS).runes),
         () => caster.attempt(pick(['PPP', 'WWWW', 'MMMMM'])),
         () => withAny(spells.known(), (spell) => caster.cast(spell)),
+        () => {
+          dreams.leave();
+          withAny(dreams.open(), (dream) => fighter.face(dream, dream.weakness));
+        },
+        () => {
+          dreams.cast(pick(['shield', 'strike', 'calm']));
+          // A fight only goes on while the game is open.
+          for (let second = 0; second < 5; second++) vi.advanceTimersByTime(1_000);
+        },
         () => withAny(spells.known(), ({ id }) => spells.chooseSelf(id)),
         () => withAny(quests.board(), (id) => planner.accept(id)),
         () => withAny(planner.ready(), (id) => planner.finish(id)),
@@ -297,6 +310,7 @@ describe('Random play', () => {
         'wayfaring',
         'archaeology',
         'spells',
+        'dreams',
       ]) {
         expect(after[part], part).toEqual(before[part]);
       }

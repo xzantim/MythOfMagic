@@ -37,6 +37,7 @@ export type Paint =
   | 'leaf'
   | 'gold'
   | 'paper'
+  | 'ink'
   | 'night'
   | 'shine'
   // The same colours, but for a line instead of a filled shape.

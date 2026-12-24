@@ -446,6 +446,19 @@ export const TUTORIAL: TutorialStep[] = [
     }),
   },
   {
+    id: 'dreams',
+    title: 'Bad dreams',
+    text: [
+      'Most of the ruins have a bad dream that still walks about at night, and you can try to see it off here. The fight takes about a minute. It goes by itself, but you do better if you cast at the right moments.',
+      'Each dream has a weakness: a potion, a word and a familiar that help against it. You lose nothing if it beats you, so you can always try again.',
+    ],
+    advice: () => ({
+      text: '',
+      place: { tab: 'Explore', areas: { exploreArea: 'dreams' } },
+      target: 'area.dreams',
+    }),
+  },
+  {
     id: 'progress',
     title: 'Your progress',
     text: [

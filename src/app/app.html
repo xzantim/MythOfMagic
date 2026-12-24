@@ -218,8 +218,11 @@
 }
 
 <app-celebrations />
-<app-wandering-wisp />
-<app-moment-card />
+<!-- These could cover the buttons of a fight, where every second counts. -->
+@if (!dreams.isFighting()) {
+  <app-wandering-wisp />
+  <app-moment-card />
+}
 <app-examine-card />
 <app-tutorial />
 <app-floating-notes />

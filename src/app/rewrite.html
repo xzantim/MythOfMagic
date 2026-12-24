@@ -8,22 +8,22 @@
 </p>
 
 @if (prestige.currentPath(); as path) {
-  <p>
-    You took the <strong>{{ path.name }}</strong> path for this telling. {{ path.description }}
-  </p>
+  <div class="note">
+    <strong>Your path: {{ path.name }}</strong>
+    <p>{{ path.description }}</p>
+  </div>
 }
 @if (prestige.currentChallenge(); as challenge) {
-  <p>
-    You are attempting rank {{ challenge.rank }} of the
-    <strong>{{ challenge.name }}</strong> challenge.
-    {{ challenge.description }}
+  <div class="note">
+    <strong>Your challenge: {{ challenge.name }}, rank {{ challenge.rank }}</strong>
+    <p>{{ challenge.description }}</p>
     @if (challengesMastered().includes(challenge.id)) {
-      You have finished every rank already, so this one is just for fun.
+      <p>You have finished every rank already, so this one is just for fun.</p>
     } @else {
-      Reach level {{ challengeLevel }} in every skill and then rewrite to finish it. Your reward:
-      {{ challenges.rewardText(challenge, challenge.rank) }}.
+      <p>To finish it, reach level {{ challengeLevel }} in every skill and then rewrite.</p>
+      <p class="bonus">Reward: {{ challenges.rewardText(challenge, challenge.rank) }}</p>
     }
-  </p>
+  </div>
 }
 
 @if (!game.canRewrite()) {

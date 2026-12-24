@@ -22,8 +22,7 @@ import { GameService } from './game.service';
     progress {
       flex: 1;
       min-width: 3rem;
-      height: 0.375rem;
-      accent-color: #cfa8ff;
+      color: var(--bonus);
     }
     button {
       flex: none;

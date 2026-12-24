@@ -18,7 +18,7 @@ const MATERIALS_SHOWN = 4;
       margin: 0.75rem;
       padding: 1rem;
       border: 1px solid var(--accent);
-      border-radius: 6px;
+      border-radius: var(--radius);
       background: var(--surface);
       font-variant-numeric: tabular-nums;
     }

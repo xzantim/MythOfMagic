@@ -16,8 +16,11 @@ const LINES_SHOWN = 5;
   styles: `
     :host {
       display: block;
-      padding-top: 0.25rem;
+      /* At the bottom of the card, so the prices of two cards side by side line up. */
+      margin-top: auto;
+      padding-top: 0.375rem;
       border-top: 1px solid var(--line);
+      color: var(--text);
     }
     span {
       display: block;

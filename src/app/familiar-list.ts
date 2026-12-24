@@ -30,13 +30,9 @@ import { GameService } from './game.service';
     .unknown .picture {
       filter: brightness(0) invert(0.35);
     }
-    .card {
-      box-sizing: border-box;
-    }
     div.card {
       border: 1px dashed var(--line);
-      border-radius: 6px;
-      text-align: center;
+      border-radius: var(--radius);
     }
     .later {
       color: var(--muted);

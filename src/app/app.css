@@ -9,6 +9,7 @@
 header {
   position: relative;
   padding: 1.5rem 1rem;
+  background: linear-gradient(#26173d, var(--background));
   text-align: center;
 }
 
@@ -57,7 +58,7 @@ nav {
   padding: 0 0.375rem;
   border-radius: 999px;
   background: var(--accent);
-  color: #000000;
+  color: var(--on-accent);
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -76,6 +77,17 @@ nav {
 .tab.active {
   border-color: var(--accent);
   background: var(--chosen);
+}
+
+nav .tab {
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+}
+
+nav .tab.active {
+  background: var(--chosen);
+  color: var(--text);
 }
 
 .active-task {
@@ -108,7 +120,6 @@ nav {
 
 .active-task progress {
   width: 100%;
-  accent-color: var(--accent);
 }
 
 /* Resources take 1/4 of the width and the tab's content takes 3/4. */
@@ -195,11 +206,20 @@ footer p {
   }
 
   header {
-    padding: 0.6875rem 1rem;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+
+  .settings {
+    right: 0.25rem;
+    border: none;
+    background: none;
+    color: var(--muted);
   }
 
   h1 {
-    font-size: 1.375rem;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
   }
 
   nav {
@@ -224,22 +244,26 @@ footer p {
     border: none;
     border-top: 2px solid transparent;
     border-radius: 0;
-    background: none;
-    color: var(--muted);
-    font-size: clamp(0.625rem, 2.9vw, 0.75rem);
+    font-size: clamp(0.625rem, 3.1vw, 0.75rem);
   }
 
   nav .tab.active {
-    background: linear-gradient(to bottom, var(--chosen), transparent);
+    border-top-color: var(--accent);
+    background: none;
     color: var(--accent);
   }
 
-  /* On the corner of the icon, so the tab keeps its size. */
+  /* Only a dot on the corner of the icon. The word is still there for screen readers. */
   .new {
     position: absolute;
-    top: 0.25rem;
-    right: 0.125rem;
-    font-size: 0.625rem;
+    top: 0.5rem;
+    left: calc(50% + 0.625rem);
+    width: 0.5rem;
+    height: 0.5rem;
+    padding: 0;
+    overflow: hidden;
+    text-indent: 1rem;
+    white-space: nowrap;
   }
 
   app-ritual-bar,
@@ -251,7 +275,7 @@ footer p {
     display: flex;
     gap: 0.5rem;
     align-items: baseline;
-    padding: 0.375rem 1rem;
+    padding: 0.375rem 0.75rem 0;
     font-variant-numeric: tabular-nums;
   }
 
@@ -278,8 +302,9 @@ footer p {
   .active-task {
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: 0;
-    min-height: 3.75rem;
-    padding-block: 0.375rem;
+    min-height: 3.5rem;
+    padding: 0.25rem 0.75rem 0.5rem;
+    border-top: none;
   }
 
   .task-reward {
@@ -289,8 +314,7 @@ footer p {
   .active-task progress {
     grid-row: 3;
     grid-column: 1 / -1;
-    height: 0.5rem;
-    margin-top: 0.25rem;
+    margin-top: 0.375rem;
   }
 
   .active-task button {
@@ -299,7 +323,7 @@ footer p {
   }
 
   aside {
-    padding-block: 0;
+    padding: 0 0.75rem;
   }
 
   .panel-button {
@@ -309,6 +333,7 @@ footer p {
     width: 100%;
     padding: 0;
     border: none;
+    border-radius: 0;
     background: none;
     color: var(--muted);
     font-size: 0.875rem;

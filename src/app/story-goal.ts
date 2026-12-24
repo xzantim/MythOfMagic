@@ -17,7 +17,6 @@ import { TOTALS } from './totals.service';
     }
     progress {
       width: 100%;
-      accent-color: var(--accent);
     }
   `,
   template: `

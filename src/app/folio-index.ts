@@ -13,11 +13,11 @@ import { PrestigeService } from './prestige.service';
     @if (prestige.rewrites() === 0) {
       <p class="hint">Rewrite the myth to earn your first folios.</p>
     } @else {
+      <p class="hint">Folios buy permanent upgrades, which work straight away.</p>
       <p class="hint">
-        Everything here is permanent and works as soon as you buy it. The skill XP you earn in a
-        telling decides how many words it is worth. You can keep up to
-        {{ prestige.foliosKept() }} of them as folios, and the rest become footnotes for your
-        studies. Some deeds give folios too.
+        The skill XP you earn in a telling is worth words. The first
+        {{ prestige.foliosKept() }} become folios, and the rest are footnotes for your studies. Some
+        deeds give folios too.
       </p>
       <div class="cards">
         @for (unlock of unlocks; track unlock.id) {

@@ -12,11 +12,6 @@ import { LEVELS_PER_WISDOM, PERKS } from './perks.data';
     }
     .cards {
       margin-top: 0.75rem;
-      color: #f4edde;
-    }
-    .learned {
-      opacity: 1;
-      cursor: default;
     }
     .buttons {
       display: flex;
@@ -28,10 +23,11 @@ import { LEVELS_PER_WISDOM, PERKS } from './perks.data';
   template: `
     <h2>Perks: {{ perks.wisdom() }} wisdom to spend</h2>
     <p class="hint">
-      Every {{ levels }} mastery levels, in any materials, earn you a point of wisdom. The next one
-      is {{ perks.levelsToNext() }} levels away. The harder ranks of challenges give wisdom too.
-      Perks last through every rewrite, and once after each one you can take your wisdom back and
-      choose again.
+      You earn a point of wisdom for every {{ levels }} mastery levels, with
+      {{ perks.levelsToNext() }} to go until the next. Challenges give wisdom too.
+    </p>
+    <p class="hint">
+      Perks are permanent. After each rewrite you can take your wisdom back once and choose again.
       @if (challenges.wisdom() % 1 > 0) {
         You also have half a point from a challenge. One more rank makes it whole.
       }
@@ -43,7 +39,6 @@ import { LEVELS_PER_WISDOM, PERKS } from './perks.data';
           type="button"
           class="card"
           [class.active]="learned"
-          [class.learned]="learned"
           [disabled]="!perks.canLearn(perk)"
           (click)="perks.learn(perk)"
         >

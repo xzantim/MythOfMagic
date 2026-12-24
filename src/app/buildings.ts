@@ -10,6 +10,7 @@ import { ViewState } from './view-state';
   selector: 'app-buildings',
   template: `
     <app-switch
+      areas
       label="Kind of building"
       [options]="game.buildingLines"
       [(value)]="view.buildingLine"

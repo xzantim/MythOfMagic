@@ -16,7 +16,7 @@ export function formatAmount(value: number): string {
     if (value >= size) return (Math.floor((value / size) * 100) / 100).toFixed(2) + letter;
   }
   // Small numbers need decimals, because a building can make 0.015 a second.
-  const maximumFractionDigits = value >= 1_000 ? 0 : value >= 10 ? 1 : 3;
+  const maximumFractionDigits = value >= 1_000 ? 0 : value >= 10 ? 1 : value >= 1 ? 2 : 3;
   return value.toLocaleString('en', { maximumFractionDigits });
 }
 

@@ -14,6 +14,6 @@ p {
 }
 
 .danger {
-  border-color: #ff8a8a;
-  background: #7a1f2b;
+  border-color: var(--warning);
+  background: #5c1c22;
 }

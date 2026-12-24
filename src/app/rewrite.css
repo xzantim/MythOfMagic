@@ -3,6 +3,10 @@ p {
   margin: 0 0 0.75rem;
 }
 
+.note p {
+  margin: 0.25rem 0 0;
+}
+
 h2:not(:first-child) {
   margin-top: 2rem;
 }
@@ -49,15 +53,12 @@ ol li {
   gap: 0.125rem;
   padding: 0.625rem 0.75rem;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 ol span {
   color: var(--muted);
-}
-
-.open {
-  border-color: var(--accent);
 }
 
 .open strong {

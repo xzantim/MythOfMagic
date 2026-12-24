@@ -43,6 +43,13 @@ const READY_SHOWN = 4;
               <app-picture class="well" [of]="upgrade.id" />
               <span class="card-name">Empower {{ upgrade.name }}</span>
             </span>
+            <span class="gives">
+              <span class="caption">You get</span>
+              <span>
+                +{{ game.output(upgrade) * game.owned()[upgrade.id] | amount }}
+                {{ names[upgrade.produces] }}/s
+              </span>
+            </span>
             <span>All {{ game.owned()[upgrade.id] }} make twice as much</span>
             <app-cost [cost]="next.cost" />
           </button>
@@ -70,9 +77,14 @@ const READY_SHOWN = 4;
             <app-picture class="well" [of]="upgrade.id" />
             <span class="card-name">{{ upgrade.name }} ({{ game.owned()[upgrade.id] }})</span>
           </span>
-          <span>+{{ game.output(upgrade) | amount }} {{ names[upgrade.produces] }}/s each</span>
+          <span class="gives">
+            <span class="caption">You get</span>
+            <span>
+              +{{ game.output(upgrade) * plan.count | amount }} {{ names[upgrade.produces] }}/s
+            </span>
+          </span>
           @if (view.buyAmount() !== '1') {
-            <span class="bonus">
+            <span>
               Buy {{ plan.count }}
               @if (view.buyAmount() === 'double' && game.untilEmpowerment(upgrade); as needed) {
                 of the {{ needed }} to double

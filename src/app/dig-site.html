@@ -103,7 +103,7 @@
           [disabled]="archaeology.leads() === 0"
           (click)="start(true)"
         >
-          Dig with a lead
+          Dig with a lead (1 lead)
         </button>
         <button
           type="button"
@@ -120,6 +120,10 @@
           </button>
         }
       </div>
+      <p class="hint">
+        A dig without a lead costs nothing. You get Archaeology XP and whatever you find: shards,
+        materials, blueprint pages and artefacts.
+      </p>
       <p class="hint">
         With a lead there’s more in the ground, and you get twice the XP and twice the luck. The
         crew can use your leads for you, but they find less than you would.
@@ -199,8 +203,13 @@
             <span class="card-name">{{ device.name }} ({{ rank }}/{{ deviceRanks }})</span>
           </span>
           <span>{{ device.description }}</span>
-          <span class="bonus">
-            +{{ device.step | percent }} {{ device.text }} for each rank, for good
+          <span class="gives">
+            <span class="caption">You get</span>
+            <span>
+              +{{ device.step | percent }} {{ device.text }}
+              {{ rank < deviceRanks ? 'for good' : 'each rank, for good' }}
+            </span>
+            <span class="now">+{{ device.step * rank | percent }} so far</span>
           </span>
           <progress aria-hidden="true" [value]="rank" [max]="deviceRanks"></progress>
           @if (rank < deviceRanks) {

@@ -2,12 +2,13 @@ import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { PrestigeService } from './prestige.service';
-import { MAX_STUDY_LEVEL, STUDIES, SCHOOLS } from './studies.data';
+import { MAX_STUDY_LEVEL, PACT_FACTOR, SCHOOLS, STUDIES, STUDY_STEP } from './studies.data';
 import { PictureComponent } from './picture';
+import { Price } from './price';
 
 /** The Studies area: levels to buy with footnotes, and the pacts with schools. */
 @Component({
-  imports: [AmountPipe, DecimalPipe, PercentPipe, PictureComponent],
+  imports: [AmountPipe, DecimalPipe, PercentPipe, PictureComponent, Price],
   selector: 'app-study-cards',
   styles: `
     .buttons,
@@ -89,10 +90,21 @@ import { PictureComponent } from './picture';
                   {{ study.name }} ({{ prestige.studies()[study.id] }}/{{ maxLevel }})
                 </span>
               </span>
-              <span>Now +{{ prestige.studyBonus(study) | percent }} {{ study.text }}</span>
-              <span>
-                {{ cost === null ? 'Complete' : cost + (cost === 1 ? ' footnote' : ' footnotes') }}
+              <span class="gives">
+                <span class="caption">You get</span>
+                <span>
+                  +{{ step * (pact ? pactFactor : 1) | percent }} {{ study.text }}
+                  @if (cost === null) {
+                    each level
+                  }
+                </span>
+                <span class="now">+{{ prestige.studyBonus(study) | percent }} so far</span>
               </span>
+              @if (cost === null) {
+                <span>Complete</span>
+              } @else {
+                <app-price [amount]="cost" [have]="prestige.footnotes()" one="footnote" />
+              }
             </button>
           }
         </div>
@@ -103,6 +115,8 @@ import { PictureComponent } from './picture';
 export class StudyCards {
   protected readonly prestige = inject(PrestigeService);
   protected readonly maxLevel = MAX_STUDY_LEVEL;
+  protected readonly step = STUDY_STEP;
+  protected readonly pactFactor = PACT_FACTOR;
   /** The schools, each with its studies. */
   protected readonly schools = computed(() =>
     SCHOOLS.map((school) => ({

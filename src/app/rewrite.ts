@@ -17,10 +17,11 @@ import { PrestigeService } from './prestige.service';
 import { PerkService } from './perk.service';
 import { StoryService } from './story.service';
 import { PictureComponent } from './picture';
+import { Price } from './price';
 
 /** The Rewrite area: the seals, the button that starts a new run, and the glyph shop. */
 @Component({
-  imports: [AmountPipe, ChoiceCards, PictureComponent],
+  imports: [AmountPipe, ChoiceCards, PictureComponent, Price],
   selector: 'app-rewrite',
   styleUrl: './rewrite.css',
   templateUrl: './rewrite.html',

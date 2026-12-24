@@ -58,6 +58,7 @@ import { PictureComponent } from './picture';
         Rituals: {{ candles() }} of {{ prestige.maxCandles() }} candles{{
           minutesToCandle() === null ? '' : ', next in ' + minutesToCandle() + 'm'
         }}
+        <small>One candle each, for {{ minutes(prestige.ritualLength()) }} minutes.</small>
       </p>
       <div role="group" aria-label="Rituals">
         @for (ritual of rituals; track ritual.id) {

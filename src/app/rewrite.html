@@ -192,9 +192,16 @@
             {{ boost.name }} ({{ prestige.boosts()[boost.id] }}/{{ maxRank }})
           </span>
         </span>
-        <span>{{ boost.description }}</span>
-        <span>Now ×{{ prestige.multipliers()[boost.id] | amount }}</span>
-        <span>{{ cost === null ? 'Complete' : cost + (cost === 1 ? ' glyph' : ' glyphs') }}</span>
+        <span class="gives">
+          <span class="caption">You get</span>
+          <span>{{ boost.description }}</span>
+          <span class="now">×{{ prestige.multipliers()[boost.id] | amount }} so far</span>
+        </span>
+        @if (cost === null) {
+          <span>Complete</span>
+        } @else {
+          <app-price [amount]="cost" [have]="prestige.glyphs()" one="glyph" />
+        }
       </button>
     }
   </div>

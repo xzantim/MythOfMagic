@@ -174,7 +174,8 @@ import { Trip, WayfaringService } from './wayfaring.service';
             </select>
           </label>
           <p class="hint">
-            Brings: {{ place().brings.toLowerCase() }}.
+            Costs nothing. Brings {{ place().brings.toLowerCase() }}, now about
+            <span class="bonus">{{ expected() }}</span>.
             @if (likes(place())) {
               <span class="bonus">{{ familiar()?.name }} knows the way: +50%.</span>
             }
@@ -232,6 +233,10 @@ export class WayfaringPanel {
       this.open().find((place) => this.likes(place)) ??
       this.open()[0],
   );
+  protected readonly expected = computed(() => {
+    const familiar = this.familiar();
+    return familiar ? this.game.expectedFinds(familiar, this.place(), this.hours()) : '';
+  });
   /** What the next levels bring. */
   protected readonly nextUp = computed(() => {
     const place = PLACES.find(({ level }) => level > this.wayfaring.level());

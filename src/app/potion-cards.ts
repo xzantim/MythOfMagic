@@ -1,21 +1,20 @@
 import { PercentPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
-import { FAMILIES, RESOURCE_NAMES } from './game.data';
+import { Cost } from './cost';
+import { Amounts, FAMILIES, RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
-import { POTIONS, POTION_USES, potionBonus } from './potions.data';
+import { OlderTiers } from './older-tiers';
+import { POTIONS, POTION_USES, Potion, PotionUse, potionBonus } from './potions.data';
 import { PotionService } from './potion.service';
 import { Switch } from './switch';
 import { TimePipe } from './time.pipe';
 import { Batch, ViewState } from './view-state';
 import { PictureComponent } from './picture';
 
-/** How many tiers of a potion to choose from. Weaker ones only add clutter. */
-const TIERS_SHOWN = 3;
-
 /** The Potions area of the Magic tab: what is working now, and what the player could use. */
 @Component({
-  imports: [AmountPipe, PercentPipe, PictureComponent, Switch, TimePipe],
+  imports: [AmountPipe, Cost, OlderTiers, PercentPipe, PictureComponent, Switch, TimePipe],
   selector: 'app-potion-cards',
   styles: `
     /* A shelf with a place for each kind of potion. */
@@ -75,13 +74,13 @@ const TIERS_SHOWN = 3;
       One tonic, one oil and one tincture can work at the same time. Each bottle lasts
       {{ potions.bottleSeconds() / 60 }} minutes, and you can stack up to 12 hours of the same one.
     </p>
-    <app-switch label="Kind of potion" [options]="choices" [(value)]="view.family" />
     <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
     <div class="cards">
       @for (potion of shown(); track potion.id) {
-        @for (use of uses(); track use.id) {
+        @for (use of usesOf(potion); track use.id) {
           @let isActive = potions.isActive(potion, use);
           @let isFull = potions.room(potion, use) < 1;
+          @let bottles = game.bottlesToUse(potion, use, times());
           <button
             type="button"
             class="card"
@@ -94,7 +93,13 @@ const TIERS_SHOWN = 3;
               <span class="card-name">{{ names[potion.id] }}</span>
             </span>
             <span>{{ use.name }}</span>
-            <span class="bonus">+{{ bonus(use, potion.tier) | percent }} {{ use.text }}</span>
+            <span class="gives">
+              <span class="caption">You get</span>
+              <span>
+                +{{ bonus(use, potion.tier) | percent }} {{ use.text }} for
+                {{ (isFull ? 1 : bottles) * potions.bottleSeconds() | time }}
+              </span>
+            </span>
             @if (isFull) {
               <span>That’s 12 hours’ worth already</span>
             } @else if (!isActive && potions.active()[potion.family.id]; as other) {
@@ -104,14 +109,16 @@ const TIERS_SHOWN = 3;
               <span>In stock</span>
               <span>{{ floor(game.amounts()[potion.id]) | amount }}</span>
             </span>
+            @if (!isFull) {
+              <app-cost [cost]="bottleCost(potion, bottles)" />
+            }
           </button>
         }
       } @empty {
-        <p class="hint">
-          None in stock. Brew some with your Alchemy skill, under Brew on the Gather tab.
-        </p>
+        <p class="hint">None in stock. You can brew some under Alchemy on the Gather tab.</p>
       }
     </div>
+    <app-older-tiers [count]="older()" />
   `,
 })
 export class PotionCards {
@@ -124,7 +131,6 @@ export class PotionCards {
   protected readonly kinds = { plants: 'Tonic', wood: 'Oil', metals: 'Tincture' };
   /** The pictures for the places where no potion is working. */
   protected readonly samples = { plants: 'tonic1', wood: 'oil1', metals: 'tincture1' } as const;
-  protected readonly choices = FAMILIES.map(({ id }) => ({ id, name: `${this.kinds[id]}s` }));
   protected readonly batches: { id: Batch; name: string }[] = [
     { id: '1', name: '×1' },
     { id: '10', name: '×10' },
@@ -134,17 +140,36 @@ export class PotionCards {
   protected readonly times = computed(() =>
     this.view.batch() === 'max' ? Infinity : Number(this.view.batch()),
   );
-  protected readonly uses = computed(() =>
-    POTION_USES.filter(({ family }) => family === this.view.family()),
+  /** The bottles that the player has, the strongest first. Tonics, oils and tinctures share the list. */
+  private readonly inStock = computed(() =>
+    POTIONS.filter(({ id }) => this.game.amounts()[id] >= 1).sort((a, b) => b.tier - a.tier),
   );
-  /** The best tiers that the player has a bottle of, the strongest first. */
+  /** The best of each kind. Weaker ones only add clutter. */
+  private readonly best = computed(() =>
+    this.inStock().filter(
+      (potion, index, all) => all.findIndex(({ family }) => family === potion.family) === index,
+    ),
+  );
+  /** Those, and the ones that are working, or everything if the player asks for that. */
   protected readonly shown = computed(() =>
-    POTIONS.filter(
-      ({ id, family }) => family.id === this.view.family() && this.game.amounts()[id] >= 1,
-    )
-      .reverse()
-      .slice(0, TIERS_SHOWN),
+    this.view.showOlder()
+      ? this.inStock()
+      : this.inStock().filter(
+          (potion) =>
+            this.best().includes(potion) ||
+            this.potions.active()[potion.family.id]?.potion === potion,
+        ),
   );
+  protected readonly older = computed(() => this.inStock().length - this.best().length);
+
+  /** A template can't build an object with a name that it works out, so this does it. */
+  protected bottleCost({ id }: Potion, bottles: number): Amounts {
+    return { [id]: bottles };
+  }
+
+  protected usesOf({ family }: Potion): PotionUse[] {
+    return POTION_USES.filter((use) => use.family === family.id);
+  }
 
   protected readonly floor = Math.floor;
 }

@@ -118,7 +118,10 @@ import { PictureComponent } from './picture';
           </span>
         </p>
         <app-cost [cost]="circle.cost" />
-        <p class="bonus">{{ circle.rewardText }}, for good</p>
+        <p class="gives">
+          <span class="caption">You get</span>
+          <span>{{ circle.rewardText }}, for good</span>
+        </p>
         <button
           type="button"
           class="special"
@@ -152,7 +155,10 @@ import { PictureComponent } from './picture';
               <span>{{ gift.text }}</span>
               <span class="bonus">{{ giftReward }}</span>
             } @else {
-              <span class="bonus">{{ giftReward }}, for good</span>
+              <span class="gives">
+                <span class="caption">You get</span>
+                <span>{{ giftReward }}, for good</span>
+              </span>
               <app-cost [cost]="gift.cost" />
             }
           </button>
@@ -169,6 +175,10 @@ import { PictureComponent } from './picture';
           </span>
         </p>
         <app-cost [cost]="wakingCost" />
+        <p class="gives">
+          <span class="caption">You get</span>
+          <span>{{ awake.rewardText }}, for good</span>
+        </p>
         <button type="button" class="special" [disabled]="!game.canWake()" (click)="game.wake()">
           Perform the Waking
         </button>

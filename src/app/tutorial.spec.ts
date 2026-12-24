@@ -4,6 +4,7 @@ import { CharacterService, percentText } from './character.service';
 import { FeedbackService } from './feedback.service';
 import { GameService } from './game.service';
 import { PrestigeService } from './prestige.service';
+import { QuestPlanner } from './quest-planner.service';
 import { TUTORIAL } from './tutorial.data';
 import { TutorialService } from './tutorial.service';
 import { ViewState } from './view-state';
@@ -34,7 +35,7 @@ describe('New player screens', () => {
     await fixture.whenStable();
     button('Start the tutorial').click();
     await fixture.whenStable();
-    expect(card()).toContain('The book');
+    expect(card()).toContain('How it starts');
 
     TestBed.inject(TutorialService).offer();
     game.amounts.update((amounts) => ({ ...amounts, mana: 15 }));
@@ -102,6 +103,29 @@ describe('New player screens', () => {
     view.family.set('wood');
     view.processingArea.set('refine');
     expect(tutorial.advice()?.target).toBe('area.process');
+  });
+
+  it('should wait until the player has taken on a quest', async () => {
+    const { fixture, game } = await open();
+    const tutorial = TestBed.inject(TutorialService);
+    const view = TestBed.inject(ViewState);
+    const planner = TestBed.inject(QuestPlanner);
+    tutorial.start();
+    view.tutorialStep.set('quests');
+    view.activeTab.set('Explore');
+    view.exploreArea.set('dig');
+    expect(tutorial.advice()?.target).toBe('area.quests');
+    view.exploreArea.set('quests');
+    expect(tutorial.advice()?.text).toContain('The first quests come once');
+
+    game.amounts.update((amounts) => ({ ...amounts, mana: 1_000, plank1: 100, bar1: 100 }));
+    game.craft(game.items.find(({ id }) => id === 'staff1')!);
+    planner.update();
+    expect(tutorial.advice()?.text).toBe('Pick a quest and tap Take it on.');
+    await fixture.whenStable();
+    planner.accept(planner.offers()[0].quest.id);
+    await fixture.whenStable();
+    expect(tutorial.step().id).toBe('progress');
   });
 
   it('should let the player step through all of it', async () => {

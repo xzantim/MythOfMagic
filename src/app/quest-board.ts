@@ -198,7 +198,7 @@ import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
       </section>
 
       <h3>People who need help</h3>
-      <div class="quests">
+      <div class="quests" data-tour="quest-offers">
         @for (each of planner.offers(); track each.quest.id) {
           <article>
             <div class="card-top">

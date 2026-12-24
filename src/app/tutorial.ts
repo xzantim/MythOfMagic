@@ -5,6 +5,15 @@ import { ViewState } from './view-state';
 /** How often to look where the target is. It can move, or only appear once a tab has opened. */
 const LOOK_MS = 200;
 
+/**
+ * Finds what the card talks about. Phones have another button for some things, and then the page
+ * has both and hides one, so this takes the first that the player can see.
+ */
+function find(name: string): Element | null {
+  const all = [...document.querySelectorAll(`[data-tour="${name}"]`)];
+  return all.find((each) => each.getClientRects().length > 0) ?? all[0] ?? null;
+}
+
 /** The card of the tutorial. It also puts a ring around what the card talks about. */
 @Component({
   selector: 'app-tutorial',
@@ -97,14 +106,14 @@ const LOOK_MS = 200;
       <section aria-label="Tutorial">
         <h2>Welcome to Myth of Magic</h2>
         <p>
-          There’s a ritual in your book, and you won’t rest until you’ve performed it. That’s a long
-          way off.
+          You’ve found an old book with a ritual in it, and you want to perform it. To get strong
+          enough, you’ll gather materials, make magic, build, craft and explore old ruins.
         </p>
         <p>
-          The tutorial shows you around while you play, as far as your first building, your first
-          piece of equipment and your first dig. That takes about ten minutes.
+          The tutorial introduces the story and shows you how everything works while you play. It
+          takes about 15 minutes, and you keep everything you make.
         </p>
-        <p>If you’ve played before, you can skip it. You can always start it from Settings.</p>
+        <p>You can also skip it, and start it later from Settings.</p>
         <div class="buttons">
           <button type="button" (click)="tutorial.stop()">Skip</button>
           <button type="button" class="special" (click)="tutorial.start()">Show me around</button>
@@ -187,7 +196,7 @@ export class Tutorial {
 
     const name =
       this.tutorial.isOn() && !this.view.tutorialHidden() && this.tutorial.advice()?.target;
-    this.mark(name ? document.querySelector(`[data-tour="${name}"]`) : null);
+    this.mark(name ? find(name) : null);
   }
 
   /** Puts the ring around an element, and takes it off the last one. The ring is in styles.css. */

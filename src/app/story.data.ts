@@ -28,7 +28,7 @@ export const PROLOGUE = [
   'Those two pages hold a ritual. On the left are nine circles, one inside another, each drawn finer than the last. On the right is a list of what you’d need, in writing so small it hurts your eyes. The only part you can read is the title: the Waking.',
   'You only meant to glance at it. When you looked up, the candle had burned out, it was light outside, and you’d drawn the first circle on the kitchen table in flour.',
   'Since then you’ve put the book in a drawer, on top of the wardrobe, and once in a neighbour’s shed. Each time you went back for it within the hour.',
-  'You haven’t the strength for a thing like that, and you don’t own a single item on the list. You’re going to do it anyway. It seems to have been decided, though you can’t remember deciding it.',
+  'You aren’t nearly strong enough for a thing like that, and you can’t even read what it needs. You’re going to do it anyway. It seems to have been decided, though you can’t remember deciding it.',
   'The wisp has woken up and is tugging at your sleeve. It seems to want herbs.',
 ];
 
@@ -62,7 +62,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'Under the washing',
     goal: { total: 'dug', amount: 5 },
     text: [
-      'There has always been a green hump behind the kiln. You’d hung your washing on it for years before the prop went through the roof.',
+      'There has always been a green hump behind the kiln, and for years you’ve hung your washing over it. Then one windy day the washing pole sinks straight through the grass, and you find that the hump has a roof.',
       'It’s a house, a low one, with turf on top. You go in with a trowel and a jam jar for the small things. There’s a table under all that earth, about the size of yours, with a circle on it. This one has been burned into the wood.',
       'The wisp won’t come further than the doorstep. When you hold the lamp up to see why, there’s another wisp on the wall, painted, with the date scratched under it. You work it out twice on your fingers. It’s eleven hundred years ago last Tuesday.',
     ],
@@ -105,7 +105,7 @@ export const CHAPTERS: Chapter[] = [
     goalBefore: { total: 'brewed', amount: 60 },
     text: [
       'It starts with one bottle of tonic, for a headache. By now there are two hundred, and you’ve had to move the plates.',
-      'You label each one with what went in and what it did. Pine oil makes a saw run as if the wood didn’t mind. Copper tincture, dabbed on a wall, makes the wall try harder. Number nineteen says only “hiccups, blue”.',
+      'You label each one with what went in and what it did. Pine oil makes a saw run as if the wood didn’t mind. Copper tincture, dabbed on a wall, makes the wall stand up straighter. Number nineteen says only “hiccups, blue”.',
       'The wisp won’t go near the corked bottles, but it’ll sit for hours by an open one. You hold a tonic up to its light and see the same slow gold in both.',
       'On the list of gifts, a line that was a smudge last week now reads “a meal for a stranger, and something to drink with it”. You look at the shelf. You’d thought this was a hobby.',
     ],
@@ -127,7 +127,7 @@ export const CHAPTERS: Chapter[] = [
       'It comes on a night with no wind. You notice it first as a gap in the lamplight, about the height of a man and close enough to read over your shoulder.',
       '“You’re the ninth,” it says. “They all find the book, and they all start on the circles. Not one has got to the end of it. The valley goes to sleep first, with everyone in it, and I’m the one who has to watch. So I take the words out beforehand. It’s kinder.”',
       '“You left the ritual in,” you say.',
-      '“That one won’t come out.” It holds its knife up to your lamp. The edge is notched from tip to handle. “Haven’t you wondered why you want it so much? You never even liked early mornings.”',
+      '“That one won’t come out.” It holds its knife up to your lamp. The edge is notched from tip to handle. “Haven’t you wondered why you want to finish it so much?”',
       'You can’t think of an answer. The book can. A new line is drying on the page: “So the maker learned that what has been unwritten can be written again.” The Unwriter reads it twice, and leaves without touching anything.',
     ],
   },
@@ -147,7 +147,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'Even the ants',
     goal: { total: 'drawn', amount: 3 },
     text: [
-      'It takes you four days to name everything in the third circle. Thyme, plantain, two kinds of beetle, a button. You’ve got to the ants, and are calling them all Margaret to save time, when the thyme tells you, quite distinctly, that that isn’t its name.',
+      'It takes you four days to name everything in the third circle. Thyme, plantain, two kinds of beetle, a button. You’ve got to the ants, and are calling them all Margaret to save time, when the thyme tells you, quite distinctly, that this isn’t its name.',
       'It has a point. You cross out “thyme” and write down what it said. The circle closes with a click.',
       'On the walk home every hedge introduces itself. You’re civil to all of them. By the gate you can see why the Waking wants this done early on. You can’t very well wake something up if you don’t know what it’s called.',
     ],
@@ -190,7 +190,7 @@ export const CHAPTERS: Chapter[] = [
     goal: { total: 'drawn', amount: 4 },
     text: [
       '“Light nothing,” says the page for the fourth circle. “Wait for it to be warm.” So you sit in a cold barn in your coat and feel foolish until about midnight. Then you notice you’ve taken the coat off.',
-      'It’s coming from you. It’s about as much as a cat gives off. The old woman, who has been waiting up with you to make sure you don’t freeze, holds out her hands to you without a word, as she did to your first wisp.',
+      'The warmth is coming from you, about as much of it as a cat gives off. The old woman, who has been waiting up with you to make sure you don’t freeze, holds out her hands to you without a word, as she did to your first wisp.',
       'You walk home through the village at one in the morning. The lamps come on in every house you pass, and there’s nobody up.',
     ],
   },
@@ -245,7 +245,7 @@ export const CHAPTERS: Chapter[] = [
     text: [
       'You were warned about the floorboards. You go through two of them getting up out of the sixth circle, and leave a dent in the flagstone below.',
       'It wears off by lunch, or you learn how to stand. But there’s moss in your footprints the next day, and by the end of the week there are violets. When you lean on the workbench to think, it puts out a leaf.',
-      'The first maker who got this far wrote only one line about it: “I am being used as a hill.” You laugh until the tools rattle. Three valleys away, they write down the hour and the strength of it.',
+      'The first of the makers to get this far wrote only one line about it: “I am being used as a hill.” You laugh until the tools rattle. Three valleys away, people write it down as a small earthquake.',
     ],
   },
   {
@@ -254,7 +254,7 @@ export const CHAPTERS: Chapter[] = [
     goalBefore: { total: 'refined', amount: 9_000 },
     text: [
       'You pour the last of the crucible over the first page, and eight pairs of hands press up against it from below, as if against a frosted window.',
-      'The eight valleys are still there. They lie under this one like sheets in a drawer, and everyone in them is asleep. You put your ear to the paper. They’re all breathing together, very slowly, and so is something else, much bigger, that’s nearly as far gone as they are.',
+      'The eight valleys are still there. They lie under this one like sheets in a drawer, and everyone in them is asleep. You put your ear to the paper. They’re all breathing together, very slowly, and so is something else, much bigger, that’s almost as deeply asleep as they are.',
       '“She’ll be in there,” says the Unwriter. It reaches for the book and can’t quite do it. “Would they wake up? If somebody finished it?”',
       'You look at the title of the ritual, which you could read all along. Then you go and find a shovel. According to your notes there’s an old metal that runs under all the valleys.',
     ],
@@ -275,7 +275,7 @@ export const CHAPTERS: Chapter[] = [
     goal: { total: 'dug', amount: 150 },
     text: [
       'You’ve got a good eye by now. You can tell a wall from a stone by the way the trowel sulks. You’ve hired a crew, too, or at any rate some people turned up with spades and wouldn’t leave.',
-      'They come for you at dusk because the trench is glowing. By the time you get there it has stopped. “It does that,” says the oldest of them. “My gran saw one come up once. She wouldn’t say what it was. But she never carried a bucket again in her life. They just came along behind her.”',
+      'They come for you at dusk because the trench is glowing. By the time you get there it has stopped. “It does that,” says the oldest of them. “It means there’s a wonder down there. My gran saw one come up once, and wouldn’t say what it was. But she never carried a bucket again in her life. They just followed her home.”',
       'You ask how often it happens. They all look at their boots. “It’s mostly pots,” says the youngest.',
       'You dig there until you can’t see your hands. It’s mostly pots.',
     ],
@@ -294,10 +294,10 @@ export const CHAPTERS: Chapter[] = [
     goal: { total: 'refined', amount: 90_000 },
     goalBefore: { total: 'refined', amount: 15_000 },
     text: [
-      'You give the Unwriter your pen. It needs three nights. It writes a line, strikes it out and writes the same line again, while you keep the lamps filled and your opinions to yourself.',
+      'You give the Unwriter your pen. There was one part of its own story that it scraped out before all the others: its sister. Writing her back in takes three nights. It writes a line, strikes it out and writes the same line again, while you keep the lamps filled and your opinions to yourself.',
       'On the fourth morning a woman comes up from the river in wet boots and asks if there’s any breakfast.',
       'There’s porridge. The Unwriter burns it. While it’s scraping the pan you notice that it has a face, quite an ordinary one, tired about the eyes. You couldn’t say how long it’s had it.',
-      'She has to be woken every hour or so. The Unwriter doesn’t complain, but you see it looking at her over the pan, and then at the last two circles in the book, and then at you.',
+      'The sister still falls asleep whenever nobody is talking to her, and has to be woken every hour or so. The Unwriter doesn’t complain, but you see it looking at her over the pan, and then at the last two circles in the book, and then at you.',
     ],
   },
   // The sixth telling.
@@ -307,7 +307,7 @@ export const CHAPTERS: Chapter[] = [
     goalBefore: { total: 'crafted', amount: 500 },
     text: [
       'You build them with the first maker, as the Unwriter now prefers to be called. There’s one lamp for each valley. The frames are mythwood and the fittings are animica, and getting nine wisps to sit still takes longer than all the rest.',
-      'When the ninth is lit the pages turn over by themselves, and the valleys open into one another like the rooms of a house. People stand in the doorways, yawning, and stare at strangers who have their noses.',
+      'When the ninth is lit the pages turn over by themselves, and the valleys open into one another like the rooms of a house. People stand in the doorways, yawning, and stare at strangers who have the same noses as they do.',
       '“It’ll hold for a while,” says the first maker. “Lamps go out, though.” They’ve been looking at you a good deal lately, sideways, as you’d look at the sun. “You do know they’re lit from you?”',
     ],
   },
@@ -356,7 +356,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'The Circle of the Name',
     goal: { total: 'drawn', amount: 9 },
     text: [
-      '“This is what it wants,” says the first maker, when the chalk is already in your hand. “Your name goes in the middle, and after that it’s everybody’s. They’ll say it when they strike a match. They’ll say it when they stub a toe. You won’t get to be out.”',
+      '“This is what it wants,” says the first maker, when the chalk is already in your hand. “Your name goes in the middle, and after that it’s everybody’s. They’ll say it when they strike a match. They’ll say it when they stub a toe. And you’ll hear them, every time.”',
       '“You could have told me that before.”',
       '“Would you have stopped?”',
       'You write it down. It looks odd there, like your own coat on somebody else’s hook. The ninth circle closes round it, and then the eighth round that, all the way out to the first one, on a workshop floor you swept a very long time ago.',
@@ -388,7 +388,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'Nine valleys lend a hand',
     goal: { total: 'given', amount: 4 },
     text: [
-      'You’d planned to carry it all up the hill by yourself. You could, these days. But when you turn round there’s a line of people behind you that goes down past the workshop and over the bridge, and each of them has hold of something.',
+      'You’d planned to carry it all up the hill by yourself. You’re strong enough, these days. But when you turn round there’s a line of people behind you that goes down past the workshop and over the bridge, and each of them has hold of something.',
       '“You can’t give a gift all on your own,” says the child, when you try to argue. “Then it’s only tidying up.”',
       'They’ve started doing a thing with their hands when you go by, a small wave, down by the hip, where they think you won’t see. You wave back the same way. By nightfall it’s all over the nine valleys.',
     ],
@@ -450,7 +450,7 @@ export const CHAPTERS: Chapter[] = [
     goalBefore: { total: 'enchanted', amount: 6_000 },
     text: [
       'There’s a new note in the margin, in large, careful letters with one of them backwards. “Who are you?”',
-      'It takes you most of an evening to answer, though you’re also doing a tide. You write “I was the ninth”, and cross it out. You write half a page about circles, and cross that out as well. In the end you put “A friend”.',
+      'It takes you most of an evening to answer, though you’re moving a tide at the same time. You write “I was the ninth”, and cross it out. You write half a page about circles, and cross that out as well. In the end you put “A friend”.',
       'By morning somebody has drawn a wisp underneath. It’s wearing a hat.',
     ],
   },

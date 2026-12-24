@@ -4,7 +4,6 @@ import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
 import { Amounts, FAMILIES, RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
-import { OlderTiers } from './older-tiers';
 import { POTIONS, POTION_USES, Potion, PotionUse, potionBonus } from './potions.data';
 import { PotionService } from './potion.service';
 import { Switch } from './switch';
@@ -14,7 +13,7 @@ import { PictureComponent } from './picture';
 
 /** The Potions area of the Magic tab: what is working now, and what the player could use. */
 @Component({
-  imports: [AmountPipe, Cost, OlderTiers, PercentPipe, PictureComponent, Switch, TimePipe],
+  imports: [AmountPipe, Cost, PercentPipe, PictureComponent, Switch, TimePipe],
   selector: 'app-potion-cards',
   styles: `
     /* A shelf with a place for each kind of potion. */
@@ -65,7 +64,7 @@ import { PictureComponent } from './picture';
             >
           } @else {
             <span>{{ kinds[family.id] }}</span>
-            <small>none working</small>
+            <small>none in use</small>
           }
         </div>
       }
@@ -76,7 +75,7 @@ import { PictureComponent } from './picture';
     </p>
     <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
     <div class="cards">
-      @for (potion of shown(); track potion.id) {
+      @for (potion of inStock(); track potion.id) {
         @for (use of usesOf(potion); track use.id) {
           @let isActive = potions.isActive(potion, use);
           @let isFull = potions.room(potion, use) < 1;
@@ -101,7 +100,7 @@ import { PictureComponent } from './picture';
               </span>
             </span>
             @if (isFull) {
-              <span>That’s 12 hours’ worth already</span>
+              <span>You have taken 12 hours’ worth, which is the most you can</span>
             } @else if (!isActive && potions.active()[potion.family.id]; as other) {
               <span class="risky">Ends your {{ names[other.potion.id].toLowerCase() }}</span>
             }
@@ -115,10 +114,9 @@ import { PictureComponent } from './picture';
           </button>
         }
       } @empty {
-        <p class="hint">None in stock. You can brew some under Alchemy on the Gather tab.</p>
+        <p class="hint">You have no potions. You can brew some under Alchemy on the Gather tab.</p>
       }
     </div>
-    <app-older-tiers [count]="older()" />
   `,
 })
 export class PotionCards {
@@ -141,27 +139,9 @@ export class PotionCards {
     this.view.batch() === 'max' ? Infinity : Number(this.view.batch()),
   );
   /** The bottles that the player has, the strongest first. Tonics, oils and tinctures share the list. */
-  private readonly inStock = computed(() =>
+  protected readonly inStock = computed(() =>
     POTIONS.filter(({ id }) => this.game.amounts()[id] >= 1).sort((a, b) => b.tier - a.tier),
   );
-  /** The best of each kind. Weaker ones only add clutter. */
-  private readonly best = computed(() =>
-    this.inStock().filter(
-      (potion, index, all) => all.findIndex(({ family }) => family === potion.family) === index,
-    ),
-  );
-  /** Those, and the ones that are working, or everything if the player asks for that. */
-  protected readonly shown = computed(() =>
-    this.view.showOlder()
-      ? this.inStock()
-      : this.inStock().filter(
-          (potion) =>
-            this.best().includes(potion) ||
-            this.potions.active()[potion.family.id]?.potion === potion,
-        ),
-  );
-  protected readonly older = computed(() => this.inStock().length - this.best().length);
-
   /** A template can't build an object with a name that it works out, so this does it. */
   protected bottleCost({ id }: Potion, bottles: number): Amounts {
     return { [id]: bottles };

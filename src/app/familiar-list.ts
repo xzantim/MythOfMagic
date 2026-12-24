@@ -101,7 +101,7 @@ import { GameService } from './game.service';
             isAway
               ? 'On a trip'
               : isSecond
-                ? 'Tags along for half the help'
+                ? 'Comes along too, and helps half as much'
                 : isCompanion
                   ? 'Travels with you'
                   : 'Tap to take along'

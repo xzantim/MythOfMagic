@@ -86,7 +86,7 @@ export const MOMENTS: Moment[] = [
       {
         name: 'Pick on the wet side',
         reward: 'goods',
-        text: 'Everything here is twice the size, and your socks are soaked.',
+        text: 'Everything here has grown twice as big. Your socks are soaked.',
       },
     ],
   },
@@ -173,7 +173,7 @@ export const MOMENTS: Moment[] = [
       {
         name: 'Copy the strokes',
         reward: 'xp',
-        text: 'It feels wrong until it doesn’t. You’ll be sore tomorrow, and better at this.',
+        text: 'It feels wrong at first, and then it suddenly doesn’t. You’ll be sore tomorrow, but you’re better at this.',
       },
       {
         name: 'Follow them in',
@@ -204,7 +204,7 @@ export const MOMENTS: Moment[] = [
     id: 'white',
     skill: 'refining',
     title: 'White hot',
-    text: 'The crucible has gone from red to white, and it’s making up its mind.',
+    text: 'The crucible has gone from red to white. It’s ready now, and it might be even better in a minute.',
     choices: [
       {
         name: 'Pour it now',
@@ -285,9 +285,9 @@ export const MOMENTS: Moment[] = [
         text: 'They tell you about a wall that their pig dug up. You ask them to show you on the map.',
       },
       {
-        name: 'Give them the other end',
+        name: 'Ask them to help',
         reward: 'goods',
-        text: 'It goes much faster with two. They forget the hammer.',
+        text: 'The work goes much faster with two of you. They go home without the hammer.',
       },
     ],
   },
@@ -306,7 +306,7 @@ export const MOMENTS: Moment[] = [
         name: 'Keep stirring',
         reward: 'luck',
         text: 'It clears, and there’s far more in the pot than you put in.',
-        badLuck: 'It sets. You’ll need another spoon.',
+        badLuck: 'It sets solid, with the spoon in it.',
       },
     ],
   },
@@ -337,7 +337,7 @@ export const MOMENTS: Moment[] = [
       {
         name: 'Work out what it says',
         reward: 'xp',
-        text: 'It’s what a door says when nobody’s in. You can’t think how you’ve managed without it.',
+        text: 'It’s the sound that an empty house makes. You can’t think how you’ve managed without a letter for it.',
       },
       {
         name: 'Cut it again, quickly',
@@ -358,7 +358,7 @@ export const MOMENTS: Moment[] = [
         text: 'Nobody’s there, but one of the floorboards is loose, and there’s a drawing under it.',
       },
       {
-        name: 'Read it another one',
+        name: 'Read it some more',
         reward: 'mana',
         text: 'You go through the whole tray like that. By the end the room is bright enough to work in without a lamp.',
       },

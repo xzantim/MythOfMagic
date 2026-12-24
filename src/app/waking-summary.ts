@@ -1,7 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
+import { formatAmount } from './amount.pipe';
 import { GameService } from './game.service';
 import { ViewState } from './view-state';
-import { CIRCLES, GIFTS, WAKING_LEVEL } from './waking.data';
+import { CIRCLES, GIFTS, WAKING_COST, WAKING_LEVEL } from './waking.data';
 import { WakingCircles } from './waking-circles';
 import { WakingService } from './waking.service';
 
@@ -96,7 +97,7 @@ export class WakingSummary {
     if (!this.waking.giftsDone()) {
       const given = this.waking.given().length;
       return {
-        text: 'The circles are ready. They want nine gifts.',
+        text: 'The circles are ready. Now they need nine gifts.',
         have: given,
         need: GIFTS.length,
       };
@@ -107,7 +108,7 @@ export class WakingSummary {
     return {
       text: this.game.canWake()
         ? 'Everything is in place. Say the word.'
-        : `Only the word is left. It takes level ${WAKING_LEVEL} in every skill and a sea of mana.`,
+        : `Only the word is left. It takes level ${WAKING_LEVEL} in every skill and ${formatAmount(WAKING_COST.mana!, 'round')} mana.`,
       have: Math.min(lowest, WAKING_LEVEL),
       need: WAKING_LEVEL,
     };

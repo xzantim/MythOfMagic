@@ -1,14 +1,14 @@
-import { DecimalPipe, PercentPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { PrestigeService } from './prestige.service';
-import { MAX_STUDY_LEVEL, PACT_FACTOR, SCHOOLS, STUDIES, STUDY_STEP } from './studies.data';
+import { MAX_STUDY_LEVEL, PACT_FACTOR, SCHOOLS, STUDIES, STUDY_STEP, Study } from './studies.data';
 import { PictureComponent } from './picture';
 import { Price } from './price';
 
 /** The Studies area: levels to buy with footnotes, and the pacts with schools. */
 @Component({
-  imports: [AmountPipe, DecimalPipe, PercentPipe, PictureComponent, Price],
+  imports: [AmountPipe, DecimalPipe, PictureComponent, Price],
   selector: 'app-study-cards',
   styles: `
     .buttons,
@@ -93,12 +93,12 @@ import { Price } from './price';
               <span class="gives">
                 <span class="caption">You get</span>
                 <span>
-                  +{{ step * (pact ? pactFactor : 1) | percent }} {{ study.text }}
+                  {{ shown(study, step * (pact ? pactFactor : 1)) }} {{ study.text }}
                   @if (cost === null) {
                     each level
                   }
                 </span>
-                <span class="now">+{{ prestige.studyBonus(study) | percent }} so far</span>
+                <span class="now">{{ shown(study, prestige.studyBonus(study)) }} so far</span>
               </span>
               @if (cost === null) {
                 <span>Complete</span>
@@ -117,6 +117,13 @@ export class StudyCards {
   protected readonly maxLevel = MAX_STUDY_LEVEL;
   protected readonly step = STUDY_STEP;
   protected readonly pactFactor = PACT_FACTOR;
+
+  /** A bonus as text. A cost is divided by it, so that one shows how much it takes off. */
+  protected shown({ isCost }: Study, bonus: number): string {
+    const share = isCost ? 1 - 1 / (1 + bonus) : bonus;
+    return `${isCost ? '−' : '+'}${Math.round(share * 100)}%`;
+  }
+
   /** The schools, each with its studies. */
   protected readonly schools = computed(() =>
     SCHOOLS.map((school) => ({

@@ -759,7 +759,7 @@ export class GameService {
     ];
     if (opened > 0) gained.push(opened === 1 ? 'a seal' : `${opened} seals`);
     const gains = `${gained.slice(0, -1).join(', ')} and ${gained.at(-1)}`;
-    this.addLog(`You rewrite the myth, for ${gains}.`);
+    this.addLog(`You rewrite the myth and gain ${gains}.`);
     this.celebrate('rewrite', 'You rewrite the myth', `You gain ${gains}.`, true);
     if (tried && this.challenges.total() > ranksBefore) {
       const title = `${tried.name}: rank ${tried.rank} done`;
@@ -867,7 +867,7 @@ export class GameService {
     if (!this.canGive(gift) || !this.pay(gift.cost)) return;
     this.waking.given.update((given) => [...given, gift.id]);
     this.feedback.gained(gift.name);
-    this.addLog(`You give: ${gift.name}. ${gift.text}`);
+    this.addLog(`You give a gift for the Waking: ${gift.name}. ${gift.text}`);
     this.celebrate('gift', gift.name, gift.text, true);
     this.save();
   }
@@ -1014,7 +1014,9 @@ export class GameService {
 
   sendOnTrip(familiar: Familiar, place: Place, hours: number): void {
     if (!this.canVisit(place) || !this.wayfaring.send(familiar, place, hours)) return;
-    this.addLog(`${familiar.name} leaves for ${describeHours(hours)}.`);
+    this.addLog(
+      `${familiar.name} sets off on a trip, and will be back in ${describeHours(hours)}.`,
+    );
   }
 
   /** Lets a familiar in that is back from a trip, and takes what it found. */
@@ -1079,8 +1081,8 @@ export class GameService {
     this.lastHaul.set({ haul, materials, byCrew });
 
     for (const { wonder } of haul.wonders) {
-      this.addLog(`A wonder! ${wonder.name}: ${wonder.rewardText}, for good.`);
-      this.celebrate('wonder', `🌟 ${wonder.name}`, `${wonder.rewardText}, for good.`, true);
+      this.addLog(`A wonder! ${wonder.name}: ${wonder.rewardText}, permanently.`);
+      this.celebrate('wonder', `🌟 ${wonder.name}`, `${wonder.rewardText}, permanently.`, true);
     }
     for (const { title } of haul.texts) this.tellOfText(title);
     for (const ruin of haul.blueprints) {
@@ -1512,9 +1514,13 @@ export class GameService {
     return !!unlock && this.levels()[unlock.skill].level >= unlock.level;
   }
 
-  /** The resource list shows what the player can gather, has, or is making. */
+  /** The resource list shows what the player can get by now, even at 0, and whatever they have. */
   isShown({ id }: Resource): boolean {
-    return this.isMet(id) || this.amounts()[id] >= 1 || this.rate(id) > 0;
+    if (this.amounts()[id] >= 1 || this.rate(id) > 0) return true;
+    if (id === 'shards') return this.totals.totals().dug > 0;
+    return this.tasks.some(
+      (task) => (task.produces === id || task.rare?.id === id) && this.isUnlocked(task),
+    );
   }
 
   isUnlocked(task: Task): boolean {
@@ -2233,7 +2239,7 @@ export class GameService {
       this.celebrations.celebrate(
         'story',
         'The story has a new beginning',
-        'Open The book in the crate, at the bottom of the Story tab.',
+        'To read it, open “The book in the crate” at the bottom of the Story tab.',
         true,
       );
     }
@@ -2438,7 +2444,7 @@ export class GameService {
     this.wisps.pass(seconds);
     this.archaeology.pass(seconds);
     for (const { id, name, picture } of this.wayfaring.pass(seconds)) {
-      this.addLog(`${name} is back from a trip. It is waiting on the Equipment tab.`);
+      this.addLog(`${name} is back from a trip. See what it found on the Equipment tab.`);
       this.celebrate(`trip.${id}`, `${picture} ${name} is back`, 'See what it found.', true);
     }
     let left = seconds;

@@ -58,7 +58,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
           'I expect you’d have come in if I’d said. You’d have wanted to help. I’ll tell you all about it when it’s finished.',
           'Nan Aldery',
         ],
-        note: 'It’s been folded in four and put behind the clock.',
+        note: 'You find it folded in four, at the back of a shelf.',
       },
       {
         id: 'house3',
@@ -67,7 +67,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
           'Day 212. The sixth one says to lie down, and that I’ll be heavier when I get up. I’ve been trying to think who’d give me a hand. There isn’t anybody who knows.',
           'Doing it anyway. Bread’s in the crock.',
         ],
-        note: 'Under it there’s a different hand, in pencil. “Nan’s chimney’s been cold since Tuesday. I’ve knocked. I’ll sit on her step a while in case she’s only gone to the hives. It’s very close today. Everyone’s yawning. Joss.”',
+        note: 'Under it there’s a different hand, in pencil. “Nan’s chimney has been cold since Tuesday. I’ve knocked. I’ll sit on her step a while in case she’s only gone to the hives. The air is so heavy today. Everyone’s yawning. Joss.”',
       },
     ],
     ending: 'Nan Aldery, who kept bees. She drew five circles and didn’t tell anyone.',
@@ -137,7 +137,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
         title: 'Firing log, kiln eleven',
         lines: [
           'Sixth ring, two hundred and eleventh firing. The cat walked across it while it was wet.',
-          'It rang when I tapped it. None of the others have ever done that. The floor shook, and I came over very heavy. But there are four paw marks in the glaze, so it’s gone out with the seconds.',
+          'It rang when I tapped it. None of the others has ever done that. The floor shook, and I felt as heavy as a hill. But there are four paw marks in the glaze, so I’ve thrown it out.',
           'Will light number eleven tonight and start afresh. I’m only going to shut my eyes while it comes up to heat.',
         ],
         note: 'You go back out to the last kiln and put your hand on the bricks. It’s still slightly warm.',
@@ -171,7 +171,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
         title: 'The toll book, last page',
         lines: [
           'A great many people on the road today, all with bundles, all looking for somewhere with more daylight. P. Holloway stood on the crossing and tried to give directions. I counted thirty of her, and no two pointing the same way.',
-          'She’s the eighth ring still to do. She told me it wants a whole person to lie down in it, and she’s been trying since spring to get everybody home on the same night.',
+          'She still has the eighth ring to do. She told me that it needs one whole person to lie down in it, and she’s been trying since spring to get everybody home on the same night.',
           'No tolls taken. I gave the last one of her my chair.',
         ],
       },
@@ -208,9 +208,9 @@ export const RUIN_TEXTS: RuinTexts[] = [
         lines: [
           'Dear Mam,',
           'We’ve stopped work on the rings. She wants us to put everyone’s lamps into the big cloth, each in the right window, so there’s a record. We do a row a night. There’s always less to do than there was.',
-          'She says she told it when to stop and never thought to tell it when to start again. She’s gone off at the loom, so I’ve put a blanket round her. I’ll finish this row and then I’ll write you a proper letter.',
+          'She says she told it when to stop and never thought to tell it when to start again. She’s fallen asleep at the loom, so I’ve put a blanket round her. I’ll finish this row and then I’ll write you a proper letter.',
         ],
-        note: 'It isn’t signed. The needle’s still in the cloth.',
+        note: 'It isn’t signed. The needle is still in the cloth.',
       },
     ],
     ending: 'Orla Teasel, master weaver. She drew five circles, and the rain never forgave her.',
@@ -270,7 +270,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
         id: 'barrow3',
         title: 'Low down, by the smallest place in the row',
         lines: [
-          'He’s asleep, and it isn’t the cough. They’ve all gone off, the whole valley, as gently as you like.',
+          'He’s asleep, and it isn’t the cough. The whole valley has fallen asleep, as gently as you like.',
           'I could draw it now. I’d have every night there is. But it asks for one of mine, and I gave them all to him, and I’d do the same again.',
           'I’ve put the horse where he can reach it.',
         ],
@@ -289,7 +289,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
           'Five circles completed. The sixth is plainly not to be attempted on just any night. Have begun a table of the favourable ones.',
           'Cloudy.',
         ],
-        note: 'Someone’s written in the margin, in green: “Supper’s ready. I.”',
+        note: 'Somebody has written in the margin, in green: “Supper’s ready. I.” That must be his wife, Ilse.',
       },
       {
         id: 'observatory2',
@@ -298,14 +298,14 @@ export const RUIN_TEXTS: RuinTexts[] = [
           'The table is now correct to the quarter hour. The next favourable night falls in forty-one years’ time. I’ve waited for worse things.',
           'Cloudy.',
         ],
-        note: 'In green: “You said that at the wedding. It’s stew. I’ve brought it down, as you won’t come up. I.”',
+        note: 'In green: “You said that at the wedding. It’s stew tonight. I’ve brought it down to you, as you won’t come up. I.”',
       },
       {
         id: 'observatory3',
         title: 'Observing log, last volume',
         lines: [
           'Tonight. All the instruments agree. Went up to fetch Ilse, so that she could see it.',
-          'She’d gone off in her chair with the lamp lit, and so had the rest of the street. My old workings were on the table, under her hand. She’d found it. I dropped a nought in volume 1. It would have done on any night at all.',
+          'She’d fallen asleep in her chair with the lamp lit, and so had the rest of the street. My old workings were on the table, under her hand. She’d found it. I dropped a nought in volume 1. It would have done on any night at all.',
           'Clear.',
         ],
         note: 'There’s nothing in green.',
@@ -344,10 +344,11 @@ export const RUIN_TEXTS: RuinTexts[] = [
           'The potter. Five, and one they threw out.',
           'The beekeeper. Five. She only had to knock on a door.',
         ],
-        note: 'That’s seven. Above them there was an eighth, and it’s been scraped at until the page has gone thin. You can still make out the number. It’s an eight. At the bottom there’s a line ruled for the next one.',
+        note: 'That’s seven. There was an eighth above them, but somebody has scraped at the name until the page has worn thin. You can still make out the number. It’s an eight. At the bottom there’s a line ruled for the next one.',
       },
     ],
-    ending: 'Whoever kept the list was there each time, and stayed until the last lamp went out.',
+    ending:
+      'Whoever kept this list saw every one of them fail, and stayed until the last lamp went out.',
   },
   {
     ruin: 'workshop',
@@ -356,7 +357,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
         id: 'workshop1',
         title: 'Pencil marks on the door frame',
         lines: ['Got this far.', 'Got this far.', 'Got this far.'],
-        note: 'There are nine marks, one above another, as you’d measure a growing child. You stand with your back to the frame, feeling silly, and put your hand flat on your head. It’s the ninth one exactly. There’s nothing written beside it.',
+        note: 'There are nine marks, one above another, as if somebody had been measuring a growing child. You stand with your back to the frame, feeling silly, and put your hand flat on your head. It’s the ninth one exactly. There’s nothing written beside it.',
       },
       {
         id: 'workshop2',
@@ -368,7 +369,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
           'Something for supper',
           'Ask if anyone would mind taking over for a bit',
         ],
-        note: 'The last line has been rubbed out with a sleeve and written in again. By the state of the slate, it’s been done a good many times.',
+        note: 'The last line has been rubbed out with a sleeve and then written in again, more than once by the look of it.',
       },
       {
         id: 'workshop3',
@@ -382,7 +383,8 @@ export const RUIN_TEXTS: RuinTexts[] = [
         note: 'You read it twice, sitting on the floor. Then you get up and sweep.',
       },
     ],
-    ending: 'Somebody small, who was up before anyone else and finished all nine.',
+    ending:
+      'The first maker of all. Somebody small, who was up before anyone else and finished all nine circles.',
   },
 ];
 
@@ -396,28 +398,28 @@ export const RUNE_TEXTS: StrayText[] = [
     title: 'Glow, in the beekeeper’s hand',
     goal: { total: 'carved', amount: 10 },
     lines: ['Glow.', 'So Joss can find the gate in the dark.'],
-    note: 'You were cutting an ordinary letter when the chisel turned in your hand and cut these instead. The stone’s new. The writing is worn, as if people had been touching it for a thousand years.',
+    note: 'You were cutting an ordinary letter when the chisel turned in your hand and cut these instead. The stone is new, but the writing is worn, as if people had been touching it for a thousand years.',
   },
   {
     id: 'reap',
     title: 'Reap, in forty hands',
     goal: { total: 'carved', amount: 75 },
     lines: ['Reap.', 'Carried, thirty-nine to one.'],
-    note: 'Every stroke’s been done by somebody different. The last one is as deep as your finger and as wide as a door, and it’s very neat. It must have been done by the mice.',
+    note: 'Every stroke was cut by somebody different. The last one is as deep as your finger and much too wide for any human hand. That must be the one that the miller called mice.',
   },
   {
     id: 'temper',
     title: 'Temper, in the potter’s hand',
     goal: { total: 'carved', amount: 300 },
     lines: ['Temper.', 'Temper.', 'Temper.', 'That’ll have to do.'],
-    note: 'It’s the last line that you keep. It’s got a chip out of it, and it’s the only one of the four that glows.',
+    note: 'You’ve cut the word four times. Only the last one glows, and it has a chip out of it.',
   },
   {
     id: 'wright',
     title: 'Wright, in the weaver’s hand',
     goal: { total: 'carved', amount: 1_000 },
     lines: ['Wright.', 'Check everything twice. Then check what you said.'],
-    note: 'There’s a groove worn along the top of the stone, of the sort that water makes.',
+    note: 'There’s a groove along the top of the stone, as if rain had been falling on it for years.',
   },
   {
     id: 'ken',
@@ -431,7 +433,7 @@ export const RUNE_TEXTS: StrayText[] = [
     title: 'Wend, in the surveyor’s hand',
     goal: { total: 'carved', amount: 5_000 },
     lines: ['Wend.', 'Whichever of me finds this one: home is the other way.'],
-    note: 'There’s an arrow under it. You turn the stone round, and the arrow’s still pointing at you.',
+    note: 'There’s an arrow under it. However you turn the stone, the arrow points at you.',
   },
   {
     id: 'stead',
@@ -451,7 +453,7 @@ export const RUNE_TEXTS: StrayText[] = [
       'Steep.',
       'Take your time, I used to tell myself. There was all the time in the world.',
     ],
-    note: 'It’s the oldest of the eight. Someone’s tried to scrape it out, and has stopped halfway, and gone over the letters again to make them clear.',
+    note: 'It’s the oldest of the eight. Somebody began to scrape it out, stopped halfway, and then went over the letters again to make them clear.',
   },
 ];
 
@@ -491,13 +493,13 @@ export const STRAY_TEXTS: StrayText[] = [
       'To A. Finch, at the tower: 14,965 candles, for night use, over forty-one years.',
       'Settled in full by Mrs Finch, with thanks. She asks if we could possibly run out.',
     ],
-    note: 'It was wrapped round the last of a very old box of candles. They burn green.',
+    note: 'It was wrapped round the last few candles in a very old box. They burn with a green flame.',
   },
   {
     id: 'boundary',
     title: 'Under the foundations',
     goal: { total: 'bought', amount: 500 },
     lines: ['Surveyed and found correct. P. Holloway.', 'So did I. P. Holloway.', 'Me too. P.H.'],
-    note: 'It’s a boundary stone. You’ve built over it by accident, and you’re exactly on the line.',
+    note: 'It’s a boundary stone. You built over it without knowing, and your wall turns out to be exactly on the line.',
   },
 ];

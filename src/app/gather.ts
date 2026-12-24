@@ -8,17 +8,11 @@ import { GameService } from './game.service';
 import { MAX_MASTERY, materialOf } from './mastery.data';
 import { MasteryPanel } from './mastery-panel';
 import { MasteryService } from './mastery.service';
-import { OlderTiers } from './older-tiers';
 import { PictureComponent } from './picture';
 import { PerkService } from './perk.service';
 import { Switch } from './switch';
 import { TaskQueue } from './task-queue';
 import { GatherArea, QueueLoops, ViewState } from './view-state';
-
-/** How many of the player's tasks show before the older ones are folded away. */
-const TASKS_SHOWN = 5;
-/** The same where plants, wood and metals share a list. It has three tasks for each tier. */
-const POOLED_TASKS_SHOWN = 6;
 
 /** The Gather tab: collect raw materials, refine, process or brew them, carve runes, or dig in the ruins. */
 @Component({
@@ -28,7 +22,6 @@ const POOLED_TASKS_SHOWN = 6;
     DecimalPipe,
     DigSite,
     MasteryPanel,
-    OlderTiers,
     PercentPipe,
     PictureComponent,
     Switch,
@@ -95,7 +88,6 @@ export class Gather {
   protected readonly isPooled = computed(() =>
     ['alchemy', 'runecrafting'].includes(this.skill().id),
   );
-  private readonly mostShown = computed(() => (this.isPooled() ? POOLED_TASKS_SHOWN : TASKS_SHOWN));
 
   /** All tasks for this skill and family, the lowest level first. */
   private readonly allTasks = computed(
@@ -110,18 +102,10 @@ export class Gather {
   );
   /** The next tier to reach comes last. Before it are the ones that the player has, newest first. */
   protected readonly tasks = computed(() => {
-    const newest = [...this.reached()]
-      .sort((a, b) => b.level - a.level)
-      // The one that is going on always shows, so that the player can stop it here.
-      .filter((task, index) => this.isShown(task, index));
+    const newest = [...this.reached()].sort((a, b) => b.level - a.level);
     const later = this.allTasks().slice(this.reached().length);
     return newest.concat(later.filter(({ level }) => level === later[0].level));
   });
-  protected readonly older = computed(() => this.reached().length - this.mostShown());
-
-  private isShown(task: Task, index: number): boolean {
-    return this.view.showOlder() || index < this.mostShown() || task.id === this.chosenId();
-  }
 
   protected tap(task: Task): void {
     if (this.aside()) {

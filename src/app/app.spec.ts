@@ -111,15 +111,41 @@ describe('App', () => {
     expect(nav()).not.toContain('New');
   });
 
-  it('should fold the older tiers of the resource list away', async () => {
+  it('should show every unlocked resource, even at 0, with the newest tier first', async () => {
     const fixture = TestBed.createComponent(App);
     const game = TestBed.inject(GameService);
     game.xp.update((xp) => ({ ...xp, foraging: 2_000 })); // level 14, so tiers 1 to 3
     await fixture.whenStable();
-    const older = (fixture.nativeElement as HTMLElement).querySelector('.older');
-    expect(older?.textContent).toContain('Herbs');
-    expect(older?.textContent).toContain('Fieldcaps');
-    expect(older?.textContent).not.toContain('Moonpetals');
+    const page: HTMLElement = fixture.nativeElement;
+    const names = [...page.querySelectorAll('app-inventory app-resource-line')].map((line) =>
+      line.textContent?.trim(),
+    );
+    const place = (name: string) => names.findIndex((text) => text?.startsWith(name));
+    expect(place('Emberroots')).toBeGreaterThan(0);
+    expect(place('Moonpetals')).toBeGreaterThan(place('Emberroots'));
+    for (const name of ['Herbs', 'Fieldcaps', 'Herb cloth', 'Herb essence', 'Pine logs', 'Amber']) {
+      expect(place(name), name).toBeGreaterThan(0);
+    }
+    expect(place('Moonpetal cloth')).toBe(-1); // needs a higher Processing level
+    expect(page.querySelector('app-inventory')?.textContent).not.toContain('Older');
+  });
+
+  it('should show every tier of the actions, with consuming herbs under its own heading', async () => {
+    const fixture = TestBed.createComponent(App);
+    const game = TestBed.inject(GameService);
+    game.xp.update((xp) => ({ ...xp, foraging: 100_000 }));
+    const view = TestBed.inject(ViewState);
+    view.activeTab.set('Magic');
+    view.magicArea.set('actions');
+    await fixture.whenStable();
+    const page: HTMLElement = fixture.nativeElement;
+    expect(page.querySelector('app-action-cards h2')?.textContent).toBe('Consume plants');
+    const names = [...page.querySelectorAll('app-action-cards .card-name')].map((name) =>
+      name.textContent?.trim(),
+    );
+    expect(names.length).toBeGreaterThan(6);
+    expect(names).toContain('Consume herbs');
+    expect(names).toContain('Channel herb essence');
   });
 
   it('should always open on the story, and remember what the player chose on the other tabs', async () => {

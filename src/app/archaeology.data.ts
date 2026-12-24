@@ -130,7 +130,8 @@ export const RUINS: Ruin[] = [
     id: 'house',
     name: 'The turf house',
     earth: '#7a5434',
-    description: 'A green hump behind the kiln, with a chimney. You’ve been hanging washing on it.',
+    description:
+      'The green hump behind your kiln, where you hang the washing, has a chimney. It’s a house.',
     level: 1,
     leads: 0,
     blueprint: 'crook',
@@ -153,7 +154,7 @@ export const RUINS: Ruin[] = [
     effectText: 'materials gathered',
     wonder: {
       name: 'The ember that never went out',
-      text: 'It’s been under the ash the whole time. You hold it in your bare hands, and every plant on the hill turns to face you.',
+      text: 'It has been glowing under the ash for eleven hundred years. You hold it in your bare hands, and every plant on the hill turns to face you.',
       effect: 'gathering',
       factor: 2,
       rewardText: '×2 materials gathered',
@@ -164,7 +165,7 @@ export const RUINS: Ruin[] = [
     name: 'The drowned mill',
     earth: '#4a6a70',
     description:
-      'Under the pond, until you found the sluice. The eels have been very decent about it.',
+      'It lay at the bottom of the pond until you opened the sluice. The eels have been very decent about it.',
     level: 8,
     leads: 2,
     blueprint: 'wheel',
@@ -180,7 +181,7 @@ export const RUINS: Ruin[] = [
       artefact(
         'pin',
         'Millwright’s pin',
-        'Iron, and there isn’t a speck of rust on it. It turns a little when nobody’s holding it.',
+        'It’s iron, but there isn’t a speck of rust on it. It turns a little when nobody is holding it.',
       ),
     ],
     effect: 'buildings',
@@ -207,7 +208,7 @@ export const RUINS: Ruin[] = [
       artefact(
         'thumb',
         'Pot with a thumbprint',
-        'Your own thumb fits it. You try not to dwell on that.',
+        'Your own thumb fits the mark exactly. You try not to think about that.',
       ),
       artefact(
         'cat',
@@ -217,14 +218,14 @@ export const RUINS: Ruin[] = [
       artefact(
         'crucible',
         'White crucible',
-        'You’ve heated it until the tongs bent, and it came out cold.',
+        'You heated it until the tongs bent, and it still came out cold.',
       ),
     ],
     effect: 'refining',
     effectText: 'essence refined',
     wonder: {
       name: 'The kiln god’s left hand',
-      text: 'Made of fire that has been fired. It takes the crucible away from you, kindly, and shows you how it’s done.',
+      text: 'A hand made of fire, baked hard in a kiln. It takes the crucible away from you, kindly, and shows you how it’s done.',
       effect: 'refining',
       factor: 2,
       rewardText: '×2 essence refined',
@@ -261,7 +262,7 @@ export const RUINS: Ruin[] = [
     effectText: 'chance of rare finds',
     wonder: {
       name: 'The fifth road',
-      text: 'Four roads meet here. This one leaves. Everything that gets lost ends up on it sooner or later, and now it knows your address.',
+      text: 'It isn’t on any map. Everything that gets lost ends up on this road sooner or later, and now the road leads to your door.',
       effect: 'rareFinds',
       factor: 3,
       rewardText: '×3 chance of rare finds',
@@ -290,7 +291,7 @@ export const RUINS: Ruin[] = [
     effectText: 'goods processed',
     wonder: {
       name: 'The loom that dreams',
-      text: 'It’s been weaving in the dark with nobody to tell it to stop. The cloth goes on for miles. It’s all in your size.',
+      text: 'It has been weaving in the dark all this time, with nobody to tell it to stop. The cloth goes on for miles. It’s all in your size.',
       effect: 'processing',
       factor: 2,
       rewardText: '×2 goods processed',
@@ -301,7 +302,7 @@ export const RUINS: Ruin[] = [
     name: 'The black cistern',
     earth: '#46587a',
     description:
-      'Sixty steps down, and dry. Your voice comes back a moment late, and slightly bored.',
+      'A water tank under the hill, sixty steps deep and quite dry. Your voice comes back a moment late, sounding slightly bored.',
     level: 45,
     leads: 6,
     blueprint: 'clock',
@@ -311,7 +312,7 @@ export const RUINS: Ruin[] = [
       artefact(
         'coin',
         'Wishing coin',
-        'There were hundreds, all from the same year. It must have been a bad one.',
+        'There were hundreds on the bottom, all from the same year. It must have been a bad one.',
       ),
       artefact(
         'float',
@@ -328,7 +329,7 @@ export const RUINS: Ruin[] = [
     effectText: 'task speed',
     wonder: {
       name: 'The saved hour',
-      text: 'Somebody put an hour by for later, and never came back for it. It’s about the size of a plum. You can hear it.',
+      text: 'Somebody saved an hour for later, and never came back for it. It’s about the size of a plum, and you can hear it ticking.',
       effect: 'taskSpeed',
       factor: 1.5,
       rewardText: '×1.5 task speed',
@@ -338,7 +339,8 @@ export const RUINS: Ruin[] = [
     id: 'barrow',
     name: 'The long barrow',
     earth: '#5f7440',
-    description: 'You knocked first. It seemed polite, and the door did open.',
+    description:
+      'A grassy mound with a stone door, like the ones the dead are buried in. You knocked first, to be polite, and the door opened.',
     level: 56,
     leads: 7,
     blueprint: 'crown',
@@ -361,7 +363,7 @@ export const RUINS: Ruin[] = [
     effectText: 'potions brewed',
     wonder: {
       name: 'The sleeper’s armour',
-      text: 'It stands up as you come in, empty, and kneels. You don’t know what you did to deserve that. It does.',
+      text: 'An empty suit of armour that stands up as you come in, and then kneels to you. You don’t know what you did to deserve that. It seems to.',
       effect: 'equipment',
       factor: 1.5,
       rewardText: '×1.5 equipment strength',
@@ -371,34 +373,39 @@ export const RUINS: Ruin[] = [
     id: 'observatory',
     name: 'The sunken observatory',
     earth: '#46549a',
-    description: 'A tower, built downwards. At the bottom, at noon, you can see the stars.',
+    description:
+      'A tower built downwards into the ground. From the bottom you can see the stars, even at noon.',
     level: 67,
     leads: 8,
     blueprint: 'mirror',
     pages: 11,
     artefacts: [
-      artefact('chart', 'Star chart', 'Accurate, apart from one star they must have been fond of.'),
+      artefact(
+        'chart',
+        'Star chart',
+        'It’s accurate, apart from one extra star that somebody must have been fond of.',
+      ),
       artefact(
         'lens',
         'Chipped lens',
-        'Through it, everything looks a little further on in the year.',
+        'Look through it and it’s always a little later in the year.',
       ),
       artefact(
         'stool',
         'Observer’s stool',
-        'Three legs, one replaced. The cushion was made by somebody who loved them.',
+        'Three legs, one replaced. The cushion was made by somebody who loved the person who sat here.',
       ),
       artefact(
         'orrery',
         'Bent orrery',
-        'It has one world too many, and that’s the only one still going round.',
+        'A model of the worlds, with one world too many. That’s the only one still going round.',
       ),
     ],
     effect: 'runecrafting',
     effectText: 'runes carved',
     wonder: {
       name: 'The star that fell',
-      text: 'They built the tower downwards to get to it. It’s very old and very tired, and it asks if it can come with you.',
+      text: 'They built the tower downwards to get to it. It’s very old and very tired, and it asks if it can come home with you.',
       effect: 'enchanting',
       factor: 2,
       rewardText: '×2 enchantment strength',
@@ -409,7 +416,7 @@ export const RUINS: Ruin[] = [
     name: 'The scraped archive',
     earth: '#948668',
     description:
-      'Nine thousand scrolls and no words. The Unwriter has been here, and took its time.',
+      'Nine thousand scrolls without a word on them. The Unwriter has been here before you, and took its time.',
     level: 79,
     leads: 9,
     blueprint: 'locket',
@@ -450,16 +457,20 @@ export const RUINS: Ruin[] = [
     pages: 13,
     artefacts: [
       artefact('apron', 'Scorched apron', 'The burns are in the same places as on yours.'),
-      artefact('broom', 'Worn broom', 'For the floor. It has to be swept before the first circle.'),
+      artefact(
+        'broom',
+        'Worn broom',
+        'The floor has to be swept before you draw the first circle. Somebody else knew that too.',
+      ),
       artefact(
         'stick',
         'Burnt stick',
-        'It fits your hand. You’ve put it down four times now, and you’ve never once picked it up.',
+        'It fits your hand. You’ve put it down four times now, and you don’t remember picking it up.',
       ),
       artefact(
         'book',
         'Empty book cover',
-        'Only the cover. You hold it against your own book, and it’s warm, and it’s the same size.',
+        'Only the cover is left. It’s warm, and exactly the same size as your own book.',
       ),
     ],
     effect: 'xp',
@@ -480,7 +491,7 @@ export const DEVICES: Device[] = [
   {
     id: 'wheel',
     name: 'Mill wheel',
-    description: 'It turns without any water, now it’s got the idea.',
+    description: 'It turns without any water, now that it has got the idea.',
     effect: 'buildings',
     step: 0.03,
     text: 'building output',
@@ -488,7 +499,8 @@ export const DEVICES: Device[] = [
   {
     id: 'road',
     name: 'Old road',
-    description: 'Relaid as far as the ridge. News comes along it, and so do people with maps.',
+    description:
+      'You’ve relaid it as far as the ridge. News comes along it, and so do people with maps.',
     effect: null,
     step: 0.05,
     text: 'leads found',
@@ -496,7 +508,7 @@ export const DEVICES: Device[] = [
   {
     id: 'clock',
     name: 'Water clock',
-    description: 'It runs a little fast. Keep it where you can see it, and so do you.',
+    description: 'It runs a little fast. As long as you can see it, so do you.',
     effect: 'taskSpeed',
     step: 0.01,
     text: 'task speed',
@@ -512,7 +524,8 @@ export const DEVICES: Device[] = [
   {
     id: 'stones',
     name: 'Speaking stones',
-    description: 'Two stones that finish each other’s sentences. They’ll do yours if you let them.',
+    description:
+      'Two stones that finish each other’s sentences. They’ll finish yours, too, if you let them.',
     effect: 'xp',
     step: 0.01,
     text: 'skill XP',
@@ -529,12 +542,12 @@ export const ANCIENT_LINES: { id: AncientLineId; name: string; description: stri
   {
     id: 'greaves',
     name: 'Greaves',
-    description: 'Worn on the feet. More gathered materials, and faster tasks.',
+    description: 'Worn on the feet. More materials gathered, and faster tasks.',
   },
   {
     id: 'mantle',
     name: 'Mantle',
-    description: 'Worn on the body. More skill XP and gathered materials.',
+    description: 'Worn on the body. More skill XP, and more materials gathered.',
   },
   {
     id: 'crown',

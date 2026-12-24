@@ -189,6 +189,12 @@ export class DigSite {
   protected readonly artefactRank = artefactRank;
   protected readonly inText = inText;
 
+  /** A path can make the leads come faster. */
+  protected readonly secondsToLead = computed(() => {
+    const seconds = this.archaeology.secondsToLead();
+    return seconds === null ? null : seconds / this.prestige.effects().leads;
+  });
+
   /** One dig in this many has a wonder in it. */
   protected odds(rich: boolean): number {
     return Math.ceil(WONDER_ODDS / this.luck(rich));

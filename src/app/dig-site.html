@@ -18,7 +18,7 @@
   @if (!archaeology.isDigging()) {
     <p class="status" data-tour="leads">
       Leads: <strong>{{ archaeology.leads() }}</strong>
-      @if (archaeology.secondsToLead(); as seconds) {
+      @if (secondsToLead(); as seconds) {
         (next in {{ seconds < 60 ? 'less than a minute' : (seconds | time) }})
       } @else {
         (enough for now)

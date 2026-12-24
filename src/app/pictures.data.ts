@@ -925,6 +925,14 @@ const SINGLES: Record<
   enchanting: ['runeCircle', '#8f9cff'],
   equipment: ['amulet', '#5fc3c0'],
 
+  potions: ['tonic', '#c58cf0'],
+  words: ['woodRune', '#f2c063'],
+  trips: ['road', '#a9d08a'],
+  leads: ['book', '#d9c9a0'],
+  candles: ['lantern', '#f3b04a'],
+  digLuck: ['openEye', '#f0c040'],
+  learning: ['star', '#8cc26a'],
+
   plants: ['basket', '#7fb95a'],
   wood: ['timber', '#c89255'],
   metals: ['bar', '#a9b9c9'],

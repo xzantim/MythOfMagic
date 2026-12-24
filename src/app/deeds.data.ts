@@ -227,11 +227,19 @@ export const DEEDS: Deed[] = [
     have: ({ totals }) => totals.performed,
   },
   {
-    id: 'path4',
-    name: 'Every road',
-    description: 'Finish a telling on every path',
+    id: 'path4', // there were only four once
+    name: 'Four ways up the hill',
+    description: 'Finish a telling on four different paths',
     folios: 5,
     goal: 4,
+    have: ({ pathsDone }) => pathsDone,
+  },
+  {
+    id: 'path8',
+    name: 'Every road',
+    description: 'Finish a telling on all eight paths',
+    folios: 6,
+    goal: 8,
     have: ({ pathsDone }) => pathsDone,
   },
   {

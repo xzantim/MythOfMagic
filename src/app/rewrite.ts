@@ -11,6 +11,7 @@ import {
 import { Choice, ChoiceCards } from './choice-cards';
 import { ItemId } from './game.data';
 import { GameService } from './game.service';
+import { PathTurn } from './path-turn';
 import { PATHS, PATHS_CHAPTER, PathId } from './paths.data';
 import { BOOSTS, MAX_BOOST_RANK, SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
@@ -21,7 +22,7 @@ import { Price } from './price';
 
 /** The Rewrite area: the seals, the button that starts a new run, and the glyph shop. */
 @Component({
-  imports: [AmountPipe, ChoiceCards, PictureComponent, Price],
+  imports: [AmountPipe, ChoiceCards, PathTurn, PictureComponent, Price],
   selector: 'app-rewrite',
   styleUrl: './rewrite.css',
   templateUrl: './rewrite.html',

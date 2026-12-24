@@ -19,7 +19,7 @@ import {
   FOLIOS_PER_MEMORY,
   wordsFor,
 } from './index.data';
-import { Effects, PATHS, PATHS_CHAPTER, PathId, combineEffects } from './paths.data';
+import { AWAY_SHARE, Effects, PATHS, PATHS_CHAPTER, PathId, combineEffects } from './paths.data';
 import {
   BOOSTS,
   Boost,
@@ -56,7 +56,10 @@ import {
 } from './rituals.data';
 import { StoryService } from './story.service';
 import { TotalsService } from './totals.service';
+import { FAMILIARS } from './familiars.data';
+import { WAKING_LEVEL } from './waking.data';
 import { WakingService } from './waking.service';
+import { WayfaringService } from './wayfaring.service';
 
 /** What a save holds about prestige. */
 export interface PrestigeData {
@@ -65,6 +68,8 @@ export interface PrestigeData {
   glyphsEarned: number;
   boosts: Record<BoostId, number>;
   path: PathId | null;
+  /** Which of the path's two turns the player took: 0, 1, or null while they haven't. */
+  turn: number | null;
   pathsDone: PathId[];
   challenge: ChallengeId | null;
   challengeProgress: ChallengeRanks;
@@ -116,6 +121,7 @@ export class PrestigeService {
   private readonly waking = inject(WakingService);
   private readonly potions = inject(PotionService);
   private readonly archaeology = inject(ArchaeologyService);
+  private readonly wayfaring = inject(WayfaringService);
 
   /** How many times the player has started again. */
   readonly rewrites = signal(0);
@@ -172,7 +178,8 @@ export class PrestigeService {
   /** How long until the next candle, or null if the player can't hold more. */
   readonly secondsToCandle = computed(() => {
     const candles = this.candles();
-    return candles < this.maxCandles() ? (1 - (candles % 1)) * CANDLE_SECONDS : null;
+    const seconds = CANDLE_SECONDS / this.effects().candles;
+    return candles < this.maxCandles() ? (1 - (candles % 1)) * seconds : null;
   });
   /** How much longer each ritual lasts. */
   readonly ritualSeconds = signal(START_RITUALS);
@@ -219,6 +226,11 @@ export class PrestigeService {
   /** The paths that have given their lasting reward. */
   readonly pathsDone = signal<PathId[]>([]);
   readonly currentPath = computed(() => PATHS.find(({ id }) => id === this.path()) ?? null);
+  /** Which of the path's two turns the player took, or null while they haven't. */
+  readonly turn = signal<number | null>(null);
+  readonly currentTurn = computed(() => this.currentPath()?.turns[this.turn() ?? -1] ?? null);
+  /** Every skill must reach this level before the path turns: halfway to the next seal. */
+  readonly turnLevel = computed(() => Math.round((this.nextSeal()?.level ?? WAKING_LEVEL) / 2));
   readonly canPickPath = computed(() => this.story.finished() >= PATHS_CHAPTER);
   /** The challenge of this run, if the player took one on. */
   readonly challenge = signal<ChallengeId | null>(null);
@@ -243,32 +255,59 @@ export class PrestigeService {
     ),
   );
 
+  /** The familiars on a trip, as one text. Like activeRituals, it stays the same while they walk. */
+  private readonly away = computed(() =>
+    this.wayfaring
+      .trips()
+      .filter(({ secondsLeft }) => secondsLeft > 0)
+      .map(({ familiar }) => familiar)
+      .join(),
+  );
+  /** What those do for an Explorer. */
+  private readonly awayEffects = computed(() => {
+    if (this.path() !== 'explorer') return {};
+    const away = this.away().split(',');
+    return combineEffects(
+      FAMILIARS.filter(({ id }) => away.includes(id)).map((familiar) =>
+        this.familiars.effectsOf(familiar, AWAY_SHARE),
+      ),
+    );
+  });
+
   /**
    * Everything that this run's path and challenge change, and what stays for ever, each with a name
-   * for the Character screen.
+   * for the Character screen. The potions come on top, because some of these make them stronger.
    */
-  readonly effectSources = computed<{ name: string; effects: Partial<Effects> }[]>(() => [
-    { name: `${this.currentPath()?.name} path`, effects: this.currentPath()?.effects ?? {} },
-    {
-      name: `${this.currentChallenge()?.name} challenge`,
-      effects: this.currentChallenge()?.effects ?? {},
-    },
-    { name: 'Studies', effects: this.studyEffects() },
-    ...this.ritualEffects(),
-    ...this.potions.effectSources(),
-    {
-      name: 'Wide arms',
-      effects: { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },
-    },
-    { name: 'Deeds', effects: this.deedEffects() },
-    { name: 'Familiars', effects: this.familiars.effects() },
-    ...this.waking.effectSources(),
-    ...this.archaeology.effectSources(),
-    ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ name, reward }) => ({
-      name: `${name} path, finished`,
-      effects: reward,
-    })),
-  ]);
+  private readonly sourcesButPotions = computed<{ name: string; effects: Partial<Effects> }[]>(
+    () => [
+      { name: `${this.currentPath()?.name} path`, effects: this.currentPath()?.effects ?? {} },
+      { name: `${this.currentTurn()?.name}`, effects: this.currentTurn()?.effects ?? {} },
+      {
+        name: `${this.currentChallenge()?.name} challenge`,
+        effects: this.currentChallenge()?.effects ?? {},
+      },
+      { name: 'Studies', effects: this.studyEffects() },
+      ...this.ritualEffects(),
+      {
+        name: 'Wide arms',
+        effects: { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },
+      },
+      { name: 'Deeds', effects: this.deedEffects() },
+      { name: 'Familiars', effects: this.familiars.effects() },
+      { name: 'Familiars on trips', effects: this.awayEffects() },
+      ...this.waking.effectSources(),
+      ...this.archaeology.effectSources(),
+      ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ name, reward }) => ({
+        name: `${name} path, finished`,
+        effects: reward,
+      })),
+    ],
+  );
+  readonly effectSources = computed(() => {
+    const others = this.sourcesButPotions();
+    const strength = combineEffects(others.map(({ effects }) => effects)).potions;
+    return [...others, ...this.potions.effectSources(strength, this.path() === 'alchemist')];
+  });
   /** All of those multiplied together. */
   readonly effects = computed(() =>
     combineEffects(this.effectSources().map(({ effects }) => effects)),
@@ -358,6 +397,7 @@ export class PrestigeService {
     const path = this.path();
     if (path && !this.pathsDone().includes(path)) this.pathsDone.update((done) => [...done, path]);
     this.path.set(null);
+    this.turn.set(null);
     const challenge = this.challenge();
     if (challenge && lowestLevel >= CHALLENGE_LEVEL) {
       this.challenges.finish(challenge, this.challengeRank());
@@ -375,6 +415,11 @@ export class PrestigeService {
   /** Sets the path for the run that is about to start. */
   pickPath(path: PathId | null): void {
     if (path === null || this.canPickPath()) this.path.set(path);
+  }
+
+  /** Whether the player can choose how their path goes on. They choose once in each run. */
+  canTurn(lowestLevel: number): boolean {
+    return !!this.currentPath() && this.turn() === null && lowestLevel >= this.turnLevel();
   }
 
   /** The glyphs that the next rank costs, or null after the last one. */
@@ -396,11 +441,12 @@ export class PrestigeService {
   }
 
   /** Lets some time go by. */
-  pass(seconds: number): void {
+  pass(seconds: number, candleSpeed = 1): void {
+    const perSecond = (candleSpeed * this.effects().candles) / CANDLE_SECONDS;
     this.runSeconds.update((passed) => passed + seconds);
     // Trips can bring more than the player can hold. Those stay, but no new ones come until then.
     this.candles.update((candles) =>
-      Math.max(candles, Math.min(this.maxCandles(), candles + seconds / CANDLE_SECONDS)),
+      Math.max(candles, Math.min(this.maxCandles(), candles + seconds * perSecond)),
     );
     if (this.activeRituals()) {
       this.ritualSeconds.update((rituals) => {
@@ -520,6 +566,7 @@ export class PrestigeService {
       glyphsEarned: this.glyphsEarned(),
       boosts: this.boosts(),
       path: this.path(),
+      turn: this.turn(),
       pathsDone: this.pathsDone(),
       challenge: this.challenge(),
       challengeProgress: this.challenges.ranks(),
@@ -549,6 +596,8 @@ export class PrestigeService {
     for (const { id } of BOOSTS) boosts[id] = readCount(saved?.boosts?.[id], MAX_BOOST_RANK);
     this.boosts.set(boosts);
     this.path.set(PATHS.find(({ id }) => id === saved?.path)?.id ?? null);
+    const turn = saved?.turn;
+    this.turn.set(this.path() && (turn === 0 || turn === 1) ? turn : null);
     this.pathsDone.set(readIds(PATHS, saved?.pathsDone));
     this.challenge.set(CHALLENGES.find(({ id }) => id === saved?.challenge)?.id ?? null);
     this.challenges.load(saved);

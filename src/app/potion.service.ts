@@ -50,15 +50,24 @@ export class PotionService {
   readonly secondsToChange = computed(() =>
     Math.min(Infinity, ...Object.values(this.secondsLeft())),
   );
-  /** What the potions change, each with a name for the Character screen. */
-  readonly effectSources = computed<{ name: string; effects: Partial<Effects> }[]>(() =>
-    Object.values(this.active()).map(({ potion, use }) => {
-      const factor = 1 + potionBonus(use, potion.tier);
+  /**
+   * What the potions change, each with a name for the Character screen. PrestigeService knows how
+   * strong they are, and whether a bottle works in both ways at once.
+   */
+  effectSources(
+    strength: number,
+    bothWays: boolean,
+  ): { name: string; effects: Partial<Effects> }[] {
+    return Object.values(this.active()).map(({ potion, use }) => {
       const effects: Partial<Effects> = {};
-      for (const effect of use.improves) effects[effect] = factor;
+      const uses = bothWays ? POTION_USES.filter(({ family }) => family === use.family) : [use];
+      for (const each of uses) {
+        const factor = 1 + potionBonus(each, potion.tier) * strength;
+        for (const effect of each.improves) effects[effect] = factor;
+      }
       return { name: RESOURCE_NAMES[potion.id], effects };
-    }),
-  );
+    });
+  }
 
   /** Whether this potion is working, in this way. */
   isActive(potion: Potion, use: PotionUse): boolean {

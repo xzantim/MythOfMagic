@@ -1167,14 +1167,16 @@ describe('GameService', () => {
     giveEverything();
     game.craft(staff);
     game.enchant(staff, enchantment('power'));
-    expect(game.enchantmentBonus(staff)).toEqual({ id: 'magic', amount: 0.6 });
+    const bonus = game.enchantmentBonus(staff);
+    expect(bonus?.id).toBe('magic');
+    expect(bonus?.amount).toBeCloseTo(0.42);
     for (let i = 0; i < 20; i++) game.improve(staff);
     expect(game.improvements().staff3).toBe(5);
   });
 
   it('should change what each source makes on the other paths', () => {
     prestige().path.set('herbalist');
-    expect(game.multipliers()).toMatchObject({ herbalism: 3, magic: 0.5 });
+    expect(game.multipliers()).toMatchObject({ herbalism: 3, magic: 0.75 });
     prestige().path.set('forester');
     expect(game.multipliers()).toMatchObject({ buildings: 3, taskSpeed: 0.9 });
   });

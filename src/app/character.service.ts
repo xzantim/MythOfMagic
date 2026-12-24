@@ -95,7 +95,19 @@ const STATS: { name: string; stats: StatData[] }[] = [
       },
       { name: 'Equipment strength', bonuses: [], effect: 'equipment' },
       { name: 'Enchantment strength', bonuses: [], effect: 'enchanting' },
+      { name: 'Potion strength', bonuses: [], effect: 'potions' },
+      { name: 'Word strength', bonuses: [], effect: 'words' },
       { name: 'Storage space', bonuses: ['storage'] },
+    ],
+  },
+  {
+    name: 'Exploring and rituals',
+    stats: [
+      { name: 'Trip speed', bonuses: [], effect: 'trips' },
+      { name: 'How fast leads come', bonuses: [], effect: 'leads' },
+      { name: 'Luck in digs', bonuses: [], effect: 'digLuck' },
+      { name: 'How fast candles come', bonuses: [], effect: 'candles' },
+      { name: 'How fast familiars learn', bonuses: [], effect: 'learning' },
     ],
   },
 ];
@@ -198,6 +210,9 @@ export class CharacterService {
     if (bonuses.includes('xp')) factors.push({ name: 'Mastery', factor: this.mastery.xpBonus() });
     if (bonuses.includes('taskSpeed')) {
       factors.push({ name: 'Mastery', factor: this.mastery.speedBonus() });
+    }
+    if (effect === 'taskSpeed') {
+      factors.push({ name: 'Buildings', factor: this.game.buildingSpeed() });
     }
     if (bonuses.includes('storage')) {
       const shelves = this.perks.has('fullShelves') ? SHELF_SPACE : 1;

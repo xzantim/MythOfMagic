@@ -6,6 +6,7 @@ import { Amounts, FAMILIES, RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
 import { POTIONS, POTION_USES, Potion, PotionUse, potionBonus } from './potions.data';
 import { PotionService } from './potion.service';
+import { PrestigeService } from './prestige.service';
 import { Switch } from './switch';
 import { TimePipe } from './time.pipe';
 import { Batch, ViewState } from './view-state';
@@ -127,9 +128,13 @@ import { PictureComponent } from './picture';
 export class PotionCards {
   protected readonly game = inject(GameService);
   protected readonly potions = inject(PotionService);
+  protected readonly prestige = inject(PrestigeService);
   protected readonly view = inject(ViewState);
   protected readonly names = RESOURCE_NAMES;
-  protected readonly bonus = potionBonus;
+  /** What a use adds for this player, whose path can make potions stronger. */
+  protected bonus(use: PotionUse, tier: Potion['tier']): number {
+    return potionBonus(use, tier) * this.prestige.effects().potions;
+  }
   protected readonly families = FAMILIES;
   protected readonly kinds = { plants: 'Tonic', wood: 'Oil', metals: 'Tincture' };
   /** The pictures for the places where no potion is working. */

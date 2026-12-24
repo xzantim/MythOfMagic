@@ -122,7 +122,7 @@ export const STUDIES: Study[] = [
   },
   {
     id: 'runecraft',
-    name: 'Runecraft',
+    name: 'Spellbinding',
     school: 'memory',
     text: 'enchantment strength',
     effect: 'enchanting',

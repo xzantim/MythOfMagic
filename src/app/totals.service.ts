@@ -6,6 +6,9 @@ export type TotalId =
   | 'gathered'
   | 'processed'
   | 'refined'
+  | 'brewed'
+  | 'carved'
+  | 'inscribed'
   | 'bought'
   | 'empowered'
   | 'researched'
@@ -23,12 +26,15 @@ export const TOTALS: { id: TotalId; name: string }[] = [
   { id: 'gathered', name: 'Materials gathered' },
   { id: 'processed', name: 'Materials processed' },
   { id: 'refined', name: 'Essence refined' },
+  { id: 'brewed', name: 'Potions brewed' },
+  { id: 'carved', name: 'Runes carved' },
   { id: 'bought', name: 'Upgrades and buildings bought' },
   { id: 'empowered', name: 'Empowerments' },
   { id: 'researched', name: 'Research ranks completed' },
   { id: 'crafted', name: 'Items crafted' },
   { id: 'improved', name: 'Improvements made' },
   { id: 'enchanted', name: 'Enchantments cast' },
+  { id: 'inscribed', name: 'Words written on items' },
   { id: 'performed', name: 'Rituals performed' },
   { id: 'caught', name: 'Wandering wisps caught' },
   { id: 'trips', name: 'Trips made by familiars' },
@@ -42,6 +48,8 @@ export function totalOf(id: ResourceId): TotalId | null {
   if (/^(plant|log|ore|berry|timber|stone)\d+$/.test(id)) return 'gathered';
   if (/^(cloth|plank|bar)\d+$/.test(id)) return 'processed';
   if (/Essence\d+$/.test(id)) return 'refined';
+  if (/^(tonic|oil|tincture)\d+$/.test(id)) return 'brewed';
+  if (/Rune\d+$/.test(id)) return 'carved';
   return null;
 }
 

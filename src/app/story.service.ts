@@ -3,6 +3,15 @@ import { CHAPTERS, Chapter } from './story.data';
 import { TotalsService } from './totals.service';
 import { WakingService } from './waking.service';
 
+type Goal = Chapter['goal']['total'];
+
+/** Turns a number of chapters from before the ones for `added` existed into a number of them all. */
+export function placeAmongAll(count: number, added: Goal[]): number {
+  const older = CHAPTERS.filter(({ goal }) => !added.includes(goal.total));
+  const last = older.at(Math.min(count, older.length) - 1);
+  return count > 0 && last ? CHAPTERS.indexOf(last) + 1 : 0;
+}
+
 /**
  * Works out how far the story has got. That follows from the totals and the Waking, so it needs no
  * saving.
@@ -34,6 +43,18 @@ export class StoryService {
     const have = Math.floor(this.counts()[chapter.goal.total]);
     return { ...chapter, number: this.finished() + 1, have };
   });
+
+  /**
+   * For a save from before some chapters existed: the ones that come before the last chapter that
+   * the player had finished. `added` is what the goals of the newer chapters ask for.
+   */
+  missedChapters(added: Goal[]): Chapter[] {
+    const counts = this.counts();
+    const older = CHAPTERS.filter(({ goal }) => !added.includes(goal.total));
+    const next = older.findIndex(({ goal }) => counts[goal.total] < goal.amount);
+    const place = placeAmongAll(next === -1 ? older.length : next, added);
+    return CHAPTERS.slice(0, place).filter(({ goal }) => added.includes(goal.total));
+  }
 
   /** How many finished chapters the player has seen on the Story tab. This is saved. */
   readonly read = signal(0);

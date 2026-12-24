@@ -36,6 +36,15 @@
               {{ bonusNames[extra.id] }}
             </span>
           }
+          @if (game.wordOn(item); as written) {
+            <span class="enchantment">
+              “{{ written.word.name }}”:
+              @for (bonus of game.wordBonuses(written.word, written.tier); track bonus.id) {
+                +{{ bonus.amount | percent: '1.0-1' }} {{ bonusNames[bonus.id]
+                }}{{ $last ? '' : ', ' }}
+              }
+            </span>
+          }
           <span>{{ wearText(item) }}</span>
         </button>
       } @empty {

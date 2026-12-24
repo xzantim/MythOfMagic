@@ -31,6 +31,14 @@
             {{ bonusNames[extra.id] }}
           </span>
         }
+        @if (game.wordOn(item); as written) {
+          <span class="enchantment">
+            “{{ written.word.name }}”:
+            @for (bonus of game.wordBonuses(written.word, written.tier); track bonus.id) {
+              {{ percent(bonus.amount) }} {{ bonusNames[bonus.id] }}{{ $last ? '' : ', ' }}
+            }
+          </span>
+        }
       </div>
     } @empty {
       <p class="hint">Nothing yet. You can make something under Crafting on the Equipment tab.</p>

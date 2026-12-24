@@ -27,6 +27,8 @@ export interface DeedState {
   slotsFilled: number;
   /** The tier of the lowest item that the player wears, or 0 if a slot is empty. */
   outfitTier: number;
+  /** How many words are at work on the items that the player wears. */
+  wordsWorn: number;
   /** How many rings the player wears. */
   ringsWorn: number;
   /** The tier of the lowest ring that the player wears, or 0 if a finger is bare. */
@@ -114,6 +116,8 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('familiar1', 'Good company', 'Find a familiar', 1, ({ familiars }) => familiars, 'xp', 1, 'skill XP'),
   earlyDeed('trip1', 'Safe home', 'Welcome a familiar home from a trip', 1, total('trips'), 'rareFinds', 5, 'rare finds'),
   earlyDeed('refine1', 'What the fire left', 'Refine a drop of essence', 1, total('refined'), 'refining', 2, 'essence refined'),
+  earlyDeed('brew1', 'Shake well', 'Brew a potion', 1, total('brewed'), 'alchemy', 2, 'potions brewed'),
+  earlyDeed('carve1', 'A straight line', 'Carve a rune', 1, total('carved'), 'runecrafting', 2, 'runes carved'),
   earlyDeed('research1', 'A first question', 'Complete a rank of research', 1, total('researched'), 'xp', 1, 'skill XP'),
   earlyDeed('circle1', 'Chalk on your knees', 'Draw the first circle of the Waking', 1, ({ circles }) => circles, 'xp', 2, 'skill XP'),
   earlyDeed('every5', 'A bit of everything', 'Reach level 5 in every skill', 5, ({ lowestLevel }) => lowestLevel, 'taskSpeed', 1, 'task speed'),
@@ -121,6 +125,7 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('enchant1', 'A word in the wood', 'Enchant an item', 1, total('enchanted'), 'enchanting', 2, 'enchantment strength'),
   earlyDeed('buy100', 'A hundred lights', 'Buy 100 upgrades or buildings', 100, total('bought'), 'buildings', 5, 'building output'),
   earlyDeed('level20', 'Getting the hang of it', 'Reach level 20 in any skill', 20, ({ highestLevel }) => highestLevel, 'taskSpeed', 1, 'task speed'),
+  earlyDeed('word1', 'Spelt correctly', 'Write a word on an item', 1, total('inscribed'), 'enchanting', 2, 'enchantment strength'),
   earlyDeed('improve5', 'Better than new', 'Improve an item to +5', 5, ({ bestImprovement }) => bestImprovement, 'itemCost', 2, 'item costs'),
   earlyDeed('gather1000', 'Heavy baskets', 'Gather 1,000 materials', 1_000, total('gathered'), 'gathering', 3, 'materials gathered'),
   earlyDeed('research20', 'Ink on your fingers', 'Complete 20 ranks of research', 20, total('researched'), 'researchCost', 2, 'research costs'),
@@ -129,6 +134,8 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('rings10', 'Heavy hands', 'Wear ten rings at once', 10, ({ ringsWorn }) => ringsWorn, 'enchanting', 2, 'enchantment strength'),
   earlyDeed('kinds5', 'A row of runes', 'Have 5 different enchantments on your items', 5, ({ enchantmentKinds }) => enchantmentKinds, 'enchanting', 3, 'enchantment strength'),
   earlyDeed('refine300', 'Still at the crucible', 'Refine 300 drops of essence', 300, total('refined'), 'refining', 3, 'essence refined'),
+  earlyDeed('brew300', 'No more room on the shelf', 'Brew 300 potions', 300, total('brewed'), 'alchemy', 4, 'potions brewed'),
+  earlyDeed('words5', 'Head to foot', 'Have five words at work on your items', 5, ({ wordsWorn }) => wordsWorn, 'runecrafting', 4, 'runes carved'),
   earlyDeed('mastery100', 'Old friends', 'Reach 100 mastery levels in total', 100, ({ masteryLevels }) => masteryLevels, 'gathering', 5, 'materials gathered'),
   earlyDeed('every30', 'A sound education', 'Reach level 30 in every skill', 30, ({ lowestLevel }) => lowestLevel, 'taskSpeed', 1, 'task speed'),
   earlyDeed('improve10', 'As good as it gets', 'Improve an item to +10', 10, ({ bestImprovement }) => bestImprovement, 'itemCost', 3, 'item costs'),
@@ -247,6 +254,22 @@ export const DEEDS: Deed[] = [
     have: ({ totals }) => totals.enchanted,
   },
   {
+    id: 'brew20000',
+    name: 'Purely medicinal',
+    description: 'Brew 20,000 potions',
+    folios: 3,
+    goal: 20_000,
+    have: ({ totals }) => totals.brewed,
+  },
+  {
+    id: 'words100',
+    name: 'The last word',
+    description: 'Write 100 words on items',
+    folios: 3,
+    goal: 100,
+    have: ({ totals }) => totals.inscribed,
+  },
+  {
     id: 'rings8',
     name: 'More gold than finger',
     description: 'Wear ten rings of tier 8 or higher at once',
@@ -279,11 +302,11 @@ export const DEEDS: Deed[] = [
     have: ({ masteryLevels }) => masteryLevels,
   },
   {
-    id: 'familiars12',
+    id: 'familiars12', // there were twelve of them once
     name: 'A full house',
-    description: 'Find all 12 familiars',
+    description: 'Find all 14 familiars',
     folios: 5,
-    goal: 12,
+    goal: 14,
     have: ({ familiars }) => familiars,
   },
   {

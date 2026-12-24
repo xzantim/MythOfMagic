@@ -42,7 +42,7 @@ export const CIRCLES: Circle[] = [
     page: 'Stand in it at noon. Leave when your shadow does.',
     sign: 'Your shadow gets up a little before you do.',
     level: 35,
-    cost: { mana: 1e6, log5: 250, plank5: 60 },
+    cost: { mana: 1e6, log5: 250, oil5: 30 },
     effects: mana(1.05),
     rewardText: '+5% mana from Magic, herbs and essence',
   },
@@ -51,7 +51,7 @@ export const CIRCLES: Circle[] = [
     page: 'Write down the name of everything inside it. Do not leave out the ants.',
     sign: 'Plants tell you what they’re called, and some of them are touchy about it.',
     level: 60,
-    cost: { mana: 1e9, plantEssence7: 60, cloth7: 120 },
+    cost: { mana: 1e9, plantRune7: 80, cloth7: 120 },
     effects: { xp: 1.03 },
     rewardText: '+3% skill XP',
   },
@@ -60,7 +60,7 @@ export const CIRCLES: Circle[] = [
     page: 'Light nothing. Wait for it to be warm.',
     sign: 'Lamps come on when you walk in. You haven’t felt cold since Tuesday.',
     level: 80,
-    cost: { mana: 5e9, bar8: 250, woodEssence8: 100 },
+    cost: { mana: 5e9, bar8: 250, oil8: 120 },
     effects: { gathering: 1.03 },
     rewardText: '+3% materials gathered',
   },
@@ -69,7 +69,7 @@ export const CIRCLES: Circle[] = [
     page: 'Draw it in the open. It will rain. Ask it to stop, and mean it.',
     sign: 'The rain asks first.',
     level: 105,
-    cost: { mana: 2e11, stone9: 600, plantEssence9: 200 },
+    cost: { mana: 2e11, stone9: 600, tincture9: 250 },
     effects: mana(1.1),
     rewardText: '+10% mana from Magic, herbs and essence',
   },
@@ -87,7 +87,7 @@ export const CIRCLES: Circle[] = [
     page: 'Leave it by the side you did not come in by. There are more than two.',
     sign: 'You’ve been seen in three valleys at the same hour, and were good company in all of them.',
     level: 140,
-    cost: { mana: 1e14, timber11: 3_000, bar11: 1_500, woodEssence11: 600 },
+    cost: { mana: 1e14, timber11: 3_000, bar11: 1_500, woodRune11: 800 },
     effects: { xp: 1.05 },
     rewardText: '+5% skill XP',
   },
@@ -96,7 +96,7 @@ export const CIRCLES: Circle[] = [
     page: 'Give it a night of yours. It will not give it back.',
     sign: 'You don’t sleep any more. Everybody else has started sleeping very well.',
     level: 155,
-    cost: { mana: 1e15, cloth12: 3_000, plantEssence12: 1_000, feyDew: 500 },
+    cost: { mana: 1e15, cloth12: 3_000, tonic12: 1_500, feyDew: 500 },
     effects: { gathering: 1.05 },
     rewardText: '+5% materials gathered',
   },
@@ -105,7 +105,7 @@ export const CIRCLES: Circle[] = [
     page: 'Write your own in the middle. This is the last time that it will only be yours.',
     sign: 'When people say your name, they get the feeling that you’ve turned round to listen. You have.',
     level: 170,
-    cost: { mana: 1e16, berry13: 8_000, plank13: 4_000, metalEssence13: 2_000 },
+    cost: { mana: 1e16, berry13: 8_000, plank13: 4_000, metalRune13: 2_500 },
     effects: { xp: 1.05, taskSpeed: 1.03 },
     rewardText: '+5% skill XP and +3% task speed',
   },
@@ -142,20 +142,20 @@ export const GIFTS: Gift[] = [
   {
     id: 'berry',
     name: 'A meal for a stranger',
-    text: 'You set a place. In the morning the plate is clean and has been washed up.',
-    cost: { berry14: 50_000, feyDew: 4_000 },
+    text: 'You set a place, with a glass of something. In the morning both are clean and have been washed up.',
+    cost: { berry14: 50_000, tonic14: 10_000, feyDew: 4_000 },
   },
   {
     id: 'timber',
     name: 'A fire that isn’t lit',
     text: 'You stack it as high as a barn. The birds won’t land on it, out of politeness.',
-    cost: { timber14: 50_000, amber: 4_000 },
+    cost: { timber14: 50_000, oil14: 10_000, amber: 4_000 },
   },
   {
     id: 'stone',
     name: 'A step up',
-    text: 'One stair, on its own, in the grass. You find it hard not to use it.',
-    cost: { stone14: 50_000, roughGems: 4_000 },
+    text: 'One stair, on its own, in the grass, with a word cut into it. You find it hard not to use it.',
+    cost: { stone14: 50_000, metalRune14: 10_000, roughGems: 4_000 },
   },
   {
     id: 'plantEssence',
@@ -178,7 +178,7 @@ export const GIFTS: Gift[] = [
 ];
 
 /** The last step, once all the gifts are there. Every skill must be at the highest level there is. */
-export const WAKING_LEVEL = 190;
+export const WAKING_LEVEL = 200;
 export const WAKING_COST: Amounts = { mana: 5e18 };
 /** What the player is like afterwards. */
 export const AWAKE: { effects: Partial<Effects>; rewardText: string } = {
@@ -263,5 +263,9 @@ export const OMENS: Omen[] = [
   {
     level: 187,
     text: 'You can feel its whole weight now, just out of reach. Whoever has it is losing their grip.',
+  },
+  {
+    level: 194,
+    text: 'You know what everyone in nine valleys is having for supper. You’re trying not to have opinions.',
   },
 ];

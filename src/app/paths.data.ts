@@ -11,6 +11,10 @@ export interface Effects {
   refining: number;
   /** Goods from processing. */
   processing: number;
+  /** Potions from alchemy. */
+  alchemy: number;
+  /** Runes from runecrafting. */
+  runecrafting: number;
   /** The chance of rare finds. */
   rareFinds: number;
   researchCost: number;
@@ -32,6 +36,8 @@ export const NO_EFFECTS: Effects = {
   gathering: 1,
   refining: 1,
   processing: 1,
+  alchemy: 1,
+  runecrafting: 1,
   rareFinds: 1,
   researchCost: 1,
   taskSpeed: 1,
@@ -59,7 +65,7 @@ export interface Path {
 }
 
 /** The story must have finished this chapter before the player can pick a path. */
-export const PATHS_CHAPTER = 8;
+export const PATHS_CHAPTER = 9;
 
 export const PATHS: Path[] = [
   {

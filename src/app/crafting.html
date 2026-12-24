@@ -1,6 +1,6 @@
 <app-switch
   data-tour="crafting-areas"
-  label="Make, improve or enchant"
+  label="Make, improve, enchant or write"
   [options]="areas"
   [(value)]="view.craftingArea"
 />
@@ -28,7 +28,7 @@
     } @empty {
       <p class="hint">
         {{
-          game.maxTier() < 11
+          game.maxTier() < tiers
             ? 'You need to open another seal before you can make anything better.'
             : 'You have made every item.'
         }}
@@ -67,6 +67,71 @@
       <p class="hint">Make an item first, then come back here to strengthen it.</p>
     }
   </div>
+} @else if (view.craftingArea() === 'write') {
+  @if (page(); as item) {
+    @let current = game.wordOn(item);
+    @let tier = game.wordTier(item);
+    <label class="choice">
+      Item
+      <select #writePicker (change)="choose(writePicker.value)">
+        @for (each of writable(); track each.id) {
+          <option [value]="each.id" [selected]="each.id === item.id">
+            {{ game.itemName(each) }}
+          </option>
+        }
+      </select>
+    </label>
+    <p class="hint">
+      @if (current) {
+        It says “{{ current.word.name }}”, in runes of tier {{ current.tier }}. A new word would
+        replace it.
+      } @else {
+        It says nothing yet. A word works beside an enchantment.
+      }
+      Each word works on {{ perks.has('doubleMeaning') ? 'two items' : 'one item' }} at a time, so
+      write a different one on each.
+    </p>
+    @if (isWasted(item)) {
+      <p class="hint risky">
+        Another item you’re wearing has the same word, so this one does nothing.
+      </p>
+    }
+    @if (tier < item.tier) {
+      <p class="hint">
+        This item can take runes up to tier {{ item.tier }}, but you can only carve tier {{ tier }}.
+      </p>
+    }
+    <div class="cards">
+      @for (word of game.words; track word.id) {
+        @let isSame = current?.word === word;
+        <button
+          type="button"
+          class="card"
+          [class.active]="isSame"
+          [disabled]="!game.canWrite(item, word)"
+          (click)="game.write(item, word)"
+        >
+          <span class="card-name">{{ word.name }}</span>
+          <span>{{ word.meaning }}</span>
+          @for (bonus of game.wordBonuses(word, tier); track bonus.id) {
+            <span class="bonus">
+              +{{ bonus.amount | percent: '1.0-1' }} {{ bonusNames[bonus.id] }}
+            </span>
+          }
+          @if (isSame && current!.tier >= tier) {
+            <span>Already on this item</span>
+          } @else {
+            <app-cost [cost]="wordCost(word, tier)" />
+          }
+        </button>
+      }
+    </div>
+  } @else {
+    <p class="hint">
+      Make an item first. With three kinds of runes you can write a word on it, for two more
+      bonuses.
+    </p>
+  }
 } @else {
   @if (chosen(); as item) {
     <label class="choice">

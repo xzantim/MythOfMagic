@@ -2,7 +2,7 @@ import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
-import { FAMILIES, RESOURCE_NAMES, SkillId, Task } from './game.data';
+import { FAMILIES, LEVELS_PER_RUNE, RESOURCE_NAMES, SkillId, Task } from './game.data';
 import { GameService } from './game.service';
 import { MAX_MASTERY, materialOf } from './mastery.data';
 import { MasteryPanel } from './mastery-panel';
@@ -12,7 +12,7 @@ import { Switch } from './switch';
 import { TaskQueue } from './task-queue';
 import { GatherArea, QueueLoops, ViewState } from './view-state';
 
-/** The Gather tab: collect raw materials, refine them into essence, or process them. */
+/** The Gather tab: collect raw materials, refine, process or brew them, or carve runes. */
 @Component({
   imports: [AmountPipe, Cost, DecimalPipe, MasteryPanel, PercentPipe, Switch, TaskQueue],
   selector: 'app-gather',
@@ -31,6 +31,8 @@ export class Gather {
     { id: 'gather', name: 'Gather' },
     { id: 'refine', name: 'Refine' },
     { id: 'process', name: 'Process' },
+    { id: 'brew', name: 'Brew' },
+    { id: 'carve', name: 'Carve' },
   ];
 
   /** Whether tapping a task adds it to the queue. Otherwise it starts straight away. */
@@ -59,6 +61,8 @@ export class Gather {
       gather: this.family().skill,
       refine: 'refining',
       process: 'processing',
+      brew: 'alchemy',
+      carve: 'runecrafting',
     };
     return this.game.skills.find(({ id }) => id === skills[this.view.gatherArea()])!;
   });
@@ -86,6 +90,13 @@ export class Gather {
     this.game.addToQueue(task, loops === 'all' ? null : Number(loops));
   }
 
+  /** How many more levels until a loop carves one more rune, or null at the last one or for other skills. */
+  protected levelsToRune(task: Task): number | null {
+    const above = this.progress().level - task.level;
+    if (task.skill !== 'runecrafting' || above < 0) return null;
+    return LEVELS_PER_RUNE - (above % LEVELS_PER_RUNE);
+  }
+
   /** What tapping a task does, for the bottom of its card. */
   protected hint(task: Task): string {
     if (this.aside()) {
@@ -106,5 +117,6 @@ export class Gather {
     return task.id === this.game.activeTaskId() || this.game.canStart(task);
   }
 
+  protected readonly levelsPerRune = LEVELS_PER_RUNE;
   protected readonly floor = Math.floor;
 }

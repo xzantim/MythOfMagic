@@ -30,6 +30,7 @@ import {
   IMPROVEMENT_COST_GROWTH,
   IMPROVEMENT_SECONDS,
   IMPROVEMENT_STEP,
+  LEVELS_PER_RUNE,
   ITEMS,
   ITEM_LINES,
   Item,
@@ -65,12 +66,16 @@ import {
   UPGRADES,
   Upgrade,
   UpgradeId,
+  WORDS,
+  Word,
+  WordId,
   essenceId,
   levelProgress,
   processedId,
   xpForLevel,
   listAmounts,
   scaleAmounts,
+  wordCost,
 } from './game.data';
 import { LEVELS_PER_HEAD_START, Unlock } from './index.data';
 import { EXTRA_MASTERY, MAX_MASTERY, MaterialId, XP_MASTERY, materialOf } from './mastery.data';
@@ -80,11 +85,15 @@ import { PrestigeData, PrestigeService, readIds } from './prestige.service';
 import { PerkData, PerkService } from './perk.service';
 import {
   LEVELS_PER_WISDOM,
+  MORE_WORD_USES,
   SHELF_AMOUNT,
   SHELF_MASTERY,
   SIDE_SPEED,
   WASTE_RETURNED,
+  WORD_USES,
 } from './perks.data';
+import { PotionData, PotionService } from './potion.service';
+import { Potion, PotionUse } from './potions.data';
 import { convertSave } from './save-conversion';
 import { SaveService } from './save.service';
 import { Ritual } from './rituals.data';
@@ -104,7 +113,7 @@ import {
 } from './storage.data';
 import { NO_STORES, StorageData, StorageService } from './storage.service';
 import { CHAPTERS } from './story.data';
-import { StoryService } from './story.service';
+import { StoryService, placeAmongAll } from './story.service';
 import { formatTime } from './time.pipe';
 import {
   WISP_CANDLE,
@@ -128,7 +137,7 @@ import {
 import { Trip, WayfaringData, WayfaringService } from './wayfaring.service';
 import { AWAKE, Gift, WAKING_COST, WAKING_LEVEL } from './waking.data';
 import { WakingData, WakingService } from './waking.service';
-import { START_TOTALS, Totals, TotalsService, totalOf } from './totals.service';
+import { START_TOTALS, TotalId, Totals, TotalsService, totalOf } from './totals.service';
 
 /** What is written to local storage. */
 interface SaveData {
@@ -151,6 +160,8 @@ interface SaveData {
   rings: ItemId[];
   improvements: Record<ItemId, number>;
   enchanted: EnchantedItems;
+  words: WrittenItems;
+  potions: PotionData;
   totals: Totals;
   chaptersRead: number;
   waking: WakingData;
@@ -231,6 +242,13 @@ type Equipped = Record<SlotId, ItemId | null>;
 /** The enchantment on each item that has one. */
 type EnchantedItems = Partial<Record<ItemId, Enchanted>>;
 
+/** The word on an item, and the tier of the runes that it is written in. */
+export interface Written {
+  id: WordId;
+  tier: Tier;
+}
+type WrittenItems = Partial<Record<ItemId, Written>>;
+
 const TICK_MS = 100;
 const AUTOSAVE_MS = 10_000;
 const MAX_LOG_LINES = 200;
@@ -273,6 +291,7 @@ export class GameService {
   private readonly celebrations = inject(CelebrationService);
   private readonly feedback = inject(FeedbackService);
   private readonly waking = inject(WakingService);
+  private readonly potions = inject(PotionService);
 
   readonly resources = RESOURCES;
   readonly skills = SKILLS;
@@ -284,6 +303,7 @@ export class GameService {
   readonly slots = SLOTS;
   readonly items = ITEMS;
   readonly enchantments = ENCHANTMENTS;
+  readonly words = WORDS;
 
   // The player starts with nothing, so foraging is the only way to begin.
   readonly amounts = signal(START_AMOUNTS);
@@ -335,6 +355,7 @@ export class GameService {
   /** How many times each item has been improved. */
   readonly improvements = signal(START_IMPROVEMENTS);
   readonly enchanted = signal<EnchantedItems>({});
+  readonly written = signal<WrittenItems>({});
   /** What has happened since the page opened, the newest first. */
   readonly logEntries = signal<LogEntry[]>([logEntry(START_LOG)]);
   /** Only the texts of the log. */
@@ -380,6 +401,7 @@ export class GameService {
       enchantmentKinds: new Set(enchanted).size,
       slotsFilled: worn.length,
       outfitTier: worn.length === this.slots.length ? Math.min(...worn.map(({ tier }) => tier)) : 0,
+      wordsWorn: this.workingWords().length,
       ringsWorn: rings.length,
       ringTier: rings.length === RING_FINGERS ? Math.min(...rings) : 0,
     };
@@ -415,7 +437,25 @@ export class GameService {
   });
   readonly canRewrite = computed(() => this.prestige.canRewrite(this.lowestLevel()));
 
-  /** The bonuses from finished research, equipped items and their enchantments. They add together. */
+  /**
+   * The words on the items that the player wears, the best first. The same word works only once, or
+   * twice with a perk, so a copy that is too many is left out.
+   */
+  readonly workingWords = computed<{ item: Item; word: Word; tier: Tier }[]>(() => {
+    const uses = this.perks.has('doubleMeaning') ? MORE_WORD_USES : WORD_USES;
+    const worn = this.items
+      .filter((item) => item.slot !== 'finger' && this.isEquipped(item))
+      .flatMap((item) => {
+        const written = this.wordOn(item);
+        return written ? [{ item, ...written }] : [];
+      })
+      .sort((a, b) => b.tier - a.tier);
+    return worn.filter(
+      ({ word }, index) => worn.slice(0, index).filter((each) => each.word === word).length < uses,
+    );
+  });
+
+  /** The bonuses from finished research, equipped items, their enchantments and their words. They add together. */
   readonly bonusSources = computed<BonusSource[]>(() => {
     const strength = this.prestige.effects().equipment;
     const research = this.research
@@ -432,6 +472,11 @@ export class GameService {
         const extra = this.enchantmentBonus(item);
         if (extra) {
           sources.push({ name: `${this.enchantmentName(item)} on ${item.name}`, bonus: extra });
+        }
+        for (const { word, tier } of this.workingWords().filter((each) => each.item === item)) {
+          for (const bonus of this.wordBonuses(word, tier)) {
+            sources.push({ name: `${word.name} on ${item.name}`, bonus });
+          }
         }
         return sources;
       })
@@ -458,6 +503,8 @@ export class GameService {
       mining: 1,
       refining: 1,
       processing: 1,
+      alchemy: 1,
+      runecrafting: 1,
       refineSuccess: 1,
       steadiness: 1,
       itemDiscount: 1,
@@ -578,6 +625,8 @@ export class GameService {
       rings: this.rings(),
       improvements: this.improvements(),
       enchanted: this.enchanted(),
+      words: this.written(),
+      potions: this.potions.save(),
       totals: this.totals.totals(),
       chaptersRead: this.story.read(),
       waking: this.waking.save(),
@@ -672,6 +721,7 @@ export class GameService {
     const item = this.items.find((each) => each.id === heirloom && this.isCrafted(each));
     const improvements = item ? this.improvements()[item.id] : 0;
     const enchanted = item && this.enchanted()[item.id];
+    const written = item && this.written()[item.id];
     const activeId = this.activeTaskId();
     const active = activeId ? [{ taskId: activeId, loops: this.loopsLeft() }] : [];
     const queue = [...active, ...this.queue()];
@@ -687,6 +737,7 @@ export class GameService {
           [item.id]: Math.min(improvements, this.maxImprovements()),
         }));
         if (enchanted) this.enchanted.set({ [item.id]: enchanted });
+        if (written) this.written.set({ [item.id]: written });
       }
       if (this.perks.has('standingOrders')) {
         this.queue.set(queue.slice(0, this.queuePlaces()));
@@ -937,6 +988,8 @@ export class GameService {
     this.rings.set([]);
     this.improvements.set(START_IMPROVEMENTS);
     this.enchanted.set({});
+    this.written.set({});
+    this.potions.load(null);
     this.logEntries.set([logEntry(START_LOG)]);
   }
 
@@ -1167,6 +1220,19 @@ export class GameService {
     );
   }
 
+  /** Uses some bottles of a potion. It stops when the player has no more, or has enough for hours. */
+  usePotion(potion: Potion, use: PotionUse, bottles = 1): void {
+    const count = Math.min(
+      bottles,
+      this.affordableTimes({ [potion.id]: 1 }),
+      this.potions.room(potion, use),
+    );
+    if (count < 1 || !this.pay({ [potion.id]: count })) return;
+    this.potions.drink(potion, use, count);
+    this.feedback.gained(use.text);
+    this.addLog(`Used: ${describeAmounts({ [potion.id]: count })}, ${use.name}.`);
+  }
+
   /** Whether the player's skill is high enough to gather this resource. */
   isMet(id: ResourceId): boolean {
     const unlock = this.resources.find((resource) => resource.id === id)?.unlock;
@@ -1194,8 +1260,7 @@ export class GameService {
 
   /** How much quicker a task goes than its basic time. */
   private taskSpeed(task: Task): number {
-    const practised = task.skill === 'refining' || task.skill === 'processing';
-    const fromLevel = practised ? 1 + SPEED_PER_LEVEL * this.levelsAbove(task) : 1;
+    const fromLevel = task.cost ? 1 + SPEED_PER_LEVEL * this.levelsAbove(task) : 1;
     return fromLevel * this.multipliers().taskSpeed;
   }
 
@@ -1228,13 +1293,19 @@ export class GameService {
   }
 
   /** The same, before the boosts from glyphs and mastery. */
-  private baseYield({ skill }: Task): number {
+  private baseYield(task: Task): number {
+    const { skill } = task;
     const bonuses = this.multipliers();
     const effects = this.prestige.effects();
     if (skill === 'refining') return bonuses.refining * effects.refining;
     if (skill === 'processing') {
       const fromLevel = EXTRA_PER_PROCESSING_LEVEL * (this.levels().processing.level - 1);
       return (bonuses.processing + fromLevel) * effects.processing;
+    }
+    if (skill === 'alchemy') return bonuses.alchemy * effects.alchemy;
+    if (skill === 'runecrafting') {
+      const fromLevel = Math.floor(this.levelsAbove(task) / LEVELS_PER_RUNE);
+      return (bonuses.runecrafting + fromLevel) * effects.runecrafting;
     }
     // Both start at 1, so count that once.
     return (bonuses[skill] + bonuses.gathering - 1) * effects.gathering;
@@ -1432,6 +1503,45 @@ export class GameService {
     this.addLog(`Enchanted: ${item.name} with ${enchantment.name} ${level}.`);
   }
 
+  /** The word on an item, or null if it has none. */
+  wordOn(item: Item): { word: Word; tier: Tier } | null {
+    const current = this.written()[item.id];
+    const word = this.words.find(({ id }) => id === current?.id);
+    return current && word ? { word, tier: current.tier } : null;
+  }
+
+  /** What a word adds when it is written in runes of some tier. */
+  wordBonuses({ bonuses }: Word, tier: Tier): Bonus[] {
+    return bonuses.map(({ id, amount }) => ({ id, amount: amount * tier }));
+  }
+
+  /** The tier of the runes for an item: its own, or the best that the player can carve if that is lower. */
+  wordTier(item: Item): Tier {
+    const { level } = this.levels().runecrafting;
+    const reached = TIERS.filter((tier) => tier <= item.tier && TIER_LEVELS[tier - 1] <= level);
+    return reached.at(-1) ?? 1;
+  }
+
+  /** Whether writing this would change anything. */
+  canWrite(item: Item, word: Word): boolean {
+    const current = this.written()[item.id];
+    const tier = this.wordTier(item);
+    const isNew = current?.id !== word.id || current.tier < tier;
+    return this.isCrafted(item) && isNew && this.canAfford(wordCost(word, tier));
+  }
+
+  /** Writes a word on an item. An item holds one, so it replaces the word that was there. */
+  write(item: Item, word: Word): void {
+    const tier = this.wordTier(item);
+    if (item.slot === 'finger' || !this.canWrite(item, word) || !this.pay(wordCost(word, tier))) {
+      return;
+    }
+    this.written.update((all) => ({ ...all, [item.id]: { id: word.id, tier } }));
+    this.totals.count('inscribed');
+    this.feedback.gained(word.name);
+    this.addLog(`Wrote ${word.name} on ${item.name}.`);
+  }
+
   /**
    * Equips a crafted item in place of whatever is in its slot, or takes it off if it is equipped.
    * A ring needs a free finger, because the game can't know which of ten rings to take off.
@@ -1494,10 +1604,10 @@ export class GameService {
     const skill = this.activeTask()?.skill;
     const lines: Record<SlotId, ItemLineId> = {
       hand: skill ? 'tools' : 'staff',
-      head: skill === 'refining' ? 'circlet' : 'hood',
+      head: skill === 'refining' ? 'circlet' : skill === 'alchemy' ? 'mask' : 'hood',
       body: skill === 'processing' ? 'apron' : 'robe',
-      feet: skill && skill !== 'refining' && skill !== 'processing' ? 'boots' : 'sandals',
-      charm: 'amulet',
+      feet: this.activeTask() && !this.activeTask()?.cost ? 'boots' : 'sandals',
+      charm: skill === 'runecrafting' ? 'talisman' : 'amulet',
     };
     this.equipped.update((equipped) => {
       const next = { ...equipped };
@@ -1515,7 +1625,7 @@ export class GameService {
     const wanted: BonusId[] = skill
       ? ['taskSpeed', 'xp', skill, skill === 'refining' ? 'refineSuccess' : 'rareFinds']
       : ['magic', 'herbalism', 'buildings'];
-    if (skill && skill !== 'refining' && skill !== 'processing') wanted.push('gathering');
+    if (FAMILIES.some((family) => family.skill === skill)) wanted.push('gathering');
     // A ring that helps comes first, then one that at least does no harm. Higher tiers break ties.
     const worth = ({ bonus, drawback, tier }: Item) =>
       (wanted.includes(bonus.id) ? 200 : 0) -
@@ -1591,7 +1701,7 @@ export class GameService {
       empowered[id] = Math.min(Math.floor(empowered[id]), EMPOWERMENTS.length);
     }
     this.empowered.set(empowered);
-    this.xp.set(readNumbers(START_XP, data.xp));
+    this.xp.set(readXp(data.xp));
     const ranks = readNumbers(START_RANKS, data.research);
     for (const { id, costs } of this.research) {
       ranks[id] = Math.min(Math.floor(ranks[id]), costs.length);
@@ -1622,6 +1732,17 @@ export class GameService {
     }
     this.improvements.set(improvements);
     this.enchanted.set(enchanted);
+    const written: WrittenItems = {};
+    for (const item of this.items) {
+      const current = data.words?.[item.id];
+      const word = this.words.find(({ id }) => id === current?.id);
+      const tier = TIERS.find((each) => each === current?.tier);
+      if (word && tier && tier <= item.tier && item.slot !== 'finger') {
+        written[item.id] = { id: word.id, tier };
+      }
+    }
+    this.written.set(written);
+    this.potions.load(data.potions);
     const task = this.tasks.find(({ id }) => id === data.activeTaskId);
     if (task && this.isUnlocked(task)) {
       this.activeTaskId.set(task.id);
@@ -1649,8 +1770,17 @@ export class GameService {
       data.totals ? readNumbers(START_TOTALS, data.totals) : this.estimateTotals(),
     );
 
+    // Alchemy and Runecrafting came later, with a chapter each. Whoever is past those keeps their place.
+    const hasNewSkills = data.totals?.brewed !== undefined;
+    if (!hasNewSkills) {
+      for (const { goal } of this.story.missedChapters(['brewed', 'carved'])) {
+        this.totals.count(goal.total as TotalId, goal.amount);
+      }
+    }
+
     // A save from before the Waking has read another story, so all of this one is new.
-    const chaptersRead = data.waking ? readNumber(data.chaptersRead, 0) : 0;
+    let chaptersRead = data.waking ? readNumber(data.chaptersRead, 0) : 0;
+    if (!hasNewSkills) chaptersRead = placeAmongAll(chaptersRead, ['brewed', 'carved']);
     this.story.read.set(Math.min(chaptersRead, this.story.finished()));
     this.chaptersLogged = this.story.finished();
     this.sealsSeen = this.sealsReady();
@@ -1661,6 +1791,12 @@ export class GameService {
     const news = 'You can wear ten rings at once now, so your best ones are on your fingers.';
     const text = !data.rings && worn.length > 0 ? `${welcome} ${news}` : welcome;
     this.logEntries.set([logEntry(text)]);
+    if (!hasNewSkills && this.lowestLevel() > 1) {
+      const text =
+        'There are two new skills, Alchemy and Runecrafting. You start both at the level of your weakest skill.';
+      this.addLog(`${text} See Brew and Carve on the Gather tab.`);
+      this.celebrations.celebrate('skills', 'Two new skills', text, true);
+    }
     // What an older player should have noticed by now comes without a fuss.
     if (!data.waking) this.waking.notice(this.lowestLevel());
     if (!data.waking && this.story.finished() > 0) {
@@ -1857,7 +1993,7 @@ export class GameService {
     }
   }
 
-  /** Plays through some time, stopping whenever the player recalls a level, or a ritual or the ward ends. */
+  /** Plays through some time, stopping whenever the player recalls a level, or a ritual, a potion or the ward ends. */
   private advance(seconds: number): void {
     this.wisps.pass(seconds);
     for (const { id, name, picture } of this.wayfaring.pass(seconds)) {
@@ -1867,13 +2003,18 @@ export class GameService {
     let left = seconds;
     do {
       // Never less than a millisecond, so that rounding can't make this go on for ever.
-      const change = Math.min(this.prestige.secondsToChange(), this.storage.secondsToChange());
+      const change = Math.min(
+        this.prestige.secondsToChange(),
+        this.storage.secondsToChange(),
+        this.potions.secondsToChange(),
+      );
       const step = Math.min(left, Math.max(0.001, change));
       const produced = this.produce(step);
       this.work(step);
       this.workAside(step);
       this.putAway(produced);
       this.storage.pass(step);
+      this.potions.pass(step);
       this.prestige.pass(step);
       left -= step;
     } while (left > 0);
@@ -2175,6 +2316,19 @@ function roll(average: number): number {
 /** Makes the starting values: { mana: 0, herbs: 0, ... }. */
 function zeroForEach<K extends string>(list: { id: K }[]): Record<K, number> {
   return Object.fromEntries(list.map(({ id }) => [id, 0])) as Record<K, number>;
+}
+
+/**
+ * Reads the XP from a save. Saves from before Alchemy and Runecrafting get as much in those as in
+ * their weakest skill. Otherwise a goal such as "level 89 in every skill" would be out of reach again.
+ */
+function readXp(saved: Partial<Record<SkillId, number>> | undefined): Record<SkillId, number> {
+  const xp = readNumbers(START_XP, saved);
+  const added: SkillId[] = ['alchemy', 'runecrafting'];
+  const known = SKILLS.map(({ id }) => id).filter((id) => !added.includes(id));
+  const least = Math.min(...known.map((id) => xp[id]));
+  for (const id of added) if (saved?.[id] === undefined) xp[id] = least;
+  return xp;
 }
 
 /** Copies some values, and raises the ones that are below a minimum. */

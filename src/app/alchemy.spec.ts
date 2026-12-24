@@ -1,0 +1,320 @@
+import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { App } from './app';
+import {
+  FAMILIES,
+  ITEMS,
+  Item,
+  RESOURCES,
+  SkillId,
+  TASKS,
+  WORDS,
+  wordCost,
+  xpForLevel,
+} from './game.data';
+import { GameService } from './game.service';
+import { PerkService } from './perk.service';
+import { PotionService } from './potion.service';
+import { MOST_POTION_SECONDS, POTIONS, POTION_USES } from './potions.data';
+import { SEALS } from './prestige.data';
+import { SAVE_KEY } from './save.service';
+import { StoryService } from './story.service';
+import { ViewState } from './view-state';
+
+describe('Alchemy and Runecrafting', () => {
+  let game: GameService;
+  let potions: PotionService;
+
+  const open = (save?: object) => {
+    TestBed.resetTestingModule();
+    if (save) localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    game = TestBed.inject(GameService);
+    potions = TestBed.inject(PotionService);
+  };
+  const setLevel = (skill: SkillId, level: number) =>
+    game.xp.update((xp) => ({ ...xp, [skill]: xpForLevel(level) }));
+  const giveEverything = (amount: number) =>
+    game.amounts.set(
+      Object.fromEntries(RESOURCES.map(({ id }) => [id, amount])) as ReturnType<
+        typeof game.amounts
+      >,
+    );
+  const task = (id: string) => TASKS.find((each) => each.id === id)!;
+  const item = (id: string): Item => ITEMS.find((each) => each.id === id)!;
+  const word = (id: string) => WORDS.find((each) => each.id === id)!;
+  const tonic = POTIONS.find(({ id }) => id === 'tonic1')!;
+  const strongTonic = POTIONS.find(({ id }) => id === 'tonic2')!;
+  const [mind, fingers] = POTION_USES;
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    open();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('should have a potion and a rune for each tier of each family, made from what is there by then', () => {
+    for (const skill of ['alchemy', 'runecrafting']) {
+      const tasks = TASKS.filter((each) => each.skill === skill);
+      expect(tasks.length).toBe(FAMILIES.length * 14);
+      for (const { cost, level, family } of tasks) {
+        for (const id of Object.keys(cost!)) {
+          const source = TASKS.find(({ produces }) => produces === id)!;
+          expect(source.family).toBe(family);
+          // Only the first second material comes a little later than the skill itself.
+          expect(source.level).toBeLessThanOrEqual(Math.max(level, 3));
+        }
+      }
+    }
+  });
+
+  it('should brew a potion and train alchemy', () => {
+    giveEverything(10);
+    game.toggleTask(task('brew.plant1'));
+    vi.advanceTimersByTime(6_200);
+    expect(game.amounts().tonic1).toBe(11);
+    expect(game.amounts().plant1).toBe(8);
+    expect(game.amounts().berry1).toBe(9);
+    expect(game.xp().alchemy).toBeGreaterThan(0);
+  });
+
+  it('should carve one more rune for every 15 levels, and never fail', () => {
+    expect(game.successChance(task('carve.log1'))).toBe(1);
+    expect(game.taskYield(task('carve.log1'))).toBeCloseTo(1);
+    setLevel('runecrafting', 15);
+    expect(game.taskYield(task('carve.log1'))).toBeCloseTo(1);
+    setLevel('runecrafting', 16);
+    expect(game.taskYield(task('carve.log1'))).toBeCloseTo(2);
+    setLevel('runecrafting', 31);
+    expect(game.taskYield(task('carve.log1'))).toBeCloseTo(3);
+  });
+
+  it('should use a potion for ten minutes a bottle, and then stop helping', () => {
+    giveEverything(5);
+    const { xp } = game.multipliers();
+    game.usePotion(tonic, mind, 2);
+    expect(game.amounts().tonic1).toBe(3);
+    expect(game.multipliers().xp).toBeCloseTo(xp * 1.065);
+    vi.advanceTimersByTime(19 * 60_000);
+    expect(game.multipliers().xp).toBeCloseTo(xp * 1.065);
+    vi.advanceTimersByTime(2 * 60_000);
+    expect(game.multipliers().xp).toBeCloseTo(xp);
+    expect(potions.save()).toEqual({});
+  });
+
+  it('should let one potion of each kind work, and replace the one before', () => {
+    giveEverything(5);
+    game.usePotion(tonic, mind, 3);
+    game.usePotion(strongTonic, fingers);
+    expect(potions.isActive(tonic, mind)).toBe(false);
+    expect(potions.isActive(strongTonic, fingers)).toBe(true);
+    expect(potions.secondsLeft().plants).toBe(600);
+    const oil = POTIONS.find(({ id }) => id === 'oil1')!;
+    game.usePotion(
+      oil,
+      POTION_USES.find(({ id }) => id === 'tools')!,
+    );
+    expect(Object.keys(potions.active()).length).toBe(2);
+  });
+
+  it('should not waste bottles past twelve hours', () => {
+    giveEverything(1_000);
+    game.usePotion(tonic, mind, Infinity);
+    expect(game.amounts().tonic1).toBe(1_000 - 72);
+    expect(potions.secondsLeft().plants).toBe(MOST_POTION_SECONDS);
+    game.usePotion(tonic, mind);
+    expect(game.amounts().tonic1).toBe(1_000 - 72);
+  });
+
+  it('should end a potion at the right moment while the player is away', () => {
+    giveEverything(5);
+    game.usePotion(tonic, mind, 3);
+    game.save();
+    vi.setSystemTime(Date.now() + 25 * 60_000);
+    open();
+    expect(potions.secondsLeft().plants).toBeCloseTo(5 * 60);
+    game.save();
+    vi.setSystemTime(Date.now() + 60 * 60_000);
+    open();
+    expect(potions.active()).toEqual({});
+  });
+
+  it('should ignore potions in a save that make no sense', () => {
+    open({
+      version: 3,
+      savedAt: Date.now(),
+      amounts: {},
+      potions: {
+        plants: { potion: 'tonic99', use: 'mind', seconds: 60 },
+        wood: { potion: 'oil1', use: 'mind', seconds: 60 },
+        metals: { potion: 'tincture1', use: 'walls', seconds: 1e9 },
+      },
+    });
+    expect(Object.keys(potions.active())).toEqual(['metals']);
+    expect(potions.secondsLeft().metals).toBeLessThanOrEqual(MOST_POTION_SECONDS);
+  });
+
+  it('should write a word with runes, as strong as the item or the skill allows', () => {
+    giveEverything(1_000);
+    const staff = item('staff2');
+    game.write(staff, word('glow'));
+    expect(game.wordOn(staff)).toBeNull(); // not crafted yet
+    game.crafted.set(['staff2', 'ring1']);
+    game.equipped.update((all) => ({ ...all, hand: 'staff2' }));
+    expect(game.wordTier(staff)).toBe(1);
+    const { magic } = game.multipliers();
+    game.write(staff, word('glow'));
+    expect(game.wordOn(staff)).toEqual({ word: word('glow'), tier: 1 });
+    expect(game.multipliers().magic).toBeCloseTo(magic + 0.15);
+    const left = game.amounts().metalRune1;
+    game.write(staff, word('glow')); // the same again would change nothing
+    expect(game.amounts().metalRune1).toBe(left);
+
+    setLevel('runecrafting', 20);
+    game.write(staff, word('glow'));
+    expect(game.wordOn(staff)?.tier).toBe(2); // not 4, because the staff is of tier 2
+    game.write(item('ring1'), word('wend'));
+    expect(game.wordOn(item('ring1'))).toBeNull();
+  });
+
+  it('should let the same word work once, or twice with a perk', () => {
+    giveEverything(1_000);
+    game.crafted.set(['staff1', 'hood1']);
+    game.equipped.update((all) => ({ ...all, hand: 'staff1', head: 'hood1' }));
+    const { xp } = game.multipliers();
+    game.write(item('staff1'), word('ken'));
+    game.write(item('hood1'), word('ken'));
+    expect(game.workingWords().length).toBe(1);
+    expect(game.multipliers().xp).toBeCloseTo(xp + 0.05);
+    TestBed.inject(PerkService).learned.set(['doubleMeaning']);
+    expect(game.multipliers().xp).toBeCloseTo(xp + 0.1);
+  });
+
+  it('should keep words and working potions in the save, and lose them in a new run', () => {
+    giveEverything(1_000);
+    game.crafted.set(['staff1']);
+    game.write(item('staff1'), word('ken'));
+    game.usePotion(tonic, mind);
+    game.save();
+    open();
+    expect(game.wordOn(item('staff1'))?.word.id).toBe('ken');
+    expect(potions.isActive(tonic, mind)).toBe(true);
+    game.reset();
+    expect(game.wordOn(item('staff1'))).toBeNull();
+    expect(potions.active()).toEqual({});
+  });
+
+  it('should fit the price of every word in the stores', () => {
+    for (const each of WORDS) {
+      expect(Math.max(...Object.values(wordCost(each, 14)))).toBeLessThan(400);
+    }
+  });
+
+  describe('with a save from before', () => {
+    const levels = (level: number) => {
+      const xp = xpForLevel(level);
+      return { foraging: xp * 3, woodcutting: xp, mining: xp, refining: xp * 2, processing: xp };
+    };
+    const totals = {
+      mana: 1e9,
+      gathered: 5e5,
+      processed: 1e4,
+      refined: 3_000,
+      bought: 500,
+      crafted: 100,
+    };
+    const waking = { drawn: 4, given: [], woken: false, omens: 5 };
+
+    it('should start the new skills at the level of the weakest one', () => {
+      open({ version: 3, savedAt: Date.now(), amounts: {}, xp: levels(89), totals, waking });
+      expect(game.levels().alchemy.level).toBe(89);
+      expect(game.levels().runecrafting.level).toBe(89);
+      expect(game.lowestLevel()).toBe(89);
+      expect(game.log().join()).toContain('two new skills');
+
+      // Only once: what the player does from then on counts.
+      game.save();
+      open();
+      expect(game.levels().alchemy.level).toBe(89);
+      expect(game.log().join()).not.toContain('two new skills');
+    });
+
+    it('should keep the story, and the seals that were ready', () => {
+      open({
+        version: 3,
+        savedAt: Date.now(),
+        amounts: {},
+        xp: levels(89),
+        totals,
+        waking,
+        chaptersRead: 11,
+      });
+      // It had finished 11 chapters. There are two new ones among them.
+      const story = TestBed.inject(StoryService);
+      expect(story.finished()).toBe(13);
+      expect(story.hasNew()).toBe(false);
+      expect(game.sealsReady()).toBe(2);
+      expect(SEALS[1].chapter).toBe(13);
+    });
+
+    it('should leave a new chapter open for a player who has not got that far', () => {
+      open({
+        version: 3,
+        savedAt: Date.now(),
+        amounts: {},
+        xp: levels(12),
+        totals: { gathered: 5_000, processed: 200, bought: 80, refined: 50 },
+        waking: { ...waking, drawn: 0 },
+        chaptersRead: 3,
+      });
+      expect(TestBed.inject(StoryService).finished()).toBe(3);
+      expect(game.deedState().totals.brewed).toBe(0);
+    });
+
+    it('should not touch a new game', () => {
+      open();
+      expect(game.levels().alchemy.level).toBe(1);
+      expect(game.log().join()).not.toContain('two new skills');
+    });
+  });
+
+  it('should show potions, brewing, carving and words on the screen', async () => {
+    vi.useRealTimers();
+    open();
+    game.amounts.update((all) => ({ ...all, tonic1: 5 }));
+    game.crafted.set(['staff1']);
+    const fixture = TestBed.createComponent(App);
+    const page = fixture.nativeElement as HTMLElement;
+    const view = TestBed.inject(ViewState);
+    const text = () => page.querySelector('main')!.textContent!;
+
+    view.activeTab.set('Gather');
+    view.gatherArea.set('brew');
+    await fixture.whenStable();
+    expect(text()).toContain('Alchemy: level 1');
+    expect(text()).toContain('Brew herb tonic');
+    view.gatherArea.set('carve');
+    await fixture.whenStable();
+    expect(text()).toContain('Carve herb runes');
+    expect(text()).toContain('in 15 levels');
+
+    view.activeTab.set('Magic');
+    view.magicArea.set('potions');
+    await fixture.whenStable();
+    const cards = [...page.querySelectorAll<HTMLButtonElement>('app-potion-cards .card')];
+    expect(cards.length).toBe(2);
+    cards.find((card) => card.textContent!.includes('Herb tonic'))!.click();
+    await fixture.whenStable();
+    expect(page.querySelector('.working')!.textContent).toContain('Herb tonic');
+
+    view.activeTab.set('Equipment');
+    view.equipmentArea.set('crafting');
+    view.craftingArea.set('write');
+    await fixture.whenStable();
+    expect(page.querySelectorAll('app-crafting .card').length).toBe(WORDS.length);
+  });
+});

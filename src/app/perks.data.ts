@@ -8,7 +8,9 @@ export type PerkId =
   | 'secondFamiliar'
   | 'secondNature'
   | 'heirloom'
-  | 'oldHand';
+  | 'oldHand'
+  | 'goodCorks'
+  | 'doubleMeaning';
 
 /** Something to learn with wisdom. A perk changes a rule of the game, and stays for ever. */
 export interface Perk {
@@ -36,6 +38,12 @@ export const WAX_FACTOR = 1.5;
 export const SIDE_SPEED = 0.2;
 /** How much the second familiar helps and learns, next to the first. */
 export const SECOND_FAMILIAR_SHARE = 0.5;
+
+/** How much longer a potion works with Good corks. */
+export const CORK_FACTOR = 2;
+/** On how many items the same word works, without and with Double meaning. */
+export const WORD_USES = 1;
+export const MORE_WORD_USES = 2;
 
 /**
  * All of them together cost less wisdom than the highest mastery of everything gives, so a player can
@@ -69,6 +77,12 @@ export const PERKS: Perk[] = [
     cost: 5,
   },
   {
+    id: 'goodCorks',
+    name: 'Good corks',
+    description: 'Each bottle of a potion lasts 20 minutes instead of 10',
+    cost: 5,
+  },
+  {
     id: 'slowWax',
     name: 'Slow wax',
     description: 'Rituals last 15 minutes instead of 10',
@@ -91,6 +105,12 @@ export const PERKS: Perk[] = [
     name: 'Second nature',
     description: 'Tasks never fail with a material at mastery 50',
     cost: 8,
+  },
+  {
+    id: 'doubleMeaning',
+    name: 'Double meaning',
+    description: 'The same word works on two of your items at once',
+    cost: 9,
   },
   {
     id: 'heirloom',

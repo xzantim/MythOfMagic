@@ -40,14 +40,15 @@ import { MAX_STUDY_LEVEL, STUDIES, SCHOOLS } from './studies.data';
       </p>
     } @else {
       <p class="hint">
-        Study levels are permanent, but a rewrite makes you forget them for a while, and you recall
-        them one level at a time. So far you have recalled level {{ prestige.recalled() }}.
+        Study levels are permanent, but after a rewrite you recall them one at a time. You have
+        recalled up to level {{ prestige.recalled() }}.
         @if (minutesToRecall(); as minutes) {
           Level {{ prestige.recalled() + 1 }} comes back to you in
           {{ minutes | number: '1.0-0' }} min.
         }
-        A pact with a school doubles the strength of its studies, and you can change your mind
-        whenever you like.
+      </p>
+      <p class="hint">
+        A pact doubles the strength of a school's studies. You can change it whenever you like.
       </p>
       <div class="buttons">
         <button

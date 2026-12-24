@@ -10,7 +10,7 @@ import { MagicArea, ViewState } from './view-state';
   imports: [ActionCards, Switch, UpgradeCards],
   selector: 'app-magic',
   template: `
-    <app-switch label="Upgrades or actions" [options]="areas" [(value)]="view.magicArea" />
+    <app-switch areas label="Upgrades or actions" [options]="areas" [(value)]="view.magicArea" />
     @if (view.magicArea() === 'upgrades') {
       <app-upgrade-cards [upgrades]="game.upgrades" />
     } @else {

@@ -23,20 +23,21 @@ import { PrestigeService } from './prestige.service';
       gap: 0.125rem 0.75rem;
       padding: 0.625rem 0.75rem;
       border: 1px solid var(--line);
-      border-radius: 6px;
+      border-radius: var(--radius);
       font-variant-numeric: tabular-nums;
     }
-    li span:nth-of-type(n + 2) {
+    li span {
       color: var(--muted);
     }
-    li span:nth-of-type(odd) {
+    .count {
       text-align: right;
     }
-    li .reward {
-      color: #cfa8ff;
+    .description,
+    .reward {
+      grid-column: 1 / -1;
     }
-    .done {
-      border-color: var(--accent);
+    li .reward {
+      color: var(--bonus);
     }
     .done strong {
       color: var(--accent);
@@ -61,9 +62,9 @@ import { PrestigeService } from './prestige.service';
       @for (deed of toDo(); track deed.id) {
         <li>
           <strong>{{ deed.name }}</strong>
+          <span class="count">{{ have(deed) | amount }} / {{ deed.goal | amount }}</span>
+          <span class="description">{{ deed.description }}</span>
           <span class="reward">{{ reward(deed) }}</span>
-          <span>{{ deed.description }}</span>
-          <span>{{ have(deed) | amount }} / {{ deed.goal | amount }}</span>
         </li>
       }
     </ul>
@@ -74,8 +75,8 @@ import { PrestigeService } from './prestige.service';
           @for (deed of done(); track deed.id) {
             <li class="done">
               <strong>{{ deed.name }}</strong>
+              <span class="description">{{ deed.description }}</span>
               <span class="reward">{{ reward(deed) }}</span>
-              <span>{{ deed.description }}</span>
             </li>
           }
         </ul>

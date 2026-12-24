@@ -44,7 +44,7 @@ const GIFT_MS = 3_000;
       min-width: 1.25rem;
       border-radius: 999px;
       background: var(--accent);
-      color: #000000;
+      color: var(--on-accent);
       font-size: 0.75rem;
       line-height: 1.25rem;
     }

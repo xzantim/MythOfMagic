@@ -94,7 +94,9 @@ export class Gather {
     if (this.queueing()) {
       return this.game.canQueue(task) ? 'Tap to queue' : 'The queue is full';
     }
-    return task.id === this.game.activeTaskId() ? 'Tap to stop' : 'Tap to start';
+    if (task.id === this.game.activeTaskId()) return 'Tap to stop';
+    // Once a task is going, the player knows, and the cards are easier to read without it.
+    return this.game.activeTaskId() ? '' : 'Tap to start';
   }
 
   /** A task can always be stopped, but starting needs the level and the materials. */

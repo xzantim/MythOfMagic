@@ -33,6 +33,7 @@ import { StoryArea, ViewState } from './view-state';
   `,
   template: `
     <app-switch
+      areas
       label="Chapters, deeds, rewriting, the Index or studies"
       [options]="areas()"
       [(value)]="view.storyArea"

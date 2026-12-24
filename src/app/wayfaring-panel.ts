@@ -29,9 +29,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
     }
     .level {
       width: 100%;
-      height: 0.5rem;
       margin-bottom: 0.75rem;
-      accent-color: var(--accent);
     }
     .trip,
     .form {
@@ -40,7 +38,8 @@ import { Trip, WayfaringService } from './wayfaring.service';
       margin-bottom: 0.75rem;
       padding: 0.75rem;
       border: 1px solid var(--line);
-      border-radius: 6px;
+      border-radius: var(--radius);
+      background: var(--surface);
       font-variant-numeric: tabular-nums;
     }
     .home {
@@ -52,7 +51,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
     }
     .trip progress {
       width: 100%;
-      accent-color: #cfa8ff;
+      color: var(--bonus);
     }
     .buttons {
       display: flex;
@@ -183,8 +182,10 @@ import { Trip, WayfaringService } from './wayfaring.service';
       }
     }
     <p class="hint">
-      {{ nextUp() }} Familiars always find their way home, and wait at the door until you let them
-      in. Trips carry on when you rewrite the myth.
+      {{ nextUp() }}
+    </p>
+    <p class="hint">
+      Familiars wait at the door until you let them in. Trips carry on when you rewrite the myth.
     </p>
     @if (wayfaring.noteCount() > 0) {
       <details>
@@ -235,7 +236,7 @@ export class WayfaringPanel {
     const trips = this.wayfaring.nextTripLevel();
     const parts = [
       place ? `${place.name} opens at level ${place.level}.` : '',
-      trips ? `You can send one more at a time from level ${trips}.` : '',
+      trips ? `At level ${trips} you can send one more at the same time.` : '',
     ];
     return parts.filter(Boolean).join(' ');
   });

@@ -26,7 +26,8 @@ import { RITUALS } from './rituals.data';
       font-variant-numeric: tabular-nums;
     }
     small {
-      font-size: 0.6875rem;
+      color: var(--muted);
+      font-size: 0.75rem;
       white-space: nowrap;
     }
     .active {

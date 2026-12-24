@@ -65,7 +65,7 @@ export class UpgradeCards {
   protected readonly buyAmounts: { id: BuyAmount; name: string }[] = [
     { id: '1', name: '×1' },
     { id: '10', name: '×10' },
-    { id: 'double', name: 'Next double' },
+    { id: 'double', name: 'To ×2' },
     { id: 'max', name: 'Max' },
   ];
   readonly upgrades = input.required<Upgrade[]>();

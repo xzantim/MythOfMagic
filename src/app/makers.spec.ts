@@ -10,6 +10,7 @@ import { RUIN_TEXTS } from './lore.data';
 import { MAKERS, MAKER_LEVEL, MakerId } from './makers.data';
 import { PrestigeService } from './prestige.service';
 import { StoryService } from './story.service';
+import { PLACES } from './wayfaring.data';
 import { WayfaringService } from './wayfaring.service';
 
 describe('Tellings the way of the earlier makers', () => {
@@ -113,6 +114,24 @@ describe('Tellings the way of the earlier makers', () => {
     expect(game.dig()?.helper).toBeNull();
     prestige.pickMaker(null);
     expect(familiars.party().length).toBe(1);
+  });
+
+  it('should keep the trips that began before the telling of Nan Aldery in a save', () => {
+    const wayfaring = TestBed.inject(WayfaringService);
+    const [hedgehog, second] = FAMILIARS;
+    TestBed.inject(FamiliarService).load({
+      found: [hedgehog.id, second.id],
+      companion: second.id,
+    });
+    game.sendOnTrip(hedgehog, PLACES[0], 1);
+    tell('beekeeper');
+    game.restore(game.backup());
+    expect(prestige.maker()).toBe('beekeeper');
+    expect(wayfaring.trips().map(({ familiar }) => familiar)).toEqual([hedgehog.id]);
+    vi.setSystemTime(Date.now() + 2 * 3_600_000);
+    vi.advanceTimersByTime(100);
+    game.welcomeHome(wayfaring.waiting()[0]);
+    expect(wayfaring.trips()).toEqual([]);
   });
 
   it('should change tasks for the other makers', () => {

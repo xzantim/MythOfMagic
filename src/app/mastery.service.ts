@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, WritableSignal, computed, signal } from '@angular/core';
 import { RESOURCES, Task } from './game.data';
 import {
   EXTRA_MASTERY,
@@ -21,12 +21,17 @@ export const MATERIALS = RESOURCES.filter(({ unlock }) => unlock).map(({ id }) =
 /** How well the player knows each material. It stays when they rewrite the myth. */
 @Injectable({ providedIn: 'root' })
 export class MasteryService {
-  /** The work done on each material, in seconds before any bonus to speed. */
-  private readonly work = signal<MasteryData>({});
-  private readonly levels = computed(() => {
-    const work = this.work();
-    return new Map(MATERIALS.map((id) => [id, masteryLevel(work[id] ?? 0)]));
-  });
+  /**
+   * The work done on each material, in seconds before any bonus to speed. Every loop of a task
+   * changes one of these, so each material has a signal of its own. That is quicker than copying
+   * one long list.
+   */
+  private readonly work = new Map(MATERIALS.map((id) => [id, signal(0)]));
+  /**
+   * The level of each material. The work changes with every loop, but a level seldom does. So this
+   * isn't computed() from the work: Angular would work out the stores and the bonuses again each time.
+   */
+  private readonly levels = signal(this.levelsNow());
 
   /** What all the levels of all the materials add up to. */
   readonly total = computed(() => [...this.levels().values()].reduce((sum, each) => sum + each, 0));
@@ -45,7 +50,7 @@ export class MasteryService {
     const level = this.level(id);
     if (level === MAX_MASTERY) return 1;
     const start = workForMastery(level);
-    return ((this.work()[id] ?? 0) - start) / (workForMastery(level + 1) - start);
+    return (this.workOn(id)() - start) / (workForMastery(level + 1) - start);
   }
 
   /** What a task's output is multiplied by. */
@@ -57,21 +62,33 @@ export class MasteryService {
   practise(id: MaterialId, seconds: number): void {
     // Work past the highest level counts for nothing, so leave the signal alone.
     if (this.level(id) === MAX_MASTERY) return;
-    this.work.update((work) => ({ ...work, [id]: (work[id] ?? 0) + seconds }));
+    const work = this.workOn(id);
+    work.update((done) => done + seconds);
+    const level = masteryLevel(work());
+    if (level !== this.level(id)) this.levels.update((levels) => new Map(levels).set(id, level));
   }
 
   save(): MasteryData {
-    return this.work();
+    const data: MasteryData = {};
+    for (const [id, work] of this.work) if (work() > 0) data[id] = work();
+    return data;
   }
 
   /** Reads a save. Older ones have nothing here, so every material starts at 0. */
   load(saved: MasteryData | null | undefined): void {
-    const work: MasteryData = {};
-    for (const id of MATERIALS) {
+    for (const [id, work] of this.work) {
       const value: unknown = saved?.[id];
-      if (typeof value === 'number' && Number.isFinite(value) && value > 0) work[id] = value;
+      work.set(typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0);
     }
-    this.work.set(work);
+    this.levels.set(this.levelsNow());
+  }
+
+  private workOn(id: MaterialId): WritableSignal<number> {
+    return this.work.get(id)!; // never undefined, because every material has one
+  }
+
+  private levelsNow(): Map<MaterialId, number> {
+    return new Map([...this.work].map(([id, work]) => [id, masteryLevel(work())]));
   }
 
   private countAt(level: number): number {

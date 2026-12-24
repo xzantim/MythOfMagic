@@ -81,8 +81,9 @@ import { PictureComponent } from './picture';
     <div class="cards">
       @for (potion of inStock(); track potion.id) {
         @for (use of usesOf(potion); track use.id) {
-          @let isActive = potions.isActive(potion, use);
-          @let isFull = potions.room(potion, use) < 1;
+          @let working = game.useOf(potion, use);
+          @let isActive = potions.isActive(potion, working);
+          @let isFull = potions.room(potion, working) < 1;
           @let bottles = game.bottlesToUse(potion, use, times());
           <button
             type="button"

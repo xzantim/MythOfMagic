@@ -86,6 +86,24 @@ describe('Random play', () => {
     return game;
   }
 
+  it('should not freeze after a night away with a short queue that repeats', () => {
+    const game = startAt(120, 2);
+    game.repeatQueue.set(true);
+    for (const id of ['gather.log1', 'process.log1']) {
+      game.addToQueue(
+        TASKS.find((task) => task.id === id)!,
+        10,
+      );
+    }
+    const before = game.deedState().totals.processed;
+    const publish = vi.spyOn(game.amounts, 'set');
+    vi.setSystemTime(Date.now() + 8 * 3_600_000);
+    vi.advanceTimersByTime(100);
+    expect(game.deedState().totals.processed).toBeGreaterThan(before + 5_000);
+    // Copying every amount for every loop is what takes so long.
+    expect(publish.mock.calls.length).toBeLessThan(50);
+  });
+
   it.each([
     { level: 1, seals: 0, seed: 11 },
     { level: 45, seals: 1, seed: 12 },

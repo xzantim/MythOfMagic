@@ -67,10 +67,14 @@ export class FamiliarService {
   private readonly travelled = signal<SecondsEach>({});
   /** How long the player has worked near the home of each one that they haven't found, in seconds. */
   private readonly tracked = signal<SecondsEach>({});
-  private readonly levels = computed(() => {
-    const travelled = this.travelled();
-    return new Map(FAMILIARS.map(({ id }) => [id, familiarLevel(travelled[id] ?? 0)]));
-  });
+  /** While no level changes this doesn't count as a change, so the bonuses aren't worked out again. */
+  private readonly levels = computed(
+    () => {
+      const travelled = this.travelled();
+      return new Map(FAMILIARS.map(({ id }) => [id, familiarLevel(travelled[id] ?? 0)]));
+    },
+    { equal: (before, after) => FAMILIARS.every(({ id }) => before.get(id) === after.get(id)) },
+  );
   readonly highestLevel = computed(() => Math.max(0, ...this.found().map((id) => this.level(id))));
 
   /** What everyone who travels along changes. */

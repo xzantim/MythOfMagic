@@ -18,6 +18,7 @@ const AREA_NAMES: Record<string, string> = {
   chapters: 'Story',
   dig: 'Dig',
   site: 'Site',
+  quests: 'Quests',
 };
 
 /** Leads a new player through the game. ViewState remembers how far they are. */

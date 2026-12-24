@@ -1,8 +1,11 @@
-import { Amounts, ResourceId, TASKS } from './game.data';
+import { Amounts, EMPOWERMENTS, RESOURCE_NAMES, ResourceId, TASKS } from './game.data';
 import type { GameService } from './game.service';
+import { LEVELS_PER_WISDOM } from './perks.data';
+import { SEALS, SEALS_FOR } from './prestige.data';
+import { GIFT_EVERY, MOST_QUESTS } from './quests.data';
 import { Tab } from './tab-icon';
 import type { ViewState } from './view-state';
-import { CIRCLES } from './waking.data';
+import { CIRCLES, GIFTS } from './waking.data';
 
 /** A place on the screen: a tab, and what has to be chosen there to get to it. */
 export interface Place {
@@ -49,6 +52,10 @@ const WISPS = 5;
 /** What the first wisp costs, and what one herb gives. */
 const FIRST_MANA = 15;
 const MANA_PER_HERB = 5;
+/** Small numbers in words, for the middle of a sentence. */
+const COUNTS: Record<number, string> = { 3: 'three', 9: 'nine', 10: 'ten' };
+/** What the first rewrite needs. It opens the second task. */
+const FIRST_SEAL = SEALS[SEALS_FOR.sideTask - 1];
 const FORAGE: Advice = {
   text: 'Tap Forage herbs.',
   place: { tab: 'Gather', areas: { family: 'plants' } },
@@ -64,6 +71,11 @@ const hasGarden = (game: GameService) => game.owned().garden1 > 0;
 const hasStaff = (game: GameService) => game.isCrafted(staff(game));
 
 const hasDug = (game: GameService) => game.deedState().totals.dug > 0;
+/** People only bring quests to someone who has made something, or been seen digging. */
+const hasQuests = (game: GameService) => {
+  const { crafted, dug, rewritten } = game.deedState().totals;
+  return crafted + dug + rewritten > 0;
+};
 const DIG = { place: { tab: 'Explore' as const, areas: { exploreArea: 'dig', digArea: 'site' } } };
 
 /** Whether the player has all of something that a cost asks for. */
@@ -85,8 +97,8 @@ function getMana(game: GameService, need: number): Advice {
   if (wisps(game) > 0 || game.activeTaskId() === 'gather.plant1') {
     const more =
       wisps(game) > 0
-        ? 'Your wisps are making more. To get it sooner, forage herbs and consume them.'
-        : 'Wait for a herb, and then consume it.';
+        ? 'Your Wisps are making more. If you don’t want to wait, forage some herbs and consume them.'
+        : 'Wait for a herb and then consume it.';
     return { text: `You have ${have} of ${need} mana. ${more}`, progress };
   }
   return { ...FORAGE, text: 'You need herbs. Tap Forage herbs.' };
@@ -131,7 +143,7 @@ function makeGoods(game: GameService, id: ResourceId, need: number): Advice {
       return { text: `${gather.name}: ${rawHave} of ${rawNeed} so far.`, progress };
     }
     return {
-      text: `You need ${rawNeed} for this. Tap ${gather.name}.`,
+      text: `You need ${rawNeed} ${RESOURCE_NAMES[raw].toLowerCase()}. Tap ${gather.name}.`,
       place: { tab: 'Gather', areas },
       target: gather.id,
       progress,
@@ -146,14 +158,18 @@ function makeGoods(game: GameService, id: ResourceId, need: number): Advice {
   };
 }
 
-/** From the book to the first building, the first item and the first dig, and then past the other screens. */
+/**
+ * The story and the goal, then everything up to the first equipment, the first dig and the first
+ * quest, and then past the other screens. A new feature that the player has to know about needs a
+ * place here too.
+ */
 export const TUTORIAL: TutorialStep[] = [
   {
     id: 'book',
-    title: 'The book',
+    title: 'How it starts',
     text: [
-      'This is the Story tab, where the game always opens. You’ve found a book with a ritual in it, the Waking, and you can’t leave it alone.',
-      'Read how it starts. New chapters appear as you play.',
+      'Your valley has been getting darker for years. The river runs slow, bread doesn’t rise like it used to, and nobody knows why.',
+      'Now you’ve found an old book. The pages are blank, except for two with a ritual on them, called the Waking. You can read here how you found it, and new chapters appear as you play.',
     ],
     advice: () => ({
       text: '',
@@ -163,10 +179,10 @@ export const TUTORIAL: TutorialStep[] = [
   },
   {
     id: 'waking',
-    title: 'What it’s all for',
+    title: 'Your goal',
     text: [
-      'Performing the Waking is your goal. You need nine circles and nine gifts for it, and you’re nowhere near strong enough yet.',
-      `The first circle asks for level ${CIRCLES[0].level} in every skill. This is where you can see how far you are.`,
+      `You don’t know what the Waking does, but you’ve decided to perform it. That’s the goal of the game. It takes ${COUNTS[CIRCLES.length]} circles and then ${COUNTS[GIFTS.length]} gifts, so you’ll be busy for a long time.`,
+      `For the first circle you need level ${CIRCLES[0].level} in every skill, and some materials. You can always see here how far you are.`,
     ],
     advice: () => ({
       text: '',
@@ -178,8 +194,8 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'forage',
     title: 'Pick some herbs',
     text: [
-      'Start small. Everything here runs on mana, and herbs are full of it.',
-      'The Gather tab is where you collect herbs, wood and metal.',
+      'You need mana to make and buy things, and at first you get it from herbs.',
+      'You collect herbs, wood and metal on the Gather tab.',
     ],
     isDone: (game) => game.activeTaskId() === 'gather.plant1' || wisps(game) > 0,
     advice: () => ({
@@ -191,8 +207,8 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'task',
     title: 'Your active task',
     text: [
-      'This bar shows what you’re doing. It repeats until you stop it, even while the game is closed.',
-      'You can do one task at a time, and each one trains a skill. As a skill goes up you reach new materials, and those appear at the top of the list.',
+      'This bar shows what you’re doing. The task repeats until you stop it or run out of materials, even while the game is closed. For now, you can do one task at a time.',
+      'Each task trains a skill. As your level goes up, you can work with better materials, and those appear at the top of the list.',
     ],
     advice: () => ({ text: '', target: 'active-task' }),
   },
@@ -200,8 +216,8 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'inventory',
     title: 'Your inventory',
     text: [
-      'This is everything you own, and how much your stores can hold. Tap something to see what it’s for.',
-      'Plants give mana and cloth. Wood becomes planks and metal becomes bars, for buildings and equipment.',
+      'This is everything you own. Tap something to see what it’s for.',
+      'You can only store so much of each thing, and anything over that is lost. You can make more room on the Buildings tab, under Stores.',
     ],
     advice: () => ({ text: '', target: 'inventory' }),
   },
@@ -209,17 +225,17 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'mana',
     title: 'Turn herbs into mana',
     text: [
-      `Herbs don’t turn into mana by themselves: you have to consume them. You do that on the Magic tab, under Make mana.`,
-      `Each herb gives ${MANA_PER_HERB} mana, and you need ${FIRST_MANA}.`,
+      'To get the mana out of your herbs, you have to consume them. You do that on the Magic tab, under Make mana.',
+      `Each herb gives you ${MANA_PER_HERB} mana. You need ${FIRST_MANA} for your first upgrade.`,
     ],
     isDone: (game) => game.amounts().mana >= FIRST_MANA || wisps(game) > 0,
     advice: getFirstMana,
   },
   {
     id: 'wisp',
-    title: 'Invite a wisp',
+    title: 'Buy your first Wisp',
     text: [
-      'Magic upgrades make mana for you, all the time. The first one is a Wisp, and it costs 15 mana.',
+      `Magic upgrades make mana for you all the time, so you don’t have to rely on herbs. The first one is a Wisp, and it costs ${FIRST_MANA} mana.`,
     ],
     isDone: (game) => wisps(game) > 0,
     advice: () => ({
@@ -231,7 +247,7 @@ export const TUTORIAL: TutorialStep[] = [
   {
     id: 'chop',
     title: 'Chop some wood',
-    text: ['Your wisp is at work. Next you need wood, for your first building.'],
+    text: ['Your Wisp is making mana now. Next you need wood, for your first building.'],
     isDone: (game) =>
       game.activeTaskId() === 'gather.log1' || game.amounts().log1 >= 10 || hasGarden(game),
     advice: () => ({
@@ -241,14 +257,23 @@ export const TUTORIAL: TutorialStep[] = [
     }),
   },
   {
-    id: 'wisps',
-    title: 'Meanwhile, more wisps',
+    id: 'visitors',
+    title: 'Wandering wisps and small events',
     text: [
-      `Chopping carries on by itself. Spend your mana on wisps until you have ${WISPS}. Each one costs a little more than the last.`,
+      'Now and then a wandering wisp appears somewhere on the screen. Tap it, and it gives you mana or materials.',
+      'There are small events, too. When a button for one pops up, tap it and choose what to do. You don’t have to hurry, because wisps and events both wait for you.',
+    ],
+  },
+  {
+    id: 'wisps',
+    title: 'Get more Wisps',
+    text: [
+      `While you chop, spend your mana on more Wisps until you have ${WISPS}. Each one costs a little more than the last.`,
+      `Once you have ${EMPOWERMENTS[0].owned} of an upgrade, you can pay to empower it, and then all of them make twice as much.`,
     ],
     isDone: (game) => wisps(game) >= WISPS,
     advice: (game) => ({
-      text: `You have ${wisps(game)} of ${WISPS} wisps.`,
+      text: `You have ${wisps(game)} of ${WISPS} Wisps.`,
       place: { tab: 'Magic', areas: { magicArea: 'upgrades' } },
       target: 'wisp',
       progress: { have: wisps(game), need: WISPS },
@@ -256,9 +281,9 @@ export const TUTORIAL: TutorialStep[] = [
   },
   {
     id: 'planks',
-    title: 'Saw planks',
+    title: 'Saw some planks',
     text: [
-      'On the Processing tab, two logs and a little mana make a plank. Sawing fails now and then, and you lose the logs when it does.',
+      'On the Processing tab, you can turn two logs and a little mana into a plank. Sometimes it goes wrong and you lose the logs. That happens less often as your level goes up.',
     ],
     isDone: (game) => hasGarden(game) || has(game, game.cost(garden(game)), 'plank1'),
     advice: (game) => makeGoods(game, 'plank1', game.cost(garden(game)).plank1!),
@@ -267,7 +292,7 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'garden',
     title: 'Your first building',
     text: [
-      'Buildings gather materials by themselves, whatever your active task is. A garden grows herbs.',
+      'Buildings gather materials for you, whatever task you’re doing. A Herb garden grows herbs.',
     ],
     isDone: hasGarden,
     advice: (game) => {
@@ -285,8 +310,8 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'bar',
     title: 'Smelt a copper bar',
     text: [
-      'That’s your first building. Now for something to wear: a Pine staff, which makes your wisps give more mana.',
-      'It needs a bit of metal. Mine copper, then smelt it.',
+      'You have your first building. Next, you’ll make a Pine staff, which gives you more mana from your Magic upgrades.',
+      'It has some copper in it, so mine copper and then smelt it into a bar.',
     ],
     isDone: (game) => hasStaff(game) || has(game, game.craftCost(staff(game)), 'bar1'),
     advice: (game) => makeGoods(game, 'bar1', game.craftCost(staff(game)).bar1!),
@@ -294,15 +319,15 @@ export const TUTORIAL: TutorialStep[] = [
   {
     id: 'morePlanks',
     title: 'Planks for the staff',
-    text: ['The rest of the staff is wood, so it’s back to the pines and the saw.'],
+    text: ['The staff needs planks as well, so chop some more pine and saw it.'],
     isDone: (game) => hasStaff(game) || has(game, game.craftCost(staff(game)), 'plank1'),
     advice: (game) => makeGoods(game, 'plank1', game.craftCost(staff(game)).plank1!),
   },
   {
     id: 'staff',
-    title: 'Craft your first equipment',
+    title: 'Make your first equipment',
     text: [
-      'You make items under Crafting. The first one you make for each slot goes on straight away.',
+      'You make staffs, clothes and rings on the Equipment tab, under Crafting. You’ll start using your first staff as soon as you’ve made it.',
     ],
     isDone: hasStaff,
     advice: (game) => {
@@ -319,10 +344,10 @@ export const TUTORIAL: TutorialStep[] = [
   },
   {
     id: 'crafting',
-    title: 'Improve and enchant',
+    title: 'Make your equipment better',
     text: [
-      'You’re wearing your staff now. Improve makes an item stronger, and Enchant gives it a second bonus.',
-      'Enchant uses essence. Write uses runes, to put words on your items for more bonuses. Next you’ll see where both come from.',
+      'You’re using your staff now. Improve makes an item stronger, and Enchant gives it a second bonus.',
+      'With Write, you put a magic word on an item for another bonus. You need essence to enchant and runes to write, and you make both on the Processing tab.',
     ],
     advice: () => ({
       text: '',
@@ -332,29 +357,38 @@ export const TUTORIAL: TutorialStep[] = [
   },
   {
     id: 'processing',
-    title: 'More to make',
+    title: 'Essence, potions and runes',
     text: [
-      'Whatever you make from raw materials starts on the Processing tab. You know Process already.',
-      'Refine makes essence. Alchemy makes potions, which you use on the Magic tab. Runecrafting turns essence into runes. Each of them is a skill of its own.',
+      'Refine turns materials into essence, and Runecrafting turns essence into runes. Alchemy makes potions, which give you a bonus for a while. You use those on the Magic tab.',
+      'Each of these is a skill of its own. The circles need a high level in all of them, so don’t leave any out.',
     ],
     advice: () => ({ text: '', place: { tab: 'Processing' }, target: 'processing-areas' }),
   },
   {
-    id: 'ruin',
-    title: 'Something under the washing',
+    id: 'queue',
+    title: 'Queue and mastery',
     text: [
-      'The green hump behind your kiln turns out to be a house. People have tried the Waking before you, and what they left is still in the ground.',
-      'You dig on the Explore tab. Digging is free, and your active task carries on meanwhile.',
+      'With Queue, you can line up a few tasks to do one after another. That’s useful when you’re going to be away for a while.',
+      `The more you work with a material, the higher your mastery of it, and that gives you bonuses. Every ${LEVELS_PER_WISDOM} mastery levels earn you a point of wisdom, which you can spend on perks at the bottom of this page.`,
+    ],
+    advice: () => ({ text: '', place: { tab: 'Gather' }, target: 'queue' }),
+  },
+  {
+    id: 'ruin',
+    title: 'Go on a dig',
+    text: [
+      'The grassy mound behind your kiln turns out to be a buried house. Whoever lived there tried to perform the Waking too, long before you.',
+      'Go and see what they left behind. Digging is free, and your active task carries on in the meantime.',
     ],
     isDone: (game) => game.dig() !== null || hasDug(game),
     advice: () => ({ ...DIG, text: 'Tap Dig.', target: 'start-dig' }),
   },
   {
     id: 'dig',
-    title: 'Dig it up',
+    title: 'How to dig',
     text: [
-      'Tap tiles to uncover them. A number says how many of the eight tiles around it hide something, so dig near high numbers and stay away from blanks.',
-      'You keep whatever you uncover completely before your strokes run out.',
+      'Tap a tile to uncover it. The number tells you how many of the eight tiles around it have something in them, so dig next to the high numbers.',
+      'The dig is over when you run out of strokes. You keep everything that you’ve uncovered completely.',
     ],
     isDone: hasDug,
     advice: (game) => ({
@@ -365,59 +399,87 @@ export const TUTORIAL: TutorialStep[] = [
   },
   {
     id: 'leads',
-    title: 'Luck and leads',
+    title: 'Leads and finds',
     text: [
-      'Most finds give a small bonus. Very rarely, the ground glows. That means there’s a wonder in it, which gives a huge permanent bonus.',
-      'Leads are clues to better places to dig, and you get a new one every 15 minutes. Use one for a richer, luckier dig, or save them up to find hidden ruins. If you’re busy, your crew can use them for you.',
+      'A lead is a clue to a better place to dig. You get a new one every 15 minutes. You can use it yourself, send your crew, or save up leads to find another ruin.',
+      'You can find artefacts, blueprints and things that people wrote long ago. If you’re very lucky, you’ll find a wonder, which gives you a powerful permanent bonus.',
     ],
     advice: () => ({ ...DIG, text: '', target: 'leads' }),
   },
   {
     id: 'trips',
-    title: 'Familiars and trips',
+    title: 'Familiars',
     text: [
-      'Now and then an animal finds you while you work, and stays as your familiar. You can see them all on the Equipment tab.',
-      'One can come along and help you work. The ones at home can go on trips, here under Trips, and bring back materials and sometimes a lead. Any of them can help you dig, and each is good at something else.',
+      'Sometimes an animal finds you while you work, and becomes your familiar. Choose one to take along on the Equipment tab, and it helps you with your tasks.',
+      'You can send the others on trips from here. They bring back materials, and sometimes a lead. Familiars can help you dig, too.',
     ],
     advice: () => ({ text: '', place: { tab: 'Explore' }, target: 'area.trips' }),
+  },
+  {
+    id: 'quests',
+    title: 'Take on a quest',
+    text: [
+      `People in the valleys need help with all sorts of things. You can take on ${COUNTS[MOST_QUESTS]} quests at once, and there’s no time limit.`,
+      `You get a reward for each quest, and a permanent bonus for every ${COUNTS[GIFT_EVERY]} you finish.`,
+    ],
+    isDone: (game) => game.hasTakenQuest(),
+    advice: (game) => ({
+      text: hasQuests(game)
+        ? 'Pick a quest and tap Take it on.'
+        : 'The first quests come once you’ve made an item or been on a dig.',
+      place: { tab: 'Explore', areas: { exploreArea: 'quests' } },
+      target: 'quest-offers',
+    }),
+  },
+  {
+    id: 'progress',
+    title: 'Your progress',
+    text: [
+      'This shows what you need for the next chapter of the story, and how your quests are going.',
+      'It also shows your momentum. Wisps, events, digs, trips and quests each make you a little faster for 15 minutes, and give you more XP. The more different things you do, the bigger the bonus.',
+    ],
+    advice: () => ({ text: '', target: 'progress' }),
   },
   {
     id: 'research',
     title: 'Research',
     text: [
-      'Research costs mana and materials. Each rank gives you a bonus that lasts until you rewrite the myth.',
+      'Research makes you better at things: faster tasks, more mana, cheaper items and so on. You pay for each rank with mana and materials.',
     ],
-    advice: () => ({ text: '', target: 'tab.Research' }),
+    advice: () => ({ text: '', place: { tab: 'Research' }, target: 'tab.Research' }),
   },
   {
     id: 'story',
     title: 'Back to the story',
     text: [
-      'Come back here for new chapters, and to draw a circle when you’re ready. Each one makes you permanently stronger.',
-      'Deeds are here too: small goals, each with a reward.',
+      'The blank pages in your book will slowly fill up with the Myth of Magic, the story of how the world was first woken up. Come back to this tab for new chapters.',
+      'You also draw your circles here, under Waking, and each one makes you permanently stronger. Deeds are small goals with permanent rewards. Anything you dig up with writing on it goes under Lost texts.',
     ],
-    advice: () => ({ text: '', target: 'tab.Story' }),
+    advice: () => ({ text: '', place: { tab: 'Story' }, target: 'story-areas' }),
+  },
+  {
+    id: 'rewrite',
+    title: 'Rewriting the myth',
+    text: [
+      `At level ${FIRST_SEAL.level} in every skill and chapter ${FIRST_SEAL.chapter} of the story, you can rewrite the myth. That means starting again, with your skills back at level 1 and your stores empty. But you’ll be much faster the second time, and you can run a second task alongside the first.`,
+      'You keep the story, your circles, your familiars and what you’ve dug up. You’ll rewrite the myth several times before you can perform the Waking.',
+    ],
+    advice: () => ({ text: '', place: { tab: 'Story' }, target: 'area.rewrite' }),
   },
   {
     id: 'character',
-    title: 'Character',
-    text: ['This shows your levels, what you’re wearing, and what all your bonuses add up to.'],
-    advice: () => ({ text: '', target: 'tab.Character' }),
-  },
-  {
-    id: 'log',
-    title: 'Log',
+    title: 'Character and Log',
     text: [
-      'If you miss a message, you can read it here. The latest ones are at the bottom of every page, too.',
+      'Character shows your levels, your equipment and what all your bonuses add up to. If you miss a message, you can read it in the Log, next to it.',
     ],
-    advice: () => ({ text: '', target: 'tab.Log' }),
+    advice: () => ({ text: '', target: 'tab.Character' }),
   },
   {
     id: 'settings',
     title: 'You’re ready',
     text: [
-      'You can make a backup or see this tutorial again under Settings. Always leave a task running when you go. It carries on while you’re away, and you’ll see what you gained when you come back.',
-      'A good next goal is a camp or a mine, so that wood and metal come in by themselves too. After that, the first circle.',
+      'Under Settings, you can make a backup of your game or start this tutorial again. Before you stop playing, start a task. It carries on without you, and you’ll see what you got when you come back.',
+      'A good next step is to build a camp and a mine, which gather wood and metal for you. After that, work towards your first circle.',
     ],
     advice: () => ({ text: '', target: 'tab.Settings' }),
   },

@@ -364,6 +364,9 @@ export class GameService {
   private readonly lore = inject(LoreService);
   private readonly moments = inject(MomentService);
 
+  /** Whether anyone has ever had the player's help, or been promised it. */
+  readonly hasTakenQuest = computed(() => this.quests.active().length + this.quests.finished() > 0);
+
   readonly resources = RESOURCES;
   readonly skills = SKILLS;
   readonly upgrades = MAGIC_UPGRADES;

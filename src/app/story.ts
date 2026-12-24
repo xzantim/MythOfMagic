@@ -66,6 +66,7 @@ import { WakingSummary } from './waking-summary';
   template: `
     <app-switch
       areas
+      data-tour="story-areas"
       label="The story, the Waking, lost texts, deeds, rewriting, the Index or studies"
       [options]="areas()"
       [(value)]="view.storyArea"

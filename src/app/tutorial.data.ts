@@ -11,7 +11,8 @@ export interface Place {
     Pick<
       { [K in keyof ViewState]: string },
       | 'magicArea'
-      | 'gatherArea'
+      | 'processingArea'
+      | 'exploreArea'
       | 'digArea'
       | 'family'
       | 'buildingLine'
@@ -45,9 +46,12 @@ export interface TutorialStep {
 }
 
 const WISPS = 5;
+/** What the first wisp costs, and what one herb gives. */
+const FIRST_MANA = 15;
+const MANA_PER_HERB = 5;
 const FORAGE: Advice = {
   text: 'Tap Forage herbs.',
-  place: { tab: 'Gather', areas: { gatherArea: 'gather', family: 'plants' } },
+  place: { tab: 'Gather', areas: { family: 'plants' } },
   target: 'gather.plant1',
 };
 
@@ -60,7 +64,7 @@ const hasGarden = (game: GameService) => game.owned().garden1 > 0;
 const hasStaff = (game: GameService) => game.isCrafted(staff(game));
 
 const hasDug = (game: GameService) => game.deedState().totals.dug > 0;
-const DIG = { place: { tab: 'Gather' as const, areas: { gatherArea: 'dig', digArea: 'site' } } };
+const DIG = { place: { tab: 'Explore' as const, areas: { exploreArea: 'dig', digArea: 'site' } } };
 
 /** Whether the player has all of something that a cost asks for. */
 const has = (game: GameService, cost: Amounts, id: ResourceId) =>
@@ -79,9 +83,32 @@ function getMana(game: GameService, need: number): Advice {
     };
   }
   if (wisps(game) > 0 || game.activeTaskId() === 'gather.plant1') {
-    return { text: `You have ${have} of ${need} mana. More is on its way.`, progress };
+    const more =
+      wisps(game) > 0
+        ? 'Your wisps are making more. To get it sooner, forage herbs and consume them.'
+        : 'Wait for a herb, and then consume it.';
+    return { text: `You have ${have} of ${need} mana. ${more}`, progress };
   }
   return { ...FORAGE, text: 'You need herbs. Tap Forage herbs.' };
+}
+
+/** The first mana. It waits until there are enough herbs, so that the player only goes to Magic once. */
+function getFirstMana(game: GameService): Advice {
+  const need = Math.ceil((FIRST_MANA - game.amounts().mana) / MANA_PER_HERB);
+  const have = Math.floor(game.amounts().plant1);
+  if (have >= need) {
+    return {
+      ...getMana(game, FIRST_MANA),
+      text: need === 1 ? 'Tap Consume herbs once more.' : `Tap Consume herbs ${need} times.`,
+    };
+  }
+  const progress = { have, need };
+  if (game.activeTaskId() !== 'gather.plant1') return { ...FORAGE, progress };
+  return {
+    text: `Wait until you have ${need} herbs. You have ${have}.`,
+    target: 'active-task',
+    progress,
+  };
 }
 
 /** How to make something from raw materials: gather enough of them, and then process them. */
@@ -105,7 +132,7 @@ function makeGoods(game: GameService, id: ResourceId, need: number): Advice {
     }
     return {
       text: `You need ${rawNeed} for this. Tap ${gather.name}.`,
-      place: { tab: 'Gather', areas: { gatherArea: 'gather', ...areas } },
+      place: { tab: 'Gather', areas },
       target: gather.id,
       progress,
     };
@@ -114,7 +141,7 @@ function makeGoods(game: GameService, id: ResourceId, need: number): Advice {
   if (game.amounts().mana < mana) return getMana(game, mana);
   return {
     text: `Tap ${process.name}.`,
-    place: { tab: 'Gather', areas: { gatherArea: 'process', ...areas } },
+    place: { tab: 'Processing', areas: { processingArea: 'process', ...areas } },
     target: process.id,
   };
 }
@@ -165,7 +192,7 @@ export const TUTORIAL: TutorialStep[] = [
     title: 'Your active task',
     text: [
       'This bar shows what you’re doing. It repeats until you stop it, even while the game is closed.',
-      'You can do one task at a time, and each one trains a skill.',
+      'You can do one task at a time, and each one trains a skill. As a skill goes up you reach new materials, and those appear at the top of the list.',
     ],
     advice: () => ({ text: '', target: 'active-task' }),
   },
@@ -182,10 +209,11 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'mana',
     title: 'Turn herbs into mana',
     text: [
-      'The Magic tab is where you make and spend mana. Each herb that you consume gives 5 mana, and you need 15.',
+      `Herbs don’t turn into mana by themselves: you have to consume them. You do that on the Magic tab, under Make mana.`,
+      `Each herb gives ${MANA_PER_HERB} mana, and you need ${FIRST_MANA}.`,
     ],
-    isDone: (game) => game.amounts().mana >= 15 || wisps(game) > 0,
-    advice: (game) => getMana(game, 15),
+    isDone: (game) => game.amounts().mana >= FIRST_MANA || wisps(game) > 0,
+    advice: getFirstMana,
   },
   {
     id: 'wisp',
@@ -208,7 +236,7 @@ export const TUTORIAL: TutorialStep[] = [
       game.activeTaskId() === 'gather.log1' || game.amounts().log1 >= 10 || hasGarden(game),
     advice: () => ({
       text: 'Tap Chop pine.',
-      place: { tab: 'Gather', areas: { gatherArea: 'gather', family: 'wood', tapMode: 'start' } },
+      place: { tab: 'Gather', areas: { family: 'wood', tapMode: 'start' } },
       target: 'gather.log1',
     }),
   },
@@ -230,7 +258,7 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'planks',
     title: 'Saw planks',
     text: [
-      'Under Process, two logs and a little mana make a plank. Sawing fails now and then, and you lose the logs when it does.',
+      'On the Processing tab, two logs and a little mana make a plank. Sawing fails now and then, and you lose the logs when it does.',
     ],
     isDone: (game) => hasGarden(game) || has(game, game.cost(garden(game)), 'plank1'),
     advice: (game) => makeGoods(game, 'plank1', game.cost(garden(game)).plank1!),
@@ -294,7 +322,7 @@ export const TUTORIAL: TutorialStep[] = [
     title: 'Improve and enchant',
     text: [
       'You’re wearing your staff now. Improve makes an item stronger, and Enchant gives it a second bonus.',
-      'Enchanting takes essence, which you get under Refine on the Gather tab. Later you can carve essence into runes, and use those to write words on your items for more bonuses.',
+      'Enchant uses essence. Write uses runes, to put words on your items for more bonuses. Next you’ll see where both come from.',
     ],
     advice: () => ({
       text: '',
@@ -303,11 +331,20 @@ export const TUTORIAL: TutorialStep[] = [
     }),
   },
   {
+    id: 'processing',
+    title: 'More to make',
+    text: [
+      'Whatever you make from raw materials starts on the Processing tab. You know Process already.',
+      'Refine makes essence. Alchemy makes potions, which you use on the Magic tab. Runecrafting turns essence into runes. Each of them is a skill of its own.',
+    ],
+    advice: () => ({ text: '', place: { tab: 'Processing' }, target: 'processing-areas' }),
+  },
+  {
     id: 'ruin',
     title: 'Something under the washing',
     text: [
       'The green hump behind your kiln turns out to be a house. People have tried the Waking before you, and what they left is still in the ground.',
-      'Your active task carries on while you dig, and digging is free.',
+      'You dig on the Explore tab. Digging is free, and your active task carries on meanwhile.',
     ],
     isDone: (game) => game.dig() !== null || hasDug(game),
     advice: () => ({ ...DIG, text: 'Tap Dig.', target: 'start-dig' }),
@@ -334,6 +371,15 @@ export const TUTORIAL: TutorialStep[] = [
       'Leads are clues to better places to dig, and you get a new one every 15 minutes. Use one for a richer, luckier dig, or save them up to find hidden ruins. If you’re busy, your crew can use them for you.',
     ],
     advice: () => ({ ...DIG, text: '', target: 'leads' }),
+  },
+  {
+    id: 'trips',
+    title: 'Familiars and trips',
+    text: [
+      'Now and then an animal finds you while you work, and stays as your familiar. You can see them all on the Equipment tab.',
+      'One can come along and help you. The ones at home can go on trips, here under Trips, and bring back materials.',
+    ],
+    advice: () => ({ text: '', place: { tab: 'Explore' }, target: 'area.trips' }),
   },
   {
     id: 'research',
@@ -370,7 +416,7 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'settings',
     title: 'You’re ready',
     text: [
-      'You can make a backup or see this tutorial again under Settings. Always leave a task running when you go, because it carries on while you’re away.',
+      'You can make a backup or see this tutorial again under Settings. Always leave a task running when you go. It carries on while you’re away, and you’ll see what you gained when you come back.',
       'A good next goal is a camp or a mine, so that wood and metal come in by themselves too. After that, the first circle.',
     ],
     advice: () => ({ text: '', target: 'tab.Settings' }),

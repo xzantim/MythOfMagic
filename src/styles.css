@@ -47,6 +47,9 @@
   --title-font: 'Almendra', Georgia, serif;
   --story-font: 'Alegreya Variable', Georgia, 'Times New Roman', serif;
 
+  /* How high the tabs at the bottom of a phone are: two rows. */
+  --tabs-height: 5.75rem;
+
   --radius: 12px;
   /* A light edge at the top and a shadow below, which makes something stand up from the page. */
   --lift: inset 0 1px 0 #ffffff17, 0 1px 2px #00000059, 0 4px 10px #0000003d;

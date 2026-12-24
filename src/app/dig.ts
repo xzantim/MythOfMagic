@@ -176,11 +176,11 @@ export function createDig(
 export const findAt = (dig: Dig, tile: number): Find | undefined =>
   dig.finds.find(({ tiles }) => tiles.includes(tile));
 
-/** The tile where light comes through the ground, if there is a wonder that is still covered. */
+/** The tile where light comes through the ground, if there is a wonder that the player can still uncover. */
 export function glimmerAt(dig: Dig): number | null {
   const wonder = dig.finds.find(({ kind }) => kind === 'wonder');
   // The third tile of its shape is the middle one.
-  return wonder && !isWhole(dig, wonder) ? wonder.tiles[2] : null;
+  return wonder && !isWhole(dig, wonder) && !isOver(dig) ? wonder.tiles[2] : null;
 }
 
 /** How many of the eight tiles around this one have something in them. */

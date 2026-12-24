@@ -391,8 +391,8 @@ describe('Archaeology', () => {
       [...page.querySelectorAll<HTMLButtonElement>('app-dig-site button')].find((each) =>
         each.textContent!.includes(name),
       )!;
-    view.activeTab.set('Gather');
-    view.gatherArea.set('dig');
+    view.activeTab.set('Explore');
+    view.exploreArea.set('dig');
     await fixture.whenStable();
     expect(text()).toContain('Archaeology: level 1');
     expect(text()).toContain('1 in 1,000');
@@ -423,5 +423,27 @@ describe('Archaeology', () => {
     await fixture.whenStable();
     expect(text()).toContain('The turf house');
     expect(text()).toContain('Legendary');
+  });
+
+  it('should not show what the player missed, and only hint at it', async () => {
+    vi.useRealTimers();
+    open();
+    const page = TestBed.createComponent(App);
+    const view = TestBed.inject(ViewState);
+    view.activeTab.set('Explore');
+    view.exploreArea.set('dig');
+    game.startDig(archaeology.ruins()[0], false);
+    const buried = new Set(game.dig()!.finds.flatMap(({ tiles }) => tiles));
+    // Opens the empty ground first, until the strokes run out.
+    for (let tile = 0; tile < 36; tile++) if (!buried.has(tile)) game.strikeAt('trowel', tile);
+    for (let tile = 0; tile < 36; tile++) game.strikeAt('trowel', tile);
+    expect(archaeology.isDigging()).toBe(false);
+    await page.whenStable();
+    const ground = page.nativeElement as HTMLElement;
+    const { open: opened } = game.dig()!;
+    const shown = ground.querySelectorAll('.tile app-find-picture').length;
+    expect(shown).toBe([...buried].filter((tile) => opened.includes(tile)).length);
+    expect(shown).toBeLessThan(buried.size);
+    expect(ground.querySelector('app-dig-haul .missed')!.textContent!.trim()).not.toBe('');
   });
 });

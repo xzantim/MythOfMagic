@@ -314,8 +314,8 @@ describe('Alchemy and Runecrafting', () => {
     const view = TestBed.inject(ViewState);
     const text = () => page.querySelector('main')!.textContent!;
 
-    view.activeTab.set('Gather');
-    view.gatherArea.set('brew');
+    view.activeTab.set('Processing');
+    view.processingArea.set('brew');
     await fixture.whenStable();
     expect(text()).toContain('Alchemy: level 1');
     // Plants, wood and metals share one list, so there is nothing to switch.
@@ -328,7 +328,7 @@ describe('Alchemy and Runecrafting', () => {
     expect(brewCard).toMatch(/\+1\s+Herb tonic/);
     expect(brewCard).toMatch(/\+[\d.]+ XP/);
     expect(brewCard).toContain('Cost');
-    view.gatherArea.set('carve');
+    view.processingArea.set('carve');
     await fixture.whenStable();
     expect(text()).toContain('Carve herb runes');
     expect(text()).toContain('Carve copper runes');

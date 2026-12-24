@@ -9,8 +9,8 @@ import { Moment } from './moments.data';
   styles: `
     .call {
       position: fixed;
-      /* Beside the wandering wisp, over the empty end of the log. */
-      right: 5rem;
+      /* Over the empty end of the log. */
+      right: 0.75rem;
       bottom: calc(1.375rem + var(--tutorial-room, 0px));
       z-index: 2;
       display: flex;
@@ -67,12 +67,14 @@ import { Moment } from './moments.data';
     small {
       font-size: 0.875rem;
     }
-    /* On a phone the wisp is on the right, above the tabs, so this goes on the left. */
+    /* On a phone this goes above the tabs, on the left. */
     @media (max-width: 600px) {
       .call {
         right: auto;
         left: 0.75rem;
-        bottom: calc(4.5rem + env(safe-area-inset-bottom) + var(--tutorial-room, 0px));
+        bottom: calc(
+          var(--tabs-height) + 0.75rem + env(safe-area-inset-bottom) + var(--tutorial-room, 0px)
+        );
         justify-content: center;
         min-width: 44px;
         padding-inline: 0.75rem;

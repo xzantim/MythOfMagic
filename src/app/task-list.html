@@ -1,0 +1,169 @@
+@if (!isPooled()) {
+  <app-switch label="Kind of material" [options]="families" [(value)]="view.family" />
+}
+
+@let current = progress();
+<div class="skill">
+  <app-picture class="well" [of]="skill().id" />
+  <div>
+    <h2>
+      {{ skill().name }}: <span class="level">level {{ current.level }}</span>
+    </h2>
+    <span>
+      @if (current.xpNeeded; as needed) {
+        {{ floor(current.xpIntoLevel) | amount }} / {{ needed | amount }} XP
+      } @else {
+        {{
+          game.moreSeals()
+            ? 'Level limit reached. Open the next seal to go higher'
+            : 'Highest level'
+        }}
+      }
+    </span>
+  </div>
+  @if (area() !== 'gather') {
+    <button
+      type="button"
+      [class.active]="view.showHelp()"
+      [attr.aria-expanded]="view.showHelp()"
+      [attr.aria-label]="'About ' + skill().name.toLowerCase()"
+      (click)="view.showHelp.set(!view.showHelp())"
+    >
+      ?
+    </button>
+  }
+  <button
+    type="button"
+    data-tour="queue"
+    [class.active]="queueing()"
+    [attr.aria-pressed]="queueing()"
+    (click)="view.tapMode.set(queueing() ? 'start' : 'queue')"
+  >
+    Queue
+  </button>
+  @if (perks.has('sideWork')) {
+    <button
+      type="button"
+      [class.active]="aside()"
+      [attr.aria-pressed]="aside()"
+      (click)="view.tapMode.set(aside() ? 'start' : 'side')"
+    >
+      Side
+    </button>
+  }
+  @if (current.xpNeeded; as needed) {
+    <progress
+      [attr.aria-label]="skill().name + ' progress to the next level'"
+      [value]="current.xpIntoLevel"
+      [max]="needed"
+    ></progress>
+  }
+</div>
+@if (view.showHelp() && area() === 'refine') {
+  <p class="hint">
+    Refining fails a lot at first, and uses up the materials when it does. It fails less and gets
+    quicker as your level rises. You get essence, and now and then some
+    {{ names[family().rare].toLowerCase() }} as well. Enchanting needs both.
+  </p>
+} @else if (view.showHelp() && area() === 'process') {
+  <p class="hint">
+    Processing makes the cloth, planks and bars that buildings and items need. As your level rises,
+    it gets quicker, fails less often and gives you an extra one more often.
+  </p>
+} @else if (view.showHelp() && area() === 'brew') {
+  <p class="hint">
+    Alchemy makes potions: tonics from plants, oils from wood and tinctures from metal. Each gives
+    you a bonus for a while. You use them under Potions on the Magic tab.
+  </p>
+} @else if (view.showHelp() && area() === 'carve') {
+  <p class="hint">
+    Runecrafting turns essence into runes, and never fails. For every {{ levelsPerRune }} levels you
+    have above what a rune needs, you carve one more each time. Write words with them under Crafting
+    on the Equipment tab.
+  </p>
+}
+
+@if (queueing()) {
+  <app-switch label="How many loops" [options]="loopChoices" [(value)]="view.queueLoops" />
+}
+@if (queueing() || game.queue().length > 0) {
+  <app-task-queue />
+}
+
+<div class="cards">
+  @for (task of tasks(); track task.id) {
+    <button
+      type="button"
+      class="card"
+      [attr.data-tour]="task.id"
+      [class.active]="task.id === chosenId()"
+      [attr.aria-pressed]="task.id === chosenId()"
+      [disabled]="!canTap(task)"
+      (click)="tap(task)"
+    >
+      <span class="card-top">
+        <app-picture class="well" [of]="task.produces" />
+        <span class="card-name">{{ task.name }}</span>
+      </span>
+      @let isUnlocked = game.isUnlocked(task);
+      @if (!isUnlocked) {
+        <span class="risky">Needs level {{ task.level }}</span>
+      }
+      <span class="gives">
+        <span class="caption">You get</span>
+        <span>
+          +{{ game.taskYield(task) | amount }}
+          {{ nameFor(names[task.produces], game.taskYield(task)) }}
+        </span>
+        <span>+{{ game.taskXp(task) | amount }} XP</span>
+        @if (task.rare; as rare) {
+          <span class="now">
+            {{ game.rareChance(task) | percent: '1.0-1' }} chance of {{ names[rare.id] }}
+          </span>
+        }
+      </span>
+      @if (isUnlocked) {
+        @let success = game.successChance(task);
+        <span class="fact">
+          <span>Time</span>
+          <span>{{ game.loopSeconds(task) | number: '1.0-1' }}s</span>
+        </span>
+        @if (success < 1) {
+          <span class="fact">
+            <span>Success</span>
+            <span [class.risky]="success < 0.5">{{ success | percent }}</span>
+          </span>
+        }
+        @if (levelsToRune(task); as levels) {
+          <span class="fact">
+            <span>+1 rune</span>
+            <span>in {{ levels }} {{ levels === 1 ? 'level' : 'levels' }}</span>
+          </span>
+        }
+        @if (game.isFull(task.produces)) {
+          <span class="fact">
+            <span>Store</span>
+            <span class="risky">Full</span>
+          </span>
+        }
+        <span class="mastery">
+          @let material = materialOf(task);
+          @let level = mastery.level(material);
+          Mastery {{ level }}
+          @if (level < maxMastery) {
+            <progress
+              aria-label="Progress to the next mastery level"
+              [value]="mastery.progress(material)"
+            ></progress>
+          }
+        </span>
+        @if (hint(task); as text) {
+          <span class="tap">{{ text }}</span>
+        }
+      }
+      @if (task.cost; as cost) {
+        <app-cost [cost]="cost" />
+      }
+    </button>
+  }
+</div>

@@ -8,13 +8,12 @@ import {
   Trait,
 } from './familiars.data';
 import { FamiliarService } from './familiar.service';
-import { WayfaringPanel } from './wayfaring-panel';
 import { WayfaringService } from './wayfaring.service';
 import { GameService } from './game.service';
 
 /** The familiars: the ones that the player has found, and clues to the others. */
 @Component({
-  imports: [PercentPipe, WayfaringPanel],
+  imports: [PercentPipe],
   selector: 'app-familiar-list',
   styles: `
     /* A round portrait, with a little light behind the animal. */
@@ -52,14 +51,14 @@ import { GameService } from './game.service';
     }
   `,
   template: `
-    @if (familiars.found().length > 0) {
-      <app-wayfaring-panel />
-    }
     <h2>Familiars: {{ familiars.found().length }} of {{ total }}</h2>
     <p class="hint">
       Familiars find you while you work. Take one along and it helps you, and gains levels while
       you’re busy with a task. You keep them all when you rewrite the myth.
     </p>
+    @if (familiars.found().length > 0) {
+      <p class="hint">The ones at home can go on trips for you. See Trips on the Explore tab.</p>
+    }
     <div class="cards">
       @for (familiar of found(); track familiar.id) {
         @let level = familiars.level(familiar.id);

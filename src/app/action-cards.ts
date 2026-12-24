@@ -81,7 +81,7 @@ export class ActionCards {
       },
       {
         name: 'Channel essence',
-        hint: 'Essence gives far more mana than the plants it came from. You make it under Refine on the Gather tab.',
+        hint: 'Essence gives far more mana than the plants it came from. You make it under Refine on the Processing tab.',
         actions: newest.filter(({ id }) => id.startsWith('channel.')),
       },
     ];

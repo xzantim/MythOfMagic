@@ -5,7 +5,6 @@ import { FamiliarList } from './familiar-list';
 import { FamiliarService } from './familiar.service';
 import { BONUS_NAMES, Item, RING_FINGERS } from './game.data';
 import { GameService } from './game.service';
-import { WayfaringService } from './wayfaring.service';
 import { Switch } from './switch';
 import { EquipmentArea, ViewState } from './view-state';
 import { PictureComponent } from './picture';
@@ -28,17 +27,12 @@ export class Equipment {
   protected readonly bonusNames = BONUS_NAMES;
   protected readonly view = inject(ViewState);
   private readonly familiars = inject(FamiliarService);
-  private readonly wayfaring = inject(WayfaringService);
-  /** A dot marks the familiars when there is a new one, or one waits at the door. */
+  /** A dot marks the familiars when there is a new one. */
   protected readonly areas = computed<{ id: EquipmentArea; name: string }[]>(() => [
     { id: 'equipment', name: 'Equipment' },
     { id: 'crafting', name: 'Crafting' },
-    { id: 'familiars', name: this.hasNews() ? 'Familiars •' : 'Familiars' },
+    { id: 'familiars', name: this.familiars.hasNew() ? 'Familiars •' : 'Familiars' },
   ]);
-
-  private hasNews(): boolean {
-    return this.familiars.hasNew() || this.wayfaring.waiting().length > 0;
-  }
 
   /** One group for each slot, and then the rings: the ones on the player's fingers, and the rest. */
   protected readonly groups = computed<ItemGroup[]>(() => {

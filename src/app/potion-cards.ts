@@ -114,7 +114,9 @@ import { PictureComponent } from './picture';
           </button>
         }
       } @empty {
-        <p class="hint">You have no potions. You can brew some under Alchemy on the Gather tab.</p>
+        <p class="hint">
+          You have no potions. You can brew some under Alchemy on the Processing tab.
+        </p>
       }
     </div>
   `,

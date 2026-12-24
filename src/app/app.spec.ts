@@ -5,6 +5,8 @@ import { TotalsService } from './totals.service';
 import { VIEW_KEY, ViewState } from './view-state';
 
 describe('App', () => {
+  afterEach(() => vi.useRealTimers());
+
   beforeEach(async () => {
     localStorage.clear();
     await TestBed.configureTestingModule({
@@ -35,7 +37,7 @@ describe('App', () => {
     const game = TestBed.inject(GameService);
     game.toggleTask(game.tasks[0]);
     const tabs = compiled.querySelectorAll<HTMLButtonElement>('.tab');
-    expect(tabs.length).toBe(9);
+    expect(tabs.length).toBe(11);
     for (const tab of tabs) {
       tab.click();
       await fixture.whenStable();
@@ -78,7 +80,7 @@ describe('App', () => {
     await fixture.whenStable();
     [...compiled.querySelectorAll<HTMLButtonElement>('nav .tab')][2].click();
     await fixture.whenStable();
-    const names = [...compiled.querySelectorAll('app-gather > .cards .card-name')].map((name) =>
+    const names = [...compiled.querySelectorAll('app-task-list .card-name')].map((name) =>
       name.textContent?.trim(),
     );
     expect(names).toEqual([
@@ -91,6 +93,8 @@ describe('App', () => {
   });
 
   it('should mark a new chapter until the player opens the Story tab', async () => {
+    // Without this, a slow computer lets the game finish a deed meanwhile, and that is news as well.
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     const fixture = TestBed.createComponent(App);
     const compiled = fixture.nativeElement as HTMLElement;
     const nav = () => compiled.querySelector('nav')?.textContent;
@@ -152,8 +156,8 @@ describe('App', () => {
     let fixture = TestBed.createComponent(App);
     const main = () => (fixture.nativeElement as HTMLElement).querySelector('main')?.textContent;
     const view = TestBed.inject(ViewState);
-    view.activeTab.set('Gather');
-    view.gatherArea.set('refine');
+    view.activeTab.set('Processing');
+    view.processingArea.set('refine');
     await fixture.whenStable();
     expect(main()).toContain('Refining: level 1');
 
@@ -161,9 +165,31 @@ describe('App', () => {
     fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     expect(main()).toContain('The Waking: 0 of 9 circles drawn');
-    TestBed.inject(ViewState).activeTab.set('Gather');
+    TestBed.inject(ViewState).activeTab.set('Processing');
     await fixture.whenStable();
     expect(main()).toContain('Refining: level 1');
+  });
+
+  it('should show what happened while the player was away until they close it', async () => {
+    const fixture = TestBed.createComponent(App);
+    const page = fixture.nativeElement as HTMLElement;
+    const dialog = () => page.querySelector('app-welcome-back dialog')!;
+    TestBed.inject(GameService).awayReport.set({
+      seconds: 3_600,
+      chapters: 0,
+      familiars: [],
+      travellers: ['Hedgehog'],
+      levels: [],
+      mana: 0,
+      manaFull: false,
+      materials: [],
+      task: null,
+    });
+    await fixture.whenStable();
+    expect(dialog().textContent).toContain('Hedgehog is back from a trip');
+    dialog().querySelector<HTMLButtonElement>('.end button')!.click();
+    await fixture.whenStable();
+    expect(dialog().textContent!.trim()).toBe('');
   });
 
   it('should ignore a damaged view', async () => {

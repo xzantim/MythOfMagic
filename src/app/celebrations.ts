@@ -8,7 +8,7 @@ import { CelebrationService } from './celebration.service';
     :host {
       position: fixed;
       right: 0.75rem;
-      /* Above the wandering wisp and what it brings. */
+      /* Above the button for something that has happened. See moment-card.ts. */
       bottom: calc(6.5rem + var(--tutorial-room, 0px));
       z-index: 2;
       display: grid;
@@ -90,7 +90,9 @@ import { CelebrationService } from './celebration.service';
     /* Above the tabs on a phone too. */
     @media (max-width: 600px) {
       :host {
-        bottom: calc(9.25rem + env(safe-area-inset-bottom) + var(--tutorial-room, 0px));
+        bottom: calc(
+          var(--tabs-height) + 4.75rem + env(safe-area-inset-bottom) + var(--tutorial-room, 0px)
+        );
       }
     }
   `,

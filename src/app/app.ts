@@ -128,7 +128,10 @@ export class App {
   /** The tabs that have something new for the player. */
   protected isNew(tab: Tab): boolean {
     if (tab === 'Story') {
-      const canGoOn = this.game.canDraw() || this.game.canWake();
+      const canGoOn =
+        this.game.canDraw() ||
+        this.game.canWake() ||
+        this.prestige.canTurn(this.game.lowestLevel());
       const canRead = this.story.hasNew() || this.lore.hasNew();
       return canRead || this.prestige.hasNewDeeds() || canGoOn;
     }

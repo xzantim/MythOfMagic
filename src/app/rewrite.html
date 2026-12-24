@@ -10,8 +10,17 @@
 @if (prestige.currentPath(); as path) {
   <div class="note">
     <strong>Your path: {{ path.name }}</strong>
-    <p>{{ path.description }}</p>
+    <p>{{ path.description }} {{ path.rule }}</p>
+    @if (prestige.currentTurn(); as turn) {
+      <p class="bonus">{{ turn.name }}: {{ turn.text }}.</p>
+    } @else if (!prestige.canTurn(game.lowestLevel())) {
+      <p>
+        At level {{ prestige.turnLevel() }} in every skill, you choose how it goes on:
+        {{ path.turns[0].name }} or {{ path.turns[1].name }}.
+      </p>
+    }
   </div>
+  <app-path-turn />
 }
 @if (prestige.currentChallenge(); as challenge) {
   <div class="note">

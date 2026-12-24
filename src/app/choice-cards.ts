@@ -5,6 +5,8 @@ export interface Choice<T extends string> {
   id: T;
   name: string;
   description: string;
+  /** A rule that changes with this choice, in a line of its own. */
+  rule?: string;
   rewardText: string;
 }
 
@@ -26,6 +28,9 @@ export interface Choice<T extends string> {
         >
           <span class="card-name">{{ choice.name }}</span>
           <span>{{ choice.description }}</span>
+          @if (choice.rule) {
+            <span>{{ choice.rule }}</span>
+          }
           <span class="bonus">
             {{ done().includes(choice.id) ? 'Yours permanently:' : 'Reward:' }}
             {{ choice.rewardText }}

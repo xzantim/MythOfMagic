@@ -97,7 +97,13 @@ import { LEVELS_PER_HEAD_START, Unlock } from './index.data';
 import { LEARNED_FROM_DIG } from './knacks.data';
 import { EXTRA_MASTERY, MAX_MASTERY, MaterialId, XP_MASTERY, materialOf } from './mastery.data';
 import { MATERIALS, MasteryData, MasteryService } from './mastery.service';
-import { PathId } from './paths.data';
+import {
+  BUILDINGS_PER_PERCENT,
+  CARVING_CANDLES,
+  MOST_BUILDING_SPEED,
+  PICKED_MANA,
+  PathId,
+} from './paths.data';
 import { PrestigeData, PrestigeService, readIds } from './prestige.service';
 import { PerkData, PerkService } from './perk.service';
 import {
@@ -494,7 +500,8 @@ export class GameService {
    * twice with a perk, so a copy that is too many is left out.
    */
   readonly workingWords = computed<{ item: Item; word: Word; tier: Tier }[]>(() => {
-    const uses = this.perks.has('doubleMeaning') ? MORE_WORD_USES : WORD_USES;
+    const extra = this.prestige.path() === 'enchanter' ? 1 : 0;
+    const uses = (this.perks.has('doubleMeaning') ? MORE_WORD_USES : WORD_USES) + extra;
     const worn = this.items
       .filter((item) => item.slot !== 'finger' && this.isEquipped(item))
       .flatMap((item) => {
@@ -537,6 +544,21 @@ export class GameService {
       .map(({ name, bonus }) => ({ name, bonus: { ...bonus, amount: bonus.amount * strength } }));
     return [...research, ...items];
   });
+
+  /** How many buildings the player owns. */
+  private readonly buildingCount = computed(() =>
+    BUILDING_LINES.flatMap(({ tiers }) => tiers).reduce((sum, { id }) => sum + this.owned()[id], 0),
+  );
+  /** What the buildings do for the task speed of a Builder. */
+  readonly buildingSpeed = computed(() =>
+    this.prestige.path() === 'forester'
+      ? 1 +
+        Math.min(
+          MOST_BUILDING_SPEED,
+          Math.floor(this.buildingCount() / BUILDINGS_PER_PERCENT) / 100,
+        )
+      : 1,
+  );
 
   /**
    * What each kind of output is multiplied by: 1 plus the bonuses from finished research,
@@ -581,6 +603,7 @@ export class GameService {
     totals.taskSpeed *= effects.taskSpeed;
     totals.xp *= this.mastery.xpBonus();
     totals.taskSpeed *= this.mastery.speedBonus();
+    totals.taskSpeed *= this.buildingSpeed();
     totals.magic *= effects.magic;
     totals.herbalism *= effects.herbalism;
     totals.buildings *= effects.buildings;
@@ -648,6 +671,8 @@ export class GameService {
   private chaptersLogged = 0;
   /** The lost texts outside the ruins that the player has heard about. */
   private straysLogged: StrayText[] = [];
+  /** Whether the player's path had come to its turn when the game last looked. */
+  private turnSeen = false;
   /** How many seals were ready when the game last looked. */
   private sealsSeen = 0;
   /** True while the game catches up on time that the player didn't see. */
@@ -807,6 +832,16 @@ export class GameService {
       this.addLog(`${title}. ${challengeReward}.${more}`);
       this.celebrate('challenge', title, `${challengeReward}.${more}`, true);
     }
+    this.save();
+  }
+
+  /** Chooses how the player's path goes on from halfway. */
+  takeTurn(index: 0 | 1): void {
+    if (!this.prestige.canTurn(this.lowestLevel())) return;
+    this.prestige.turn.set(index);
+    const { name, text } = this.prestige.currentTurn()!;
+    this.feedback.gained(name);
+    this.addLog(`Your path turns: ${name}. ${text}.`);
     this.save();
   }
 
@@ -1143,6 +1178,7 @@ export class GameService {
     oil: Potion | null = null,
   ): void {
     if (!this.archaeology.canStart(ruin, withLead)) return;
+    this.archaeology.extraLuck.set(this.prestige.effects().digLuck);
     if (oil && !this.pay({ [oil.id]: 1 })) return;
     const comes =
       familiar &&
@@ -1164,6 +1200,19 @@ export class GameService {
     if (!haul) return;
     if (dig?.helper) this.familiars.learn(dig.helper.id, LEARNED_FROM_DIG);
     this.bringHome(haul, levelBefore, dig?.rich ? LEAD_CACHE_HOURS : CACHE_HOURS, false);
+    if (dig?.rich && this.prestige.path() === 'archaeologist') this.buildFromFinds();
+  }
+
+  /** Gives an Archaeologist one more of the building that they have fewest of. */
+  private buildFromFinds(): void {
+    const owned = this.owned();
+    const building = BUILDING_LINES.flatMap(({ tiers }) => tiers)
+      .filter(({ id }) => owned[id] > 0)
+      .reduce<Upgrade | null>((a, b) => (a && owned[a.id] < owned[b.id] ? a : b), null);
+    if (!building) return;
+    this.owned.update((all) => ({ ...all, [building.id]: all[building.id] + 1 }));
+    this.feedback.gained(`+1 ${building.name}`);
+    this.addLog(`You build with what you dug up: +1 ${building.name}.`);
   }
 
   /** Lets the crew dig up every lead that the player has. */
@@ -2056,7 +2105,8 @@ export class GameService {
 
   /** What a word adds when it is written in runes of some tier. */
   wordBonuses({ bonuses }: Word, tier: Tier): Bonus[] {
-    return bonuses.map(({ id, amount }) => ({ id, amount: amount * tier }));
+    const strength = tier * this.prestige.effects().words;
+    return bonuses.map(({ id, amount }) => ({ id, amount: amount * strength }));
   }
 
   /** The tier of the runes for an item: its own, or the best that the player can carve if that is lower. */
@@ -2543,6 +2593,12 @@ export class GameService {
       this.celebrate('seal', 'A seal is ready to open', 'Rewrite the myth to open it.', true);
     }
     this.sealsSeen = this.sealsReady();
+    const canTurn = this.prestige.canTurn(this.lowestLevel());
+    if (canTurn && !this.turnSeen) {
+      this.addLog('Your path splits. Choose how it goes on under Rewrite on the Story tab.');
+      this.celebrate('turn', 'Your path splits', 'Choose under Rewrite on the Story tab.', true);
+    }
+    this.turnSeen = canTurn;
     this.catchingUp = false;
     if (document.visibilityState === 'visible') this.comeBack();
   }
@@ -2592,9 +2648,11 @@ export class GameService {
   /** Plays through some time, stopping whenever the player recalls a level, or a ritual, a potion or the ward ends. */
   private advance(seconds: number): void {
     this.wisps.pass(seconds);
-    this.archaeology.pass(seconds);
+    const { leads, trips, digLuck } = this.prestige.effects();
+    this.archaeology.extraLuck.set(digLuck);
+    this.archaeology.pass(seconds * leads);
     const moonlit = Math.min(seconds, this.prestige.ritualSeconds().moonwell);
-    const travelled = seconds + moonlit * (MOONWELL_TRIPS - 1);
+    const travelled = (seconds + moonlit * (MOONWELL_TRIPS - 1)) * trips;
     for (const { id, name, picture } of this.wayfaring.pass(travelled)) {
       this.addLog(`${name} is back from a trip. See what it found on the Explore tab.`);
       this.celebrate(
@@ -2613,15 +2671,22 @@ export class GameService {
         this.potions.secondsToChange(),
       );
       const step = Math.min(left, Math.max(0.001, change));
+      const isCarver = this.prestige.path() === 'runecrafter' && this.isWorkingOn('runecrafting');
       const produced = this.produce(step);
       this.work(step);
       this.workAside(step);
       this.putAway(produced);
       this.storage.pass(step);
       this.potions.pass(step);
-      this.prestige.pass(step);
+      this.prestige.pass(step, isCarver ? CARVING_CANDLES : 1);
       left -= step;
     } while (left > 0);
+  }
+
+  /** Whether one of the player's tasks trains this skill now. */
+  private isWorkingOn(skill: SkillId): boolean {
+    const side = this.sideTask();
+    return this.activeTask()?.skill === skill || (side?.skill === skill && this.canStart(side));
   }
 
   /** Moves the active task on, and then the queue if there is time left. */
@@ -2699,7 +2764,10 @@ export class GameService {
   /** Lets the familiars that travel along learn from some work, and looks for familiars that live near it. */
   private meetFamiliars(task: Task, seconds: number, aside: boolean): void {
     // The side task goes on at the same time as the active one, so the way is no longer.
-    const grown = aside && this.activeTask() ? [] : this.familiars.travel(seconds);
+    const grown =
+      aside && this.activeTask()
+        ? []
+        : this.familiars.travel(seconds * this.prestige.effects().learning);
     for (const { id, name, picture, traits } of grown) {
       const level = this.familiars.level(id);
       const text = level === SECOND_TRAIT_LEVEL ? `It now helps with ${traits[1].text} too.` : '';
@@ -2736,6 +2804,9 @@ export class GameService {
     if (task.rare) made[task.rare.id] = rares;
     this.make(made);
     if (!this.catchingUp) this.feedback.made(made);
+    if (task.skill === 'foraging' && this.prestige.path() === 'herbalist') {
+      this.make({ mana: this.pickedMana(task.produces) * (made[task.produces] ?? 0) });
+    }
 
     const xp = task.xp * (worked + (loops - worked) * FAILED_XP);
     this.addXp(task.skill, xp * this.multipliers().xp);
@@ -2745,6 +2816,12 @@ export class GameService {
     if (task.rare && rares > 0) {
       this.addLog(`A rare find: ${describeAmounts({ [task.rare.id]: rares })}!`);
     }
+  }
+
+  /** The mana that a Herbalist gets for picking one of these. Berries are not for eating. */
+  private pickedMana(id: ResourceId): number {
+    const eating = this.actions.find(({ cost }) => id in cost);
+    return eating ? this.actionOutput(eating) * PICKED_MANA : 0;
   }
 
   /** Gives back a part of what some failed loops used. It doesn't count as something made. */

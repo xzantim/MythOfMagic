@@ -133,6 +133,8 @@ export class ArchaeologyService {
   });
   /** The familiar that is busy in the dig, if any. */
   readonly helperId = computed(() => (this.isDigging() ? (this.dig()!.helper?.id ?? null) : null));
+  /** What the player's path does for their luck. GameService sets it. */
+  readonly extraLuck = signal(1);
   /** How many digs in a row the player has found everything in. */
   readonly sweeps = signal(0);
 
@@ -200,7 +202,7 @@ export class ArchaeologyService {
    */
   luck(rich: boolean, byCrew = false, helper: Dig['helper'] = null): number {
     const luck = luckFor(this.level(), rich, byCrew ? 0 : this.sweeps());
-    return luck * (1 + helpWith({ helper }, 'luck'));
+    return luck * this.extraLuck() * (1 + helpWith({ helper }, 'luck'));
   }
 
   /** Follows leads to the next hidden ruin. Returns it, or null if the player can't yet. */

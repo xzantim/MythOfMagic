@@ -114,6 +114,8 @@ export class Story {
   protected readonly view = inject(ViewState);
   private readonly prestige = inject(PrestigeService);
   private readonly lore = inject(LoreService);
+  /** Whether the player's path has come to its turn. */
+  private readonly canTurn = computed(() => this.prestige.canTurn(this.game.lowestLevel()));
   /** A dot marks the areas that have something new, or something to do. */
   protected readonly areas = computed<{ id: StoryArea; name: string }[]>(() => [
     { id: 'chapters', name: this.story.hasNew() ? 'Story •' : 'Story' },
@@ -122,7 +124,7 @@ export class Story {
       ? [{ id: 'lore' as const, name: this.lore.hasNew() ? 'Lost texts •' : 'Lost texts' }]
       : []),
     { id: 'deeds', name: this.prestige.hasNewDeeds() ? 'Deeds •' : 'Deeds' },
-    { id: 'rewrite', name: 'Rewrite' },
+    { id: 'rewrite', name: this.canTurn() ? 'Rewrite •' : 'Rewrite' },
     // There is nothing to do here before the first folios, so a new player has less to take in.
     ...(this.prestige.rewrites() > 0 || this.prestige.foliosEarned() > 0
       ? [{ id: 'index' as const, name: 'Index' }]

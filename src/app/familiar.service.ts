@@ -75,7 +75,8 @@ export class FamiliarService {
     combineEffects(this.party().map(({ familiar, share }) => this.effectsOf(familiar, share))),
   );
 
-  private effectsOf(familiar: Familiar, share: number): Partial<Effects> {
+  /** What a familiar changes with a share of its bonus. */
+  effectsOf(familiar: Familiar, share: number): Partial<Effects> {
     const effects: Partial<Effects> = {};
     for (const trait of familiar.traits) {
       const factor = 1 + share * this.traitBonus(familiar, trait, this.level(familiar.id));

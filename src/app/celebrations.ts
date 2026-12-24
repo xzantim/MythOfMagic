@@ -4,7 +4,7 @@ import { PictureComponent } from './picture';
 import { PictureId } from './pictures.data';
 
 /** What a celebration is about has a key such as 'level.mining', and these end in something with a picture. */
-const KINDS_WITH_PICTURE = ['level', 'familiar', 'found', 'trip', 'empower', 'mastery'];
+const KINDS_WITH_PICTURE = ['level', 'familiar', 'found', 'trip', 'empower', 'mastery', 'guild'];
 /** The pictures for some of the others. */
 const PICTURES: Record<string, PictureId> = {
   archaeology: 'shards',
@@ -14,6 +14,8 @@ const PICTURES: Record<string, PictureId> = {
   lore: 'leads',
   blueprint: 'leads',
   wisdom: 'learning',
+  title: 'crown',
+  guilds: 'words',
 };
 
 /** Shows level-ups, finished deeds and other good news over the page for a few seconds. */

@@ -432,10 +432,23 @@ export const TUTORIAL: TutorialStep[] = [
     }),
   },
   {
+    id: 'guilds',
+    title: 'Guilds',
+    text: [
+      'Farmers, builders, rangers, mages and scholars each have a guild. You can join one of them in every telling, and you stay with it until you rewrite the myth.',
+      'A guild gives you a series of quests. Each one earns you a permanent bonus, and there’s a permanent title at the end.',
+    ],
+    advice: () => ({
+      text: '',
+      place: { tab: 'Explore', areas: { exploreArea: 'guilds' } },
+      target: 'area.guilds',
+    }),
+  },
+  {
     id: 'progress',
     title: 'Your progress',
     text: [
-      'This shows what you need for the next chapter of the story, and how your quests are going.',
+      'This shows what you need for the next chapter of the story, and how your quests and your guild are going.',
       'It also shows your momentum. Wisps, events, digs, trips and quests each make you a little faster for 15 minutes, and give you more XP. The more different things you do, the bigger the bonus.',
     ],
     advice: () => ({ text: '', target: 'progress' }),
@@ -453,7 +466,7 @@ export const TUTORIAL: TutorialStep[] = [
     title: 'Back to the story',
     text: [
       'The blank pages in your book will slowly fill up with the Myth of Magic, the story of how the world was first woken up. Come back to this tab for new chapters.',
-      'You also draw your circles here, under Waking, and each one makes you permanently stronger. Deeds are small goals with permanent rewards. Anything you dig up with writing on it goes under Lost texts.',
+      'You also draw your circles here, under Waking, and each one makes you permanently stronger. Deeds are small goals with permanent rewards, and titles are harder ones that give you more. Anything you dig up with writing on it goes under Lost texts.',
     ],
     advice: () => ({ text: '', place: { tab: 'Story' }, target: 'story-areas' }),
   },

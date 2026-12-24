@@ -1,0 +1,215 @@
+import type { DeedState } from './deeds.data';
+import { GUILDS, GuildId } from './guilds.data';
+import type { Effects } from './paths.data';
+
+/** Everything that a title can look at. */
+export interface TitleState extends DeedState {
+  /** How many deeds the player has done. */
+  deeds: number;
+  /** How often the player has finished the whole quest line of each guild. */
+  guildLines: Record<GuildId, number>;
+}
+
+/**
+ * A step above a deed: harder to get, with a stronger bonus. The player keeps it permanently. All of
+ * their titles count at once, and they can choose one to go by.
+ */
+export interface Title {
+  id: string;
+  name: string;
+  description: string;
+  /** The guild that gives it, for the ones that a guild gives. */
+  guild?: GuildId;
+  effects: Partial<Effects>;
+  rewardText: string;
+  goal: number;
+  /** How far the player is. They get the title when this reaches the goal. */
+  have: (state: TitleState) => number;
+}
+
+/** What each guild's title does. */
+const GUILD_REWARDS: Record<GuildId, Pick<Title, 'name' | 'effects' | 'rewardText'>> = {
+  farmers: {
+    name: 'Friend of the Farmers',
+    effects: { gathering: 1.05, herbalism: 1.1 },
+    rewardText: '+5% materials gathered and +10% mana from herbs and essence',
+  },
+  builders: {
+    name: 'Ally of the Builders',
+    effects: { buildings: 1.1, itemCost: 0.95 },
+    rewardText: '+10% building output and −5% item costs',
+  },
+  rangers: {
+    name: 'Companion of the Rangers',
+    effects: { trips: 1.1, taskSpeed: 1.02 },
+    rewardText: '+10% trip speed and +2% task speed',
+  },
+  mages: {
+    name: 'Confidant of the Mages',
+    effects: { magic: 1.1, enchanting: 1.04 },
+    rewardText: '+10% mana from Magic upgrades and +4% enchantment strength',
+  },
+  scholars: {
+    name: 'Fellow of the Scholars',
+    effects: { digLuck: 1.1, xp: 1.02 },
+    rewardText: '+10% luck in digs and +2% skill XP',
+  },
+};
+
+const GUILD_TITLES: Title[] = GUILDS.map(({ id, name }) => ({
+  id: `guild.${id}`,
+  guild: id,
+  description: `Finish the whole quest line of ${name.replace(/^The/, 'the')} in one telling`,
+  goal: 1,
+  have: ({ guildLines }) => Math.min(1, guildLines[id]),
+  ...GUILD_REWARDS[id],
+}));
+
+/** Saves hold the ids, so don't change those. */
+export const TITLES: Title[] = [
+  ...GUILD_TITLES,
+  {
+    id: 'allGuilds',
+    name: 'Friend of All Five Guilds',
+    description: 'Get the title of every guild',
+    effects: { taskSpeed: 1.03, xp: 1.03 },
+    rewardText: '+3% task speed and +3% skill XP',
+    goal: GUILDS.length,
+    have: ({ guildLines }) => Object.values(guildLines).filter((lines) => lines > 0).length,
+  },
+  {
+    id: 'valleys',
+    name: 'Pride of the Valleys',
+    description: 'Complete 150 quests',
+    effects: { gathering: 1.05 },
+    rewardText: '+5% materials gathered',
+    goal: 150,
+    have: ({ totals }) => totals.helped,
+  },
+  {
+    id: 'wayfarer',
+    name: 'Master of the Open Road',
+    description: 'Welcome familiars home from 250 trips',
+    effects: { trips: 1.15 },
+    rewardText: '+15% trip speed',
+    goal: 250,
+    have: ({ totals }) => totals.trips,
+  },
+  {
+    id: 'creatures',
+    name: 'Speaker to Animals',
+    description: 'Raise a familiar to level 30, the highest there is',
+    effects: { learning: 1.15 },
+    rewardText: 'Familiars learn 15% faster',
+    goal: 30,
+    have: ({ familiarLevel }) => familiarLevel,
+  },
+  {
+    id: 'delver',
+    name: 'Delver in Deep Places',
+    description: 'Finish 400 digs, with your crew’s',
+    effects: { leads: 1.1 },
+    rewardText: 'Leads come 10% faster',
+    goal: 400,
+    have: ({ totals }) => totals.dug,
+  },
+  {
+    id: 'flame',
+    name: 'Keeper of the Flame',
+    description: 'Perform 300 rituals',
+    effects: { candles: 1.1 },
+    rewardText: 'Candles come 10% faster',
+    goal: 300,
+    have: ({ totals }) => totals.performed,
+  },
+  {
+    id: 'crucible',
+    name: 'Master of the Crucible',
+    description: 'Refine 300,000 drops of essence',
+    effects: { refining: 1.1 },
+    rewardText: '+10% essence refined',
+    goal: 300_000,
+    have: ({ totals }) => totals.refined,
+  },
+  {
+    id: 'brewer',
+    name: 'Brewer Royal',
+    description: 'Brew 250,000 potions',
+    effects: { potions: 1.05 },
+    rewardText: '+5% potion strength',
+    goal: 250_000,
+    have: ({ totals }) => totals.brewed,
+  },
+  {
+    id: 'runes',
+    name: 'Reader of Stones',
+    description: 'Carve 200,000 runes',
+    effects: { words: 1.1 },
+    rewardText: '+10% word strength',
+    goal: 200_000,
+    have: ({ totals }) => totals.carved,
+  },
+  {
+    id: 'learned',
+    name: 'Learned Beyond Reason',
+    description: 'Complete 1,000 ranks of research',
+    effects: { researchCost: 0.93 },
+    rewardText: '−7% research costs',
+    goal: 1_000,
+    have: ({ totals }) => totals.researched,
+  },
+  {
+    id: 'deeds',
+    name: 'Doer of Deeds',
+    description: 'Do 65 deeds',
+    effects: { itemCost: 0.93 },
+    rewardText: '−7% item costs',
+    goal: 65,
+    have: ({ deeds }) => deeds,
+  },
+  {
+    id: 'undaunted',
+    name: 'The Undaunted',
+    description: 'Finish 30 challenge ranks in total',
+    effects: { xp: 1.03 },
+    rewardText: '+3% skill XP',
+    goal: 30,
+    have: ({ challengeRanks }) => challengeRanks,
+  },
+  {
+    id: 'teller',
+    name: 'Teller of the Tale',
+    description: 'Rewrite the myth 10 times',
+    effects: { magic: 1.1, herbalism: 1.1 },
+    rewardText: '+10% mana from Magic, herbs and essence',
+    goal: 10,
+    have: ({ rewrites }) => rewrites,
+  },
+  {
+    id: 'crafts',
+    name: 'Master of Seven Crafts',
+    description: 'Reach level 175 in every skill',
+    effects: { taskSpeed: 1.03 },
+    rewardText: '+3% task speed',
+    goal: 175,
+    have: ({ lowestLevel }) => lowestLevel,
+  },
+  {
+    id: 'quicker',
+    name: 'Quicker Than Ink',
+    description: 'Reach level 150 in every skill within 4 hours of a rewrite',
+    effects: { taskSpeed: 1.03 },
+    rewardText: '+3% task speed',
+    goal: 150,
+    have: ({ lowestLevel, runSeconds }) => (runSeconds <= 4 * 3_600 ? lowestLevel : 0),
+  },
+  {
+    id: 'waker',
+    name: 'Waker of the World',
+    description: 'Perform the Waking',
+    effects: { taskSpeed: 1.05, xp: 1.05 },
+    rewardText: '+5% task speed and +5% skill XP',
+    goal: 1,
+    have: ({ woken }) => woken,
+  },
+];

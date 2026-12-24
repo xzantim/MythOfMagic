@@ -739,6 +739,16 @@ select {
     right: 0;
     margin: 0;
   }
+
+  /* Eight areas are too narrow to tap on one line, so they get two lines of four. */
+  .switch.areas:has(> button:nth-child(8)) {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .switch.areas:has(> button:nth-child(8)) button {
+    font-size: 0.8125rem;
+  }
 }
 
 /* On the narrowest phones, six areas only fit on one line in small letters. */
@@ -760,5 +770,9 @@ select {
   .switch.areas:has(> button:nth-child(6)) button {
     padding-inline: 0;
     font-size: 0.6563rem;
+  }
+
+  .switch.areas:has(> button:nth-child(8)) button {
+    font-size: 0.75rem;
   }
 }

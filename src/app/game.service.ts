@@ -24,6 +24,7 @@ import { Helper, Tool } from './dig';
 import { REFILL_SECONDS, SWEEP_CANDLE } from './prestige.data';
 import { FamiliarData, FamiliarService } from './familiar.service';
 import { FeedbackService } from './feedback.service';
+import { GuildData, GuildService } from './guild.service';
 import { StrayText } from './lore.data';
 import { LoreData, LoreService } from './lore.service';
 import { FAMILIARS, Familiar, MAX_FAMILIAR_LEVEL, SECOND_TRAIT_LEVEL } from './familiars.data';
@@ -122,7 +123,7 @@ import { PotionData, PotionService } from './potion.service';
 import { Potion, PotionUse, oilTiles, tonicBottles, tonicSaves } from './potions.data';
 import { convertSave } from './save-conversion';
 import { SaveService } from './save.service';
-import { OldRequestData, QuestData, QuestService } from './quest.service';
+import { Doing, OldRequestData, QuestData, QuestService } from './quest.service';
 import { MOONWELL_TRIPS, Ritual, THIRD_EYE_TILES } from './rituals.data';
 import {
   LEVELS_PER_FOUNDATION,
@@ -171,6 +172,8 @@ import { MomentumData, MomentumService } from './momentum.service';
 import { MOMENT_LUCK, MOMENT_SECONDS, Moment, MomentChoice, MomentReward } from './moments.data';
 import { MomentData, MomentService } from './moment.service';
 import { familiarInText } from './near-moments.data';
+import { TitleData, TitleService } from './title.service';
+import { TitleState } from './titles.data';
 import { START_TOTALS, TotalId, Totals, TotalsService, totalOf } from './totals.service';
 
 /** What is written to local storage. */
@@ -215,6 +218,8 @@ interface SaveData {
   perks: PerkData;
   wayfaring: WayfaringData;
   quests: QuestData;
+  guilds: GuildData;
+  titles: TitleData;
   /** From before there were quests. */
   requests?: OldRequestData;
   momentum: MomentumData;
@@ -362,6 +367,8 @@ export class GameService {
   private readonly perks = inject(PerkService);
   private readonly wayfaring = inject(WayfaringService);
   private readonly quests = inject(QuestService);
+  private readonly guilds = inject(GuildService);
+  private readonly titles = inject(TitleService);
   private readonly momentum = inject(MomentumService);
   private readonly storage = inject(StorageService);
   private readonly challenges = inject(ChallengeService);
@@ -537,6 +544,12 @@ export class GameService {
       runSeconds: this.prestige.knowsRunStart() ? this.prestige.runSeconds() : Infinity,
     };
   });
+  /** What the titles look at. */
+  readonly titleState = computed<TitleState>(() => ({
+    ...this.deedState(),
+    deeds: this.prestige.deedsDone().length,
+    guildLines: this.guilds.lines(),
+  }));
   readonly canRewrite = computed(() => this.prestige.canRewrite(this.lowestLevel()));
 
   /** On how many items the same word works at a time. */
@@ -802,6 +815,8 @@ export class GameService {
       lore: this.lore.save(),
       storage: this.storage.save(),
       quests: this.quests.save(),
+      guilds: this.guilds.save(),
+      titles: this.titles.save(),
       momentum: this.momentum.left(),
       sides: this.chosenSideIds().map((taskId) => ({
         taskId,
@@ -878,6 +893,7 @@ export class GameService {
     this.clearRun();
     keep();
     this.quests.startTelling();
+    this.guilds.startTelling();
     this.perks.canForget.set(true);
     const opened = this.prestige.seals() - sealsBefore;
     const gained = [
@@ -987,6 +1003,8 @@ export class GameService {
     this.familiars.load(null);
     this.wayfaring.load(null);
     this.quests.load(null);
+    this.guilds.load(null);
+    this.titles.load(null);
     this.momentum.load(null);
     this.waking.load(null);
     this.archaeology.load(null);
@@ -1071,7 +1089,7 @@ export class GameService {
     // A dig that has started already gets its hints now.
     if (ritual.id === 'thirdEye') this.archaeology.showFinds(THIRD_EYE_TILES);
     this.totals.count('performed');
-    this.quests.count({ kind: 'ritual', ritual: ritual.id });
+    this.note({ kind: 'ritual', ritual: ritual.id });
     this.momentum.add('ritual');
     this.feedback.gained(ritual.text);
     this.addLog(`You perform the ${ritual.name} ritual. ${ritual.text}.`);
@@ -1085,7 +1103,7 @@ export class GameService {
   catchWisp(): string | null {
     if (!this.wisps.take()) return null;
     this.totals.count('caught');
-    this.quests.count({ kind: 'wisps' });
+    this.note({ kind: 'wisps' });
     const gifts = this.pickGifts();
     const text = gifts.map((gift) => this.takeGift(gift)).join(', ');
     this.addLog(`A wandering wisp brings you ${text}.`);
@@ -1219,7 +1237,7 @@ export class GameService {
       : null;
     // Only now, so that the player gets what the buttons said.
     this.momentum.add('moment');
-    this.quests.count({ kind: 'events' });
+    this.note({ kind: 'events' });
     if (!other) return { text, gained };
     return { text, gained: [gained, other.gained].filter(Boolean).join(', ') || null };
   }
@@ -1306,7 +1324,7 @@ export class GameService {
     const levelBefore = this.wayfaring.level();
     const note = this.wayfaring.welcomeHome(trip);
     this.totals.count('trips');
-    this.quests.count({ kind: 'trip', place: place.id });
+    this.note({ kind: 'trip', place: place.id });
     this.momentum.add('trip');
     this.followTrail(familiar);
     this.lastTrip.set({ name: familiar.name, finds, extra, note });
@@ -1386,8 +1404,8 @@ export class GameService {
     }
     this.bringHome(haul, levelBefore, dig?.rich ? LEAD_CACHE_HOURS : CACHE_HOURS, false);
     this.momentum.add('dig');
-    if (dig) this.quests.count({ kind: 'dig', ruin: dig.ruin });
-    if (haul.swept) this.quests.count({ kind: 'sweep' });
+    if (dig) this.note({ kind: 'dig', ruin: dig.ruin });
+    if (haul.swept) this.note({ kind: 'sweep' });
     if (dig?.rich && this.prestige.path() === 'archaeologist') this.buildFromFinds();
   }
 
@@ -1409,7 +1427,7 @@ export class GameService {
     const haul = this.archaeology.sendCrew(ruin);
     if (!haul) return;
     this.bringHome(haul, levelBefore, LEAD_CACHE_HOURS, true);
-    this.quests.count({ kind: 'dig', ruin: ruin.id }, haul.digs);
+    this.note({ kind: 'dig', ruin: ruin.id }, haul.digs);
   }
 
   /** Gives the player what a dig brought, and tells them about the best of it. */
@@ -1627,7 +1645,7 @@ export class GameService {
 
     this.empowered.update((all) => ({ ...all, [upgrade.id]: all[upgrade.id] + 1 }));
     this.totals.count('empowered');
-    this.quests.count({ kind: 'empower' });
+    this.note({ kind: 'empower' });
     if (!tell) return;
     this.feedback.gained(`${upgrade.name} ×2`);
     this.addLog(`Empowered: ${upgrade.name}. Output doubled.`);
@@ -1683,7 +1701,7 @@ export class GameService {
     if (!this.pay(cost)) return;
     this.storage.raise(store.id);
     this.totals.count('bought');
-    this.quests.count({ kind: 'store' });
+    this.note({ kind: 'store' });
     const level = this.storage.levels()[store.id];
     this.feedback.gained(`${store.name} ${level}`);
     this.addLog(`Built: ${store.name} ${level} for ${describeAmounts(cost)}.`);
@@ -1785,7 +1803,7 @@ export class GameService {
 
     this.owned.update((owned) => ({ ...owned, [upgrade.id]: owned[upgrade.id] + count }));
     this.totals.count('bought', count);
-    this.quests.count({ kind: 'buy' }, count);
+    this.note({ kind: 'buy' }, count);
     if (!tell) return;
     this.feedback.gained(`+${count} ${upgrade.name}`);
     const times = count > 1 ? `${count} × ` : '';
@@ -1888,7 +1906,7 @@ export class GameService {
     const count = this.bottlesToUse(potion, use, bottles);
     if (count < 1 || !this.pay({ [potion.id]: count })) return;
     this.potions.drink(potion, this.useOf(potion, use), count);
-    this.quests.count({ kind: 'drink' }, count);
+    this.note({ kind: 'drink' }, count);
     this.feedback.gained(use.text);
     this.addLog(`Used: ${describeAmounts({ [potion.id]: count })}, ${use.name}.`);
   }
@@ -2037,7 +2055,7 @@ export class GameService {
 
     this.ranks.update((ranks) => ({ ...ranks, [research.id]: ranks[research.id] + 1 }));
     this.totals.count('researched');
-    this.quests.count({ kind: 'research' });
+    this.note({ kind: 'research' });
     if (!tell) return;
     this.feedback.gained(`${research.name} ${this.ranks()[research.id]}`);
     this.addLog(`Researched: ${research.name} ${this.ranks()[research.id]}.`);
@@ -2084,7 +2102,7 @@ export class GameService {
 
     this.crafted.update((ids) => [...ids, item.id]);
     this.totals.count('crafted');
-    this.quests.count({ kind: 'craft' });
+    this.note({ kind: 'craft' });
     const isRoom = this.hasRoomFor(item);
     const older = isRoom ? null : this.weakerThan(item);
     if (older) this.takeOff(older);
@@ -2222,7 +2240,7 @@ export class GameService {
       [item.id]: levels[item.id] + plan.count,
     }));
     this.totals.count('improved', plan.count);
-    this.quests.count({ kind: 'improve' }, plan.count);
+    this.note({ kind: 'improve' }, plan.count);
     if (!tell) return;
     this.feedback.gained(this.itemName(item));
     this.addLog(`Improved: ${this.itemName(item)}.`);
@@ -2312,7 +2330,7 @@ export class GameService {
     this.enchanted.update((all) => ({ ...all, [item.id]: { id: enchantment.id, level } }));
     if (this.pushed()?.item === item.id) this.pushed.set(null);
     this.totals.count('enchanted', plan.count);
-    this.quests.count({ kind: 'enchant' }, plan.count);
+    this.note({ kind: 'enchant' }, plan.count);
     if (!tell) return;
     this.feedback.gained(`${enchantment.name} ${level}`);
     this.addLog(`Enchanted: ${item.name} with ${enchantment.name} ${level}.`);
@@ -2412,7 +2430,7 @@ export class GameService {
     }
     this.written.update((all) => ({ ...all, [item.id]: { id: word.id, tier } }));
     this.totals.count('inscribed');
-    this.quests.count({ kind: 'write' });
+    this.note({ kind: 'write' });
     this.feedback.gained(word.name);
     this.addLog(`Wrote ${word.name} on ${item.name}.`);
   }
@@ -2603,6 +2621,8 @@ export class GameService {
     // Only familiars that the player has can travel, and not the one that is digging.
     this.wayfaring.load(data.wayfaring);
     this.quests.load(data.quests, data.requests);
+    this.guilds.load(data.guilds);
+    this.titles.load(data.titles);
     this.momentum.load(data.momentum);
     this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
@@ -2901,6 +2921,7 @@ export class GameService {
     this.greet(this.familiars.welcome(this.deedState()));
     this.noticeOmens();
     this.finishDeeds();
+    this.awardTitles();
     this.lastTick = now;
     if (this.story.finished() > this.chaptersLogged) {
       this.chaptersLogged = this.story.finished();
@@ -2966,6 +2987,21 @@ export class GameService {
       const reward = bonus?.text ?? (folios === 1 ? '1 folio' : `${folios} folios`);
       this.addLog(`Deed done: ${name} (${reward}).`);
       this.celebrate(`deed.${id}`, `Deed done: ${name}`, reward);
+    }
+  }
+
+  /** Gives the player the titles that they have just earned. */
+  private awardTitles(): void {
+    const added = this.titles.award(this.titleState());
+    if (added.length > MAX_DEED_LINES) {
+      const title = `${added.length} new titles`;
+      this.addLog(`${title}. See them on the Story tab.`);
+      this.celebrate('title', title, 'See them on the Story tab.', true);
+      return;
+    }
+    for (const { name, rewardText } of added) {
+      this.addLog(`New title: ${name} (${rewardText}, permanently).`);
+      this.celebrate(`title.${name}`, `New title: ${name}`, rewardText, true);
     }
   }
 
@@ -3155,10 +3191,7 @@ export class GameService {
     const made: Amounts = { [task.produces]: roll(worked * this.taskYield(task)) };
     if (task.rare) made[task.rare.id] = rares;
     this.make(made);
-    this.quests.count(
-      { kind: 'work', skill: task.skill, resource: task.produces },
-      made[task.produces],
-    );
+    this.note({ kind: 'work', skill: task.skill, resource: task.produces }, made[task.produces]);
     if (!this.catchingUp) this.feedback.made(made);
     if (task.skill === 'foraging' && this.prestige.path() === 'herbalist') {
       this.make({ mana: this.pickedMana(task.produces) * (made[task.produces] ?? 0) });
@@ -3250,7 +3283,7 @@ export class GameService {
     const levelBefore = this.levels()[skill].level;
     const xpBefore = this.xp()[skill];
     this.xp.update((xp) => ({ ...xp, [skill]: xp[skill] + amount }));
-    this.quests.count({ kind: 'train', skill }, amount);
+    this.note({ kind: 'train', skill }, amount);
     const { level } = this.levels()[skill];
     if (level > levelBefore) {
       const name = this.skills.find(({ id }) => id === skill)?.name;
@@ -3371,9 +3404,15 @@ export class GameService {
     this.countMade(given);
   }
 
+  /** Counts something that the player has done for their quests and for their guild. */
+  private note(done: Doing, amount?: number): void {
+    this.quests.count(done, amount);
+    this.guilds.count(done, amount);
+  }
+
   private countMade(made: Amounts): void {
     this.totals.countMade(made);
-    if (made.mana) this.quests.count({ kind: 'mana' }, made.mana);
+    if (made.mana) this.note({ kind: 'mana' }, made.mana);
   }
 
   /** Shows good news on the screen, unless the player wasn't there when it happened. */

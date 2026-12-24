@@ -6,6 +6,7 @@ import { ChallengeRanks, ChallengeService, SavedChallenges } from './challenge.s
 import { DEEDS, Deed } from './deeds.data';
 import { FamiliarService } from './familiar.service';
 import { FeedbackService } from './feedback.service';
+import { GuildService } from './guild.service';
 import { LoreService } from './lore.service';
 import {
   GOOD_PERIOD,
@@ -73,6 +74,7 @@ import {
   RitualId,
 } from './rituals.data';
 import { StoryService } from './story.service';
+import { TitleService } from './title.service';
 import { TotalsService } from './totals.service';
 import { FAMILIARS } from './familiars.data';
 import { WAKING_LEVEL } from './waking.data';
@@ -151,6 +153,8 @@ export class PrestigeService {
   private readonly momentum = inject(MomentumService);
   private readonly lore = inject(LoreService);
   private readonly quests = inject(QuestService);
+  private readonly guilds = inject(GuildService);
+  private readonly titles = inject(TitleService);
 
   /** How many times the player has started again. */
   readonly rewrites = signal(0);
@@ -372,6 +376,8 @@ export class PrestigeService {
         effects: { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },
       },
       { name: 'Deeds', effects: this.deedEffects() },
+      { name: 'Titles', effects: this.titles.effects() },
+      { name: 'Guilds', effects: this.guilds.effects() },
       { name: 'Familiars', effects: this.familiars.effects() },
       { name: 'Familiars on trips', effects: this.awayEffects() },
       ...this.waking.effectSources(),

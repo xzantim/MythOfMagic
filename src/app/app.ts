@@ -15,6 +15,7 @@ import { BONUS_NAMES, RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
 import { Gather } from './gather';
 import { Inventory } from './inventory';
+import { GuildPlanner } from './guild-planner.service';
 import { LogView } from './log-view';
 import { LoreService } from './lore.service';
 import { Magic } from './magic';
@@ -34,6 +35,7 @@ import { Story } from './story';
 import { StoryGoal } from './story-goal';
 import { StoryService } from './story.service';
 import { Tab, TabIcon } from './tab-icon';
+import { TitleService } from './title.service';
 import { Tutorial } from './tutorial';
 import { ViewState } from './view-state';
 import { WanderingWisp } from './wandering-wisp';
@@ -92,6 +94,8 @@ export class App {
   protected readonly familiars = inject(FamiliarService);
   private readonly wayfaring = inject(WayfaringService);
   private readonly planner = inject(QuestPlanner);
+  private readonly guildPlanner = inject(GuildPlanner);
+  private readonly titles = inject(TitleService);
   protected readonly title = signal('Myth of Magic');
 
   protected readonly linesShown = LINES_SHOWN;
@@ -139,10 +143,12 @@ export class App {
         this.game.canWake() ||
         this.prestige.canTurn(this.game.lowestLevel());
       const canRead = this.story.hasNew() || this.lore.hasNew();
-      return canRead || this.prestige.hasNewDeeds() || canGoOn;
+      const hasEarned = this.prestige.hasNewDeeds() || this.titles.hasNew();
+      return canRead || hasEarned || canGoOn;
     }
     if (tab === 'Explore') {
-      return this.wayfaring.waiting().length > 0 || this.planner.ready().length > 0;
+      const isReady = this.planner.ready().length > 0 || this.guildPlanner.isReady();
+      return this.wayfaring.waiting().length > 0 || isReady;
     }
     return tab === 'Equipment' && this.familiars.hasNew();
   }
@@ -160,6 +166,7 @@ export class App {
       parts.push(`Candles: ${candles}/${this.prestige.maxCandles()}`);
     }
     if (this.planner.ready().length > 0) parts.push('Quest ready');
+    if (this.guildPlanner.isReady()) parts.push('Guild quest ready');
     return parts.join(' · ') || 'Progress';
   });
 

@@ -79,6 +79,13 @@
           <li>Research</li>
           <li>Items, enchantments and words</li>
           <li>Bonuses from potions, rituals and quests</li>
+          <li>
+            @if (guilds.current() && !guilds.isLineDone()) {
+              Your guild, with {{ guilds.part() }} of {{ parts }} parts of its quest line done
+            } @else {
+              Your guild, so you can join any of the five next time
+            }
+          </li>
           @if (!perks.has('standingOrders')) {
             <li>The task queue</li>
           }
@@ -91,6 +98,7 @@
           <li>Glyphs and boosts</li>
           <li>Folios, footnotes, the Index and studies</li>
           <li>Deeds, mastery, wisdom, familiars and Wayfaring</li>
+          <li>Your titles, and the bonuses from every guild</li>
           <li>Your quests, and the thanks from the valleys</li>
           <li>Archaeology, blueprints, shards and everything you’ve dug up</li>
           @if (perks.has('standingOrders')) {

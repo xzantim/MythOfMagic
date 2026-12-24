@@ -125,7 +125,7 @@ describe('New player screens', () => {
     await fixture.whenStable();
     planner.accept(planner.offers()[0].quest.id);
     await fixture.whenStable();
-    expect(tutorial.step().id).toBe('progress');
+    expect(tutorial.step().id).toBe('guilds');
   });
 
   it('should let the player step through all of it', async () => {

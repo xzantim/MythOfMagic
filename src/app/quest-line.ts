@@ -1,10 +1,12 @@
 import { PercentPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
+import { GuildPlanner } from './guild-planner.service';
+import { GuildService } from './guild.service';
 import { QuestPlanner } from './quest-planner.service';
 import { QuestService, questOf } from './quest.service';
 import { ViewState } from './view-state';
 
-/** The quests that the player is on, beside every tab. A tap opens them. Shows nothing without any. */
+/** The quests that the player is on, and their guild's, beside every tab. A tap opens them. Shows nothing without any. */
 @Component({
   imports: [PercentPipe],
   selector: 'app-quest-line',
@@ -46,11 +48,23 @@ import { ViewState } from './view-state';
         }
       </button>
     }
+    @if (guild(); as line) {
+      <button type="button" (click)="openGuild()">
+        <span class="caption">{{ line.name }}</span>
+        <span class="quest" [class.ready]="line.isReady">
+          <span>{{ line.title }}</span>
+          <span>{{ line.text }}</span>
+          <progress aria-hidden="true" [value]="line.share"></progress>
+        </span>
+      </button>
+    }
   `,
 })
 export class QuestLine {
   private readonly quests = inject(QuestService);
   private readonly planner = inject(QuestPlanner);
+  private readonly guilds = inject(GuildService);
+  private readonly guildPlanner = inject(GuildPlanner);
   private readonly view = inject(ViewState);
   protected readonly lines = computed(() =>
     this.quests.active().map((each) => ({
@@ -58,9 +72,32 @@ export class QuestLine {
       title: questOf(each.id).title,
       isReady: this.planner.ready().includes(each.id),
       // Rounded down, so that it never says 100% too early.
-      share: Math.floor(this.planner.progress(each) * 100) / 100,
+      share: Math.floor(this.planner.progress(questOf(each.id).needs, each.goals) * 100) / 100,
     })),
   );
+
+  /** The part of the guild's quest line that the player is on, or how far off the next one is. */
+  protected readonly guild = computed(() => {
+    const guild = this.guilds.current();
+    const part = this.guilds.currentPart();
+    if (!guild || !part) return null;
+    const { name } = guild;
+    const { title } = part;
+    if (this.guildPlanner.isWaiting()) {
+      const goal = this.guildPlanner.nextOpensAt();
+      const have = Math.min(goal, this.guildPlanner.totalLevel());
+      const share = goal > 0 ? have / goal : 1;
+      return { name, title, isReady: false, share, text: `Opens at ${goal} levels` };
+    }
+    const isReady = this.guildPlanner.isReady();
+    const share = Math.floor(this.guildPlanner.progress() * 100) / 100;
+    return { name, title, isReady, share, text: isReady ? 'Ready' : `${Math.round(share * 100)}%` };
+  });
+
+  protected openGuild(): void {
+    this.view.exploreArea.set('guilds');
+    this.view.activeTab.set('Explore');
+  }
 
   protected open(): void {
     this.view.exploreArea.set('quests');

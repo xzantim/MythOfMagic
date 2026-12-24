@@ -1,15 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <radialGradient id="night" cx="50%" cy="40%" r="65%">
-      <stop offset="0" stop-color="#5a2a9c" />
-      <stop offset="1" stop-color="#12081f" />
+    <!-- The night of the game: light behind the star, dark towards the edge. -->
+    <radialGradient id="night" cx="50%" cy="26%" r="75%">
+      <stop offset="0" stop-color="#3b8596" />
+      <stop offset="0.5" stop-color="#1b4a63" />
+      <stop offset="1" stop-color="#0e1a25" />
     </radialGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffe9a3" />
-      <stop offset="1" stop-color="#d09a2c" />
+      <stop offset="0" stop-color="#ffe3a0" />
+      <stop offset="1" stop-color="#e09a35" />
     </linearGradient>
+    <clipPath id="round"><circle cx="32" cy="32" r="29" /></clipPath>
   </defs>
-  <circle cx="32" cy="32" r="30" fill="url(#night)" stroke="url(#gold)" stroke-width="3" />
+  <circle cx="32" cy="32" r="30" fill="url(#night)" />
+  <path d="M0 46q14-10 30-3t34-5v26H0z" fill="#0a131c" clip-path="url(#round)" />
+  <circle cx="32" cy="32" r="30" fill="none" stroke="url(#gold)" stroke-width="3" />
   <!-- The M is drawn like a rune: straight strokes, with a long point and barbed feet. -->
   <path
     d="M12 48l5-5V18l15 19 15-19v25l5 5M32 37v14"
@@ -19,5 +24,5 @@
     stroke-linecap="square"
     stroke-linejoin="miter"
   />
-  <path d="M32 7l2.6 6.4L41 16l-6.4 2.6L32 25l-2.6-6.4L23 16l6.4-2.6z" fill="#ffe9a3" />
+  <path d="M32 7l2.6 6.4L41 16l-6.4 2.6L32 25l-2.6-6.4L23 16l6.4-2.6z" fill="#fff3cf" />
 </svg>

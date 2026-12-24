@@ -233,8 +233,9 @@ describe('Random play', () => {
         for (const { familiar } of familiars.party()) {
           check(!wayfaring.isAway(familiar.id), `${familiar.name} is in two places`);
         }
-        const helper = archaeology.helperId();
-        check(!helper || !wayfaring.isAway(helper), `${helper} digs and travels at once`);
+        for (const helper of archaeology.helperIds()) {
+          check(!wayfaring.isAway(helper), `${helper} digs and travels at once`);
+        }
         const dig = archaeology.dig();
         check(!dig || dig.strokesLeft <= dig.strokes, 'more strokes than at the start');
         check(!/NaN|undefined|Infinity/.test(game.log().join()), `odd text: ${game.log()[0]}`);

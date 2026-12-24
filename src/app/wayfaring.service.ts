@@ -77,7 +77,7 @@ export class WayfaringService {
       ({ id }) =>
         this.familiars.found().includes(id) &&
         !this.familiars.party().some(({ familiar }) => familiar.id === id) &&
-        id !== this.archaeology.helperId() &&
+        !this.archaeology.helperIds().includes(id) &&
         !this.isAway(id),
     ),
   );

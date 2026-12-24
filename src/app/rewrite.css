@@ -81,7 +81,7 @@ ol li.open {
     var(--surface);
 }
 
-ol span {
+ol span:not(.bonus) {
   color: var(--muted);
 }
 

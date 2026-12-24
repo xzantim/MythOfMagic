@@ -41,7 +41,7 @@
   >
     Queue
   </button>
-  @if (perks.has('sideWork')) {
+  @if (game.sidePlaces() > 0) {
     <button
       type="button"
       [class.active]="aside()"
@@ -83,6 +83,13 @@
   </p>
 }
 
+@if (aside()) {
+  <p class="hint">
+    Tap a task to run it beside your main one{{
+      game.sidePlaces() > 1 ? '. You can have ' + game.sidePlaces() + ' of these' : ''
+    }}. It waits when it runs out of materials.
+  </p>
+}
 @if (queueing()) {
   <app-switch label="How many loops" [options]="loopChoices" [(value)]="view.queueLoops" />
 }
@@ -96,8 +103,8 @@
       type="button"
       class="card"
       [attr.data-tour]="task.id"
-      [class.active]="task.id === chosenId()"
-      [attr.aria-pressed]="task.id === chosenId()"
+      [class.active]="isChosen(task)"
+      [attr.aria-pressed]="isChosen(task)"
       [disabled]="!canTap(task)"
       (click)="tap(task)"
     >

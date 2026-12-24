@@ -29,6 +29,7 @@ import {
   MAX_BOOST_RANK,
   FIRST_SEAL_LEVEL_BEFORE,
   SEALS,
+  SEALS_FOR,
   boostCost,
   glyphsFor,
 } from './prestige.data';
@@ -88,7 +89,12 @@ export interface PrestigeData {
   deedsDone: string[];
   deedsSeen: number;
   knowsRunStart: boolean;
+  splits: Splits;
+  lastSplits: Splits;
 }
+
+/** When a run first reached each tier, in seconds from its start. The names are the tiers. */
+export type Splits = Record<number, number>;
 
 /** What every rank of every unlock costs together. */
 const INDEX_COST = UNLOCKS.flatMap(({ costs }) => costs).reduce((sum, cost) => sum + cost, 0);
@@ -155,6 +161,9 @@ export class PrestigeService {
   readonly runSeconds = signal(0);
   /** Whether runSeconds counts from the start. Not in a run from before the game kept count. */
   readonly knowsRunStart = signal(false);
+  /** The times of this run, and of the last one, to race against. */
+  readonly splits = signal<Splits>({});
+  readonly lastSplits = signal<Splits>({});
   /** The ids of the deeds that have given their reward. */
   readonly deedsDone = signal<string[]>([]);
   /** How many of them the player has seen on the Story tab. */
@@ -192,6 +201,8 @@ export class PrestigeService {
       .filter((id) => this.ritualSeconds()[id] > 0)
       .join(),
   );
+  /** Whether any ritual is on. */
+  readonly isRitualOn = computed(() => this.activeRituals() !== '');
   private readonly ritualEffects = computed(() =>
     RITUALS.filter(({ id }) => this.activeRituals().split(',').includes(id)).map(
       ({ name, effects }) => ({ name: `${name} ritual`, effects }),
@@ -326,6 +337,11 @@ export class PrestigeService {
     Math.max(0, glyphsFor(this.totals().mana) - this.glyphsEarned()),
   );
 
+  /** Whether enough seals are open for one of their rules. */
+  hasRule(rule: keyof typeof SEALS_FOR): boolean {
+    return this.seals() >= SEALS_FOR[rule];
+  }
+
   /** The last seal that is open, if any. at(-1) would give the last of them all, so check first. */
   private readonly lastSeal = computed(() =>
     this.seals() > 0 ? SEALS.at(this.seals() - 1) : undefined,
@@ -392,6 +408,8 @@ export class PrestigeService {
     this.seals.update((seals) => seals + this.sealsReady(lowestLevel));
     this.glyphsEarned.update((earned) => earned + this.glyphsWaiting());
     this.rewrites.update((rewrites) => rewrites + 1);
+    this.lastSplits.set(this.splits());
+    this.splits.set({});
     this.runSeconds.set(0);
     this.knowsRunStart.set(true);
     const path = this.path();
@@ -403,6 +421,18 @@ export class PrestigeService {
       this.challenges.finish(challenge, this.challengeRank());
     }
     this.challenge.set(null);
+  }
+
+  /**
+   * Remembers when this run got to a tier. Returns how many seconds that was ahead of the last run,
+   * or null if there is nothing to compare with. A negative number is behind.
+   */
+  reachTier(tier: number, seconds: number): number | null {
+    if (!this.knowsRunStart() && this.rewrites() > 0) return null; // a run from an old save
+    if (this.splits()[tier] !== undefined) return null;
+    this.splits.update((splits) => ({ ...splits, [tier]: seconds }));
+    const last = this.lastSplits()[tier];
+    return last === undefined ? null : last - seconds;
   }
 
   /** Sets the challenge for the run that is about to start. */
@@ -584,6 +614,8 @@ export class PrestigeService {
       deedsDone: this.deedsDone(),
       deedsSeen: this.deedsSeen(),
       knowsRunStart: this.knowsRunStart(),
+      splits: this.splits(),
+      lastSplits: this.lastSplits(),
     };
   }
 
@@ -621,6 +653,8 @@ export class PrestigeService {
     // Older saves didn't keep this, so there it counts every deed as seen.
     this.deedsSeen.set(readCount(saved?.deedsSeen ?? this.deedsDone().length));
     this.knowsRunStart.set(saved?.knowsRunStart === true);
+    this.splits.set(readSplits(saved?.splits));
+    this.lastSplits.set(readSplits(saved?.lastSplits));
     const studies = { ...START_STUDIES };
     for (const { id } of STUDIES) {
       studies[id] = readCount(saved?.studies?.[id], MAX_STUDY_LEVEL);
@@ -644,6 +678,16 @@ export class PrestigeService {
 /** Describes a price such as "1 glyph" or "3 folios". */
 function countOf(amount: number | null, name: string): string {
   return `${formatAmount(amount ?? 0)} ${name}${amount === 1 ? '' : 's'}`;
+}
+
+/** Reads the times of a run from a save. Older ones have none. */
+function readSplits(saved: unknown): Splits {
+  const splits: Splits = {};
+  for (const [tier, seconds] of Object.entries(saved ?? {})) {
+    if (Number(tier) >= 1 && readSeconds(seconds, -1) >= 0)
+      splits[Number(tier)] = seconds as number;
+  }
+  return splits;
 }
 
 /** Reads a whole number from a save, or 0 if there is no sensible one. */

@@ -38,8 +38,10 @@ export const LURE_FACTOR = 2;
 export const LURE_WISPS = 1;
 /** How much longer Slow wax makes a ritual. */
 export const WAX_FACTOR = 1.5;
-/** How fast the side task goes, next to the same task as the active one. */
-export const SIDE_SPEED = 0.2;
+/** How fast a side task goes, next to the same task as the active one. */
+export const SIDE_SPEED = 0.5;
+/** The same for the second task with Side work. */
+export const SIDE_WORK_SPEED = 0.75;
 /** How much the second familiar helps and learns, next to the first. */
 export const SECOND_FAMILIAR_SHARE = 0.5;
 
@@ -102,7 +104,7 @@ export const PERKS: Perk[] = [
     id: 'sideWork',
     name: 'Side work',
     picture: 'tools5',
-    description: 'Run a second task beside the first, at a fifth of the speed',
+    description: 'Your second task runs at 75% speed instead of 50%',
     cost: 7,
   },
   {

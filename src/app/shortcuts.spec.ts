@@ -180,10 +180,13 @@ describe('Shortcuts, moments and drawing', () => {
         const { gained } = game.chooseMoment(index)!;
         expect(gained).toBeTruthy();
         expect(gained).not.toMatch(/NaN|Infinity|undefined/);
-        const isLead = moment.choices[index].reward === 'lead';
-        expect(TestBed.inject(ArchaeologyService).leads()).toBe(leads + +isLead);
+        // With all the seals, a player gets what both choices give.
+        const found = moment.choices.filter(({ reward }) => reward === 'lead').length;
+        expect(TestBed.inject(ArchaeologyService).leads()).toBe(leads + found);
       }
     }
+    // Without the sixth seal, only what the player chose counts.
+    TestBed.inject(PrestigeService).seals.set(5);
     vi.mocked(Math.random).mockReturnValue(0.9);
     moments.load({ waiting: 'creak' });
     expect(game.chooseMoment(1)).toMatchObject({ gained: null });

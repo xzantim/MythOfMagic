@@ -638,8 +638,8 @@ export const SECOND_LEVELS: PerTier<number> = [
  * every time, or the player would be better off training on the materials of an older tier.
  */
 const LATE_XP = [
-  1.15, 1.26, 1.38, 1.47, 1.65, 1.85, 1.95, 2.2, 2.8, 4, 7.1, 7.9, 9.8, 15, 18, 23, 33, 40, 69, 137,
-  325,
+  1.07, 1.13, 1.19, 1.24, 1.3, 1.35, 1.4, 1.46, 1.57, 1.8, 2.7, 3, 3.75, 5.6, 6.8, 8.7, 12.1, 14.8,
+  25, 51, 121,
 ];
 
 /** The XP of each tier's task: the first six are given, and the rest follow from LATE_XP. */

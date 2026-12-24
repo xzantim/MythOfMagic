@@ -139,6 +139,8 @@
   }
 }
 
+<app-race-list />
+
 <h2>Seals</h2>
 <ol>
   @for (seal of seals; track seal.level) {
@@ -152,6 +154,7 @@
           (also needs chapter {{ seal.chapter }})
         }
       </span>
+      <span class="bonus">{{ seal.rule }}</span>
     </li>
   }
 </ol>

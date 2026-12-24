@@ -4,6 +4,7 @@ import {
   AWAKE,
   AWAKE_STANDING,
   CIRCLES,
+  DOORS,
   GIFTS,
   GIFT_EFFECTS,
   OMENS,
@@ -18,6 +19,7 @@ export interface WakingData {
   omens: number;
   /** The name that the player wrote in the last circle, if they wrote one. */
   name: string;
+  thirdSide: boolean;
 }
 
 export const LONGEST_NAME = 24;
@@ -38,6 +40,8 @@ export class WakingService {
   readonly omens = signal(0);
   /** The name that the player wrote in the middle of the last circle. */
   readonly name = signal('');
+  /** Whether the player has found the third way out of the Circle of Doors. */
+  readonly thirdSide = signal(false);
   /** Whether the player is drawing the next circle now. */
   readonly drawing = signal(false);
   /** Whether the scene of the Waking is on the screen. */
@@ -77,6 +81,7 @@ export class WakingService {
       woken: this.woken(),
       omens: this.omens(),
       name: this.name().trim(),
+      thirdSide: this.thirdSide(),
     };
   }
 
@@ -99,6 +104,7 @@ export class WakingService {
         : OMENS.filter(({ level }) => level <= sealLevel).length,
     );
     this.name.set(typeof saved?.name === 'string' ? saved.name.slice(0, LONGEST_NAME) : '');
+    this.thirdSide.set(saved?.thirdSide === true && drawn > DOORS);
     this.drawing.set(false);
     this.sceneOpen.set(false);
   }

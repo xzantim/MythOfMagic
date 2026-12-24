@@ -360,6 +360,7 @@ export const TUTORIAL: TutorialStep[] = [
     title: 'Essence, potions and runes',
     text: [
       'Refine turns materials into essence, and Runecrafting turns essence into runes. Alchemy makes potions, which give you a bonus for a while. You use those on the Magic tab.',
+      'Runes also cast spells. Try them in different rows under Spells on the Magic tab, and see what you discover.',
       'Each of these is a skill of its own. The circles need a high level in all of them, so don’t leave any out.',
     ],
     advice: () => ({ text: '', place: { tab: 'Processing' }, target: 'processing-areas' }),

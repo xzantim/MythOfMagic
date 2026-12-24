@@ -1,0 +1,286 @@
+import { TestBed } from '@angular/core/testing';
+import { ArchaeologyService } from './archaeology.service';
+import { RUINS } from './archaeology.data';
+import { FamiliarService } from './familiar.service';
+import { ResourceId, SKILLS, xpForLevel } from './game.data';
+import { GameService } from './game.service';
+import { MomentService } from './moment.service';
+import { MomentumService } from './momentum.service';
+import { pictureOf } from './pictures.data';
+import { PrestigeService } from './prestige.service';
+import { SpellBook } from './spell-book';
+import { SpellCaster } from './spell-caster.service';
+import { SpellService } from './spell.service';
+import {
+  SELF_CASTING,
+  SPELLS,
+  SPELL_LENGTHS,
+  SPELL_REST,
+  SPELL_WORTH,
+  Spell,
+  SpellId,
+} from './spells.data';
+import { MORNING } from './test-time';
+import { TitleService } from './title.service';
+import { TITLES } from './titles.data';
+import { WispService } from './wisp.service';
+
+describe('Spells', () => {
+  let game: GameService;
+  let caster: SpellCaster;
+  let spells: SpellService;
+
+  const start = () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ imports: [SpellBook] });
+    game = TestBed.inject(GameService);
+    caster = TestBed.inject(SpellCaster);
+    spells = TestBed.inject(SpellService);
+  };
+  const giveEverything = (amount = 1e6) =>
+    game.amounts.set(
+      Object.fromEntries(game.resources.map(({ id }) => [id, amount])) as Record<
+        ResourceId,
+        number
+      >,
+    );
+  const reachLevel = (level: number) =>
+    game.xp.set(
+      Object.fromEntries(SKILLS.map(({ id }) => [id, xpForLevel(level)])) as ReturnType<
+        typeof game.xp
+      >,
+    );
+  const spell = (id: SpellId): Spell => SPELLS.find((each) => each.id === id)!;
+  const knowAll = () => spells.load({ known: SPELLS.map(({ id }) => id) });
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers({ now: MORNING });
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    start();
+    reachLevel(20);
+    giveEverything();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('should spell every spell in a way of its own, with a picture', () => {
+    expect(new Set(SPELLS.map(({ runes }) => runes)).size).toBe(SPELLS.length);
+    expect(new Set(SPELLS.map(({ id }) => id)).size).toBe(SPELLS.length);
+    for (const { runes, picture } of SPELLS) {
+      expect(runes).toMatch(/^[PWM]{3,5}$/);
+      expect(pictureOf(picture).tint).toMatch(/^#/);
+    }
+    // The player can always find enough shorter ones to get to the longer ones.
+    for (const { length, known } of SPELL_LENGTHS) {
+      expect(SPELLS.filter(({ runes }) => runes.length < length).length).toBeGreaterThan(known - 1);
+    }
+    expect(TITLES.find(({ id }) => id === 'spellbook')!.goal).toBe(SPELLS.length);
+  });
+
+  it('should say how close a wrong row is, and not take runes for it twice', () => {
+    const before = game.amounts();
+    const { runes } = spell('overflow'); // PPM
+    const wrong = caster.attempt('PPP')!;
+    expect(wrong.found).toBe(null);
+    expect(wrong.text).toContain('only one rune is wrong');
+    expect(game.amounts()).not.toEqual(before);
+
+    const after = game.amounts();
+    expect(caster.attempt('PPP')).toBe(null);
+    expect(caster.whyNot('PPP')).toContain('You’ve tried that');
+    expect(game.amounts()).toBe(after);
+
+    expect(caster.attempt(runes)!.found).toBe(spell('overflow'));
+    expect(caster.whyNot(runes)).toContain('you know already');
+    expect(caster.attempt('PPPP')).toBe(null); // too long for now
+  });
+
+  it('should cast a new spell at once, and let the player rest only after casting it again', () => {
+    game.amounts.update((all) => ({ ...all, mana: 0 }));
+    caster.attempt(spell('overflow').runes);
+    expect(game.amounts().mana).toBeGreaterThan(0);
+    expect(spells.isRested()).toBe(true);
+    caster.cast(spell('overflow'));
+    expect(spells.isRested()).toBe(false);
+    expect(game.deedState().totals.cast).toBe(2);
+    const { mana } = game.amounts();
+    caster.cast(spell('overflow'));
+    expect(game.amounts().mana).toBe(mana);
+    expect(TestBed.inject(MomentumService).left().spell).toBeGreaterThan(0);
+
+    game.save();
+    vi.setSystemTime(Date.now() + SPELL_REST * 1_000);
+    start(); // resting also works while the game is closed
+    expect(spells.isRested()).toBe(true);
+    expect(spells.known()).toEqual([spell('overflow')]);
+  });
+
+  it('should be possible to discover all of them, from the shortest to the longest', () => {
+    for (const each of SPELLS) {
+      giveEverything();
+      expect(caster.attempt(each.runes)?.found, each.name).toBe(each);
+    }
+    expect(spells.known().length).toBe(SPELLS.length);
+    expect(spells.nextLength()).toBe(null);
+    vi.advanceTimersByTime(1_000);
+    expect(TestBed.inject(PrestigeService).deedsDone()).toContain('spell1');
+    expect(TestBed.inject(TitleService).earned()).toContain('spellbook');
+    expect(game.log().join()).not.toMatch(/NaN|undefined|Infinity/);
+  });
+
+  it('should do what each spell says', () => {
+    const prestige = TestBed.inject(PrestigeService);
+    const archaeology = TestBed.inject(ArchaeologyService);
+    const familiars = TestBed.inject(FamiliarService);
+    const wisps = TestBed.inject(WispService);
+    const moments = TestBed.inject(MomentService);
+    knowAll();
+    const cast = (id: SpellId) => {
+      spells.rest.set(0);
+      expect(caster.canCast(spell(id)), id).toBe(true);
+      caster.cast(spell(id));
+    };
+    const gains = (id: SpellId, resource: ResourceId) => {
+      const before = game.amounts()[resource];
+      cast(id);
+      expect(game.amounts()[resource], id).toBeGreaterThan(before);
+    };
+    gains('goodSoil', 'plant4');
+    gains('windfall', 'log4');
+    gains('openSeam', 'ore4');
+    gains('workshop', 'plank4');
+    gains('clearDrops', 'woodEssence4');
+    gains('cellar', 'oil4');
+    gains('glint', 'amber');
+    gains('brokenPots', 'shards');
+
+    // Old for new pays two for one.
+    const { log3, log4 } = game.amounts();
+    cast('oldForNew');
+    expect(log3 - game.amounts().log3).toBe(2 * (game.amounts().log4 - log4));
+
+    expect(caster.isBlocked(spell('quickHands'))).toBe(true);
+    game.toggleTask(game.tasks.find(({ id }) => id === 'process.log4')!);
+    const { processed } = game.deedState().totals;
+    const speed = game.loopSeconds(game.activeTask()!);
+    cast('quickHands');
+    const loops = Math.floor(SPELL_WORTH[3] / speed);
+    expect(game.loopsDone()).toBe(loops);
+    expect(game.deedState().totals.processed).toBeGreaterThan(processed);
+    cast('allHands');
+    expect(game.loopsDone()).toBeGreaterThan(2 * loops);
+
+    const waiting = wisps.waiting();
+    cast('littleLight');
+    expect(wisps.waiting()).toBe(waiting + 1);
+    cast('knock');
+    expect(moments.waiting()).not.toBe(null);
+    expect(caster.isBlocked(spell('knock'))).toBe(true);
+
+    expect(caster.isBlocked(spell('softGround'))).toBe(true);
+    game.startDig(RUINS[0], false);
+    const known = game.dig()!.known.length;
+    cast('softGround');
+    expect(game.dig()!.known.length).toBe(known + 3);
+    const leads = archaeology.leads();
+    cast('pointer');
+    expect(archaeology.leads()).toBe(leads + 1);
+
+    expect(caster.isBlocked(spell('candleEnd'))).toBe(true);
+    prestige.rewrites.set(1);
+    prestige.candles.set(1);
+    cast('candleEnd');
+    expect(prestige.candles()).toBeCloseTo(1.25);
+
+    game.owned.update((all) => ({ ...all, herbGarden: 0 }));
+    expect(caster.isBlocked(spell('oneMoreBrick'))).toBe(true);
+    game.addBuilding(game.buildingLines[0].tiers[0]);
+    cast('oneMoreBrick');
+    expect(game.owned()[game.buildingLines[0].tiers[0].id]).toBe(2);
+
+    const foraging = game.xp().foraging;
+    game.xp.update((xp) => ({ ...xp, foraging: foraging / 2 }));
+    cast('secondLook');
+    expect(game.xp().foraging).toBeGreaterThan(foraging / 2);
+    const cap = game.caps().log1;
+    cast('lockedDoor');
+    expect(game.caps().log1).toBeCloseTo(cap * 2);
+    expect(familiars.companion()).toBe(null);
+    expect(caster.isBlocked(spell('fastFriends'))).toBe(true);
+  });
+
+  it('should cast two others with Surprise me, but never itself', () => {
+    spells.load({ known: ['surprise', 'goodSoil', 'windfall'] });
+    caster.cast(spell('surprise'));
+    expect(game.deedState().totals.cast).toBe(3);
+    const text = game.log().join();
+    expect(text).toContain('Good soil');
+    expect(text).toContain('Windfall');
+  });
+
+  it('should let one spell cast itself once the player knows enough', () => {
+    spells.load({ known: SPELLS.slice(0, SELF_CASTING - 1).map(({ id }) => id) });
+    spells.chooseSelf('goodSoil');
+    expect(spells.self()).toBe(null);
+    spells.load({ known: SPELLS.slice(0, SELF_CASTING).map(({ id }) => id) });
+    spells.chooseSelf('goodSoil');
+    TestBed.tick();
+    expect(game.deedState().totals.cast).toBe(1);
+    TestBed.tick();
+    expect(game.deedState().totals.cast).toBe(1);
+    spells.rest.set(0);
+    TestBed.tick();
+    expect(game.deedState().totals.cast).toBe(2);
+  });
+
+  it('should keep the spells through a rewrite and forget them in a reset', () => {
+    knowAll();
+    TestBed.inject(PrestigeService).canRewrite = () => true;
+    game.rewrite();
+    expect(spells.known().length).toBe(SPELLS.length);
+    // Everything costs only the first runes again.
+    expect(caster.cost('PWM')).toEqual({ plantRune1: 1, woodRune1: 1, metalRune1: 1 });
+    game.reset();
+    expect(spells.known()).toEqual([]);
+  });
+
+  it('should read a broken save without trouble', () => {
+    spells.load({
+      known: ['nonsense', 'goodSoil'],
+      tried: ['PPP', 'PPP', 'XYZ', 4],
+      rest: 1e9,
+    } as never);
+    expect(spells.known()).toEqual([spell('goodSoil')]);
+    expect(spells.tried()).toEqual(['PPP']);
+    expect(spells.rest()).toBe(SPELL_REST);
+  });
+
+  it('should let the player try runes on the screen', () => {
+    const fixture = TestBed.createComponent(SpellBook);
+    const page = fixture.nativeElement as HTMLElement;
+    const refresh = () => fixture.detectChanges();
+    refresh();
+    const runes = () => [...page.querySelectorAll<HTMLButtonElement>('.row button')];
+    const tryIt = () => page.querySelector<HTMLButtonElement>('.bench .special')!;
+    expect(runes().length).toBe(3);
+    tryIt().click();
+    refresh();
+    expect(page.textContent).toContain('only one rune is wrong');
+    expect(page.querySelectorAll('.tried li').length).toBe(1);
+    expect(tryIt().disabled).toBe(true);
+    runes()[2].click(); // wood
+    runes()[2].click(); // metal
+    refresh();
+    expect(tryIt().disabled).toBe(false);
+    tryIt().click();
+    refresh();
+    expect(page.textContent).toContain('You’ve discovered Overflow');
+    expect(page.textContent).toContain('Your spells: 1 of 24');
+    page.querySelector<HTMLButtonElement>('.cards .card')!.click();
+    refresh();
+    expect(page.textContent).toContain('You need to rest');
+  });
+});

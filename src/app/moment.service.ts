@@ -40,9 +40,14 @@ export class MomentService {
   /** The last one, so that the same thing doesn't happen twice in a row. */
   private lastId: string | null = null;
 
+  /** Whether another one can happen now. */
+  hasRoom(): boolean {
+    return this.view.moments() === 'on' && !this.waitingId();
+  }
+
   /** Lets some time go by while the player works at a skill with the game open. */
   pass(seconds: number, skill: SkillId): void {
-    if (this.view.moments() === 'off' || this.waitingId()) return;
+    if (!this.hasRoom()) return;
     this.secondsToNext -= seconds;
     if (this.secondsToNext > 0) return;
     const isOther = ({ id }: Moment) => id !== this.lastId;

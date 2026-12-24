@@ -812,6 +812,7 @@ describe('GameService', () => {
       improved: 1,
       enchanted: 1,
       performed: 0,
+      cast: 0,
       caught: 0,
       trips: 0,
     });
@@ -2376,6 +2377,7 @@ describe('GameService', () => {
       totals: Object.fromEntries(Object.keys(totals()).map((id) => [id, 1e6])) as Totals,
       rewrites: 100,
       makersDone: 8,
+      spellsKnown: 24,
       pathsDone: PATHS.length,
       challengesDone: CHALLENGES.length,
       challengeRanks: CHALLENGES.length * MAX_CHALLENGE_RANK,

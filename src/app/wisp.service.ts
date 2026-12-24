@@ -56,6 +56,16 @@ export class WispService {
     if (this.secondsToNext <= 0) this.secondsToNext = SHORTEST_GAP;
   }
 
+  /** Whether another one can come. */
+  hasRoom(): boolean {
+    return this.waiting() < this.most();
+  }
+
+  /** Brings one straight away. The next one still comes in its own time. */
+  call(): void {
+    if (this.hasRoom()) this.waiting.update((waiting) => waiting + 1);
+  }
+
   /** Takes one wisp away. Returns false if there was none. */
   take(): boolean {
     if (this.waiting() === 0) return false;

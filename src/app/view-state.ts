@@ -5,7 +5,7 @@ import { POTIONS } from './potions.data';
 import { Tab } from './tab-icon';
 import { TUTORIAL } from './tutorial.data';
 
-export type MagicArea = 'actions' | 'upgrades' | 'potions';
+export type MagicArea = 'actions' | 'upgrades' | 'potions' | 'spells';
 export type ProcessingArea = 'process' | 'refine' | 'brew' | 'carve';
 export type ExploreArea = 'dig' | 'trips' | 'quests' | 'guilds';
 /** The lines of buildings, and the stores beside them. */
@@ -44,7 +44,12 @@ export class ViewState {
   /** Not remembered: every visit opens on the story. */
   readonly activeTab = signal<Tab>('Story');
   readonly storyArea = signal<StoryArea>('chapters');
-  readonly magicArea = this.remember<MagicArea>('magicArea', ['actions', 'upgrades', 'potions']);
+  readonly magicArea = this.remember<MagicArea>('magicArea', [
+    'actions',
+    'upgrades',
+    'potions',
+    'spells',
+  ]);
   readonly processingArea = this.remember<ProcessingArea>('processingArea', [
     'process',
     'refine',

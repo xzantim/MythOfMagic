@@ -30,6 +30,9 @@ import { QuestService } from './quest.service';
 import { RITUALS } from './rituals.data';
 import { STORES } from './storage.data';
 import { SCHOOLS, STUDIES } from './studies.data';
+import { SpellCaster } from './spell-caster.service';
+import { SpellService } from './spell.service';
+import { SPELLS } from './spells.data';
 import { StoryService } from './story.service';
 import { MORNING } from './test-time';
 import { GIFTS } from './waking.data';
@@ -123,6 +126,8 @@ describe('Random play', () => {
       const moments = TestBed.inject(MomentService);
       const perks = TestBed.inject(PerkService);
       const planner = TestBed.inject(QuestPlanner);
+      const caster = TestBed.inject(SpellCaster);
+      const spells = TestBed.inject(SpellService);
       const prestige = TestBed.inject(PrestigeService);
       const quests = TestBed.inject(QuestService);
       const story = TestBed.inject(StoryService);
@@ -206,6 +211,10 @@ describe('Random play', () => {
         () => game.drawCircle(),
         () => game.give(pick(GIFTS)),
         () => game.perform(pick(RITUALS)),
+        () => caster.attempt(pick(SPELLS).runes),
+        () => caster.attempt(pick(['PPP', 'WWWW', 'MMMMM'])),
+        () => withAny(spells.known(), (spell) => caster.cast(spell)),
+        () => withAny(spells.known(), ({ id }) => spells.chooseSelf(id)),
         () => withAny(quests.board(), (id) => planner.accept(id)),
         () => withAny(planner.ready(), (id) => planner.finish(id)),
         () => random() < 0.3 && withAny(quests.board(), (id) => planner.turnAway(id)),
@@ -287,6 +296,7 @@ describe('Random play', () => {
         'familiars',
         'wayfaring',
         'archaeology',
+        'spells',
       ]) {
         expect(after[part], part).toEqual(before[part]);
       }

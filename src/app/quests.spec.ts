@@ -15,6 +15,11 @@ import {
   xpForLevel,
 } from './game.data';
 import { GameService } from './game.service';
+import { GuildHall } from './guild-hall';
+import { GuildPlanner } from './guild-planner.service';
+import { GUILD_TEXTS } from './guild-texts.data';
+import { GuildService } from './guild.service';
+import { GUILDS, MOST_PART_RANKS, PACES, PARTS } from './guilds.data';
 import { MomentService } from './moment.service';
 import { PictureId, partsOf, pictureOf } from './pictures.data';
 import { POTIONS, POTION_USES } from './potions.data';
@@ -41,6 +46,7 @@ import {
 } from './quests.data';
 import { RITUALS } from './rituals.data';
 import { STORES } from './storage.data';
+import { TitleService } from './title.service';
 import { TotalsService } from './totals.service';
 import { ViewState } from './view-state';
 import { PLACES } from './wayfaring.data';
@@ -635,5 +641,172 @@ describe('Quests', () => {
     expect(quests.active().length).toBe(1);
     press('Give up, and lose progress');
     expect(quests.active()).toEqual([]);
+  });
+
+  // The guilds ask for the same kinds of things, so their tests are here, with what plays those.
+  describe('of a guild', () => {
+    let guilds: GuildService;
+    let guildPlanner: GuildPlanner;
+
+    beforeEach(() => {
+      guilds = TestBed.inject(GuildService);
+      guildPlanner = TestBed.inject(GuildPlanner);
+    });
+
+    /** Does everything that the part asks for, and hands it in. */
+    function finishPart(): string {
+      const { title } = guilds.currentPart()!;
+      guilds.needs().forEach((need, index) => {
+        const isDone = () =>
+          planner.have(need, guilds.active()!.goals[index]) >= guilds.active()!.goals[index].amount;
+        doIt(need, isDone);
+        expect(isDone(), `${title}: ${JSON.stringify(need)}`).toBe(true);
+      });
+      stock();
+      const done = guildPlanner.finish();
+      expect(done?.part.title).toBe(title);
+      return done!.gained;
+    }
+
+    // Any guild in any telling, the first one too.
+    it.each([0, 1, 2, 3, 4, 5, 6, 7])(
+      'should let the player finish any line with %i open seals',
+      (seals) => {
+        const { opens } = PACES[seals];
+        for (const { id, parts } of GUILDS) {
+          game.reset();
+          reach(6, seals);
+          expect(guildPlanner.canJoin(), id).toBe(true);
+          guildPlanner.join(id);
+          for (const part of parts) {
+            const least = opens[guilds.part() - 1] ?? 0;
+            if (guildPlanner.totalLevel() < least) {
+              expect(guilds.active(), part.title).toBeNull();
+              const save = JSON.parse(game.backup());
+              reach(Math.ceil(least / SKILLS.length), seals);
+              expect(JSON.parse(game.backup()).guilds).toEqual(save.guilds);
+              guildPlanner.update();
+            }
+            expect(guilds.currentPart()).toBe(part);
+            expect(guilds.active(), `${id}: ${part.title}`).not.toBeNull();
+            expect(finishPart()).toContain('permanently');
+          }
+          expect(guilds.isLineDone()).toBe(true);
+          expect(guilds.lines()[id]).toBe(1);
+          vi.advanceTimersByTime(200);
+          expect(TestBed.inject(TitleService).earned()).toContain(`guild.${id}`);
+        }
+      },
+      60_000,
+    );
+
+    it('should have something else to do for whoever can’t go on trips or perform rituals', () => {
+      reach(41, 0);
+      TestBed.inject(FamiliarService).resting.set(true);
+      TestBed.inject(ViewState).moments.set('off');
+      for (const id of ['rangers', 'mages'] as const) {
+        guilds.startTelling();
+        guildPlanner.join(id);
+        for (let part = 0; part < PARTS; part++) {
+          const kinds = guilds.needs().map(({ kind }) => kind);
+          expect(kinds.length, `${id} ${part}`).toBeGreaterThan(1);
+          for (const kind of ['trips', 'events', 'ritual']) expect(kinds).not.toContain(kind);
+          finishPart();
+        }
+      }
+    });
+
+    it('should allow one guild in a telling, and any of them after a rewrite', () => {
+      reach(45, 0);
+      guildPlanner.join('mages');
+      guildPlanner.join('farmers');
+      expect(guilds.guild()).toBe('mages');
+      finishPart();
+      const sources = TestBed.inject(PrestigeService).effectSources();
+      const { effects } = sources.find(({ name }) => name === 'Guilds')!;
+      expect(effects.refining).toBeCloseTo(1.02);
+      // Half of a part is lost, and so is the place in the line, but no bonus.
+      game.rewrite();
+      expect(guilds.guild()).toBeNull();
+      expect(guilds.part()).toBe(0);
+      expect(guilds.ranks().mages).toEqual([1, 0, 0, 0, 0, 0]);
+      for (const { id } of GUILDS) {
+        guilds.startTelling();
+        expect(guildPlanner.canJoin()).toBe(true);
+        guildPlanner.join(id);
+        expect(guilds.guild()).toBe(id);
+      }
+    });
+
+    it('should add the bonus of a part up three times, and no more', () => {
+      reach(45, 0);
+      for (const turn of [1, 2, 3, 4]) {
+        const times = Math.min(turn, MOST_PART_RANKS);
+        guilds.startTelling();
+        guildPlanner.join('farmers');
+        const gained = finishPart();
+        expect(gained.includes('permanently')).toBe(turn <= MOST_PART_RANKS);
+        expect(guilds.ranks().farmers[0]).toBe(times);
+        expect(guilds.effects().gathering).toBeCloseTo(1 + 0.02 * times);
+      }
+      expect(guildPlanner.rewardText('farmers', 0)).toContain('3 times already');
+    });
+
+    it('should keep the guild in a save, and leave out what is broken', () => {
+      reach(45, 0);
+      guildPlanner.join('scholars');
+      quests.count({ kind: 'dig', ruin: 'house' });
+      finishPart();
+      guilds.count({ kind: 'dig', ruin: 'house' });
+      const saved = JSON.parse(JSON.stringify(guilds.save()));
+      expect(saved.active.goals.some(({ done }: { done: number }) => done === 1)).toBe(true);
+      guilds.load(null);
+      expect(guilds.guild()).toBeNull();
+      guilds.load(saved);
+      expect(guilds.save()).toEqual(saved);
+      guilds.load({
+        guild: 'bakers',
+        part: 99,
+        active: 'x',
+        ranks: { farmers: [9, -1, 'x'] },
+        lines: 4,
+      } as never);
+      expect(guilds.guild()).toBeNull();
+      expect(guilds.part()).toBe(0);
+      expect(guilds.ranks().farmers).toEqual([MOST_PART_RANKS, 0, 0, 0, 0, 0]);
+      expect(guilds.lines().farmers).toBe(0);
+    });
+
+    it('should have words for every part, and show the way through a line', () => {
+      for (const { id, parts } of GUILDS) {
+        expect(parts.length).toBe(PARTS);
+        expect(GUILD_TEXTS[id].parts.length).toBe(PARTS);
+      }
+      reach(45, 0);
+      const hall = TestBed.createComponent(GuildHall);
+      const page: HTMLElement = hall.nativeElement;
+      const press = (text: string) => {
+        const buttons = [...page.querySelectorAll('button')];
+        buttons.find((each) => each.textContent?.includes(text))!.click();
+        hall.detectChanges();
+      };
+      hall.detectChanges();
+      expect(page.querySelectorAll('article').length).toBe(GUILDS.length);
+      // Joining takes two taps.
+      press('Join');
+      expect(guilds.guild()).toBeNull();
+      press('Join until you rewrite');
+      expect(guilds.guild()).toBe('farmers');
+      const [{ ask, thanks }] = GUILD_TEXTS.farmers.parts;
+      expect(page.textContent).toContain(ask);
+      guilds.active.update((active) => ({
+        ...active!,
+        goals: active!.goals.map((goal) => ({ ...goal, done: goal.amount })),
+      }));
+      hall.detectChanges();
+      press('Hand it in');
+      expect(page.textContent).toContain(thanks);
+      expect(page.textContent).toContain('+2% materials gathered, permanently');
+    });
   });
 });

@@ -108,6 +108,22 @@ function counts(need: Need, { resource }: Goal, done: Doing): boolean {
   }
 }
 
+/** Counts something for the goals that it belongs to. Returns the new ones, or null if nothing changes. */
+export function countGoals(
+  needs: Need[],
+  goals: Goal[],
+  done: Doing,
+  amount: number,
+): Goal[] | null {
+  let changed = false;
+  const next = goals.map((goal, index) => {
+    if (goal.done >= goal.amount || !counts(needs[index], goal, done)) return goal;
+    changed = true;
+    return { ...goal, done: Math.min(goal.amount, goal.done + amount) };
+  });
+  return changed ? next : null;
+}
+
 const isWanted = (made: ResourceId, wanted: ResourceId | undefined): boolean =>
   !!wanted && isAtLeast(made, wanted);
 
@@ -172,12 +188,9 @@ export class QuestService {
     if (!wanted.has(done.kind) && !(done.kind === 'trip' && wanted.has('trips'))) return;
     let changed = false;
     const active = this.active().map((quest) => {
-      const { needs } = questOf(quest.id);
-      const goals = quest.goals.map((goal, index) => {
-        if (goal.done >= goal.amount || !counts(needs[index], goal, done)) return goal;
-        changed = true;
-        return { ...goal, done: Math.min(goal.amount, goal.done + amount) };
-      });
+      const goals = countGoals(questOf(quest.id).needs, quest.goals, done, amount);
+      if (!goals) return quest;
+      changed = true;
       return { id: quest.id, goals };
     });
     if (changed) this.active.set(active);
@@ -326,18 +339,22 @@ const readIds = (ids: string[] | undefined): string[] => [
 
 const readNumber = (value: unknown): number => (typeof value === 'number' && value > 0 ? value : 0);
 
-/** Reads a quest from a save, or nothing if it's broken. */
-function readActive(saved: ActiveQuest | null): ActiveQuest[] {
-  const quest = findQuest(String(saved?.id));
-  if (!saved || !quest) return [];
-  const goals = quest.needs.map((_, index) => {
-    const goal = readList(saved.goals)[index];
+/** Reads how far the player was with each of these needs. */
+export function readGoals(needs: Need[], saved: Goal[] | undefined): Goal[] {
+  return needs.map((_, index) => {
+    const goal = readList(saved)[index];
     const resource = RESOURCES.find(({ id }) => id === goal?.resource)?.id;
     const amount = readNumber(goal?.amount);
     const done = Math.min(amount, readNumber(goal?.done));
     return resource ? { amount, done, resource } : { amount, done };
   });
-  return [{ id: quest.id, goals }];
+}
+
+/** Reads a quest from a save, or nothing if it's broken. */
+function readActive(saved: ActiveQuest | null): ActiveQuest[] {
+  const quest = findQuest(String(saved?.id));
+  if (!saved || !quest) return [];
+  return [{ id: quest.id, goals: readGoals(quest.needs, saved.goals) }];
 }
 
 /** Turns the old requests into the quests that they have become. What the player did still counts. */

@@ -7,12 +7,13 @@ import { TUTORIAL } from './tutorial.data';
 
 export type MagicArea = 'actions' | 'upgrades' | 'potions';
 export type ProcessingArea = 'process' | 'refine' | 'brew' | 'carve';
-export type ExploreArea = 'dig' | 'trips' | 'quests';
+export type ExploreArea = 'dig' | 'trips' | 'quests' | 'guilds';
 /** The lines of buildings, and the stores beside them. */
 export type BuildingArea = BuildingLineId | 'stores';
 export type EquipmentArea = 'equipment' | 'crafting' | 'familiars';
 export type CraftingArea = 'make' | 'improve' | 'enchant' | 'write';
-export type StoryArea = 'chapters' | 'waking' | 'lore' | 'deeds' | 'rewrite' | 'index' | 'studies';
+export type StoryArea =
+  'chapters' | 'waking' | 'lore' | 'deeds' | 'titles' | 'rewrite' | 'index' | 'studies';
 export type DigArea = 'site' | 'blueprints' | 'finds';
 export type Batch = '1' | '10' | 'max';
 /** How many upgrades one tap buys. 'double' buys up to the next empowerment. */
@@ -50,7 +51,12 @@ export class ViewState {
     'brew',
     'carve',
   ]);
-  readonly exploreArea = this.remember<ExploreArea>('exploreArea', ['dig', 'trips', 'quests']);
+  readonly exploreArea = this.remember<ExploreArea>('exploreArea', [
+    'dig',
+    'trips',
+    'quests',
+    'guilds',
+  ]);
   readonly digArea = this.remember<DigArea>('digArea', ['site', 'blueprints', 'finds']);
   readonly digHelper = this.remember<DigHelper>('digHelper', [
     'companion',

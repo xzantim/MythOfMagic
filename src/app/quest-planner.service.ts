@@ -167,7 +167,7 @@ export class QuestPlanner {
     return needs.every((need) => this.canDo(need));
   }
 
-  private canDo(need: Need): boolean {
+  canDo(need: Need): boolean {
     if (this.isBlocked(need)) return false;
     switch (need.kind) {
       case 'give':
@@ -339,7 +339,7 @@ export class QuestPlanner {
   // --- What a quest asks for ---------------------------------------------------------------------
 
   /** What a quest asks of the player now. */
-  goalsOf({ needs }: Quest): Goal[] {
+  goalsOf({ needs }: Pick<Quest, 'needs'>): Goal[] {
     return needs.map((need) => this.goalFor(need));
   }
 
@@ -430,15 +430,17 @@ export class QuestPlanner {
     return goal.done;
   }
 
-  canFinish({ id, goals }: ActiveQuest): boolean {
-    if (this.quests.isStale()) return false;
-    const { needs } = questOf(id);
+  /** Whether the player has done everything on a list. */
+  isDone(needs: Need[], goals: Goal[]): boolean {
     return goals.every((goal, index) => this.have(needs[index], goal) >= goal.amount);
   }
 
-  /** How far the player is with a whole quest, from 0 to 1. Every goal weighs the same. */
-  progress({ id, goals }: ActiveQuest): number {
-    const { needs } = questOf(id);
+  canFinish({ id, goals }: ActiveQuest): boolean {
+    return !this.quests.isStale() && this.isDone(questOf(id).needs, goals);
+  }
+
+  /** How far the player is with everything on a list, from 0 to 1. Every goal weighs the same. */
+  progress(needs: Need[], goals: Goal[]): number {
     const shares = goals.map((goal, index) =>
       goal.amount > 0 ? Math.min(1, this.have(needs[index], goal) / goal.amount) : 1,
     );
@@ -446,8 +448,7 @@ export class QuestPlanner {
   }
 
   /** What the player hands over at the end. */
-  goodsOf({ id, goals }: ActiveQuest): Amounts {
-    const { needs } = questOf(id);
+  goodsOf(needs: Need[], goals: Goal[]): Amounts {
     return Object.fromEntries(
       goals
         .filter((_, index) => needs[index].kind === 'give')
@@ -481,8 +482,9 @@ export class QuestPlanner {
   /** Hands in a quest. Returns it with what the player got, or null if it isn't done yet. */
   finish(id: string): FinishedQuest | null {
     const active = this.quests.active().find((each) => each.id === id);
-    if (!active || !this.canFinish(active) || !this.game.pay(this.goodsOf(active))) return null;
     const quest = questOf(id);
+    if (!active || !this.canFinish(active)) return null;
+    if (!this.game.pay(this.goodsOf(quest.needs, active.goals))) return null;
     const reward = this.rewardFor(quest);
     this.quests.finish(id);
     reward.take();

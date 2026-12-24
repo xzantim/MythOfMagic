@@ -11,6 +11,8 @@ import {
 import { Choice, ChoiceCards } from './choice-cards';
 import { ItemId } from './game.data';
 import { GameService } from './game.service';
+import { GuildService } from './guild.service';
+import { PARTS } from './guilds.data';
 import { MAKER_LEVEL, MakerId } from './makers.data';
 import { PathTurn } from './path-turn';
 import { RaceList } from './race-list';
@@ -34,6 +36,8 @@ export class Rewrite {
   protected readonly prestige = inject(PrestigeService);
   protected readonly story = inject(StoryService);
   protected readonly perks = inject(PerkService);
+  protected readonly guilds = inject(GuildService);
+  protected readonly parts = PARTS;
   protected readonly seals = SEALS;
   protected readonly boosts = BOOSTS;
   protected readonly maxRank = MAX_BOOST_RANK;

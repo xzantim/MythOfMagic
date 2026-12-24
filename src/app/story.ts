@@ -10,6 +10,8 @@ import { Rewrite } from './rewrite';
 import { StoryService } from './story.service';
 import { StudyCards } from './study-cards';
 import { Switch } from './switch';
+import { TitleList } from './title-list';
+import { TitleService } from './title.service';
 import { TotalsList } from './totals-list';
 import { StoryArea, ViewState } from './view-state';
 import { WakingPanel } from './waking-panel';
@@ -27,6 +29,7 @@ import { WakingSummary } from './waking-summary';
     Rewrite,
     StudyCards,
     Switch,
+    TitleList,
     TotalsList,
     WakingPanel,
     WakingSummary,
@@ -67,7 +70,7 @@ import { WakingSummary } from './waking-summary';
     <app-switch
       areas
       data-tour="story-areas"
-      label="The story, the Waking, lost texts, deeds, rewriting, the Index or studies"
+      label="The story, the Waking, lost texts, deeds, titles, rewriting, the Index or studies"
       [options]="areas()"
       [(value)]="view.storyArea"
     />
@@ -77,6 +80,8 @@ import { WakingSummary } from './waking-summary';
       <app-lost-texts />
     } @else if (view.storyArea() === 'deeds') {
       <app-deed-list />
+    } @else if (view.storyArea() === 'titles') {
+      <app-title-list />
     } @else if (view.storyArea() === 'rewrite') {
       <app-rewrite />
     } @else if (view.storyArea() === 'index') {
@@ -116,6 +121,7 @@ export class Story {
   protected readonly view = inject(ViewState);
   private readonly prestige = inject(PrestigeService);
   private readonly lore = inject(LoreService);
+  private readonly titles = inject(TitleService);
   /** Whether the player's path has come to its turn. */
   private readonly canTurn = computed(() => this.prestige.canTurn(this.game.lowestLevel()));
   /** A dot marks the areas that have something new, or something to do. */
@@ -126,6 +132,7 @@ export class Story {
       ? [{ id: 'lore' as const, name: this.lore.hasNew() ? 'Lost texts •' : 'Lost texts' }]
       : []),
     { id: 'deeds', name: this.prestige.hasNewDeeds() ? 'Deeds •' : 'Deeds' },
+    { id: 'titles', name: this.titles.hasNew() ? 'Titles •' : 'Titles' },
     { id: 'rewrite', name: this.canTurn() ? 'Rewrite •' : 'Rewrite' },
     // There is nothing to do here before the first folios, so a new player has less to take in.
     ...(this.prestige.rewrites() > 0 || this.prestige.foliosEarned() > 0

@@ -1,0 +1,277 @@
+import type { PictureId } from './pictures.data';
+import {
+  Gift,
+  Need,
+  brew,
+  buy,
+  carve,
+  chop,
+  dig,
+  empower,
+  enchant,
+  events,
+  forage,
+  give,
+  improve,
+  learn,
+  mana,
+  mine,
+  process,
+  refine,
+  research,
+  ritual,
+  store,
+  sweep,
+  train,
+  trips,
+  wisps,
+  write,
+} from './quests.data';
+
+export type GuildId = 'farmers' | 'builders' | 'rangers' | 'mages' | 'scholars';
+
+/** One thing that a part asks for, and what to do instead when the player can't do it now. */
+export interface GuildNeed {
+  need: Need;
+  instead?: Need;
+}
+
+/** One part of a guild's quest line. The parts come in order. */
+export interface GuildPart {
+  title: string;
+  needs: GuildNeed[];
+  /** What the player keeps permanently, each time that they finish this part. */
+  bonus: Gift;
+}
+
+export interface Guild {
+  id: GuildId;
+  name: string;
+  /** For the middle of a sentence, such as "a friend of the farmers". */
+  members: string;
+  /** Who speaks for the guild. */
+  speaker: string;
+  about: string;
+  /** What the guild is good at. */
+  focus: string;
+  picture: PictureId;
+  parts: GuildPart[];
+}
+
+/** How often the bonus of the same part adds up, over several tellings. */
+export const MOST_PART_RANKS = 3;
+/** In the first telling, the guilds notice the player at this many levels in all skills together. */
+export const GUILDS_LEVEL = 40;
+
+/** How a quest line fits in a telling. */
+interface Pace {
+  /** How long the telling takes a perfect player without a break. The parts ask for a share of it. */
+  hours: number;
+  /** How many levels the skills need together before the second part opens, the third, and so on. */
+  opens: number[];
+}
+
+/**
+ * One for each number of open seals. The levels are what a player has after about 12, 24, 36, 48
+ * and 60% of the telling, so whoever does the parts as they come is done after about 70%. The
+ * numbers come from a simulation of the whole game, so change them when the XP changes.
+ */
+export const PACES: Pace[] = [
+  { hours: 6.3, opens: [60, 80, 130, 185, 245] },
+  { hours: 5.3, opens: [160, 300, 430, 535, 585] },
+  { hours: 4.3, opens: [370, 580, 660, 690, 715] },
+  { hours: 4, opens: [635, 755, 800, 845, 865] },
+  { hours: 5.7, opens: [790, 855, 905, 935, 955] },
+  { hours: 7.2, opens: [835, 905, 945, 980, 1_015] },
+  { hours: 8.3, opens: [870, 945, 1_000, 1_055, 1_095] },
+  { hours: 10, opens: [945, 1_045, 1_115, 1_170, 1_220] },
+];
+/** The minutes in the list of parts are for a telling of this many hours. */
+const LISTED_HOURS = 5;
+
+export const paceFor = (seals: number): Pace => PACES[Math.min(seals, PACES.length - 1)];
+
+/** Makes a need longer or shorter, to fit the telling. Numbers of things stay the same. */
+export function fitNeed(need: Need, { hours }: Pace): Need {
+  return 'minutes' in need ? { ...need, minutes: (need.minutes * hours) / LISTED_HOURS } : need;
+}
+
+const part = (title: string, bonus: Gift, ...needs: (GuildNeed | Need)[]): GuildPart => ({
+  title,
+  bonus,
+  needs: needs.map((each) => ('need' in each ? each : { need: each })),
+});
+/** Something that not everybody can do in every telling, and what to do then. */
+const or = (need: Need, instead: Need): GuildNeed => ({ need, instead });
+const plus = (id: Gift['id'], percent: number): Gift => ({ id, amount: percent / 100 });
+
+/**
+ * The guilds. The first five parts take about 4% of a telling each, and the last one about 8%.
+ * Saves hold the number of a part, so don't change their order. The words are in guild-texts.data.ts.
+ */
+export const GUILDS: Guild[] = [
+  {
+    id: 'farmers',
+    name: 'The Farmers’ Guild',
+    members: 'the farmers',
+    speaker: 'Marge Allerby',
+    about: 'who runs the guild from her kitchen',
+    focus: 'Foraging, herbs and what you brew from them',
+    picture: 'plants',
+    parts: [
+      part('The Long Field', plus('gathering', 2), forage(8), buy(10)),
+      part('Something for the hedge', plus('herbalism', 4), give('plants', 'second', 4), forage(8)),
+      part('Cows with opinions', plus('alchemy', 3), brew('plants', 8), learn('greenThumb')),
+      part('Sacks and more sacks', plus('gathering', 2), give('plants', 'made', 7), store(1)),
+      part(
+        'The wet week',
+        plus('potions', 2),
+        forage(8),
+        or(events(1), train('alchemy', 5)),
+        mana(8),
+      ),
+      part(
+        'Harvest home',
+        plus('herbalism', 5),
+        forage(12),
+        brew('plants', 8),
+        give('plants', 'raw', 4),
+      ),
+    ],
+  },
+  {
+    id: 'builders',
+    name: 'The Builders’ Guild',
+    members: 'the builders',
+    speaker: 'Osric Dunne',
+    about: 'who has never finished his own house',
+    focus: 'Buildings, processing and the things you make',
+    picture: 'buildings',
+    parts: [
+      part('Measure twice', plus('buildings', 4), process('wood', 8), buy(10)),
+      part('What holds it up', plus('processing', 2), mine(6), give('metals', 'second', 5)),
+      part('Scaffolding', plus('itemCost', 2), process('metals', 8), store(1)),
+      part(
+        'Halfway across',
+        plus('buildings', 4),
+        give('wood', 'made', 8),
+        or(empower(1), process('plants', 5)),
+      ),
+      part(
+        'Snags',
+        plus('processing', 3),
+        or(improve(8), process('wood', 5)),
+        process('plants', 7),
+      ),
+      part(
+        'Opening day',
+        plus('buildings', 5),
+        process('wood', 9),
+        process('metals', 9),
+        give('metals', 'made', 6),
+      ),
+    ],
+  },
+  {
+    id: 'rangers',
+    name: 'The Rangers’ Guild',
+    members: 'the rangers',
+    speaker: 'Wren Hallow',
+    about: 'who walks the boundary',
+    focus: 'The woods, familiars and their trips, and what turns up by chance',
+    picture: 'trips',
+    parts: [
+      part('Six white stones', plus('rareFinds', 3), chop(8), wisps(1)),
+      part('Out and back', plus('trips', 3), or(trips(1), forage(6)), chop(7)),
+      part(
+        'Something in the woods',
+        plus('learning', 3),
+        or(events(1), train('foraging', 5)),
+        give('wood', 'second', 7),
+      ),
+      part('The long way round', plus('rareFinds', 4), or(trips(1), chop(6)), forage(7)),
+      part('Night watch', plus('trips', 4), wisps(2), give('wood', 'raw', 7)),
+      part(
+        'The seventh stone',
+        plus('taskSpeed', 1),
+        chop(11),
+        train('foraging', 9),
+        train('woodcutting', 4),
+      ),
+    ],
+  },
+  {
+    id: 'mages',
+    name: 'The Mages’ Guild',
+    members: 'the mages',
+    speaker: 'Magister Sarn',
+    about: 'who teaches the first-years',
+    focus: 'Mana, essence, enchantments, runes and rituals',
+    picture: 'magic',
+    parts: [
+      part('The stub of a candle', plus('refining', 2), refine('plants', 8), mana(8)),
+      part('First-years', plus('magic', 3), or(enchant(2), refine('wood', 4)), refine('metals', 8)),
+      part(
+        'By another light',
+        plus('runecrafting', 3),
+        or(ritual('moonwell'), mana(10)),
+        carve('plants', 9),
+      ),
+      part(
+        'Spelling',
+        plus('enchanting', 2),
+        or(write(1), carve('metals', 4)),
+        give('wood', 'essence', 8),
+      ),
+      part(
+        'The quiet room',
+        plus('candles', 3),
+        or(ritual('hourglass'), mana(10)),
+        refine('wood', 9),
+      ),
+      part(
+        'Lighting the next one',
+        plus('magic', 5),
+        refine('plants', 9),
+        carve('metals', 9),
+        mana(15),
+      ),
+    ],
+  },
+  {
+    id: 'scholars',
+    name: 'The Scholars’ Guild',
+    members: 'the scholars',
+    speaker: 'Professor Crewe',
+    about: 'who has the trench next to yours',
+    focus: 'Digs, research and old writing',
+    picture: 'researchCost',
+    parts: [
+      part('The trench next door', plus('leads', 3), dig(3), forage(4)),
+      part(
+        'The reading list',
+        plus('researchCost', 2),
+        or(research(1), train('refining', 5)),
+        dig(3),
+      ),
+      part('Labels', plus('digLuck', 3), dig(3), give('plants', 'made', 6)),
+      part(
+        'A second opinion',
+        plus('researchCost', 2),
+        or(research(2), train('processing', 6)),
+        carve('wood', 6),
+      ),
+      part('The missing page', plus('digLuck', 4), sweep(1), give('wood', 'rune', 8)),
+      part(
+        'The argument',
+        plus('xp', 1),
+        dig(5),
+        carve('plants', 9),
+        or(research(1), train('runecrafting', 5)),
+      ),
+    ],
+  },
+];
+
+export const PARTS = 6;
+export const guildOf = (id: GuildId): Guild => GUILDS.find((guild) => guild.id === id)!;

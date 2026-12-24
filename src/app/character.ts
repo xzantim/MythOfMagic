@@ -4,6 +4,7 @@ import { ArchaeologyService } from './archaeology.service';
 import { CharacterService, percentText } from './character.service';
 import { BONUS_NAMES, RESOURCE_NAMES, Upgrade } from './game.data';
 import { GameService } from './game.service';
+import { TitleService } from './title.service';
 import { WakingService } from './waking.service';
 import { PictureComponent } from './picture';
 
@@ -18,6 +19,7 @@ export class Character {
   protected readonly game = inject(GameService);
   protected readonly character = inject(CharacterService);
   protected readonly waking = inject(WakingService);
+  protected readonly titles = inject(TitleService);
   protected readonly archaeology = inject(ArchaeologyService);
   protected readonly bonusNames = BONUS_NAMES;
   protected readonly names = RESOURCE_NAMES;

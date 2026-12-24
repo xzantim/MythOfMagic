@@ -1,6 +1,11 @@
 <p class="standing">
   What you are: <strong>{{ waking.standing() }}</strong>
 </p>
+@if (titles.wornTitle(); as title) {
+  <p class="standing">
+    What people call you: <strong>{{ title.name }}</strong>
+  </p>
+}
 <div class="columns">
   <section>
     <h2>Skills</h2>

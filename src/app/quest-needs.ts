@@ -82,7 +82,7 @@ const VERBS: Record<SkillId, string> = {
 })
 export class QuestNeeds {
   private readonly planner = inject(QuestPlanner);
-  readonly quest = input.required<Quest>();
+  readonly quest = input.required<Pick<Quest, 'needs'>>();
   readonly goals = input.required<Goal[]>();
   /** Whether the player is on this quest, so that what they do counts. */
   readonly active = input(false, { transform: booleanAttribute });

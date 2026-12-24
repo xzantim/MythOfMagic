@@ -340,7 +340,12 @@ footer p {
     border-top: 3px solid transparent;
     border-radius: 0;
     box-shadow: none;
-    font-size: clamp(0.6875rem, 3.2vw, 0.8125rem);
+    font-size: clamp(0.6875rem, 3.1vw, 0.8125rem);
+  }
+
+  nav app-tab-icon {
+    /* A little smaller, for longer names. */
+    zoom: 0.8;
   }
 
   nav .tab.active {
@@ -417,6 +422,11 @@ footer p {
 
 /* On the narrowest phones the name of the task needs all the room. */
 @media (max-width: 350px) {
+  nav .tab {
+    gap: 0.125rem;
+    font-size: 0.65rem;
+  }
+
   .active-task .well {
     display: none;
   }
@@ -440,6 +450,23 @@ footer p {
   nav,
   .active-task {
     padding-block: 0.25rem;
+  }
+
+  /* All the tabs in one row, without their icons. */
+  nav {
+    flex-wrap: nowrap;
+    gap: 0;
+    justify-content: space-between;
+  }
+
+  nav .tab {
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  nav app-tab-icon {
+    display: none;
   }
 }
 

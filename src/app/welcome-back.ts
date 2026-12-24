@@ -21,6 +21,10 @@ const MATERIALS_SHOWN = 4;
       box-shadow: 0 12px 48px #000000cc;
       color: var(--text);
     }
+    /* The dialog itself has the focus when it opens, and it has a gold edge already. */
+    dialog:focus-visible {
+      outline: none;
+    }
     dialog::backdrop {
       background: #060c12cc;
     }

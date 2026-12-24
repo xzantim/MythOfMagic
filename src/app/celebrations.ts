@@ -8,7 +8,7 @@ import { CelebrationService } from './celebration.service';
     :host {
       position: fixed;
       right: 0.75rem;
-      /* Above the wandering wisp and what it brings. */
+      /* Above the button for something that has happened. See moment-card.ts. */
       bottom: calc(6.5rem + var(--tutorial-room, 0px));
       z-index: 2;
       display: grid;

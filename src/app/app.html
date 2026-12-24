@@ -204,7 +204,7 @@
 <!-- The Log screen has all of it already. -->
 @if (activeTab() !== 'Log') {
   <footer>
-    <!-- On the left, because wandering wisps float on the right. -->
+    <!-- On the left, because news pops up on the right. -->
     <button type="button" (click)="activeTab.set('Log')">Full log</button>
     <div class="lines">
       @for (entry of game.logEntries().slice(0, linesShown); track entry) {

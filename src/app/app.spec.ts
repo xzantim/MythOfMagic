@@ -5,6 +5,8 @@ import { TotalsService } from './totals.service';
 import { VIEW_KEY, ViewState } from './view-state';
 
 describe('App', () => {
+  afterEach(() => vi.useRealTimers());
+
   beforeEach(async () => {
     localStorage.clear();
     await TestBed.configureTestingModule({
@@ -91,6 +93,8 @@ describe('App', () => {
   });
 
   it('should mark a new chapter until the player opens the Story tab', async () => {
+    // Without this, a slow computer lets the game finish a deed meanwhile, and that is news as well.
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     const fixture = TestBed.createComponent(App);
     const compiled = fixture.nativeElement as HTMLElement;
     const nav = () => compiled.querySelector('nav')?.textContent;

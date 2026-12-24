@@ -1,27 +1,28 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, afterRenderEffect, inject, signal, untracked } from '@angular/core';
 import { GameService } from './game.service';
+import { MomentService } from './moment.service';
+import { ViewState } from './view-state';
+import { Spot, WISP_SIZE, findSpot, isClear, isOnScreen } from './wisp-spot';
 import { WispService } from './wisp.service';
 
 /** How long the player sees what a wisp brought. */
 const GIFT_MS = 3_000;
 
+/** What a wisp must never cover: the bars of the page and the card of the tutorial. */
+const BARS = 'header, .top-bar, nav, footer, app-tutorial section';
+/** What it only covers if there is no other room. Cards are so big that most of one stays free. */
+const CONTROLS = ':is(button, a, input, select, summary):not(app-wandering-wisp *)';
+
+const boxesOf = (selector: string) =>
+  [...document.querySelectorAll(selector)].map((element) => element.getBoundingClientRect());
+
 /** A light that floats over the page now and then. A tap catches it, and it brings something. */
 @Component({
   selector: 'app-wandering-wisp',
   styles: `
-    :host {
-      position: fixed;
-      right: 0.75rem;
-      bottom: calc(1.25rem + var(--tutorial-room, 0px));
-      z-index: 2;
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-      /* Only the wisp itself takes taps, not the empty space around it. */
-      pointer-events: none;
-    }
     button {
-      position: relative;
+      position: fixed;
+      z-index: 2;
       display: grid;
       place-items: center;
       width: 56px;
@@ -32,7 +33,6 @@ const GIFT_MS = 3_000;
       box-shadow: none;
       background: radial-gradient(circle, #fffbe6 0 12%, #ffd77a 26%, #5fb8ff80 48%, #5fb8ff00 70%);
       font-weight: 700;
-      pointer-events: auto;
       animation: drift 6s ease-in-out infinite alternate;
     }
     button:active:enabled {
@@ -50,7 +50,11 @@ const GIFT_MS = 3_000;
       line-height: 1.25rem;
     }
     p {
+      position: fixed;
+      z-index: 2;
+      max-width: 50vw;
       margin: 0;
+      pointer-events: none;
       padding: 0.5rem 0.75rem;
       border: 1px solid var(--accent);
       border-radius: 6px;
@@ -77,20 +81,22 @@ const GIFT_MS = 3_000;
         animation: none;
       }
     }
-    /* Above the tabs on a phone. */
-    @media (max-width: 600px) {
-      :host {
-        bottom: calc(
-          var(--tabs-height) + 0.75rem + env(safe-area-inset-bottom) + var(--tutorial-room, 0px)
-        );
-      }
-    }
   `,
   template: `
-    <p role="status">{{ gift() }}</p>
+    <!-- On the side of the wisp where there is more room. -->
+    @let from = giftSpot();
+    <p
+      role="status"
+      [style.top.px]="from.y"
+      [style.left.px]="from.isLeft ? from.x : null"
+      [style.right.px]="from.isLeft ? null : from.x"
+      [textContent]="gift()"
+    ></p>
     @if (wisps.waiting(); as waiting) {
       <button
         type="button"
+        [style.left.px]="spot().x"
+        [style.top.px]="spot().y"
         [attr.aria-label]="'Catch a wandering wisp. Waiting: ' + waiting"
         (click)="catch()"
       >
@@ -106,13 +112,49 @@ export class WanderingWisp {
   protected readonly wisps = inject(WispService);
   /** What the last wisp brought. Empty again after a few seconds. */
   protected readonly gift = signal('');
+  /** Where the wisp is. It is somewhere else each time. */
+  protected readonly spot = signal<Spot>({ x: 0, y: 0 });
+  /** Where to say what the last one brought: beside it, on the left or the right. */
+  protected readonly giftSpot = signal({ x: 0, y: 0, isLeft: true });
+  private readonly view = inject(ViewState);
+  private readonly moments = inject(MomentService);
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    const place = () => this.place(false);
+    window.addEventListener('resize', place);
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.timer);
+      window.removeEventListener('resize', place);
+    });
+    // Unlike a plain effect, this one runs when the page has been drawn, so it can measure things.
+    let last = 0;
+    afterRenderEffect(() => {
+      const waiting = this.wisps.waiting();
+      // These put other buttons on the page.
+      this.view.activeTab();
+      this.moments.waiting();
+      const isNew = waiting > 0 && (last === 0 || waiting < last);
+      last = waiting;
+      if (waiting > 0) untracked(() => this.place(isNew));
+    });
+  }
+
+  /** Finds a place for a new wisp. One that is there already only moves if it is in the way. */
+  private place(isNew: boolean): void {
+    const { innerWidth: width, innerHeight: height } = window;
+    const bars = boxesOf(BARS);
+    const small = boxesOf(`${CONTROLS}:not(.card)`);
+    const isFine =
+      isOnScreen(this.spot(), width, height) && isClear(this.spot(), [...bars, ...small]);
+    if (!isNew && isFine) return;
+    this.spot.set(findSpot(width, height, [bars, small, boxesOf(`${CONTROLS}.card`)]));
   }
 
   protected catch(): void {
+    const { x, y } = this.spot();
+    const isLeft = x < window.innerWidth / 2;
+    this.giftSpot.set({ x: isLeft ? x + WISP_SIZE : window.innerWidth - x, y, isLeft });
     this.gift.set(this.game.catchWisp() ?? '');
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.gift.set(''), GIFT_MS);

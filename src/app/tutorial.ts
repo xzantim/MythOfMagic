@@ -196,6 +196,8 @@ export class Tutorial {
     this.target?.removeAttribute('data-tour-now');
     target?.setAttribute('data-tour-now', '');
     this.target = target;
+    // The bar at the top and the tabs are always in view.
+    if (target?.closest('.top-bar')) return;
     // Only scrolls if the player can't see it. The tests have no real screen to scroll.
     target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   }

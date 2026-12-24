@@ -92,6 +92,21 @@ function turn(shape: [number, number][], times: number): [number, number][] {
   );
 }
 
+/**
+ * How many quarter turns to the right a find lies at. The tiles of a find stay in the order of its
+ * shape, so the first tile always holds the same part of it.
+ */
+export function turnsOf({ kind, tiles }: Find): number {
+  const { shape } = FIND_KINDS.find(({ id }) => id === kind)!;
+  const top = Math.min(...tiles.map(rowOf));
+  const left = Math.min(...tiles.map(columnOf));
+  const lies = tiles.map((tile) => [rowOf(tile) - top, columnOf(tile) - left]).join();
+  return Math.max(
+    0,
+    [0, 1, 2, 3].findIndex((times) => turn(shape, times).join() === lies),
+  );
+}
+
 /** Every way that a shape fits on tiles that are still free. */
 function placesFor(shape: [number, number][], taken: Set<number>): number[][] {
   const places: number[][] = [];

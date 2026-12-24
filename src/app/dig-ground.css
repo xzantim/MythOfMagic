@@ -1,0 +1,296 @@
+/* The pit. Everything in it takes its colour from the ground of the ruin. */
+.ground {
+  --floor: color-mix(in srgb, var(--earth) 20%, var(--background));
+  --top: color-mix(in srgb, var(--earth) 78%, var(--background));
+  --lit: color-mix(in srgb, var(--earth) 78%, var(--text));
+  --deep: color-mix(in srgb, var(--earth) 38%, var(--background));
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-bottom: 0.75rem;
+  border: 4px solid var(--deep);
+  border-radius: var(--radius);
+  background: var(--floor);
+  box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--earth) 30%, transparent);
+  overflow: hidden;
+}
+
+/* Loose earth, with a light edge at the top and a few stones in it. */
+.tile,
+.tile:disabled {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at var(--x1) var(--y1), var(--lit) 0 2px, transparent 2.5px),
+    radial-gradient(circle at var(--x2) var(--y2), var(--deep) 0 3px, transparent 3.5px),
+    radial-gradient(circle at var(--y1) var(--x2), var(--deep) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 35% 25%, var(--lit) -60%, var(--top) 70%);
+  box-shadow:
+    inset 0 0 0 1px var(--deep),
+    inset 1px 3px 0 color-mix(in srgb, var(--lit) 55%, transparent),
+    inset -1px -4px 0 color-mix(in srgb, var(--deep) 75%, transparent);
+  color: var(--text);
+  line-height: 1;
+}
+.look0 {
+  --x1: 24%;
+  --y1: 62%;
+  --x2: 70%;
+  --y2: 34%;
+}
+.look1 {
+  --x1: 66%;
+  --y1: 30%;
+  --x2: 30%;
+  --y2: 70%;
+}
+.look2 {
+  --x1: 40%;
+  --y1: 74%;
+  --x2: 24%;
+  --y2: 32%;
+}
+.look3 {
+  --x1: 76%;
+  --y1: 66%;
+  --x2: 48%;
+  --y2: 40%;
+}
+.look4 {
+  --x1: 30%;
+  --y1: 38%;
+  --x2: 74%;
+  --y2: 72%;
+}
+
+/* A slab takes two strokes, so it looks heavier. */
+.tile.slab {
+  background: linear-gradient(145deg, var(--stone-light), var(--stone) 45%, var(--stone-dark));
+  box-shadow:
+    inset 0 0 0 2px var(--deep),
+    inset 3px 4px 0 color-mix(in srgb, var(--text) 35%, transparent),
+    inset -3px -5px 0 var(--stone-dark);
+}
+.crack {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--stone-dark);
+  stroke-width: 1.75;
+}
+.open .crack {
+  stroke: var(--background);
+  opacity: 0.7;
+}
+
+/* Open ground lies deeper. The ground around it throws a shadow on it, and it glows a little more
+   the more there is beside it. */
+.tile.open {
+  --from-top: 0;
+  --from-left: 0;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--bonus) calc(var(--near) * 6%), var(--floor)),
+    var(--floor) 75%
+  );
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--earth) 35%, var(--background)),
+    inset 0 calc(var(--from-top) * 7px) 5px -2px var(--background),
+    inset calc(var(--from-left) * 6px) 0 5px -2px var(--background);
+}
+.tile.below {
+  --from-top: 1;
+}
+.tile.beside {
+  --from-left: 1;
+}
+.number {
+  color: var(--bonus);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+app-find-picture {
+  position: absolute;
+  inset: 0;
+}
+.tile.whole {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 34%, var(--chosen)),
+    var(--chosen)
+  );
+  box-shadow: none;
+}
+.tile.whole::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: var(--sides, none);
+}
+/* What the player missed shows when the dig is over. */
+.tile.missed {
+  background: var(--deep);
+  box-shadow: inset 0 0 0 1px var(--floor);
+}
+.missed app-find-picture {
+  opacity: 0.4;
+  filter: grayscale(0.8);
+}
+
+/* A wonder shines through the ground. */
+.tile.glimmer {
+  z-index: 1;
+  background: radial-gradient(circle, var(--text), var(--accent) 35%, var(--top) 85%);
+  animation: glimmer 0.9s ease-in-out infinite alternate;
+}
+@keyframes glimmer {
+  from {
+    box-shadow: 0 0 0.25rem var(--accent);
+  }
+  to {
+    box-shadow: 0 0 1.75rem 0.375rem var(--accent);
+  }
+}
+.shine {
+  position: absolute;
+  width: 200%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--accent) 45%, transparent) 0 9deg,
+    transparent 14deg 25deg,
+    color-mix(in srgb, var(--accent) 45%, transparent) 30deg
+  );
+  mask: radial-gradient(circle, #000, transparent 55%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: turn 24s linear infinite;
+}
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Only for a mouse: on a touch screen, hover styles stick after a tap. */
+@media (hover: hover) {
+  .tile:hover:enabled {
+    filter: brightness(1.2);
+  }
+}
+
+/* What moves when a tool hits. Tiles further from the hit follow a moment later. */
+.fresh {
+  --wait: calc(80ms + var(--away) * 70ms);
+}
+.lid {
+  position: absolute;
+  inset: 0;
+  background: var(--top);
+  opacity: 0;
+  animation: break 0.28s ease-in var(--wait) backwards;
+}
+@keyframes break {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.55;
+  }
+}
+.fresh i {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 2px;
+  background: var(--lit);
+  opacity: 0;
+  pointer-events: none;
+  animation: fly 0.5s ease-out var(--wait);
+}
+.fresh i:nth-of-type(even) {
+  width: 4px;
+  height: 4px;
+  background: var(--earth);
+}
+@keyframes fly {
+  from {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateX(0.25rem);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(2.25rem) scale(0.4);
+  }
+}
+.fresh .number {
+  animation: pop 0.3s ease-out calc(var(--wait) + 80ms) backwards;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+  60% {
+    scale: 1.25;
+  }
+}
+.just-whole {
+  animation: flash 0.8s ease-out 0.45s;
+}
+@keyframes flash {
+  20% {
+    filter: brightness(1.6);
+  }
+}
+.swing {
+  position: absolute;
+  z-index: 3;
+  /* The point of the tool is at its bottom left. */
+  transform-origin: 100% 0;
+  translate: 0 -100%;
+  opacity: 0;
+  pointer-events: none;
+  animation: swing 0.34s ease-in;
+}
+@keyframes swing {
+  from {
+    opacity: 1;
+    transform: scale(1.6) rotate(50deg);
+  }
+  45% {
+    transform: scale(1.6) rotate(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6) rotate(8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .number,
+  .lid,
+  .fresh i,
+  .shine,
+  .swing {
+    animation: none !important;
+  }
+  .tile.glimmer {
+    box-shadow: 0 0 1.25rem 0.25rem var(--accent);
+  }
+}

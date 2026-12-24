@@ -28,40 +28,32 @@ import {
 } from './archaeology.data';
 import { ArchaeologyService, inText } from './archaeology.service';
 import { Cost } from './cost';
-import {
-  DIG_SIZE,
-  FIND_KINDS,
-  PICK_STROKES,
-  Tool,
-  canStrike,
-  findAt,
-  glimmerAt,
-  hintAt,
-  isOver,
-  isWhole,
-} from './dig';
+import { PICK_STROKES, Tool, glimmerAt } from './dig';
+import { DigGround } from './dig-ground';
+import { DigHaul } from './dig-haul';
+import { FindPicture } from './find-picture';
 import { GameService } from './game.service';
+import { RuinScene } from './ruin-scene';
 import { Switch } from './switch';
 import { TimePipe } from './time.pipe';
+import { ToolIcon } from './tool-icon';
 import { DigArea, ViewState } from './view-state';
-
-/** One tile of the ground, with everything that the template needs to draw it. */
-interface Tile {
-  index: number;
-  open: boolean;
-  slab: boolean;
-  hint: number;
-  /** What is in it, or null. The template only shows it once the player may know. */
-  picture: string | null;
-  whole: boolean;
-  missed: boolean;
-  canStrike: boolean;
-  label: string;
-}
 
 /** The Dig area of the Gather tab: the digging game, the blueprints and everything from the ruins. */
 @Component({
-  imports: [AmountPipe, Cost, DecimalPipe, PercentPipe, Switch, TimePipe],
+  imports: [
+    AmountPipe,
+    Cost,
+    DecimalPipe,
+    DigGround,
+    DigHaul,
+    FindPicture,
+    PercentPipe,
+    RuinScene,
+    Switch,
+    TimePipe,
+    ToolIcon,
+  ],
   selector: 'app-dig-site',
   styleUrl: './dig-site.css',
   templateUrl: './dig-site.html',
@@ -80,7 +72,7 @@ export class DigSite {
   ];
   protected readonly tools: { id: Tool; name: string }[] = [
     { id: 'trowel', name: 'Trowel' },
-    { id: 'pick', name: `Pickaxe (${PICK_STROKES} strokes)` },
+    { id: 'pick', name: `Pickaxe (${PICK_STROKES})` },
   ];
   protected readonly chosenTool = signal<Tool>('trowel');
   /** The pickaxe goes away when there are too few strokes left for it. */
@@ -98,51 +90,10 @@ export class DigSite {
   protected readonly hasWonder = computed(() =>
     this.archaeology.wonders().includes(this.ruin().id),
   );
+  /** Whether a wonder shines through the ground. */
   protected readonly glimmer = computed(() => {
     const dig = this.game.dig();
-    return dig && glimmerAt(dig);
-  });
-
-  protected readonly tiles = computed<Tile[]>(() => {
-    const dig = this.game.dig();
-    if (!dig) return [];
-    const over = isOver(dig);
-    return Array.from({ length: DIG_SIZE * DIG_SIZE }, (_, index) => {
-      const open = dig.open.includes(index);
-      const slab = !open && dig.slabs.includes(index);
-      const find = findAt(dig, index);
-      const kind = FIND_KINDS.find(({ id }) => id === find?.kind);
-      const hint = hintAt(dig, index);
-      const place = `Row ${Math.floor(index / DIG_SIZE) + 1}, column ${(index % DIG_SIZE) + 1}`;
-      // A screen reader must not give away more than the screen does.
-      const seen = kind && open ? kind.name : open ? `${hint} near` : slab ? 'slab' : 'covered';
-      return {
-        index,
-        open,
-        slab,
-        hint,
-        picture: kind?.picture ?? null,
-        whole: !!find && isWhole(dig, find),
-        missed: over && !open && !!find,
-        canStrike: canStrike(dig, this.tool(), index),
-        label: `${place}: ${seen}`,
-      };
-    });
-  });
-
-  /** The artefacts of the last haul, the rarest first. */
-  protected readonly haulArtefacts = computed(() => {
-    const artefacts = this.game.lastHaul()?.haul.artefacts ?? [];
-    const count = (id: string) => artefacts.filter((each) => each.id === id).length;
-    return [...new Set(artefacts)]
-      .map(({ id, name }) => ({
-        name: count(id) > 1 ? `${name} ×${count(id)}` : name,
-        rarity: RUINS.map((ruin) => ruin.artefacts.findIndex((each) => each.id === id)).find(
-          (index) => index >= 0,
-        )!,
-        isNew: this.archaeology.copies()[id] === count(id),
-      }))
-      .sort((a, b) => b.rarity - a.rarity);
+    return !!dig && glimmerAt(dig) !== null;
   });
 
   /** The blueprints of the ruins that the player has found. */
@@ -163,6 +114,8 @@ export class DigSite {
 
   protected readonly maxLevel = MAX_ARCHAEOLOGY;
   protected readonly mostSweeps = MOST_SWEEPS;
+  /** With this few strokes left, the bar changes its colour. */
+  protected readonly fewStrokes = 3;
   protected readonly pickStrokes = PICK_STROKES;
   protected readonly deviceRanks = DEVICE_RANKS;
   protected readonly deviceCost = deviceCost;

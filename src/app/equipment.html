@@ -10,31 +10,36 @@
 } @else if (view.equipmentArea() === 'familiars') {
   <app-familiar-list />
 } @else {
-  @for (slot of game.slots; track slot.id) {
-    @let equipped = equippedIn(slot.id);
-    <h2>{{ slot.name }}: {{ equipped ? game.itemName(equipped) : 'empty' }}</h2>
+  @for (group of groups(); track $index) {
+    <h2>{{ group.title }}</h2>
     <div class="cards">
-      @for (item of craftedFor(slot.id); track item.id) {
+      @for (item of group.items; track item.id) {
         @let trait = game.itemBonus(item);
         @let extra = game.enchantmentBonus(item);
         <button
           type="button"
           class="card"
           [class.active]="game.isEquipped(item)"
+          [disabled]="isStuck(item)"
           (click)="game.toggleEquipped(item)"
         >
           <span class="card-name">{{ game.itemName(item) }}</span>
           <span>+{{ trait.amount | percent: '1.0-1' }} {{ bonusNames[trait.id] }}</span>
+          @if (game.itemDrawback(item); as drawback) {
+            <span class="risky">
+              −{{ -drawback.amount | percent }} {{ bonusNames[drawback.id] }}
+            </span>
+          }
           @if (extra) {
             <span class="enchantment">
-              {{ game.enchantmentName(item) }}: +{{ extra.amount | percent }}
+              {{ game.enchantmentName(item) }}: +{{ extra.amount | percent: '1.0-1' }}
               {{ bonusNames[extra.id] }}
             </span>
           }
-          <span>{{ game.isEquipped(item) ? 'Tap to take off' : 'Tap to equip' }}</span>
+          <span>{{ wearText(item) }}</span>
         </button>
       } @empty {
-        <p class="hint">Nothing for this slot yet. You can make something under Crafting.</p>
+        <p class="hint">{{ group.hint }}</p>
       }
     </div>
   }

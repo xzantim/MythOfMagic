@@ -12,6 +12,11 @@
       >
         <span class="card-name">{{ item.name }}</span>
         <span>+{{ item.bonus.amount | percent }} {{ bonusNames[item.bonus.id] }}</span>
+        @if (game.itemDrawback(item); as drawback) {
+          <span class="risky">
+            −{{ -drawback.amount | percent }} {{ bonusNames[drawback.id] }}
+          </span>
+        }
         <app-cost [cost]="cost" />
       </button>
     } @empty {
@@ -38,6 +43,11 @@
       >
         <span class="card-name">{{ game.itemName(item) }}</span>
         <span>+{{ trait.amount | percent: '1.0-1' }} {{ bonusNames[trait.id] }}</span>
+        @if (game.itemDrawback(item); as drawback) {
+          <span class="risky">
+            −{{ -drawback.amount | percent }} {{ bonusNames[drawback.id] }}
+          </span>
+        }
         @if (plan) {
           @if (view.levelAmount() === 'max') {
             <span class="bonus">Improve {{ plan.count }}×</span>
@@ -70,6 +80,9 @@
         It has no enchantment yet. Enchanting takes essence and rare materials, and refining gives
         you both.
       }
+      @if (item.slot === 'finger') {
+        A ring is small, so it holds only a quarter of an enchantment’s strength.
+      }
     </p>
     <app-switch label="How many levels" [options]="levelAmounts" [(value)]="view.levelAmount" />
     <div class="cards">
@@ -86,7 +99,7 @@
           @if (plan) {
             <span class="card-name">{{ enchantment.name }} {{ level }}</span>
             <span>
-              +{{ game.enchantmentAmount(enchantment, level) | percent }}
+              +{{ game.enchantmentAmount(item, enchantment, level) | percent: '1.0-1' }}
               {{ bonusNames[enchantment.bonus.id] }}
             </span>
             <app-cost [cost]="plan.cost" />

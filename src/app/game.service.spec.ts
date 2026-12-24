@@ -669,7 +669,7 @@ describe('GameService', () => {
     ]) {
       expect(list.length).toBe(11);
     }
-    expect(game.items.length).toBe(10 * 11);
+    expect(game.items.length).toBe(12 * 11);
     expect(game.tasks.length).toBe(4 * 3 * 11); // two to gather, one to refine, one to process
     const gaps = TIER_LEVELS.slice(1).map((level, index) => level - TIER_LEVELS[index]);
     expect(gaps).toEqual([4, 6, 8, 10, 12, 14, 16, 18, 21, 25]);
@@ -703,8 +703,10 @@ describe('GameService', () => {
       'apron1',
       'boots1',
       'sandals1',
-      'ring1',
       'amulet4',
+      'ring1',
+      'band1',
+      'signet1',
     ]);
   });
 
@@ -1204,6 +1206,20 @@ describe('GameService', () => {
     expect(game.equipped()).toMatchObject({ hand: 'staff1', head: 'hood1' });
   });
 
+  it('should put on the ten best rings for each task by itself', () => {
+    giveEverything();
+    const rings = game.items.filter(({ slot, tier }) => slot === 'finger' && tier <= 6);
+    for (const ring of rings) game.craft(ring);
+    challenges().load({ challengesDone: ['bareHands'] });
+    const names = () => game.wornRings().map(({ id }) => id);
+    game.toggleTask(task('gather.log1'));
+    expect(names()).toHaveLength(10);
+    expect(names()).toEqual(expect.arrayContaining(['ring6', 'band6', 'signet5']));
+    expect(names()).not.toContain('signet6'); // raises buildings, which a task doesn't need
+    game.toggleTask(task('gather.log1'));
+    expect(names()).toEqual(expect.arrayContaining(['band3', 'band5', 'signet2', 'signet6']));
+  });
+
   it('should give half of a lasting reward at rank 1', () => {
     giveEverything();
     for (const id of ['staff1', 'tools1', 'hood1', 'circlet1'] as ItemId[]) game.craft(item(id));
@@ -1472,9 +1488,72 @@ describe('GameService', () => {
     game.amounts.set(rich as Record<ResourceId, number>);
     for (const id of ['staff1', 'hood1', 'robe1', 'boots1']) game.craft(item(id as ItemId));
     expect(game.deedState()).toMatchObject({ slotsFilled: 4, outfitTier: 0 });
-    game.craft(item('ring1'));
-    game.enchant(item('ring1'), enchantment('power'));
+    game.craft(item('amulet1'));
+    game.enchant(item('amulet1'), enchantment('power'));
     expect(game.deedState()).toMatchObject({ slotsFilled: 5, outfitTier: 1, enchantmentKinds: 1 });
+    expect(game.deedState()).toMatchObject({ ringsWorn: 0, ringTier: 0 });
+    for (const tier of [2, 3, 4, 5, 6] as const) {
+      game.craft(item(`ring${tier}`));
+      game.craft(item(`signet${tier}`));
+    }
+    expect(game.deedState()).toMatchObject({ slotsFilled: 5, ringsWorn: 10, ringTier: 2 });
+  });
+
+  it('should wear up to ten rings beside the amulet', () => {
+    const rich = Object.fromEntries(game.resources.map(({ id }) => [id, 1e15]));
+    game.amounts.set(rich as Record<ResourceId, number>);
+    game.craft(item('amulet1'));
+    const rings = game.items.filter(({ slot, tier }) => slot === 'finger' && tier <= 4);
+    expect(rings).toHaveLength(12);
+    for (const ring of rings) game.craft(ring);
+
+    const spare = rings[10];
+    expect(game.wornRings()).toEqual(rings.slice(0, 10));
+    expect(game.isEquipped(item('amulet1'))).toBe(true);
+    game.toggleEquipped(spare); // no finger is free
+    expect(game.isEquipped(spare)).toBe(false);
+    game.toggleEquipped(rings[0]);
+    game.toggleEquipped(spare);
+    expect(game.isEquipped(spare)).toBe(true);
+
+    const worn = game.wornRings();
+    game.save();
+    reopenAfter(1_000);
+    expect(game.wornRings()).toEqual(worn);
+  });
+
+  it('should take a share of the total for a drawback, however good the ring gets', () => {
+    openSave({ version: 3, crafted: ['robe1', 'signet1'], equipped: { body: 'robe1' }, rings: [] });
+    const { xp, taskSpeed } = game.multipliers();
+    game.toggleEquipped(item('signet1'));
+    expect(game.multipliers().xp).toBeCloseTo(xp * 0.95);
+    expect(game.multipliers().taskSpeed).toBeCloseTo(taskSpeed + 0.1);
+    game.improvements.update((all) => ({ ...all, signet1: 10 }));
+    expect(game.multipliers().taskSpeed).toBeCloseTo(taskSpeed + 0.2);
+    expect(game.multipliers().xp).toBeCloseTo(xp * 0.95);
+  });
+
+  it('should give a ring a quarter of an enchantment', () => {
+    openSave({
+      version: 3,
+      crafted: ['ring1', 'amulet1'],
+      enchanted: { ring1: { id: 'power', level: 2 }, amulet1: { id: 'power', level: 2 } },
+    });
+    const [amulet, ring] = [item('amulet1'), item('ring1')].map(
+      (each) => game.enchantmentBonus(each)!.amount,
+    );
+    expect(ring).toBeCloseTo(amulet / 4);
+  });
+
+  it('should fill the fingers of a save from when there was one ring', () => {
+    const crafted = game.items.filter(({ line }) => line === 'ring').map(({ id }) => id);
+    openSave({ version: 3, crafted: [...crafted, 'amulet1'], equipped: { charm: 'ring11' } });
+    expect(game.wornRings().map(({ tier }) => tier)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(game.equipped().charm).toBeNull();
+    expect(game.log().join()).toContain('ten rings');
+    game.save();
+    reopenAfter(1_000);
+    expect(game.log().join()).not.toContain('ten rings');
   });
 
   it('should learn about a material from all three kinds of work with it', () => {
@@ -1894,7 +1973,7 @@ describe('GameService', () => {
 
   it('should give less XP from the later tasks', () => {
     expect(task('gather.plant6').xp).toBe(160);
-    expect(task('gather.plant7').xp).toBe(Math.round(260 * 0.45));
+    expect(task('gather.plant7').xp).toBe(Math.round(260 * 0.3));
   });
 
   const wayfaring = () => TestBed.inject(WayfaringService);
@@ -2059,6 +2138,8 @@ describe('GameService', () => {
       enchantmentKinds: game.enchantments.length,
       slotsFilled: game.slots.length,
       outfitTier: 11,
+      ringsWorn: 10,
+      ringTier: 8,
       masteryLevels: MATERIALS.length * MAX_MASTERY,
       familiars: FAMILIARS.length,
       familiarLevel: MAX_FAMILIAR_LEVEL,

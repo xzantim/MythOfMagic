@@ -48,6 +48,8 @@ import {
   Resource,
   ResourceId,
   SKILLS,
+  RING_ENCHANTMENT,
+  RING_FINGERS,
   SLOTS,
   SPEED_PER_LEVEL,
   SUCCESS_PER_LEVEL,
@@ -143,6 +145,7 @@ interface SaveData {
   research: Record<ResearchId, number>;
   crafted: ItemId[];
   equipped: Equipped;
+  rings: ItemId[];
   improvements: Record<ItemId, number>;
   enchanted: EnchantedItems;
   totals: Totals;
@@ -308,6 +311,8 @@ export class GameService {
   readonly ranks = signal(START_RANKS);
   readonly crafted = signal<ItemId[]>([]);
   readonly equipped = signal(START_EQUIPPED);
+  /** The rings that the player wears, up to one for each finger. */
+  readonly rings = signal<ItemId[]>([]);
   /** How many times each item has been improved. */
   readonly improvements = signal(START_IMPROVEMENTS);
   readonly enchanted = signal<EnchantedItems>({});
@@ -345,13 +350,16 @@ export class GameService {
   readonly wordsWaiting = computed(() => this.prestige.shareWords(this.runXp()));
   /** What the deeds look at on the player's items. */
   private readonly itemState = computed(() => {
-    const worn = this.items.filter((item) => this.isEquipped(item));
+    const worn = this.items.filter((item) => item.slot !== 'finger' && this.isEquipped(item));
+    const rings = this.wornRings().map(({ tier }) => tier);
     const enchanted = Object.values(this.enchanted()).map(({ id }) => id);
     return {
       bestImprovement: Math.max(...Object.values(this.improvements())),
       enchantmentKinds: new Set(enchanted).size,
       slotsFilled: worn.length,
       outfitTier: worn.length === this.slots.length ? Math.min(...worn.map(({ tier }) => tier)) : 0,
+      ringsWorn: rings.length,
+      ringTier: rings.length === RING_FINGERS ? Math.min(...rings) : 0,
     };
   });
   /** What the deeds look at. */
@@ -416,6 +424,9 @@ export class GameService {
       for (const bonus of [this.itemBonus(item), this.enchantmentBonus(item)]) {
         if (bonus) add({ ...bonus, amount: bonus.amount * strength });
       }
+    }
+    for (const ring of this.wornRings()) {
+      if (ring.drawback) totals[ring.drawback.id] *= 1 + ring.drawback.amount;
     }
     const boosts = this.prestige.multipliers();
     totals.xp *= boosts.insight;
@@ -524,6 +535,7 @@ export class GameService {
       research: this.ranks(),
       crafted: this.crafted(),
       equipped: this.equipped(),
+      rings: this.rings(),
       improvements: this.improvements(),
       enchanted: this.enchanted(),
       totals: this.totals.totals(),
@@ -628,7 +640,7 @@ export class GameService {
     return () => {
       if (item && this.perks.has('heirloom')) {
         this.crafted.set([item.id]);
-        this.equipped.update((equipped) => ({ ...equipped, [item.slot]: item.id }));
+        this.putOn(item);
         this.improvements.update((all) => ({
           ...all,
           [item.id]: Math.min(improvements, this.maxImprovements()),
@@ -826,6 +838,7 @@ export class GameService {
     this.applyUnlocks();
     this.crafted.set([]);
     this.equipped.set(START_EQUIPPED);
+    this.rings.set([]);
     this.improvements.set(START_IMPROVEMENTS);
     this.enchanted.set({});
     this.log.set([START_LOG]);
@@ -1163,14 +1176,28 @@ export class GameService {
   }
 
   isEquipped(item: Item): boolean {
-    return this.equipped()[item.slot] === item.id;
+    return item.slot === 'finger'
+      ? this.rings().includes(item.id)
+      : this.equipped()[item.slot] === item.id;
+  }
+
+  /** The rings on the player's fingers, lowest tier first within each kind. */
+  readonly wornRings = computed(() =>
+    this.items.filter((item) => item.slot === 'finger' && this.isEquipped(item)),
+  );
+
+  /** Whether the item can go on without the player choosing what to take off. */
+  hasRoomFor(item: Item): boolean {
+    return item.slot === 'finger'
+      ? this.rings().length < RING_FINGERS
+      : this.equipped()[item.slot] === null;
   }
 
   craftCost(item: Item): Amounts {
     return this.discounted(item.cost, 'itemDiscount');
   }
 
-  /** Makes an item, and equips it if its slot is empty. */
+  /** Makes an item, and equips it if its slot is empty or, for a ring, a finger is free. */
   craft(item: Item): void {
     if (this.isCrafted(item) || item.tier > this.maxTier() || !this.pay(this.craftCost(item)))
       return;
@@ -1178,7 +1205,7 @@ export class GameService {
     this.crafted.update((ids) => [...ids, item.id]);
     this.totals.count('crafted');
     this.addLog(`Crafted: ${item.name}.`);
-    if (this.equipped()[item.slot] === null) this.toggleEquipped(item);
+    if (this.hasRoomFor(item)) this.toggleEquipped(item);
   }
 
   /** The next item to make of each kind: one tier above the best that the player has made. */
@@ -1201,6 +1228,11 @@ export class GameService {
   /** The item's base trait, with its improvements. */
   itemBonus({ id, bonus }: Item): Bonus {
     return { ...bonus, amount: bonus.amount * (1 + IMPROVEMENT_STEP * this.improvements()[id]) };
+  }
+
+  /** What a signet takes away, or null. The amount is negative, such as -0.05 for 5% less. */
+  itemDrawback({ drawback }: Item): Bonus | null {
+    return drawback ?? null;
   }
 
   /** The item's name with its improvements, such as "Oak staff +3". */
@@ -1245,12 +1277,16 @@ export class GameService {
     const current = this.enchanted()[item.id];
     const enchantment = this.enchantments.find(({ id }) => id === current?.id);
     if (!current || !enchantment) return null;
-    return { ...enchantment.bonus, amount: this.enchantmentAmount(enchantment, current.level) };
+    return {
+      ...enchantment.bonus,
+      amount: this.enchantmentAmount(item, enchantment, current.level),
+    };
   }
 
-  /** How strong an enchantment is at a level. */
-  enchantmentAmount({ bonus }: Enchantment, level: number): number {
-    return bonus.amount * level * this.prestige.effects().enchanting;
+  /** How strong an enchantment is on this item at a level. Rings hold only a part of it. */
+  enchantmentAmount({ slot }: Item, { bonus }: Enchantment, level: number): number {
+    const share = slot === 'finger' ? RING_ENCHANTMENT : 1;
+    return bonus.amount * level * share * this.prestige.effects().enchanting;
   }
 
   /** The name and level of the item's enchantment, such as "Power 2", or null if it has none. */
@@ -1290,13 +1326,28 @@ export class GameService {
     this.addLog(`Enchanted: ${item.name} with ${enchantment.name} ${level}.`);
   }
 
-  /** Equips a crafted item in place of whatever is in its slot, or takes it off if it is equipped. */
+  /**
+   * Equips a crafted item in place of whatever is in its slot, or takes it off if it is equipped.
+   * A ring needs a free finger, because the game can't know which of ten rings to take off.
+   */
   toggleEquipped(item: Item): void {
     if (!this.isCrafted(item)) return;
 
     const removing = this.isEquipped(item);
-    this.equipped.update((equipped) => ({ ...equipped, [item.slot]: removing ? null : item.id }));
+    if (item.slot === 'finger') {
+      if (!removing && !this.hasRoomFor(item)) return;
+      if (removing) this.rings.update((rings) => rings.filter((id) => id !== item.id));
+      else this.putOn(item);
+    } else {
+      if (removing) this.equipped.update((equipped) => ({ ...equipped, [item.slot]: null }));
+      else this.putOn(item);
+    }
     this.addLog(`${removing ? 'Took off' : 'Equipped'}: ${item.name}.`);
+  }
+
+  private putOn({ id, slot }: Item): void {
+    if (slot === 'finger') this.rings.update((rings) => [...rings, id]);
+    else this.equipped.update((equipped) => ({ ...equipped, [slot]: id }));
   }
 
   /** Starts a task, or stops it if it is active. Stopping loses the current loop's progress. */
@@ -1340,7 +1391,7 @@ export class GameService {
       head: skill === 'refining' ? 'circlet' : 'hood',
       body: skill === 'processing' ? 'apron' : 'robe',
       feet: skill && skill !== 'refining' && skill !== 'processing' ? 'boots' : 'sandals',
-      charm: skill ? 'ring' : 'amulet',
+      charm: 'amulet',
     };
     this.equipped.update((equipped) => {
       const next = { ...equipped };
@@ -1350,6 +1401,25 @@ export class GameService {
       }
       return next;
     });
+    if (reward > 1) this.rings.set(this.bestRings(skill));
+  }
+
+  /** The best ten rings for a task, or for making mana if there is no task. */
+  private bestRings(skill: SkillId | undefined): ItemId[] {
+    const wanted: BonusId[] = skill
+      ? ['taskSpeed', 'xp', skill, skill === 'refining' ? 'refineSuccess' : 'rareFinds']
+      : ['magic', 'herbalism', 'buildings'];
+    if (skill && skill !== 'refining' && skill !== 'processing') wanted.push('gathering');
+    // A ring that helps comes first, then one that at least does no harm. Higher tiers break ties.
+    const worth = ({ bonus, drawback, tier }: Item) =>
+      (wanted.includes(bonus.id) ? 200 : 0) -
+      (drawback && wanted.includes(drawback.id) ? 100 : 0) +
+      tier;
+    return this.items
+      .filter((item) => item.slot === 'finger' && this.isCrafted(item))
+      .sort((a, b) => worth(b) - worth(a))
+      .slice(0, RING_FINGERS)
+      .map(({ id }) => id);
   }
 
   /** The materials can still arrive before the task's turn, so only the level matters here. */
@@ -1423,11 +1493,16 @@ export class GameService {
     this.crafted.set(readIds(this.items, data.crafted));
     const equipped = { ...START_EQUIPPED };
     for (const item of this.items) {
-      if (this.isCrafted(item) && data.equipped?.[item.slot] === item.id) {
-        equipped[item.slot] = item.id;
-      }
+      if (item.slot === 'finger' || !this.isCrafted(item)) continue;
+      if (data.equipped?.[item.slot] === item.id) equipped[item.slot] = item.id;
     }
     this.equipped.set(equipped);
+    // The player could wear one ring before there were ten fingers, so fill the rest with the best.
+    const made = this.items.filter((item) => item.slot === 'finger' && this.isCrafted(item));
+    const worn = data.rings
+      ? made.filter(({ id }) => data.rings?.includes(id))
+      : made.sort((a, b) => b.tier - a.tier);
+    this.rings.set(worn.slice(0, RING_FINGERS).map(({ id }) => id));
     const improvements = readNumbers(START_IMPROVEMENTS, data.improvements);
     const enchanted: EnchantedItems = {};
     for (const { id } of this.items) {
@@ -1474,7 +1549,8 @@ export class GameService {
     this.lastTick = readNumber(data.savedAt, Date.now());
     this.lastSaved.set(this.lastTick);
     this.leave();
-    this.log.set([welcome]);
+    const news = 'You can wear ten rings at once now, so your best ones are on your fingers.';
+    this.log.set(!data.rings && worn.length > 0 ? [`${welcome} ${news}`] : [welcome]);
     this.tick();
   }
 

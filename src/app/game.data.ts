@@ -64,8 +64,9 @@ export type ItemLineId =
   | 'apron'
   | 'boots'
   | 'sandals'
-  | 'ring'
-  | 'amulet';
+  | 'amulet'
+  | RingLineId;
+export type RingLineId = 'ring' | 'band' | 'signet';
 export type ItemId = `${ItemLineId}${Tier}`;
 export type EnchantmentId =
   | 'power'
@@ -99,6 +100,20 @@ export type BonusId =
   | 'steadiness'
   | 'itemDiscount'
   | 'researchDiscount'
+  | 'storage';
+
+/**
+ * What a drawback can take from. These work as one total that a share can be taken off. Discounts
+ * don't, and neither do yields, which add two bonuses together.
+ */
+export type DrawbackId =
+  | 'magic'
+  | 'herbalism'
+  | 'buildings'
+  | 'taskSpeed'
+  | 'xp'
+  | 'rareFinds'
+  | 'refineSuccess'
   | 'storage';
 
 /** Amounts of some resources, such as a cost. Partial means it doesn't have to list them all. */
@@ -229,18 +244,23 @@ export interface Slot {
   name: string;
 }
 
-/** Crafted once, and only works while equipped. Each slot holds one item. */
+/** Crafted once, and only works while equipped. A slot holds one item, and the fingers ten rings. */
 export interface Item {
   id: ItemId;
   name: string;
   line: ItemLineId;
   tier: Tier;
-  slot: SlotId;
+  slot: SlotId | 'finger';
   cost: Amounts;
   /** Improving the item also uses some of this. */
   improvedWith: SecondId;
   /** The base trait. Improving the item makes it stronger. */
   bonus: Bonus;
+  /**
+   * What a signet takes away. The amount is negative, and multiplies the finished total: -0.05
+   * leaves 95% of it. Nothing makes a drawback stronger or weaker.
+   */
+  drawback?: Bonus;
 }
 
 /** An extra bonus that the player can put on any item, whatever its base trait. */
@@ -408,8 +428,11 @@ export const SLOTS: Slot[] = [
   { id: 'head', name: 'Head' },
   { id: 'body', name: 'Body' },
   { id: 'feet', name: 'Feet' },
-  { id: 'charm', name: 'Charm' },
+  { id: 'charm', name: 'Neck' },
 ];
+
+/** The player can wear this many rings at once, beside one item in each slot. */
+export const RING_FINGERS = 10;
 
 /** What each bonus is called on screen. */
 export const BONUS_NAMES: Record<BonusId, string> = {
@@ -504,6 +527,8 @@ export const IMPROVEMENT_COST = 0.3;
 export const IMPROVEMENT_COST_GROWTH = 1.15;
 /** The first improvement also uses this many of a second material for each tier, and 4 more. */
 export const IMPROVEMENT_SECONDS = 2;
+/** A ring is small, so an enchantment on it has only this share of its usual strength. */
+export const RING_ENCHANTMENT = 0.25;
 
 const FIRST_LEVEL_XP = 80;
 const LEVEL_XP_GROWTH = 1.1;
@@ -564,9 +589,9 @@ export const RESOURCE_NAMES = Object.fromEntries(
   RESOURCES.map(({ id, name }) => [id, name]),
 ) as Record<ResourceId, string>;
 
-/** Tasks from this level on give less XP, so that the later tellings last a little longer. */
+/** Tasks from this level on give less XP, because ten good rings make them much quicker. */
 const LATE_TASK_LEVEL = 55;
-const LATE_TASK_XP = 0.45;
+const LATE_TASK_XP = 0.3;
 const taskXp = (xp: number, level: number): number =>
   level >= LATE_TASK_LEVEL ? Math.round(xp * LATE_TASK_XP) : xp;
 
@@ -907,7 +932,89 @@ function itemLine(
   }));
 }
 
-// Every slot has two kinds of item, so the player always has a choice to make.
+/** Makes every tier of one kind of ring. The trait can differ from tier to tier. */
+function ringLine(
+  line: RingLineId,
+  family: Family,
+  traits: PerTier<{ bonus: Bonus; drawback?: Bonus }>,
+  extraCost: (tier: Tier) => Amounts = () => ({}),
+): Item[] {
+  return TIERS.map((tier) => ({
+    id: `${line}${tier}`,
+    name: `${family.tiers[tier - 1]} ${line}`,
+    line,
+    tier,
+    slot: 'finger',
+    cost: {
+      mana: manaPrice(150, 7, tier),
+      [processedId(family, tier)]: 2 + 4 * tier,
+      ...extraCost(tier),
+    },
+    improvedWith: secondId(family, TIERS[Math.max(0, tier - 2)]),
+    ...traits[tier - 1],
+  }));
+}
+
+const trait = (id: BonusId, amount: number) => ({ bonus: { id, amount } });
+/** A strong trait, and what it takes away. */
+const bargain = (id: BonusId, amount: number, lost: DrawbackId, share: number) => ({
+  bonus: { id, amount },
+  drawback: { id: lost, amount: -share },
+});
+
+// The player has ten fingers and three rings for each tier. The ones called
+// just “ring” all raise task speed. The trait of a band or signet changes with its tier, so an old
+// one can still be worth a finger.
+const RINGS: Item[] = [
+  ...ringLine('ring', METALS, [
+    trait('taskSpeed', 0.05),
+    trait('taskSpeed', 0.1),
+    trait('taskSpeed', 0.15),
+    trait('taskSpeed', 0.2),
+    trait('taskSpeed', 0.25),
+    trait('taskSpeed', 0.3),
+    trait('taskSpeed', 0.35),
+    trait('taskSpeed', 0.4),
+    trait('taskSpeed', 0.45),
+    trait('taskSpeed', 0.5),
+    trait('taskSpeed', 0.55),
+  ]),
+  ...ringLine('band', WOOD, [
+    trait('gathering', 0.03),
+    trait('xp', 0.1),
+    trait('magic', 0.15),
+    trait('rareFinds', 0.25),
+    trait('buildings', 0.25),
+    trait('xp', 0.3),
+    trait('gathering', 0.12),
+    trait('storage', 0.2),
+    trait('magic', 0.9),
+    trait('xp', 0.5),
+    trait('gathering', 0.18),
+  ]),
+  // Signets are about twice as strong as the others, and also take some of a rare material.
+  ...ringLine(
+    'signet',
+    METALS,
+    [
+      bargain('taskSpeed', 0.1, 'xp', 0.05),
+      bargain('magic', 0.25, 'taskSpeed', 0.05),
+      bargain('xp', 0.25, 'rareFinds', 0.1),
+      bargain('gathering', 0.12, 'refineSuccess', 0.05),
+      bargain('taskSpeed', 0.4, 'storage', 0.1),
+      bargain('buildings', 0.6, 'herbalism', 0.1),
+      bargain('xp', 0.6, 'taskSpeed', 0.05),
+      bargain('refining', 0.2, 'rareFinds', 0.1),
+      bargain('magic', 1.8, 'buildings', 0.1),
+      bargain('taskSpeed', 0.85, 'xp', 0.08),
+      bargain('xp', 1, 'taskSpeed', 0.08),
+    ],
+    (tier) => ({ amber: tier }),
+  ),
+];
+
+// Every slot has two kinds of item, so the player always has a choice to make. Only the neck has
+// one, because the rings used to share its slot.
 export const ITEMS: Item[] = [
   ...itemLine(
     'staff',
@@ -980,14 +1087,6 @@ export const ITEMS: Item[] = [
     (tier) => ({ [processedId(PLANTS, tier)]: 6 + 2 * tier }),
   ),
   ...itemLine(
-    'ring',
-    'charm',
-    METALS,
-    'taskSpeed',
-    [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1],
-    (tier) => ({ [processedId(METALS, tier)]: 3 + tier }),
-  ),
-  ...itemLine(
     'amulet',
     'charm',
     METALS,
@@ -995,6 +1094,7 @@ export const ITEMS: Item[] = [
     [0.1, 0.25, 0.4, 0.7, 1.1, 1.6, 2.2, 2.9, 3.7, 4.6, 5.6],
     (tier) => ({ [processedId(METALS, tier)]: 3 + tier, roughGems: tier }),
   ),
+  ...RINGS,
 ];
 export const ITEM_LINES: ItemLineId[] = [
   'staff',
@@ -1005,8 +1105,10 @@ export const ITEM_LINES: ItemLineId[] = [
   'apron',
   'boots',
   'sandals',
-  'ring',
   'amulet',
+  'ring',
+  'band',
+  'signet',
 ];
 
 /** Makes an enchantment. Level 1 uses essence from tier 1, level 2 from tier 2, and so on. */

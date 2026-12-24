@@ -284,7 +284,7 @@ export const TUTORIAL: TutorialStep[] = [
     title: 'Improve and enchant',
     text: [
       'You’re wearing your staff now. Improve makes an item stronger, and Enchant gives it a second bonus.',
-      'Enchanting takes essence, which you get under Refine on the Gather tab.',
+      'Enchanting takes essence, which you get under Refine on the Gather tab. Later you can carve that into runes, and write words on your items.',
     ],
     advice: () => ({
       text: '',

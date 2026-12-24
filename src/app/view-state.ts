@@ -3,12 +3,12 @@ import { BuildingLineId, FamilyId } from './game.data';
 import { Tab } from './tab-icon';
 import { TUTORIAL } from './tutorial.data';
 
-export type MagicArea = 'actions' | 'upgrades';
-export type GatherArea = 'gather' | 'refine' | 'process';
+export type MagicArea = 'actions' | 'upgrades' | 'potions';
+export type GatherArea = 'gather' | 'refine' | 'process' | 'brew' | 'carve';
 /** The lines of buildings, and the stores beside them. */
 export type BuildingArea = BuildingLineId | 'stores';
 export type EquipmentArea = 'equipment' | 'crafting' | 'familiars';
-export type CraftingArea = 'make' | 'improve' | 'enchant';
+export type CraftingArea = 'make' | 'improve' | 'enchant' | 'write';
 export type StoryArea = 'chapters' | 'waking' | 'deeds' | 'rewrite' | 'index' | 'studies';
 export type Batch = '1' | '10' | 'max';
 /** How many upgrades one tap buys. 'double' buys up to the next empowerment. */
@@ -37,8 +37,14 @@ export class ViewState {
   /** Not remembered: every visit opens on the story. */
   readonly activeTab = signal<Tab>('Story');
   readonly storyArea = signal<StoryArea>('chapters');
-  readonly magicArea = this.remember<MagicArea>('magicArea', ['actions', 'upgrades']);
-  readonly gatherArea = this.remember<GatherArea>('gatherArea', ['gather', 'refine', 'process']);
+  readonly magicArea = this.remember<MagicArea>('magicArea', ['actions', 'upgrades', 'potions']);
+  readonly gatherArea = this.remember<GatherArea>('gatherArea', [
+    'gather',
+    'refine',
+    'process',
+    'brew',
+    'carve',
+  ]);
   readonly family = this.remember<FamilyId>('family', ['plants', 'wood', 'metals']);
   readonly buildingLine = this.remember<BuildingArea>('buildingLine', [
     'garden',
@@ -56,6 +62,7 @@ export class ViewState {
     'make',
     'improve',
     'enchant',
+    'write',
   ]);
   /** Whether tapping a task starts it now, adds it to the queue or makes it the side task. */
   readonly tapMode = this.remember<TapMode>('tapMode', ['start', 'queue', 'side']);
@@ -75,7 +82,7 @@ export class ViewState {
   ]);
   /** Whether the goal and the rituals are open. Only small screens fold them away. */
   readonly panelOpen = this.remember('panelOpen', [false, true]);
-  /** Whether Gather explains refining and processing. */
+  /** Whether Gather explains the skills that use materials up. */
   readonly showHelp = this.remember('showHelp', [true, false]);
 
   /** Which good news pops up on the screen. */

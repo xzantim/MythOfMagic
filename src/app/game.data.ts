@@ -18,11 +18,17 @@ export type RawId = `${'plant' | 'log' | 'ore'}${Tier}`;
 export type SecondId = `${'berry' | 'timber' | 'stone'}${Tier}`;
 export type ProcessedId = `${'cloth' | 'plank' | 'bar'}${Tier}`;
 export type EssenceId = `${'plant' | 'wood' | 'metal'}Essence${Tier}`;
+/** What alchemy makes. One of each kind can work on the player at the same time. */
+export type PotionId = `${'tonic' | 'oil' | 'tincture'}${Tier}`;
+/** What runecrafting makes. Three kinds together spell a word on an item. */
+export type RuneId = `${'plantRune' | 'woodRune' | 'metalRune'}${Tier}`;
 export type RareId = 'feyDew' | 'amber' | 'roughGems';
-export type ResourceId = 'mana' | RawId | SecondId | ProcessedId | EssenceId | RareId;
+export type ResourceId =
+  'mana' | RawId | SecondId | ProcessedId | EssenceId | PotionId | RuneId | RareId;
 
 export type FamilyId = 'plants' | 'wood' | 'metals';
-export type SkillId = 'foraging' | 'woodcutting' | 'mining' | 'refining' | 'processing';
+export type SkillId =
+  'foraging' | 'woodcutting' | 'mining' | 'refining' | 'processing' | 'alchemy' | 'runecrafting';
 export type MagicId =
   | 'wisp'
   | 'lantern'
@@ -41,7 +47,8 @@ export type MagicId =
 export type BuildingLineId = 'garden' | 'camp' | 'mine' | 'tower';
 export type UpgradeId = MagicId | `${BuildingLineId}${Tier}`;
 export type ActionId = `consume.${RawId}` | `channel.${EssenceId}`;
-export type TaskId = `${'gather' | 'refine' | 'process'}.${RawId}` | `gather.${SecondId}`;
+export type TaskId =
+  `${'gather' | 'refine' | 'process' | 'brew' | 'carve'}.${RawId}` | `gather.${SecondId}`;
 export type ResearchId =
   | 'herbLore'
   | 'steadyHands'
@@ -56,6 +63,8 @@ export type ResearchId =
   | 'distillation'
   | 'craftsmanship'
   | 'storekeeping'
+  | 'cellaring'
+  | 'runeLore'
   | 'thrift';
 export type SlotId = 'hand' | 'head' | 'body' | 'feet' | 'charm';
 export type ItemLineId =
@@ -63,11 +72,13 @@ export type ItemLineId =
   | 'tools'
   | 'hood'
   | 'circlet'
+  | 'mask'
   | 'robe'
   | 'apron'
   | 'boots'
   | 'sandals'
   | 'amulet'
+  | 'talisman'
   | RingLineId;
 export type RingLineId = 'ring' | 'band' | 'signet';
 export type ItemId = `${ItemLineId}${Tier}`;
@@ -87,7 +98,10 @@ export type EnchantmentId =
   | 'fortune'
   | 'thrift'
   | 'scholar'
-  | 'holding';
+  | 'holding'
+  | 'ferment'
+  | 'lettering';
+export type WordId = 'wend' | 'ken' | 'reap' | 'glow' | 'stead' | 'temper' | 'wright' | 'steep';
 
 /** The things that equipment, enchantments and research can improve. */
 export type BonusId =
@@ -138,6 +152,8 @@ export interface Family {
   second: 'berry' | 'timber' | 'stone';
   processed: 'cloth' | 'plank' | 'bar';
   essence: 'plantEssence' | 'woodEssence' | 'metalEssence';
+  potion: 'tonic' | 'oil' | 'tincture';
+  rune: 'plantRune' | 'woodRune' | 'metalRune';
   rare: RareId;
   /** What follows the tier's name, such as "Pine" + " logs". */
   rawSuffix: string;
@@ -145,6 +161,7 @@ export interface Family {
   processedSuffix: string;
   gatherVerb: string;
   processVerb: string;
+  brewVerb: string;
 }
 
 export interface Resource {
@@ -330,12 +347,15 @@ export const FAMILIES: Family[] = [
     second: 'berry',
     processed: 'cloth',
     essence: 'plantEssence',
+    potion: 'tonic',
+    rune: 'plantRune',
     rare: 'feyDew',
     rawSuffix: 's',
     secondSuffix: '',
     processedSuffix: ' cloth',
     gatherVerb: 'Forage',
     processVerb: 'Weave',
+    brewVerb: 'Brew',
   },
   {
     id: 'wood',
@@ -378,12 +398,15 @@ export const FAMILIES: Family[] = [
     second: 'timber',
     processed: 'plank',
     essence: 'woodEssence',
+    potion: 'oil',
+    rune: 'woodRune',
     rare: 'amber',
     rawSuffix: ' logs',
     secondSuffix: ' logs',
     processedSuffix: ' planks',
     gatherVerb: 'Chop',
     processVerb: 'Saw',
+    brewVerb: 'Press',
   },
   {
     id: 'metals',
@@ -426,12 +449,15 @@ export const FAMILIES: Family[] = [
     second: 'stone',
     processed: 'bar',
     essence: 'metalEssence',
+    potion: 'tincture',
+    rune: 'metalRune',
     rare: 'roughGems',
     rawSuffix: ' ore',
     secondSuffix: ' ore',
     processedSuffix: ' bars',
     gatherVerb: 'Mine',
     processVerb: 'Smelt',
+    brewVerb: 'Distil',
   },
 ];
 const [PLANTS, WOOD, METALS] = FAMILIES;
@@ -442,6 +468,8 @@ export const SKILLS: Skill[] = [
   { id: 'mining', name: 'Mining' },
   { id: 'refining', name: 'Refining' },
   { id: 'processing', name: 'Processing' },
+  { id: 'alchemy', name: 'Alchemy' },
+  { id: 'runecrafting', name: 'Runecrafting' },
 ];
 
 export const SLOTS: Slot[] = [
@@ -469,8 +497,10 @@ export const BONUS_NAMES: Record<BonusId, string> = {
   mining: 'ore mined',
   refining: 'essence refined',
   processing: 'goods processed',
+  alchemy: 'potions brewed',
+  runecrafting: 'runes carved',
   refineSuccess: 'refining success',
-  steadiness: 'steadiness in mining and processing',
+  steadiness: 'steadiness in mining, processing and alchemy',
   itemDiscount: 'discount on items',
   researchDiscount: 'discount on research',
   storage: 'storage space',
@@ -538,6 +568,21 @@ export const SPEED_PER_LEVEL = 0.01;
 export const EXTRA_PER_PROCESSING_LEVEL = 0.005;
 /** A failed loop still teaches the player something. */
 export const FAILED_XP = 0.5;
+/** A bottle is one potion, however strong. It takes a few plants, logs or ores, and something extra. */
+const BREW_RAW = 2;
+const BREW_SECONDS: PerTier<number> = [6, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31];
+const BREW_XP: PerTier<number> = [
+  14, 26, 46, 80, 136, 226, 370, 600, 980, 1590, 2570, 4170, 6750, 10900,
+];
+/** A rune starts as essence, cut into something softer. It never fails: the essence does the work. */
+const CARVE_SECOND = 2;
+const CARVE_SECONDS: PerTier<number> = [5, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30];
+const CARVE_XP: PerTier<number> = [
+  18, 33, 60, 105, 180, 300, 490, 800, 1300, 2110, 3420, 5550, 9000, 14600,
+];
+const BREW_SUCCESS = 0.8;
+/** Every so many Runecrafting levels above what a rune needs, a loop carves one more of it. */
+export const LEVELS_PER_RUNE = 15;
 /** Discounts add together, but never go past this. */
 export const MAX_DISCOUNT = 0.6;
 
@@ -568,7 +613,7 @@ export const RING_ENCHANTMENT = 0.25;
 
 const FIRST_LEVEL_XP = 80;
 const LEVEL_XP_GROWTH = 1.1;
-/** Past this level, each one needs only 8% more XP than the last. There are 91 more to go. */
+/** Past this level, each one needs only 8% more XP than the last. There are 101 more to go. */
 const STEEP_LEVELS = 99;
 const LATE_LEVEL_XP_GROWTH = 1.08;
 
@@ -587,6 +632,11 @@ export const secondId = (family: Family, tier: Tier): SecondId => `${family.seco
 export const processedId = (family: Family, tier: Tier): ProcessedId =>
   `${family.processed}${tier}`;
 export const essenceId = (family: Family, tier: Tier): EssenceId => `${family.essence}${tier}`;
+export const potionId = (family: Family, tier: Tier): PotionId => `${family.potion}${tier}`;
+export const runeId = (family: Family, tier: Tier): RuneId => `${family.rune}${tier}`;
+/** The second material of the tier below. The player can always gather it by the time they need it. */
+const earlierSecond = (family: Family, tier: Tier): SecondId =>
+  secondId(family, TIERS[Math.max(0, tier - 2)]);
 
 /** Runs a function for each family and tier, and puts all the results in one list. */
 function forEachMaterial<T>(make: (family: Family, tier: Tier, name: string) => T): T[] {
@@ -614,6 +664,8 @@ export const RESOURCES: Resource[] = [
     },
     { id: processedId(family, tier), name: name + family.processedSuffix, group: family.id, tier },
     { id: essenceId(family, tier), name: `${name} essence`, group: family.id, tier },
+    { id: potionId(family, tier), name: `${name} ${family.potion}`, group: family.id, tier },
+    { id: runeId(family, tier), name: `${name} runes`, group: family.id, tier },
   ]).flat(),
   { id: 'feyDew', name: 'Fey dew', group: 'rare' },
   { id: 'amber', name: 'Amber', group: 'rare' },
@@ -627,7 +679,7 @@ export const RESOURCE_NAMES = Object.fromEntries(
 
 /** Tasks from this level on give less XP, because ten good rings make them much quicker. */
 const LATE_TASK_LEVEL = 55;
-const LATE_TASK_XP = 0.3;
+const LATE_TASK_XP = 0.23;
 const taskXp = (xp: number, level: number): number =>
   level >= LATE_TASK_LEVEL ? Math.round(xp * LATE_TASK_XP) : xp;
 
@@ -668,6 +720,29 @@ export const TASKS: Task[] = [
     seconds: PROCESS_SECONDS[tier - 1],
     produces: processedId(family, tier),
     successChance: PROCESS_SUCCESS,
+  })),
+  ...forEachMaterial<Task>((family, tier, name) => ({
+    id: `brew.${rawId(family, tier)}`,
+    name: `${family.brewVerb} ${name.toLowerCase()} ${family.potion}`,
+    family: family.id,
+    skill: 'alchemy',
+    level: TIER_LEVELS[tier - 1],
+    cost: { [rawId(family, tier)]: BREW_RAW, [earlierSecond(family, tier)]: 1 },
+    xp: taskXp(BREW_XP[tier - 1], TIER_LEVELS[tier - 1]),
+    seconds: BREW_SECONDS[tier - 1],
+    produces: potionId(family, tier),
+    successChance: BREW_SUCCESS,
+  })),
+  ...forEachMaterial<Task>((family, tier, name) => ({
+    id: `carve.${rawId(family, tier)}`,
+    name: `Carve ${name.toLowerCase()} runes`,
+    family: family.id,
+    skill: 'runecrafting',
+    level: TIER_LEVELS[tier - 1],
+    cost: { [essenceId(family, tier)]: 1, [earlierSecond(family, tier)]: CARVE_SECOND },
+    xp: taskXp(CARVE_XP[tier - 1], TIER_LEVELS[tier - 1]),
+    seconds: CARVE_SECONDS[tier - 1],
+    produces: runeId(family, tier),
   })),
   ...forEachMaterial<Task>((family, tier) => ({
     id: `gather.${secondId(family, tier)}`,
@@ -941,6 +1016,26 @@ export const RESEARCH: Research[] = [
     })),
   },
   {
+    id: 'cellaring',
+    name: 'Cellaring',
+    bonus: { id: 'alchemy', amount: 0.05 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(900, 6, tier),
+      [potionId(PLANTS, tier)]: 4 + 2 * tier,
+      [potionId(METALS, tier)]: 4 + 2 * tier,
+    })),
+  },
+  {
+    id: 'runeLore',
+    name: 'Rune lore',
+    bonus: { id: 'runecrafting', amount: 0.05 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(900, 6, tier),
+      [runeId(WOOD, tier)]: 4 + 2 * tier,
+      [runeId(METALS, tier)]: 4 + 2 * tier,
+    })),
+  },
+  {
     id: 'thrift',
     name: 'Thrift',
     bonus: { id: 'itemDiscount', amount: 0.03 },
@@ -968,8 +1063,7 @@ function itemLine(
     tier,
     slot,
     cost: { mana: manaPrice(150, 7, tier), ...materials(tier) },
-    // From the tier below, so the player can always gather it by the time they make the item.
-    improvedWith: secondId(family, TIERS[Math.max(0, tier - 2)]),
+    improvedWith: earlierSecond(family, tier),
     bonus: { id: bonusId, amount: bonuses[tier - 1] },
   }));
 }
@@ -992,7 +1086,7 @@ function ringLine(
       [processedId(family, tier)]: 2 + 4 * tier,
       ...extraCost(tier),
     },
-    improvedWith: secondId(family, TIERS[Math.max(0, tier - 2)]),
+    improvedWith: earlierSecond(family, tier),
     ...traits[tier - 1],
   }));
 }
@@ -1064,8 +1158,7 @@ const RINGS: Item[] = [
   ),
 ];
 
-// Every slot has two kinds of item, so the player always has a choice to make. Only the neck has
-// one, because the rings used to share its slot.
+// Every slot has at least two kinds of item, so the player always has a choice to make.
 export const ITEMS: Item[] = [
   ...itemLine(
     'staff',
@@ -1104,6 +1197,14 @@ export const ITEMS: Item[] = [
     'refineSuccess',
     [0.08, 0.11, 0.14, 0.17, 0.2, 0.23, 0.26, 0.29, 0.32, 0.35, 0.38, 0.41, 0.44, 0.47],
     (tier) => ({ [processedId(METALS, tier)]: 3 + tier, feyDew: tier }),
+  ),
+  ...itemLine(
+    'mask',
+    'head',
+    PLANTS,
+    'alchemy',
+    [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48, 0.55, 0.62, 0.7, 0.78, 0.86, 0.95],
+    (tier) => ({ [processedId(PLANTS, tier)]: 3 + tier, [potionId(WOOD, tier)]: 2 + tier }),
   ),
   ...itemLine(
     'apron',
@@ -1145,6 +1246,14 @@ export const ITEMS: Item[] = [
     [0.1, 0.25, 0.4, 0.7, 1.1, 1.6, 2.2, 2.9, 3.7, 4.6, 5.6, 6.7, 7.9, 9.2],
     (tier) => ({ [processedId(METALS, tier)]: 3 + tier, roughGems: tier }),
   ),
+  ...itemLine(
+    'talisman',
+    'charm',
+    WOOD,
+    'runecrafting',
+    [0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48, 0.55, 0.62, 0.7, 0.78, 0.86, 0.95],
+    (tier) => ({ [processedId(WOOD, tier)]: 3 + tier, [runeId(PLANTS, tier)]: 2 + tier }),
+  ),
   ...RINGS,
 ];
 export const ITEM_LINES: ItemLineId[] = [
@@ -1152,11 +1261,13 @@ export const ITEM_LINES: ItemLineId[] = [
   'tools',
   'hood',
   'circlet',
+  'mask',
   'robe',
   'apron',
   'boots',
   'sandals',
   'amulet',
+  'talisman',
   'ring',
   'band',
   'signet',
@@ -1187,7 +1298,7 @@ function enchantment(
 // There is at least one for each skill and each kind of thing to do.
 export const ENCHANTMENTS: Enchantment[] = [
   enchantment('power', 'Power', { id: 'magic', amount: 0.3 }, [METALS]),
-  enchantment('alchemy', 'Alchemy', { id: 'herbalism', amount: 0.25 }, [PLANTS]),
+  enchantment('alchemy', 'Herbcraft', { id: 'herbalism', amount: 0.25 }, [PLANTS]),
   enchantment('industry', 'Industry', { id: 'buildings', amount: 0.2 }, [WOOD]),
   enchantment('verdance', 'Verdance', { id: 'foraging', amount: 0.08 }, [PLANTS]),
   enchantment('timber', 'Timber', { id: 'woodcutting', amount: 0.08 }, [WOOD]),
@@ -1202,7 +1313,110 @@ export const ENCHANTMENTS: Enchantment[] = [
   enchantment('thrift', 'Thrift', { id: 'itemDiscount', amount: 0.03 }, [WOOD, METALS]),
   enchantment('scholar', 'Scholar', { id: 'researchDiscount', amount: 0.04 }, [PLANTS, WOOD]),
   enchantment('holding', 'Holding', { id: 'storage', amount: 0.1 }, [METALS]),
+  enchantment('ferment', 'Ferment', { id: 'alchemy', amount: 0.08 }, [PLANTS]),
+  enchantment('lettering', 'Lettering', { id: 'runecrafting', amount: 0.08 }, [WOOD]),
 ];
+
+/**
+ * A word to write on an item with runes. It gives two bonuses, and works beside the enchantment.
+ * Its tier is that of the runes, so there are no levels to climb: a better item simply gets a new one.
+ */
+export interface Word {
+  id: WordId;
+  name: string;
+  meaning: string;
+  /** What each tier adds. */
+  bonuses: [Bonus, Bonus];
+  /** How many runes of each kind it takes, before the tier makes it more. */
+  letters: Record<FamilyId, number>;
+}
+
+const word = (
+  id: WordId,
+  name: string,
+  meaning: string,
+  [plants, wood, metals]: [number, number, number],
+  first: Bonus,
+  second: Bonus,
+): Word => ({ id, name, meaning, letters: { plants, wood, metals }, bonuses: [first, second] });
+
+/** There are more words than places for them, and each one works only once. */
+// prettier-ignore
+export const WORDS: Word[] = [
+  word(
+    'wend',
+    'Wend',
+    'to go quickly',
+    [0, 2, 1],
+    { id: 'taskSpeed', amount: 0.05 },
+    { id: 'storage', amount: 0.01 },
+  ),
+  word(
+    'ken',
+    'Ken',
+    'to know',
+    [2, 1, 0],
+    { id: 'xp', amount: 0.05 },
+    { id: 'researchDiscount', amount: 0.005 },
+  ),
+  word(
+    'reap',
+    'Reap',
+    'to bring in',
+    [2, 0, 1],
+    { id: 'gathering', amount: 0.02 },
+    { id: 'rareFinds', amount: 0.05 },
+  ),
+  word(
+    'glow',
+    'Glow',
+    'to give light',
+    [1, 0, 2],
+    { id: 'magic', amount: 0.15 },
+    { id: 'herbalism', amount: 0.1 },
+  ),
+  word(
+    'stead',
+    'Stead',
+    'to stay put',
+    [0, 1, 2],
+    { id: 'buildings', amount: 0.08 },
+    { id: 'storage', amount: 0.02 },
+  ),
+  word(
+    'temper',
+    'Temper',
+    'to make it hold',
+    [1, 1, 1],
+    { id: 'refineSuccess', amount: 0.01 },
+    { id: 'refining', amount: 0.02 },
+  ),
+  word(
+    'wright',
+    'Wright',
+    'to make well',
+    [1, 2, 0],
+    { id: 'processing', amount: 0.02 },
+    { id: 'itemDiscount', amount: 0.005 },
+  ),
+  word(
+    'steep',
+    'Steep',
+    'to take your time',
+    [1, 1, 1],
+    { id: 'alchemy', amount: 0.02 },
+    { id: 'runecrafting', amount: 0.02 },
+  ),
+];
+
+/** The runes that a word of some tier takes. */
+export function wordCost({ letters }: Word, tier: Tier): Amounts {
+  const cost: Amounts = {};
+  for (const family of FAMILIES) {
+    if (letters[family.id] > 0) cost[runeId(family, tier)] = letters[family.id] * (2 + 2 * tier);
+  }
+  return cost;
+}
 
 // ---------------------------------------------------------------------------------------------
 // Small calculations that the rules and the screens share.

@@ -78,10 +78,13 @@ export const UNLOCKS: Unlock[] = [
   },
 ];
 
+/** With seven skills. When there were five, this was 100,000, which gave as much. */
+const WORDS_XP = 140_000;
+
 /**
  * How many words a telling is worth, from the XP of all its skills together. The power below 1
  * makes a longer telling worth more in total, but less for each hour.
  */
 export function wordsFor(xp: number): number {
-  return Math.floor(5 * (xp / 100_000) ** 0.35);
+  return Math.floor(5 * (xp / WORDS_XP) ** 0.35);
 }

@@ -24,7 +24,7 @@ export const RITUALS: Ritual[] = [
     id: 'harvest',
     name: 'Harvest',
     text: 'Goods ×1.5',
-    effects: { gathering: 1.5, refining: 1.5, processing: 1.5 },
+    effects: { gathering: 1.5, refining: 1.5, processing: 1.5, alchemy: 1.5, runecrafting: 1.5 },
   },
   {
     id: 'moonwell',

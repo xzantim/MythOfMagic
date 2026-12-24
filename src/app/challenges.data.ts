@@ -23,7 +23,7 @@ export interface Challenge {
 }
 
 /** The story must have finished this chapter before the player can take on a challenge. */
-export const CHALLENGES_CHAPTER = 12;
+export const CHALLENGES_CHAPTER = 14;
 /** Rewriting the myth finishes the challenge if every skill has reached this level. */
 export const CHALLENGE_LEVEL = 89;
 export const MAX_CHALLENGE_RANK = 10;

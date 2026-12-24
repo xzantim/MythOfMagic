@@ -80,6 +80,16 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
+    title: 'The kitchen shelf',
+    goal: { total: 'brewed', amount: 60 },
+    text: [
+      'It starts with one bottle of tonic, for a headache. By now there are sixty, and you’ve had to move the plates.',
+      'You label each one with what went in and what it did. Pine oil makes a saw run as if the wood had agreed to it. Copper tincture, dabbed on a wall, makes the wall try harder. Number nineteen says only “hiccups, blue”.',
+      'The wisp won’t go near the corked bottles, but it’ll sit for hours by an open one. You hold a tonic up to its light and see the same slow gold in both.',
+      'On the list of gifts, a line that was a smudge last week now reads “a meal for a stranger, and something to drink with it”. You look at the shelf. You had thought that this was a hobby.',
+    ],
+  },
+  {
     title: 'Noon',
     goal: { total: 'drawn', amount: 2 },
     text: [
@@ -117,6 +127,16 @@ export const CHAPTERS: Chapter[] = [
       'It takes you four days to name everything in the third circle. Thyme, plantain, two kinds of beetle, a button. You’ve got to the ants, and are calling them all Margaret to save time, when the thyme tells you quite distinctly that it prefers to be called something else.',
       'It has a point. You cross out “thyme” and write down what it said. The circle closes with a click.',
       'On the walk home every hedge introduces itself. You’re civil to all of them. By the gate you’ve understood why the Waking wants this done early on. It’s hard to wake something up if you don’t know what it’s called.',
+    ],
+  },
+  {
+    title: 'The first alphabet',
+    goal: { total: 'carved', amount: 400 },
+    text: [
+      'Now that things tell you their names, you’d like to write them down properly, and ink isn’t up to it. You try cutting them into essence. The letters that come out aren’t any that you were taught.',
+      'You know what they say, all the same. This one is what oak calls itself. Three of them together make a word, and a word on the head of a hammer makes it a hammer that has been told what it’s for.',
+      '“We had those,” says the Unwriter from the doorway. It has its hands in its sleeves. “I’ve scraped out a great many. They grow back.”',
+      'It looks for some time at the word on your hammer. Then it corrects the second letter, with the tip of the knife, and goes.',
     ],
   },
   {

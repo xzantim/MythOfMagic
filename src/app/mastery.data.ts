@@ -1,6 +1,6 @@
 import { RawId, SecondId, Task } from './game.data';
 
-/** Everything that can be gathered. Refining and processing it count towards its mastery too. */
+/** Everything that can be gathered. Whatever the player makes from it counts towards its mastery too. */
 export type MaterialId = RawId | SecondId;
 
 /** The highest mastery level of a material. */

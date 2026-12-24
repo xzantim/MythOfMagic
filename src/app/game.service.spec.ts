@@ -425,6 +425,8 @@ describe('GameService', () => {
       foraging: 500,
       woodcutting: 0,
       mining: 1_600,
+      alchemy: 0,
+      runecrafting: 0,
       refining: 0,
       processing: 0,
     });
@@ -671,8 +673,8 @@ describe('GameService', () => {
     ]) {
       expect(list.length).toBe(14);
     }
-    expect(game.items.length).toBe(12 * 14);
-    expect(game.tasks.length).toBe(4 * 3 * 14); // two to gather, one to refine, one to process
+    expect(game.items.length).toBe(14 * 14);
+    expect(game.tasks.length).toBe(6 * 3 * 14); // two to gather, and one each to refine, process, brew and carve
     const gaps = TIER_LEVELS.slice(1).map((level, index) => level - TIER_LEVELS[index]);
     expect(gaps).toEqual([4, 6, 8, 10, 12, 14, 16, 18, 21, 25, 15, 15, 15]);
   });
@@ -701,11 +703,13 @@ describe('GameService', () => {
       'tools1',
       'hood1',
       'circlet1',
+      'mask1',
       'robe1',
       'apron1',
       'boots1',
       'sandals1',
       'amulet4',
+      'talisman1',
       'ring1',
       'band1',
       'signet1',
@@ -766,6 +770,9 @@ describe('GameService', () => {
       gathered: 5 + 10,
       processed: 2 + 5 + 6 + 3,
       refined: 3,
+      brewed: 0,
+      carved: 0,
+      inscribed: 0,
       bought: 3,
       empowered: 0,
       researched: 1,
@@ -927,7 +934,15 @@ describe('GameService', () => {
   const unlock = (id: UnlockId) => UNLOCKS.find((each) => each.id === id)!;
 
   function reach(xp: number, chapters: number): void {
-    game.xp.set({ foraging: xp, woodcutting: xp, mining: xp, refining: xp, processing: xp });
+    game.xp.set({
+      foraging: xp,
+      woodcutting: xp,
+      mining: xp,
+      refining: xp,
+      processing: xp,
+      alchemy: xp,
+      runecrafting: xp,
+    });
     const counts = TestBed.inject(TotalsService);
     const waking = TestBed.inject(WakingService);
     for (const { goal } of CHAPTERS.slice(0, chapters)) {
@@ -943,9 +958,9 @@ describe('GameService', () => {
   const LEVEL_55 = 137_000;
 
   it('should not rewrite the myth before every skill and the story are ready', () => {
-    reach(LEVEL_55, 6);
-    game.rewrite();
     reach(LEVEL_55, 7);
+    game.rewrite();
+    reach(LEVEL_55, 8);
     game.xp.update((xp) => ({ ...xp, mining: 0 }));
     game.rewrite();
     expect(prestige().rewrites()).toBe(0);
@@ -959,7 +974,7 @@ describe('GameService', () => {
     game.learn(game.research[0]);
     game.addToQueue(task('gather.log1'), 10);
     game.addToQueue(task('gather.log1'), 10);
-    reach(LEVEL_55, 7);
+    reach(LEVEL_55, 8);
     TestBed.inject(TotalsService).count('mana', 1.6e9); // 16 times 100M is worth 3 x 2 glyphs
     const made = totals();
     expect(game.sealsReady()).toBe(1);
@@ -974,7 +989,7 @@ describe('GameService', () => {
     expect(game.activeTask()).toBe(null);
     expect(game.queue()).toEqual([]);
     expect(totals()).toEqual(made);
-    expect(TestBed.inject(StoryService).finished()).toBe(7);
+    expect(TestBed.inject(StoryService).finished()).toBe(8);
     expect(prestige().seals()).toBe(1);
     expect(prestige().glyphs()).toBe(6);
 
@@ -987,12 +1002,12 @@ describe('GameService', () => {
   });
 
   it('should open every seal that the run has earned, and pay for the same mana only once', () => {
-    reach(1e7, 11);
+    reach(1e7, 13);
     TestBed.inject(TotalsService).count('mana', 1e8);
     game.rewrite();
     expect(prestige().seals()).toBe(2);
     expect(prestige().glyphsEarned()).toBe(3);
-    reach(1e7, 11);
+    reach(1e7, 13);
     expect(prestige().glyphsWaiting()).toBe(0);
   });
 
@@ -1048,7 +1063,7 @@ describe('GameService', () => {
     expect(game.levels().mining.level).toBe(160);
     expect(game.maxTier()).toBe(12);
     prestige().seals.set(SEALS.length);
-    expect(game.levels().mining.level).toBe(190);
+    expect(game.levels().mining.level).toBe(200);
     for (let i = 0; i < 20; i++) game.learn(game.research[0]);
     expect(game.ranks().herbLore).toBe(14);
   });
@@ -1063,11 +1078,11 @@ describe('GameService', () => {
   });
 
   it('should change one run with a path, and keep its reward for ever', () => {
-    reach(LEVEL_55, 7);
-    game.rewrite('smith'); // paths open with chapter 8
+    reach(LEVEL_55, 8);
+    game.rewrite('smith'); // paths open with chapter 9
     expect(prestige().path()).toBe(null);
 
-    reach(LEVEL_55, 8);
+    reach(LEVEL_55, 9);
     game.rewrite('smith');
     const staff = item('staff3');
     expect(game.craftCost(staff).mana).toBe(staff.cost.mana! / 2);
@@ -1080,7 +1095,7 @@ describe('GameService', () => {
     reopenAfter(0);
     expect(game.improvements().staff3).toBe(15);
 
-    reach(LEVEL_55, 8);
+    reach(LEVEL_55, 9);
     game.rewrite('enchanter');
     expect(prestige().pathsDone()).toEqual(['smith']);
     expect(game.craftCost(staff).mana).toBeCloseTo(
@@ -1103,14 +1118,14 @@ describe('GameService', () => {
 
   it('should finish a challenge only when every skill has gone far enough', () => {
     const LEVEL_90 = 4e6;
-    reach(LEVEL_55, 12);
+    reach(LEVEL_55, 14);
     game.rewrite(null, 'wildLands');
     expect(game.multipliers().buildings).toBe(0.25);
-    reach(LEVEL_55, 12);
+    reach(LEVEL_55, 14);
     game.rewrite(null, 'wildLands'); // too early, so there is no reward
     expect(challenges().total()).toBe(0);
 
-    reach(LEVEL_90, 12);
+    reach(LEVEL_90, 14);
     game.save();
     reopenAfter(0);
     game.rewrite();
@@ -1121,20 +1136,20 @@ describe('GameService', () => {
 
   it('should make each rank of a challenge harder, and give half a wisdom from rank 3 on', () => {
     const LEVEL_90 = 4e6;
-    reach(LEVEL_90, 12);
+    reach(LEVEL_90, 14);
     for (let rank = 1; rank <= MAX_CHALLENGE_RANK; rank++) {
       game.rewrite(null, 'wildLands');
       expect(prestige().currentChallenge()?.rank).toBe(rank);
       expect(challenges().ranks().wildLands).toBe(rank - 1);
       expect(game.queuePlaces()).toBe(3 + Math.min(2, rank - 1));
       expect(perks().earned()).toBe(Math.floor(Math.max(0, rank - 3) * WISDOM_PER_RANK));
-      reach(LEVEL_90, 12);
+      reach(LEVEL_90, 14);
     }
     expect(prestige().currentChallenge()?.effects.gathering).toBe(0.4);
     game.rewrite(null, 'wildLands');
     expect(game.log().join()).toContain('Wild lands: rank 10 done. Half a point of wisdom');
 
-    reach(LEVEL_90, 12);
+    reach(LEVEL_90, 14);
     game.rewrite(); // once more, only for fun
     expect(challenges().ranks().wildLands).toBe(MAX_CHALLENGE_RANK);
     expect(perks().earned()).toBe(4);
@@ -1174,7 +1189,7 @@ describe('GameService', () => {
   });
 
   it('should let the challenge of an older save go on, as hard and with the same reward', () => {
-    reach(4e6, 12);
+    reach(4e6, 14);
     const old = { challenge: 'wildLands', challengeRanks: { wildLands: 1 } } as const;
     prestige().load(old);
     expect(prestige().currentChallenge()?.effects).toEqual({ buildings: 0, gathering: 0.8 });
@@ -1291,8 +1306,8 @@ describe('GameService', () => {
   });
 
   it('should keep up to ten words of a telling as folios, and turn the rest into footnotes', () => {
-    reach(xpForLevel(89), 11);
-    const words = wordsFor(5 * xpForLevel(89));
+    reach(xpForLevel(89), 13);
+    const words = wordsFor(7 * xpForLevel(89));
     expect(words).toBe(30);
     expect(game.wordsWaiting()).toEqual({ folios: 10, footnotes: 20 });
     game.rewrite();
@@ -1320,7 +1335,7 @@ describe('GameService', () => {
     // What the Index gave isn't worth words again.
     expect(game.wordsWaiting()).toEqual({ folios: 0, footnotes: 0 });
 
-    reach(LEVEL_55, 7);
+    reach(LEVEL_55, 8);
     game.rewrite();
     expect(game.lowestLevel()).toBe(10);
     expect(game.ranks().herbLore).toBe(1);
@@ -1382,7 +1397,7 @@ describe('GameService', () => {
     prestige().pass(24 * 3_600);
     expect(prestige().effects().xp).toBeCloseTo(1.06); // no further than the level that was bought
 
-    reach(LEVEL_55, 7);
+    reach(LEVEL_55, 8);
     game.rewrite();
     expect(prestige().effects().xp).toBe(1);
     expect(prestige().studies().oldLessons).toBe(3);
@@ -1461,7 +1476,7 @@ describe('GameService', () => {
   });
 
   it('should give folios for a deed, but only once', () => {
-    reach(LEVEL_55, 7);
+    reach(LEVEL_55, 8);
     game.rewrite();
     const { folios } = game.wordsWaiting();
     expect(folios).toBe(0);
@@ -1486,7 +1501,7 @@ describe('GameService', () => {
     expect(game.taskYield(game.tasks[0])).toBeCloseTo(1.02);
     expect(speed()).toBe(1);
 
-    reach(LEVEL_55, 7);
+    reach(LEVEL_55, 8);
     vi.advanceTimersByTime(1_000);
     expect(speed()).toBeCloseTo(1.01 ** 3 * 1.02);
     game.rewrite();
@@ -1599,7 +1614,7 @@ describe('GameService', () => {
     game.save();
     reopenAfter(0);
     expect(mastery().total()).toBe(75);
-    reach(LEVEL_55, 7);
+    reach(LEVEL_55, 8);
     game.rewrite();
     expect(mastery().total()).toBe(75);
     game.reset();
@@ -1764,7 +1779,7 @@ describe('GameService', () => {
     reopenAfter(1_000);
     expect(familiars().companionId()).toBe('bat');
     expect(familiars().level('bat')).toBe(12);
-    reach(LEVEL_55, 7);
+    reach(LEVEL_55, 8);
     game.rewrite();
     vi.advanceTimersByTime(1_000);
     expect(familiars().found()).toEqual(['bat', 'cat']); // the cat comes with the first rewrite
@@ -1831,7 +1846,7 @@ describe('GameService', () => {
     perks().forget(); // not before a rewrite
     expect(perks().wisdom()).toBe(0);
 
-    reach(LEVEL_55, 7);
+    reach(LEVEL_55, 8);
     game.rewrite();
     game.save();
     reopenAfter(0);
@@ -1900,7 +1915,7 @@ describe('GameService', () => {
 
   it('should keep the tasks, an item and some materials through a rewrite with the perks', () => {
     learn('standingOrders', 'heirloom', 'fullShelves', 'sideWork');
-    reach(LEVEL_55, 7);
+    reach(LEVEL_55, 8);
     const rich = Object.fromEntries(game.resources.map(({ id }) => [id, 1e15]));
     game.amounts.set(rich as Record<ResourceId, number>);
     for (const id of ['staff1', 'hood1'] as ItemId[]) game.craft(item(id));
@@ -1925,7 +1940,7 @@ describe('GameService', () => {
 
   it('should keep nothing extra through a rewrite without the perks', () => {
     learn();
-    reach(LEVEL_55, 7);
+    reach(LEVEL_55, 8);
     const rich = Object.fromEntries(game.resources.map(({ id }) => [id, 1e15]));
     game.amounts.set(rich as Record<ResourceId, number>);
     game.craft(item('staff1'));
@@ -1987,7 +2002,7 @@ describe('GameService', () => {
 
   it('should give less XP from the later tasks', () => {
     expect(task('gather.plant6').xp).toBe(160);
-    expect(task('gather.plant7').xp).toBe(Math.round(260 * 0.3));
+    expect(task('gather.plant7').xp).toBe(Math.round(260 * 0.23));
   });
 
   const wayfaring = () => TestBed.inject(WayfaringService);
@@ -2059,7 +2074,7 @@ describe('GameService', () => {
   it('should go on with a trip through a rewrite, and forget it after a reset', () => {
     findFamiliars();
     game.sendOnTrip(familiar('bat'), place('orchard'), 8);
-    reach(LEVEL_55, 7);
+    reach(LEVEL_55, 8);
     game.rewrite();
     expect(wayfaring().trips().length).toBe(1);
     game.reset();
@@ -2118,18 +2133,18 @@ describe('GameService', () => {
 
   it('should only give a quick deed in a run that it has timed from the start', () => {
     prestige().rewrites.set(1);
-    reach(LEVEL_55, 7);
+    reach(LEVEL_55, 8);
     vi.advanceTimersByTime(1_000);
     expect(prestige().deedsDone()).not.toContain('quick55');
 
     game.rewrite();
     prestige().pass(3 * 3_600 + 1);
-    reach(LEVEL_55, 7);
+    reach(LEVEL_55, 8);
     vi.advanceTimersByTime(1_000);
     expect(prestige().deedsDone()).not.toContain('quick55'); // too late
 
     game.rewrite();
-    reach(LEVEL_55, 7);
+    reach(LEVEL_55, 8);
     vi.advanceTimersByTime(1_000);
     expect(prestige().deedsDone()).toContain('quick55');
   });
@@ -2149,6 +2164,7 @@ describe('GameService', () => {
       mostRare: 100,
       leastRare: 100,
       bestImprovement: 10,
+      wordsWorn: 5,
       enchantmentKinds: game.enchantments.length,
       slotsFilled: game.slots.length,
       circles: 9,

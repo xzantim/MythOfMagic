@@ -140,7 +140,7 @@ export const PLACES: Place[] = [
     brings: 'Metals and stone',
     goal: { kind: 'materials', family: 'metals' },
     level: 10,
-    likedBy: ['bat', 'dragon'],
+    likedBy: ['bat', 'dragon', 'badger'],
     notes: [
       'The water’s so clear that I walked straight into it.',
       'There’s a lamp at the bottom, and it’s still lit. I waved. I felt that I should.',
@@ -194,7 +194,7 @@ export const PLACES: Place[] = [
     goal: { kind: 'candles' },
     level: 25,
     needsRewrite: true,
-    likedBy: ['bee', 'spider'],
+    likedBy: ['bee', 'spider', 'toad'],
     notes: [
       'The candlemaker is very old. She says she only sells the ones she has already burned. I was home before I thought to ask how.',
       'She keeps a candle for every story that somebody has finished. Yours is on the shelf with its wick still white.',

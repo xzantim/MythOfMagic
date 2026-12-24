@@ -1,4 +1,9 @@
-<app-switch areas label="Gather, refine or process" [options]="areas" [(value)]="view.gatherArea" />
+<app-switch
+  areas
+  label="Gather, refine, process, brew or carve"
+  [options]="areas"
+  [(value)]="view.gatherArea"
+/>
 <app-switch label="Kind of material" [options]="families" [(value)]="view.family" />
 
 @let current = progress();
@@ -62,6 +67,17 @@
     Processing makes the cloth, planks and bars that buildings and items need. With practice it gets
     quicker, fails less and gives you an extra one more often.
   </p>
+} @else if (view.showHelp() && view.gatherArea() === 'brew') {
+  <p class="hint">
+    Alchemy makes potions: tonics from plants, oils from wood and tinctures from metal. Each helps
+    you for a while. You use them under Potions on the Magic tab.
+  </p>
+} @else if (view.showHelp() && view.gatherArea() === 'carve') {
+  <p class="hint">
+    Runecrafting turns essence into runes, and never fails. Every {{ levelsPerRune }} levels past
+    what a rune needs, you carve one more at a time. Write words with them under Crafting on the
+    Equipment tab.
+  </p>
 }
 
 @if (queueing()) {
@@ -105,6 +121,12 @@
           <span class="fact">
             <span>Extra</span>
             <span class="bonus">+{{ extra | percent }}</span>
+          </span>
+        }
+        @if (levelsToRune(task); as levels) {
+          <span class="fact">
+            <span>+1 rune</span>
+            <span>in {{ levels }} {{ levels === 1 ? 'level' : 'levels' }}</span>
           </span>
         }
         @if (task.rare; as rare) {

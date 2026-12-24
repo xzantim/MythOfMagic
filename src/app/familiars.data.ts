@@ -14,7 +14,9 @@ export type FamiliarId =
   | 'owl'
   | 'dragon'
   | 'snake'
-  | 'bee';
+  | 'bee'
+  | 'toad'
+  | 'badger';
 
 /** One thing that a familiar helps with. */
 export interface Trait {
@@ -213,6 +215,30 @@ export const FAMILIARS: Familiar[] = [
     traits: [
       { effect: 'taskSpeed', perLevel: 0.004, text: 'task speed' },
       { effect: 'processing', perLevel: 0.005, text: 'goods processed' },
+    ],
+  },
+  {
+    id: 'toad',
+    name: 'Cellar toad',
+    picture: '🐸',
+    description: 'Tastes everything first. Has gone blue twice.',
+    clue: 'Something under the shelf hiccups while you brew.',
+    home: near('alchemy'),
+    traits: [
+      { effect: 'alchemy', perLevel: 0.01, text: 'potions brewed' },
+      { effect: 'herbalism', perLevel: 0.01, text: 'mana from herbs and essence' },
+    ],
+  },
+  {
+    id: 'badger',
+    name: 'Barrow badger',
+    picture: '🦡',
+    description: 'Digs up old letters and arranges them by size.',
+    clue: 'Fresh earth by the door, and a rune on it that you didn’t carve.',
+    home: near('runecrafting'),
+    traits: [
+      { effect: 'runecrafting', perLevel: 0.01, text: 'runes carved' },
+      { effect: 'enchanting', perLevel: 0.005, text: 'enchantment strength' },
     ],
   },
 ];

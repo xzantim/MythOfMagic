@@ -53,7 +53,7 @@ const STATS: { name: string; stats: StatData[] }[] = [
       { name: 'Skill XP', bonuses: ['xp'], effect: 'xp', boost: 'insight' },
       { name: 'Rare finds', bonuses: ['rareFinds'], effect: 'rareFinds' },
       { name: 'Refining success', bonuses: ['refineSuccess'], effect: 'refineSuccess' },
-      { name: 'Steadiness in mining and processing', bonuses: ['steadiness'] },
+      { name: 'Steadiness in mining, processing and alchemy', bonuses: ['steadiness'] },
     ],
   },
   {
@@ -74,6 +74,13 @@ const STATS: { name: string; stats: StatData[] }[] = [
       { name: 'Mining', bonuses: ['mining', 'gathering'], effect: 'gathering', boost: 'bounty' },
       { name: 'Refining', bonuses: ['refining'], effect: 'refining', boost: 'bounty' },
       { name: 'Processing', bonuses: ['processing'], effect: 'processing', boost: 'bounty' },
+      { name: 'Alchemy', bonuses: ['alchemy'], effect: 'alchemy', boost: 'bounty' },
+      {
+        name: 'Runecrafting',
+        bonuses: ['runecrafting'],
+        effect: 'runecrafting',
+        boost: 'bounty',
+      },
     ],
   },
   {

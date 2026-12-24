@@ -6,6 +6,7 @@ import { DEEDS, Deed } from './deeds.data';
 import { FamiliarService } from './familiar.service';
 import { FeedbackService } from './feedback.service';
 import { PerkService } from './perk.service';
+import { PotionService } from './potion.service';
 import { WAX_FACTOR } from './perks.data';
 import { SKILLS, xpForLevel } from './game.data';
 import {
@@ -111,6 +112,7 @@ export class PrestigeService {
   private readonly challenges = inject(ChallengeService);
   private readonly feedback = inject(FeedbackService);
   private readonly waking = inject(WakingService);
+  private readonly potions = inject(PotionService);
 
   /** How many times the player has started again. */
   readonly rewrites = signal(0);
@@ -250,6 +252,7 @@ export class PrestigeService {
     },
     { name: 'Studies', effects: this.studyEffects() },
     ...this.ritualEffects(),
+    ...this.potions.effectSources(),
     {
       name: 'Wide arms',
       effects: { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },

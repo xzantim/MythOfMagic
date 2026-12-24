@@ -24,7 +24,15 @@ describe('The Waking', () => {
   };
   const reachLevel = (level: number) => {
     const xp = xpForLevel(level);
-    game.xp.set({ foraging: xp, woodcutting: xp, mining: xp, refining: xp, processing: xp });
+    game.xp.set({
+      foraging: xp,
+      woodcutting: xp,
+      mining: xp,
+      refining: xp,
+      processing: xp,
+      alchemy: xp,
+      runecrafting: xp,
+    });
   };
   const giveEverything = (amount: number) =>
     game.amounts.set(
@@ -143,8 +151,8 @@ describe('The Waking', () => {
     const prestige = { rewrites: 5, seals: 5 };
     open({ version: 3, savedAt: Date.now(), amounts: {}, totals, prestige, chaptersRead: 13 });
     expect(waking.drawn()).toBe(7);
-    // The story is as far as the old one was, and all of it is new.
-    expect(TestBed.inject(StoryService).finished()).toBe(20);
+    // The story is as far as the old one was, with two chapters about newer skills, and all of it is new.
+    expect(TestBed.inject(StoryService).finished()).toBe(22);
     expect(TestBed.inject(StoryService).hasNew()).toBe(true);
     expect(game.maxTier()).toBe(12);
     expect(game.log().join()).toContain('You have 7 of its nine circles already.');

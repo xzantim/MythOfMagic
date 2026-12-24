@@ -17,11 +17,14 @@ import { Batch, ViewState } from './view-state';
         <button
           type="button"
           class="card"
-          [disabled]="!game.canAfford(action.cost)"
+          [disabled]="!game.canAfford(action.cost) || game.isFull(action.produces)"
           (click)="game.do(action, times())"
         >
           <span class="card-name">{{ action.name }}</span>
           <span>+{{ game.actionOutput(action) | amount }} {{ names[action.produces] }}</span>
+          @if (game.isFull(action.produces)) {
+            <span class="risky">Your {{ names[action.produces].toLowerCase() }} store is full</span>
+          }
           <app-cost [cost]="action.cost" />
         </button>
       }
@@ -39,7 +42,7 @@ export class ActionCards {
   ];
   readonly actions = input.required<Action[]>();
 
-  /** The service stops when the resources run out, so Max can ask for any number. */
+  /** The service stops when the resources run out or the store is full, so Max can ask for any number. */
   protected readonly times = computed(() =>
     this.view.batch() === 'max' ? Infinity : Number(this.view.batch()),
   );

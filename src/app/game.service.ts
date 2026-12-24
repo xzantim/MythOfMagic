@@ -20,6 +20,7 @@ import {
   EMPOWERMENTS,
   ENCHANTMENTS,
   FAMILIES,
+  Family,
   Enchanted,
   Enchantment,
   EXTRA_PER_PROCESSING_LEVEL,
@@ -53,12 +54,17 @@ import {
   SkillId,
   SlotId,
   TASKS,
+  TIERS,
+  TIER_LEVELS,
   Task,
   TaskId,
+  Tier,
   UPGRADES,
   Upgrade,
   UpgradeId,
+  essenceId,
   levelProgress,
+  processedId,
   xpForLevel,
   listAmounts,
   scaleAmounts,
@@ -79,6 +85,21 @@ import {
 import { convertSave } from './save-conversion';
 import { SaveService } from './save.service';
 import { Ritual } from './rituals.data';
+import {
+  LEVELS_PER_FOUNDATION,
+  PLACES_FOR,
+  SHELF_SPACE,
+  SPACE_PER_MASTERY,
+  STORES,
+  Store,
+  StoreId,
+  WARD_ESSENCE,
+  WARD_SECONDS,
+  levelToHold,
+  storePrice,
+  storeSpace,
+} from './storage.data';
+import { NO_STORES, StorageData, StorageService } from './storage.service';
 import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
 import { formatTime } from './time.pipe';
@@ -137,6 +158,7 @@ interface SaveData {
   familiars: FamiliarData;
   perks: PerkData;
   wayfaring: WayfaringData;
+  storage: StorageData;
   sideTaskId: TaskId | null;
   sideElapsed: number;
 }
@@ -152,7 +174,9 @@ export interface AwayReport {
   seconds: number;
   mana: number;
   /** The other resources, the most valuable first. */
-  materials: { name: string; gained: number }[];
+  materials: { name: string; gained: number; full: boolean }[];
+  /** Whether the player came back to a full mana cistern. */
+  manaFull: boolean;
   levels: { name: string; from: number; to: number }[];
   chapters: number;
   /** The names of the familiars that the player found. */
@@ -195,6 +219,9 @@ const AWAY_SECONDS = 5 * 60;
 const QUEUE_PLACES = 3;
 const MAX_DEED_LINES = 3;
 
+/** A save from before stores existed gets a cistern that takes at least this long to fill. */
+const FIRST_CISTERN_SECONDS = 4 * 3_600;
+
 const START_AMOUNTS = zeroForEach(RESOURCES);
 const START_OWNED = zeroForEach(UPGRADES);
 const START_XP = zeroForEach(SKILLS);
@@ -221,6 +248,7 @@ export class GameService {
   private readonly familiars = inject(FamiliarService);
   private readonly perks = inject(PerkService);
   private readonly wayfaring = inject(WayfaringService);
+  private readonly storage = inject(StorageService);
   private readonly challenges = inject(ChallengeService);
   private readonly celebrations = inject(CelebrationService);
 
@@ -378,6 +406,7 @@ export class GameService {
       steadiness: 1,
       itemDiscount: 1,
       researchDiscount: 1,
+      storage: 1,
     };
     const add = ({ id, amount }: Bonus) => (totals[id] += amount);
     for (const research of this.research) add(this.researchBonus(research));
@@ -404,6 +433,23 @@ export class GameService {
     totals.herbalism *= effects.herbalism;
     totals.buildings *= effects.buildings;
     return totals;
+  });
+
+  /** How much more every store holds with research, enchantments and the Full shelves perk. */
+  readonly spaceBonus = computed(
+    () => this.multipliers().storage * (this.perks.has('fullShelves') ? SHELF_SPACE : 1),
+  );
+  /** The most of each resource that fits. The player can have more, but can't make more. */
+  readonly caps = computed(() => {
+    const spaces = Object.fromEntries(
+      STORES.map((store) => [store.id, this.space(store)]),
+    ) as Record<StoreId, number>;
+    return Object.fromEntries(
+      PLACES_FOR.map(({ id, store, material }) => {
+        const mastery = material ? this.mastery.level(material) : 0;
+        return [id, Math.floor(spaces[store] * (1 + SPACE_PER_MASTERY * mastery))];
+      }),
+    ) as Record<ResourceId, number>;
   });
 
   /** How much of each resource the player's upgrades and buildings produce each second. */
@@ -493,6 +539,7 @@ export class GameService {
       familiars: this.familiars.save(),
       perks: this.perks.save(),
       wayfaring: this.wayfaring.save(),
+      storage: this.storage.save(),
       sideTaskId: this.chosenSideId(),
       sideElapsed: this.sideElapsed(),
     };
@@ -642,7 +689,7 @@ export class GameService {
     } else {
       const id = gift.kind === 'mana' ? 'mana' : gift.produces;
       const amount = gift.amount * factor;
-      this.make({ [id]: amount });
+      this.receive({ [id]: amount });
       text = `+${describeAmounts({ [id]: amount })}`;
     }
     this.addLog(`A wandering wisp brings you ${text}.`);
@@ -746,7 +793,7 @@ export class GameService {
         }
       }
     }
-    this.make(finds);
+    this.receive(finds);
     return describeAmounts(finds) || 'nothing but a story';
   }
 
@@ -754,6 +801,8 @@ export class GameService {
   private applyUnlocks(): void {
     this.xp.update((xp) => atLeast(xp, this.startXp()));
     this.ranks.update((ranks) => atLeast(ranks, this.prestige.unlocks().keptNotes));
+    const foundations = LEVELS_PER_FOUNDATION * this.prestige.unlocks().foundations;
+    this.storage.raiseTo(atLeast(NO_STORES, foundations));
   }
 
   /** Sets back only what belongs to one run. */
@@ -761,6 +810,7 @@ export class GameService {
     this.amounts.set(START_AMOUNTS);
     this.owned.set(START_OWNED);
     this.empowered.set(START_OWNED);
+    this.storage.load(null);
     this.setActive(null);
     this.chosenSideId.set(null);
     this.sideElapsed.set(0);
@@ -834,6 +884,88 @@ export class GameService {
     return listAmounts(cost).every(({ id, amount }) => this.amounts()[id] >= amount);
   }
 
+  /** What a store holds, with bonuses, now or after some more levels. Mastery comes on top. */
+  space(store: Store, more = 0): number {
+    const level = this.storage.levels()[store.id] + more;
+    return storeSpace(store, level) * this.spaceBonus() * this.storage.wardFactor();
+  }
+
+  /** Whether no more of a resource fits. */
+  isFull(id: ResourceId): boolean {
+    return this.amounts()[id] >= this.caps()[id];
+  }
+
+  /** The highest tier of a family that the player can both gather and use another skill on. */
+  private bestTier(family: Family, skill: SkillId): Tier {
+    const level = Math.min(this.levels()[family.skill].level, this.levels()[skill].level);
+    const reached = TIERS.filter(
+      (tier) => tier <= this.maxTier() && TIER_LEVELS[tier - 1] <= level,
+    );
+    return reached.at(-1) ?? 1;
+  }
+
+  /**
+   * What the next level of a store costs. Every store is built from what it holds, so the price
+   * always fits in it. Each level asks for a higher tier, as far as the player can process it.
+   */
+  storeCost(store: Store): Amounts {
+    const level = this.storage.levels()[store.id];
+    const price = storePrice(store, level);
+    if (store.id === 'mana') return { mana: price };
+    const family = FAMILIES.find(({ id }) => id === store.id);
+    if (!family) return { feyDew: price, amber: price, roughGems: price };
+    const tier = Math.min(level + 1, this.bestTier(family, 'processing')) as Tier;
+    return { [processedId(family, tier)]: price };
+  }
+
+  /** Makes a store one level bigger. */
+  expand(store: Store): void {
+    const cost = this.storeCost(store);
+    if (!this.pay(cost)) return;
+    this.storage.raise(store.id);
+    this.totals.count('bought');
+    const level = this.storage.levels()[store.id];
+    this.addLog(`Built: ${store.name} ${level} for ${describeAmounts(cost)}.`);
+  }
+
+  readonly wardCost = computed<Amounts>(() => {
+    const wood = FAMILIES.find(({ id }) => id === 'wood')!;
+    return { [essenceId(wood, this.bestTier(wood, 'refining'))]: WARD_ESSENCE };
+  });
+
+  /** Makes every store hold more for a while. */
+  wardStores(): void {
+    if (!this.storage.canWard() || !this.pay(this.wardCost())) return;
+    this.storage.ward();
+    this.addLog(`You ward the stores. They hold twice as much for ${WARD_SECONDS / 3_600} hours.`);
+  }
+
+  /**
+   * Gives a save from before stores existed some that suit how far the player is: big enough for
+   * the next of everything that they already buy.
+   */
+  private buildFirstStores(): void {
+    const needs: Amounts = { mana: (this.upgradeRates().mana ?? 0) * FIRST_CISTERN_SECONDS };
+    const costs = [
+      ...UPGRADES.filter(({ id }) => this.owned()[id] > 0).map((upgrade) => this.cost(upgrade)),
+      ...this.research.map((research) => this.researchCost(research) ?? {}),
+      ...this.nextItems().map((item) => this.craftCost(item)),
+    ];
+    for (const { id, amount } of costs.flatMap(listAmounts)) {
+      needs[id] = Math.max(needs[id] ?? 0, amount);
+    }
+    const levels = { ...NO_STORES };
+    for (const { id, store: storeId } of PLACES_FOR) {
+      const store = STORES.find((each) => each.id === storeId)!;
+      levels[storeId] = Math.max(levels[storeId], levelToHold(store, needs[id] ?? 0));
+    }
+    // One level for each tier, like the price asks for.
+    for (const family of FAMILIES) {
+      levels[family.id] = Math.max(levels[family.id], this.bestTier(family, 'processing') - 1);
+    }
+    this.storage.raiseTo(levels);
+  }
+
   /** Buys Magic upgrades by itself, once the player has earned that, when they are cheap. */
   private autoBuy(): void {
     const { autoBuy, effects } = this.prestige;
@@ -900,9 +1032,15 @@ export class GameService {
     return action.producesAmount * (action.boostedBy ? this.multipliers()[action.boostedBy] : 1);
   }
 
-  /** Does an action a number of times, or as many as the player can afford if that is fewer. */
+  /**
+   * Does an action a number of times. It stops when the player can't afford more, or when the store
+   * is full, so that no herbs go to waste.
+   */
   do(action: Action, times = 1): void {
-    const count = Math.min(times, this.affordableTimes(action.cost));
+    const { produces } = action;
+    const room = Math.max(0, this.caps()[produces] - this.amounts()[produces]);
+    const useful = Math.ceil(room / this.actionOutput(action));
+    const count = Math.min(times, this.affordableTimes(action.cost), useful);
     if (count === 0) return;
 
     const cost = scaleAmounts(action.cost, count);
@@ -1321,6 +1459,9 @@ export class GameService {
     this.repeatQueue.set(data.repeatQueue === true);
     this.queuePaused.set(data.queuePaused === true);
 
+    this.storage.load(data.storage);
+    if (!data.storage) this.buildFirstStores();
+
     // Saves from before the game kept totals start from what they must have made, at least.
     this.totals.totals.set(
       data.totals ? readNumbers(START_TOTALS, data.totals) : this.estimateTotals(),
@@ -1367,12 +1508,14 @@ export class GameService {
       .sort((a, b) => (b.tier ?? Infinity) - (a.tier ?? Infinity) || 0)
       .map(({ id, name }) => ({
         name,
+        full: this.isFull(id),
         gained: Math.floor(this.amounts()[id]) - Math.floor(left.amounts[id]),
       }))
       .filter(({ gained }) => gained > 0);
     this.awayReport.set({
       seconds,
       mana: Math.floor(this.totals.totals().mana - left.manaMade),
+      manaFull: this.isFull('mana'),
       materials,
       levels: this.skills
         .map(({ id, name }) => ({
@@ -1505,7 +1648,7 @@ export class GameService {
     }
   }
 
-  /** Plays through some time, stopping whenever the player recalls a level or a ritual ends. */
+  /** Plays through some time, stopping whenever the player recalls a level, or a ritual or the ward ends. */
   private advance(seconds: number): void {
     this.wisps.pass(seconds);
     for (const { id, name, picture } of this.wayfaring.pass(seconds)) {
@@ -1515,10 +1658,13 @@ export class GameService {
     let left = seconds;
     do {
       // Never less than a millisecond, so that rounding can't make this go on for ever.
-      const step = Math.min(left, Math.max(0.001, this.prestige.secondsToChange()));
-      this.produce(step);
+      const change = Math.min(this.prestige.secondsToChange(), this.storage.secondsToChange());
+      const step = Math.min(left, Math.max(0.001, change));
+      const produced = this.produce(step);
       this.work(step);
       this.workAside(step);
+      this.putAway(produced);
+      this.storage.pass(step);
       this.prestige.pass(step);
       left -= step;
     } while (left > 0);
@@ -1723,10 +1869,29 @@ export class GameService {
     }
   }
 
-  private produce(seconds: number): void {
+  /**
+   * Makes what the upgrades and buildings produce, and returns it. It can be more than fits, so
+   * that the tasks can use some of it first. putAway() then takes off what is too much.
+   */
+  private produce(seconds: number): Amounts {
     const made: Amounts = {};
     for (const { id, amount } of listAmounts(this.upgradeRates())) made[id] = amount * seconds;
-    this.make(made);
+    this.receive(made);
+    return made;
+  }
+
+  /** Throws away what doesn't fit of some resources that were just produced, and nothing else. */
+  private putAway(produced: Amounts): void {
+    const caps = this.caps();
+    this.amounts.update((amounts) => {
+      const next = { ...amounts };
+      for (const { id, amount } of listAmounts(produced)) {
+        // An older save can hold more than fits. That stays, so only the new part can go.
+        const before = Math.max(0, amounts[id] - amount);
+        next[id] = Math.max(before, Math.min(caps[id], amounts[id]));
+      }
+      return next;
+    });
   }
 
   /** How many times over the player could pay a cost. Something free gives Infinity. */
@@ -1752,10 +1917,24 @@ export class GameService {
     });
   }
 
-  /** Adds resources that the player has just made, and counts them. */
+  /**
+   * Adds resources that the player has just made, as far as they fit. The totals count all of them,
+   * so a full store never holds up the story or the glyphs.
+   */
   private make(made: Amounts): void {
-    this.add(made);
+    const caps = this.caps();
+    const fitting: Amounts = {};
+    for (const { id, amount } of listAmounts(made)) {
+      fitting[id] = Math.min(amount, Math.max(0, caps[id] - this.amounts()[id]));
+    }
+    this.add(fitting);
     this.totals.countMade(made);
+  }
+
+  /** Adds resources and counts them, even if they don't fit. Gifts and finds are never lost. */
+  private receive(given: Amounts): void {
+    this.add(given);
+    this.totals.countMade(given);
   }
 
   /** Shows good news on the screen, unless the player wasn't there when it happened. */

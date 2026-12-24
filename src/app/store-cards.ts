@@ -1,0 +1,80 @@
+import { Component, computed, inject } from '@angular/core';
+import { AmountPipe } from './amount.pipe';
+import { Cost } from './cost';
+import { GameService } from './game.service';
+import { STORES, WARD_SECONDS } from './storage.data';
+import { StorageService } from './storage.service';
+import { TimePipe } from './time.pipe';
+
+/** The Stores area of the Buildings tab: a card for each store, and the ward. */
+@Component({
+  imports: [AmountPipe, Cost, TimePipe],
+  selector: 'app-store-cards',
+  template: `
+    <p class="hint">
+      Anything you make that doesn’t fit in its store is lost. Tasks carry on all the same, and you
+      still get their XP, mastery and rare finds.
+    </p>
+    <div class="cards">
+      @for (store of stores; track store.id) {
+        @let cost = game.storeCost(store);
+        <button
+          type="button"
+          class="card"
+          [disabled]="!game.canAfford(cost)"
+          (click)="game.expand(store)"
+        >
+          <span class="card-name">{{ store.name }} ({{ storage.levels()[store.id] }})</span>
+          <span> Holds {{ game.space(store) | amount }} {{ store.holds }} </span>
+          <span class="bonus">Next: {{ game.space(store, 1) | amount }}</span>
+          <app-cost [cost]="cost" />
+        </button>
+      }
+    </div>
+
+    <h2>Ward</h2>
+    <p class="hint">
+      @if (storage.wardSeconds() > 0) {
+        Your stores hold twice as much for another {{ storage.wardSeconds() | time }}.
+      } @else {
+        A ward is handy before a long time away.
+      }
+      What you have when it ends is still yours, even if it’s more than fits.
+    </p>
+    <div class="cards">
+      <button
+        type="button"
+        class="card"
+        [class.active]="storage.wardSeconds() > 0"
+        [disabled]="!storage.canWard() || !game.canAfford(game.wardCost())"
+        (click)="game.wardStores()"
+      >
+        <span class="card-name">Ward the stores</span>
+        <span>Everything holds twice as much for {{ hours }} hours</span>
+        @if (storage.canWard()) {
+          <app-cost [cost]="game.wardCost()" />
+        } @else {
+          <span>A ward can’t last more than a day</span>
+        }
+      </button>
+    </div>
+    <h2>More space</h2>
+    <p class="hint">{{ others() }}</p>
+  `,
+})
+export class StoreCards {
+  protected readonly game = inject(GameService);
+  protected readonly storage = inject(StorageService);
+  protected readonly stores = STORES;
+  protected readonly hours = WARD_SECONDS / 3_600;
+
+  /** The other ways to fit more in, and what they add up to now. */
+  protected readonly others = computed(() => {
+    const percent = Math.round((this.game.spaceBonus() - 1) * 100);
+    return (
+      `Storekeeping research, the Holding enchantment and the Full shelves perk make every store ` +
+      `hold more. Together they give +${percent}% now. Mastery adds 2% a level for that material ` +
+      `and what you make from it.`
+    );
+  });
+}

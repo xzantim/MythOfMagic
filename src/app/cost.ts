@@ -8,7 +8,7 @@ const LINES_SHOWN = 5;
 
 /**
  * Shows a cost, one resource per line. A resource that the player is short of is marked, and shows
- * how much they have: 3 / 20 Oak planks. A long list keeps only the first few and what is short.
+ * how much they have: 3 / 20 Oak planks. It also says so when the price doesn't fit in their store. A long list keeps only the first few and what is short.
  */
 @Component({
   imports: [AmountPipe],
@@ -35,6 +35,9 @@ const LINES_SHOWN = 5;
       <span [class.short]="have < line.amount">
         {{ have < line.amount ? (have | amount) + ' / ' : '' }}{{ line.amount | amount }}
         {{ line.name }}
+        @if (have < line.amount && line.amount > game.caps()[line.id]) {
+          <span>Needs a bigger store (holds {{ game.caps()[line.id] | amount }})</span>
+        }
       </span>
     }
     @if (hidden() > 0) {

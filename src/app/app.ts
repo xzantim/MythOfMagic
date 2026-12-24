@@ -95,6 +95,12 @@ export class App {
       const candles = Math.floor(this.prestige.candles());
       parts.push(`Candles: ${candles}/${this.prestige.maxCandles()}`);
     }
+    // Older tiers and rare materials are often full without being needed, so they don't count.
+    const full = this.groups()
+      .filter(({ id }) => id !== 'rare')
+      .flatMap(({ resources }) => resources)
+      .filter(({ id }) => this.game.isFull(id)).length;
+    if (full > 0) parts.push(`${full} ${full === 1 ? 'material' : 'materials'} full`);
     return parts.join(' · ') || 'Resources';
   });
 

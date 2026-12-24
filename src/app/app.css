@@ -138,9 +138,17 @@ aside {
   border-right: 1px solid var(--line);
 }
 
+.cap,
 .rate {
   color: var(--muted);
+}
+
+.rate {
   text-align: right;
+}
+
+.rate.risky {
+  color: var(--warning);
 }
 
 summary {

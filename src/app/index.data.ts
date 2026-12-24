@@ -1,5 +1,12 @@
 export type UnlockId =
-  'studies' | 'memory' | 'headStart' | 'wideArms' | 'keptNotes' | 'secondPact' | 'extraCandle';
+  | 'studies'
+  | 'memory'
+  | 'headStart'
+  | 'wideArms'
+  | 'keptNotes'
+  | 'secondPact'
+  | 'extraCandle'
+  | 'foundations';
 
 /** Something to buy with folios in the Index. It lasts for ever, through every rewriting. */
 export interface Unlock {
@@ -44,6 +51,12 @@ export const UNLOCKS: Unlock[] = [
     name: 'Kept notes',
     description: 'Start every telling with one more rank in all research',
     costs: [4, 6, 8],
+  },
+  {
+    id: 'foundations',
+    name: 'Deep foundations',
+    description: 'Start every telling with all your stores two levels bigger',
+    costs: [3, 5, 7],
   },
   {
     id: 'memory',

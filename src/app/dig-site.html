@@ -1,5 +1,8 @@
-<div class="level">
-  <h2>Archaeology: level {{ archaeology.level() }}</h2>
+<div class="skill">
+  <app-picture class="well" of="shards" />
+  <div>
+    <h2>Archaeology: level {{ archaeology.level() }}</h2>
+  </div>
   @if (archaeology.level() < maxLevel) {
     <progress
       aria-label="Archaeology progress to the next level"
@@ -189,7 +192,10 @@
           [disabled]="rank === deviceRanks || !game.canAfford(cost)"
           (click)="game.mend(device)"
         >
-          <span class="card-name">{{ device.name }} ({{ rank }}/{{ deviceRanks }})</span>
+          <span class="card-top">
+            <app-picture class="well" [of]="device.id" />
+            <span class="card-name">{{ device.name }} ({{ rank }}/{{ deviceRanks }})</span>
+          </span>
           <span>{{ device.description }}</span>
           <span class="bonus">
             +{{ device.step | percent }} {{ device.text }} for each rank, for good
@@ -201,7 +207,10 @@
         </button>
       } @else {
         <button type="button" class="card plan" (click)="openCrafting()">
-          <span class="card-name">{{ plan.name }}</span>
+          <span class="card-top">
+            <app-picture class="well" [of]="plan.ruin.blueprint" />
+            <span class="card-name">{{ plan.name }}</span>
+          </span>
           <span>{{ plan.description }}</span>
           <span class="bonus">Ancient equipment</span>
           <span>Tap to go to Crafting</span>

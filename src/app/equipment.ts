@@ -8,6 +8,7 @@ import { GameService } from './game.service';
 import { WayfaringService } from './wayfaring.service';
 import { Switch } from './switch';
 import { EquipmentArea, ViewState } from './view-state';
+import { PictureComponent } from './picture';
 
 /** Some items under one heading, or a hint if there are none. */
 interface ItemGroup {
@@ -18,7 +19,7 @@ interface ItemGroup {
 
 /** The Equipment tab. It has three areas: what the player wears, the Crafting bench and the familiars. */
 @Component({
-  imports: [Crafting, FamiliarList, PercentPipe, Switch],
+  imports: [Crafting, FamiliarList, PercentPipe, PictureComponent, Switch],
   selector: 'app-equipment',
   templateUrl: './equipment.html',
 })

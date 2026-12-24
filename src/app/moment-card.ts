@@ -16,7 +16,9 @@ import { Moment } from './moments.data';
       border-color: var(--bonus);
       border-radius: 999px;
       background: var(--chosen);
-      box-shadow: 0 2px 12px #000a;
+      box-shadow:
+        inset 0 1px 0 #ffffff26,
+        0 4px 16px #000000b3;
       font-size: 0.875rem;
       animation: arrive 0.4s ease-out;
     }
@@ -32,11 +34,12 @@ import { Moment } from './moments.data';
       padding: 1.25rem;
       border: 1px solid var(--accent);
       border-radius: var(--radius);
-      background: var(--surface);
+      background: linear-gradient(#f4bd5814, transparent 8rem), var(--surface);
+      box-shadow: 0 12px 48px #000000cc;
       color: var(--text);
     }
     dialog::backdrop {
-      background: #000a;
+      background: #060c12cc;
     }
     .inside,
     .choices {
@@ -48,8 +51,8 @@ import { Moment } from './moments.data';
       margin: 0;
     }
     p:not(.bonus, .risky) {
-      font-family: Georgia, 'Times New Roman', serif;
-      font-size: 1.0625rem;
+      font-family: var(--story-font);
+      font-size: 1.125rem;
       line-height: 1.5;
     }
     .choices button {

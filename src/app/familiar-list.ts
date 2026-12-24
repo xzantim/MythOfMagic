@@ -17,22 +17,35 @@ import { GameService } from './game.service';
   imports: [PercentPipe, WayfaringPanel],
   selector: 'app-familiar-list',
   styles: `
+    /* A round portrait, with a little light behind the animal. */
     .picture {
-      font-size: 2.25rem;
-      line-height: 1.2;
-      /* Turns the emoji gold, to match the rest of the game. */
-      filter: grayscale(1) sepia(1) saturate(2.5) brightness(1.05);
+      display: grid;
+      align-self: center;
+      place-items: center;
+      box-sizing: border-box;
+      width: 4.5rem;
+      height: 4.5rem;
+      margin-bottom: 0.25rem;
+      border: 2px solid var(--edge);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 30%, #5f93a8, var(--chosen) 45%, var(--well));
+      box-shadow: inset 0 -6px 12px #00000080;
+      font-size: 2.375rem;
+      line-height: 1;
     }
-    .unknown {
-      border-style: dashed;
-      color: var(--muted);
-    }
-    .unknown .picture {
-      filter: brightness(0) invert(0.35);
+    .active .picture {
+      border-color: var(--accent);
     }
     div.card {
-      border: 1px dashed var(--line);
+      border: 1px dashed var(--edge);
       border-radius: var(--radius);
+    }
+    .unknown .picture {
+      border-style: dashed;
+      background: var(--well);
+      color: transparent;
+      /* The shape of the animal, and nothing else. */
+      text-shadow: 0 0 #45627a;
     }
     .later {
       color: var(--muted);

@@ -21,8 +21,10 @@ const LOOK_MS = 200;
       padding: 0.75rem 1rem 1rem;
       border: 1px solid var(--accent);
       border-radius: var(--radius);
-      background: var(--surface);
-      box-shadow: 0 4px 24px #000000cc;
+      background: linear-gradient(#f4bd5814, transparent 6rem), var(--raised);
+      box-shadow:
+        inset 0 1px 0 #ffffff26,
+        0 8px 32px #000000d9;
       line-height: 1.4;
     }
     h2,
@@ -30,7 +32,7 @@ const LOOK_MS = 200;
       margin: 0;
     }
     h2 {
-      font-size: 1.0625rem;
+      font-size: 1.25rem;
     }
     [aria-live] {
       display: grid;
@@ -53,6 +55,7 @@ const LOOK_MS = 200;
       padding-inline: 0.5rem;
       border: none;
       background: none;
+      box-shadow: none;
     }
     .buttons button {
       flex: 1;

@@ -20,9 +20,24 @@ export const widthOf = (index: number): number => 3 - 0.2 * index;
       height: auto;
       fill: none;
       stroke: var(--line);
+      overflow: visible;
+    }
+    .glow {
+      stroke: none;
+      fill: url(#waking-glow);
     }
     .drawn {
       stroke: var(--accent);
+      filter: drop-shadow(0 0 3px #f4bd58b3);
+    }
+    /* Small marks between the two outermost circles, like those on a clock. */
+    .marks {
+      stroke: var(--accent);
+      stroke-width: 5;
+      stroke-dasharray: 1 13.53;
+      opacity: 0.75;
+      transform-origin: center;
+      animation: turn 90s linear infinite;
     }
     .next {
       stroke: var(--bonus);
@@ -40,19 +55,42 @@ export const widthOf = (index: number): number => 3 - 0.2 * index;
       fill: var(--accent);
       animation: glow 3s ease-in-out infinite alternate;
     }
+    @keyframes turn {
+      to {
+        rotate: 1turn;
+      }
+    }
     @keyframes glow {
       to {
         opacity: 0.6;
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      .awake {
+      .awake,
+      .marks {
         animation: none;
       }
     }
   `,
   template: `
     <svg [attr.viewBox]="box" role="img" [attr.aria-label]="label()">
+      <defs>
+        <radialGradient id="waking-glow">
+          <stop offset="0" stop-color="#f4bd58" stop-opacity="0.4" />
+          <stop offset="1" stop-color="#f4bd58" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <!-- The more there is, the brighter it gets. -->
+      <circle
+        class="glow"
+        [attr.cx]="middle"
+        [attr.cy]="middle"
+        [attr.r]="middle"
+        [attr.opacity]="0.25 + (0.75 * waking.drawn()) / circles.length"
+      />
+      @if (waking.drawn() > 1) {
+        <circle class="marks" [attr.cx]="middle" [attr.cy]="middle" [attr.r]="marksRadius" />
+      }
       @for (circle of circles; track circle.radius) {
         <circle
           [attr.cx]="middle"
@@ -80,6 +118,7 @@ export class WakingCircles {
   protected readonly waking = inject(WakingService);
   protected readonly box = `0 0 ${SIZE} ${SIZE}`;
   protected readonly middle = MIDDLE;
+  protected readonly marksRadius = WIDEST - STEP / 2;
   protected readonly circles = CIRCLES.map((_, index) => ({
     radius: WIDEST - STEP * index,
     width: widthOf(index),

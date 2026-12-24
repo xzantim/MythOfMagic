@@ -3,23 +3,31 @@ import { AmountPipe } from './amount.pipe';
 import { Resource } from './game.data';
 import { GameService } from './game.service';
 import { NEARLY_FULL } from './storage.data';
+import { PictureComponent } from './picture';
 
 /** One line of the resource list: the name, how much there is, how much fits, and how much comes in. */
 @Component({
-  imports: [AmountPipe],
+  imports: [AmountPipe, PictureComponent],
   selector: 'app-resource-line',
   styles: `
     :host {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto 5.5rem;
-      gap: 0.5rem;
-      padding: 0.25rem 0 0.1875rem;
+      grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
+      gap: 0 0.5rem;
+      align-items: center;
+      padding: 0.3125rem 0;
       font-size: 0.9375rem;
       font-variant-numeric: tabular-nums;
+    }
+    app-picture {
+      grid-row: 1 / 3;
+      width: 1.5rem;
+      height: 1.5rem;
     }
     .cap,
     .rate {
       color: var(--muted);
+      font-size: 0.8125rem;
     }
     .rate {
       text-align: right;
@@ -29,10 +37,11 @@ import { NEARLY_FULL } from './storage.data';
     }
     /* A thin line under the text that shows how full the store is. */
     progress {
-      grid-column: 1 / -1;
+      grid-column: 2 / -1;
       width: 100%;
-      height: 2px;
-      margin-top: -0.375rem;
+      height: 4px;
+      margin-top: 0.1875rem;
+      color: var(--stone-light);
     }
     progress.full {
       color: var(--warning);
@@ -40,6 +49,7 @@ import { NEARLY_FULL } from './storage.data';
   `,
   template: `
     @let rate = game.rate(resource().id);
+    <app-picture [of]="resource().id" />
     <span>{{ resource().name }}</span>
     @let have = game.amounts()[resource().id];
     @let cap = game.caps()[resource().id];

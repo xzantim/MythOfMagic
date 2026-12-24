@@ -25,13 +25,17 @@ import { CelebrationService } from './celebration.service';
       border: 1px solid var(--line);
       border-left: 3px solid var(--accent);
       border-radius: var(--radius);
-      background: var(--raised);
-      box-shadow: 0 4px 16px #000000aa;
+      background: linear-gradient(#ffffff14, transparent), var(--raised);
+      box-shadow: 0 6px 20px #000000b3;
       font-size: 0.875rem;
       animation: arrive 0.35s ease-out;
     }
     strong {
       color: var(--accent);
+      font-family: var(--story-font);
+      font-size: 1.125em;
+      font-variant-numeric: lining-nums;
+      line-height: 1.2;
     }
     p {
       margin: 0.125rem 0 0;
@@ -39,8 +43,10 @@ import { CelebrationService } from './celebration.service';
     .big {
       padding: 0.75rem 1rem;
       border-color: var(--accent);
-      background: linear-gradient(120deg, var(--chosen), var(--surface));
-      box-shadow: 0 0 24px #e2bc5c40;
+      background: linear-gradient(120deg, var(--chosen), var(--surface) 80%);
+      box-shadow:
+        inset 0 1px 0 #ffffff26,
+        0 0 28px #f4bd5859;
       font-size: 1rem;
     }
     /* Each spark starts in the middle and flies off at its own angle. */

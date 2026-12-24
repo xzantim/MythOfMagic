@@ -1,5 +1,26 @@
-h2:not(:first-child) {
-  margin-top: 2rem;
+section {
+  box-sizing: border-box;
+  max-width: 42rem;
+  margin-bottom: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--lift);
+}
+
+h2 {
+  margin-bottom: 0.375rem;
+}
+
+/* Nothing needs room below the last thing in a box. */
+section > :last-child {
+  margin-bottom: 0;
+}
+
+app-switch {
+  display: block;
+  margin-bottom: -1rem;
 }
 
 p {
@@ -15,5 +36,5 @@ p {
 
 .danger {
   border-color: var(--warning);
-  background: #5c1c22;
+  background: #6b2a2a;
 }

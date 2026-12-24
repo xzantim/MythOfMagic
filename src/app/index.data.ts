@@ -1,3 +1,5 @@
+import type { PictureId } from './pictures.data';
+
 export type UnlockId =
   | 'studies'
   | 'memory'
@@ -12,6 +14,8 @@ export type UnlockId =
 export interface Unlock {
   id: UnlockId;
   name: string;
+  /** The drawing beside its name. */
+  picture: PictureId;
   /** What each rank does. */
   description: string;
   /** The folios that each rank costs, starting with rank 1. */
@@ -31,48 +35,56 @@ export const UNLOCKS: Unlock[] = [
   {
     id: 'studies',
     name: 'Studies',
+    picture: 'researchCost',
     description: 'Spend footnotes on bonuses that grow during each telling',
     costs: [8],
   },
   {
     id: 'headStart',
     name: 'Head start',
+    picture: 'xp',
     description: 'Every skill starts 5 levels higher: at 5, then 10, and so on up to 25',
     costs: [3, 5, 7, 9, 11],
   },
   {
     id: 'wideArms',
     name: 'Wide arms',
+    picture: 'gathering',
     description: '+25% materials from gathering',
     costs: [4, 6, 8, 10],
   },
   {
     id: 'keptNotes',
     name: 'Kept notes',
+    picture: 'staff5',
     description: 'Start every telling with one more rank in all research',
     costs: [4, 6, 8],
   },
   {
     id: 'foundations',
     name: 'Deep foundations',
+    picture: 'tower4',
     description: 'Start every telling with all your stores two levels bigger',
     costs: [3, 5, 7],
   },
   {
     id: 'memory',
     name: 'Longer memory',
+    picture: 'hourglass',
     description: 'Keep up to 4 more folios from each telling',
     costs: [4, 6, 8, 10],
   },
   {
     id: 'extraCandle',
     name: 'Extra candle',
+    picture: 'lantern',
     description: 'Hold one more candle for rituals',
     costs: [4, 6, 8],
   },
   {
     id: 'secondPact',
     name: 'Second pact',
+    picture: 'ring4',
     description: 'Have pacts with two schools at once',
     costs: [20],
   },

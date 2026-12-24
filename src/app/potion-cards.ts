@@ -8,21 +8,45 @@ import { PotionService } from './potion.service';
 import { Switch } from './switch';
 import { TimePipe } from './time.pipe';
 import { Batch, ViewState } from './view-state';
+import { PictureComponent } from './picture';
 
 /** How many tiers of a potion to choose from. Weaker ones only add clutter. */
 const TIERS_SHOWN = 3;
 
 /** The Potions area of the Magic tab: what is working now, and what the player could use. */
 @Component({
-  imports: [AmountPipe, PercentPipe, Switch, TimePipe],
+  imports: [AmountPipe, PercentPipe, PictureComponent, Switch, TimePipe],
   selector: 'app-potion-cards',
   styles: `
+    /* A shelf with a place for each kind of potion. */
     .working {
-      max-width: 38rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      max-width: 34.5rem;
       margin-bottom: 0.75rem;
     }
-    .working > div + div {
-      margin-top: 0.25rem;
+    .working > div {
+      display: grid;
+      gap: 0.125rem;
+      align-content: start;
+      justify-items: center;
+      padding: 0.625rem 0.375rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--lift);
+      font-size: 0.875rem;
+      line-height: 1.3;
+      text-align: center;
+    }
+    .working .empty {
+      border-style: dashed;
+      background: none;
+      box-shadow: none;
+    }
+    .empty app-picture {
+      filter: grayscale(1) brightness(0.55);
     }
     small {
       color: var(--muted);
@@ -31,15 +55,15 @@ const TIERS_SHOWN = 3;
   template: `
     <div class="working">
       @for (family of families; track family.id) {
-        <div class="fact">
-          @if (potions.active()[family.id]; as active) {
-            <span>
-              {{ names[active.potion.id] }}
-              <small
-                >{{ active.use.name }}, {{ potions.secondsLeft()[family.id]! | time }} left</small
-              >
-            </span>
+        @let active = potions.active()[family.id];
+        <div [class.empty]="!active">
+          <app-picture [of]="active ? active.potion.id : samples[family.id]" />
+          @if (active) {
+            <span>{{ names[active.potion.id] }}</span>
             <span class="bonus">+{{ bonus(active.use, active.potion.tier) | percent }}</span>
+            <small
+              >{{ active.use.name }}, {{ potions.secondsLeft()[family.id]! | time }} left</small
+            >
           } @else {
             <span>{{ kinds[family.id] }}</span>
             <small>none working</small>
@@ -65,7 +89,10 @@ const TIERS_SHOWN = 3;
             [disabled]="isFull"
             (click)="game.usePotion(potion, use, times())"
           >
-            <span class="card-name">{{ names[potion.id] }}</span>
+            <span class="card-top">
+              <app-picture class="well" [of]="potion.id" />
+              <span class="card-name">{{ names[potion.id] }}</span>
+            </span>
             <span>{{ use.name }}</span>
             <span class="bonus">+{{ bonus(use, potion.tier) | percent }} {{ use.text }}</span>
             @if (isFull) {
@@ -95,6 +122,8 @@ export class PotionCards {
   protected readonly bonus = potionBonus;
   protected readonly families = FAMILIES;
   protected readonly kinds = { plants: 'Tonic', wood: 'Oil', metals: 'Tincture' };
+  /** The pictures for the places where no potion is working. */
+  protected readonly samples = { plants: 'tonic1', wood: 'oil1', metals: 'tincture1' } as const;
   protected readonly choices = FAMILIES.map(({ id }) => ({ id, name: `${this.kinds[id]}s` }));
   protected readonly batches: { id: Batch; name: string }[] = [
     { id: '1', name: '×1' },

@@ -1,11 +1,3 @@
-.level {
-  max-width: 34.5rem;
-  margin-bottom: 0.75rem;
-}
-.level h2 {
-  margin-bottom: 0.25rem;
-}
-
 /* The dig and its buttons. No wider than a phone, so the tiles stay close together. */
 .site {
   max-width: 21rem;
@@ -75,8 +67,8 @@ label select {
 .plan {
   border-color: var(--edge);
   background:
-    linear-gradient(#c8b1fb12 1px, transparent 1px) 0 0 / 100% 0.75rem,
-    linear-gradient(90deg, #c8b1fb12 1px, transparent 1px) 0 0 / 0.75rem 100%,
+    linear-gradient(#8fe3c414 1px, transparent 1px) 0 0 / 100% 0.75rem,
+    linear-gradient(90deg, #8fe3c414 1px, transparent 1px) 0 0 / 0.75rem 100%,
     var(--surface);
 }
 .plan.active:disabled {

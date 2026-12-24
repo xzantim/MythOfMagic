@@ -1,4 +1,5 @@
 import { Tier } from './game.data';
+import type { PictureId } from './pictures.data';
 
 /** The highest level and tier before any seal has raised them. */
 export const FIRST_LEVEL_CAP = 99;
@@ -71,6 +72,8 @@ export type BoostId = 'insight' | 'resonance' | 'haste' | 'bounty';
 export interface Boost {
   id: BoostId;
   name: string;
+  /** The drawing beside its name. */
+  picture: PictureId;
   description: string;
   /** What the bonus multiplies by when the player has this many ranks. */
   multiplier: (rank: number) => number;
@@ -81,24 +84,28 @@ export const BOOSTS: Boost[] = [
   {
     id: 'insight',
     name: 'Insight',
+    picture: 'xp',
     description: 'Skill XP ×1.25',
     multiplier: (rank) => 1.25 ** rank,
   },
   {
     id: 'resonance',
     name: 'Resonance',
+    picture: 'magic',
     description: 'Output of Magic, herbs and buildings ×1.5',
     multiplier: (rank) => 1.5 ** rank,
   },
   {
     id: 'haste',
     name: 'Haste',
+    picture: 'taskSpeed',
     description: 'Task speed +10%',
     multiplier: (rank) => 1 + 0.1 * rank,
   },
   {
     id: 'bounty',
     name: 'Bounty',
+    picture: 'gathering',
     description: 'Materials from tasks +10%',
     multiplier: (rank) => 1 + 0.1 * rank,
   },

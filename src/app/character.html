@@ -1,4 +1,4 @@
-<p>
+<p class="standing">
   What you are: <strong>{{ waking.standing() }}</strong>
 </p>
 <div class="columns">
@@ -7,12 +7,12 @@
     <dl>
       @for (skill of game.skills; track skill.id) {
         <div class="fact">
-          <dt>{{ skill.name }}</dt>
+          <dt><app-picture [of]="skill.id" />{{ skill.name }}</dt>
           <dd>Level {{ game.levels()[skill.id].level }}</dd>
         </div>
       }
       <div class="fact">
-        <dt>Archaeology</dt>
+        <dt><app-picture of="shards" />Archaeology</dt>
         <dd>Level {{ archaeology.level() }}</dd>
       </div>
     </dl>
@@ -24,6 +24,7 @@
       @let trait = game.itemBonus(item);
       @let extra = game.enchantmentBonus(item);
       <div class="item">
+        <app-picture class="well" [of]="item.id" />
         <strong>{{ game.itemName(item) }}</strong>
         <span>{{ percent(trait.amount) }} {{ bonusNames[trait.id] }}</span>
         @if (game.itemSecondBonus(item); as second) {
@@ -101,6 +102,7 @@
         @for (upgrade of line.tiers; track upgrade.id) {
           <div class="fact">
             <dt>
+              <app-picture [of]="upgrade.id" />
               {{ count(upgrade) | amount }} × {{ upgrade.name }}
               @if (empowerment(upgrade) > 1) {
                 <span class="bonus">(empowered ×{{ empowerment(upgrade) }})</span>
@@ -122,7 +124,10 @@
       <dl>
         @for (research of studied(); track research.id) {
           <div class="fact">
-            <dt>{{ research.name }} {{ game.ranks()[research.id] }}/{{ research.costs.length }}</dt>
+            <dt>
+              <app-picture [of]="research.bonus.id" />{{ research.name }}
+              {{ game.ranks()[research.id] }}/{{ research.costs.length }}
+            </dt>
             <dd>
               {{ percent(game.researchBonus(research).amount) }} {{ bonusNames[research.bonus.id] }}
             </dd>

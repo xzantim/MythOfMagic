@@ -2,9 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import { ChallengeService } from './challenge.service';
 import { PerkService } from './perk.service';
 import { LEVELS_PER_WISDOM, PERKS } from './perks.data';
+import { PictureComponent } from './picture';
 
 /** The perks, and the wisdom to learn them with. */
 @Component({
+  imports: [PictureComponent],
   selector: 'app-perk-list',
   styles: `
     h2 {
@@ -42,7 +44,10 @@ import { LEVELS_PER_WISDOM, PERKS } from './perks.data';
           [disabled]="!perks.canLearn(perk)"
           (click)="perks.learn(perk)"
         >
-          <span class="card-name">{{ perk.name }}</span>
+          <span class="card-top">
+            <app-picture class="well" [of]="perk.picture" />
+            <span class="card-name">{{ perk.name }}</span>
+          </span>
           <span>{{ perk.description }}</span>
           <span class="bonus">{{ learned ? 'Learned' : perk.cost + ' wisdom' }}</span>
         </button>

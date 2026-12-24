@@ -31,24 +31,28 @@ import { WakingSummary } from './waking-summary';
   selector: 'app-story',
   styles: `
     article {
-      max-width: 38rem;
-      /* Room for the tutorial's ring, without moving the text. */
-      margin: 0 -0.5rem 1.5rem;
-      padding: 0.25rem 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    article h2 {
+      font-size: 1.5rem;
     }
     p {
       margin: 0 0 0.75rem;
-      font-family: Georgia, 'Times New Roman', serif;
-      font-size: 1.0625rem;
-      line-height: 1.6;
     }
     details {
       max-width: 38rem;
       border-top: 1px solid var(--line);
     }
+    details p {
+      font-family: var(--story-font);
+      font-size: 1.125rem;
+      line-height: 1.55;
+    }
     summary {
       min-height: 44px;
       align-content: center;
+      font-family: var(--story-font);
+      font-size: 1.125rem;
       cursor: pointer;
     }
     .totals {
@@ -75,7 +79,7 @@ import { WakingSummary } from './waking-summary';
     } @else {
       <app-waking-summary data-tour="waking" />
       @let newest = chapters()[0];
-      <article data-tour="chapter">
+      <article class="page" data-tour="chapter">
         <h2>{{ newest.title }}</h2>
         @for (paragraph of newest.text; track $index) {
           <p>{{ paragraph }}</p>

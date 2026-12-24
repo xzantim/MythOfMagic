@@ -17,13 +17,15 @@ import { WakingService } from './waking.service';
     }
     section {
       display: grid;
-      grid-template-columns: 5.5rem minmax(0, 1fr);
-      gap: 0.75rem;
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      gap: 1rem;
       align-items: center;
       padding: 0.75rem;
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      background: var(--surface);
+      background:
+        radial-gradient(circle at 4.25rem 50%, #f4bd5826, transparent 9rem), var(--surface);
+      box-shadow: var(--lift);
     }
     h2,
     p {

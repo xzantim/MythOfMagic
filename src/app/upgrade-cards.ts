@@ -6,6 +6,7 @@ import { GameService } from './game.service';
 import { OlderTiers, newestFirst } from './older-tiers';
 import { Switch } from './switch';
 import { BuyAmount, ViewState } from './view-state';
+import { PictureComponent } from './picture';
 
 /** How many upgrades show before the older ones are folded away. */
 const UPGRADES_SHOWN = 6;
@@ -14,7 +15,7 @@ const READY_SHOWN = 4;
 
 /** A card for each upgrade in a list, and for each one that is ready to empower. The Magic and Buildings tabs both use it. */
 @Component({
-  imports: [AmountPipe, Cost, OlderTiers, Switch],
+  imports: [AmountPipe, Cost, OlderTiers, PictureComponent, Switch],
   selector: 'app-upgrade-cards',
   template: `
     @if (ready().length > 0) {
@@ -38,7 +39,10 @@ const READY_SHOWN = 4;
             [disabled]="!game.canAfford(next.cost)"
             (click)="game.empower(upgrade)"
           >
-            <span class="card-name">Empower {{ upgrade.name }}</span>
+            <span class="card-top">
+              <app-picture class="well" [of]="upgrade.id" />
+              <span class="card-name">Empower {{ upgrade.name }}</span>
+            </span>
             <span>All {{ game.owned()[upgrade.id] }} make twice as much</span>
             <app-cost [cost]="next.cost" />
           </button>
@@ -62,7 +66,10 @@ const READY_SHOWN = 4;
           [disabled]="!game.canAfford(plan.cost)"
           (click)="game.buy(upgrade, wanted(upgrade))"
         >
-          <span class="card-name">{{ upgrade.name }} ({{ game.owned()[upgrade.id] }})</span>
+          <span class="card-top">
+            <app-picture class="well" [of]="upgrade.id" />
+            <span class="card-name">{{ upgrade.name }} ({{ game.owned()[upgrade.id] }})</span>
+          </span>
           <span>+{{ game.output(upgrade) | amount }} {{ names[upgrade.produces] }}/s each</span>
           @if (view.buyAmount() !== '1') {
             <span class="bonus">

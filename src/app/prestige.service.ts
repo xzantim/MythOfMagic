@@ -4,6 +4,7 @@ import { ArchaeologyService } from './archaeology.service';
 import { CHALLENGES, CHALLENGES_CHAPTER, CHALLENGE_LEVEL, ChallengeId } from './challenges.data';
 import { ChallengeRanks, ChallengeService, SavedChallenges } from './challenge.service';
 import { DEEDS, Deed } from './deeds.data';
+import { DreamService } from './dream.service';
 import { FamiliarService } from './familiar.service';
 import { FeedbackService } from './feedback.service';
 import { GuildService } from './guild.service';
@@ -150,6 +151,7 @@ export class PrestigeService {
   private readonly waking = inject(WakingService);
   private readonly potions = inject(PotionService);
   private readonly archaeology = inject(ArchaeologyService);
+  private readonly dreams = inject(DreamService);
   private readonly wayfaring = inject(WayfaringService);
   private readonly momentum = inject(MomentumService);
   private readonly lore = inject(LoreService);
@@ -385,6 +387,7 @@ export class PrestigeService {
       { name: 'Familiars on trips', effects: this.awayEffects() },
       ...this.waking.effectSources(),
       ...this.archaeology.effectSources(),
+      ...this.dreams.effectSources(),
       ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ name, reward }) => ({
         name: `${name} path, finished`,
         effects: reward,

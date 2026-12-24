@@ -217,6 +217,15 @@ export const TITLES: Title[] = [
     have: ({ spellsKnown }) => spellsKnown,
   },
   {
+    id: 'dreams',
+    name: 'Guardian of Quiet Nights',
+    description: 'See off all nine bad dreams',
+    effects: { rareFinds: 1.1 },
+    rewardText: '+10% chance of rare finds',
+    goal: 9,
+    have: ({ dreamsBeaten }) => dreamsBeaten,
+  },
+  {
     id: 'undaunted',
     name: 'The Undaunted',
     description: 'Finish 30 challenge ranks in total',

@@ -9,6 +9,8 @@ export interface DeedState {
   makersDone: number;
   /** How many spells the player has discovered. */
   spellsKnown: number;
+  /** How many of the bad dreams the player has seen off. */
+  dreamsBeaten: number;
   /** How many challenges have given all of their lasting reward. */
   challengesDone: number;
   /** All the finished ranks of all the challenges together. */
@@ -129,6 +131,7 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('brew1', 'Shake well', 'Brew a potion', 1, total('brewed'), 'alchemy', 2, 'potions brewed'),
   earlyDeed('carve1', 'A straight line', 'Carve a rune', 1, total('carved'), 'runecrafting', 2, 'runes carved'),
   earlyDeed('spell1', 'Sounding it out', 'Discover a spell', 1, ({ spellsKnown }) => spellsKnown, 'runecrafting', 2, 'runes carved'),
+  earlyDeed('dream1', 'Not afraid of the dark', 'See off a bad dream', 1, ({ dreamsBeaten }) => dreamsBeaten, 'xp', 1, 'skill XP'),
   earlyDeed('research1', 'A first question', 'Complete a rank of research', 1, total('researched'), 'xp', 1, 'skill XP'),
   earlyDeed('circle1', 'Chalk on your knees', 'Draw the first circle of the Waking', 1, ({ circles }) => circles, 'xp', 2, 'skill XP'),
   earlyDeed('every5', 'A bit of everything', 'Reach level 5 in every skill', 5, ({ lowestLevel }) => lowestLevel, 'taskSpeed', 1, 'task speed'),
@@ -254,6 +257,14 @@ export const DEEDS: Deed[] = [
     folios: 3,
     goal: 12,
     have: ({ spellsKnown }) => spellsKnown,
+  },
+  {
+    id: 'dreams5',
+    name: 'Sleeping better',
+    description: 'See off 5 bad dreams',
+    folios: 3,
+    goal: 5,
+    have: ({ dreamsBeaten }) => dreamsBeaten,
   },
   quickDeed('Skimming', 89, 6, 3),
   {

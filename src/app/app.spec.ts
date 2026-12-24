@@ -5,7 +5,10 @@ import { TotalsService } from './totals.service';
 import { VIEW_KEY, ViewState } from './view-state';
 
 describe('App', () => {
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   beforeEach(async () => {
     localStorage.clear();
@@ -46,6 +49,7 @@ describe('App', () => {
   });
 
   it('should craft an item in Crafting and equip it in Equipment', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0); // an ordinary staff, not a fine one
     const fixture = TestBed.createComponent(App);
     const game = TestBed.inject(GameService);
     game.amounts.update((amounts) => ({ ...amounts, mana: 150, plank1: 5, bar1: 1 }));

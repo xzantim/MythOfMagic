@@ -24,6 +24,8 @@ import { DEEDS, DeedState } from './deeds.data';
 import { Helper, Tool } from './dig';
 import { REFILL_SECONDS, SWEEP_CANDLE } from './prestige.data';
 import { FamiliarData, FamiliarService } from './familiar.service';
+import { DreamData, DreamService, Fight } from './dream.service';
+import { DREAMS, DREAM_BOTTLES, keepsakeText } from './dreams.data';
 import { FeedbackService } from './feedback.service';
 import { GuildData, GuildService } from './guild.service';
 import { StrayText } from './lore.data';
@@ -232,6 +234,7 @@ interface SaveData {
   quests: QuestData;
   guilds: GuildData;
   spells: SpellData;
+  dreams: DreamData;
   titles: TitleData;
   visits: VisitData;
   /** From before there were quests. */
@@ -410,6 +413,7 @@ export class GameService {
   private readonly lore = inject(LoreService);
   private readonly moments = inject(MomentService);
   private readonly spells = inject(SpellService);
+  private readonly dreams = inject(DreamService);
 
   /** Whether anyone has ever had the player's help, or been promised it. */
   readonly hasTakenQuest = computed(() => this.quests.active().length + this.quests.finished() > 0);
@@ -556,6 +560,7 @@ export class GameService {
       pathsDone: pathsDone().length,
       makersDone: this.prestige.makersDone().length,
       spellsKnown: this.spells.known().length,
+      dreamsBeaten: this.dreams.beaten().length,
       challengesDone: this.challenges.done().length,
       challengeRanks: this.challenges.total(),
       boostRanks: sum(boosts()),
@@ -859,6 +864,7 @@ export class GameService {
       visits: this.visits.save(),
       momentum: this.momentum.left(),
       spells: this.spells.save(),
+      dreams: this.dreams.save(),
       sides: this.chosenSideIds().map((taskId) => ({
         taskId,
         elapsed: this.sideElapsed()[taskId] ?? 0,
@@ -1051,6 +1057,7 @@ export class GameService {
     this.visits.load(null);
     this.momentum.load(null);
     this.spells.load(null);
+    this.dreams.load(null);
     this.waking.load(null);
     this.archaeology.load(null);
     this.lore.load(null);
@@ -2727,6 +2734,7 @@ export class GameService {
     this.visits.load(data.visits);
     this.momentum.load(data.momentum);
     this.spells.load(data.spells);
+    this.dreams.load(data.dreams);
     this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
@@ -3069,7 +3077,12 @@ export class GameService {
     this.catchingUp = seconds >= AWAY_SECONDS || document.visibilityState === 'hidden';
     this.momentum.isAway.set(this.catchingUp);
     this.advance(seconds);
-    if (!this.catchingUp) this.momentum.pass(seconds);
+    if (!this.catchingUp) {
+      this.momentum.pass(seconds);
+      // A fight stands still while nobody is looking.
+      const ended = this.dreams.pass(seconds);
+      if (ended) this.endFight(ended);
+    }
     // While the page is hidden each tick counts as away, so leave it on until the player looks.
     if (document.visibilityState === 'visible') this.momentum.isAway.set(false);
     this.autoBuy();
@@ -3106,6 +3119,25 @@ export class GameService {
     this.catchingUp = false;
     const isTold = document.visibilityState === 'visible' && this.comeBack(visit);
     if (visit && !isTold) this.celebrateVisit(visit);
+  }
+
+  /** Tells the player how a fight against a bad dream ended. The bottles are only used up if they won. */
+  private endFight({ dream, potion, outcome }: Fight): void {
+    if (outcome === 'lost') {
+      this.addLog(`${dream.name} got the better of you. You haven’t lost anything.`);
+      return;
+    }
+    if (potion) this.pay({ [potion]: DREAM_BOTTLES });
+    this.momentum.add('dream');
+    const { name } = dream.keepsake;
+    const reward = keepsakeText(dream, this.dreams.winsOver(dream));
+    if (this.dreams.winsOver(dream) > 1) {
+      this.addLog(`You’ve seen off ${dream.name} again. ${name} now gives ${reward}.`);
+    } else {
+      const count = `That makes ${this.dreams.beaten().length} of ${DREAMS.length}`;
+      this.addLog(`You’ve seen off ${dream.name}. ${count}. ${name} is yours (${reward}).`);
+    }
+    this.celebrate('dream', `You’ve seen off ${dream.name}`, `${name}: ${reward}.`, true);
   }
 
   /** Tells the player about the texts that turned up while they were doing something else. */

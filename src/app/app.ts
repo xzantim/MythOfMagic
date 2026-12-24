@@ -9,6 +9,7 @@ import { Cost } from './cost';
 import { Equipment } from './equipment';
 import { ExamineCard } from './examine-card';
 import { Explore } from './explore';
+import { DreamService } from './dream.service';
 import { FamiliarService } from './familiar.service';
 import { FloatingNotes } from './floating-notes';
 import { BONUS_NAMES, RESOURCE_NAMES } from './game.data';
@@ -94,6 +95,7 @@ export class App {
   private readonly prestige = inject(PrestigeService);
   protected readonly familiars = inject(FamiliarService);
   private readonly wayfaring = inject(WayfaringService);
+  protected readonly dreams = inject(DreamService);
   private readonly planner = inject(QuestPlanner);
   private readonly guildPlanner = inject(GuildPlanner);
   /** Only so that it exists on every tab, because a spell can cast itself. */
@@ -151,7 +153,7 @@ export class App {
     }
     if (tab === 'Explore') {
       const isReady = this.planner.ready().length > 0 || this.guildPlanner.isReady();
-      return this.wayfaring.waiting().length > 0 || isReady;
+      return this.wayfaring.waiting().length > 0 || isReady || this.dreams.hasNew();
     }
     return tab === 'Equipment' && this.familiars.hasNew();
   }

@@ -1,5 +1,11 @@
 import { Component, computed, input } from '@angular/core';
-import { PictureId, partsOf, pictureOf } from './pictures.data';
+import { Part, PictureId, partsOf, pictureOf } from './pictures.data';
+
+/** The parts of a drawing, and the colour to paint them in. */
+export interface Drawing {
+  tint: string;
+  parts: Part[];
+}
 
 /**
  * The small drawing that belongs to something in the game, such as <app-picture of="log3" />. The
@@ -72,15 +78,20 @@ import { PictureId, partsOf, pictureOf } from './pictures.data';
   `,
   template: `
     <svg viewBox="0 0 48 48" aria-hidden="true">
-      @for (part of parts(); track $index) {
+      @for (part of drawing().parts; track $index) {
         <path [attr.class]="part[0]" [attr.d]="part[1]" />
       }
     </svg>
   `,
-  host: { '[style.--tint]': 'picture().tint' },
+  host: { '[style.--tint]': 'drawing().tint' },
 })
 export class PictureComponent {
-  readonly of = input.required<PictureId>();
-  protected readonly picture = computed(() => pictureOf(this.of()));
-  protected readonly parts = computed(() => partsOf(this.picture().shape));
+  /** An id, or a drawing that isn't in pictures.data.ts. */
+  readonly of = input.required<PictureId | Drawing>();
+  protected readonly drawing = computed<Drawing>(() => {
+    const of = this.of();
+    if (typeof of !== 'string') return of;
+    const { shape, tint } = pictureOf(of);
+    return { tint, parts: partsOf(shape) };
+  });
 }

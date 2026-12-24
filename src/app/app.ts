@@ -135,7 +135,7 @@ export class App {
       const canRead = this.story.hasNew() || this.lore.hasNew();
       return canRead || this.prestige.hasNewDeeds() || canGoOn;
     }
-    if (tab === 'Explore') return this.wayfaring.waiting().length > 0;
+    if (tab === 'Explore') return this.wayfaring.waiting().length > 0 || this.game.readyRequests();
     return tab === 'Equipment' && this.familiars.hasNew();
   }
 

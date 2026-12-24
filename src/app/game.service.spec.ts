@@ -798,6 +798,7 @@ describe('GameService', () => {
       processed: 2 + 5 + 6 + 3,
       refined: 3,
       dug: 0,
+      helped: 0,
       brewed: 0,
       carved: 0,
       inscribed: 0,

@@ -22,6 +22,7 @@ import {
 import { MomentumService } from './momentum.service';
 import { PerkService } from './perk.service';
 import { PotionService } from './potion.service';
+import { QuestService } from './quest.service';
 import { WAX_FACTOR } from './perks.data';
 import { SKILLS, xpForLevel } from './game.data';
 import {
@@ -149,6 +150,7 @@ export class PrestigeService {
   private readonly wayfaring = inject(WayfaringService);
   private readonly momentum = inject(MomentumService);
   private readonly lore = inject(LoreService);
+  private readonly quests = inject(QuestService);
 
   /** How many times the player has started again. */
   readonly rewrites = signal(0);
@@ -363,6 +365,7 @@ export class PrestigeService {
       ...this.ritualEffects(),
       ...this.activePairs(),
       { name: 'Momentum', effects: this.momentum.effects() },
+      { name: 'Quests', effects: this.quests.effects() },
       {
         name: 'Wide arms',
         effects: { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },

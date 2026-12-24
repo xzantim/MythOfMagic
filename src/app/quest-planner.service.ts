@@ -1,0 +1,599 @@
+import { DestroyRef, Injectable, computed, inject } from '@angular/core';
+import { formatAmount } from './amount.pipe';
+import { RUINS, potShards } from './archaeology.data';
+import { ArchaeologyService, inText } from './archaeology.service';
+import { FamiliarService } from './familiar.service';
+import { MAX_FAMILIAR_LEVEL } from './familiars.data';
+import { FeedbackService } from './feedback.service';
+import {
+  Amounts,
+  FAMILIES,
+  RESOURCE_NAMES,
+  ResourceId,
+  SkillId,
+  TIERS,
+  Task,
+  UPGRADES,
+  listAmounts,
+  roundUp,
+  secondId,
+  wordCost,
+} from './game.data';
+import { GameService } from './game.service';
+import { MomentumService } from './momentum.service';
+import { PLACES } from './wayfaring.data';
+import { PrestigeService } from './prestige.service';
+import { ActiveQuest, Goal, QuestService, questOf } from './quest.service';
+import {
+  GoodsForm,
+  MOST_OF_STORE,
+  Need,
+  Quest,
+  REWARD_CANDLES,
+  REWARD_FOOTNOTES,
+  REWARD_GOODS_SECONDS,
+  REWARD_LEADS,
+  REWARD_LEARNING,
+  REWARD_MANA_SECONDS,
+  REWARD_POTS,
+  REWARD_XP_SECONDS,
+  BoonId,
+  boonText,
+  sizeOf,
+} from './quests.data';
+import { STORES } from './storage.data';
+import { TotalsService } from './totals.service';
+import { ViewState } from './view-state';
+import { WayfaringService } from './wayfaring.service';
+
+/** How often the board looks round for changes, in milliseconds. */
+const UPDATE_MS = 1_000;
+/** Mana never comes slower than this in a quest, so that a new player gets a sum worth having. */
+const LEAST_MANA_RATE = 0.5;
+/** Nobody asks for an empowerment that is more than this many upgrades away. */
+const NEARLY_ENOUGH = 5;
+
+/** A finished quest, with what the player got for it. */
+export interface FinishedQuest {
+  quest: Quest;
+  gained: string;
+}
+
+/** Something for the player: what the board says about it, and how to hand it over. */
+interface Reward {
+  text: string;
+  take: () => void;
+}
+
+const MAKING_SKILLS: Partial<Record<GoodsForm, SkillId>> = {
+  essence: 'refining',
+  made: 'processing',
+  potion: 'alchemy',
+  rune: 'runecrafting',
+};
+
+/**
+ * Knows what the player can do, so it decides which quests can go on the board, how much they ask
+ * for, and what they give. QuestService only keeps count.
+ */
+@Injectable({ providedIn: 'root' })
+export class QuestPlanner {
+  private readonly game = inject(GameService);
+  private readonly quests = inject(QuestService);
+  private readonly prestige = inject(PrestigeService);
+  private readonly familiars = inject(FamiliarService);
+  private readonly wayfaring = inject(WayfaringService);
+  private readonly archaeology = inject(ArchaeologyService);
+  private readonly totals = inject(TotalsService);
+  private readonly momentum = inject(MomentumService);
+  private readonly feedback = inject(FeedbackService);
+  private readonly view = inject(ViewState);
+
+  /** The quests that were ready the last time, so that each one makes the news once. */
+  private toldOf: string[] | null = null;
+
+  /** People come with quests once the player has made something, or been seen digging. */
+  readonly isOpen = computed(() => {
+    const { crafted, dug, rewritten } = this.totals.totals();
+    return crafted > 0 || dug > 0 || rewritten > 0;
+  });
+
+  /** The quests on the board, with what they ask for and give now. */
+  readonly offers = computed(() =>
+    this.quests.board().map((id) => {
+      const quest = questOf(id);
+      return { quest, goals: this.goalsOf(quest), reward: this.rewardFor(quest).text };
+    }),
+  );
+
+  /** The ids of the quests that the player can hand in now. */
+  readonly ready = computed(() =>
+    this.quests
+      .active()
+      .filter((active) => this.canFinish(active))
+      .map(({ id }) => id),
+  );
+
+  constructor() {
+    this.update();
+    const timer = setInterval(() => this.update(), UPDATE_MS);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
+
+  /** Keeps the board and the goals in step with the game. */
+  update(): void {
+    if (this.quests.isStale()) this.regrade();
+    if (this.isOpen()) this.fillBoard();
+    this.tellOfReady();
+  }
+
+  private fillBoard(): void {
+    const isFirst = this.quests.board().length + this.quests.done().length === 0;
+    // Something can get in the way while a quest waits, such as a familiar that goes to rest.
+    for (const id of this.quests.board()) {
+      if (!this.isPossible(questOf(id))) this.quests.turnAway(id);
+    }
+    this.quests.fill((quest) => this.isPossible(quest));
+    if (!isFirst || this.quests.board().length === 0) return;
+    const text = 'See Quests on the Explore tab.';
+    this.game.addLog(`People from the valleys have heard about you, and they need help. ${text}`);
+    this.game.celebrate('quest', 'The valleys need your help', text, true);
+  }
+
+  private tellOfReady(): void {
+    const ready = this.ready();
+    const news = this.toldOf ? ready.filter((id) => !this.toldOf!.includes(id)) : [];
+    // Goods can go below what somebody asked for and come back. That's no news.
+    const active = this.quests.active().map(({ id }) => id);
+    const known = (this.toldOf ?? []).filter((id) => active.includes(id));
+    this.toldOf = [...new Set([...known, ...ready])];
+    for (const id of news) {
+      const { title, person } = questOf(id);
+      const text = `Hand it in to ${inText(person.name)} on the Explore tab.`;
+      this.game.addLog(`Quest ready: ${title}. ${text}`);
+      this.game.celebrate('quest', `Quest ready: ${title}`, text);
+    }
+  }
+
+  // --- What the player can do --------------------------------------------------------------------
+
+  /** Whether the player could do all of a quest now, and get something for it. */
+  isPossible({ needs, reward }: Quest): boolean {
+    const isLate = reward === 'candles' || reward === 'footnotes' || reward === 'boon.candles';
+    if (isLate && this.prestige.rewrites() === 0) return false;
+    if (reward === 'familiar' && this.familiars.found().length === 0) return false;
+    return needs.every((need) => this.canDo(need));
+  }
+
+  private canDo(need: Need): boolean {
+    if (this.isBlocked(need)) return false;
+    switch (need.kind) {
+      case 'give':
+        return this.bestGoods(need.family, need.form) !== null;
+      case 'work':
+        return this.bestGoods(need.family, formOf(need.skill)) !== null;
+      case 'train':
+        return this.bestTask(need.skill) !== null;
+      case 'learn': {
+        const research = this.researchOf(need.research);
+        return this.game.ranks()[research.id] > 0 || this.ranksInReach(research) > 0;
+      }
+      case 'research':
+        return (
+          this.game.research.reduce((sum, each) => sum + this.ranksInReach(each), 0) >= need.count
+        );
+      case 'dig':
+        return !need.ruin || this.archaeology.ruins().some(({ id }) => id === need.ruin);
+      case 'trips':
+        return this.familiars.found().length > 0;
+      case 'trip': {
+        const place = PLACES.find(({ id }) => id === need.place)!;
+        return this.familiars.found().length > 0 && this.game.canVisit(place);
+      }
+      case 'ritual':
+        return this.prestige.rewrites() > 0;
+      case 'craft':
+        // Each kind of item counts once, because making a good one can skip those below it.
+        return (
+          this.game.nextItems().filter((item) => this.canPay(this.game.craftCost(item))).length >=
+          need.count
+        );
+      case 'improve':
+        return this.improvementsInReach() >= need.count;
+      case 'enchant':
+        // An item can always get another enchantment, from the first level again.
+        return (
+          this.game.crafted().length > 0 &&
+          this.game.enchantments.some(({ costs }) => this.canPay(costs[0]))
+        );
+      case 'write':
+        return this.game.items.some(
+          (item) =>
+            item.slot !== 'finger' &&
+            this.game.isCrafted(item) &&
+            // Two, so that the player can always change one word for another.
+            this.game.words.filter((word) => this.canPay(wordCost(word, this.game.wordTier(item))))
+              .length >= 2,
+        );
+      case 'empower':
+        return this.empowermentsInReach() >= need.count;
+      case 'store':
+        return STORES.some((store) => this.canPay(this.game.storeCost(store)));
+      case 'drink':
+        return FAMILIES.some(({ id }) => this.bestGoods(id, 'potion') !== null);
+      // The player can do these at any time.
+      case 'mana':
+      case 'buy':
+      case 'sweep':
+      case 'wisps':
+      case 'events':
+        return true;
+    }
+  }
+
+  /** Whether a rule of this telling, or a setting, makes something impossible. */
+  private isBlocked({ kind }: Need): boolean {
+    if (kind === 'trip' || kind === 'trips') return this.familiars.resting();
+    return kind === 'events' && this.view.moments() === 'off';
+  }
+
+  private researchOf(id: string) {
+    return this.game.research.find((each) => each.id === id)!;
+  }
+
+  /** How many more ranks of a research the player could pay for, with materials that they can get. */
+  private ranksInReach({ id, costs }: { id: string; costs: Amounts[] }): number {
+    const next = costs.slice(
+      this.game.ranks()[id as keyof ReturnType<GameService['ranks']>],
+      this.game.maxTier(),
+    );
+    const first = next.findIndex((cost) => !this.canPay(cost));
+    return first === -1 ? next.length : first;
+  }
+
+  /** How many improvements the items that the player wears have left. */
+  private improvementsInReach(): number {
+    return this.game.items
+      .filter((item) => this.game.isEquipped(item))
+      .reduce((sum, item) => {
+        const plan = this.game.planImprovement(item);
+        const left = this.game.maxImprovements() - this.game.improvements()[item.id];
+        return plan && this.canPay(plan.cost) ? sum + left : sum;
+      }, 0);
+  }
+
+  /** How many upgrades and buildings the player could empower now, or after buying a few more. */
+  private empowermentsInReach(): number {
+    return UPGRADES.filter((upgrade) => {
+      const next = this.game.nextEmpowerment(upgrade);
+      if (!next || upgrade.tier > this.game.maxTier()) return false;
+      const isNear = this.game.owned()[upgrade.id] >= next.owned - NEARLY_ENOUGH;
+      return isNear && this.canPay(next.cost) && this.canPay(this.game.cost(upgrade));
+    }).length;
+  }
+
+  /** Whether everything in a price fits in the stores, and is something that the player can get. */
+  private canPay(cost: Amounts): boolean {
+    return listAmounts(cost).every(
+      ({ id, amount }) => amount <= this.game.caps()[id] && this.canGet(id),
+    );
+  }
+
+  private canGet(id: ResourceId): boolean {
+    if (id === 'mana') return true;
+    return this.game.tasks.some(
+      (task) => (task.produces === id || task.rare?.id === id) && this.canWork(task),
+    );
+  }
+
+  /** The tasks that the player has the level for, with the materials that they need. */
+  private readonly workable = computed(() => {
+    const open = this.game.tasks.filter((task) => this.game.isUnlocked(task));
+    const makers = new Map(open.map((task) => [task.produces, task]));
+    const isOpen = (task: Task | undefined): boolean =>
+      !!task &&
+      listAmounts(task.cost ?? {}).every(({ id }) => id === 'mana' || isOpen(makers.get(id)));
+    return new Set(open.filter(isOpen));
+  });
+
+  private canWork(task: Task): boolean {
+    return this.workable().has(task);
+  }
+
+  /** The best tier of some goods that the player can make, or null if they can't make any yet. */
+  private bestGoods(familyId: string, form: GoodsForm): Task | null {
+    return (
+      this.game.tasks
+        .filter((task) => task.family === familyId && isForm(task, form) && this.canWork(task))
+        .sort((a, b) => a.level - b.level)
+        .at(-1) ?? null
+    );
+  }
+
+  /** The highest task of a skill that the player can work on. */
+  private bestTask(skill: SkillId): Task | null {
+    return (
+      this.game.tasks
+        .filter((task) => task.skill === skill && this.canWork(task))
+        .sort((a, b) => a.level - b.level)
+        .at(-1) ?? null
+    );
+  }
+
+  /** How long a loop takes on average, with the time to make what it uses up. */
+  private secondsWithMaterials(task: Task): number {
+    const materials = listAmounts(task.cost ?? {}).filter(({ id }) => id !== 'mana');
+    return materials.reduce((sum, { id, amount }) => {
+      const maker = this.game.tasks.find(({ produces }) => produces === id)!;
+      return sum + (amount * this.secondsWithMaterials(maker)) / this.yieldOf(maker);
+    }, this.game.loopSeconds(task));
+  }
+
+  /** What a loop makes on average. */
+  private yieldOf(task: Task): number {
+    return this.game.successChance(task) * this.game.taskYield(task);
+  }
+
+  // --- What a quest asks for ---------------------------------------------------------------------
+
+  /** What a quest asks of the player now. */
+  goalsOf({ needs }: Quest): Goal[] {
+    return needs.map((need) => this.goalFor(need));
+  }
+
+  private goalFor(need: Need): Goal {
+    const goal = (amount: number, resource?: ResourceId): Goal =>
+      resource ? { amount, done: 0, resource } : { amount, done: 0 };
+    switch (need.kind) {
+      case 'give': {
+        const task = this.bestGoods(need.family, need.form) ?? this.firstGoods(need);
+        const isRare = need.form === 'rare';
+        const loops = (need.minutes * 60) / this.secondsWithMaterials(task);
+        const each = isRare
+          ? this.game.successChance(task) * this.game.rareChance(task)
+          : this.yieldOf(task);
+        const id = isRare ? task.rare!.id : task.produces;
+        const most = this.game.caps()[id] * MOST_OF_STORE;
+        return goal(roundUp(Math.min(loops * each, most)), id);
+      }
+      case 'work': {
+        const wanted = { family: need.family, form: formOf(need.skill) };
+        const task = this.bestGoods(wanted.family, wanted.form) ?? this.firstGoods(wanted);
+        const loops = (need.minutes * 60) / this.secondsWithMaterials(task);
+        return goal(roundUp(loops * this.yieldOf(task)), task.produces);
+      }
+      case 'train':
+        return goal(roundUp(this.xpFor(need.skill, need.minutes * 60)));
+      case 'mana':
+        return goal(roundUp(this.manaRate() * need.minutes * 60));
+      case 'learn': {
+        const research = this.researchOf(need.research);
+        const rank = this.game.ranks()[research.id];
+        // Whoever knows all that they can has done this part already.
+        return goal(rank > 0 && this.ranksInReach(research) === 0 ? rank : rank + 1);
+      }
+      case 'trip':
+      case 'ritual':
+        return goal(1);
+      default:
+        return goal(need.count);
+    }
+  }
+
+  /** The first goods of a kind, for a player who can't make them yet. */
+  private firstGoods({ family, form }: { family: string; form: GoodsForm }): Task {
+    return this.game.tasks.find((task) => task.family === family && isForm(task, form))!;
+  }
+
+  /** The XP that the player's best work in a skill gives in some time. */
+  private xpFor(skill: SkillId, seconds: number): number {
+    const task = this.bestTask(skill) ?? this.game.tasks.find((each) => each.skill === skill)!;
+    return (
+      (seconds / this.secondsWithMaterials(task)) *
+      this.game.successChance(task) *
+      this.game.taskXp(task)
+    );
+  }
+
+  private manaRate(): number {
+    return Math.max(LEAST_MANA_RATE, this.game.rate('mana'));
+  }
+
+  /**
+   * Works the goals out again after a rewrite, because the player starts from the first materials.
+   * What they have done stays done. A need that this telling makes impossible counts as done.
+   */
+  private regrade(): void {
+    this.quests.isStale.set(false);
+    this.quests.active.update((active) =>
+      active.map(({ id, goals }) => ({
+        id,
+        goals: questOf(id).needs.map((need, index) => {
+          if (this.isBlocked(need)) return { amount: 0, done: 0 };
+          const goal = this.goalFor(need);
+          const { amount, done } = goals[index];
+          const share = amount > 0 ? done / amount : 0;
+          return { ...goal, done: Math.floor(goal.amount * share) };
+        }),
+      })),
+    );
+  }
+
+  // --- How far the player is ---------------------------------------------------------------------
+
+  /** How much of a goal the player has. */
+  have(need: Need, goal: Goal): number {
+    if (need.kind === 'give') return Math.floor(this.game.amounts()[goal.resource!]);
+    if (need.kind === 'learn') return this.game.ranks()[need.research];
+    return goal.done;
+  }
+
+  canFinish({ id, goals }: ActiveQuest): boolean {
+    if (this.quests.isStale()) return false;
+    const { needs } = questOf(id);
+    return goals.every((goal, index) => this.have(needs[index], goal) >= goal.amount);
+  }
+
+  /** How far the player is with a whole quest, from 0 to 1. Every goal weighs the same. */
+  progress({ id, goals }: ActiveQuest): number {
+    const { needs } = questOf(id);
+    const shares = goals.map((goal, index) =>
+      goal.amount > 0 ? Math.min(1, this.have(needs[index], goal) / goal.amount) : 1,
+    );
+    return shares.reduce((sum, share) => sum + share, 0) / shares.length;
+  }
+
+  /** What the player hands over at the end. */
+  goodsOf({ id, goals }: ActiveQuest): Amounts {
+    const { needs } = questOf(id);
+    return Object.fromEntries(
+      goals
+        .filter((_, index) => needs[index].kind === 'give')
+        .map(({ resource, amount }) => [resource!, amount]),
+    );
+  }
+
+  // --- What the player taps ----------------------------------------------------------------------
+
+  accept(id: string): void {
+    const quest = questOf(id);
+    if (this.quests.isFull() || !this.isPossible(quest)) return;
+    this.quests.accept(id, this.goalsOf(quest));
+    this.game.addLog(`Quest taken on: ${quest.title}, for ${inText(quest.person.name)}.`);
+    this.update();
+    this.game.save();
+  }
+
+  turnAway(id: string): void {
+    this.quests.turnAway(id);
+    this.update();
+  }
+
+  giveUp(id: string): void {
+    this.quests.giveUp(id);
+    this.game.addLog(`Quest given up: ${questOf(id).title}.`);
+    this.update();
+    this.game.save();
+  }
+
+  /** Hands in a quest. Returns it with what the player got, or null if it isn't done yet. */
+  finish(id: string): FinishedQuest | null {
+    const active = this.quests.active().find((each) => each.id === id);
+    if (!active || !this.canFinish(active) || !this.game.pay(this.goodsOf(active))) return null;
+    const quest = questOf(id);
+    const reward = this.rewardFor(quest);
+    this.quests.finish(id);
+    reward.take();
+    this.totals.count('helped');
+    this.momentum.add('request');
+    this.feedback.gained(reward.text);
+    this.game.addLog(`Quest done: ${quest.title}. ${reward.text}.`);
+    this.update();
+    this.game.save();
+    return { quest, gained: reward.text };
+  }
+
+  // --- What the player gets ----------------------------------------------------------------------
+
+  /** What a quest gives now. A long one gives more than a short one. */
+  rewardFor(quest: Quest): Reward {
+    const size = sizeOf(quest);
+    const [kind, detail] = quest.reward.split('.');
+    switch (kind) {
+      case 'leads': {
+        const leads = REWARD_LEADS[size];
+        return {
+          text: leads === 1 ? '+1 lead' : `+${leads} leads`,
+          take: () => {
+            for (let count = 0; count < leads; count++) this.archaeology.bringLead();
+          },
+        };
+      }
+      case 'candles': {
+        const candles = REWARD_CANDLES[size];
+        return {
+          text: candles === 1 ? '+1 candle' : `+${candles} candles`,
+          take: () => this.prestige.bringCandles(candles),
+        };
+      }
+      case 'footnotes': {
+        const footnotes = REWARD_FOOTNOTES[size];
+        return {
+          text: footnotes === 1 ? '+1 footnote' : `+${footnotes} footnotes`,
+          take: () => this.prestige.bringFootnotes(footnotes),
+        };
+      }
+      case 'shards': {
+        const newest = RUINS.indexOf(this.archaeology.ruins().at(-1)!);
+        return this.goods({ shards: REWARD_POTS[size] * potShards(newest) });
+      }
+      case 'mana':
+        return this.goods({ mana: roundUp(this.manaRate() * REWARD_MANA_SECONDS[size]) });
+      case 'goods': {
+        const task = this.bestGoods(detail, 'raw')!;
+        const loops = REWARD_GOODS_SECONDS[size] / this.game.loopSeconds(task);
+        return this.goods({ [task.produces]: roundUp(loops * this.yieldOf(task)) });
+      }
+      case 'boon': {
+        const id = detail as BoonId;
+        const step = this.quests.boonStep(id, size);
+        if (step === 0) break;
+        return {
+          text: `${boonText(id, step)}, until you rewrite the myth`,
+          take: () => this.quests.addBoon(id, step),
+        };
+      }
+      case 'familiar': {
+        const learner = this.familiars
+          .party()
+          .find(({ familiar }) => this.familiars.level(familiar.id) < MAX_FAMILIAR_LEVEL)?.familiar;
+        if (!learner) break;
+        const seconds = REWARD_LEARNING[size];
+        return {
+          text: `${LEARNING_TEXT[size]} worth of experience for ${inText(learner.name)}`,
+          take: () => this.familiars.learn(learner.id, seconds),
+        };
+      }
+    }
+    // Also for whoever has the most of a bonus already, or no familiar left to teach.
+    return this.lesson(REWARD_XP_SECONDS[size]);
+  }
+
+  private goods(amounts: Amounts): Reward {
+    const [{ id, amount }] = listAmounts(amounts);
+    const name = id === 'mana' ? 'mana' : RESOURCE_NAMES[id];
+    return {
+      text: `+${formatAmount(amount, 'round')} ${name}`,
+      take: () => this.game.receive(amounts),
+    };
+  }
+
+  /** Some XP for the skill that the player is worst at. */
+  private lesson(seconds: number): Reward {
+    const levels = this.game.levels();
+    const { id, name } = this.game.skills.reduce((worst, each) =>
+      levels[each.id].level < levels[worst.id].level ? each : worst,
+    );
+    const xp = roundUp(this.xpFor(id, seconds));
+    return {
+      text: `+${formatAmount(xp, 'round')} ${name} XP`,
+      take: () => this.game.addXp(id, xp),
+    };
+  }
+}
+
+const LEARNING_TEXT = ['An hour’s', 'Two hours’', 'Four hours’'];
+
+/** The goods that a skill makes. */
+const formOf = (skill: SkillId): GoodsForm =>
+  (Object.keys(MAKING_SKILLS) as GoodsForm[]).find((form) => MAKING_SKILLS[form] === skill) ??
+  'raw';
+
+const SECONDS = FAMILIES.flatMap((family) => TIERS.map((tier) => secondId(family, tier)));
+
+/** Whether a task makes this kind of goods. Whoever gathers can also find something rare. */
+function isForm({ skill, cost, produces }: Task, form: GoodsForm): boolean {
+  if (form in MAKING_SKILLS) return skill === MAKING_SKILLS[form];
+  const isSecond = (SECONDS as ResourceId[]).includes(produces);
+  return !cost && isSecond === (form === 'second');
+}

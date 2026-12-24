@@ -27,6 +27,8 @@ import { ScreenService } from './screen.service';
 import { Settings } from './settings';
 import { SideTask } from './side-task';
 import { Processing } from './processing';
+import { QuestLine } from './quest-line';
+import { QuestPlanner } from './quest-planner.service';
 import { RitualBar } from './ritual-bar';
 import { Story } from './story';
 import { StoryGoal } from './story-goal';
@@ -64,6 +66,7 @@ const LINES_SHOWN = 20;
     PictureComponent,
     PlaceScene,
     Processing,
+    QuestLine,
     Settings,
     RitualBar,
     SideTask,
@@ -88,6 +91,7 @@ export class App {
   private readonly prestige = inject(PrestigeService);
   protected readonly familiars = inject(FamiliarService);
   private readonly wayfaring = inject(WayfaringService);
+  private readonly planner = inject(QuestPlanner);
   protected readonly title = signal('Myth of Magic');
 
   protected readonly linesShown = LINES_SHOWN;
@@ -137,7 +141,9 @@ export class App {
       const canRead = this.story.hasNew() || this.lore.hasNew();
       return canRead || this.prestige.hasNewDeeds() || canGoOn;
     }
-    if (tab === 'Explore') return this.wayfaring.waiting().length > 0 || this.game.readyRequests();
+    if (tab === 'Explore') {
+      return this.wayfaring.waiting().length > 0 || this.planner.ready().length > 0;
+    }
     return tab === 'Equipment' && this.familiars.hasNew();
   }
 
@@ -153,6 +159,7 @@ export class App {
       const candles = Math.floor(this.prestige.candles());
       parts.push(`Candles: ${candles}/${this.prestige.maxCandles()}`);
     }
+    if (this.planner.ready().length > 0) parts.push('Quest ready');
     return parts.join(' · ') || 'Progress';
   });
 

@@ -41,7 +41,7 @@ export const WAX_FACTOR = 1.5;
 /** How fast a side task goes, next to the same task as the active one. */
 export const SIDE_SPEED = 0.5;
 /** The same for the second task with Side work. */
-export const SIDE_WORK_SPEED = 0.75;
+export const SIDE_WORK_SPEED = 1;
 /** How much the second familiar helps and learns, next to the first. */
 export const SECOND_FAMILIAR_SHARE = 0.5;
 
@@ -104,7 +104,7 @@ export const PERKS: Perk[] = [
     id: 'sideWork',
     name: 'Side work',
     picture: 'tools5',
-    description: 'Your second task runs at 75% speed instead of 50%',
+    description: 'Your second task runs at full speed instead of half',
     cost: 7,
   },
   {

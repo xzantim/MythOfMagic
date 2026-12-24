@@ -70,8 +70,9 @@
       </div>
       <p class="hint">
         @if (tool() === 'pick') {
-          Opens a tile and the four beside it, slabs too, for {{ pickStrokes }} strokes. It chips
-          whatever is under the tile you tap, so aim at open ground.
+          Opens a tile and the four beside it, slabs too, for {{ pickStrokes }} strokes. It damages
+          what’s under the tile you tap: pots and caches give half, and pages and artefacts are
+          ruined.
         } @else {
           Opens one tile for 1 stroke, or 2 if there’s a slab on it. The number is how many of the
           eight tiles around it hide something.
@@ -125,8 +126,9 @@
         materials, blueprint pages and artefacts.
       </p>
       <p class="hint">
-        With a lead there’s more in the ground, and you get twice the XP and twice the luck. The
-        crew can use your leads for you, but they find less than you would.
+        A lead is a clue to a better place to dig. With one there’s more in the ground, and you get
+        twice the XP and twice the luck. The crew can use your leads for you, but they find less
+        than you would.
       </p>
     }
   </div>
@@ -140,10 +142,10 @@
         The chance of a wonder here is 1 in {{ odds(false) | amount }}, or 1 in
         {{ odds(true) | amount }} with a lead.
       }
-      Luck helps with rare artefacts too.
+      A wonder is a powerful permanent bonus. Luck helps with rare artefacts too.
     </p>
     <p class="hint">
-      It grows with your level, and with every dig in a row where you find everything ({{
+      Your luck grows with your level, and with every dig in a row where you find everything ({{
         archaeology.sweeps()
       }}
       now, and up to {{ mostSweeps }} count).
@@ -153,8 +155,8 @@
       <h2>A hidden ruin</h2>
       <app-ruin-scene class="site" [ruin]="next" lost />
       <p class="hint">
-        There’s another one out there. Finding it takes Archaeology level {{ next.level }} and
-        {{ next.leads }} leads. Things are buried deeper there, and worth more.
+        There’s another ruin out there. Finding it takes Archaeology level {{ next.level }} and
+        {{ next.leads }} leads. What’s buried there gives more XP and better finds.
       </p>
       <div class="site">
         <button
@@ -173,8 +175,8 @@
   }
 } @else if (view.digArea() === 'blueprints') {
   <p class="hint">
-    Each ruin hides one blueprint, in pages. You keep it for good. Shards are what all of these are
-    made with, and you keep those as well when you rewrite the myth.
+    Each ruin hides the pages of one blueprint. What the blueprints show is made with ancient
+    shards. You keep both permanently, even when you rewrite the myth.
   </p>
   <div class="cards">
     @for (plan of plans(); track plan.ruin.id) {
@@ -207,7 +209,7 @@
             <span class="caption">You get</span>
             <span>
               +{{ device.step | percent }} {{ device.text }}
-              {{ rank < deviceRanks ? 'for good' : 'each rank, for good' }}
+              {{ rank < deviceRanks ? 'permanently' : 'each rank, permanently' }}
             </span>
             <span class="now">+{{ device.step * rank | percent }} so far</span>
           </span>
@@ -232,8 +234,9 @@
 } @else {
   <p class="hint">
     You have {{ archaeology.artefactCount() }} of {{ allArtefacts }} artefacts and
-    {{ archaeology.wonders().length }} of {{ allRuins }} wonders. {{ copiesForRank[1] }} copies make
-    an artefact mended, and {{ copiesForRank[2] }} make it whole. Each step adds the bonus again.
+    {{ archaeology.wonders().length }} of {{ allRuins }} wonders. Each artefact gives a permanent
+    bonus. The bonus doubles once you have {{ copiesForRank[1] }} copies, and triples once you have
+    {{ copiesForRank[2] }}.
   </p>
   @for (each of archaeology.ruins(); track each.id) {
     <app-ruin-scene class="shelf" [ruin]="each">

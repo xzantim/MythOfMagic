@@ -64,6 +64,30 @@ describe('New player screens', () => {
     expect(tutorial.step().id).toBe('task');
   });
 
+  it('should lead to the button that turns herbs into mana', async () => {
+    const { game } = await open();
+    const tutorial = TestBed.inject(TutorialService);
+    const view = TestBed.inject(ViewState);
+    tutorial.start();
+    view.tutorialStep.set('mana');
+    view.magicArea.set('upgrades');
+    expect(tutorial.advice()?.target).toBe('tab.Gather');
+    game.toggleTask(game.tasks[0]);
+    expect(tutorial.advice()).toMatchObject({
+      target: 'active-task',
+      progress: { have: 0, need: 3 },
+    });
+    game.amounts.update((amounts) => ({ ...amounts, plant1: 3 }));
+    expect(tutorial.advice()?.target).toBe('tab.Magic');
+    view.activeTab.set('Magic');
+    expect(tutorial.advice()?.target).toBe('area.actions');
+    view.magicArea.set('actions');
+    expect(tutorial.advice()).toMatchObject({
+      target: 'consume.plant1',
+      text: 'Tap Consume herbs 3 times.',
+    });
+  });
+
   it('should ask for more logs when sawing goes wrong', async () => {
     const { game } = await open();
     const tutorial = TestBed.inject(TutorialService);

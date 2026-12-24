@@ -4,6 +4,7 @@ import { RARITIES, RUINS } from './archaeology.data';
 import { ArchaeologyService, Haul } from './archaeology.service';
 import { FindKind } from './dig';
 import { FindPicture } from './find-picture';
+import { GameService } from './game.service';
 import { LostTextView } from './lost-text-view';
 
 /** One line of the haul. */
@@ -14,6 +15,15 @@ interface Line {
   rarity: number | null;
   isNew: boolean;
 }
+
+/** For a dig that left something in the ground. They never say what it was. */
+const MISSED = [
+  'You can’t shake the feeling that you missed something.',
+  'Your arms give out before the ground does. There was more down there.',
+  'You look back twice on the way home. Something is still down there.',
+  'You’d swear the trowel touched something, just before you stopped.',
+  'One corner of the dig bothers you for the rest of the day.',
+];
 
 const count = (amount: number, one: string, more: string) =>
   `${amount} ${amount === 1 ? one : more}`;
@@ -100,6 +110,13 @@ const count = (amount: number, one: string, more: string) =>
       color: var(--accent);
       font-size: 1.125rem;
     }
+    .missed {
+      margin: 0.5rem 0;
+      color: var(--muted);
+      font-family: var(--story-font);
+      font-size: 1.0625rem;
+      font-style: italic;
+    }
     .xp {
       margin: 0;
       color: var(--muted);
@@ -127,7 +144,7 @@ const count = (amount: number, one: string, more: string) =>
           </p>
           <p>{{ ruin.wonder.text }}</p>
           <p>
-            <strong>{{ ruin.wonder.rewardText }}, for good</strong>
+            <strong>{{ ruin.wonder.rewardText }}, permanently</strong>
           </p>
         </div>
       }
@@ -159,16 +176,24 @@ const count = (amount: number, one: string, more: string) =>
       @for (text of last().haul.texts; track text.id) {
         <app-lost-text [text]="text" />
       }
+      @if (!last().byCrew && !last().haul.swept) {
+        <p class="missed">{{ missed() }}</p>
+      }
       <p class="xp">{{ last().haul.xp | amount }} XP</p>
     </div>
   `,
 })
 export class DigHaul {
   private readonly archaeology = inject(ArchaeologyService);
+  private readonly game = inject(GameService);
   private readonly amount = new AmountPipe();
 
   readonly last = input.required<{ haul: Haul; materials: string; byCrew: boolean }>();
   protected readonly rarities = RARITIES;
+  /** The next line for each dig, so that it never says the same twice in a row. */
+  protected readonly missed = computed(
+    () => MISSED[this.game.deedState().totals.dug % MISSED.length],
+  );
 
   protected readonly lines = computed<Line[]>(() => {
     const { haul, materials } = this.last();

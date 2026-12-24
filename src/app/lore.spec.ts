@@ -9,6 +9,7 @@ import { GameService } from './game.service';
 import { RUIN_TEXTS, RUNE_TEXTS, STRAY_TEXTS } from './lore.data';
 import { LoreService } from './lore.service';
 import { TotalsService } from './totals.service';
+import { useOf } from './uses.data';
 import { ViewState } from './view-state';
 
 const ALL_TEXTS = [...RUIN_TEXTS.flatMap(({ texts }) => texts), ...RUNE_TEXTS, ...STRAY_TEXTS];
@@ -77,6 +78,11 @@ describe('Lost texts', () => {
     expect(lore.hasNew()).toBe(false);
     lore.load({ dug: { house: 99, mill: 'x' }, read: 5 } as never);
     expect(lore.found().length).toBe(3);
+  });
+
+  it('should say what every resource is for, but not an artefact', () => {
+    for (const { id } of RESOURCES) expect(useOf(id), id).toBeTruthy();
+    expect(useOf(RUINS[0].artefacts[0].id)).toBeNull();
   });
 
   it('should turn up while carving, and tell the player once', () => {

@@ -10,7 +10,6 @@ import {
   findAt,
   glimmerAt,
   hintAt,
-  isOver,
   isWhole,
   turnsOf,
 } from './dig';
@@ -25,10 +24,9 @@ interface Tile {
   open: boolean;
   slab: boolean;
   hint: number;
-  /** What is in it. The template only gets it once the player may know. */
+  /** What is in it. The template only gets it once the tile is open, even when the dig is over. */
   find: { kind: FindKind; part: number; turns: number; chipped: boolean } | null;
   whole: boolean;
-  missed: boolean;
   /** The gold line around a whole find, as a box-shadow on the outer sides of its tiles. */
   sides: string | null;
   /** Whether the ground above it, or on its left, is still there and throws a shadow on it. */
@@ -81,13 +79,11 @@ export class DigGround {
 
   protected readonly tiles = computed<Tile[]>(() => {
     const dig = this.dig();
-    const over = isOver(dig);
     return Array.from({ length: DIG_SIZE * DIG_SIZE }, (_, index) => {
       const open = dig.open.includes(index);
       const slab = !open && dig.slabs.includes(index);
       const find = findAt(dig, index);
       const whole = !!find && isWhole(dig, find);
-      const missed = over && !open && !!find;
       const kind = FIND_KINDS.find(({ id }) => id === find?.kind);
       const hint = hintAt(dig, index);
       const place = `Row ${rowOf(index) + 1}, column ${columnOf(index) + 1}`;
@@ -111,7 +107,7 @@ export class DigGround {
         slab,
         hint,
         find:
-          find && (open || missed)
+          find && open
             ? {
                 kind: find.kind,
                 part: find.tiles.indexOf(index),
@@ -120,7 +116,6 @@ export class DigGround {
               }
             : null,
         whole,
-        missed,
         sides: sides.join() || null,
         below: open && (isTop || !dig.open.includes(index - DIG_SIZE)),
         beside: open && (isLeft || !dig.open.includes(index - 1)),

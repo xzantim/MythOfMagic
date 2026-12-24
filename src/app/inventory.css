@@ -39,19 +39,6 @@ details[open] > summary::before {
   content: '▾';
 }
 
-/* Inside another group, so it stands back a little. */
-.older {
-  padding-left: 1.25rem;
-}
-
-.older > summary,
-.open summary {
-  color: var(--muted);
-  font-family: inherit;
-  font-size: 0.9375rem;
-  font-weight: normal;
-}
-
 .mana-line {
   display: flex;
   flex-wrap: wrap;

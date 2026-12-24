@@ -6,7 +6,7 @@ import { ViewState } from './view-state';
 
 /** What the buttons are called that lead to a place, by the value that they choose. */
 const AREA_NAMES: Record<string, string> = {
-  actions: 'Actions',
+  actions: 'Make mana',
   upgrades: 'Upgrades',
   process: 'Process',
   plants: 'Plants',

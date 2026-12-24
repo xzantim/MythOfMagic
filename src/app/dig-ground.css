@@ -136,16 +136,6 @@ app-find-picture {
   inset: 0;
   box-shadow: var(--sides, none);
 }
-/* What the player missed shows when the dig is over. */
-.tile.missed {
-  background: var(--deep);
-  box-shadow: inset 0 0 0 1px var(--floor);
-}
-.missed app-find-picture {
-  opacity: 0.4;
-  filter: grayscale(0.8);
-}
-
 /* A wonder shines through the ground. */
 .tile.glimmer {
   z-index: 1;

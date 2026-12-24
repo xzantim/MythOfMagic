@@ -10,6 +10,7 @@ import { ProcessingArea, ViewState } from './view-state';
   template: `
     <app-switch
       areas
+      data-tour="processing-areas"
       label="Process, refine, alchemy or runecrafting"
       [options]="areas"
       [(value)]="view.processingArea"

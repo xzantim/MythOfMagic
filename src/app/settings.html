@@ -47,8 +47,8 @@
     @if (tutorial.isOn()) {
       The tutorial is open. You can stop it here, or start again from the first step.
     } @else {
-      It shows you round, up to your first building and your first piece of equipment. You keep your
-      progress.
+      The tutorial shows you round, up to your first building, your first piece of equipment and
+      your first dig. You keep your progress.
     }
   </p>
   <div class="buttons">
@@ -80,8 +80,8 @@
 <section>
   <h2>Small events</h2>
   <p>
-    Now and then something happens while you work, and you choose what to do about it. They wait for
-    you.
+    Now and then something happens while you work, and you choose what to do about it. There’s no
+    hurry: it waits until you’ve chosen.
   </p>
   <app-switch label="Small events" [options]="effectChoices" [(value)]="view.moments" />
 </section>

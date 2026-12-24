@@ -997,6 +997,14 @@ describe('GameService', () => {
   const challenges = () => TestBed.inject(ChallengeService);
   const LEVEL_55 = 137_000;
 
+  it('should open the first rewrite at level 41', () => {
+    reach(xpForLevel(41) - 1, 9);
+    expect(game.canRewrite()).toBe(false);
+    reach(xpForLevel(41), 9);
+    expect(game.canRewrite()).toBe(true);
+    expect(game.sealsReady()).toBe(1);
+  });
+
   it('should not rewrite the myth before every skill and the story are ready', () => {
     reach(LEVEL_55, 8);
     game.rewrite();

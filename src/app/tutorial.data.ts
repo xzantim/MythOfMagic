@@ -346,7 +346,7 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'crafting',
     title: 'Make your equipment better',
     text: [
-      'You’re using your staff now. Improve makes an item stronger, and Enchant gives it a second bonus.',
+      'You’re using your staff now. Improve makes an item stronger, and Enchant gives it a second bonus. Every now and then, something you make turns out better than usual and is stronger from the start.',
       'With Write, you put a magic word on an item for another bonus. You need essence to enchant and runes to write, and you make both on the Processing tab.',
     ],
     advice: () => ({

@@ -146,6 +146,7 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('words5', 'Head to foot', 'Have five words at work on your items', 5, ({ wordsWorn }) => wordsWorn, 'runecrafting', 4, 'runes carved'),
   earlyDeed('mastery100', 'Old friends', 'Reach 100 mastery levels in total', 100, ({ masteryLevels }) => masteryLevels, 'gathering', 5, 'materials gathered'),
   earlyDeed('every30', 'A sound education', 'Reach level 30 in every skill', 30, ({ lowestLevel }) => lowestLevel, 'taskSpeed', 1, 'task speed'),
+  earlyDeed('superb1', 'I meant to do that', 'Make a superb or legendary item', 1, ({ totals }) => totals.superb + totals.legendary, 'equipment', 1, 'equipment strength'),
   earlyDeed('improve10', 'As good as it gets', 'Improve an item to +10', 10, ({ bestImprovement }) => bestImprovement, 'itemCost', 3, 'item costs'),
   earlyDeed('wisp25', 'On first-name terms', 'Catch 25 wandering wisps', 25, total('caught'), 'rareFinds', 5, 'chance of rare finds'),
   earlyDeed('rare50', 'A small hoard', 'Have 50 of each rare material at once', 50, ({ leastRare }) => leastRare, 'rareFinds', 10, 'chance of rare finds'),

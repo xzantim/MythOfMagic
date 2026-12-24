@@ -5,6 +5,7 @@ import { FamiliarList } from './familiar-list';
 import { FamiliarService } from './familiar.service';
 import { BONUS_NAMES, Item, RING_FINGERS } from './game.data';
 import { GameService } from './game.service';
+import { ItemQuality } from './item-quality';
 import { Switch } from './switch';
 import { EquipmentArea, ViewState } from './view-state';
 import { PictureComponent } from './picture';
@@ -18,7 +19,7 @@ interface ItemGroup {
 
 /** The Equipment tab. It has three areas: what the player wears, the Crafting bench and the familiars. */
 @Component({
-  imports: [Crafting, FamiliarList, PercentPipe, PictureComponent, Switch],
+  imports: [Crafting, FamiliarList, ItemQuality, PercentPipe, PictureComponent, Switch],
   selector: 'app-equipment',
   templateUrl: './equipment.html',
 })

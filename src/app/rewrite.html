@@ -124,6 +124,7 @@
               <app-picture class="well" [of]="item.id" />
               <span class="card-name">{{ game.itemName(item) }}</span>
             </span>
+            <app-quality [item]="item" />
             @if (game.enchantmentName(item); as enchantment) {
               <span class="enchantment">{{ enchantment }}</span>
             }

@@ -199,6 +199,15 @@ export const TITLES: Title[] = [
     have: ({ deeds }) => deeds,
   },
   {
+    id: 'legend',
+    name: 'Maker of Legends',
+    description: 'Make a legendary item',
+    effects: { equipment: 1.03 },
+    rewardText: '+3% equipment strength',
+    goal: 1,
+    have: ({ totals }) => totals.legendary,
+  },
+  {
     id: 'undaunted',
     name: 'The Undaunted',
     description: 'Finish 30 challenge ranks in total',

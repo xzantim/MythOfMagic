@@ -132,7 +132,7 @@ export const PERKS: Perk[] = [
     id: 'heirloom',
     name: 'Heirloom',
     picture: 'locket',
-    description: 'Keep one item when you rewrite, along with its improvements and enchantment',
+    description: 'Keep one item when you rewrite, exactly as it is',
     cost: 10,
   },
   {

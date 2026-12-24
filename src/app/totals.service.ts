@@ -13,6 +13,8 @@ export type TotalId =
   | 'empowered'
   | 'researched'
   | 'crafted'
+  | 'superb'
+  | 'legendary'
   | 'improved'
   | 'enchanted'
   | 'performed'
@@ -35,6 +37,8 @@ export const TOTALS: { id: TotalId; name: string }[] = [
   { id: 'empowered', name: 'Empowerments' },
   { id: 'researched', name: 'Research ranks completed' },
   { id: 'crafted', name: 'Items crafted' },
+  { id: 'superb', name: 'Superb items crafted' },
+  { id: 'legendary', name: 'Legendary items crafted' },
   { id: 'improved', name: 'Improvements made' },
   { id: 'enchanted', name: 'Enchantments cast' },
   { id: 'inscribed', name: 'Words written on items' },

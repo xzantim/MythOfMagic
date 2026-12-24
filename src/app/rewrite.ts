@@ -13,6 +13,7 @@ import { ItemId } from './game.data';
 import { GameService } from './game.service';
 import { GuildService } from './guild.service';
 import { PARTS } from './guilds.data';
+import { ItemQuality } from './item-quality';
 import { MAKER_LEVEL, MakerId } from './makers.data';
 import { PathTurn } from './path-turn';
 import { RaceList } from './race-list';
@@ -26,7 +27,7 @@ import { Price } from './price';
 
 /** The Rewrite area: the seals, the button that starts a new run, and the glyph shop. */
 @Component({
-  imports: [AmountPipe, ChoiceCards, PathTurn, PictureComponent, Price, RaceList],
+  imports: [AmountPipe, ChoiceCards, ItemQuality, PathTurn, PictureComponent, Price, RaceList],
   selector: 'app-rewrite',
   styleUrl: './rewrite.css',
   templateUrl: './rewrite.html',

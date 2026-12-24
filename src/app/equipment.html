@@ -27,6 +27,7 @@
             <app-picture class="well" [of]="item.id" />
             <span class="card-name">{{ game.itemName(item) }}</span>
           </span>
+          <app-quality [item]="item" />
           <span>+{{ trait.amount | percent: '1.0-1' }} {{ bonusNames[trait.id] }}</span>
           @if (game.itemSecondBonus(item); as second) {
             <span>+{{ second.amount | percent: '1.0-1' }} {{ bonusNames[second.id] }}</span>

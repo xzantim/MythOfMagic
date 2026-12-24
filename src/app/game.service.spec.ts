@@ -807,6 +807,8 @@ describe('GameService', () => {
       empowered: 0,
       researched: 1,
       crafted: 1,
+      superb: 0,
+      legendary: 0,
       improved: 1,
       enchanted: 1,
       performed: 0,

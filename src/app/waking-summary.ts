@@ -58,7 +58,7 @@ import { WakingService } from './waking.service';
           ></progress>
         }
         <button type="button" [class.special]="isReady()" (click)="view.storyArea.set('waking')">
-          {{ isReady() ? 'Go to the ritual' : 'Look at the ritual' }}
+          {{ isReady() ? 'Go to the Waking' : 'Look at the Waking' }}
         </button>
       </div>
     </section>

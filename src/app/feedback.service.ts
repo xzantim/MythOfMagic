@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { formatAmount } from './amount.pipe';
-import { Amounts, ResourceId, listAmounts } from './game.data';
+import { Amounts, ResourceId, listAmounts, nameFor } from './game.data';
 import { ViewState } from './view-state';
 
 /** A few words that float up from the button that the player tapped. */
@@ -67,7 +67,7 @@ export class FeedbackService {
   used(cost: Amounts): void {
     this.change(cost, 'used');
     for (const { name, amount } of listAmounts(cost)) {
-      if (amount > 0) this.usedUp(`${formatAmount(amount)} ${name}`);
+      if (amount > 0) this.usedUp(`${formatAmount(amount)} ${nameFor(name, amount)}`);
     }
   }
 

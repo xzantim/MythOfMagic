@@ -1,0 +1,129 @@
+import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
+import { GameService } from './game.service';
+import { MomentService } from './moment.service';
+import { Moment } from './moments.data';
+
+/** A small button that says that something has happened, and the dialog that it opens. */
+@Component({
+  selector: 'app-moment-card',
+  styles: `
+    .call {
+      position: fixed;
+      right: 0.75rem;
+      bottom: calc(6rem + var(--tutorial-room, 0px));
+      z-index: 2;
+      max-width: calc(100vw - 6rem);
+      border-color: var(--bonus);
+      border-radius: 999px;
+      background: var(--chosen);
+      box-shadow: 0 2px 12px #000a;
+      font-size: 0.875rem;
+      animation: arrive 0.4s ease-out;
+    }
+    @keyframes arrive {
+      from {
+        opacity: 0;
+        translate: 0 1rem;
+      }
+    }
+    dialog {
+      box-sizing: border-box;
+      width: min(26rem, 100vw - 1.5rem);
+      padding: 1.25rem;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+    }
+    dialog::backdrop {
+      background: #000a;
+    }
+    .inside,
+    .choices {
+      display: grid;
+      gap: 0.75rem;
+    }
+    h2,
+    p {
+      margin: 0;
+    }
+    p:not(.bonus, .risky) {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.0625rem;
+      line-height: 1.5;
+    }
+    .choices button {
+      display: grid;
+      gap: 0.125rem;
+      text-align: left;
+    }
+    small {
+      font-size: 0.875rem;
+    }
+    /* On a phone the wisp is on the right, above the tabs, so this goes on the left. */
+    @media (max-width: 600px) {
+      .call {
+        right: auto;
+        left: 0.75rem;
+        bottom: calc(4.5rem + env(safe-area-inset-bottom) + var(--tutorial-room, 0px));
+      }
+      dialog {
+        margin-bottom: calc(1rem + env(safe-area-inset-bottom));
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .call {
+        animation: none;
+      }
+    }
+  `,
+  template: `
+    @if (moments.waiting(); as moment) {
+      <button type="button" class="call" (click)="open(moment)">✨ {{ moment.title }}</button>
+    }
+    <dialog #dialog aria-labelledby="moment-title" (close)="shown.set(null)">
+      @if (shown(); as moment) {
+        <div class="inside">
+          <h2 id="moment-title">{{ moment.title }}</h2>
+          @if (outcome(); as result) {
+            <p role="status">{{ result.text }}</p>
+            <p [class]="result.gained ? 'bonus' : 'risky'">{{ result.gained ?? 'Nothing' }}</p>
+            <button type="button" (click)="shown.set(null)">Back to work</button>
+          } @else {
+            <p>{{ moment.text }}</p>
+            <div class="choices">
+              @for (choice of moment.choices; track choice.name) {
+                <button type="button" (click)="outcome.set(game.chooseMoment($index))">
+                  <span>{{ choice.name }}</span>
+                  <small class="bonus">{{ game.momentText(moment, choice) }}</small>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </dialog>
+  `,
+})
+export class MomentCard {
+  protected readonly game = inject(GameService);
+  protected readonly moments = inject(MomentService);
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  /** The one in the dialog. It stays there after the choice, to show what came of it. */
+  protected readonly shown = signal<Moment | null>(null);
+  protected readonly outcome = signal<{ text: string; gained: string | null } | null>(null);
+
+  constructor() {
+    effect(() => {
+      const dialog = this.dialog().nativeElement;
+      // The tests run without a real browser, which has no dialogs.
+      if (this.shown() && !dialog.open) dialog.showModal?.();
+      if (!this.shown() && dialog.open) dialog.close();
+    });
+  }
+
+  protected open(moment: Moment): void {
+    this.outcome.set(null);
+    this.shown.set(moment);
+  }
+}

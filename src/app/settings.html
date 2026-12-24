@@ -13,8 +13,8 @@
 
 <h2>Backup</h2>
 <p>
-  Clearing your browser's data also deletes your game, so it's worth keeping a backup file. You can
-  use one to move your game to another device, too.
+  If you clear your browser’s data, your game goes with it, so keep a backup file. You can use one
+  to move your game to another device, too.
 </p>
 @if (picked(); as file) {
   <p>Load {{ file.name }}? It replaces the game you have now.</p>
@@ -44,8 +44,8 @@
   @if (tutorial.isOn()) {
     The tutorial is open. You can stop it here, or start again from the first step.
   } @else {
-    A walk past every part of the game, up to your first building and your first piece of equipment.
-    Your progress stays as it is.
+    It shows you round, up to your first building and your first piece of equipment. You keep your
+    progress.
   }
 </p>
 <div class="buttons">
@@ -58,10 +58,7 @@
 </div>
 
 <h2>Celebrations</h2>
-<p>
-  Level-ups, deeds and chapters appear on screen for a few seconds. The log records them all,
-  whatever you choose here.
-</p>
+<p>Level-ups, deeds and chapters pop up for a few seconds. They’re always in the log too.</p>
 <app-switch
   label="Which celebrations to show"
   [options]="celebrationChoices"
@@ -74,9 +71,16 @@
 </p>
 <app-switch label="Effects when you spend" [options]="effectChoices" [(value)]="view.effects" />
 
+<h2>Small events</h2>
+<p>
+  Now and then something happens while you work, and you choose what to do about it. They wait for
+  you.
+</p>
+<app-switch label="Small events" [options]="effectChoices" [(value)]="view.moments" />
+
 <h2>Delete save</h2>
 @if (confirmingReset()) {
-  <p>This deletes all your progress and can't be undone.</p>
+  <p>This deletes all your progress and can’t be undone.</p>
   <div class="buttons">
     <button type="button" (click)="confirmingReset.set(false)">Keep my game</button>
     <button type="button" class="danger" (click)="reset()">Delete my progress</button>

@@ -94,8 +94,8 @@ const LOOK_MS = 200;
       <section aria-label="Tutorial">
         <h2>Welcome to Myth of Magic</h2>
         <p>
-          You’ve found a book with a ritual in it, and you won’t rest until you’ve performed it. You
-          have a long way to go.
+          There’s a ritual in your book, and you won’t rest until you’ve performed it. That’s a long
+          way off.
         </p>
         <p>
           The tutorial shows you around while you play, as far as your first building, your first

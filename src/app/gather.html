@@ -62,9 +62,8 @@
   @if (view.showHelp() && view.gatherArea() === 'refine') {
     <p class="hint">
       Refining fails a lot at first, and uses up the materials when it does. It gets safer and
-      quicker with practice. You get essence, or now and then
-      {{ names[family().rare].toLowerCase() }}
-      instead, and enchanting needs both.
+      quicker with practice. You get essence, and now and then some
+      {{ names[family().rare].toLowerCase() }} as well. Enchanting needs both.
     </p>
   } @else if (view.showHelp() && view.gatherArea() === 'process') {
     <p class="hint">
@@ -166,5 +165,6 @@
       </button>
     }
   </div>
+  <app-older-tiers [count]="older()" />
   <app-mastery-panel />
 }

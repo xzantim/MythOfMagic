@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { WAKING_SCENE } from './waking.data';
+import { NAME_PART, WAKING_SCENE } from './waking.data';
 import { WakingCircles } from './waking-circles';
 import { WakingService } from './waking.service';
 
@@ -66,7 +66,7 @@ import { WakingService } from './waking.service';
             }
           </div>
           <button type="button" class="special" (click)="next()">
-            {{ isLast() ? 'Good morning' : 'Go on' }}
+            {{ buttonText() }}
           </button>
         </div>
       }
@@ -79,6 +79,13 @@ export class WakingScene {
   private readonly index = signal(0);
   protected readonly part = computed(() => WAKING_SCENE[this.index()]);
   protected readonly isLast = computed(() => this.index() === WAKING_SCENE.length - 1);
+
+  /** Before the last part the player says their name, if they wrote one in the last circle. */
+  protected readonly buttonText = computed(() => {
+    if (this.isLast()) return 'Good morning';
+    if (this.index() === NAME_PART) return this.waking.name() || 'Say it';
+    return 'Go on';
+  });
 
   constructor() {
     effect(() => {

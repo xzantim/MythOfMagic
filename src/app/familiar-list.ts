@@ -44,8 +44,8 @@ import { GameService } from './game.service';
     }
     <h2>Familiars: {{ familiars.found().length }} of {{ total }}</h2>
     <p class="hint">
-      Familiars find you while you work. The one you take along helps you, and learns for as long as
-      you have a task. They all stay with you through every rewrite.
+      Familiars find you while you work. Take one along and it helps you, and gains levels while
+      you’re busy with a task. You keep them all when you rewrite the myth.
     </p>
     <div class="cards">
       @for (familiar of found(); track familiar.id) {

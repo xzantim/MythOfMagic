@@ -31,7 +31,8 @@ import { GameService } from './game.service';
           [attr.aria-label]="'Remove ' + entry.name + ' from the queue'"
           (click)="game.removeFromQueue($index)"
         >
-          {{ entry.name }} {{ entry.loops === null ? '' : '×' + (entry.loops | amount) }} ✕
+          {{ entry.name }}
+          {{ entry.untilFull ? 'until full' : entry.loops ? '×' + (entry.loops | amount) : '' }} ✕
         </button>
       }
       @if (game.queue().length > 0 && !game.activeTask()) {

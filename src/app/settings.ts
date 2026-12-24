@@ -56,7 +56,7 @@ export class Settings {
   protected restore(text: string): void {
     const restored = this.game.restore(text);
     this.message.set(
-      restored ? 'Backup loaded.' : "That file isn't a Myth of Magic backup. Nothing has changed.",
+      restored ? 'Backup loaded.' : 'That file isn’t a Myth of Magic backup. Nothing has changed.',
     );
     this.picked.set(null);
   }

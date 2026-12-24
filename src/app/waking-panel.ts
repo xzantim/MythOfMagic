@@ -1,7 +1,16 @@
 import { Component, computed, inject } from '@angular/core';
 import { Cost } from './cost';
+import { TIERS } from './game.data';
 import { GameService } from './game.service';
-import { AWAKE, CIRCLES, GIFTS, OMENS, WAKING_COST, WAKING_LEVEL } from './waking.data';
+import {
+  AWAKE,
+  CIRCLES,
+  GIFTS,
+  GIFT_REWARD_TEXT,
+  OMENS,
+  WAKING_COST,
+  WAKING_LEVEL,
+} from './waking.data';
 import { WakingCircles } from './waking-circles';
 import { WakingService } from './waking.service';
 
@@ -74,10 +83,7 @@ import { WakingService } from './waking.service';
       <app-waking-circles />
       <div>
         <h2>The Waking</h2>
-        <p>
-          The great ritual in your book, and the reason for everything else. It takes nine circles,
-          nine gifts and one word.
-        </p>
+        <p>This is the ritual in your book. You need nine circles, nine gifts and one word.</p>
         <p class="hint">Whatever you finish here stays when you rewrite the myth.</p>
       </div>
     </div>
@@ -98,14 +104,16 @@ import { WakingService } from './waking.service';
           type="button"
           class="special"
           [disabled]="!game.canDraw()"
-          (click)="game.drawCircle()"
+          (click)="waking.drawing.set(true)"
         >
           Draw the circle
         </button>
       </section>
     } @else if (!waking.giftsDone()) {
       <h2>Nine gifts: {{ waking.given().length }} given</h2>
-      <p class="hint">Give them in any order. They come from the materials of tier 14.</p>
+      <p class="hint">
+        Give them in any order. They come from the materials of tier {{ lastTier }}.
+      </p>
       <div class="cards">
         @for (gift of gifts; track gift.id) {
           @let given = waking.given().includes(gift.id);
@@ -119,7 +127,9 @@ import { WakingService } from './waking.service';
             <span class="card-name">{{ gift.name }}</span>
             @if (given) {
               <span>{{ gift.text }}</span>
+              <span class="bonus">{{ giftReward }}</span>
             } @else {
+              <span class="bonus">{{ giftReward }}, for good</span>
               <app-cost [cost]="gift.cost" />
             }
           </button>
@@ -142,7 +152,7 @@ import { WakingService } from './waking.service';
       </section>
     } @else {
       <section class="note step" aria-label="The Waking is done">
-        <h3>You are awake</h3>
+        <h3>{{ waking.name() || 'You' }} {{ waking.name() ? 'is' : 'are' }} awake</h3>
         <p>The world is in good hands. There are rather a lot of them.</p>
         <p class="bonus">{{ awake.rewardText }}</p>
         <button type="button" (click)="waking.sceneOpen.set(true)">Remember that morning</button>
@@ -186,7 +196,9 @@ export class WakingPanel {
   protected readonly waking = inject(WakingService);
   protected readonly circles = CIRCLES;
   protected readonly gifts = GIFTS;
+  protected readonly giftReward = GIFT_REWARD_TEXT;
   protected readonly awake = AWAKE;
+  protected readonly lastTier = TIERS.length;
   protected readonly wakingLevel = WAKING_LEVEL;
   protected readonly wakingCost = WAKING_COST;
 

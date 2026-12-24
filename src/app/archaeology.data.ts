@@ -136,7 +136,7 @@ export const RUINS: Ruin[] = [
     blueprint: 'crook',
     pages: 4,
     artefacts: [
-      artefact('spoon', 'Horn spoon', 'Worn flat on one side. Whoever owned it was left-handed.'),
+      artefact('spoon', 'Horn spoon', 'Worn flat on one side. Its owner was left-handed.'),
       artefact(
         'lamp',
         'Clay lamp',
@@ -250,11 +250,7 @@ export const RUINS: Ruin[] = [
         'Toll token',
         'Good for one cart, one ox and “any reasonable quantity of geese”.',
       ),
-      artefact(
-        'stone',
-        'Milestone',
-        'It gives the distance to a town that you’ve never heard of: four miles.',
-      ),
+      artefact('stone', 'Milestone', 'It says four miles to a town you’ve never heard of.'),
       artefact(
         'compass',
         'Stubborn compass',
@@ -265,7 +261,7 @@ export const RUINS: Ruin[] = [
     effectText: 'chance of rare finds',
     wonder: {
       name: 'The fifth road',
-      text: 'Four roads meet here. This one leaves. Whatever is lost ends up on it sooner or later, and it knows your address now.',
+      text: 'Four roads meet here. This one leaves. Everything that gets lost ends up on it sooner or later, and now it knows your address.',
       effect: 'rareFinds',
       factor: 3,
       rewardText: '×3 chance of rare finds',
@@ -358,14 +354,14 @@ export const RUINS: Ruin[] = [
       artefact(
         'mask',
         'Sleeping mask',
-        'A gold face with its eyes shut. On some mornings you could swear that they were open last night.',
+        'A gold face with its eyes shut. Some mornings you could swear they were open last night.',
       ),
     ],
     effect: 'alchemy',
     effectText: 'potions brewed',
     wonder: {
       name: 'The sleeper’s armour',
-      text: 'It stands up as you come in, empty, and kneels. You don’t know what you’ve done to deserve that. It does.',
+      text: 'It stands up as you come in, empty, and kneels. You don’t know what you did to deserve that. It does.',
       effect: 'equipment',
       factor: 1.5,
       rewardText: '×1.5 equipment strength',
@@ -381,11 +377,7 @@ export const RUINS: Ruin[] = [
     blueprint: 'mirror',
     pages: 11,
     artefacts: [
-      artefact(
-        'chart',
-        'Star chart',
-        'Accurate, apart from one star that they must have been fond of.',
-      ),
+      artefact('chart', 'Star chart', 'Accurate, apart from one star they must have been fond of.'),
       artefact(
         'lens',
         'Chipped lens',
@@ -399,7 +391,7 @@ export const RUINS: Ruin[] = [
       artefact(
         'orrery',
         'Bent orrery',
-        'There’s one more world on it than there ought to be. It’s the only one that still goes round.',
+        'It has one world too many, and that’s the only one still going round.',
       ),
     ],
     effect: 'runecrafting',
@@ -429,7 +421,7 @@ export const RUINS: Ruin[] = [
         'Reader’s ticket',
         'Overdue by eleven hundred years. You’ve decided not to mention it.',
       ),
-      artefact('blade', 'Snapped knife tip', 'Notched. You know the knife that this came off.'),
+      artefact('blade', 'Snapped knife tip', 'Notched. You know the knife this came off.'),
       artefact(
         'page',
         'The page it missed',
@@ -462,7 +454,7 @@ export const RUINS: Ruin[] = [
       artefact(
         'stick',
         'Burnt stick',
-        'It fits your hand. You’ve put it down four times now without having picked it up.',
+        'It fits your hand. You’ve put it down four times now, and you’ve never once picked it up.',
       ),
       artefact(
         'book',
@@ -488,7 +480,7 @@ export const DEVICES: Device[] = [
   {
     id: 'wheel',
     name: 'Mill wheel',
-    description: 'It turns without any water, now that it has got the idea.',
+    description: 'It turns without any water, now it’s got the idea.',
     effect: 'buildings',
     step: 0.03,
     text: 'building output',
@@ -504,7 +496,7 @@ export const DEVICES: Device[] = [
   {
     id: 'clock',
     name: 'Water clock',
-    description: 'It runs a little fast. If you keep it in sight, so do you.',
+    description: 'It runs a little fast. Keep it where you can see it, and so do you.',
     effect: 'taskSpeed',
     step: 0.01,
     text: 'task speed',

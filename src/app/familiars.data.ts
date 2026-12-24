@@ -126,7 +126,7 @@ export const FAMILIARS: Familiar[] = [
     name: 'Spider',
     picture: '🕷️',
     description: 'Mends anything you leave out overnight.',
-    clue: 'While processing, you find a thread that you didn’t spin.',
+    clue: 'There’s a thread on the bench that you didn’t spin.',
     home: near('processing'),
     traits: [
       { effect: 'itemCost', perLevel: 0.01, text: 'item costs' },
@@ -138,7 +138,7 @@ export const FAMILIARS: Familiar[] = [
     name: 'Lantern moth',
     picture: '🦋',
     description: 'Came here after the wisps, and stayed for you.',
-    clue: 'Comes to anyone who has caught 10 wandering wisps.',
+    clue: 'Comes to anyone who catches 10 wandering wisps.',
     comes: ({ totals }) => totals.caught >= 10,
     traits: [
       { effect: 'magic', perLevel: 0.015, text: 'mana from Magic' },
@@ -197,7 +197,7 @@ export const FAMILIARS: Familiar[] = [
     id: 'snake',
     name: 'Glass snake',
     picture: '🐍',
-    description: 'So clear that you can read runes through it.',
+    description: 'So clear, you can read runes through it.',
     clue: 'Something you can’t quite see is moving in your finest essence.',
     home: far('refining'),
     traits: [

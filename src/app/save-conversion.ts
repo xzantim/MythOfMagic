@@ -1,4 +1,12 @@
-import { ItemId, ResearchId, ResourceId, TaskId, UpgradeId } from './game.data';
+import {
+  ItemId,
+  ResearchId,
+  ResourceId,
+  TaskId,
+  UpgradeId,
+  xpForLevel,
+  xpToNext,
+} from './game.data';
 import { UnlockId } from './index.data';
 import { PrestigeData } from './prestige.service';
 import { RitualId } from './rituals.data';
@@ -94,12 +102,73 @@ const DEEDS: Record<string, string> = {
 };
 const TOTALS: Record<string, TotalId> = { sung: 'performed' };
 
+/**
+ * Version 4 put two new tiers between the old ones, so everything above tier 9 has another number.
+ * An id is the kind of thing and then its tier, and a task has the kind of work in front of that.
+ */
+const TIER_ID =
+  /^((?:gather|refine|process|brew|carve|consume|channel)\.)?(plant|log|ore|berry|timber|stone|cloth|plank|bar|plantEssence|woodEssence|metalEssence|tonic|oil|tincture|plantRune|woodRune|metalRune|garden|camp|mine|tower|staff|tools|hood|circlet|mask|robe|apron|boots|sandals|amulet|talisman|crook|greaves|mantle|crown|locket|ring|band|signet)(\d+)$/;
+/** What the old tiers from 10 to 14 are now. */
+const NEW_TIERS: Record<number, number> = { 10: 11, 11: 13, 12: 14, 13: 15, 14: 16 };
+const newTier = (tier: number): number => NEW_TIERS[tier] ?? tier;
+
+/** How much XP each level took before version 4. Past level 99 it is less than now. */
+const oldXpToNext = (level: number): number =>
+  Math.round(80 * 1.1 ** (Math.min(level, 99) - 1) * 1.08 ** Math.max(0, level - 99));
+/** No level could be higher than this. */
+const OLD_TOP_LEVEL = 200;
+
 type Values = Record<string, unknown>;
 
 /** Brings a save from any version up to the newest layout, one version at a time. */
 export function convertSave(saved: Values): Values {
-  if (saved['version'] === 3) return saved;
-  return convertVersion2(saved['version'] === 2 ? saved : convertVersion1(saved));
+  const version = saved['version'];
+  if (version === 4) return saved;
+  if (version === 3) return convertVersion3(saved);
+  return convertVersion3(convertVersion2(version === 2 ? saved : convertVersion1(saved)));
+}
+
+/** Turns a version 3 save into the version 4 layout. */
+function convertVersion3(old: Values): Values {
+  const converted = renumber(old) as Values;
+  const words = Object.entries(asValues(converted['words'])).map(([item, word]) => {
+    const { id, tier } = asValues(word);
+    return [item, { id, tier: typeof tier === 'number' ? newTier(tier) : tier }];
+  });
+  const xp = Object.entries(asValues(old['xp'])).map(([skill, amount]) => [
+    skill,
+    typeof amount === 'number' ? sameLevelXp(amount) : amount,
+  ]);
+  return {
+    ...converted,
+    version: 4,
+    xp: Object.fromEntries(xp),
+    ...(old['words'] ? { words: Object.fromEntries(words) } : {}),
+  };
+}
+
+/** Gives every id in a save its new tier, however deep it is inside. */
+function renumber(value: unknown): unknown {
+  if (typeof value === 'string') {
+    return value.replace(TIER_ID, (_, work = '', kind, tier) => work + kind + newTier(+tier));
+  }
+  if (Array.isArray(value)) return value.map(renumber);
+  if (typeof value !== 'object' || value === null) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, inside]) => [renumber(key), renumber(inside)]),
+  );
+}
+
+/** The XP that now gives the same level, and the same share of the way to the next one. */
+function sameLevelXp(xp: number): number {
+  let level = 1;
+  let left = xp;
+  while (level < OLD_TOP_LEVEL && left >= oldXpToNext(level)) {
+    left -= oldXpToNext(level);
+    level++;
+  }
+  if (level < 99) return xp; // nothing has changed down here
+  return xpForLevel(level) + Math.min(1, left / oldXpToNext(level)) * xpToNext(level);
 }
 
 /** Turns a version 2 save into the version 3 layout. */

@@ -41,7 +41,7 @@
     @if (ready > 0) {
       and opens <strong>{{ ready === 1 ? 'a seal' : ready + ' seals' }}</strong>.
     } @else {
-      but won't open a new seal yet.
+      but won’t open a new seal yet.
     }
   </p>
   @if (confirming()) {
@@ -66,7 +66,7 @@
           <li>Glyphs and boosts</li>
           <li>Folios, footnotes, the Index and studies</li>
           <li>Deeds, mastery, wisdom, familiars and Wayfaring</li>
-          <li>Archaeology, blueprints, shards and all that you’ve dug up</li>
+          <li>Archaeology, blueprints, shards and everything you’ve dug up</li>
           @if (perks.has('standingOrders')) {
             <li>Your tasks and the queue</li>
           }
@@ -107,8 +107,8 @@
     @if (prestige.canPickChallenge()) {
       <h3>Take on a challenge, if you like</h3>
       <p class="hint">
-        Reach level {{ challengeLevel }} in every skill before you rewrite again, and the reward is
-        yours. Each rank is a little harder than the one before.
+        Reach level {{ challengeLevel }} in every skill before you rewrite again to get the reward.
+        Each rank is a little harder.
       </p>
       <app-choice-cards
         [choices]="challengeChoices()"
@@ -173,7 +173,7 @@
 
 @if (prestige.rewrites() > 0) {
   <h2>Glyph shop: {{ prestige.glyphs() | amount }} glyphs</h2>
-  <p class="hint">Boosts are permanent, and each rank multiplies everything else you have.</p>
+  <p class="hint">Boosts are permanent, and they multiply all your other bonuses.</p>
   <div class="cards">
     @for (boost of boosts; track boost.id) {
       @let cost = prestige.cost(boost);

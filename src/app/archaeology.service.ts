@@ -295,6 +295,11 @@ export class ArchaeologyService {
     return haul;
   }
 
+  /** Gives the player a lead that they came across, if they have room for it. */
+  bringLead(): void {
+    this.leadsAndPart.update((leads) => Math.max(leads, Math.min(MOST_LEADS, leads + 1)));
+  }
+
   /** Lets some time go by, which brings leads. */
   pass(seconds: number): void {
     if (this.leadsAndPart() >= MOST_LEADS) return;

@@ -35,8 +35,8 @@ import { MAX_STUDY_LEVEL, STUDIES, SCHOOLS } from './studies.data';
     <h2>Studies: {{ prestige.footnotes() | amount }} footnotes</h2>
     @if (prestige.unlocks().studies === 0) {
       <p class="hint">
-        When a telling is worth more words than you can keep as folios, the rest become footnotes.
-        Buy Studies in the Index to put them to use.
+        When a telling gives more words than you can keep as folios, the rest become footnotes. Buy
+        Studies in the Index to use them.
       </p>
     } @else {
       <p class="hint">
@@ -48,7 +48,7 @@ import { MAX_STUDY_LEVEL, STUDIES, SCHOOLS } from './studies.data';
         }
       </p>
       <p class="hint">
-        A pact doubles the strength of a school's studies. You can change it whenever you like.
+        A pact makes one school’s studies twice as strong. You can change it whenever you like.
       </p>
       <div class="buttons">
         <button

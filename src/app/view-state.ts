@@ -17,7 +17,7 @@ export type BuyAmount = '1' | '10' | 'double' | 'max';
 export type LevelAmount = '1' | 'max';
 export type TapMode = 'start' | 'queue' | 'side';
 export type CelebrationChoice = 'all' | 'big' | 'off';
-export type QueueLoops = '10' | '100' | '1000' | 'all';
+export type QueueLoops = '10' | '100' | '1000' | 'full' | 'all';
 export type InventoryGroup = FamilyId | 'rare';
 /** 'new' means that the player hasn't said yet whether they want it. */
 export type TutorialChoice = 'new' | 'on' | 'off';
@@ -69,12 +69,20 @@ export class ViewState {
   ]);
   /** Whether tapping a task starts it now, adds it to the queue or makes it the side task. */
   readonly tapMode = this.remember<TapMode>('tapMode', ['start', 'queue', 'side']);
-  readonly queueLoops = this.remember<QueueLoops>('queueLoops', ['100', '10', '1000', 'all']);
+  readonly queueLoops = this.remember<QueueLoops>('queueLoops', [
+    '100',
+    '10',
+    '1000',
+    'full',
+    'all',
+  ]);
   /** How many times one tap on an action card repeats it. */
   readonly batch = this.remember<Batch>('batch', ['1', '10', 'max']);
   readonly buyAmount = this.remember<BuyAmount>('buyAmount', ['1', '10', 'double', 'max']);
   /** How many improvements or enchantment levels one tap buys. */
   readonly levelAmount = this.remember<LevelAmount>('levelAmount', ['1', 'max']);
+  /** Whether lists of cards show the older tiers too. */
+  readonly showOlder = this.remember('showOlder', [false, true]);
   /** Which group of the inventory is open where there is only room for one. */
   readonly openGroup = this.remember<InventoryGroup | 'none'>('openGroup', [
     'none',
@@ -92,6 +100,9 @@ export class ViewState {
   readonly celebrations = this.remember<CelebrationChoice>('celebrations', ['all', 'big', 'off']);
   /** Whether buttons and the inventory light up when something is used, bought or made. */
   readonly effects = this.remember<'on' | 'off'>('effects', ['on', 'off']);
+
+  /** Whether small things happen while the player works. */
+  readonly moments = this.remember<'on' | 'off'>('moments', ['on', 'off']);
 
   readonly tutorial = this.remember<TutorialChoice>('tutorial', ['new', 'on', 'off']);
   readonly tutorialStep = this.remember<string>(

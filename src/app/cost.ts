@@ -1,17 +1,20 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
-import { Amounts, listAmounts } from './game.data';
+import { Amounts, listAmounts, nameFor } from './game.data';
 import { GameService } from './game.service';
+import { TimePipe } from './time.pipe';
 
 /** Longer lists than this are cut short. */
 const LINES_SHOWN = 5;
+/** A longer wait than ten days says nothing useful. The player will be faster long before. */
+const LONGEST_WAIT = 10 * 24 * 3_600;
 
 /**
  * Shows a cost, one resource per line. A resource that the player is short of is marked, and shows
  * how much they have: 3 / 20 Oak planks. It also says so when the price doesn't fit in their store. A long list keeps only the first few and what is short.
  */
 @Component({
-  imports: [AmountPipe],
+  imports: [AmountPipe, TimePipe],
   selector: 'app-cost',
   styles: `
     :host {
@@ -25,6 +28,9 @@ const LINES_SHOWN = 5;
     span {
       display: block;
     }
+    .wait {
+      color: var(--muted);
+    }
     .short {
       color: var(--warning);
     }
@@ -34,7 +40,7 @@ const LINES_SHOWN = 5;
       @let have = floor(game.amounts()[line.id]);
       <span [class.short]="have < line.amount">
         {{ have < line.amount ? (have | amount) + ' / ' : '' }}{{ line.amount | amount }}
-        {{ line.name }}
+        {{ nameFor(line.name, line.amount) }}
         @if (have < line.amount && line.amount > game.caps()[line.id]) {
           <span>Needs a bigger store (holds {{ game.caps()[line.id] | amount }})</span>
         }
@@ -42,6 +48,15 @@ const LINES_SHOWN = 5;
     }
     @if (hidden() > 0) {
       <span>and {{ hidden() }} more</span>
+    }
+    @if (secondsLeft(); as seconds) {
+      <span class="wait">
+        @if (seconds < 60) {
+          In under a minute
+        } @else {
+          In about {{ seconds | time }}
+        }
+      </span>
     }
   `,
 })
@@ -60,6 +75,21 @@ export class Cost {
     ),
   );
   protected readonly hidden = computed(() => this.all().length - this.lines().length);
+  /**
+   * How long until the player can pay, or null if something is missing that isn't being made now,
+   * or would never fit.
+   */
+  protected readonly secondsLeft = computed(() => {
+    let longest = 0;
+    for (const { id, amount } of this.all()) {
+      const missing = amount - this.game.amounts()[id];
+      if (missing <= 0) continue;
+      if (this.game.rate(id) <= 0 || amount > this.game.caps()[id]) return null;
+      longest = Math.max(longest, missing / this.game.rate(id));
+    }
+    return longest > 0 && longest < LONGEST_WAIT ? longest : null;
+  });
+  protected readonly nameFor = nameFor;
   // Round down, so the player never sees 15 mana while a cost of 15 is out of reach.
   protected readonly floor = Math.floor;
 }

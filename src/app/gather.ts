@@ -8,14 +8,28 @@ import { GameService } from './game.service';
 import { MAX_MASTERY, materialOf } from './mastery.data';
 import { MasteryPanel } from './mastery-panel';
 import { MasteryService } from './mastery.service';
+import { OlderTiers } from './older-tiers';
 import { PerkService } from './perk.service';
 import { Switch } from './switch';
 import { TaskQueue } from './task-queue';
 import { GatherArea, QueueLoops, ViewState } from './view-state';
 
+/** How many of the player's tasks show before the older ones are folded away. */
+const TASKS_SHOWN = 5;
+
 /** The Gather tab: collect raw materials, refine, process or brew them, carve runes, or dig in the ruins. */
 @Component({
-  imports: [AmountPipe, Cost, DecimalPipe, DigSite, MasteryPanel, PercentPipe, Switch, TaskQueue],
+  imports: [
+    AmountPipe,
+    Cost,
+    DecimalPipe,
+    DigSite,
+    MasteryPanel,
+    OlderTiers,
+    PercentPipe,
+    Switch,
+    TaskQueue,
+  ],
   selector: 'app-gather',
   templateUrl: './gather.html',
 })
@@ -51,6 +65,7 @@ export class Gather {
     { id: '10', name: '×10' },
     { id: '100', name: '×100' },
     { id: '1000', name: '×1,000' },
+    { id: 'full', name: 'Until full' },
     { id: 'all', name: 'No limit' },
   ];
 
@@ -72,14 +87,30 @@ export class Gather {
   });
   protected readonly progress = computed(() => this.game.levels()[this.skill().id]);
 
+  /** All tasks for this skill and family, the lowest level first. */
+  private readonly allTasks = computed(
+    () =>
+      this.game.tasks
+        .filter(({ family, skill }) => family === this.family().id && skill === this.skill().id)
+        .sort((a, b) => a.level - b.level), // each tier's second material comes after its first
+  );
+  private readonly reached = computed(() =>
+    this.allTasks().filter((task) => this.game.isUnlocked(task)),
+  );
   /** The next tier to reach comes last. Before it are the ones that the player has, newest first. */
   protected readonly tasks = computed(() => {
-    const tasks = this.game.tasks
-      .filter(({ family, skill }) => family === this.family().id && skill === this.skill().id)
-      .sort((a, b) => a.level - b.level); // each tier's second material comes after its first
-    const reached = tasks.filter((task) => this.game.isUnlocked(task));
-    return [...reached].reverse().concat(tasks.slice(reached.length, reached.length + 1));
+    const reached = this.reached();
+    const newest = [...reached]
+      .reverse()
+      // The one that is going on always shows, so that the player can stop it here.
+      .filter((task, index) => this.isShown(task, index));
+    return newest.concat(this.allTasks().slice(reached.length, reached.length + 1));
   });
+  protected readonly older = computed(() => this.reached().length - TASKS_SHOWN);
+
+  private isShown(task: Task, index: number): boolean {
+    return this.view.showOlder() || index < TASKS_SHOWN || task.id === this.chosenId();
+  }
 
   protected tap(task: Task): void {
     if (this.aside()) {
@@ -91,7 +122,8 @@ export class Gather {
       return;
     }
     const loops = this.view.queueLoops();
-    this.game.addToQueue(task, loops === 'all' ? null : Number(loops));
+    const isNumber = loops !== 'all' && loops !== 'full';
+    this.game.addToQueue(task, isNumber ? Number(loops) : null, loops === 'full');
   }
 
   /** How many more levels until a loop carves one more rune, or null at the last one or for other skills. */

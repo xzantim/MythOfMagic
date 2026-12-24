@@ -31,6 +31,7 @@ import { RITUALS } from './rituals.data';
 import { STORES } from './storage.data';
 import { SCHOOLS, STUDIES } from './studies.data';
 import { StoryService } from './story.service';
+import { MORNING } from './test-time';
 import { GIFTS } from './waking.data';
 import { PLACES, TRIP_HOURS } from './wayfaring.data';
 import { WayfaringService } from './wayfaring.service';
@@ -48,7 +49,7 @@ describe('Random play', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: MORNING });
     vi.setSystemTime(START);
   });
 

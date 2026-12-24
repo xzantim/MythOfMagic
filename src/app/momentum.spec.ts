@@ -9,6 +9,7 @@ import { GameService } from './game.service';
 import { MOMENTUM, MOMENTUM_SECONDS, MOST_MOMENTUM, MomentumService } from './momentum.service';
 import { PrestigeService } from './prestige.service';
 import { RITUALS, RITUAL_PAIRS, RITUAL_SECONDS, RitualId } from './rituals.data';
+import { MORNING } from './test-time';
 import { TotalsService } from './totals.service';
 import { PLACES } from './wayfaring.data';
 import { WayfaringService } from './wayfaring.service';
@@ -20,7 +21,7 @@ describe('Momentum, pairs of rituals and trails', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: MORNING });
     vi.spyOn(Math, 'random').mockReturnValue(0.999);
     game = TestBed.inject(GameService);
     prestige = TestBed.inject(PrestigeService);

@@ -14,6 +14,7 @@ import { SEALS, SEALS_FOR } from './prestige.data';
 import { PrestigeService } from './prestige.service';
 import { RITUALS } from './rituals.data';
 import { SAVE_KEY } from './save.service';
+import { MORNING } from './test-time';
 import { DOORS, DRAUGHT_LEVEL } from './waking.data';
 import { WakingService } from './waking.service';
 import { PLACES } from './wayfaring.data';
@@ -31,7 +32,7 @@ describe('Seals and side tasks', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: MORNING });
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
     start();
   });

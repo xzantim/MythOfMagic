@@ -5,12 +5,13 @@ import { CharacterService, percentText } from './character.service';
 import { BONUS_NAMES, RESOURCE_NAMES, Upgrade } from './game.data';
 import { GameService } from './game.service';
 import { TitleService } from './title.service';
+import { VisitWeek } from './visit-week';
 import { WakingService } from './waking.service';
 import { PictureComponent } from './picture';
 
 /** The Character screen: levels, equipment, every bonus with its sources, and what the player owns. */
 @Component({
-  imports: [AmountPipe, PictureComponent],
+  imports: [AmountPipe, PictureComponent, VisitWeek],
   selector: 'app-character',
   styleUrl: './character.css',
   templateUrl: './character.html',

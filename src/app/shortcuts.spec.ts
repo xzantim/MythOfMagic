@@ -7,6 +7,7 @@ import { GameService } from './game.service';
 import { FIRST_MOMENT_SECONDS, MOMENTS } from './moments.data';
 import { MomentService } from './moment.service';
 import { PrestigeService } from './prestige.service';
+import { MORNING } from './test-time';
 import { ViewState } from './view-state';
 import { WakingService } from './waking.service';
 
@@ -36,7 +37,7 @@ describe('Shortcuts, moments and drawing', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: MORNING });
     vi.spyOn(Math, 'random').mockReturnValue(0);
     start();
   });

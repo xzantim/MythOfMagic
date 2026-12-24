@@ -10,6 +10,7 @@ import { RUIN_TEXTS } from './lore.data';
 import { MAKERS, MAKER_LEVEL, MakerId } from './makers.data';
 import { PrestigeService } from './prestige.service';
 import { StoryService } from './story.service';
+import { MORNING } from './test-time';
 import { PLACES } from './wayfaring.data';
 import { WayfaringService } from './wayfaring.service';
 
@@ -20,7 +21,7 @@ describe('Tellings the way of the earlier makers', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: MORNING });
     vi.spyOn(Math, 'random').mockReturnValue(0.999);
     game = TestBed.inject(GameService);
     prestige = TestBed.inject(PrestigeService);

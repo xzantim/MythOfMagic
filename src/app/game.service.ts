@@ -9,6 +9,7 @@ import {
   WISPS_PER_TRAIL,
   deviceCost,
   isAncientLine,
+  potShards,
 } from './archaeology.data';
 import { ArchaeologyData, ArchaeologyService, Haul, inText } from './archaeology.service';
 import { CelebrationService } from './celebration.service';
@@ -173,8 +174,9 @@ import { MOMENT_LUCK, MOMENT_SECONDS, Moment, MomentChoice, MomentReward } from 
 import { MomentData, MomentService } from './moment.service';
 import { familiarInText } from './near-moments.data';
 import { TitleData, TitleService } from './title.service';
-import { TitleState } from './titles.data';
+import { TitleState, VISIT_TITLES } from './titles.data';
 import { START_TOTALS, TotalId, Totals, TotalsService, totalOf } from './totals.service';
+import { GIFT_DAYS, VisitData, VisitService } from './visit.service';
 
 /** What is written to local storage. */
 interface SaveData {
@@ -220,6 +222,7 @@ interface SaveData {
   quests: QuestData;
   guilds: GuildData;
   titles: TitleData;
+  visits: VisitData;
   /** From before there were quests. */
   requests?: OldRequestData;
   momentum: MomentumData;
@@ -240,6 +243,14 @@ export interface QueuedTask {
   untilFull?: boolean;
 }
 
+/** What the first visit of a day brings, besides more speed. */
+export interface Visit {
+  /** The gift for a whole week, in words. */
+  gift: string | null;
+  /** The title for this many days in a row, the first time that the player gets that far. */
+  title: { name: string; rewardText: string } | null;
+}
+
 /** What the player gained while they were away. */
 export interface AwayReport {
   seconds: number;
@@ -256,6 +267,8 @@ export interface AwayReport {
   travellers: string[];
   /** Whether a side task was going when the player left. */
   hadSideTask: boolean;
+  /** What today's visit brings, if this is the first one today. */
+  visit: Visit | null;
   /** The active task when the player left, if any, and how it went. */
   task: { name: string; stillWorking: boolean; idleSeconds: number } | null;
 }
@@ -326,6 +339,11 @@ const SHORTCUTS_BOUGHT = 60;
 /** One tap never does more than this, so that the page can't freeze. */
 const MOST_AT_ONCE = 1_000;
 const MAX_DEED_LINES = 3;
+/** What a whole week of visits brings: the rare materials of a trip of this many hours... */
+const GIFT_HOURS = 24;
+/** ...the shards of this many pots from the newest ruin, and some leads. */
+const GIFT_POTS = 10;
+const GIFT_LEADS = 5;
 
 /** A save from before stores existed gets a cistern that takes at least this long to fill. */
 const FIRST_CISTERN_SECONDS = 4 * 3_600;
@@ -369,6 +387,7 @@ export class GameService {
   private readonly quests = inject(QuestService);
   private readonly guilds = inject(GuildService);
   private readonly titles = inject(TitleService);
+  private readonly visits = inject(VisitService);
   private readonly momentum = inject(MomentumService);
   private readonly storage = inject(StorageService);
   private readonly challenges = inject(ChallengeService);
@@ -549,6 +568,7 @@ export class GameService {
     ...this.deedState(),
     deeds: this.prestige.deedsDone().length,
     guildLines: this.guilds.lines(),
+    mostDays: this.visits.best(),
   }));
   readonly canRewrite = computed(() => this.prestige.canRewrite(this.lowestLevel()));
 
@@ -817,6 +837,7 @@ export class GameService {
       quests: this.quests.save(),
       guilds: this.guilds.save(),
       titles: this.titles.save(),
+      visits: this.visits.save(),
       momentum: this.momentum.left(),
       sides: this.chosenSideIds().map((taskId) => ({
         taskId,
@@ -1005,6 +1026,7 @@ export class GameService {
     this.quests.load(null);
     this.guilds.load(null);
     this.titles.load(null);
+    this.visits.load(null);
     this.momentum.load(null);
     this.waking.load(null);
     this.archaeology.load(null);
@@ -2623,6 +2645,7 @@ export class GameService {
     this.quests.load(data.quests, data.requests);
     this.guilds.load(data.guilds);
     this.titles.load(data.titles);
+    this.visits.load(data.visits);
     this.momentum.load(data.momentum);
     this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
@@ -2801,13 +2824,16 @@ export class GameService {
     this.idleSeconds = 0;
   }
 
-  /** Tells the player what they gained while they were away, if that was long enough. */
-  private comeBack(): void {
+  /**
+   * Tells the player what they gained while they were away, and what today's first visit brings.
+   * Returns false, and tells them nothing, if they weren't away for long enough.
+   */
+  private comeBack(visit: Visit | null): boolean {
     const left = this.departure;
     this.departure = null;
-    if (!left) return;
+    if (!left) return false;
     const seconds = (this.lastTick - left.at) / 1000;
-    if (seconds < AWAY_SECONDS) return;
+    if (seconds < AWAY_SECONDS) return false;
 
     // The highest tiers are worth the most. Rare materials have no tier, and are worth more still.
     const materials = this.resources
@@ -2843,6 +2869,7 @@ export class GameService {
               .map(({ familiar }) => FAMILIARS.find(({ id }) => id === familiar)!.name)
           : [],
       hadSideTask: left.hadSideTask,
+      visit,
       task: left.task && {
         name: left.task.name,
         stillWorking: this.activeTask() !== null,
@@ -2850,6 +2877,50 @@ export class GameService {
       },
     });
     this.addLog(`You were away for ${formatTime(seconds)}.`);
+    return true;
+  }
+
+  /** Counts today if this is the player's first visit, and gives them what that brings. */
+  private checkIn(): Visit | null {
+    const bestBefore = this.visits.best();
+    if (!this.visits.checkIn(Date.now())) return null;
+    const days = this.visits.streak();
+    const isRecord = days > bestBefore;
+    const title = (isRecord && VISIT_TITLES.find(({ goal }) => goal === days)) || null;
+    const gift = days % GIFT_DAYS === 0 ? this.takeWeekGift() : null;
+    if (days > 1) this.addLog(`Day ${days} in a row: ${this.visitBonusText()}.`);
+    if (gift) this.addLog(`A gift for ${days} days in a row: ${gift}.`);
+    return { gift, title };
+  }
+
+  /** Shows a new day to someone who was playing already when it began. */
+  private celebrateVisit({ gift }: Visit): void {
+    const days = this.visits.streak();
+    if (days === 1) return; // nothing to celebrate yet
+    const text = gift ? `Your gift: ${gift}.` : `${this.visitBonusText()}.`;
+    this.celebrate('visit', `Day ${days} in a row`, text, !!gift);
+  }
+
+  private visitBonusText(): string {
+    return `+${Math.round(this.visits.bonus() * 100)}% task speed`;
+  }
+
+  /** Gives the player rare things for coming back a whole week, and describes them. */
+  private takeWeekGift(): string {
+    const newest = this.archaeology.ruins().length - 1;
+    const goods = {
+      ...this.findsOf({ goal: { kind: 'rares' } }, GIFT_HOURS),
+      shards: GIFT_POTS * potShards(newest),
+    };
+    this.receive(goods);
+    // The away dialog names the gift, so it shouldn't count it again as something the player made.
+    if (this.departure) {
+      const amounts = { ...this.departure.amounts };
+      for (const { id, amount } of listAmounts(goods)) amounts[id] += amount;
+      this.departure.amounts = amounts;
+    }
+    for (let count = 0; count < GIFT_LEADS; count++) this.archaeology.bringLead();
+    return `${describeAmounts(goods)} and ${GIFT_LEADS} leads`;
   }
 
   /**
@@ -2920,6 +2991,8 @@ export class GameService {
     if (working && !this.catchingUp) this.moments.pass(seconds, working.skill);
     this.greet(this.familiars.welcome(this.deedState()));
     this.noticeOmens();
+    // Before the titles, because some of those are for coming back.
+    const visit = document.visibilityState === 'visible' ? this.checkIn() : null;
     this.finishDeeds();
     this.awardTitles();
     this.lastTick = now;
@@ -2945,7 +3018,8 @@ export class GameService {
     }
     this.turnSeen = canTurn;
     this.catchingUp = false;
-    if (document.visibilityState === 'visible') this.comeBack();
+    const isTold = document.visibilityState === 'visible' && this.comeBack(visit);
+    if (visit && !isTold) this.celebrateVisit(visit);
   }
 
   /** Tells the player about the texts that turned up while they were doing something else. */

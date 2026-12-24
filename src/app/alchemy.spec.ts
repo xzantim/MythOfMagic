@@ -19,6 +19,7 @@ import { MOST_POTION_SECONDS, POTIONS, POTION_USES } from './potions.data';
 import { SEALS } from './prestige.data';
 import { SAVE_KEY } from './save.service';
 import { StoryService } from './story.service';
+import { MORNING } from './test-time';
 import { ViewState } from './view-state';
 
 describe('Alchemy and Runecrafting', () => {
@@ -48,7 +49,7 @@ describe('Alchemy and Runecrafting', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: MORNING });
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
     open();
   });

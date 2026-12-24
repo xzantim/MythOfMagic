@@ -2,13 +2,14 @@ import { Component, ElementRef, computed, effect, inject, viewChild } from '@ang
 import { AmountPipe } from './amount.pipe';
 import { GameService } from './game.service';
 import { TimePipe } from './time.pipe';
+import { VisitWeek } from './visit-week';
 
 /** How many materials show before the player asks for all of them. */
 const MATERIALS_SHOWN = 4;
 
 /** What the player gained while they were away, in a dialog over the page. It stays until they close it. */
 @Component({
-  imports: [AmountPipe, TimePipe],
+  imports: [AmountPipe, TimePipe, VisitWeek],
   selector: 'app-welcome-back',
   styles: `
     dialog {
@@ -80,6 +81,18 @@ const MATERIALS_SHOWN = 4;
       @if (game.awayReport(); as report) {
         <div class="inside framed">
           <h2 id="away-title">Welcome back. You were away for {{ report.seconds | time }}.</h2>
+          @if (report.visit; as visit) {
+            <app-visit-week />
+            @if (visit.gift) {
+              <p class="bonus">Your gift: {{ visit.gift }}.</p>
+            }
+            @if (visit.title; as title) {
+              <p class="bonus">
+                New title: {{ title.name }} ({{ title.rewardText }}, permanently). See it on the
+                Story tab.
+              </p>
+            }
+          }
           @if (report.chapters > 0) {
             <p class="bonus">
               {{

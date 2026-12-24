@@ -16,6 +16,7 @@ const PICTURES: Record<string, PictureId> = {
   wisdom: 'learning',
   title: 'crown',
   guilds: 'words',
+  visit: 'candles',
 };
 
 /** Shows level-ups, finished deeds and other good news over the page for a few seconds. */

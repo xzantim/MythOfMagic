@@ -75,6 +75,7 @@ import {
 } from './rituals.data';
 import { StoryService } from './story.service';
 import { TitleService } from './title.service';
+import { VisitService } from './visit.service';
 import { TotalsService } from './totals.service';
 import { FAMILIARS } from './familiars.data';
 import { WAKING_LEVEL } from './waking.data';
@@ -155,6 +156,7 @@ export class PrestigeService {
   private readonly quests = inject(QuestService);
   private readonly guilds = inject(GuildService);
   private readonly titles = inject(TitleService);
+  private readonly visits = inject(VisitService);
 
   /** How many times the player has started again. */
   readonly rewrites = signal(0);
@@ -369,6 +371,7 @@ export class PrestigeService {
       ...this.ritualEffects(),
       ...this.activePairs(),
       { name: 'Momentum', effects: this.momentum.effects() },
+      { name: 'Coming back every day', effects: this.visits.effects() },
       { name: 'Quests', effects: this.quests.effects() },
       { name: 'Thanks from the valleys', effects: this.quests.giftEffects() },
       {

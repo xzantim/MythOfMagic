@@ -20,6 +20,7 @@ import { PrestigeService } from './prestige.service';
 import { SAVE_KEY } from './save.service';
 import { STORES, StoreId, WARD_SECONDS, storePrice, storeSpace } from './storage.data';
 import { StorageService } from './storage.service';
+import { MORNING } from './test-time';
 import { TotalsService } from './totals.service';
 import { WakingService } from './waking.service';
 
@@ -31,7 +32,7 @@ describe('Storage', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: MORNING });
     vi.spyOn(Math, 'random').mockReturnValue(0);
     game = TestBed.inject(GameService);
   });

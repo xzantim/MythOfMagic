@@ -183,6 +183,7 @@ describe('App', () => {
       mana: 0,
       manaFull: false,
       materials: [],
+      visit: null,
       hadSideTask: false,
       task: null,
     });

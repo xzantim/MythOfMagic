@@ -41,6 +41,7 @@ import { GameService } from './game.service';
 import { SAVE_KEY } from './save.service';
 import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
+import { MORNING } from './test-time';
 import { ViewState } from './view-state';
 
 /** Random numbers that are the same each time, so that a test can't fail by bad luck. */
@@ -172,7 +173,7 @@ describe('Archaeology', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: MORNING });
     vi.spyOn(Math, 'random').mockImplementation(seeded(11));
     open();
   });

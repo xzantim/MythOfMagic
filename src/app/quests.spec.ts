@@ -46,6 +46,7 @@ import {
 } from './quests.data';
 import { RITUALS } from './rituals.data';
 import { STORES } from './storage.data';
+import { MORNING } from './test-time';
 import { TitleService } from './title.service';
 import { TotalsService } from './totals.service';
 import { ViewState } from './view-state';
@@ -60,7 +61,7 @@ describe('Quests', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: MORNING });
     game = TestBed.inject(GameService);
     quests = TestBed.inject(QuestService);
     planner = TestBed.inject(QuestPlanner);

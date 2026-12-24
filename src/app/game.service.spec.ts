@@ -36,6 +36,7 @@ import { SAVE_KEY } from './save.service';
 import { RITUALS, RitualId } from './rituals.data';
 import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
+import { MORNING } from './test-time';
 import { Totals, TotalsService } from './totals.service';
 import { ViewState } from './view-state';
 import { GIFTS } from './waking.data';
@@ -59,7 +60,7 @@ describe('GameService', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: MORNING });
     vi.spyOn(Math, 'random').mockReturnValue(0); // no rare finds, unless a test wants them
     game = TestBed.inject(GameService);
   });

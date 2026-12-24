@@ -492,6 +492,7 @@ export const TUTORIAL: TutorialStep[] = [
     title: 'You’re ready',
     text: [
       'Under Settings, you can make a backup of your game or start this tutorial again. Before you stop playing, start a task. It carries on without you, and you’ll see what you got when you come back.',
+      'Each day in a row that you come back makes your tasks a little faster, and after a week there’s a gift.',
       'A good next step is to build a camp and a mine, which gather wood and metal for you. After that, work towards your first circle.',
     ],
     advice: () => ({ text: '', target: 'tab.Settings' }),

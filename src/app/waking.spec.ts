@@ -1,0 +1,181 @@
+import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { App } from './app';
+import { RESOURCES, xpForLevel } from './game.data';
+import { GameService } from './game.service';
+import { SEALS } from './prestige.data';
+import { PrestigeService } from './prestige.service';
+import { SAVE_KEY } from './save.service';
+import { CHAPTERS } from './story.data';
+import { StoryService } from './story.service';
+import { ViewState } from './view-state';
+import { CIRCLES, GIFTS, OMENS, STANDINGS, WAKING_LEVEL, WAKING_SCENE } from './waking.data';
+import { WakingService } from './waking.service';
+
+describe('The Waking', () => {
+  let game: GameService;
+  let waking: WakingService;
+
+  const open = (save?: object) => {
+    TestBed.resetTestingModule();
+    if (save) localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    game = TestBed.inject(GameService);
+    waking = TestBed.inject(WakingService);
+  };
+  const reachLevel = (level: number) => {
+    const xp = xpForLevel(level);
+    game.xp.set({ foraging: xp, woodcutting: xp, mining: xp, refining: xp, processing: xp });
+  };
+  const giveEverything = (amount: number) =>
+    game.amounts.set(
+      Object.fromEntries(RESOURCES.map(({ id }) => [id, amount])) as ReturnType<
+        typeof game.amounts
+      >,
+    );
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+    open();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('should draw a circle only with the level and the materials, and keep its bonus', () => {
+    reachLevel(14);
+    giveEverything(1e6);
+    game.drawCircle();
+    expect(waking.drawn()).toBe(0);
+
+    reachLevel(15);
+    giveEverything(39);
+    game.drawCircle();
+    expect(waking.drawn()).toBe(0);
+
+    giveEverything(1e6);
+    const speed = game.multipliers().taskSpeed;
+    game.drawCircle();
+    expect(waking.drawn()).toBe(1);
+    expect(game.amounts().plant3).toBe(1e6 - 100);
+    expect(game.multipliers().taskSpeed).toBeCloseTo(speed * 1.02);
+    game.drawCircle(); // the second needs a higher level
+    expect(waking.drawn()).toBe(1);
+
+    open();
+    expect(waking.drawn()).toBe(1);
+    game.reset();
+    expect(waking.save()).toEqual({ drawn: 0, given: [], woken: false, omens: 0 });
+  });
+
+  it('should keep the circles through a rewrite', () => {
+    waking.drawn.set(4);
+    TestBed.inject(PrestigeService).collect(1, 0);
+    expect(waking.drawn()).toBe(4);
+  });
+
+  it('should take nine circles, nine gifts and the highest level to finish the story', () => {
+    const prestige = TestBed.inject(PrestigeService);
+    prestige.seals.set(SEALS.length);
+    reachLevel(WAKING_LEVEL - 1);
+    giveEverything(1e20);
+    game.give(GIFTS[0]);
+    expect(waking.given()).toEqual([]);
+    for (let i = 0; i < 20; i++) game.drawCircle();
+    expect(waking.circlesDone()).toBe(true);
+    for (const gift of GIFTS) {
+      game.wake();
+      expect(waking.woken()).toBe(false);
+      game.give(gift);
+      game.give(gift); // only once
+    }
+    expect(waking.giftsDone()).toBe(true);
+    game.wake();
+    expect(waking.woken()).toBe(false);
+
+    reachLevel(WAKING_LEVEL);
+    const { magic } = game.multipliers();
+    game.wake();
+    expect(waking.woken()).toBe(true);
+    expect(waking.sceneOpen()).toBe(true);
+    expect(game.multipliers().magic).toBeCloseTo(magic * 2);
+    open();
+    expect(waking.woken()).toBe(true);
+    expect(waking.sceneOpen()).toBe(false);
+  });
+
+  it('should never ask for more than a player can have by then', () => {
+    let last = 0;
+    for (const { level, cost } of CIRCLES) {
+      expect(level).toBeGreaterThan(last);
+      last = level;
+      // The last seal before this circle says how high the tiers go.
+      const maxTier = SEALS.filter((seal) => seal.level < level).at(-1)?.maxTier ?? 9;
+      for (const id of Object.keys(cost)) {
+        const tier = RESOURCES.find((resource) => resource.id === id)?.tier ?? 1;
+        expect(tier).toBeLessThanOrEqual(maxTier);
+      }
+    }
+    expect(STANDINGS.length).toBe(CIRCLES.length + 1);
+    expect(WAKING_LEVEL).toBe(SEALS.at(-1)!.levelCap);
+
+    // A seal must never wait for a circle that needs a higher level than the seal does.
+    for (const { level, chapter } of SEALS) {
+      for (const { goal } of CHAPTERS.slice(0, chapter)) {
+        expect(['given', 'woken']).not.toContain(goal.total);
+        if (goal.total === 'drawn') {
+          expect(CIRCLES[goal.amount - 1].level).toBeLessThanOrEqual(level);
+        }
+      }
+    }
+  });
+
+  it('should notice the omens one after another, and not again', () => {
+    reachLevel(OMENS[1].level);
+    vi.advanceTimersByTime(200);
+    expect(waking.omens()).toBe(2);
+    expect(game.log()).toContain(OMENS[0].text);
+    reachLevel(1);
+    vi.advanceTimersByTime(200);
+    expect(waking.omens()).toBe(2);
+  });
+
+  it('should give an older save the circles of the tellings that it has finished', () => {
+    const totals = { gathered: 2e7, processed: 1e5, refined: 2e4, bought: 2_000, crafted: 400 };
+    const prestige = { rewrites: 5, seals: 5 };
+    open({ version: 3, savedAt: Date.now(), amounts: {}, totals, prestige, chaptersRead: 13 });
+    expect(waking.drawn()).toBe(7);
+    // The story is as far as the old one was, and all of it is new.
+    expect(TestBed.inject(StoryService).finished()).toBe(20);
+    expect(TestBed.inject(StoryService).hasNew()).toBe(true);
+    expect(game.maxTier()).toBe(12);
+    expect(game.log().join()).toContain('You have 7 of its nine circles already.');
+
+    open({ version: 3, savedAt: Date.now(), amounts: {}, waking: { drawn: 99, given: ['x', 3] } });
+    expect(waking.save()).toMatchObject({ drawn: 9, given: [], woken: false });
+  });
+
+  it('should show the ritual, and the scene one part at a time', async () => {
+    vi.useRealTimers();
+    open();
+    const fixture = TestBed.createComponent(App);
+    const page = fixture.nativeElement as HTMLElement;
+    TestBed.inject(ViewState).storyArea.set('waking');
+    await fixture.whenStable();
+    expect(page.querySelector('app-waking-panel')?.textContent).toContain(
+      'The other 8 are still too small to read.',
+    );
+
+    waking.drawn.set(9);
+    await fixture.whenStable();
+    expect(page.querySelectorAll('app-waking-panel .card').length).toBe(GIFTS.length);
+
+    waking.sceneOpen.set(true);
+    await fixture.whenStable();
+    const scene = () => page.querySelector('app-waking-scene')!;
+    for (const text of WAKING_SCENE) {
+      expect(scene().textContent).toContain(text);
+      scene().querySelector('button')!.click();
+      await fixture.whenStable();
+    }
+    expect(waking.sceneOpen()).toBe(false);
+  });
+});

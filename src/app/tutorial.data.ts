@@ -2,6 +2,7 @@ import { Amounts, ResourceId, TASKS } from './game.data';
 import type { GameService } from './game.service';
 import { Tab } from './tab-icon';
 import type { ViewState } from './view-state';
+import { CIRCLES } from './waking.data';
 
 /** A place on the screen: a tab, and what has to be chosen there to get to it. */
 export interface Place {
@@ -16,6 +17,7 @@ export interface Place {
       | 'equipmentArea'
       | 'craftingArea'
       | 'tapMode'
+      | 'storyArea'
     >
   >;
 }
@@ -113,13 +115,39 @@ function makeGoods(game: GameService, id: ResourceId, need: number): Advice {
   };
 }
 
-/** From the first herb to the first building and the first item, and then past the other screens. */
+/** From the book to the first building and the first item, and then past the other screens. */
 export const TUTORIAL: TutorialStep[] = [
+  {
+    id: 'book',
+    title: 'The book',
+    text: [
+      'This is the Story tab, where the game always opens. You’ve found a book with a ritual in it, the Waking, and you can’t leave it alone.',
+      'Read how it starts. More of the story comes as you play.',
+    ],
+    advice: () => ({
+      text: '',
+      place: { tab: 'Story', areas: { storyArea: 'chapters' } },
+      target: 'chapter',
+    }),
+  },
+  {
+    id: 'waking',
+    title: 'What it’s all for',
+    text: [
+      'Performing the Waking is your goal. It takes nine circles and nine gifts, and you’re nowhere near strong enough yet.',
+      `The first circle asks for level ${CIRCLES[0].level} in every skill. This is where you can see how far you are.`,
+    ],
+    advice: () => ({
+      text: '',
+      place: { tab: 'Story', areas: { storyArea: 'chapters' } },
+      target: 'waking',
+    }),
+  },
   {
     id: 'forage',
     title: 'Pick some herbs',
     text: [
-      'Everything here runs on mana, and you have none. Herbs are full of it.',
+      'So start small. Everything here runs on mana, and you have none. Herbs are full of it.',
       'The Gather tab is where you collect herbs, wood and metal.',
     ],
     isDone: (game) => game.activeTaskId() === 'gather.plant1' || wisps(game) > 0,
@@ -272,9 +300,10 @@ export const TUTORIAL: TutorialStep[] = [
   },
   {
     id: 'story',
-    title: 'Story',
+    title: 'Back to the story',
     text: [
-      'The more you make, the more of the story you uncover. Deeds are here too: small goals, each with a reward.',
+      'Come back here for new chapters, and to draw a circle when you’re ready. Each one makes you stronger for good.',
+      'Deeds are here too: small goals, each with a reward.',
     ],
     advice: () => ({ text: '', target: 'tab.Story' }),
   },
@@ -297,7 +326,7 @@ export const TUTORIAL: TutorialStep[] = [
     title: 'You’re ready',
     text: [
       'Backups and this tutorial are under Settings. Before you go, start a task: it carries on while you’re away.',
-      'A good next goal is a camp or a mine, so that wood and metal come in by themselves too.',
+      'A good next goal is a camp or a mine, so that wood and metal come in by themselves too. After that, the first circle.',
     ],
     advice: () => ({ text: '', target: 'tab.Settings' }),
   },

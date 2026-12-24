@@ -20,28 +20,42 @@ export interface Seal {
 
 /** The seals in order. They are earned, never bought, so nobody can get stuck short of glyphs. */
 export const SEALS: Seal[] = [
-  { level: 55, chapter: 5, levelCap: 99, maxTier: 9, opens: 'Opens the glyph shop' },
+  { level: 55, chapter: 7, levelCap: 99, maxTier: 9, opens: 'Opens the glyph shop' },
   {
     level: 89,
-    chapter: 7,
+    chapter: 11,
     levelCap: 115,
     maxTier: 10,
     opens: 'Raises the level limit to 115 and opens tier 10',
   },
-  { level: 115, chapter: 9, levelCap: 130, maxTier: 10, opens: 'Raises the level limit to 130' },
+  { level: 115, chapter: 14, levelCap: 130, maxTier: 10, opens: 'Raises the level limit to 130' },
   {
     level: 130,
-    chapter: 11,
+    chapter: 17,
     levelCap: 145,
     maxTier: 11,
     opens: 'Raises the level limit to 145 and opens tier 11',
   },
   {
     level: 145,
-    chapter: 13,
+    chapter: 20,
     levelCap: 160,
-    maxTier: 11,
-    opens: 'Raises the level limit to 160, the highest there is',
+    maxTier: 12,
+    opens: 'Raises the level limit to 160 and opens tier 12',
+  },
+  {
+    level: 160,
+    chapter: 23,
+    levelCap: 175,
+    maxTier: 13,
+    opens: 'Raises the level limit to 175 and opens tier 13',
+  },
+  {
+    level: 175,
+    chapter: 26,
+    levelCap: 190,
+    maxTier: 14,
+    opens: 'Raises the level limit to 190, the highest there is, and opens tier 14',
   },
 ];
 

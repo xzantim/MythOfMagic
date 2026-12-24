@@ -1,0 +1,96 @@
+import { Component, computed, inject } from '@angular/core';
+import { CIRCLES, GIFTS } from './waking.data';
+import { WakingService } from './waking.service';
+
+const SIZE = 200;
+const MIDDLE = SIZE / 2;
+/** The radius of the outermost circle, and how much smaller each of the next ones is. */
+const WIDEST = 92;
+const STEP = 9;
+
+/** A picture of the great ritual. Circles that the player has drawn are gold, and gifts are lights. */
+@Component({
+  selector: 'app-waking-circles',
+  styles: `
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      fill: none;
+      stroke: var(--line);
+    }
+    .drawn {
+      stroke: var(--accent);
+    }
+    .next {
+      stroke: var(--bonus);
+      stroke-dasharray: 2 5;
+    }
+    .gift {
+      stroke: none;
+      fill: var(--bonus);
+    }
+    .middle {
+      stroke: none;
+      fill: var(--line);
+    }
+    .awake {
+      fill: var(--accent);
+      animation: glow 3s ease-in-out infinite alternate;
+    }
+    @keyframes glow {
+      to {
+        opacity: 0.6;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .awake {
+        animation: none;
+      }
+    }
+  `,
+  template: `
+    <svg [attr.viewBox]="box" role="img" [attr.aria-label]="label()">
+      @for (circle of circles; track circle.radius) {
+        <circle
+          [attr.cx]="middle"
+          [attr.cy]="middle"
+          [attr.r]="circle.radius"
+          [attr.stroke-width]="circle.width"
+          [class.drawn]="$index < waking.drawn()"
+          [class.next]="$index === waking.drawn()"
+        />
+      }
+      @for (light of lights(); track $index) {
+        <circle class="gift" [attr.cx]="light.x" [attr.cy]="light.y" r="4" />
+      }
+      <circle
+        class="middle"
+        [class.awake]="waking.woken()"
+        [attr.cx]="middle"
+        [attr.cy]="middle"
+        [attr.r]="waking.woken() ? 14 : 4"
+      />
+    </svg>
+  `,
+})
+export class WakingCircles {
+  protected readonly waking = inject(WakingService);
+  protected readonly box = `0 0 ${SIZE} ${SIZE}`;
+  protected readonly middle = MIDDLE;
+  /** Each one is finer than the one around it. */
+  protected readonly circles = CIRCLES.map((_, index) => ({
+    radius: WIDEST - STEP * index,
+    width: 3 - 0.2 * index,
+  }));
+  /** The gifts stand on the outermost circle, evenly spaced from the top. */
+  protected readonly lights = computed(() =>
+    this.waking.given().map((_, index) => {
+      const angle = (2 * Math.PI * index) / GIFTS.length - Math.PI / 2;
+      return { x: MIDDLE + WIDEST * Math.cos(angle), y: MIDDLE + WIDEST * Math.sin(angle) };
+    }),
+  );
+  protected readonly label = computed(
+    () => `The ritual: ${this.waking.drawn()} of ${CIRCLES.length} circles drawn`,
+  );
+}

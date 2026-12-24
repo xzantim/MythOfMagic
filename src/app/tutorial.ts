@@ -94,8 +94,12 @@ const LOOK_MS = 200;
       <section aria-label="Tutorial">
         <h2>Welcome to Myth of Magic</h2>
         <p>
-          New here? The tutorial shows you around while you play, as far as your first building and
-          your first piece of equipment. That takes about ten minutes.
+          You’ve found a book with a ritual in it, and you won’t rest until you’ve performed it. You
+          have a long way to go.
+        </p>
+        <p>
+          The tutorial shows you around while you play, as far as your first building and your first
+          piece of equipment. That takes about ten minutes.
         </p>
         <p>If you know the way, skip it. You can always start it from Settings.</p>
         <div class="buttons">

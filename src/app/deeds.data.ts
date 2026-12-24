@@ -38,6 +38,9 @@ export interface DeedState {
   familiarLevel: number;
   /** How many notes from the road the player has. */
   notes: number;
+  /** How many circles of the Waking the player has drawn, and 1 once they have performed it. */
+  circles: number;
+  woken: number;
   /** How long this run has lasted, or Infinity if that isn't known. */
   runSeconds: number;
 }
@@ -112,6 +115,7 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('trip1', 'Safe home', 'Welcome a familiar home from a trip', 1, total('trips'), 'rareFinds', 5, 'rare finds'),
   earlyDeed('refine1', 'What the fire left', 'Refine a drop of essence', 1, total('refined'), 'refining', 2, 'essence refined'),
   earlyDeed('research1', 'A first question', 'Complete a rank of research', 1, total('researched'), 'xp', 1, 'skill XP'),
+  earlyDeed('circle1', 'Chalk on your knees', 'Draw the first circle of the Waking', 1, ({ circles }) => circles, 'xp', 2, 'skill XP'),
   earlyDeed('every5', 'A bit of everything', 'Reach level 5 in every skill', 5, ({ lowestLevel }) => lowestLevel, 'taskSpeed', 1, 'task speed'),
   earlyDeed('slots5', 'Dressed for it', 'Wear something on your hand, head, body, feet and neck', 5, ({ slotsFilled }) => slotsFilled, 'xp', 2, 'skill XP'),
   earlyDeed('enchant1', 'A word in the wood', 'Enchant an item', 1, total('enchanted'), 'enchanting', 2, 'enchantment strength'),
@@ -315,6 +319,31 @@ export const DEEDS: Deed[] = [
     have: ({ notes }) => notes,
   },
   quickDeed('In one sitting', 160, 16, 5),
+  {
+    id: 'circles5',
+    name: 'Halfway in',
+    description: 'Draw five circles of the Waking',
+    folios: 2,
+    goal: 5,
+    have: ({ circles }) => circles,
+  },
+  {
+    id: 'circles9',
+    name: 'All nine',
+    description: 'Draw every circle of the Waking',
+    folios: 4,
+    goal: 9,
+    have: ({ circles }) => circles,
+  },
+  {
+    id: 'woken1',
+    name: 'Good morning',
+    description: 'Perform the Waking',
+    folios: 10,
+    goal: 1,
+    have: ({ woken }) => woken,
+  },
+  quickDeed('Before the kettle boils', 190, 24, 5),
   {
     id: 'studies240',
     name: 'Nothing left to learn',

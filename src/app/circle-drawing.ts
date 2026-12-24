@@ -212,10 +212,10 @@ interface Spot {
             </button>
           } @else {
             <progress aria-label="How much is drawn" [value]="count()" [max]="pieces"></progress>
-            <p class="hint">{{ hint() }}</p>
+            <p class="hint" [class.risky]="isShort()" role="status">{{ hint() }}</p>
             <div class="buttons">
               <button type="button" (click)="waking.drawing.set(false)">Not now</button>
-              <button type="button" [disabled]="byItself()" (click)="drawByItself()">
+              <button type="button" [disabled]="byItself() || isShort()" (click)="drawByItself()">
                 Let your hand do it
               </button>
             </div>
@@ -247,6 +247,8 @@ export class CircleDrawing {
   /** Where the finger was last, or null while it isn't on the line. */
   private readonly last = signal<number | null>(null);
   private readonly slipped = signal(false);
+  /** Whether the line is there, but the player can't pay for the circle any more. */
+  protected readonly isShort = signal(false);
   private timer: ReturnType<typeof setInterval> | undefined;
 
   protected readonly radius = computed(() => WIDEST - STEP * this.index());
@@ -281,6 +283,9 @@ export class CircleDrawing {
   });
   protected readonly asksName = computed(() => this.index() === CIRCLES.length - 1);
   protected readonly hint = computed(() => {
+    if (this.isShort()) {
+      return 'Something else has used up what this circle needs, so it doesn’t close. You haven’t lost anything. Come back once you have enough again.';
+    }
     if (this.slipped()) return 'You slipped. The line is still there, so carry on where it ends.';
     if (this.count() === 0) return 'Follow the dotted line with your finger, all the way round.';
     return this.count() > PIECES * 0.75 ? 'Nearly there.' : 'Keep going. You can stop and rest.';
@@ -310,6 +315,7 @@ export class CircleDrawing {
     this.byItself.set(false);
     this.last.set(null);
     this.slipped.set(false);
+    this.isShort.set(false);
   }
 
   protected press(event: PointerEvent): void {
@@ -353,7 +359,7 @@ export class CircleDrawing {
 
   /** Draws all pieces from one to another, and closes the circle with the last one. */
   private draw(from: number, to: number): void {
-    if (this.closed()) return;
+    if (this.closed() || this.isShort()) return;
     const drawn = new Set(this.drawn());
     const way = Math.sign(to - from) || 1;
     for (let piece = from; piece !== to + way; piece += way) {
@@ -364,7 +370,13 @@ export class CircleDrawing {
     this.slipped.set(false);
     if (drawn.size < PIECES) return;
 
-    this.game.drawCircle();
+    // The player's tasks go on while they draw, and can use up what the circle costs.
+    if (!this.game.drawCircle()) {
+      clearInterval(this.timer);
+      this.byItself.set(false);
+      this.isShort.set(true);
+      return;
+    }
     this.closed.set(true);
     if (this.view.effects() === 'on') navigator.vibrate?.(60);
   }

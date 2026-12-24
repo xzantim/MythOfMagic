@@ -198,7 +198,7 @@ import { PictureComponent } from './picture';
       </section>
     } @else {
       <section class="note step" aria-label="The Waking is done">
-        <h3>{{ waking.name() || 'You' }} {{ waking.name() ? 'is' : 'are' }} awake</h3>
+        <h3>{{ name() || 'You' }} {{ name() ? 'is' : 'are' }} awake</h3>
         <p>You hold up the world now, and it’s in good hands. You have rather a lot of them.</p>
         <p class="bonus">{{ awake.rewardText }}</p>
         <button type="button" (click)="waking.sceneOpen.set(true)">Remember that morning</button>
@@ -250,6 +250,8 @@ import { PictureComponent } from './picture';
 export class WakingPanel {
   protected readonly game = inject(GameService);
   protected readonly waking = inject(WakingService);
+  /** The name in the last circle, without spaces around it. */
+  protected readonly name = computed(() => this.waking.name().trim());
   protected readonly circles = CIRCLES;
   protected readonly doors = DOORS;
   protected readonly gifts = GIFTS;

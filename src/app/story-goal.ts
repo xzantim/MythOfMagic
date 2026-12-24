@@ -23,7 +23,7 @@ import { TOTALS } from './totals.service';
     @if (story.next(); as next) {
       <div>
         <span>
-          Chapter {{ next.number }}: {{ next.have | amount }} /
+          Chapter {{ next.number }}: {{ floor(next.have) | amount }} /
           {{ next.goal.amount | amount: 'round' }}
           {{ name() }}
         </span>
@@ -38,10 +38,13 @@ import { TOTALS } from './totals.service';
 })
 export class StoryGoal {
   protected readonly story = inject(StoryService);
+  protected readonly floor = Math.floor;
   /** What the goal counts, in the middle of a line, such as "essence refined". */
   protected readonly name = computed(() => {
-    const goal = this.story.next()?.goal.total;
-    if (goal === 'drawn') return 'circles of the Waking drawn';
+    const { total: goal, amount } = this.story.next()?.goal ?? {};
+    if (goal === 'drawn') {
+      return `${amount === 1 ? 'circle' : 'circles'} of the Waking drawn`;
+    }
     if (goal === 'given') return 'gifts given for the Waking';
     if (goal === 'rewritten') return 'rewrite of the myth';
     if (goal === 'woken') return 'Waking performed';

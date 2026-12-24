@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { AmountPipe } from './amount.pipe';
 import { PictureComponent } from './picture';
 import { QuestNeeds } from './quest-needs';
 import { FinishedQuest, QuestPlanner } from './quest-planner.service';
@@ -12,7 +13,7 @@ import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
  * words that come with it are a big file, so Explore only loads this inside @defer.
  */
 @Component({
-  imports: [PictureComponent, QuestNeeds],
+  imports: [AmountPipe, PictureComponent, QuestNeeds],
   selector: 'app-quest-board',
   styles: `
     :host {
@@ -178,7 +179,7 @@ import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
           the myth.
         </p>
         <div class="gives">
-          <span class="caption">Next, at {{ nextGiftAt() }} quests</span>
+          <span class="caption">Next, at {{ nextGiftAt() | amount }} quests</span>
           <span>{{ nextGift() }}</span>
         </div>
         <div class="count">

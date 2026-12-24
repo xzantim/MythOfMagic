@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal, untracked } from '@angular/core';
 import { formatAmount } from './amount.pipe';
 import {
   CACHE_HOURS,
@@ -249,7 +249,9 @@ export interface AwayReport {
   familiars: string[];
   /** The names of the familiars that came home from a trip. */
   travellers: string[];
-  /** The task that was going when the player left, if any, and how it went. */
+  /** Whether a side task was going when the player left. */
+  hadSideTask: boolean;
+  /** The active task when the player left, if any, and how it went. */
   task: { name: string; stillWorking: boolean; idleSeconds: number } | null;
 }
 
@@ -263,13 +265,16 @@ interface Departure {
   familiars: number;
   waiting: number;
   task: Task | null;
+  hadSideTask: boolean;
 }
 
 /** Something that happened, for the log. */
 export interface LogEntry {
   text: string;
-  /** When, in milliseconds since 1970. */
+  /** When, in milliseconds since 1970. The last time, if it happened more than once. */
   at: number;
+  /** How many times it has happened. */
+  count: number;
 }
 
 /** A bonus and what gives it, such as "Herb lore 2". */
@@ -306,6 +311,8 @@ export interface Pushed {
 const TICK_MS = 100;
 const AUTOSAVE_MS = 10_000;
 const MAX_LOG_LINES = 200;
+/** News that is already on one of this many newest lines counts up there instead of on a new line. */
+const SAME_NEWS_LINES = 3;
 /** Being away for less than this, such as to answer a message, is not worth a report. */
 const AWAY_SECONDS = 5 * 60;
 const QUEUE_PLACES = 3;
@@ -336,6 +343,8 @@ const CANDLE_SHARES: Record<number, string> = {
   0.5: 'half a candle',
   1: 'a whole candle',
 };
+/** To look up a task at once. The game does that for every loop. */
+const TASK_BY_ID = new Map(TASKS.map((task) => [task.id, task]));
 /** The materials of one kind have the same id but for the tier: plant1, plant2 and so on. */
 const KIND_OF = new Map(MATERIALS.map((id) => [id, id.replace(/\d+$/, '')]));
 const START_LOG = 'A wisp drifts in from the dark...';
@@ -386,9 +395,10 @@ export class GameService {
   readonly empowered = signal(START_OWNED);
   readonly activeTaskId = signal<TaskId | null>(null);
   /** The active task's details. Angular works this out again whenever activeTaskId changes. */
-  readonly activeTask = computed(
-    () => this.tasks.find((task) => task.id === this.activeTaskId()) ?? null,
-  );
+  readonly activeTask = computed(() => {
+    const id = this.activeTaskId();
+    return id ? TASK_BY_ID.get(id)! : null;
+  });
   /** The task that ended or was stopped last, to start again with one tap. */
   readonly lastTask = signal<Task | null>(null);
   /** How much of the active task's current loop is done, from 0 up to the task's `seconds`. */
@@ -424,7 +434,7 @@ export class GameService {
   readonly sideTasks = computed(() =>
     this.chosenSideIds()
       .slice(0, this.sidePlaces())
-      .map((id) => this.tasks.find((task) => task.id === id)!),
+      .map((id) => TASK_BY_ID.get(id)!),
   );
   /** How much of each side task's current loop is done, from 0 up to the task's `seconds`. */
   readonly sideElapsed = signal<Partial<Record<TaskId, number>>>({});
@@ -529,13 +539,19 @@ export class GameService {
   });
   readonly canRewrite = computed(() => this.prestige.canRewrite(this.lowestLevel()));
 
+  /** On how many items the same word works at a time. */
+  readonly wordUses = computed(
+    () =>
+      (this.perks.has('doubleMeaning') ? MORE_WORD_USES : WORD_USES) +
+      (this.prestige.path() === 'enchanter' ? 1 : 0),
+  );
+
   /**
-   * The words on the items that the player wears, the best first. The same word works only once, or
-   * twice with a perk, so a copy that is too many is left out.
+   * The words on the items that the player wears, the best first. The same word works only so many
+   * times, so a copy that is too many is left out.
    */
   readonly workingWords = computed<{ item: Item; word: Word; tier: Tier }[]>(() => {
-    const extra = this.prestige.path() === 'enchanter' ? 1 : 0;
-    const uses = (this.perks.has('doubleMeaning') ? MORE_WORD_USES : WORD_USES) + extra;
+    const uses = this.wordUses();
     const worn = this.items
       .filter((item) => item.slot !== 'finger' && this.isEquipped(item))
       .flatMap((item) => {
@@ -997,15 +1013,16 @@ export class GameService {
     return !!circle && this.lowestLevel() >= circle.level && this.canAfford(circle.cost);
   });
 
-  /** Draws the next circle of the Waking. */
-  drawCircle(): void {
+  /** Draws the next circle of the Waking. Returns false if the player can't, or can't any more. */
+  drawCircle(): boolean {
     const circle = this.waking.nextCircle();
-    if (!circle || !this.canDraw() || !this.pay(circle.cost)) return;
+    if (!circle || !this.canDraw() || !this.pay(circle.cost)) return false;
     this.waking.drawn.update((drawn) => drawn + 1);
     this.feedback.gained(circle.name);
     this.addLog(`You draw the ${circle.name}. ${circle.sign} ${circle.rewardText}.`);
     this.celebrate('circle', circle.name, circle.sign, true);
     this.save();
+    return true;
   }
 
   /** Whether the player can give a gift now. That starts after the last circle. */
@@ -1582,21 +1599,36 @@ export class GameService {
 
   /** Empowers everything in a list that the player can pay for. */
   empowerAll(upgrades: Upgrade[]): void {
-    for (const upgrade of upgrades) {
-      while (this.canEmpower(upgrade) && this.canAfford(this.nextEmpowerment(upgrade)!.cost)) {
-        this.empower(upgrade);
+    const names: string[] = [];
+    let first: Upgrade | null = null;
+    this.feedback.together(() => {
+      for (const upgrade of upgrades) {
+        let factor = 1;
+        while (this.canEmpower(upgrade) && this.canAfford(this.nextEmpowerment(upgrade)!.cost)) {
+          this.empower(upgrade, false);
+          factor *= 2;
+        }
+        if (factor === 1) continue;
+        names.push(`${upgrade.name} ×${factor}`);
+        first ??= upgrade;
       }
-    }
+    });
+    if (!first) return;
+    names.forEach((name) => this.feedback.gained(name));
+    this.addLog(`Empowered: ${names.join(', ')}.`);
+    const title = names.length === 1 ? names[0] : `${names.length} empowered`;
+    this.celebrate(`empower.${(first as Upgrade).id}`, title, 'They make much more now.');
   }
 
-  /** Doubles what every one of an upgrade makes. */
-  empower(upgrade: Upgrade): void {
+  /** Doubles what every one of an upgrade makes. With `tell` off, nothing on the screen says so. */
+  empower(upgrade: Upgrade, tell = true): void {
     const next = this.nextEmpowerment(upgrade);
     if (!next || this.owned()[upgrade.id] < next.owned || !this.pay(next.cost)) return;
 
     this.empowered.update((all) => ({ ...all, [upgrade.id]: all[upgrade.id] + 1 }));
     this.totals.count('empowered');
     this.quests.count({ kind: 'empower' });
+    if (!tell) return;
     this.feedback.gained(`${upgrade.name} ×2`);
     this.addLog(`Empowered: ${upgrade.name}. Output doubled.`);
     this.celebrate(`empower.${upgrade.id}`, `${upgrade.name} ×2`, 'Output doubled.');
@@ -1747,16 +1779,17 @@ export class GameService {
     return next ? next.owned - owned : null;
   }
 
-  buy(upgrade: Upgrade, wanted = 1, log = true): void {
+  buy(upgrade: Upgrade, wanted = 1, tell = true): void {
     const { count, cost } = this.planUpgrade(upgrade, wanted);
     if (upgrade.tier > this.maxTier() || !this.pay(cost)) return;
 
     this.owned.update((owned) => ({ ...owned, [upgrade.id]: owned[upgrade.id] + count }));
     this.totals.count('bought', count);
     this.quests.count({ kind: 'buy' }, count);
+    if (!tell) return;
     this.feedback.gained(`+${count} ${upgrade.name}`);
     const times = count > 1 ? `${count} × ` : '';
-    if (log) this.addLog(`Bought: ${times}${upgrade.name} for ${describeAmounts(cost)}.`);
+    this.addLog(`Bought: ${times}${upgrade.name} for ${describeAmounts(cost)}.`);
   }
 
   /**
@@ -1777,16 +1810,20 @@ export class GameService {
     const worth = (upgrade: Upgrade) =>
       same ? this.output(upgrade) / (this.cost(upgrade).mana ?? 1) : upgrade.tier;
     const bought: Record<string, number> = {};
-    for (let count = 0; count < MOST_AT_ONCE; count++) {
-      const next = open
-        .filter((upgrade) => this.canAfford(this.cost(upgrade)))
-        .reduce<Upgrade | null>((a, b) => (a && worth(a) >= worth(b) ? a : b), null);
-      if (!next) break;
-      this.buy(next, 1, false);
-      bought[next.name] = (bought[next.name] ?? 0) + 1;
-    }
-    const list = Object.entries(bought).map(([name, count]) => `${count} × ${name}`);
-    if (list.length > 0) this.addLog(`Bought: ${list.join(', ')}.`);
+    this.feedback.together(() => {
+      for (let count = 0; count < MOST_AT_ONCE; count++) {
+        const next = open
+          .filter((upgrade) => this.canAfford(this.cost(upgrade)))
+          .reduce<Upgrade | null>((a, b) => (a && worth(a) >= worth(b) ? a : b), null);
+        if (!next) break;
+        this.buy(next, 1, false);
+        bought[next.name] = (bought[next.name] ?? 0) + 1;
+      }
+    });
+    const list = Object.entries(bought);
+    if (list.length === 0) return;
+    for (const [name, count] of list) this.feedback.gained(`+${count} ${name}`);
+    this.addLog(`Bought: ${list.map(([name, count]) => `${count} × ${name}`).join(', ')}.`);
   }
 
   /** How much one click of an action produces, with bonuses. */
@@ -1864,12 +1901,22 @@ export class GameService {
 
   /** The resource list shows what the player can get by now, even at 0, and whatever they have. */
   isShown({ id }: Resource): boolean {
-    if (this.amounts()[id] >= 1 || this.rate(id) > 0) return true;
-    if (id === 'shards') return this.totals.totals().dug > 0;
-    return this.tasks.some(
-      (task) => (task.produces === id || task.rare?.id === id) && this.isUnlocked(task),
-    );
+    // The quickest question first, because the inventory asks this for everything ten times a second.
+    if (this.withinReach().has(id) || this.amounts()[id] >= 1) return true;
+    if (this.upgradeRates()[id]) return true;
+    return id === 'shards' && this.totals.totals().dug > 0;
   }
+
+  /** The levels of all skills in one text, such as "12,9,15". Unlike levels(), it seldom changes. */
+  private readonly levelText = computed(() =>
+    this.skills.map(({ id }) => this.levels()[id].level).join(),
+  );
+  /** Everything that a task can make at the player's levels, rare materials included. */
+  private readonly withinReach = computed(() => {
+    this.levelText(); // work it out again when a level changes, and not whenever some XP comes in
+    const open = untracked(() => this.tasks.filter((task) => this.isUnlocked(task)));
+    return new Set(open.flatMap(({ produces, rare }) => (rare ? [produces, rare.id] : [produces])));
+  });
 
   isUnlocked(task: Task): boolean {
     return this.levels()[task.skill].level >= task.level;
@@ -1973,21 +2020,27 @@ export class GameService {
   /** Learns ranks until the player can't pay for any more. The lowest ones go first. */
   learnAll(): void {
     let count = 0;
-    for (; this.learnable().length > 0 && count < MOST_AT_ONCE; count++) {
-      this.learn(this.learnable()[0], false);
-    }
-    if (count > 0) this.addLog(`Researched: ${count} ${count === 1 ? 'rank' : 'ranks'}.`);
+    this.feedback.together(() => {
+      for (; this.learnable().length > 0 && count < MOST_AT_ONCE; count++) {
+        this.learn(this.learnable()[0], false);
+      }
+    });
+    if (count === 0) return;
+    const ranks = `${count} ${count === 1 ? 'rank' : 'ranks'}`;
+    this.feedback.gained(`+${ranks}`);
+    this.addLog(`Researched: ${ranks}.`);
   }
 
-  learn(research: Research, log = true): void {
+  learn(research: Research, tell = true): void {
     const cost = this.researchCost(research);
     if (!cost || !this.pay(cost)) return;
 
     this.ranks.update((ranks) => ({ ...ranks, [research.id]: ranks[research.id] + 1 }));
     this.totals.count('researched');
     this.quests.count({ kind: 'research' });
+    if (!tell) return;
     this.feedback.gained(`${research.name} ${this.ranks()[research.id]}`);
-    if (log) this.addLog(`Researched: ${research.name} ${this.ranks()[research.id]}.`);
+    this.addLog(`Researched: ${research.name} ${this.ranks()[research.id]}.`);
   }
 
   /** Takes a discount off a cost. */
@@ -2025,46 +2078,59 @@ export class GameService {
   }
 
   /** Makes an item, and equips it if its slot is empty or, for a ring, a finger is free. */
-  craft(item: Item): void {
+  craft(item: Item, tell = true): void {
     if (this.isCrafted(item) || item.tier > this.maxTier() || !this.isKnown(item.line)) return;
     if (!this.pay(this.craftCost(item))) return;
 
     this.crafted.update((ids) => [...ids, item.id]);
     this.totals.count('crafted');
     this.quests.count({ kind: 'craft' });
+    const isRoom = this.hasRoomFor(item);
+    const older = isRoom ? null : this.weakerThan(item);
+    if (older) this.takeOff(older);
+    if (isRoom || older) this.putOn(item);
+    if (!tell) return;
     this.feedback.gained(item.name);
     this.addLog(`Crafted: ${item.name}.`);
-    if (this.hasRoomFor(item)) this.toggleEquipped(item);
-    else this.replaceOlder(item);
+    if (isRoom) this.addLog(`Equipped: ${item.name}.`);
+    if (older) this.addLog(`Equipped: ${item.name}, in place of ${older.name}.`);
   }
 
   /** Makes everything that the player can pay for. */
   craftAll(): void {
-    for (let count = 0; count < MOST_AT_ONCE; count++) {
-      const next = this.nextItems().find((item) => this.canAfford(this.craftCost(item)));
-      if (!next) return;
-      this.craft(next);
-    }
+    const made: Item[] = [];
+    this.feedback.together(() => {
+      for (let count = 0; count < MOST_AT_ONCE; count++) {
+        const next = this.nextItems().find((item) => this.canAfford(this.craftCost(item)));
+        if (!next) return;
+        this.craft(next, false);
+        made.push(next);
+      }
+    });
+    if (made.length === 0) return;
+    const names = (items: Item[]) => items.map(({ name }) => name).join(', ');
+    made.forEach(({ name }) => this.feedback.gained(name));
+    this.addLog(`Crafted: ${names(made)}.`);
+    const worn = made.filter((item) => this.isEquipped(item));
+    if (worn.length > 0) this.addLog(`Equipped: ${names(worn)}.`);
   }
 
   /**
-   * Puts a new item on in place of an older one of the same kind, if that one is weaker. One that
-   * is enchanted or written on stays, because the player has put work into it.
+   * What the player can take off for a new item: an older one of the same kind that is weaker. One
+   * that is enchanted or written on stays on, because the player has put work into it.
    */
-  private replaceOlder(item: Item): void {
-    const older = this.items.find(
-      (each) =>
-        each.line === item.line &&
-        each.tier < item.tier &&
-        this.isEquipped(each) &&
-        !this.enchanted()[each.id] &&
-        !this.written()[each.id] &&
-        this.itemBonus(each).amount < this.itemBonus(item).amount,
+  private weakerThan(item: Item): Item | null {
+    return (
+      this.items.find(
+        (each) =>
+          each.line === item.line &&
+          each.tier < item.tier &&
+          this.isEquipped(each) &&
+          !this.enchanted()[each.id] &&
+          !this.written()[each.id] &&
+          this.itemBonus(each).amount < this.itemBonus(item).amount,
+      ) ?? null
     );
-    if (!older) return;
-    if (item.slot === 'finger') this.rings.update((ids) => ids.filter((id) => id !== older.id));
-    this.putOn(item);
-    this.addLog(`Equipped: ${item.name}, in place of ${older.name}.`);
   }
 
   /** Whether the player knows how to make a kind of item. Ancient ones take a blueprint. */
@@ -2147,7 +2213,7 @@ export class GameService {
     return this.planPurchase(wanted, (index) => this.improvementCost(item, level + index));
   }
 
-  improve(item: Item, wanted = 1): void {
+  improve(item: Item, wanted = 1, tell = true): void {
     const plan = this.planImprovement(item, wanted);
     if (!this.isCrafted(item) || !plan || !this.pay(plan.cost)) return;
 
@@ -2157,6 +2223,7 @@ export class GameService {
     }));
     this.totals.count('improved', plan.count);
     this.quests.count({ kind: 'improve' }, plan.count);
+    if (!tell) return;
     this.feedback.gained(this.itemName(item));
     this.addLog(`Improved: ${this.itemName(item)}.`);
   }
@@ -2176,9 +2243,19 @@ export class GameService {
 
   /** Improves everything that the player wears as far as they can pay for it, evenly. */
   improveAll(): void {
-    for (let count = 0; count < MOST_AT_ONCE && this.improvable().length > 0; count++) {
-      this.improve(this.improvable()[0]);
-    }
+    // A set holds each item once, however many times it gets better.
+    const better = new Set<Item>();
+    this.feedback.together(() => {
+      for (let count = 0; count < MOST_AT_ONCE && this.improvable().length > 0; count++) {
+        const item = this.improvable()[0];
+        this.improve(item, 1, false);
+        better.add(item);
+      }
+    });
+    if (better.size === 0) return;
+    const names = [...better].map((item) => this.itemName(item));
+    names.forEach((name) => this.feedback.gained(name));
+    this.addLog(`Improved: ${names.join(', ')}.`);
   }
 
   /** The extra bonus from the item's enchantment, or null if it has none. */
@@ -2227,7 +2304,7 @@ export class GameService {
   }
 
   /** Puts an enchantment on an item. An item holds one, so a different one replaces the old one. */
-  enchant(item: Item, enchantment: Enchantment, wanted = 1): void {
+  enchant(item: Item, enchantment: Enchantment, wanted = 1, tell = true): void {
     const plan = this.planEnchantment(item, enchantment, wanted);
     if (!this.isCrafted(item) || !plan || !this.pay(plan.cost)) return;
 
@@ -2236,6 +2313,7 @@ export class GameService {
     if (this.pushed()?.item === item.id) this.pushed.set(null);
     this.totals.count('enchanted', plan.count);
     this.quests.count({ kind: 'enchant' }, plan.count);
+    if (!tell) return;
     this.feedback.gained(`${enchantment.name} ${level}`);
     this.addLog(`Enchanted: ${item.name} with ${enchantment.name} ${level}.`);
   }
@@ -2284,10 +2362,18 @@ export class GameService {
 
   /** Raises the enchantments on everything that the player wears, evenly. */
   raiseAll(): void {
-    for (let count = 0; count < MOST_AT_ONCE && this.raisable().length > 0; count++) {
-      const { item, enchantment } = this.raisable()[0];
-      this.enchant(item, enchantment);
-    }
+    const stronger = new Set<Item>();
+    this.feedback.together(() => {
+      for (let count = 0; count < MOST_AT_ONCE && this.raisable().length > 0; count++) {
+        const { item, enchantment } = this.raisable()[0];
+        this.enchant(item, enchantment, 1, false);
+        stronger.add(item);
+      }
+    });
+    if (stronger.size === 0) return;
+    for (const item of stronger) this.feedback.gained(this.enchantmentName(item)!);
+    const list = [...stronger].map((item) => `${item.name} with ${this.enchantmentName(item)}`);
+    this.addLog(`Enchanted: ${list.join(', ')}.`);
   }
 
   /** The word on an item, or null if it has none. */
@@ -2339,20 +2425,20 @@ export class GameService {
     if (!this.isCrafted(item)) return;
 
     const removing = this.isEquipped(item);
-    if (item.slot === 'finger') {
-      if (!removing && !this.hasRoomFor(item)) return;
-      if (removing) this.rings.update((rings) => rings.filter((id) => id !== item.id));
-      else this.putOn(item);
-    } else {
-      if (removing) this.equipped.update((equipped) => ({ ...equipped, [item.slot]: null }));
-      else this.putOn(item);
-    }
+    if (removing) this.takeOff(item);
+    else if (item.slot === 'finger' && !this.hasRoomFor(item)) return;
+    else this.putOn(item);
     this.addLog(`${removing ? 'Took off' : 'Equipped'}: ${item.name}.`);
   }
 
   private putOn({ id, slot }: Item): void {
     if (slot === 'finger') this.rings.update((rings) => [...rings, id]);
     else this.equipped.update((equipped) => ({ ...equipped, [slot]: id }));
+  }
+
+  private takeOff({ id, slot }: Item): void {
+    if (slot === 'finger') this.rings.update((rings) => rings.filter((each) => each !== id));
+    else this.equipped.update((equipped) => ({ ...equipped, [slot]: null }));
   }
 
   /** Starts a task, or stops it if it is active. Stopping loses the current loop's progress. */
@@ -2418,16 +2504,25 @@ export class GameService {
     };
     this.equipped.update((equipped) => {
       const next = { ...equipped };
+      let hasChanged = false;
       for (const { id } of slots) {
         // The player chose to wear something ancient, and it has traits for every kind of work.
         const worn = this.items.find((item) => item.id === equipped[id]);
         if (worn && isAncientLine(worn.line)) continue;
         const made = this.items.filter((item) => item.line === lines[id] && this.isCrafted(item));
         next[id] = made.at(-1)?.id ?? equipped[id];
+        hasChanged ||= next[id] !== equipped[id];
       }
-      return next;
+      // With the same object, Angular sees that nothing has changed, and doesn't work out every
+      // bonus again. A queue of short tasks comes through here all the time.
+      return hasChanged ? next : equipped;
     });
-    if (reward > 1) this.rings.set(this.bestRings(skill));
+    if (reward > 1) {
+      const best = this.bestRings(skill);
+      this.rings.update((rings) =>
+        best.length === rings.length && best.every((id) => rings.includes(id)) ? rings : best,
+      );
+    }
   }
 
   /** The best ten rings for a task, or for making mana if there is no task. */
@@ -2474,7 +2569,7 @@ export class GameService {
   private startNext(): boolean {
     const queue = this.queue();
     const index = queue.findIndex(({ taskId, untilFull }) => {
-      const task = this.tasks.find(({ id }) => id === taskId);
+      const task = TASK_BY_ID.get(taskId);
       return !!task && this.canStart(task) && !(untilFull && this.isFull(task.produces));
     });
     if (index === -1) return false;
@@ -2681,6 +2776,7 @@ export class GameService {
       familiars: this.familiars.found().length,
       waiting: this.wayfaring.waiting().length,
       task: this.activeTask(),
+      hadSideTask: this.sideTasks().length > 0,
     };
     this.idleSeconds = 0;
   }
@@ -2726,6 +2822,7 @@ export class GameService {
               .waiting()
               .map(({ familiar }) => FAMILIARS.find(({ id }) => id === familiar)!.name)
           : [],
+      hadSideTask: left.hadSideTask,
       task: left.task && {
         name: left.task.name,
         stillWorking: this.activeTask() !== null,
@@ -2796,7 +2893,8 @@ export class GameService {
     this.momentum.isAway.set(this.catchingUp);
     this.advance(seconds);
     if (!this.catchingUp) this.momentum.pass(seconds);
-    this.momentum.isAway.set(false);
+    // While the page is hidden each tick counts as away, so leave it on until the player looks.
+    if (document.visibilityState === 'visible') this.momentum.isAway.set(false);
     this.autoBuy();
     const working = this.activeTask();
     if (working && !this.catchingUp) this.moments.pass(seconds, working.skill);
@@ -2871,7 +2969,10 @@ export class GameService {
     }
   }
 
-  /** Plays through some time, stopping whenever the player recalls a level, or a ritual, a potion or the ward ends. */
+  /**
+   * Plays through some time, stopping whenever something ends that changes how the work goes: a
+   * ritual, a potion, the ward, or a trip that helps an Explorer.
+   */
   private advance(seconds: number): void {
     this.wisps.pass(seconds);
     this.isAdvancing = true;
@@ -2896,15 +2997,19 @@ export class GameService {
         this.prestige.secondsToChange(),
         this.storage.secondsToChange(),
         isStill ? Infinity : this.potions.secondsToChange(),
+        this.prestige.path() === 'explorer'
+          ? this.wayfaring.secondsToChange() / this.tripSpeed()
+          : Infinity,
       );
       const step = Math.min(left, Math.max(0.001, change));
       const isCarver = this.prestige.path() === 'runecrafter' && this.isWorkingOn('runecrafting');
       this.stepSeconds = step;
-      this.passOutside(step);
       const produced = this.produce(step);
       this.work(step);
       this.sideTasks().forEach((task, place) => this.workAside(task, step, this.sideSpeed(place)));
       this.putAway(produced);
+      // After the work, because a familiar on a trip helps an Explorer until it is home.
+      this.passOutside(step);
       this.storage.pass(step);
       if (!isStill) this.potions.pass(step);
       this.prestige.pass(step, isCarver ? CARVING_CANDLES : 1);
@@ -3276,8 +3381,16 @@ export class GameService {
     if (!this.catchingUp) this.celebrations.celebrate(key, title, text, big);
   }
 
+  /**
+   * Writes a line at the top of the log. If one of the newest lines says the same, it moves up and
+   * counts one more, so that something that happens every second doesn't push everything else out.
+   */
   addLog(message: string): void {
-    this.logEntries.update((lines) => [logEntry(message), ...lines].slice(0, MAX_LOG_LINES));
+    this.logEntries.update((lines) => {
+      const same = lines.slice(0, SAME_NEWS_LINES).find(({ text }) => text === message);
+      const entry = { ...logEntry(message), count: (same?.count ?? 0) + 1 };
+      return [entry, ...lines.filter((line) => line !== same)].slice(0, MAX_LOG_LINES);
+    });
   }
 }
 
@@ -3288,7 +3401,7 @@ function queued(taskId: TaskId, loops: number | null, untilFull = false): Queued
 
 /** Makes a line for the log, with the time on it. */
 function logEntry(text: string): LogEntry {
-  return { text, at: Date.now() };
+  return { text, at: Date.now(), count: 1 };
 }
 
 /**

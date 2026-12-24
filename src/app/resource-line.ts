@@ -13,8 +13,9 @@ import { PictureComponent } from './picture';
   styles: `
     button {
       display: grid;
-      grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
-      gap: 0 0.5rem;
+      /* The name is never narrower than its longest word, so it can't end up under the numbers. */
+      grid-template-columns: 1.5rem minmax(min-content, 1fr) auto auto;
+      gap: 0 0.375rem;
       align-items: center;
       width: 100%;
       min-height: 0;
@@ -37,10 +38,15 @@ import { PictureComponent } from './picture';
       width: 1.5rem;
       height: 1.5rem;
     }
+    /* Without enough room, what fits goes on a line of its own. */
+    .amount {
+      text-align: right;
+    }
     .cap,
     .rate {
       color: var(--muted);
       font-size: 0.8125rem;
+      white-space: nowrap;
     }
     .rate {
       text-align: right;
@@ -68,7 +74,7 @@ import { PictureComponent } from './picture';
       @let have = game.amounts()[resource().id];
       @let cap = game.caps()[resource().id];
       @let full = have >= cap;
-      <span>
+      <span class="amount">
         {{ floor(have) | amount }}
         @if (!resource().isKept) {
           <span class="cap">/ {{ cap | amount }}</span>

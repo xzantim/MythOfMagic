@@ -68,6 +68,15 @@ export class WayfaringService {
   /** The level that allows one more, or null after the last. */
   readonly nextTripLevel = computed(() => TRIP_LEVELS.at(this.most()) ?? null);
   readonly waiting = computed(() => this.trips().filter(({ secondsLeft }) => secondsLeft === 0));
+  /** How long until the next familiar is home, or Infinity if nobody is on the road. */
+  readonly secondsToChange = computed(() =>
+    Math.min(
+      Infinity,
+      ...this.trips()
+        .map(({ secondsLeft }) => secondsLeft)
+        .filter((left) => left > 0),
+    ),
+  );
   readonly noteCount = computed(() =>
     Object.values(this.notes()).reduce((sum, count) => sum + count, 0),
   );

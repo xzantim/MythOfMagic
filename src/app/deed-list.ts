@@ -136,7 +136,8 @@ export class DeedList {
   }
 
   protected have(deed: Deed): number {
-    return Math.min(deed.goal, deed.have(this.game.deedState()));
+    // Gardens and camps make parts of a material. Nobody has done 748.8 of something, so round down.
+    return Math.min(deed.goal, Math.floor(deed.have(this.game.deedState())));
   }
 
   /** What the deed gives: a bonus, or folios for the book. */

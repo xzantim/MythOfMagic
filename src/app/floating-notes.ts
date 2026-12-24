@@ -14,11 +14,15 @@ import { FeedbackService } from './feedback.service';
       border: 1px solid var(--line);
       border-radius: 8px;
       box-shadow: 0 4px 12px #00000080;
-      background: color-mix(in srgb, var(--background) 85%, transparent);
+      background: color-mix(in srgb, var(--background) 94%, transparent);
       font-size: 0.875rem;
       font-weight: 650;
       line-height: 1.3;
-      white-space: nowrap;
+      /* As wide as the words, but a very long name breaks instead of leaving a narrow screen. */
+      width: max-content;
+      max-width: 11rem;
+      box-sizing: border-box;
+      text-align: center;
       font-variant-numeric: tabular-nums;
       /* Taps go through to the page. */
       pointer-events: none;
@@ -58,6 +62,9 @@ import { FeedbackService } from './feedback.service';
       <div [style.left.px]="note.x" [style.top.px]="note.y">
         @for (line of note.gained; track $index) {
           <span class="gained">{{ line }}</span>
+        }
+        @if (note.more > 0) {
+          <span class="gained">and {{ note.more }} more</span>
         }
         @for (line of note.used; track $index) {
           <span class="used">{{ line }}</span>

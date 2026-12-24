@@ -1816,30 +1816,34 @@ export function xpToNext(level: number): number {
   );
 }
 
-/**
- * What xpToNext() returns for each level that has been asked for. The game works out the levels again
- * after every finished loop, so looking them up is much faster than doing all the sums each time.
- */
-const XP_TO_NEXT: number[] = [];
+/** The total for each level up to the highest one asked for so far. Level 1 needs nothing, and level 0 doesn't exist. */
+const XP_FOR_LEVEL: number[] = [0, 0];
 
 /** The total experience that a skill needs to reach a level. */
 export function xpForLevel(level: number): number {
-  let xp = 0;
-  for (let each = 1; each < level; each++) xp += xpToNext(each);
-  return xp;
+  // Each total is the one before it and a bit more, so work out only those that aren't there yet.
+  for (let each = XP_FOR_LEVEL.length; each <= level; each++) {
+    XP_FOR_LEVEL.push(XP_FOR_LEVEL[each - 1] + xpToNext(each - 1));
+  }
+  return XP_FOR_LEVEL[Math.max(1, level)];
 }
 
 /**
  * Works out a skill's level from its total experience, up to the highest level allowed.
  */
 export function levelProgress(xp: number, levelCap: number): LevelProgress {
-  let xpIntoLevel = xp;
-  for (let level = 1; level < levelCap; level++) {
-    const xpNeeded = (XP_TO_NEXT[level] ??= xpToNext(level));
-    if (xpIntoLevel < xpNeeded) return { level, xpIntoLevel, xpNeeded };
-    xpIntoLevel -= xpNeeded;
+  // This runs for every loop of a task, so don't try the levels one by one. Each turn looks at the
+  // one in the middle, and leaves out the half that the player can't be in.
+  let level = 1;
+  let tooHigh = levelCap + 1;
+  while (tooHigh - level > 1) {
+    const middle = Math.floor((level + tooHigh) / 2);
+    if (xp >= xpForLevel(middle)) level = middle;
+    else tooHigh = middle;
   }
-  return { level: levelCap, xpIntoLevel, xpNeeded: null };
+  const start = xpForLevel(level);
+  const xpNeeded = level < levelCap ? xpForLevel(level + 1) - start : null;
+  return { level, xpIntoLevel: xp - start, xpNeeded };
 }
 
 /** Rounds up to a number with at most two digits that aren't zero, which is easier to remember. */

@@ -21,7 +21,7 @@ function find(name: string): Element | null {
     section {
       position: fixed;
       right: 1rem;
-      bottom: 6rem;
+      bottom: 6.75rem;
       z-index: 3;
       box-sizing: border-box;
       display: grid;
@@ -175,6 +175,7 @@ export class Tutorial {
   protected readonly view = inject(ViewState);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private target: Element | null = null;
+  private wasShown = false;
 
   constructor() {
     const timer = setInterval(() => this.look(), LOOK_MS);
@@ -186,6 +187,11 @@ export class Tutorial {
 
   /** Finds what the card talks about, and makes room for the card. */
   private look(): void {
+    const isShown = this.tutorial.isOffered() || this.tutorial.isOn();
+    if (!isShown && !this.wasShown) return;
+    // Once more after it has gone, to take away the ring and the room.
+    this.wasShown = isShown;
+
     // The page uses this height to keep things out from under the card. See app.css.
     const height = this.host.querySelector('section')?.offsetHeight ?? 0;
     const room = height > 0 ? `${height + 16}px` : '0px';

@@ -14,6 +14,10 @@ export const widthOf = (index: number): number => 3 - 0.2 * index;
 @Component({
   selector: 'app-waking-circles',
   styles: `
+    :host {
+      position: relative;
+      display: block;
+    }
     svg {
       display: block;
       width: 100%;
@@ -30,13 +34,17 @@ export const widthOf = (index: number): number => 3 - 0.2 * index;
       stroke: var(--accent);
       filter: drop-shadow(0 0 3px #f4bd58b3);
     }
-    /* Small marks between the two outermost circles, like those on a clock. */
+    /*
+     * Small marks between the two outermost circles, like those on a clock. They turn in a picture
+     * of their own, because otherwise the browser draws all the glowing circles again 60 times a second.
+     */
     .marks {
+      position: absolute;
+      inset: 0;
       stroke: var(--accent);
       stroke-width: 5;
       stroke-dasharray: 1 13.53;
       opacity: 0.75;
-      transform-origin: center;
       animation: turn 90s linear infinite;
     }
     .next {
@@ -57,7 +65,7 @@ export const widthOf = (index: number): number => 3 - 0.2 * index;
     }
     @keyframes turn {
       to {
-        rotate: 1turn;
+        transform: rotate(1turn);
       }
     }
     @keyframes glow {
@@ -88,9 +96,6 @@ export const widthOf = (index: number): number => 3 - 0.2 * index;
         [attr.r]="middle"
         [attr.opacity]="0.25 + (0.75 * waking.drawn()) / circles.length"
       />
-      @if (waking.drawn() > 1) {
-        <circle class="marks" [attr.cx]="middle" [attr.cy]="middle" [attr.r]="marksRadius" />
-      }
       @for (circle of circles; track circle.radius) {
         <circle
           [attr.cx]="middle"
@@ -112,6 +117,11 @@ export const widthOf = (index: number): number => 3 - 0.2 * index;
         [attr.r]="waking.woken() ? 14 : 4"
       />
     </svg>
+    @if (waking.drawn() > 1) {
+      <svg class="marks" [attr.viewBox]="box" aria-hidden="true">
+        <circle [attr.cx]="middle" [attr.cy]="middle" [attr.r]="marksRadius" />
+      </svg>
+    }
   `,
 })
 export class WakingCircles {

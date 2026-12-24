@@ -208,7 +208,7 @@ footer {
   gap: 1rem;
   align-items: start;
   box-sizing: border-box;
-  height: 5.5rem;
+  height: 6.25rem; /* room for three whole lines */
   padding: 0.5rem 1rem;
   border-top: 1px solid var(--line);
   background: var(--well);
@@ -279,6 +279,10 @@ main > * {
     padding: 0 0.75rem;
     border-right: none;
     border-bottom: 1px solid var(--line);
+  }
+
+  .seal {
+    margin: 0.75rem 0 0;
   }
 
   .panel-button {

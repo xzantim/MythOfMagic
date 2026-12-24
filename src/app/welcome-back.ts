@@ -142,7 +142,7 @@ const MATERIALS_SHOWN = 4;
                 been idle since.
               </p>
             }
-          } @else {
+          } @else if (!report.hadSideTask) {
             <p class="hint">
               You left without a task. If you start one before you go, it carries on while you are
               away.

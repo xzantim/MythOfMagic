@@ -156,7 +156,7 @@ interface SaveData {
    * Goes up when old saves need converting, which save-conversion.ts does. Adding a field doesn't
    * need that: load() uses the start value for anything that an older save doesn't have.
    */
-  version: 3;
+  version: 4;
   /** The moment the game had reached, in milliseconds since 1970. */
   savedAt: number;
   amounts: Record<ResourceId, number>;
@@ -637,7 +637,7 @@ export class GameService {
   /** Everything that a save holds. */
   private saveData(): SaveData {
     return {
-      version: 3,
+      version: 4,
       savedAt: this.lastTick,
       amounts: this.amounts(),
       owned: this.owned(),
@@ -1105,9 +1105,7 @@ export class GameService {
 
   /** How much a task makes each second on average, without the side task's slowness. */
   private taskRate(task: Task): number {
-    // Refining makes no essence in the loops that make a rare material.
-    const share = task.skill === 'refining' ? 1 - this.rareChance(task) : 1;
-    return (this.successChance(task) * share * this.taskYield(task)) / this.loopSeconds(task);
+    return (this.successChance(task) * this.taskYield(task)) / this.loopSeconds(task);
   }
 
   /** How much one of these produces each second, with bonuses. */
@@ -1798,7 +1796,7 @@ export class GameService {
     if (typeof saved !== 'object' || saved === null) return;
     const data: Partial<SaveData> = convertSave({ ...saved });
     const welcome =
-      saved.version === 3
+      saved.version === 4
         ? 'Welcome back.'
         : 'Welcome back. The game has grown, and a few things have new names. Nothing of yours was lost.';
 
@@ -2243,9 +2241,7 @@ export class GameService {
       this.giveBack(task.cost, loops - worked);
     }
     const rares = roll(worked * this.rareChance(task));
-    // Refining makes a rare material instead of essence. Gathering finds it as an extra.
-    const normal = task.skill === 'refining' ? worked - rares : worked;
-    const made: Amounts = { [task.produces]: roll(normal * this.taskYield(task)) };
+    const made: Amounts = { [task.produces]: roll(worked * this.taskYield(task)) };
     if (task.rare) made[task.rare.id] = rares;
     this.make(made);
     if (!this.catchingUp) this.feedback.made(made);
@@ -2475,7 +2471,7 @@ function describeAmounts(amounts: Amounts): string {
 function parseBackup(text: string): Partial<SaveData> | null {
   try {
     const data = JSON.parse(text);
-    const known = [1, 2, 3].includes(data?.version);
+    const known = [1, 2, 3, 4].includes(data?.version);
     return known && typeof data.amounts === 'object' && data.amounts !== null ? data : null;
   } catch {
     return null;

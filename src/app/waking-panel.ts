@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { Cost } from './cost';
+import { TIERS } from './game.data';
 import { GameService } from './game.service';
 import { AWAKE, CIRCLES, GIFTS, OMENS, WAKING_COST, WAKING_LEVEL } from './waking.data';
 import { WakingCircles } from './waking-circles';
@@ -105,7 +106,9 @@ import { WakingService } from './waking.service';
       </section>
     } @else if (!waking.giftsDone()) {
       <h2>Nine gifts: {{ waking.given().length }} given</h2>
-      <p class="hint">Give them in any order. They come from the materials of tier 14.</p>
+      <p class="hint">
+        Give them in any order. They come from the materials of tier {{ lastTier }}.
+      </p>
       <div class="cards">
         @for (gift of gifts; track gift.id) {
           @let given = waking.given().includes(gift.id);
@@ -187,6 +190,7 @@ export class WakingPanel {
   protected readonly circles = CIRCLES;
   protected readonly gifts = GIFTS;
   protected readonly awake = AWAKE;
+  protected readonly lastTier = TIERS.length;
   protected readonly wakingLevel = WAKING_LEVEL;
   protected readonly wakingCost = WAKING_COST;
 

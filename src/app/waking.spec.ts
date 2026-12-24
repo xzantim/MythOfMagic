@@ -84,7 +84,7 @@ describe('The Waking', () => {
     const prestige = TestBed.inject(PrestigeService);
     prestige.seals.set(SEALS.length);
     reachLevel(WAKING_LEVEL - 1);
-    giveEverything(1e20);
+    giveEverything(1e21);
     game.give(GIFTS[0]);
     expect(waking.given()).toEqual([]);
     for (let i = 0; i < 20; i++) game.drawCircle();
@@ -154,7 +154,7 @@ describe('The Waking', () => {
     // The story is as far as the old one was, with five chapters about newer skills, and all of it is new.
     expect(TestBed.inject(StoryService).finished()).toBe(25);
     expect(TestBed.inject(StoryService).hasNew()).toBe(true);
-    expect(game.maxTier()).toBe(12);
+    expect(game.maxTier()).toBe(14);
     expect(game.log().join()).toContain('You have 7 of its nine circles already.');
 
     open({ version: 3, savedAt: Date.now(), amounts: {}, waking: { drawn: 99, given: ['x', 3] } });

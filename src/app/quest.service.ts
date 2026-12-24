@@ -1,5 +1,6 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { RESOURCES, ResourceId, SkillId } from './game.data';
+import { makeUp, readEndless } from './endless-quests';
 import type { Effects } from './paths.data';
 import { PEOPLE } from './quest-list.data';
 import {
@@ -7,16 +8,21 @@ import {
   BOON_STEPS,
   BoonId,
   CountKind,
+  GIFTS,
+  GIFT_EVERY,
+  Gift,
   MOST_BOON,
   MOST_QUESTS,
   Need,
   OFFERS,
+  Person,
   Quest,
   QuestSize,
   STRONG_SHARE,
   boonFactor,
   isAtLeast,
 } from './quests.data';
+import { TotalsService } from './totals.service';
 
 /** What a quest asks for in numbers, for one of its needs, and how far the player is. */
 export interface Goal {
@@ -62,7 +68,9 @@ export const QUESTS: Quest[] = PEOPLE.flatMap((person) =>
   person.quests.map((each, index) => ({ ...each, id: `${person.id}${index + 1}`, person })),
 );
 const QUEST_BY_ID = new Map(QUESTS.map((quest) => [quest.id, quest]));
-export const questOf = (id: string): Quest => QUEST_BY_ID.get(id)!;
+const findQuest = (id: string): Quest | undefined => QUEST_BY_ID.get(id) ?? readEndless(id);
+/** A written quest, or one that the game has made up. */
+export const questOf = (id: string): Quest => findQuest(id)!;
 
 /** The old requests that didn't become somebody's first quest. */
 const OLD_REQUESTS: Record<string, string> = {
@@ -110,10 +118,12 @@ const isWanted = (made: ResourceId, wanted: ResourceId | undefined): boolean =>
  */
 @Injectable({ providedIn: 'root' })
 export class QuestService {
+  private readonly totals = inject(TotalsService);
+
   readonly active = signal<ActiveQuest[]>([]);
   /** The ids of the quests that the player can choose from. */
   readonly board = signal<string[]>([]);
-  /** Every different quest that the player has ever finished, the latest one last. */
+  /** Every written quest that the player has ever finished, the latest one last. */
   readonly done = signal<string[]>([]);
   /** The bonuses for the rest of this telling. */
   readonly boons = signal<Partial<Record<BoonId, number>>>({});
@@ -121,6 +131,25 @@ export class QuestService {
   readonly isStale = signal(false);
   /** Who was on the board last, so that they don't come straight back. */
   private recent: string[] = [];
+
+  /** How many quests the player has ever finished, with the ones that the game made up. */
+  readonly finished = computed(() => this.totals.totals().helped);
+  /** The permanent gifts that the player has, added up for each bonus. */
+  readonly gifts = computed<Gift[]>(() => {
+    const count = Math.floor(this.finished() / GIFT_EVERY);
+    return GIFTS.map(({ id, amount }, index) => {
+      // They come round again after the last one.
+      const times = Math.floor((count + GIFTS.length - 1 - index) / GIFTS.length);
+      return { id, amount: amount * times };
+    }).filter(({ amount }) => amount > 0);
+  });
+  readonly nextGift = computed(
+    () => GIFTS[Math.floor(this.finished() / GIFT_EVERY) % GIFTS.length],
+  );
+  /** For the player's bonuses, in this telling and all the others. */
+  readonly giftEffects = computed<Partial<Effects>>(() =>
+    Object.fromEntries(this.gifts().map(({ id, amount }) => [id, boonFactor(id, amount)])),
+  );
 
   readonly isFull = computed(() => this.active().length >= MOST_QUESTS);
 
@@ -154,35 +183,52 @@ export class QuestService {
     if (changed) this.active.set(active);
   }
 
-  /** Puts people on the board until it's full. Each one asks for the first thing on their list. */
+  /**
+   * Puts people on the board until it's full. Each one asks for the first thing on their list. When
+   * nobody has anything left there that the player can do, the game makes something up.
+   */
   fill(isPossible: (quest: Quest) => boolean): void {
     while (this.board().length < OFFERS) {
       const busy = [...this.active().map(({ id }) => id), ...this.board()].map(
         (id) => questOf(id).person.id,
       );
-      const free = PEOPLE.filter(({ id }) => !busy.includes(id)).flatMap(({ id }) => {
-        const next = this.nextOf(id, isPossible);
-        return next ? [next] : [];
-      });
-      const fresh = free.filter(({ person }) => !this.recent.includes(person.id));
-      const from = fresh.length > 0 ? fresh : free;
-      if (from.length === 0) return;
-      const quest = from[Math.floor(Math.random() * from.length)];
+      const free = PEOPLE.filter(({ id }) => !busy.includes(id));
+      const isFresh = ({ id }: Person) => !this.recent.includes(id);
+      // Whoever has just left the board doesn't come straight back, or "Not now" would do nothing.
+      const last = this.recent.at(-1);
+      const written = free
+        .filter(({ id }) => id !== last)
+        .flatMap((person) => {
+          const next = this.nextOf(person, isPossible);
+          return next ? [next] : [];
+        });
+      const quest =
+        pickOne(written.filter(({ person }) => isFresh(person))) ??
+        pickOne(written) ??
+        this.makeOneUp(free.filter(isFresh), isPossible) ??
+        this.makeOneUp(free, isPossible);
+      if (!quest) return;
       this.board.update((board) => [...board, quest.id]);
     }
   }
 
-  /**
-   * The first quest on someone's list that the player can do and hasn't done yet. Once those run
-   * out, it's the one that they did longest ago.
-   */
-  private nextOf(person: string, isPossible: (quest: Quest) => boolean): Quest | undefined {
-    const possible = QUESTS.filter((quest) => quest.person.id === person && isPossible(quest));
+  /** The first quest on someone's list that the player can do and hasn't done yet. */
+  private nextOf(person: Person, isPossible: (quest: Quest) => boolean): Quest | undefined {
     const done = this.done();
-    return (
-      possible.find(({ id }) => !done.includes(id)) ??
-      possible.sort((a, b) => done.indexOf(a.id) - done.indexOf(b.id))[0]
+    return QUESTS.find(
+      (quest) => quest.person === person && !done.includes(quest.id) && isPossible(quest),
     );
+  }
+
+  /** A new quest for one of these people, whoever has something that the player can do. */
+  private makeOneUp(people: Person[], isPossible: (quest: Quest) => boolean): Quest | undefined {
+    const left = [...people];
+    while (left.length > 0) {
+      const [person] = left.splice(Math.floor(Math.random() * left.length), 1);
+      const quest = makeUp(person, isPossible);
+      if (quest) return quest;
+    }
+    return undefined;
   }
 
   /** Takes a quest from the board, with what it asks for. */
@@ -207,7 +253,8 @@ export class QuestService {
   finish(id: string): void {
     this.active.update((active) => active.filter((each) => each.id !== id));
     this.remember(id);
-    this.done.update((done) => [...done.filter((each) => each !== id), id]);
+    if (QUEST_BY_ID.has(id))
+      this.done.update((done) => [...done.filter((each) => each !== id), id]);
   }
 
   private remember(id: string): void {
@@ -257,7 +304,7 @@ export class QuestService {
         .filter((id) => !isOpen(id))
         .slice(0, OFFERS),
     );
-    this.done.set(readIds(saved?.done));
+    this.done.set(readIds(saved?.done).filter((id) => QUEST_BY_ID.has(id)));
     const boons: Partial<Record<BoonId, number>> = {};
     for (const id of Object.keys(BOONS) as BoonId[]) {
       const amount = Number(saved?.boons?.[id]);
@@ -269,17 +316,19 @@ export class QuestService {
   }
 }
 
+const pickOne = <T>(list: T[]): T | undefined => list[Math.floor(Math.random() * list.length)];
+
 const readList = <T>(list: T[] | undefined): T[] => (Array.isArray(list) ? list : []);
 
 const readIds = (ids: string[] | undefined): string[] => [
-  ...new Set(readList(ids).filter((id) => QUEST_BY_ID.has(id))),
+  ...new Set(readList(ids).filter((id) => typeof id === 'string' && !!findQuest(id))),
 ];
 
 const readNumber = (value: unknown): number => (typeof value === 'number' && value > 0 ? value : 0);
 
 /** Reads a quest from a save, or nothing if it's broken. */
 function readActive(saved: ActiveQuest | null): ActiveQuest[] {
-  const quest = QUEST_BY_ID.get(saved?.id ?? '');
+  const quest = findQuest(String(saved?.id));
   if (!saved || !quest) return [];
   const goals = quest.needs.map((_, index) => {
     const goal = readList(saved.goals)[index];

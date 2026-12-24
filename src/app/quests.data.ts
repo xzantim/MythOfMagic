@@ -236,6 +236,27 @@ export function boonText(id: BoonId, amount: number): string {
   return isFaster ? `${text} ${percent} faster` : `${isCost ? '−' : '+'}${percent} ${text}`;
 }
 
+/** A bonus that the player keeps through every rewrite. */
+export interface Gift {
+  id: BoonId;
+  amount: number;
+}
+/** People give the player something permanent each time that they have finished this many quests. */
+export const GIFT_EVERY = 10;
+/** What they give, in this order. After the last one they start again, and the bonuses add up. */
+export const GIFTS: Gift[] = [
+  { id: 'gathering', amount: 0.03 },
+  { id: 'processing', amount: 0.03 },
+  { id: 'refining', amount: 0.03 },
+  { id: 'buildings', amount: 0.03 },
+  { id: 'xp', amount: 0.02 },
+  { id: 'alchemy', amount: 0.03 },
+  { id: 'runecrafting', amount: 0.03 },
+  { id: 'magic', amount: 0.03 },
+  { id: 'rareFinds', amount: 0.03 },
+  { id: 'taskSpeed', amount: 0.02 },
+];
+
 /** Whether a resource is the wanted one or a better one of its kind: log5 is at least log3. */
 export function isAtLeast(id: ResourceId, wanted: ResourceId): boolean {
   const parts = (each: ResourceId) => /^(\D+)(\d*)$/.exec(each)!;

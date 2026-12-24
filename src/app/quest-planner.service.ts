@@ -25,6 +25,8 @@ import { PLACES } from './wayfaring.data';
 import { PrestigeService } from './prestige.service';
 import { ActiveQuest, Goal, QuestService, questOf } from './quest.service';
 import {
+  GIFT_EVERY,
+  Gift,
   GoodsForm,
   MOST_OF_STORE,
   Need,
@@ -484,13 +486,22 @@ export class QuestPlanner {
     const reward = this.rewardFor(quest);
     this.quests.finish(id);
     reward.take();
+    const gift = this.quests.nextGift();
     this.totals.count('helped');
     this.momentum.add('request');
     this.feedback.gained(reward.text);
     this.game.addLog(`Quest done: ${quest.title}. ${reward.text}.`);
+    if (this.quests.finished() % GIFT_EVERY === 0) this.tellOfGift(gift);
     this.update();
     this.game.save();
     return { quest, gained: reward.text };
+  }
+
+  private tellOfGift({ id, amount }: Gift): void {
+    const title = `${this.quests.finished()} quests done`;
+    const text = `The valleys thank you with ${boonText(id, amount)}, permanently.`;
+    this.game.addLog(`${title}. ${text}`);
+    this.game.celebrate('quest', title, text, true);
   }
 
   // --- What the player gets ----------------------------------------------------------------------

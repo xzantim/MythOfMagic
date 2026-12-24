@@ -1,5 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import type { Ruin, RuinId } from './archaeology.data';
+import { GuildService } from './guild.service';
+import { ALL_GUILDS_STORY_ID, GUILDS, storyId, topicId } from './guilds.data';
 import {
   DIGS_PER_TEXT,
   LostText,
@@ -19,28 +21,60 @@ export interface LoreData {
 
 const ALL_STRAYS = [...RUNE_TEXTS, ...STRAY_TEXTS];
 const DUG_TEXTS = RUIN_TEXTS.flatMap(({ texts }) => texts);
+/** One story for each part of a guild's quest line, and one for the player who has finished them all. */
+const GUILD_STORY_IDS = [
+  ...GUILDS.flatMap(({ id, parts }) => parts.map((_, index) => storyId(id, index))),
+  ALL_GUILDS_STORY_ID,
+];
+/** Everything that a save can say the player has read. */
+const READABLE_IDS = [
+  ...[...DUG_TEXTS, ...ALL_STRAYS, ...MAKERS.map(({ page }) => page)].map(({ id }) => id),
+  ...GUILD_STORY_IDS,
+  ...GUILDS.flatMap(({ id, topics }) => topics.map((topic) => topicId(id, topic.id))),
+];
 
 /** The texts that the earlier makers left behind. They stay when the player rewrites the myth. */
 @Injectable({ providedIn: 'root' })
 export class LoreService {
   private readonly totals = inject(TotalsService).totals;
+  private readonly guilds = inject(GuildService);
 
   /** How many texts the player has dug up in each ruin. They come in order. */
   private readonly dug = signal<Partial<Record<RuinId, number>>>({});
   private readonly read = signal<string[]>([]);
 
-  readonly total = DUG_TEXTS.length + ALL_STRAYS.length;
+  readonly total = DUG_TEXTS.length + ALL_STRAYS.length + GUILD_STORY_IDS.length;
   /** The texts that turned up outside the ruins. The totals never go down, so neither does this. */
   readonly strays = computed(
     () => ALL_STRAYS.filter(({ goal }) => this.totals()[goal.total] >= goal.amount),
     // The totals change ten times a second, but this only counts as a change when a text is added.
     { equal: (before, after) => before.length === after.length },
   );
+  /** Every text that one of the makers left, from the ruins and elsewhere. */
   readonly found = computed<LostText[]>(() => [
     ...RUIN_TEXTS.flatMap(({ ruin }) => this.from(ruin)),
     ...this.strays(),
   ]);
-  readonly hasNew = computed(() => this.found().some((text) => this.isNew(text)));
+  /**
+   * The ids of the stories that the guilds have told. They follow from the parts that the player has
+   * finished. The words are a big file of their own, so this doesn't have them.
+   */
+  readonly guildStories = computed(() => {
+    const ranks = this.guilds.ranks();
+    const isAllDone = Object.values(this.guilds.lines()).every((lines) => lines > 0);
+    return [
+      ...GUILDS.flatMap(({ id }) =>
+        ranks[id].flatMap((times, index) => (times > 0 ? [storyId(id, index)] : [])),
+      ),
+      ...(isAllDone ? [ALL_GUILDS_STORY_ID] : []),
+    ];
+  });
+  readonly count = computed(() => this.found().length + this.guildStories().length);
+  readonly hasNew = computed(
+    () =>
+      this.found().some((text) => this.isNew(text)) ||
+      this.guildStories().some((id) => this.isNew({ id })),
+  );
 
   /** The texts that the player has from one ruin. */
   from(ruin: RuinId): LostText[] {
@@ -48,11 +82,11 @@ export class LoreService {
     return texts.slice(0, this.dug()[ruin] ?? 0);
   }
 
-  isNew({ id }: LostText): boolean {
+  isNew({ id }: { id: string }): boolean {
     return !this.read().includes(id);
   }
 
-  markRead(text: LostText): void {
+  markRead(text: { id: string }): void {
     if (this.isNew(text)) this.read.update((ids) => [...ids, text.id]);
   }
 
@@ -92,9 +126,6 @@ export class LoreService {
       ),
     );
     const read: unknown = saved?.read;
-    const known = [...DUG_TEXTS, ...ALL_STRAYS, ...MAKERS.map(({ page }) => page)].map(
-      ({ id }) => id,
-    );
-    this.read.set(known.filter((id) => Array.isArray(read) && read.includes(id)));
+    this.read.set(READABLE_IDS.filter((id) => Array.isArray(read) && read.includes(id)));
   }
 }

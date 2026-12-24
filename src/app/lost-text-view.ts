@@ -69,11 +69,13 @@ import { LoreService } from './lore.service';
           <span class="new">New</span>
         }
       </summary>
-      <blockquote>
-        @for (line of text().lines; track $index) {
-          <p>{{ line }}</p>
-        }
-      </blockquote>
+      @if (text().lines.length > 0) {
+        <blockquote>
+          @for (line of text().lines; track $index) {
+            <p>{{ line }}</p>
+          }
+        </blockquote>
+      }
       @if (text().note; as note) {
         <p class="thought">{{ note }}</p>
       }

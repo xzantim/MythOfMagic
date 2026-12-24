@@ -436,7 +436,7 @@ export const TUTORIAL: TutorialStep[] = [
     title: 'Guilds',
     text: [
       'Farmers, builders, rangers, mages and scholars each have a guild. You can join one of them in every telling, and you stay with it until you rewrite the myth.',
-      'A guild gives you a series of quests. Each one earns you a permanent bonus, and there’s a permanent title at the end.',
+      'A guild gives you a series of quests. Each one earns you a permanent bonus, and there’s a permanent title at the end. They’ll also tell you old stories, and some of those are about the Waking.',
     ],
     advice: () => ({
       text: '',

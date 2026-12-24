@@ -6,11 +6,18 @@ import { EXAMINE_NOTES } from './examine.data';
 import { ExamineService } from './examine.service';
 import { RESOURCES } from './game.data';
 import { GameService } from './game.service';
+import { GuildPlanner } from './guild-planner.service';
+import { ALL_GUILDS_STORY, GUILD_ANSWERS, GUILD_STORIES } from './guild-stories.data';
+import { GuildStories } from './guild-stories';
+import { GuildService } from './guild.service';
+import { GUILDS, GuildId, PARTS } from './guilds.data';
 import { RUIN_TEXTS, RUNE_TEXTS, STRAY_TEXTS } from './lore.data';
 import { LoreService } from './lore.service';
+import { CHAPTERS } from './story.data';
 import { TotalsService } from './totals.service';
 import { useOf } from './uses.data';
 import { ViewState } from './view-state';
+import { WakingService } from './waking.service';
 
 const ALL_TEXTS = [...RUIN_TEXTS.flatMap(({ texts }) => texts), ...RUNE_TEXTS, ...STRAY_TEXTS];
 
@@ -32,6 +39,114 @@ describe('The words of the lore', () => {
     for (const text of [...words, ...Object.values(EXAMINE_NOTES)]) {
       expect(text).not.toMatch(/['"]|\.\.\.\.|\s$| {2}/);
     }
+  });
+});
+
+describe('The stories of the guilds', () => {
+  let lore: LoreService;
+  let guilds: GuildService;
+
+  beforeEach(() => {
+    localStorage.clear();
+    lore = TestBed.inject(LoreService);
+    guilds = TestBed.inject(GuildService);
+  });
+
+  /** Lets the player finish so many parts of some quest lines. */
+  const finish = (parts: number, ids: GuildId[]) =>
+    guilds.load({
+      ranks: Object.fromEntries(
+        ids.map((id) => [id, Array.from({ length: PARTS }, (_, index) => (index < parts ? 1 : 0))]),
+      ) as Record<GuildId, number[]>,
+      lines: Object.fromEntries(ids.map((id) => [id, parts === PARTS ? 1 : 0])) as Record<
+        GuildId,
+        number
+      >,
+    });
+
+  it('should have one for every part, and an answer to every question', () => {
+    const titles = new Set([ALL_GUILDS_STORY.title]);
+    for (const { id, parts, topics } of GUILDS) {
+      expect(GUILD_STORIES[id].length, id).toBe(parts.length);
+      expect(Object.keys(GUILD_ANSWERS[id]).sort()).toEqual(topics.map((each) => each.id).sort());
+      for (const { title } of GUILD_STORIES[id]) titles.add(title);
+      for (const { after, stories } of topics) {
+        expect(stories).toBeLessThanOrEqual(PARTS);
+        if (after === 'woken' || !('chapter' in after)) continue;
+        expect(CHAPTERS.map(({ title }) => title)).toContain(after.chapter);
+      }
+    }
+    expect(titles.size).toBe(GUILDS.length * PARTS + 1);
+  });
+
+  it('should use curly quotes and never name the Unwriter', () => {
+    const stories = [ALL_GUILDS_STORY, ...Object.values(GUILD_STORIES).flat()];
+    const words = [
+      ...stories.flatMap(({ title, lines, note }) => [title, ...lines, note ?? '']),
+      ...Object.values(GUILD_ANSWERS).flatMap((answers) => Object.values(answers)),
+    ];
+    for (const text of words) {
+      expect(text).not.toMatch(/['"]|\.\.\.\.|\s$| {2}/);
+      expect(text).not.toContain('Unwriter');
+    }
+  });
+
+  it('should come with the parts, stay read in a save, and end with all five guilds', () => {
+    expect(lore.count()).toBe(0);
+    finish(2, ['farmers']);
+    expect(lore.guildStories()).toEqual(['guild.farmers.0', 'guild.farmers.1']);
+    expect(lore.hasNew()).toBe(true);
+    for (const id of lore.guildStories()) lore.markRead({ id });
+    expect(lore.hasNew()).toBe(false);
+    const saved = JSON.parse(JSON.stringify(lore.save()));
+    lore.load(null);
+    expect(lore.hasNew()).toBe(true);
+    lore.load(saved);
+    expect(lore.hasNew()).toBe(false);
+
+    const ids = GUILDS.map(({ id }) => id);
+    finish(PARTS, ids.slice(1));
+    expect(lore.guildStories()).not.toContain('guild.all');
+    finish(PARTS, ids);
+    expect(lore.guildStories()).toContain('guild.all');
+    expect(lore.count()).toBe(ids.length * PARTS + 1);
+  });
+
+  it('should be there to read again, also without any other lost text', async () => {
+    finish(1, ['rangers']);
+    const fixture = TestBed.createComponent(GuildStories);
+    await fixture.whenStable();
+    const page: HTMLElement = fixture.nativeElement;
+    expect(page.textContent).toContain('The first map of the boundary');
+    expect(page.textContent).not.toContain('The rule for coming home');
+    expect(page.textContent).not.toContain(ALL_GUILDS_STORY.title);
+    finish(
+      PARTS,
+      GUILDS.map(({ id }) => id),
+    );
+    await fixture.whenStable();
+    expect(page.textContent).toContain(ALL_GUILDS_STORY.title);
+  });
+
+  it('should only let the player ask about what they have found out', () => {
+    const planner = TestBed.inject(GuildPlanner);
+    const waking = TestBed.inject(WakingService);
+    const asked = () => planner.topics().map(({ id }) => id);
+    expect(asked()).toEqual([]);
+    guilds.join('farmers');
+    expect(asked()).toEqual([]);
+    lore.load({ dug: { house: 2 } });
+    expect(asked()).toEqual([]);
+    lore.load({ dug: { house: 3 } });
+    // Marge’s answer has the jar in it, and that comes with the second part.
+    expect(asked()).toEqual([]);
+    finish(2, ['farmers']);
+    guilds.join('farmers');
+    expect(asked()).toEqual(['aldery']);
+    waking.drawn.set(5);
+    expect(asked()).toEqual(['aldery', 'weather']);
+    waking.woken.set(true);
+    expect(asked()).toEqual(['aldery', 'weather', 'awake']);
   });
 });
 

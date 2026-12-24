@@ -1,8 +1,23 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FinishedPart, GuildPlanner } from './guild-planner.service';
+import { GUILD_ANSWERS } from './guild-stories.data';
+import { storyOf } from './guild-stories';
 import { GUILD_TEXTS } from './guild-texts.data';
 import { GuildService } from './guild.service';
-import { GUILDS, GUILDS_LEVEL, Guild, GuildId, MOST_PART_RANKS, PARTS } from './guilds.data';
+import {
+  ALL_GUILDS_STORY_ID,
+  GUILDS,
+  GUILDS_LEVEL,
+  Guild,
+  GuildId,
+  MOST_PART_RANKS,
+  PARTS,
+  storyId,
+  topicId,
+} from './guilds.data';
+import { LostText } from './lore.data';
+import { LoreService } from './lore.service';
+import { LostTextView } from './lost-text-view';
 import { PictureComponent } from './picture';
 import { QuestNeeds } from './quest-needs';
 import { boonText } from './quests.data';
@@ -24,7 +39,7 @@ interface PartLine {
  * line. The words are a big file, so Explore only loads this inside @defer.
  */
 @Component({
-  imports: [PictureComponent, QuestNeeds],
+  imports: [LostTextView, PictureComponent, QuestNeeds],
   selector: 'app-guild-hall',
   styles: `
     :host {
@@ -152,6 +167,13 @@ interface PartLine {
           </div>
           <blockquote>“{{ textsOf(done.guild).parts[done.index].thanks }}”</blockquote>
           <p class="bonus">{{ done.gained }}</p>
+          <div>
+            <p class="who">{{ done.guild.speaker }} has something to show you</p>
+            @for (story of storiesOf(done); track story.id) {
+              <app-lost-text [text]="story" />
+            }
+            <p class="who">You can read it again under Lost texts, on the Story tab.</p>
+          </div>
           <div class="buttons">
             <button type="button" (click)="last.set(null)">You’re welcome</button>
           </div>
@@ -217,6 +239,18 @@ interface PartLine {
             the myth, you can join any of the five guilds, this one too.
           </p>
         }
+        <h3>Ask {{ guild.speaker }} about…</h3>
+        @for (topic of answers(); track topic.id) {
+          <app-lost-text [text]="topic" />
+        }
+        @if (guild.topics.length - answers().length; as more) {
+          <p class="hint">
+            {{ more }}
+            {{ answers().length > 0 ? 'more ' : '' }}{{ more === 1 ? 'thing' : 'things' }} to ask
+            about once you know more. Go on with this quest line, the story and the Waking, and look
+            for lost texts in the ruins.
+          </p>
+        }
         <h3>{{ guild.name }}, part by part</h3>
         <ol>
           @for (line of linesOf(guild); track line.title) {
@@ -244,7 +278,8 @@ interface PartLine {
         <p class="hint">
           You can join one guild in each telling, and you stay with it until you rewrite the myth.
           Each has a quest line of {{ parts }} parts. Every part gives you a permanent bonus, and
-          finishing the whole line in one telling gives you a permanent title.
+          finishing the whole line in one telling gives you a permanent title. The guilds also
+          remember things about the Waking that aren’t in your book.
         </p>
         <div class="guilds" data-tour="guild">
           @for (guild of all; track guild.id) {
@@ -280,6 +315,7 @@ interface PartLine {
                   }
                 </ol>
               </details>
+              <p class="who">Stories they’ve told you: {{ toldBy(guild) }} of {{ parts }}</p>
               <div class="buttons">
                 @if (joining() === guild.id) {
                   <button type="button" class="special" (click)="join(guild.id)">
@@ -301,6 +337,7 @@ export class GuildHall {
   protected readonly planner = inject(GuildPlanner);
   protected readonly guilds = inject(GuildService);
   private readonly titles = inject(TitleService);
+  private readonly lore = inject(LoreService);
   protected readonly all = GUILDS;
   protected readonly parts = PARTS;
   protected readonly mostTimes = MOST_PART_RANKS;
@@ -312,6 +349,30 @@ export class GuildHall {
   /** The guild that the player may want to join. They can't leave again, so they say so twice. */
   protected readonly joining = signal<GuildId | null>(null);
   protected readonly hasInstead = computed(() => this.guilds.active()?.instead.includes(true));
+
+  /** What the player can ask their guild about, as texts to unfold. */
+  protected readonly answers = computed<LostText[]>(() => {
+    const guild = this.guilds.guild();
+    if (!guild) return [];
+    return this.planner.topics().map(({ id, about }) => ({
+      id: topicId(guild, id),
+      title: about[0].toUpperCase() + about.slice(1),
+      lines: [],
+      note: GUILD_ANSWERS[guild][id],
+    }));
+  });
+
+  /** What the guild has to tell after a part, and what all five have after the last line. */
+  protected storiesOf({ guild, index }: FinishedPart): LostText[] {
+    const story = storyOf(storyId(guild.id, index));
+    const isLast = index === PARTS - 1 && this.lore.guildStories().includes(ALL_GUILDS_STORY_ID);
+    return isLast ? [story, storyOf(ALL_GUILDS_STORY_ID)] : [story];
+  }
+
+  /** How many of a guild's stories the player has heard. */
+  protected toldBy({ id }: Guild): number {
+    return this.guilds.ranks()[id].filter((times) => times > 0).length;
+  }
 
   protected textsOf({ id }: Guild) {
     return GUILD_TEXTS[id];

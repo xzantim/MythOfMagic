@@ -9,6 +9,7 @@ import {
   MAX_CHALLENGE_RANK,
 } from './challenges.data';
 import { Choice, ChoiceCards } from './choice-cards';
+import { DivinityService } from './divinity.service';
 import { ItemId } from './game.data';
 import { GameService } from './game.service';
 import { GuildService } from './guild.service';
@@ -50,6 +51,7 @@ export class Rewrite {
   protected readonly countOf = countOf;
   protected readonly game = inject(GameService);
   protected readonly prestige = inject(PrestigeService);
+  protected readonly divinity = inject(DivinityService);
   protected readonly story = inject(StoryService);
   protected readonly perks = inject(PerkService);
   protected readonly guilds = inject(GuildService);
@@ -101,7 +103,9 @@ export class Rewrite {
   protected readonly tellingLevel = TELLING_LEVEL;
   /** Whether some of those are left to tell. */
   protected readonly hasTellings = computed(
-    () => this.prestige.tellingsOpen() > this.prestige.tellingsDone().length,
+    () =>
+      this.prestige.tellingsOpen() > this.prestige.tellingsDone().length &&
+      this.prestige.canTell(this.prestige.seals() + this.game.sealsReady()),
   );
   protected readonly confirming = signal(this.nextTelling() !== null);
 

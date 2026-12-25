@@ -127,7 +127,7 @@ export class ValleyShop {
     return (
       DECORATIONS
         // Nobody has heard of Linnet's book before the Waking.
-        .filter(({ pages }) => !pages || this.waking.woken())
+        .filter(({ pages }) => !pages || this.waking.hasWoken())
         .map((decoration) => ({
           ...VALLEY_DRAWINGS[decoration.id],
           id: decoration.id,

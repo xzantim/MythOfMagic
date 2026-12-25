@@ -110,6 +110,12 @@ import { ViewState } from './view-state';
       and she writes a page about it. A full book makes you a little faster, permanently.
     </app-about>
     <div class="painting"><app-chapter-painting of="The child with the book" /></div>
+    @if (!canTell()) {
+      <p class="hint">
+        You finish her tellings at level {{ level }}, and in this book your skills can’t get that
+        far yet. Open the third seal first.
+      </p>
+    }
     @for (part of parts(); track part.name) {
       <section>
         <h2>{{ part.name }}</h2>
@@ -143,7 +149,9 @@ import { ViewState } from './view-state';
                     [max]="level"
                   ></progress>
                 } @else {
-                  <button type="button" (click)="choose(each.telling.id)">Tell it this way</button>
+                  <button type="button" [disabled]="!canTell()" (click)="choose(each.telling.id)">
+                    Tell it this way
+                  </button>
                 }
               </article>
             }
@@ -179,6 +187,11 @@ export class LinnetBook {
       .filter(({ tellings }) => tellings.length > 0)
       .reverse();
   });
+
+  /** Whether levels go high enough for her in the next run. In a new book they don't at first. */
+  protected readonly canTell = computed(() =>
+    this.prestige.canTell(this.prestige.seals() + this.game.sealsReady()),
+  );
 
   constructor() {
     this.prestige.seePages();

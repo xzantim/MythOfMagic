@@ -29,7 +29,7 @@ export class StoryService {
     ...this.totals(),
     drawn: this.waking.drawn(),
     given: this.waking.given().length,
-    woken: this.waking.woken() ? 1 : 0,
+    woken: this.waking.hasWoken() ? 1 : 0,
   }));
 
   /** How many chapters were finished when the game was last saved. */

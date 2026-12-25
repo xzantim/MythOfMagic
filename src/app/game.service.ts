@@ -5,6 +5,7 @@ import {
   DEVICE_RANKS,
   Device,
   LEAD_CACHE_HOURS,
+  RUINS,
   Ruin,
   WISPS_PER_TRAIL,
   deviceCost,
@@ -29,6 +30,15 @@ import { craftingXp, enchantingXp, xpFromBefore } from './crafting.data';
 import { CraftingData, CraftingService } from './crafting.service';
 import { DreamData, DreamService, Fight } from './dream.service';
 import { InterludeData, InterludeService } from './interlude.service';
+import {
+  BookProgress,
+  DEEP_SHELVES,
+  EXTRA_HANDS,
+  LodgeThing,
+  grown,
+  scoreOf,
+} from './divinity.data';
+import { DivinityData, DivinityService } from './divinity.service';
 import { DREAMS, DREAM_BOTTLES, keepsakeText } from './dreams.data';
 import { FeedbackService } from './feedback.service';
 import { FestivalData, FestivalService } from './festival.service';
@@ -256,6 +266,7 @@ interface SaveData {
   guilds: GuildData;
   spells: SpellData;
   dreams: DreamData;
+  divinity: DivinityData;
   interludes: InterludeData;
   apprentice: ApprenticeData;
   outfits: OutfitData;
@@ -460,6 +471,7 @@ export class GameService {
   private readonly moments = inject(MomentService);
   private readonly spells = inject(SpellService);
   private readonly dreams = inject(DreamService);
+  private readonly divinity = inject(DivinityService);
   private readonly interludes = inject(InterludeService);
   private readonly apprentice = inject(ApprenticeService);
   private readonly outfits = inject(OutfitService);
@@ -651,7 +663,7 @@ export class GameService {
       wonders: this.archaeology.wonders().length,
       sweeps: this.archaeology.sweeps(),
       circles: this.waking.drawn(),
-      woken: this.waking.woken() ? 1 : 0,
+      woken: this.waking.hasWoken() ? 1 : 0,
       runSeconds: this.prestige.knowsRunStart() ? this.prestige.runSeconds() : Infinity,
     };
   });
@@ -677,6 +689,32 @@ export class GameService {
   }));
 
   readonly canRewrite = computed(() => this.prestige.canRewrite(this.lowestLevel()));
+
+  /** How many artefacts the player has from each ruin, in all their books together. */
+  private readonly artefactsFrom = computed(() => {
+    const copies = this.archaeology.copies();
+    return Object.fromEntries(
+      RUINS.map(({ id, artefacts }) => [
+        id,
+        artefacts.reduce((sum, artefact) => sum + (copies[artefact.id] ?? 0), 0),
+      ]),
+    );
+  });
+  /** What the player has finished in this book, with what ends when they pass it on now. */
+  readonly bookProgress = computed<BookProgress>(() => {
+    const start = this.divinity.start();
+    const { path, feats } = this.canRewrite()
+      ? this.prestige.finishing(this.lowestLevel())
+      : { path: null, feats: 0 };
+    return {
+      woken: this.waking.woken(),
+      dreams: this.dreams.beatenNow().length,
+      feats: this.divinity.feats() + feats,
+      paths: new Set([...this.divinity.paths(), ...(path ? [path] : [])]).size,
+      ruins: grown(this.artefactsFrom(), start.ruins),
+      guilds: grown(this.guilds.lines(), start.guilds),
+    };
+  });
 
   /** On how many items the same word works at a time. */
   readonly wordUses = computed(
@@ -804,7 +842,10 @@ export class GameService {
 
   /** How much more every store holds with research, enchantments and the Full shelves perk. */
   readonly spaceBonus = computed(
-    () => this.multipliers().storage * (this.perks.has('fullShelves') ? SHELF_SPACE : 1),
+    () =>
+      this.multipliers().storage *
+      (this.perks.has('fullShelves') ? SHELF_SPACE : 1) *
+      (this.divinity.has('shelves') ? DEEP_SHELVES : 1),
   );
   /** The most of each resource that fits. The player can have more, but can't make more. */
   readonly caps = computed(() => {
@@ -965,6 +1006,7 @@ export class GameService {
       momentum: this.momentum.left(),
       spells: this.spells.save(),
       dreams: this.dreams.save(),
+      divinity: this.divinity.save(),
       interludes: this.interludes.save(),
       apprentice: this.apprentice.save(),
       outfits: this.outfits.save(),
@@ -1065,14 +1107,8 @@ export class GameService {
     this.prestige.pickMaker(maker);
     if (telling) this.prestige.pickTelling(telling);
     const keep = this.pickKept(heirloom);
-    this.clearRun();
+    this.startTelling();
     keep();
-    this.quests.startTelling();
-    this.guilds.startTelling();
-    this.festivals.startTelling();
-    this.apprentice.startTelling();
-    this.outfits.startTelling();
-    this.perks.canForget.set(true);
     const opened = this.prestige.seals() - sealsBefore;
     const gained = [
       countOf(glyphs, 'glyph'),
@@ -1100,8 +1136,73 @@ export class GameService {
       this.addLog(`${title}: ${toldLinnets.name}. Read it under Linnet on the Story tab.`);
       this.celebrate('telling', title, `${toldLinnets.name}. Read it on the Story tab.`, true);
     }
-    if (sealsBefore === 0 && this.sidePlaces() > 0) this.tellOfSideTask();
-    if (opened > 0) this.tellOfApprentice(sealsBefore === 0);
+    // In a later book the player has had both of those from the start.
+    if (!this.divinity.isLater()) {
+      if (sealsBefore === 0 && this.sidePlaces() > 0) this.tellOfSideTask();
+      if (opened > 0) this.tellOfApprentice(sealsBefore === 0);
+    }
+    this.save();
+  }
+
+  /** Clears the run, and tells everything that goes by tellings that a new one starts. */
+  private startTelling(): void {
+    this.clearRun();
+    this.quests.startTelling();
+    this.guilds.startTelling();
+    this.festivals.startTelling();
+    this.apprentice.startTelling();
+    this.outfits.startTelling();
+    this.perks.canForget.set(true);
+  }
+
+  /**
+   * Passes the book on, once the player has performed the Waking in it. It goes back to the day that
+   * they found it, and they begin again there, with divinity for what they finished. How the game was
+   * before goes with the earlier copies.
+   */
+  passOn(): void {
+    if (!this.waking.woken()) return;
+    this.save();
+    if (!this.waking.woken()) return; // the save came from another tab, which has done it already
+    this.saves.putAside();
+
+    const chapters = this.story.finished();
+    const score = scoreOf(this.bookProgress());
+    if (this.canRewrite()) {
+      this.prestige.collect(this.lowestLevel(), this.runXp());
+      this.totals.count('rewritten');
+    }
+    this.divinity.passOn(
+      { name: this.waking.name().trim(), score },
+      {
+        mana: this.totals.totals().mana,
+        valley: this.valley.spent(),
+        dreams: this.dreams.wins(),
+        ruins: this.artefactsFrom(),
+        guilds: this.guilds.lines(),
+      },
+    );
+    this.prestige.startBook();
+    this.waking.startBook();
+    this.story.load(chapters); // the Waking is to do again, but its chapters are written
+    this.dreams.leave();
+    const { shards } = this.amounts();
+    this.startTelling();
+    this.add({ shards });
+    const text = `You gain ${score} divinity to spend in the lodge.`;
+    this.addLog(
+      `You leave the book in the crate of almanacs, on the day you found it, and begin again. ${text}`,
+    );
+    this.celebrate('book', 'You pass the book on', text, true);
+    this.save();
+  }
+
+  /** Buys something in the lodge. */
+  buyFromLodge(thing: LodgeThing): void {
+    if (!this.divinity.buy(thing)) return;
+    this.prestige.useLodge();
+    this.feedback.gained(thing.name);
+    this.addLog(`From the lodge: ${thing.name}. ${thing.gives}.`);
     this.save();
   }
 
@@ -1144,10 +1245,19 @@ export class GameService {
   takeTurn(index: 0 | 1): void {
     if (!this.prestige.canTurn(this.lowestLevel())) return;
     this.prestige.turn.set(index);
-    const { name, text } = this.prestige.currentTurn()!;
+    const { name, text } = this.prestige.currentPath()!.turns[index];
     this.feedback.gained(name);
     this.addLog(`You choose ${name}. ${text}.`);
     this.save();
+  }
+
+  /** Takes both ways where the player's path splits, for whoever has that from the lodge. */
+  private takeBothTurns(): void {
+    this.prestige.turn.set(0);
+    const [left, right] = this.prestige.currentTurns();
+    const text = `${left.name}: ${left.text}. ${right.name}: ${right.text}.`;
+    this.addLog(`Your path splits, and you go both ways. ${text}`);
+    this.celebrate('turn', 'Your path goes both ways', text, true);
   }
 
   /** Remembers what the perks keep through a rewrite. Returns a function that gives it back. */
@@ -1191,7 +1301,8 @@ export class GameService {
 
   /** Sets everything back to how a new game starts, for ever. */
   private clear(): void {
-    this.prestige.load(null); // first, because it decides what a run starts with
+    this.divinity.load(null);
+    this.prestige.load(null); // before the run, because it decides what that starts with
     this.mastery.load(null);
     this.perks.load(null);
     this.wisps.load(null);
@@ -1286,9 +1397,10 @@ export class GameService {
   /** Performs the Waking, the end of the main story. */
   wake(): void {
     if (!this.canWake() || !this.pay(WAKING_COST)) return;
-    this.waking.woken.set(true);
-    this.waking.sceneOpen.set(true);
+    const isFirst = !this.waking.hasWoken();
+    this.waking.wake();
     this.addLog(`You perform the Waking. ${AWAKE.rewardText}.`);
+    if (isFirst) this.addLog('There’s a lodge at the top of the hill. See Lodge on the Story tab.');
     this.save();
   }
 
@@ -2945,8 +3057,9 @@ export class GameService {
 
   /** How fast a side task goes. Only the first one gets quicker with the perk. */
   private sideSpeed(place: number): number {
-    if (this.prestige.maker() === 'mill') return MILL_SIDE_SPEED;
-    return place === 0 && this.perks.has('sideWork') ? SIDE_WORK_SPEED : SIDE_SPEED;
+    const extra = this.divinity.has('helpers') ? EXTRA_HANDS : 0;
+    if (this.prestige.maker() === 'mill') return MILL_SIDE_SPEED + extra;
+    return (place === 0 && this.perks.has('sideWork') ? SIDE_WORK_SPEED : SIDE_SPEED) + extra;
   }
 
   /**
@@ -3164,6 +3277,10 @@ export class GameService {
 
     this.prestige.load(data.prestige); // first, because it decides how high levels can go
     this.waking.load(data.waking, this.prestige.sealLevel());
+    this.divinity.load(data.divinity, {
+      paths: this.prestige.pathsDone(),
+      feats: this.challenges.total() + this.prestige.makersDone().length,
+    });
     this.mastery.load(data.mastery);
     this.perks.load(data.perks); // mastery pays for them, so after that
     this.wisps.load(data.wisps);
@@ -3615,6 +3732,8 @@ export class GameService {
       this.celebrate('seal', 'A seal is ready to open', 'Rewrite the myth to open it.', true);
     }
     this.sealsSeen = this.sealsReady();
+    if (this.divinity.has('ways') && this.prestige.canTurn(this.lowestLevel()))
+      this.takeBothTurns();
     const canTurn = this.prestige.canTurn(this.lowestLevel());
     if (canTurn && !this.turnSeen) {
       this.addLog('Your path splits. Choose how it goes on under Rewrite on the Story tab.');

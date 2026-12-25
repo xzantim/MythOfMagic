@@ -13,6 +13,7 @@ import {
   WAKING_COST,
   WAKING_LEVEL,
 } from './waking.data';
+import { ViewState } from './view-state';
 import { WakingCircles } from './waking-circles';
 import { WakingService } from './waking.service';
 import { PictureComponent } from './picture';
@@ -211,6 +212,7 @@ import { PictureComponent } from './picture';
             <button type="button" (click)="waking.sceneOpen.set(true)">
               Remember that morning
             </button>
+            <button type="button" (click)="view.storyArea.set('lodge')">Go up to the lodge</button>
           </section>
         }
       </div>
@@ -264,6 +266,7 @@ import { PictureComponent } from './picture';
 export class WakingPanel {
   protected readonly game = inject(GameService);
   protected readonly waking = inject(WakingService);
+  protected readonly view = inject(ViewState);
   /** The name in the last circle, without spaces around it. */
   protected readonly name = computed(() => this.waking.name().trim());
   protected readonly circles = CIRCLES;

@@ -8,6 +8,8 @@ import { DEEDS, Deed } from './deeds.data';
 import { BookService } from './book.service';
 import { EggService } from './egg.service';
 import { GardenService } from './garden.service';
+import { BORROWED_RANK, MARKED_PAGES } from './divinity.data';
+import { DivinityService } from './divinity.service';
 import { DreamService } from './dream.service';
 import { FamiliarService } from './familiar.service';
 import { FeedbackService } from './feedback.service';
@@ -179,6 +181,7 @@ export class PrestigeService {
   private readonly guilds = inject(GuildService);
   private readonly titles = inject(TitleService);
   private readonly visits = inject(VisitService);
+  private readonly divinity = inject(DivinityService);
 
   /** How many times the player has started again. */
   readonly rewrites = signal(0);
@@ -314,7 +317,7 @@ export class PrestigeService {
   readonly tellingsDone = signal<string[]>([]);
   /** How many tellings the player can choose from, with the ones that they have finished. */
   readonly tellingsOpen = computed(() => {
-    if (!this.waking.woken()) return 0;
+    if (!this.waking.hasWoken()) return 0;
     const done = this.tellingsDone();
     // The first that isn't finished decides which part of the book the player is in.
     const next = TELLINGS.findIndex(({ id }) => !done.includes(id));
@@ -324,7 +327,7 @@ export class PrestigeService {
   /** How many pages there were when the player last looked, plus one for having looked at all. */
   readonly tellingsSeen = signal(0);
   readonly hasNewPages = computed(
-    () => this.waking.woken() && this.tellingsDone().length + 1 > this.tellingsSeen(),
+    () => this.waking.hasWoken() && this.tellingsDone().length + 1 > this.tellingsSeen(),
   );
   /** Whether it's the good part of the hour in Aldous Finch's telling. */
   readonly isGoodTime = computed(
@@ -351,7 +354,13 @@ export class PrestigeService {
   readonly currentPath = computed(() => PATHS.find(({ id }) => id === this.path()) ?? null);
   /** Which of the path's two turns the player took, or null while they haven't. */
   readonly turn = signal<number | null>(null);
-  readonly currentTurn = computed(() => this.currentPath()?.turns[this.turn() ?? -1] ?? null);
+  /** The turns that work now: the one that the player took, or both with Both ways from the lodge. */
+  readonly currentTurns = computed(() => {
+    const turn = this.turn();
+    if (turn === null) return [];
+    const turns = this.currentPath()?.turns ?? [];
+    return this.divinity.has('ways') ? turns : turns.slice(turn, turn + 1);
+  });
   /** Every skill must reach this level before the path turns: halfway to the next seal. */
   readonly turnLevel = computed(() => Math.round((this.nextSeal()?.level ?? WAKING_LEVEL) / 2));
   readonly canPickPath = computed(() => this.story.finished() >= PATHS_CHAPTER);
@@ -404,7 +413,7 @@ export class PrestigeService {
   private readonly sourcesButPotions = computed<{ name: string; effects: Partial<Effects> }[]>(
     () => [
       { name: `${this.currentPath()?.name} path`, effects: this.currentPath()?.effects ?? {} },
-      { name: `${this.currentTurn()?.name}`, effects: this.currentTurn()?.effects ?? {} },
+      ...this.currentTurns(),
       {
         name: `${this.currentChallenge()?.name} challenge`,
         effects: this.currentChallenge()?.effects ?? {},
@@ -434,6 +443,7 @@ export class PrestigeService {
       ...this.eggs.effectSources(),
       ...this.book.effectSources(),
       ...this.festivals.effectSources(),
+      ...this.divinity.effectSources(),
       ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ name, reward }) => ({
         name: `${name} path, finished`,
         effects: reward,
@@ -456,26 +466,29 @@ export class PrestigeService {
 
   readonly glyphs = computed(() => {
     const ranks = this.boosts();
+    const borrowed = this.divinity.has('glyphs') ? BORROWED_RANK : 0;
     let spent = 0;
     for (const { id } of BOOSTS) {
-      for (let rank = 0; rank < ranks[id]; rank++) spent += boostCost(rank);
+      for (let rank = borrowed; rank < ranks[id]; rank++) spent += boostCost(rank);
     }
-    return this.glyphsEarned() - spent - this.valley.spent();
+    // What the valley cost in an earlier book was paid for there.
+    return this.glyphsEarned() - spent - (this.valley.spent() - this.divinity.start().valley);
   });
-  /** The valley can only have glyphs once there is no boost left to buy, so nobody misses out. */
-  readonly valleyOpen = computed(
-    () =>
-      this.valley.owned().length > 0 ||
-      BOOSTS.every(({ id }) => this.boosts()[id] >= MAX_BOOST_RANK),
+  private readonly boostsFull = computed(() =>
+    BOOSTS.every(({ id }) => this.boosts()[id] >= MAX_BOOST_RANK),
   );
+  /** The valley can only have glyphs once there is no boost left to buy, so nobody misses out. */
+  readonly valleyOpen = computed(() => this.valley.owned().length > 0 || this.boostsFull());
   /** The glyphs that rewriting now would give. */
   readonly glyphsWaiting = computed(() =>
-    Math.max(0, glyphsFor(this.totals().mana) - this.glyphsEarned()),
+    Math.max(0, glyphsFor(this.totals().mana - this.divinity.start().mana) - this.glyphsEarned()),
   );
 
-  /** Whether enough seals are open for one of their rules. */
+  /** Whether one of the rules that the seals change works for the player already. */
   hasRule(rule: keyof typeof SEALS_FOR): boolean {
-    return this.seals() >= SEALS_FOR[rule];
+    if (this.seals() >= SEALS_FOR[rule] || this.divinity.has('habits')) return true;
+    // Whoever passes the book on can still run two tasks at once.
+    return rule === 'sideTask' && this.divinity.isLater();
   }
 
   /** The last seal that is open, if any. at(-1) would give the last of them all, so check first. */
@@ -513,11 +526,12 @@ export class PrestigeService {
 
   /** Shares the words of a telling out: folios up to the limit, and footnotes for the rest. */
   shareWords(xp: number): { folios: number; footnotes: number } {
-    const words = wordsFor(xp);
+    const factor = this.divinity.has('pages') ? MARKED_PAGES : 1;
+    const words = factor * wordsFor(xp);
     // Once the player has enough folios for the whole Index, the rest are worth more as footnotes.
     const folios = Math.min(
       words,
-      this.foliosKept(),
+      factor * this.foliosKept(),
       Math.max(0, INDEX_COST - this.foliosEarned()),
     );
     return { folios, footnotes: words - folios };
@@ -538,8 +552,57 @@ export class PrestigeService {
     this.footnotesEarned.update((earned) => earned + footnotes);
   }
 
+  /** What ends with this run if the player rewrites now, and counts for the book that they are in. */
+  finishing(lowestLevel: number): { path: PathId | null; feats: number } {
+    const challenge = this.challenge() !== null && lowestLevel >= CHALLENGE_LEVEL;
+    const maker = this.maker() !== null && lowestLevel >= MAKER_LEVEL;
+    return { path: this.path(), feats: Number(challenge) + Number(maker) };
+  }
+
+  /**
+   * Takes back everything that a rewrite keeps, but a new book has to earn. The
+   * paths, deeds, tellings and the like stay.
+   */
+  startBook(): void {
+    this.load({
+      ...this.save(),
+      seals: 0,
+      glyphsEarned: 0,
+      boosts: START_BOOSTS,
+      path: null,
+      maker: null,
+      telling: null,
+      challenge: null,
+      foliosEarned: 0,
+      footnotesEarned: 0,
+      unlocks: START_UNLOCKS,
+      studies: START_STUDIES,
+      pacts: [],
+      candles: FIRST_CANDLES,
+      ritualSeconds: START_RITUALS,
+      runSeconds: 0,
+      knowsRunStart: true,
+      splits: {},
+      lastSplits: {},
+    });
+  }
+
+  /** Lifts the boosts to what the player has from the lodge. */
+  useLodge(): void {
+    if (this.divinity.has('glyphs')) {
+      this.boosts.update((ranks) => ({
+        insight: Math.max(ranks.insight, BORROWED_RANK),
+        resonance: Math.max(ranks.resonance, BORROWED_RANK),
+        haste: Math.max(ranks.haste, BORROWED_RANK),
+        bounty: Math.max(ranks.bounty, BORROWED_RANK),
+      }));
+    }
+  }
+
   /** Gives the player what the run was worth. GameService then starts the next one. */
   collect(lowestLevel: number, xp: number): void {
+    const { path: finished, feats } = this.finishing(lowestLevel);
+    this.divinity.finishTelling(finished, feats);
     this.earnWords(xp);
     this.seals.update((seals) => seals + this.sealsReady(lowestLevel));
     this.glyphsEarned.update((earned) => earned + this.glyphsWaiting());
@@ -580,13 +643,18 @@ export class PrestigeService {
    */
   pickTelling(id: string): void {
     const telling = TELLINGS.slice(0, this.tellingsOpen()).find((each) => each.id === id);
-    if (!telling) return;
+    if (!telling || !this.canTell()) return;
     this.telling.set(telling.id);
     this.path.set(telling.path);
     this.maker.set(telling.maker);
     this.familiars.resting.set(telling.maker === 'beekeeper');
     this.challenge.set(telling.challenge);
     this.challengeRank.set(telling.rank);
+  }
+
+  /** Whether levels can go high enough for one of Linnet's tellings. In a new book they can't at first. */
+  canTell(seals = this.seals()): boolean {
+    return (SEALS.at(seals - 1)?.levelCap ?? 0) >= TELLING_LEVEL && seals > 0;
   }
 
   /** Sets whose way the run that is about to start goes. It can't have a challenge as well. */
@@ -646,7 +714,7 @@ export class PrestigeService {
   /** Whether the player can buy something for the picture of their valley. */
   canDecorate({ id, cost, pages = 0 }: Decoration): boolean {
     return (
-      this.valleyOpen() &&
+      this.boostsFull() &&
       !this.valley.owned().includes(id) &&
       this.tellingsDone().length >= pages &&
       cost <= this.glyphs()

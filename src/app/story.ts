@@ -3,12 +3,14 @@ import { ChapterArt } from './chapter-art';
 import { ChapterPainting } from './chapter-painting';
 import { CHAPTERS, PROLOGUE } from './story.data';
 import { DeedList } from './deed-list';
+import { DivinityService } from './divinity.service';
 import { FolioIndex } from './folio-index';
 import { GameService } from './game.service';
 import { InterludeService } from './interlude.service';
 import { InterludeText } from './interlude-text';
 import type { InterludeId } from './interludes.data';
 import { LinnetBook } from './linnet-book';
+import { Lodge } from './lodge';
 import { LoreService } from './lore.service';
 import { LostTexts } from './lost-texts';
 import { PrestigeService } from './prestige.service';
@@ -24,6 +26,7 @@ import { TotalsList } from './totals-list';
 import { StoryArea, ViewState } from './view-state';
 import { WakingPanel } from './waking-panel';
 import { WakingSummary } from './waking-summary';
+import { WakingService } from './waking.service';
 
 /** A chapter, or something between two chapters. */
 interface Page {
@@ -49,6 +52,7 @@ const PROLOGUE_NAME = 'The book in the crate';
     FolioIndex,
     InterludeText,
     LinnetBook,
+    Lodge,
     LostTexts,
     Rewrite,
     SecretList,
@@ -131,12 +135,26 @@ const PROLOGUE_NAME = 'The book in the crate';
     <app-switch
       areas
       data-tour="story-areas"
-      label="The story, the Waking, Linnet’s book, lost texts, secrets, deeds, titles, rewriting, the Index or studies"
+      label="The story, the Waking, the lodge, Linnet’s book, lost texts, secrets, deeds, titles, rewriting, the Index or studies"
       [options]="areas()"
       [(value)]="view.storyArea"
     />
     @if (view.storyArea() === 'waking') {
-      <app-waking-panel />
+      @defer (on immediate) {
+        <app-waking-panel />
+      } @placeholder {
+        <p class="hint">You sweep the floor first.</p>
+      } @error {
+        <p class="hint">The chalk has gone missing. Reload the page and try again.</p>
+      }
+    } @else if (view.storyArea() === 'lodge') {
+      @defer (on immediate) {
+        <app-lodge />
+      } @placeholder {
+        <p class="hint">You wipe your boots.</p>
+      } @error {
+        <p class="hint">Nobody comes to the door. Reload the page and try again.</p>
+      }
     } @else if (view.storyArea() === 'linnet') {
       @defer (on immediate) {
         <app-linnet-book />
@@ -258,12 +276,22 @@ export class Story {
   private readonly lore = inject(LoreService);
   private readonly titles = inject(TitleService);
   private readonly secrets = inject(SecretService);
+  private readonly waking = inject(WakingService);
+  private readonly divinity = inject(DivinityService);
   /** Whether the player's path has come to its turn. */
   private readonly canTurn = computed(() => this.prestige.canTurn(this.game.lowestLevel()));
   /** A dot marks the areas that have something new, or something to do. */
   protected readonly areas = computed<{ id: StoryArea; name: string }[]>(() => [
     { id: 'chapters', name: this.story.hasNew() ? 'Story •' : 'Story' },
     { id: 'waking', name: this.game.canDraw() || this.game.canWake() ? 'Waking •' : 'Waking' },
+    ...(this.waking.hasWoken()
+      ? [
+          {
+            id: 'lodge' as const,
+            name: this.waking.wakings() > this.divinity.seen() ? 'Lodge •' : 'Lodge',
+          },
+        ]
+      : []),
     ...(this.prestige.tellingsOpen() > 0
       ? [{ id: 'linnet' as const, name: this.prestige.hasNewPages() ? 'Linnet •' : 'Linnet' }]
       : []),

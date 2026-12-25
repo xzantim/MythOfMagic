@@ -500,7 +500,7 @@ export const TUTORIAL: TutorialStep[] = [
     title: 'Back to the story',
     text: [
       'The blank pages in your book will slowly fill up with the Myth of Magic, the story of how the world was first woken up. Come back to this tab for new chapters.',
-      'You also draw your circles here, under Waking, and each one makes you permanently stronger. Deeds are small goals with permanent rewards, and titles are harder ones that give you more. Anything you dig up with writing on it goes under Lost texts.',
+      'You also draw your circles here, under Waking, and each one makes you permanently stronger. Deeds are small goals with permanent rewards, and titles are harder ones that give you more. Anything you dig up with writing on it goes under Lost texts. And if you ever do something odd, you may find a secret.',
     ],
     advice: () => ({ text: '', place: { tab: 'Story' }, target: 'story-areas' }),
   },

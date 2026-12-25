@@ -35,6 +35,7 @@ import { JOBS, SHARES } from './apprentice.data';
 import { ApprenticeService } from './apprentice.service';
 import { EggService } from './egg.service';
 import { GardenService } from './garden.service';
+import { SecretService } from './secret.service';
 import { OutfitService } from './outfit.service';
 import { DreamFighter } from './dream-fighter.service';
 import { DreamService } from './dream.service';
@@ -244,6 +245,7 @@ describe('Random play', () => {
           worker.work();
         },
         () => outfits.add(game.wornIds()),
+        () => TestBed.inject(SecretService).find(pick(['lawn', 'seat', 'mirror'])),
         () => {
           eggs.add(pick(PLACES).id);
           withAny(eggs.nest(), (egg) => game.hatchEgg(egg));
@@ -349,6 +351,7 @@ describe('Random play', () => {
         'outfits',
         'garden',
         'eggs',
+        'secrets',
       ]) {
         expect(after[part], part).toEqual(before[part]);
       }

@@ -197,6 +197,7 @@ import { MomentData, MomentService } from './moment.service';
 import { familiarInText } from './near-moments.data';
 import { TitleData, TitleService } from './title.service';
 import { TitleState, VISIT_TITLES } from './titles.data';
+import { SecretData, SecretService } from './secret.service';
 import { SpellData, SpellService } from './spell.service';
 import { START_TOTALS, TotalId, Totals, TotalsService, totalOf } from './totals.service';
 import { GIFT_DAYS, VisitData, VisitService } from './visit.service';
@@ -251,6 +252,7 @@ interface SaveData {
   outfits: OutfitData;
   garden: GardenData;
   eggs: EggData;
+  secrets: SecretData;
   titles: TitleData;
   visits: VisitData;
   /** From before there were quests. */
@@ -440,6 +442,7 @@ export class GameService {
   private readonly outfits = inject(OutfitService);
   private readonly garden = inject(GardenService);
   private readonly eggs = inject(EggService);
+  private readonly secrets = inject(SecretService);
 
   /** Whether anyone has ever had the player's help, or been promised it. */
   readonly hasTakenQuest = computed(() => this.quests.active().length + this.quests.finished() > 0);
@@ -900,6 +903,7 @@ export class GameService {
       outfits: this.outfits.save(),
       garden: this.garden.save(),
       eggs: this.eggs.save(),
+      secrets: this.secrets.save(),
       sides: this.chosenSideIds().map((taskId) => ({
         taskId,
         elapsed: this.sideElapsed()[taskId] ?? 0,
@@ -1110,6 +1114,7 @@ export class GameService {
     this.outfits.load(null);
     this.garden.load(null);
     this.eggs.load(null);
+    this.secrets.load(null);
     this.lastHatched.set(null);
     this.waking.load(null);
     this.archaeology.load(null);
@@ -2915,6 +2920,7 @@ export class GameService {
     this.outfits.load(data.outfits);
     this.garden.load(data.garden);
     this.eggs.load(data.eggs);
+    this.secrets.load(data.secrets);
     this.lastHatched.set(null);
     this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));

@@ -15,7 +15,7 @@ export type BuildingArea = BuildingLineId | 'stores';
 export type EquipmentArea = 'equipment' | 'crafting' | 'outfits' | 'familiars';
 export type CraftingArea = 'make' | 'improve' | 'enchant' | 'write';
 export type StoryArea =
-  'chapters' | 'waking' | 'lore' | 'deeds' | 'titles' | 'rewrite' | 'index' | 'studies';
+  'chapters' | 'waking' | 'lore' | 'secrets' | 'deeds' | 'titles' | 'rewrite' | 'index' | 'studies';
 export type DigArea = 'site' | 'blueprints' | 'finds';
 export type Batch = '1' | '10' | 'max';
 /** How many upgrades one tap buys. 'double' buys up to the next empowerment. */

@@ -88,9 +88,10 @@ describe('The scenes between the chapters', () => {
 
     interludes.notice(6, INTERLUDES[2].level);
     TestBed.inject(StoryService).load(6);
-    await vi.waitUntil(() => page.querySelector('article app-interlude-text p'), 10_000);
-    expect(page.querySelector('article h2')!.textContent).toBe('Four small candles');
-    expect(page.querySelector('article')!.textContent).toContain('a wasp in a jar');
+    // The words load late, and the chapter's own words are there until then.
+    const article = page.querySelector('article')!;
+    await vi.waitUntil(() => article.textContent.includes('a wasp in a jar'), 10_000);
+    expect(article.querySelector('h2')!.textContent).toBe('Four small candles');
   });
 
   it('should wake the bad dreams, but not send away the ones that the player has met', () => {

@@ -38,7 +38,13 @@ import { WayfaringService } from './wayfaring.service';
       [(value)]="view.exploreArea"
     />
     @if (view.exploreArea() === 'dig') {
-      <app-dig-site />
+      @defer (on immediate) {
+        <app-dig-site />
+      } @placeholder {
+        <p class="hint">You look for the trowel.</p>
+      } @error {
+        <p class="hint">The trowel has gone missing. Reload the page and try again.</p>
+      }
     } @else if (view.exploreArea() === 'quests') {
       <!-- The browser fetches this part, with all its words, the first time that it is needed. -->
       @defer (on immediate) {

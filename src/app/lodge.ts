@@ -93,7 +93,7 @@ import { WakingService } from './waking.service';
     <h2>The lodge</h2>
     <app-about topic="lodge">
       Once you’ve performed the Waking, you can pass the book on: leave it for yourself on the day
-      that you found it, and begin again. What you finished in this book becomes divinity, which you
+      you found it, and begin again. What you finished in this book becomes divinity, which you
       spend here on help for the new one. A book is everything from an empty workshop to the Waking.
       There’s no hurry. You can stay in this one for as long as you like.
     </app-about>
@@ -128,7 +128,8 @@ import { WakingService } from './waking.service';
           <p class="hint">You can pass this book on once you’ve performed the Waking in it.</p>
         } @else if (!confirming()) {
           <p>
-            Pass it on now, and you have <strong>{{ divinity.earned() + score() }} divinity</strong>
+            If you pass it on now, you’ll have
+            <strong>{{ divinity.earned() + score() }} divinity</strong>
             to spend in the next book.
           </p>
           <div class="buttons">
@@ -138,19 +139,19 @@ import { WakingService } from './waking.service';
           </div>
         } @else {
           <p>
-            This goes further back than a rewrite. You’ll be faster every time, and you can do all
-            of it again, with the Waking at the end.
+            This goes back further than a rewrite does, to the day you found the book. The Waking is
+            at the end again, and you’ll get there faster than last time.
           </p>
           <div class="compare">
             <div>
               <h3>What starts again</h3>
               <ul>
                 <li>Everything that starts again when you rewrite</li>
-                <li>Seals, and with them the highest skill level</li>
+                <li>Seals, and the level limit they raise</li>
                 <li>Glyphs and their boosts</li>
                 <li>Folios, footnotes, the Index and studies</li>
                 <li>The Waking: its circles, gifts and bonuses</li>
-                <li>What you have in the lodge. You get all the divinity back to spend again.</li>
+                <li>What you’ve chosen in the lodge. You get all of that divinity back.</li>
               </ul>
             </div>
             <div>
@@ -160,14 +161,15 @@ import { WakingService } from './waking.service';
                 <li>Every collection, deed and title</li>
                 <li>Mastery, wisdom and your Crafting level</li>
                 <li>Familiars, eggs and Wayfaring</li>
-                <li>Archaeology, with all you’ve dug up, and your shards</li>
+                <li>Archaeology, your shards and everything you’ve dug up</li>
                 <li>Rewards from guilds, quests, challenges and earlier makers</li>
                 <li>Linnet’s book and your valley</li>
                 <li>
-                  What bad dreams left you. The dreams come back as weak as they were at first.
+                  Keepsakes from bad dreams. The dreams themselves come back, as weak as they were
+                  at first.
                 </li>
                 <li>Your garden, spells and outfits</li>
-                <li>Your apprentice with every job, and your extra tasks</li>
+                <li>Your apprentice, with every job, and your extra tasks</li>
               </ul>
             </div>
           </div>
@@ -183,7 +185,7 @@ import { WakingService } from './waking.service';
     @if (divinity.isLater()) {
       <p class="hint">
         What you choose here works until you pass this book on. Then you get all of your divinity
-        back, with the new book’s on top, and choose again.
+        back, along with what this book was worth, and choose again.
       </p>
     } @else {
       <p class="hint">

@@ -1184,7 +1184,7 @@ export class GameService {
     this.add({ shards });
     const text = `You gain ${score} divinity to spend in the lodge.`;
     this.addLog(
-      `You leave the book in a crate of almanacs, years ago, and you find it there. ${text}`,
+      `You leave the book in the crate of almanacs, on the day you found it, and begin again. ${text}`,
     );
     this.celebrate('book', 'You pass the book on', text, true);
     this.save();

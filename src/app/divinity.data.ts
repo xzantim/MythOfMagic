@@ -35,10 +35,10 @@ export interface ScoreLine {
 export const SCORE_LINES: ScoreLine[] = [
   { id: 'woken', name: 'The Waking', most: 1, points: 40 },
   { id: 'dreams', name: 'Bad dreams seen off', most: 9, points: 2 },
-  { id: 'feats', name: 'Challenges, or tellings of earlier makers', most: 4, points: 3 },
+  { id: 'feats', name: 'Challenges and earlier makers’ tellings', most: 4, points: 3 },
   { id: 'paths', name: 'Different paths finished', most: 5, points: 2 },
   { id: 'ruins', name: 'Ruins that gave you an artefact', most: 10, points: 1 },
-  { id: 'guilds', name: 'Guilds with a quest line done', most: 5, points: 2 },
+  { id: 'guilds', name: 'Guilds with a finished quest line', most: 5, points: 2 },
 ];
 export const FULL_SCORE = SCORE_LINES.reduce((sum, { most, points }) => sum + most * points, 0);
 
@@ -101,15 +101,15 @@ export const LODGE: LodgeThing[] = [
     id: 'hands',
     name: 'Steady hands',
     picture: 'taskSpeed',
-    text: 'The you who has done all this before is standing behind you, and now and then they move your elbow.',
-    gives: '+20% task speed, materials and mana',
+    text: 'Now and then another you, who has done all this before, gives your elbow a nudge.',
+    gives: '+20% task speed, mana, building output and materials of every kind',
     costs: Array.from({ length: 10 }, (_, rank) => 20 * (rank + 1)),
   },
   {
     id: 'road',
     name: 'Short cuts',
     picture: 'trips',
-    text: 'A map of the nine valleys, with the good stiles marked and one farmer underlined.',
+    text: 'A map of the nine valleys, with the good stiles marked and one bull underlined twice.',
     gives: 'Familiars travel twice as fast, and leads come twice as fast',
     costs: [30],
   },
@@ -142,7 +142,8 @@ export const LODGE: LodgeThing[] = [
     name: 'Old habits',
     picture: 'steadiness',
     text: 'Your hands know a few things that nobody has taught you yet.',
-    gives: 'The rules that the seals change all work already, whichever seals are open',
+    gives:
+      'The extra rule of each seal works before you open the seal, such as potions that don’t run down during a ritual',
     costs: [60],
   },
 ];

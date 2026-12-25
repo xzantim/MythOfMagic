@@ -112,8 +112,8 @@ import { ViewState } from './view-state';
     <div class="painting"><app-chapter-painting of="The child with the book" /></div>
     @if (!canTell()) {
       <p class="hint">
-        Her tellings go on to level {{ level }}, and in this book your skills can’t get that far
-        yet. Open the third seal first.
+        You finish her tellings at level {{ level }}, and in this book your skills can’t get that
+        far yet. Open the third seal first.
       </p>
     }
     @for (part of parts(); track part.name) {

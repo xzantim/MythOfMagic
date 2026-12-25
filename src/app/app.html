@@ -216,6 +216,8 @@
   <app-last-ending />
 }
 <!-- Once it's there it stays, so that a half-written note does too. -->
-@defer (when view.noteOpen()) {
+@defer (when view.noteOpen(); prefetch on idle) {
   <app-tester-note-form />
+} @error {
+  <p class="hint">The feedback form won’t open. Reload the page and try again.</p>
 }

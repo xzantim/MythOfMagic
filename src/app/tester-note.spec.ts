@@ -1,8 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { GameService } from './game.service';
 import { pack, unpack } from './pack';
+import { PlayTimeService } from './play-time.service';
+import { MORNING } from './test-time';
 import { NOTES_URL, TesterNoteService } from './tester-note.service';
 import { TesterNoteForm } from './tester-note-form';
+import { TotalsService } from './totals.service';
+import { TUTORIAL, TUTORIAL_PARTS } from './tutorial.data';
+import { TutorialService } from './tutorial.service';
 import { VERSION } from './version';
 import { ViewState } from './view-state';
 
@@ -38,6 +43,69 @@ describe('Feedback from testers', () => {
     expect(sent()).not.toHaveProperty('email');
     expect(note.state()).toBe('sent');
     expect(note.text()).toBe('');
+  });
+
+  it('should say how far the tester is', async () => {
+    vi.useFakeTimers({ now: MORNING, toFake: ['Date', 'setInterval', 'clearInterval'] });
+    try {
+      const note = TestBed.inject(TesterNoteService);
+      const game = TestBed.inject(GameService);
+      const view = TestBed.inject(ViewState);
+      const tutorial = TestBed.inject(TutorialService);
+      const fact = (name: string) => note.about().find((each) => each.name === name)?.value;
+      expect(fact('Time played')).toBe('less than a minute since 10 March 2027');
+      expect(fact('Chapter')).toBe('1, 0% done');
+      expect(fact('Tutorial')).toBe('Not started');
+
+      tutorial.start();
+      tutorial.next();
+      expect(fact('Tutorial')).toBe('Now at part 1, step 2 (waking)');
+      tutorial.stop();
+      expect(fact('Tutorial')).toBe('Stopped at part 1, step 2 (waking)');
+      tutorial.offer();
+      tutorial.stop();
+      expect(fact('Tutorial')).toBe('Skipped');
+      view.tutorialStep.set(TUTORIAL.at(-1)!.id);
+      tutorial.start(TUTORIAL_PARTS.at(-1)!);
+      while (tutorial.isOn()) tutorial.next();
+      expect(fact('Tutorial')).toBe('Finished');
+
+      TestBed.inject(TotalsService).count('gathered', 50);
+      expect(fact('Chapter')).toBe('1, 50% done');
+      vi.advanceTimersByTime(125.5 * 60_000);
+      expect(fact('Time played')).toBe('2h 5m since 10 March 2027');
+      // Time away is not time played.
+      game.save();
+      vi.setSystemTime(Date.now() + 9 * 3_600_000);
+      vi.advanceTimersByTime(1_000);
+      expect(fact('Time played')).toBe('2h 5m since 10 March 2027');
+
+      note.text.set('Hello');
+      await note.send();
+      expect(sent()).toMatchObject({ 'Time played': '2h 5m since 10 March 2027' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('should keep the time played in the save, and know when an older save has none', () => {
+    vi.useFakeTimers({ now: MORNING, toFake: ['Date', 'setInterval', 'clearInterval'] });
+    try {
+      const game = TestBed.inject(GameService);
+      const playTime = TestBed.inject(PlayTimeService);
+      vi.advanceTimersByTime(3.5 * 60_000);
+      const save = JSON.parse(game.backup());
+      expect(save.playTime.seconds).toBeCloseTo(210, 0);
+      game.reset();
+      expect(playTime.text()).toMatch(/^less than a minute since/);
+      game.restore(JSON.stringify(save));
+      expect(playTime.text()).toBe('3m since 10 March 2027');
+      delete save.playTime;
+      game.restore(JSON.stringify(save));
+      expect(playTime.text()).toBe('less than a minute, and some more before the game kept count');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('should add the save after a yes, for one note only', async () => {

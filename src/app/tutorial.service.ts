@@ -59,6 +59,17 @@ export class TutorialService {
   /** Whether the player can go on. */
   readonly isDone = computed(() => this.step().isOptional || (this.hasDone() ?? true));
 
+  /** How far the player got, in a few words for a tester's note. */
+  readonly progress = computed(() => {
+    const choice = this.view.tutorial();
+    const index = this.index();
+    if (choice === 'new') return 'Not started';
+    if (choice === 'off' && index === 0) return 'Skipped';
+    if (choice === 'off' && index === this.count - 1) return 'Finished';
+    const place = `part ${this.partIndex() + 1}, step ${this.indexInPart() + 1} (${this.step().id})`;
+    return choice === 'on' ? `Now at ${place}` : `Stopped at ${place}`;
+  });
+
   /** What to do now, or null if this step is done. */
   readonly advice = computed<Advice | null>(() => {
     const step = this.step();
@@ -93,6 +104,7 @@ export class TutorialService {
 
   /** Asks again, for a new game. */
   offer(): void {
+    this.view.tutorialStep.set(TUTORIAL[0].id);
     this.view.tutorial.set('new');
   }
 

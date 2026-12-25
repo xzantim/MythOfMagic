@@ -83,6 +83,9 @@ The **Feedback** button sends a note to the maker of the game by email, through
 [Web3Forms](https://web3forms.com). If you publish a copy of your own, put your own access key in
 `tester-note.service.ts`, or your players’ notes will come here.
 
+Each note says how long the tester has played, which chapter they’re working on and how far they got in
+the tutorial. Time only counts while the game is open in front of them.
+
 A tester can add their save to a note. It’s the long text after “Save”, which starts with `packed:`.
 Put it in a `.txt` file and choose **Load a backup** under **Settings**. That replaces your own game,
 so make a backup first.

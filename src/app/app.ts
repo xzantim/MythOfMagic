@@ -47,6 +47,7 @@ import { Tab, TabIcon } from './tab-icon';
 import { TitleService } from './title.service';
 import { Tutorial } from './tutorial';
 import { UpdateService } from './update.service';
+import { SoundPlayer } from './sound-player';
 import { ViewState } from './view-state';
 import { WanderingWisp } from './wandering-wisp';
 import { WayfaringService } from './wayfaring.service';
@@ -83,6 +84,7 @@ const LINES_SHOWN = 20;
     SecretWatcher,
     RitualBar,
     SideTask,
+    SoundPlayer,
     Story,
     StoryGoal,
     TabIcon,
@@ -136,6 +138,7 @@ export class App {
   protected readonly moreTabs: Tab[] = ['Character', 'Log', 'Settings'];
   protected readonly view = inject(ViewState);
   protected readonly activeTab = this.view.activeTab;
+  protected readonly wantsSound = computed(() => !['new', 'off'].includes(this.view.sound()));
 
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 

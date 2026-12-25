@@ -4,9 +4,10 @@ import { BackupService } from './backup.service';
 import { GameService } from './game.service';
 import { InstallService } from './install.service';
 import { SaveCopy, SaveService } from './save.service';
+import { SoundService } from './sound.service';
 import { Switch } from './switch';
 import { TutorialService } from './tutorial.service';
-import { CelebrationChoice, ViewState } from './view-state';
+import { CelebrationChoice, SoundChoice, ViewState } from './view-state';
 
 /** The Settings tab. Angular creates it when the tab opens and destroys it when the tab closes. */
 @Component({
@@ -28,6 +29,13 @@ export class Settings {
   protected readonly canSend = this.backups.canSend();
   protected readonly install = inject(InstallService);
   protected readonly copies = inject(SaveService).copies;
+  protected readonly sounds = inject(SoundService);
+  protected readonly soundChoices: { id: SoundChoice; name: string }[] = [
+    { id: 'off', name: 'Off' },
+    { id: 'quiet', name: 'Quiet' },
+    { id: 'medium', name: 'Medium' },
+    { id: 'loud', name: 'Loud' },
+  ];
   protected readonly reminderChoices: { id: 'week' | 'month' | 'off'; name: string }[] = [
     { id: 'week', name: 'Every week' },
     { id: 'month', name: 'Every month' },

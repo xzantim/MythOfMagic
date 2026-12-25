@@ -1,4 +1,5 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { SoundService } from './sound.service';
 import { ViewState } from './view-state';
 
 /** Something good that has just happened, to show on the screen for a moment. */
@@ -20,6 +21,7 @@ const MOST_SHOWN = 3;
 @Injectable({ providedIn: 'root' })
 export class CelebrationService {
   private readonly view = inject(ViewState);
+  private readonly sounds = inject(SoundService);
   /** The oldest first. */
   readonly shown = signal<Celebration[]>([]);
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -29,9 +31,13 @@ export class CelebrationService {
   }
 
   celebrate(key: string, title: string, text = '', big = false): void {
+    // You hear this one even if nothing pops up, because the player drew it themselves.
+    if (key === 'circle') this.sounds.play('circle');
     const wanted = this.view.celebrations();
     if (wanted === 'off' || (wanted === 'big' && !big)) return;
 
+    if (key === 'rewrite') this.sounds.play('rewrite');
+    else if (key !== 'circle') this.sounds.play(big ? 'best' : 'good');
     this.remove(key);
     this.shown.update((shown) => [...shown, { key, title, text, big }]);
     this.timers.set(

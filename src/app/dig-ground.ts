@@ -12,10 +12,12 @@ import {
   hintAt,
   isWhole,
   turnsOf,
+  wholeFinds,
 } from './dig';
 import { FeedbackService } from './feedback.service';
 import { FindPicture } from './find-picture';
 import { GameService } from './game.service';
+import { SoundService } from './sound.service';
 import { ToolIcon } from './tool-icon';
 
 /** One tile of the ground, with everything that the template needs to draw it. */
@@ -60,6 +62,7 @@ const columnOf = (tile: number) => tile % DIG_SIZE;
 export class DigGround {
   private readonly game = inject(GameService);
   private readonly feedback = inject(FeedbackService);
+  private readonly sounds = inject(SoundService);
   private readonly ground = viewChild.required<ElementRef<HTMLElement>>('ground');
 
   readonly dig = input.required<Dig>();
@@ -144,10 +147,14 @@ export class DigGround {
   protected strike(tile: number): void {
     const tool = this.tool();
     const before = this.dig().open;
+    const wholeBefore = wholeFinds(this.dig()).length;
     this.game.strikeAt(tool, tile);
+    this.sounds.play(tool);
+    const dig = this.game.dig();
+    if (dig && wholeFinds(dig).length > wholeBefore) this.sounds.play('find');
     if (!this.feedback.isOn()) return;
 
-    const after = this.game.dig()?.open ?? before;
+    const after = dig?.open ?? before;
     const opened = after
       .filter((each) => !before.includes(each))
       .map((each): [number, number] => [

@@ -158,9 +158,21 @@ const PROLOGUE_NAME = 'The book in the crate';
         <p class="hint">The ink has dried up. Reload the page and try again.</p>
       }
     } @else if (view.storyArea() === 'index') {
-      <app-folio-index />
+      @defer (on immediate) {
+        <app-folio-index />
+      } @placeholder {
+        <p class="hint">You run a finger down the list.</p>
+      } @error {
+        <p class="hint">The Index has lost its place. Reload the page and try again.</p>
+      }
     } @else if (view.storyArea() === 'studies') {
-      <app-study-cards />
+      @defer (on immediate) {
+        <app-study-cards />
+      } @placeholder {
+        <p class="hint">You clear a space on the desk.</p>
+      } @error {
+        <p class="hint">Your notes are out of order. Reload the page and try again.</p>
+      }
     } @else {
       <div class="halves">
         <app-waking-summary data-tour="waking" />

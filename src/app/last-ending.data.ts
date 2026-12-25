@@ -1,4 +1,4 @@
-import { dot } from './night-scene';
+import { smallDream } from './hill-props';
 import { Painting } from './painting';
 import {
   Strokes,
@@ -44,14 +44,6 @@ const OLD_ONE = {
   long: true,
 };
 
-/** The First Dream, once it's no taller than a knee. */
-const smallDream = (): Strokes[] => [
-  fill('#000', oval(0, 0, 11, 2), 0.35),
-  fade('#2c3468', '#0d1024', 'M-10 0C-12-9-8-18 0-18S12-9 10 0L7-1.5 4 0 1-1.5-2 0-5-1.5-8 0z'),
-  line('#7f8bd0', 0.7, 'M-9.5-4C-10-12-6-17.5 0-17.5', 0.7),
-  fill('#c9d2ff', oval(-3.6, -10, 1.9, 1.5) + oval(3.6, -10, 1.9, 1.5)),
-  fill('#0d1024', dot(-3.3, -10, 0.8) + dot(3.9, -10, 0.8)),
-];
 /** The same dream, asleep. */
 const sleepingDream = (): Strokes[] => [
   fill('#000', oval(0, 0, 15, 2), 0.35),

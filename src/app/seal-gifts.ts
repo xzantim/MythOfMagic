@@ -2,7 +2,11 @@ import { Component, computed, inject } from '@angular/core';
 import { DivinityService } from './divinity.service';
 import { DreamService } from './dream.service';
 import { GameService } from './game.service';
+import { WAX_SEAL } from './lodge-drawings.data';
+import { parcels } from './lodge-paintings.data';
+import { PaintingComponent } from './painting';
 import { PictureComponent } from './picture';
+import { SEAL_GIFT_DRAWINGS } from './seal-gift-drawings.data';
 import { SEAL_GIFTS, SealGift } from './seal-gift-texts.data';
 import { SPEED_PER_DREAM, SealGiftId, XP_PER_TITLE } from './seal-gifts.data';
 import { SEALS } from './prestige.data';
@@ -20,12 +24,24 @@ function giftNow(id: SealGiftId, dreams: number, titles: number): string | null 
 
 /** The gifts that a seal has brought, for the player to choose one. */
 @Component({
-  imports: [PictureComponent],
+  imports: [PaintingComponent, PictureComponent],
   selector: 'app-seal-gift-choice',
   styles: `
     :host {
       display: block;
       margin-bottom: 2rem;
+    }
+    app-painting {
+      max-width: 48rem;
+      margin-bottom: 1rem;
+      border-radius: 8px;
+      box-shadow:
+        inset 0 0 0 1px #ffffff1f,
+        0 4px 14px #00000066;
+    }
+    .well {
+      width: 4.5rem;
+      height: 4.5rem;
     }
     .cards {
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
@@ -40,11 +56,12 @@ function giftNow(id: SealGiftId, dreams: number, titles: number): string | null 
         After this, you can choose {{ more() === 1 ? 'one more' : more() + ' more' }}.
       }
     </p>
+    <app-painting [of]="table()" />
     <div class="cards">
       @for (each of gifts(); track each.gift.id) {
         <button type="button" class="card" (click)="choose(each.gift)">
           <span class="card-top">
-            <app-picture class="well" [of]="each.gift.picture" />
+            <app-picture class="well" [of]="drawings[each.gift.id]" />
             <span class="card-name">{{ each.gift.name }}</span>
           </span>
           <span>{{ each.gift.text }}</span>
@@ -67,6 +84,9 @@ export class SealGiftChoice {
   private readonly prestige = inject(PrestigeService);
   private readonly titles = inject(TitleService);
 
+  protected readonly drawings = SEAL_GIFT_DRAWINGS;
+  /** A parcel for each of them. */
+  protected readonly table = computed(() => parcels(this.divinity.offer().length));
   protected readonly gifts = computed(() =>
     this.divinity.offer().map((id) => ({
       gift: giftOf(id),
@@ -88,6 +108,28 @@ export class SealGiftChoice {
   imports: [PictureComponent],
   selector: 'app-seal-gifts',
   styles: `
+    /* The seals in a row: a gift for each one that is open, and wax on the others. */
+    .seals {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.375rem;
+      max-width: 38rem;
+      margin-bottom: 1rem;
+    }
+    .seals app-picture {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      padding: 16%;
+    }
+    .seals .closed {
+      padding: 6%;
+      border-color: transparent;
+      background: none;
+      box-shadow: none;
+      opacity: 0.55;
+    }
     ul {
       display: grid;
       gap: 0.5rem;
@@ -114,10 +156,15 @@ export class SealGiftChoice {
   `,
   template: `
     <h2>Gifts from the seals: {{ gifts().length }} of {{ seals }}</h2>
+    <div class="seals" aria-hidden="true">
+      @for (drawing of row(); track $index) {
+        <app-picture class="well" [class.closed]="drawing === wax" [of]="drawing" />
+      }
+    </div>
     <ul>
       @for (each of gifts(); track each.gift.id) {
         <li>
-          <app-picture class="well" [of]="each.gift.picture" />
+          <app-picture class="well" [of]="drawings[each.gift.id]" />
           <span>
             <strong>{{ each.gift.name }}</strong>
             <span class="bonus"
@@ -136,6 +183,14 @@ export class SealGifts {
   private readonly dreams = inject(DreamService);
   private readonly titles = inject(TitleService);
   protected readonly seals = SEALS.length;
+  protected readonly wax = WAX_SEAL;
+  protected readonly drawings = SEAL_GIFT_DRAWINGS;
+  protected readonly row = computed(() =>
+    SEALS.map((_, index) => {
+      const id = this.divinity.gifts().at(index);
+      return id ? SEAL_GIFT_DRAWINGS[id] : WAX_SEAL;
+    }),
+  );
   protected readonly gifts = computed(() =>
     this.divinity.gifts().map((id) => ({
       gift: giftOf(id),

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ArchaeologyService } from './archaeology.service';
-import { FULL_SCORE, LODGE } from './divinity.data';
+import { FULL_SCORE } from './divinity.data';
 import { DivinityService } from './divinity.service';
 import { DreamService } from './dream.service';
 import { DREAMS } from './dreams.data';
@@ -14,9 +14,11 @@ import { PATHS } from './paths.data';
 import { PotionService } from './potion.service';
 import { POTIONS, POTION_USES } from './potions.data';
 import { SEALS } from './prestige.data';
+import { LODGE_OFFERS } from './lodge-things.data';
 import { PrestigeService } from './prestige.service';
 import { RITUALS } from './rituals.data';
 import { SAVE_KEY } from './save.service';
+import { SEAL_GIFT_DRAWINGS } from './seal-gift-drawings.data';
 import { SEAL_GIFTS } from './seal-gift-texts.data';
 import { SEAL_GIFT_IDS, SealGiftId, TREATS } from './seal-gifts.data';
 import { SpellService } from './spell.service';
@@ -85,7 +87,8 @@ describe('Gifts from the seals', () => {
   it('should have a text for every gift, and enough of them for every seal', () => {
     expect(SEAL_GIFTS.map(({ id }) => id)).toEqual([...SEAL_GIFT_IDS]);
     expect(new Set(SEAL_GIFTS.map(({ name }) => name)).size).toBe(SEAL_GIFTS.length);
-    expect(new Set(SEAL_GIFTS.map(({ picture }) => picture)).size).toBe(SEAL_GIFTS.length);
+    const drawings = Object.values(SEAL_GIFT_DRAWINGS).map((drawing) => JSON.stringify(drawing));
+    expect(new Set(drawings).size).toBe(SEAL_GIFTS.length);
     expect(SEAL_GIFTS.length).toBeGreaterThanOrEqual(SEALS.length + 4);
   });
 
@@ -162,7 +165,7 @@ describe('Gifts from the seals', () => {
     laterBook();
     openSeal(1);
     const offer = divinity.offer();
-    game.buyFromLodge(LODGE.find(({ id }) => id === 'table')!);
+    game.buyFromLodge(LODGE_OFFERS.find(({ id }) => id === 'table')!);
     expect(divinity.offer().length).toBe(4);
     expect(divinity.offer().slice(0, 3)).toEqual(offer);
   });

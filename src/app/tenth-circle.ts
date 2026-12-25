@@ -3,13 +3,15 @@ import { Cost } from './cost';
 import { DreamService } from './dream.service';
 import { FIRST_DREAM, LAMP_STRENGTH } from './dreams.data';
 import { GameService } from './game.service';
+import { gatePainting } from './gate-painting.data';
+import { PaintingComponent } from './painting';
 import { ViewState } from './view-state';
 import { LAMPS, TENTH_CIRCLE } from './waking.data';
 import { WakingService } from './waking.service';
 
 /** The circle outside the nine, for a player who has performed the Waking at least once. */
 @Component({
-  imports: [Cost],
+  imports: [Cost, PaintingComponent],
   selector: 'app-tenth-circle',
   styles: `
     section {
@@ -21,6 +23,10 @@ import { WakingService } from './waking.service';
     }
     p {
       margin: 0;
+    }
+    app-painting {
+      border-radius: 8px;
+      box-shadow: 0 4px 14px #00000066;
     }
     .quote {
       font-family: var(--story-font);
@@ -35,6 +41,7 @@ import { WakingService } from './waking.service';
   template: `
     <section class="note" aria-labelledby="tenth-circle">
       <h2 id="tenth-circle">The Tenth Circle</h2>
+      <app-painting [of]="painting()" />
       @if (isBeaten()) {
         <p>The gate is open, and nothing is leaning on it any more.</p>
       } @else if (waking.tenth()) {
@@ -108,6 +115,9 @@ export class TenthCircle {
   protected readonly strength = computed(() => this.each * this.waking.wakings());
   /** Whether the player has seen it off in this book. */
   protected readonly isBeaten = computed(() => this.dreams.isBeatenNow(FIRST_DREAM));
+  protected readonly painting = computed(() =>
+    gatePainting({ lit: this.lit(), isDrawn: this.waking.tenth(), isBeaten: this.isBeaten() }),
+  );
   protected readonly prize = computed(() =>
     this.dreams.isFirstBeaten() ? 'The last ending again' : 'One last ending, and a title',
   );

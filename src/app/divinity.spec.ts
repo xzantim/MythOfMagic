@@ -6,7 +6,6 @@ import {
   BORROWED_RANK,
   DEEP_SHELVES,
   FULL_SCORE,
-  LODGE,
   LodgeId,
   MARKED_PAGES,
   SCORE_LINES,
@@ -25,6 +24,7 @@ import { TIMES, lodgeText } from './lodge-texts.data';
 import { PATHS } from './paths.data';
 import { PerkService } from './perk.service';
 import { BOOSTS, SEALS, boostCost, glyphsFor } from './prestige.data';
+import { LODGE_OFFERS } from './lodge-things.data';
 import { PrestigeService } from './prestige.service';
 import { SAVE_KEY } from './save.service';
 import { StoryService } from './story.service';
@@ -68,7 +68,7 @@ describe('Passing the book on', () => {
     game.wake();
     expect(waking.woken()).toBe(true);
   };
-  const buy = (id: LodgeId) => game.buyFromLodge(LODGE.find((thing) => thing.id === id)!);
+  const buy = (id: LodgeId) => game.buyFromLodge(LODGE_OFFERS.find((thing) => thing.id === id)!);
   const richBook = () =>
     divinity.past.set(Array.from({ length: 10 }, () => ({ name: '', score: FULL_SCORE })));
 
@@ -95,13 +95,13 @@ describe('Passing the book on', () => {
     const nothing = { woken: false, dreams: 0, feats: 0, paths: 0, ruins: 0, guilds: 0 };
     expect(scoreOf(nothing)).toBe(0);
     expect(scoreOf({ ...nothing, woken: true, feats: 50, dreams: 3 })).toBe(40 + 12 + 6);
-    expect(new Set(LODGE.map(({ id }) => id)).size).toBe(LODGE.length);
+    expect(new Set(LODGE_OFFERS.map(({ id }) => id)).size).toBe(LODGE_OFFERS.length);
   });
 
   it('should change nothing in a first book', () => {
     expect(divinity.effectSources()).toEqual([]);
     expect(divinity.left()).toBe(0);
-    for (const thing of LODGE) {
+    for (const thing of LODGE_OFFERS) {
       game.buyFromLodge(thing);
       expect(divinity.has(thing.id)).toBe(false);
     }

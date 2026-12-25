@@ -18,6 +18,17 @@ function placeOn(radius: number, share: number): { x: number; y: number } {
   return { x: MIDDLE + radius * Math.cos(angle), y: MIDDLE + radius * Math.sin(angle) };
 }
 
+/** A lantern around the point 0, 0: a ring, a roof, a case and a foot. */
+export const LAMP_SHAPE =
+  'M-3.500-11a3.500 3.500 0 0 1 7 0M-8.500-6l3.500-5h10l3.500 5zM-6.500-6h13V7h-13zM-8 7H8v3.500H-8z';
+/** The glass in it, which is what lights up. */
+export const LAMP_GLASS = 'M-4.500-4h9v9h-9z';
+
+/** Where the lamps of the tenth circle stand: on it, evenly spaced from the top. */
+export const LAMPS_AT = Array.from({ length: LAMPS }, (_, index) =>
+  placeOn(WIDEST - STEP * OUTSIDE, index / LAMPS),
+);
+
 /** A picture of the great ritual. Circles that the player has drawn are gold, and gifts are lights. */
 @Component({
   selector: 'app-waking-circles',
@@ -77,8 +88,14 @@ function placeOn(radius: number, share: number): { x: number; y: number } {
     }
     .lamp.lit {
       stroke: var(--accent);
-      fill: #fff6d5;
       filter: drop-shadow(0 0 4px var(--accent));
+    }
+    .glass {
+      stroke: none;
+      fill: var(--well);
+    }
+    .lit .glass {
+      fill: #fff6d5;
     }
     .middle {
       stroke: none;
@@ -144,13 +161,14 @@ function placeOn(radius: number, share: number): { x: number; y: number } {
           [class.next]="waking.toDraw() === tenth"
         />
         @for (lamp of lamps; track $index) {
-          <circle
+          <g
             class="lamp"
-            [attr.cx]="lamp.x"
-            [attr.cy]="lamp.y"
-            r="7"
+            [attr.transform]="'translate(' + lamp.x + ' ' + lamp.y + ')'"
             [class.lit]="$index < waking.wakings()"
-          />
+          >
+            <path [attr.d]="lampShape" />
+            <path class="glass" [attr.d]="lampGlass" />
+          </g>
         }
       }
       <circle
@@ -173,14 +191,13 @@ export class WakingCircles {
   /** Whether to draw the circle outside the nine, with its lamps. */
   readonly showsTenth = input(false);
   protected readonly tenth = TENTH_CIRCLE;
+  protected readonly lampShape = LAMP_SHAPE;
+  protected readonly lampGlass = LAMP_GLASS;
   protected readonly tenthRadius = WIDEST - STEP * OUTSIDE;
-  /** The lamps stand on it, evenly spaced from the top. */
-  protected readonly lamps = Array.from({ length: LAMPS }, (_, index) =>
-    placeOn(this.tenthRadius, index / LAMPS),
-  );
+  protected readonly lamps = LAMPS_AT;
   /** It needs a little more room with the tenth circle. */
   protected readonly box = computed(() => {
-    const more = this.showsTenth() ? 11 : 0;
+    const more = this.showsTenth() ? 14 : 0;
     return `${-more} ${-more} ${SIZE + 2 * more} ${SIZE + 2 * more}`;
   });
   protected readonly middle = MIDDLE;

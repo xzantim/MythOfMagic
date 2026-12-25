@@ -358,7 +358,7 @@ export class QuestPlanner {
         const isRare = need.form === 'rare';
         const loops = (need.minutes * 60) / this.secondsWithMaterials(task);
         const each = isRare
-          ? this.game.successChance(task) * this.game.rareChance(task)
+          ? this.game.successChance(task) * this.game.rareChance(task) * this.game.rareAmount()
           : this.yieldOf(task);
         const id = isRare ? task.rare!.id : task.produces;
         const most = this.game.caps()[id] * MOST_OF_STORE;
@@ -497,6 +497,7 @@ export class QuestPlanner {
     const gift = this.quests.nextGift();
     this.totals.count('helped');
     this.momentum.add('request');
+    this.game.thankWithWisp();
     this.feedback.gained(reward.text);
     this.game.addLog(`Quest done: ${quest.title}. ${reward.text}.`);
     if (this.quests.finished() % GIFT_EVERY === 0) this.tellOfGift(gift);

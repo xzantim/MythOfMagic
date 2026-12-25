@@ -374,7 +374,7 @@ export class SpellCaster {
         for (const family of FAMILIES) {
           const task = this.best(family.skill, family);
           const loops = (seconds / game.loopSeconds(task)) * game.successChance(task);
-          finds[family.rare] = Math.ceil(loops * game.rareChance(task));
+          finds[family.rare] = Math.ceil(loops * game.rareChance(task) * game.rareAmount());
         }
         return this.gift(finds);
       }

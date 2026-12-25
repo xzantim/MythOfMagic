@@ -169,6 +169,7 @@ export class GuildPlanner {
     const hadAll = this.hasEveryLine();
     this.guilds.finish();
     this.momentum.add('request');
+    this.game.thankWithWisp();
     this.feedback.gained(gained);
     this.game.addLog(`Guild quest done: ${part.title}. ${gained}.`);
     if (this.guilds.isLineDone()) {

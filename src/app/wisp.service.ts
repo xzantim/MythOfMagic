@@ -1,7 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { DivinityService } from './divinity.service';
 import { ResourceId } from './game.data';
 import { PerkService } from './perk.service';
 import { LURE_FACTOR, LURE_WISPS } from './perks.data';
+import { WISPS_TOGETHER } from './seal-gifts.data';
 
 /** What a save holds about the wandering wisps. */
 export interface WispData {
@@ -35,6 +37,7 @@ export const WISP_CANDLE = 0.25;
 @Injectable({ providedIn: 'root' })
 export class WispService {
   private readonly perks = inject(PerkService);
+  private readonly divinity = inject(DivinityService);
   private readonly brighter = computed(() => this.perks.has('brighterLure'));
   /** How many can wait. */
   private readonly most = computed(() => MAX_WISPS + (this.brighter() ? LURE_WISPS : 0));
@@ -48,8 +51,9 @@ export class WispService {
   pass(seconds: number): void {
     if (this.waiting() >= this.most()) return;
     this.secondsToNext -= seconds;
+    const together = this.divinity.hasGift('wispPairs') ? WISPS_TOGETHER : 1;
     while (this.secondsToNext <= 0 && this.waiting() < this.most()) {
-      this.waiting.update((waiting) => waiting + 1);
+      this.waiting.update((waiting) => Math.min(this.most(), waiting + together));
       this.secondsToNext += SHORTEST_GAP + Math.random() * (LONGEST_GAP - SHORTEST_GAP);
     }
     // With no room for another, the clock stands still until the player catches one.

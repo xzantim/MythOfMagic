@@ -32,7 +32,7 @@ import { PictureComponent } from './picture';
           <span>Holds {{ floor(game.space(store)) | amount }} {{ store.holds }}</span>
           <span class="gives">
             <span class="caption">You get</span>
-            <span>Room for {{ floor(game.space(store, 1)) | amount }}</span>
+            <span>Room for {{ floor(game.space(store, game.storeStep())) | amount }}</span>
           </span>
           <app-cost [cost]="cost" />
         </button>

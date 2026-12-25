@@ -29,8 +29,8 @@ export class StorageService {
   /** How long until the ward ends, or Infinity without one. */
   readonly secondsToChange = computed(() => this.wardSeconds() || Infinity);
 
-  raise(id: StoreId): void {
-    this.levels.update((levels) => ({ ...levels, [id]: levels[id] + 1 }));
+  raise(id: StoreId, by = 1): void {
+    this.levels.update((levels) => ({ ...levels, [id]: levels[id] + by }));
   }
 
   /** Makes the stores that are smaller than this as big as this. */

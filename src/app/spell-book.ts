@@ -4,7 +4,7 @@ import { GameService } from './game.service';
 import { PictureComponent } from './picture';
 import { Attempt, SpellCaster } from './spell-caster.service';
 import { SpellService } from './spell.service';
-import { RUNE_LETTERS, RuneLetter, SELF_CASTING, SPELLS, SPELL_REST, SpellId } from './spells.data';
+import { RUNE_LETTERS, RuneLetter, SELF_CASTING, SPELLS, SpellId } from './spells.data';
 import { Switch } from './switch';
 import { TimePipe } from './time.pipe';
 import { TotalsService } from './totals.service';
@@ -168,7 +168,8 @@ import { TotalsService } from './totals.service';
     } @else {
       <p class="hint">
         @if (spells.isRested()) {
-          You can cast a spell now. After that you need to rest for {{ restMinutes }} minutes.
+          You can cast a spell now. After that you need to rest for
+          {{ spells.restLength() / 60 }} minutes.
         } @else {
           You need to rest before you cast another spell: {{ spells.rest() | time }} left.
         }
@@ -228,7 +229,6 @@ export class SpellBook {
   protected readonly caster = inject(SpellCaster);
   protected readonly totals = inject(TotalsService);
   protected readonly total = SPELLS.length;
-  protected readonly restMinutes = SPELL_REST / 60;
   protected readonly selfCasting = SELF_CASTING;
 
   /** The length that the player picked, or null before they pick one. */

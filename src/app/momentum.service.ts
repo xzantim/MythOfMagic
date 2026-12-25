@@ -1,5 +1,7 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { DivinityService } from './divinity.service';
 import { Effects } from './paths.data';
+import { TEA_MOMENTUM } from './seal-gifts.data';
 
 /** The different things that keep the player going. */
 export const MOMENTUM = [
@@ -28,6 +30,7 @@ export type MomentumData = Partial<Record<MomentumId, number>>;
  */
 @Injectable({ providedIn: 'root' })
 export class MomentumService {
+  private readonly divinity = inject(DivinityService);
   /** How many seconds each thing still counts. */
   readonly left = signal<MomentumData>({});
   /** On while the game works out what happened while the player was away, which gets no bonus. */
@@ -35,7 +38,11 @@ export class MomentumService {
 
   /** How many different things count now. Unlike the seconds, it seldom changes. */
   private readonly count = computed(() => Object.keys(this.left()).length);
-  readonly bonus = computed(() => Math.min(MOST_MOMENTUM, this.count() * MOMENTUM_STEP));
+  private readonly strength = computed(() => (this.divinity.hasGift('tea') ? TEA_MOMENTUM : 1));
+  /** What each kind of thing adds for this player, and the most that they add together. */
+  readonly step = computed(() => MOMENTUM_STEP * this.strength());
+  readonly most = computed(() => MOST_MOMENTUM * this.strength());
+  readonly bonus = computed(() => Math.min(this.most(), this.count() * this.step()));
   readonly effects = computed<Partial<Effects>>(() => {
     const factor = this.isAway() ? 1 : 1 + this.bonus();
     return { taskSpeed: factor, xp: factor };

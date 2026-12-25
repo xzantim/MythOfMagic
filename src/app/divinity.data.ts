@@ -71,7 +71,7 @@ export const grown = <K extends string>(
 export const XP_PER_BOOK = 0.5;
 
 export type LodgeId =
-  'hands' | 'pages' | 'glyphs' | 'habits' | 'shelves' | 'road' | 'helpers' | 'ways';
+  'hands' | 'pages' | 'glyphs' | 'habits' | 'shelves' | 'road' | 'helpers' | 'ways' | 'table';
 
 /** Something to buy in the lodge. It works until the player passes the book on. */
 export interface LodgeThing {
@@ -130,6 +130,14 @@ export const LODGE: LodgeThing[] = [
     picture: 'learning',
     text: 'You’ve turned down the corners for yourself. Arden would be furious.',
     gives: 'Every rewrite gives twice as many folios and footnotes',
+    costs: [40],
+  },
+  {
+    id: 'table',
+    name: 'A wider table',
+    picture: 'processing',
+    text: 'There was a leaf folded away underneath it the whole time. It only pinched your fingers once.',
+    gives: 'You choose from four gifts at each seal instead of three',
     costs: [40],
   },
   {

@@ -10,6 +10,7 @@ import {
   lodgeEffects,
 } from './divinity.data';
 import { Effects, PATHS, PathId } from './paths.data';
+import { GIFTS_TO_CHOOSE, SEAL_GIFT_IDS, SealGiftId, WIDER_TABLE } from './seal-gifts.data';
 
 /** A book that the player has passed on. */
 export interface PastBook {
@@ -27,6 +28,8 @@ export interface DivinityData {
   paths: PathId[];
   feats: number;
   seen: number;
+  gifts: SealGiftId[];
+  offer: SealGiftId[];
 }
 
 const EMPTY_LODGE: Record<LodgeId, number> = {
@@ -38,6 +41,7 @@ const EMPTY_LODGE: Record<LodgeId, number> = {
   road: 0,
   helpers: 0,
   ways: 0,
+  table: 0,
 };
 /** Longer names than this can't come from the game. */
 const LONGEST_NAME = 24;
@@ -61,6 +65,10 @@ export class DivinityService {
   readonly feats = signal(0);
   /** How many Wakings there had been when the player last looked at the lodge. */
   readonly seen = signal(0);
+  /** The gifts that the player has chosen at the seals of this book, the oldest first. */
+  readonly gifts = signal<SealGiftId[]>([]);
+  /** The gifts that they can choose from now. Empty while there is no seal without one. */
+  readonly offer = signal<SealGiftId[]>([]);
 
   /** Whether the player is in their second book, or a later one. */
   readonly isLater = computed(() => this.past().length > 0);
@@ -104,6 +112,36 @@ export class DivinityService {
     return true;
   }
 
+  hasGift(id: SealGiftId): boolean {
+    return this.gifts().includes(id);
+  }
+
+  /**
+   * Puts gifts on the table if there is an open seal that the player hasn't chosen one for. What is
+   * there already stays, and the save holds it, so loading the game again doesn't bring other ones.
+   */
+  drawGifts(seals: number): void {
+    if (!this.isLater() || this.gifts().length >= seals) {
+      this.offer.set([]);
+      return;
+    }
+    const offer = [...this.offer()];
+    const rest = SEAL_GIFT_IDS.filter((id) => !offer.includes(id) && !this.hasGift(id));
+    const wanted = this.has('table') ? WIDER_TABLE : GIFTS_TO_CHOOSE;
+    while (offer.length < wanted && rest.length > 0) {
+      offer.push(...rest.splice(Math.floor(Math.random() * rest.length), 1));
+    }
+    this.offer.set(offer);
+  }
+
+  /** Takes one of the gifts on the table. The others may come back at another seal. */
+  chooseGift(id: SealGiftId): boolean {
+    if (!this.offer().includes(id)) return false;
+    this.gifts.update((gifts) => [...gifts, id]);
+    this.offer.set([]);
+    return true;
+  }
+
   /** Remembers what the player has just finished by rewriting the myth. */
   finishTelling(path: PathId | null, feats: number): void {
     if (path && !this.paths().includes(path)) this.paths.update((paths) => [...paths, path]);
@@ -117,6 +155,8 @@ export class DivinityService {
     this.start.set(start);
     this.paths.set([]);
     this.feats.set(0);
+    this.gifts.set([]);
+    this.offer.set([]);
   }
 
   save(): DivinityData {
@@ -127,6 +167,8 @@ export class DivinityService {
       paths: this.paths(),
       feats: this.feats(),
       seen: this.seen(),
+      gifts: this.gifts(),
+      offer: this.offer(),
     };
   }
 
@@ -157,6 +199,8 @@ export class DivinityService {
     this.paths.set(PATHS.map(({ id }) => id).filter((id) => paths.includes(id)));
     this.feats.set(saved ? readCount(saved.feats) : before.feats);
     this.seen.set(readCount(saved?.seen));
+    this.gifts.set(readGifts(saved?.gifts));
+    this.offer.set(readGifts(saved?.offer).filter((id) => !this.hasGift(id)));
   }
 }
 
@@ -167,6 +211,13 @@ function readAmount(value: unknown): number {
 /** Reads a whole number from a save, or 0 if there is no sensible one. */
 function readCount(value: unknown, max = Number.MAX_SAFE_INTEGER): number {
   return Math.min(Math.floor(readAmount(value)), max);
+}
+
+function readGifts(saved: unknown): SealGiftId[] {
+  const ids: unknown[] = Array.isArray(saved) ? saved : [];
+  return [...new Set(ids)].filter((id): id is SealGiftId =>
+    (SEAL_GIFT_IDS as readonly unknown[]).includes(id),
+  );
 }
 
 function readCounts<K extends string>(saved: unknown): Partial<Record<K, number>> {

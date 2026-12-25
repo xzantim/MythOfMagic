@@ -1,4 +1,6 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { DivinityService } from './divinity.service';
+import { CHALK_REST } from './seal-gifts.data';
 import {
   SELF_CASTING,
   SPELLS,
@@ -24,11 +26,16 @@ export interface SpellData {
  */
 @Injectable({ providedIn: 'root' })
 export class SpellService {
+  private readonly divinity = inject(DivinityService);
   private readonly knownIds = signal<SpellId[]>([]);
   readonly known = computed(() => SPELLS.filter(({ id }) => this.knownIds().includes(id)));
   readonly tried = signal<string[]>([]);
   /** How long until the player can cast again, in seconds. */
   readonly rest = signal(0);
+  /** How long the player rests after a spell, in seconds. */
+  readonly restLength = computed(
+    () => SPELL_REST * (this.divinity.hasGift('chalk') ? CHALK_REST : 1),
+  );
   /** Unlike rest(), this only changes when a rest starts or ends. */
   readonly isRested = computed(() => this.rest() <= 0);
   /** The id of the spell that casts itself. */
@@ -68,7 +75,7 @@ export class SpellService {
   }
 
   startRest(): void {
-    this.rest.set(SPELL_REST);
+    this.rest.set(this.restLength());
   }
 
   /** Lets some time go by, also while the game is closed. */

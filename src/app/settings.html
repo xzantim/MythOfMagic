@@ -160,8 +160,8 @@
 <section>
   <h2>Sound</h2>
   <p>
-    Every tab has wind, rain or a fire in the background, music plays now and then, and most of what
-    you do makes a sound. If you hear nothing, check that your phone isn’t on silent.
+    Music plays now and then, and most of what you do makes a sound. If you hear nothing, check that
+    your phone isn’t on silent.
   </p>
   @if (view.sound() !== 'new' && view.sound() !== 'off') {
     <p>The whole game:</p>
@@ -175,8 +175,6 @@
   @if (view.sound() !== 'new' && view.sound() !== 'off') {
     <p>Music:</p>
     <app-switch label="Music" [options]="soundChoices" [(value)]="view.music" />
-    <p>Wind, rain and fire:</p>
-    <app-switch label="Wind, rain and fire" [options]="soundChoices" [(value)]="view.background" />
     <p>Buttons, digs and good news:</p>
     <app-switch
       label="Buttons, digs and good news"

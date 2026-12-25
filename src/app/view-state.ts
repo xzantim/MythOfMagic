@@ -176,11 +176,9 @@ export class ViewState {
   /** Whether buttons and the inventory light up when something is used, bought or made. */
   readonly effects = this.remember<'on' | 'off'>('effects', ['on', 'off']);
 
-  /** How loud the whole game is, and then each part of it: music, wind and rain, and short sounds. */
+  /** How loud the whole game is, and then each part of it: music and short sounds. */
   readonly sound = this.remember<SoundChoice>('sound', ['new', 'off', 'quiet', 'medium', 'loud']);
   readonly music = this.remember<Loudness>('music', LOUDNESS);
-  /** An older version kept 'on' here, and that becomes the first one. */
-  readonly background = this.remember<Loudness>('background', LOUDNESS);
   readonly shortSounds = this.remember<Loudness>('shortSounds', LOUDNESS);
 
   /** How often the game reminds the player to make a backup. */

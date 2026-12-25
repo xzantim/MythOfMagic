@@ -1,15 +1,8 @@
-import { GUST_RATE, Order, RATE } from './sound-maker';
+import { Order, RATE } from './sound-maker';
 import { SoundWorkshop } from './sound-workshop';
-import { Place } from './sounds.data';
 
-/** How long the echo lasts, and how long the hiss and the gusts take to repeat, in seconds. */
+/** How long the echo lasts, in seconds. */
 const ECHO_SECONDS = 2.6;
-const HISS_SECONDS = 6;
-const GUST_SECONDS = 37;
-/** How long one place takes to fade into the next. */
-const FADE = 2;
-/** This many places stay in memory. Each one is about 2 MB. */
-const LOOPS_KEPT = 3;
 
 /**
  * A way in: one part goes straight to the speakers, and the other into the echo. Both get louder and
@@ -36,8 +29,8 @@ export interface Playing {
 }
 
 /**
- * Where the browser puts the sounds together. There are three ways in: short sounds, places and
- * music, each with a volume of its own. They all share one echo, so they seem to be in one room.
+ * Where the browser puts the sounds together. There are two ways in: short sounds and music, each
+ * with a volume of its own. They share one echo, so they seem to be in one room.
  */
 export class SoundStudio {
   readonly context = new AudioContext();
@@ -46,14 +39,8 @@ export class SoundStudio {
     echo: this.context.createGain(),
   };
   readonly sounds = this.wayInto(this.all);
-  readonly places = this.wayInto(this.all);
   readonly music = this.wayInto(this.all);
   private readonly workshop = new SoundWorkshop();
-  /** What every place is made of. They're there shortly after the start. */
-  private wind: { hiss: AudioBuffer; gusts: AudioBuffer } | null = null;
-  private place: Place | null = null;
-  private readonly loops = new Map<Place, AudioBuffer>();
-  private leavePlace: (() => void) | null = null;
   private closing = false;
 
   constructor() {
@@ -76,15 +63,8 @@ export class SoundStudio {
 
   private async setUp(hall: ConvolverNode): Promise<void> {
     const rate = this.context.sampleRate;
-    const [hiss, gusts, echo] = await Promise.all([
-      this.make({ what: 'hiss', seconds: HISS_SECONDS }),
-      this.make({ what: 'gusts', seconds: GUST_SECONDS }, GUST_RATE),
-      this.make({ what: 'echo', rate, seconds: ECHO_SECONDS }, rate),
-    ]);
-    if (this.closing) return;
-    hall.buffer = echo;
-    this.wind = { hiss, gusts };
-    this.goTo(this.place);
+    const echo = await this.make({ what: 'echo', rate, seconds: ECHO_SECONDS }, rate);
+    if (!this.closing) hall.buffer = echo;
   }
 
   /** Has a sound worked out, and puts it into a form that the browser can play. */
@@ -150,94 +130,6 @@ export class SoundStudio {
     return source;
   }
 
-  /** Fades from the place that you hear now into another one, or into silence. */
-  goTo(place: Place | null): void {
-    this.place = place;
-    if (!this.wind) return;
-    this.leavePlace?.();
-    this.leavePlace = place && this.enter(place, this.wind);
-  }
-
-  private enter(
-    place: Place,
-    { hiss, gusts: gustLine }: NonNullable<typeof this.wind>,
-  ): () => void {
-    const { context } = this;
-    const start = context.currentTime;
-    const way = this.wayInto(this.places);
-    for (const { gain } of [way.direct, way.echo]) {
-      gain.setValueAtTime(0, start);
-      gain.linearRampToValueAtTime(1, start + FADE);
-    }
-    const sources: AudioScheduledSourceNode[] = [];
-
-    const repeat = (buffer: AudioBuffer, rate = 1) => {
-      const source = context.createBufferSource();
-      source.buffer = buffer;
-      source.loop = true;
-      source.playbackRate.value = rate;
-      source.start(start, Math.random() * buffer.duration);
-      sources.push(source);
-      return source;
-    };
-
-    for (const stream of place.streams) {
-      const { only, at, narrow = 0.7, loud, gusts = 0, pace = 1, climbs = 0 } = stream;
-      const filter = context.createBiquadFilter();
-      filter.type = only;
-      filter.frequency.value = at;
-      filter.Q.value = narrow;
-      const volume = context.createGain();
-      volume.gain.value = loud;
-      repeat(hiss).connect(filter).connect(volume).connect(way.direct);
-      if (gusts === 0) continue;
-      // The gusts turn the volume and the filter, as a hand would.
-      const wind = repeat(gustLine, pace);
-      const turn = (by: number, what: AudioParam) => {
-        const depth = context.createGain();
-        depth.gain.value = by;
-        wind.connect(depth).connect(what);
-      };
-      turn(loud * gusts, volume.gain);
-      if (climbs > 0) turn(climbs, filter.frequency);
-    }
-
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    let hasLeft = false;
-    if (place.loop) {
-      void this.loopOf(place).then((loop) => {
-        if (!hasLeft) repeat(loop).connect(way.direct);
-      });
-    }
-    place.visitors?.forEach(async ({ every, loud, far, versions = 1, layers }, index) => {
-      const order: Order = { what: 'sound', layers, loud };
-      const made = await Promise.all(Array.from({ length: versions }, () => this.make(order)));
-      if (hasLeft) return;
-      const wait = () => every * (0.4 + Math.random() * 1.2) * 1_000;
-      const come = () => {
-        // While the page is hidden, the sound stands still. Then these would pile up.
-        if (context.state === 'running') {
-          this.play(made[Math.floor(Math.random() * versions)], way, {
-            loud: (0.6 + 0.6 * Math.random()) * (1 - 0.6 * far),
-            rate: 0.92 + 0.16 * Math.random(),
-            side: 1.6 * Math.random() - 0.8,
-            echo: 0.15 + 0.85 * far,
-          });
-        }
-        timers[index] = setTimeout(come, wait());
-      };
-      timers[index] = setTimeout(come, wait());
-    });
-
-    return () => {
-      hasLeft = true;
-      timers.forEach(clearTimeout);
-      const end = context.currentTime;
-      this.fadeOut(way, FADE);
-      for (const source of sources) source.stop(end + FADE);
-    };
-  }
-
   fadeOut({ direct, echo }: Way, seconds: number): void {
     const now = this.context.currentTime;
     for (const { gain } of [direct, echo]) {
@@ -245,15 +137,6 @@ export class SoundStudio {
       gain.setValueAtTime(gain.value, now);
       gain.linearRampToValueAtTime(0, now + seconds);
     }
-  }
-
-  private async loopOf(place: Place): Promise<AudioBuffer> {
-    const made = this.loops.get(place) ?? (await this.make({ what: 'loop', loop: place.loop! }));
-    // Puts it at the end, so that the first one is the one that nobody has heard for the longest time.
-    this.loops.delete(place);
-    this.loops.set(place, made);
-    if (this.loops.size > LOOPS_KEPT) this.loops.delete(this.loops.keys().next().value!);
-    return made;
   }
 
   /** Stands still while nobody should hear the game. */
@@ -270,7 +153,6 @@ export class SoundStudio {
 
   close(): void {
     this.closing = true;
-    this.goTo(null);
     this.workshop.close();
     // Gets quiet first, because a sound that stops all at once clicks.
     this.setVolume(0);

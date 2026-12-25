@@ -8,22 +8,14 @@ import { Settings } from './settings';
 import { SoundPlayer, soundsOfFight } from './sound-player';
 import { DREAM_MUSIC, PIECES, THEME, WAKING_MUSIC } from './music.data';
 import { notesOf, secondsOf } from './music-player';
-import {
-  RATE,
-  loudnessOf,
-  makeGusts,
-  makeHeld,
-  makeLoop,
-  makeSound,
-  randomFrom,
-} from './sound-maker';
+import { loudnessOf, makeHeld, makeSound, randomFrom } from './sound-maker';
 import { SoundId, SoundService } from './sound.service';
-import { NEWS, PLACES, SOUNDS, pitchOf } from './sounds.data';
+import { NEWS, SOUNDS, pitchOf } from './sounds.data';
 import { MORNING } from './test-time';
 import { CIRCLES } from './waking.data';
 import { WakingService } from './waking.service';
 import { TutorialService } from './tutorial.service';
-import { VIEW_KEY, ViewState } from './view-state';
+import { ViewState } from './view-state';
 
 /** Stands in for the browser's sound, which the tests don't have. It counts what gets started. */
 class FakeContext {
@@ -141,20 +133,15 @@ describe('Sound', () => {
   /** Lets the sounds arrive that the workshop has made. No time goes by. */
   const arrive = () => vi.advanceTimersByTimeAsync(0);
 
-  it('should start with a tap, change with the tab and stop when it is turned off', async () => {
+  it('should start with a tap, change its volume and stop when it is turned off', async () => {
     view.sound.set('quiet');
     const fixture = player();
     expect(FakeContext.made).toHaveLength(0);
     tap();
     const [context] = FakeContext.made;
     expect(context.state).toBe('running');
-    await arrive();
-    const started = context.started.length;
-    expect(started).toBeGreaterThan(0); // the hearth of the Story tab
-    view.activeTab.set('Buildings');
-    fixture.detectChanges();
-    await arrive();
-    expect(context.started.length).toBeGreaterThan(started);
+    await wait(20);
+    expect(context.started.length).toBeGreaterThan(0); // the first piece of music
 
     const [volume] = context.volumes;
     view.sound.set('loud');
@@ -177,7 +164,7 @@ describe('Sound', () => {
     player();
     tap();
     const [context] = FakeContext.made;
-    await wait(1); // for the embers of the hearth
+    await wait(20); // for the music
     const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
     document.dispatchEvent(new Event('visibilitychange'));
     expect(context.state).toBe('suspended');
@@ -192,7 +179,6 @@ describe('Sound', () => {
 
   it('should have a volume for each part', async () => {
     view.sound.set('quiet');
-    view.background.set('off');
     view.music.set('off');
     const fixture = player();
     tap();
@@ -224,7 +210,6 @@ describe('Sound', () => {
 
   it('should play a piece, and then be quiet for a while', async () => {
     view.sound.set('quiet');
-    view.background.set('off');
     player();
     tap();
     const [context] = FakeContext.made;
@@ -243,7 +228,6 @@ describe('Sound', () => {
 
   it('should make a small sound for a button that has none of its own', async () => {
     view.sound.set('quiet');
-    view.background.set('off');
     view.music.set('off');
     player();
     tap();
@@ -267,7 +251,6 @@ describe('Sound', () => {
 
   it('should play one sound for news that comes together, and the theme for a circle', async () => {
     view.sound.set('quiet');
-    view.background.set('off');
     view.music.set('off');
     player();
     tap();
@@ -374,17 +357,6 @@ describe('Sound', () => {
     expect(view.sound()).toBe('medium');
   });
 
-  it('should keep the wind and rain of a player who had them on or off before', () => {
-    for (const [before, after] of [
-      ['on', 'medium'],
-      ['off', 'off'],
-    ]) {
-      localStorage.setItem(VIEW_KEY, JSON.stringify({ background: before }));
-      TestBed.resetTestingModule();
-      expect(TestBed.inject(ViewState).background()).toBe(after);
-    }
-  });
-
   /** What anyone would notice: a sound that is cut off, that clicks, or that isn't there. */
   const expectClean = (sound: Float32Array, loud: number, name: string) => {
     const highest = sound.reduce((most, sample) => Math.max(most, Math.abs(sample)), 0);
@@ -402,29 +374,6 @@ describe('Sound', () => {
       expectClean(makeSound(layers, loud, random), loud, id);
     }
     for (const id of Object.values(NEWS)) expect(SOUNDS[id]).toBeDefined();
-  });
-
-  it('should have places that repeat without a seam', () => {
-    const random = randomFrom(2);
-    for (const [id, { visitors = [], loop }] of Object.entries(PLACES)) {
-      for (const { layers, loud } of visitors) {
-        expectClean(makeSound(layers, loud, random), loud, id);
-      }
-      if (!loop) continue;
-      const [left, right] = makeLoop(loop, random);
-      expect(left).toHaveLength(loop.seconds * RATE);
-      // Each part of the loop is about as loud as the next, so nobody hears it start again.
-      const quarter = left.length / 4;
-      const parts = [0, 1, 2, 3].map((part) =>
-        left
-          .slice(part * quarter, (part + 1) * quarter)
-          .reduce((sum, sample) => sum + sample * sample, 0),
-      );
-      expect(Math.max(...parts) / Math.min(...parts), id).toBeLessThan(4);
-      expect(right).not.toEqual(left);
-    }
-    const gusts = makeGusts(5, random);
-    expect(Math.abs(gusts[0] - gusts.at(-1)!)).toBeLessThan(0.01);
   });
 
   it('should hold a note without a seam', () => {

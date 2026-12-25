@@ -4,10 +4,11 @@ import { SKILLS } from './game.data';
 import { GameService } from './game.service';
 import { LONGEST_OUTFIT_NAME, MOST_OUTFITS, Outfit, OutfitService } from './outfit.service';
 import { PictureComponent } from './picture';
+import { QuietPlaceComponent } from './quiet-place';
 
 /** The Outfits area of the Equipment tab: save what you wear, and put it back on with one tap. */
 @Component({
-  imports: [About, PictureComponent],
+  imports: [About, PictureComponent, QuietPlaceComponent],
   selector: 'app-outfit-list',
   template: `
     <h2>Outfits: {{ outfits.outfits().length }} of {{ most }}</h2>
@@ -27,6 +28,9 @@ import { PictureComponent } from './picture';
     >
       {{ outfits.isFull() ? 'You have no room for more outfits' : 'Save what you’re wearing' }}
     </button>
+    @if (outfits.outfits().length === 0) {
+      <app-quiet-place class="below" of="clothes" />
+    }
     <div class="cards">
       @for (outfit of outfits.outfits(); track outfit.id) {
         @let items = game.outfitItems(outfit);
@@ -111,6 +115,9 @@ import { PictureComponent } from './picture';
     .wear {
       margin-top: 0.375rem;
       color: var(--text);
+    }
+    .below {
+      margin-top: 1rem;
     }
     summary {
       min-height: 2.75rem;

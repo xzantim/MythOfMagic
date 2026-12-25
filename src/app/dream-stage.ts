@@ -35,8 +35,6 @@ export type DreamMood = 'calm' | 'coming' | 'open' | 'gone';
       box-shadow:
         inset 0 0 0 1px #ffffff1f,
         0 4px 14px #00000066;
-      /* Inside the edge, and over the picture. */
-      outline-offset: -3px;
       overflow: hidden;
       transition: box-shadow 0.3s;
     }
@@ -108,14 +106,23 @@ export type DreamMood = 'calm' | 'coming' | 'open' | 'gone';
       scale: 1;
     }
     :host(.coming) {
-      outline: 3px solid var(--warning);
+      --ring: var(--warning);
       box-shadow: 0 0 1.25rem #ffa08a66;
+    }
+    /* A ring inside the edge. It is an element of its own, so that it lies over the picture. */
+    :host::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 3px solid var(--ring, transparent);
+      border-radius: inherit;
+      transition: border-color 0.3s;
     }
     :host(.coming) .dream {
       scale: 1.2;
     }
     :host(.open) {
-      outline: 3px solid var(--bonus);
+      --ring: var(--bonus);
       box-shadow: 0 0 1.25rem #8fe3c44d;
     }
     :host(.open) .dream {

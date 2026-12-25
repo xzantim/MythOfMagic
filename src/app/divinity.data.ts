@@ -2,6 +2,7 @@ import type { DreamId } from './dreams.data';
 import type { GuildId } from './guilds.data';
 import type { Effects } from './paths.data';
 import type { RuinId } from './archaeology.data';
+import { LAMPS } from './waking.data';
 
 /**
  * After the Waking the player can pass the book on to themselves, on the day that they found it. What they
@@ -79,6 +80,7 @@ export type LodgeId =
   | 'helpers'
   | 'ways'
   | 'table'
+  | 'lamps'
   | 'lamp';
 
 /** Something to buy in the lodge. It works until the player passes the book on. */
@@ -115,6 +117,8 @@ export const LODGE: LodgeThing[] = [
   { id: 'habits', costs: [60] },
   { id: 'helpers', costs: [60] },
   { id: 'ways', costs: [70] },
+  // Two books with a full score pay for all five, and leave nothing for the rest of the lodge.
+  { id: 'lamps', costs: Array.from({ length: LAMPS }, () => 40) },
   { id: 'lamp', costs: [100] },
 ];
 

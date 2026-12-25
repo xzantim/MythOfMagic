@@ -56,10 +56,17 @@ const WORDS: Record<LodgeId, Omit<LodgeOffer, keyof LodgeThing>> = {
     text: 'You know where the left turning goes by now. This time you can look down the right one too.',
     gives: 'When your path splits, you get both ways instead of choosing one',
   },
+  lamps: {
+    name: 'The five lamps',
+    text: 'They’re on the fence outside the ninth circle, and somebody has to go round with a taper. Take a flask, because it’s cold up there.',
+    gives:
+      'One lamp on the tenth circle, which you can draw once all five are lit, and 15% more strength against what’s outside it',
+  },
   lamp: {
     name: 'A lamp outside',
     text: 'It hangs on the far side of the gate, so that you can see what you’re dealing with.',
-    gives: '25% more strength against the First Dream, which is outside the tenth circle',
+    gives:
+      '25% more strength against the First Dream, which you can only meet once all five lamps are lit',
   },
 };
 

@@ -1,4 +1,5 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { DivinityService } from './divinity.service';
 import { Effects } from './paths.data';
 import {
   AWAKE,
@@ -7,7 +8,6 @@ import {
   DOORS,
   GIFTS,
   GIFT_EFFECTS,
-  LAMPS,
   OMENS,
   STANDINGS,
   TENTH_CIRCLE,
@@ -36,6 +36,7 @@ export const LONGEST_NAME = 24;
  */
 @Injectable({ providedIn: 'root' })
 export class WakingService {
+  private readonly divinity = inject(DivinityService);
   /** How many circles the player has drawn. They go in order. */
   readonly drawn = signal(0);
   /** The ids of the gifts that the player has given. */
@@ -67,7 +68,7 @@ export class WakingService {
   readonly circlesDone = computed(() => this.drawn() === CIRCLES.length);
   /** The circle that the player can draw now: one of the nine, or the tenth once all its lamps are lit. */
   readonly toDraw = computed(() => {
-    const canGoOn = this.circlesDone() && this.wakings() >= LAMPS && !this.tenth();
+    const canGoOn = this.circlesDone() && this.divinity.isLit() && !this.tenth();
     return this.nextCircle() ?? (canGoOn ? TENTH_CIRCLE : null);
   });
   readonly giftsDone = computed(() => this.given().length === GIFTS.length);
@@ -138,7 +139,7 @@ export class WakingService {
     // A save from before books could be passed on can have at most one.
     const wakings = readCount(saved?.wakings, Number.MAX_SAFE_INTEGER);
     this.wakings.set(Math.max(wakings, this.woken() ? 1 : 0));
-    this.tenth.set(saved?.tenth === true && this.circlesDone() && this.wakings() >= LAMPS);
+    this.tenth.set(saved?.tenth === true && this.circlesDone() && this.hasWoken());
     this.omens.set(
       saved
         ? readCount(saved.omens, OMENS.length)

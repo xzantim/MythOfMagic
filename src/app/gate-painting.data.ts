@@ -30,7 +30,7 @@ export interface OnTheHill {
 }
 
 /**
- * The fence on the hill, at the tenth circle. It changes with the player: a lamp for every Waking, a
+ * The fence on the hill, at the tenth circle. It changes with the player: a lamp for each one they light, a
  * gate once the circle is drawn, and stars again once the First Dream is no longer out there.
  */
 export function gatePainting({ lit, isDrawn, isBeaten }: OnTheHill): Painting {

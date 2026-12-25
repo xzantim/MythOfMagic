@@ -30,6 +30,13 @@ describe('The pictures of the lodge', () => {
     }
   });
 
+  it('should light the lamps on the fence one by one', () => {
+    const rooms = Array.from({ length: LAMPS + 1 }, (_, lamps) =>
+      drawn(lodgeRoom(1, { ...none, lamps })),
+    );
+    expect(new Set(rooms).size).toBe(rooms.length);
+  });
+
   it('should fill a chair for each book, until there are no more chairs', () => {
     const strokes = (books: number) => lodgeRoom(books, none).strokes.length;
     for (let books = 1; books < SEATS; books++) {

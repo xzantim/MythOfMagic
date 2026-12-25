@@ -196,7 +196,6 @@ import {
   DOORS,
   DRAUGHT_LEVEL,
   Gift,
-  LAMPS,
   OMENS,
   TENTH_CIRCLE,
   WAKING_COST,
@@ -1439,9 +1438,6 @@ export class GameService {
     this.waking.wake();
     this.addLog(`You perform the Waking. ${AWAKE.rewardText}.`);
     if (isFirst) this.addLog('There’s a lodge at the top of the hill. See Lodge on the Story tab.');
-    const lamps = this.waking.wakings();
-    if (lamps <= LAMPS)
-      this.addLog(`A lamp comes on outside the nine circles (${lamps} of ${LAMPS}).`);
     this.save();
   }
 
@@ -3373,6 +3369,7 @@ export class GameService {
     this.divinity.load(data.divinity, {
       paths: this.prestige.pathsDone(),
       feats: this.challenges.total() + this.prestige.makersDone().length,
+      lamps: this.waking.wakings(),
     });
     this.divinity.drawGifts(this.prestige.seals());
     this.mastery.load(data.mastery);

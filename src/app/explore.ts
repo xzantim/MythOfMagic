@@ -11,6 +11,7 @@ import { GuildHall } from './guild-hall';
 import { GuildPlanner } from './guild-planner.service';
 import { QuestBoard } from './quest-board';
 import { QuestPlanner } from './quest-planner.service';
+import { QuietPlaceComponent } from './quiet-place';
 import { Switch } from './switch';
 import { ExploreArea, ViewState } from './view-state';
 import { WayfaringPanel } from './wayfaring-panel';
@@ -18,7 +19,16 @@ import { WayfaringService } from './wayfaring.service';
 
 /** The Explore tab: dig in the ruins, send familiars on trips, help the people of the valleys, join a guild, face the bad dreams, or celebrate. */
 @Component({
-  imports: [DigSite, DreamWatch, FestivalGround, GuildHall, QuestBoard, Switch, WayfaringPanel],
+  imports: [
+    DigSite,
+    DreamWatch,
+    FestivalGround,
+    GuildHall,
+    QuestBoard,
+    QuietPlaceComponent,
+    Switch,
+    WayfaringPanel,
+  ],
   selector: 'app-explore',
   template: `
     <app-switch
@@ -71,6 +81,7 @@ import { WayfaringService } from './wayfaring.service';
         <p class="hint">The map won’t unfold. Reload the page and try again.</p>
       }
     } @else {
+      <app-quiet-place of="trips" />
       <p class="hint">
         Familiars can go on trips for you and bring things home. You haven’t found one yet. There
         are clues under Familiars on the Equipment tab.

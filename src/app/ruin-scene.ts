@@ -3,7 +3,7 @@ import { Ruin, RuinId } from './archaeology.data';
 import { NightScene, Scene } from './night-scene';
 
 /** What is left of each ruin. */
-const SCENES: Record<RuinId, Scene> = {
+export const RUIN_SCENES: Record<RuinId, Scene> = {
   // A green hump with a chimney, and the washing.
   house: {
     body: 'M66 86c22-50 132-58 176 0zM178 32h15v30h-15zM175 29h21v5h-21z',
@@ -154,7 +154,7 @@ export class RuinScene {
   readonly lost = input(false, { transform: booleanAttribute });
   /** In the fog there is no light to see. */
   protected readonly scene = computed<Scene>(() => {
-    const scene = SCENES[this.ruin().id];
+    const scene = RUIN_SCENES[this.ruin().id];
     return this.lost() ? { ...scene, light: '' } : scene;
   });
 }

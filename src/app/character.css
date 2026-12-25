@@ -133,13 +133,12 @@ summary > :last-child,
 }
 
 summary::before {
-  content: '▸';
+  content: var(--arrow-right);
   width: 0.75rem;
-  color: var(--muted);
 }
 
 details[open] > summary::before {
-  content: '▾';
+  content: var(--arrow-down);
 }
 
 /* Nothing to open here, so it lines up with the names that do have an arrow. */

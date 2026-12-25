@@ -43,13 +43,12 @@ summary app-picture {
 
 /* The arrow that shows whether a group is open. */
 summary::before {
-  content: '▸';
+  content: var(--arrow-right);
   width: 1.25rem;
-  color: var(--muted);
 }
 
 details[open] > summary::before {
-  content: '▾';
+  content: var(--arrow-down);
 }
 
 /* Mana on the left and the other groups beside it, in one row. */

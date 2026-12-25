@@ -9,6 +9,7 @@ import { GameService } from './game.service';
 import { ItemQuality } from './item-quality';
 import { OutfitList } from './outfit-list';
 import { OutfitService } from './outfit.service';
+import { QuietPlaceComponent } from './quiet-place';
 import { Switch } from './switch';
 import { EquipmentArea, ViewState } from './view-state';
 import { PictureComponent } from './picture';
@@ -28,7 +29,16 @@ interface ItemGroup {
  * familiars.
  */
 @Component({
-  imports: [Crafting, FamiliarList, ItemQuality, OutfitList, PercentPipe, PictureComponent, Switch],
+  imports: [
+    Crafting,
+    FamiliarList,
+    ItemQuality,
+    OutfitList,
+    PercentPipe,
+    PictureComponent,
+    QuietPlaceComponent,
+    Switch,
+  ],
   selector: 'app-equipment',
   templateUrl: './equipment.html',
 })
@@ -84,6 +94,9 @@ export class Equipment {
     const box = { title: 'Rings in the box', items: spare, hint: '' };
     return [...slots, rings, ...(spare.length > 0 ? [box] : [])];
   });
+
+  /** Before the first item, a picture of the empty pegs shows what this tab is for. */
+  protected readonly hasNothing = computed(() => !this.groups().some(({ items }) => items.length));
 
   /** A ring can't go on while every finger has one. */
   protected isStuck(item: Item): boolean {

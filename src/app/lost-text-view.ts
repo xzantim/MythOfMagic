@@ -29,11 +29,10 @@ import { LoreService } from './lore.service';
       cursor: pointer;
     }
     summary::before {
-      content: '▸';
-      color: var(--muted);
+      content: var(--arrow-right);
     }
     details[open] > summary::before {
-      content: '▾';
+      content: var(--arrow-down);
     }
     .new {
       margin-left: auto;

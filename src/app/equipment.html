@@ -18,6 +18,9 @@
     <p class="hint">The wardrobe door is stuck. Reload the page and try again.</p>
   }
 } @else {
+  @if (hasNothing()) {
+    <app-quiet-place of="clothes" />
+  }
   @for (group of groups(); track $index) {
     <h2>{{ group.title }}</h2>
     <div class="cards">

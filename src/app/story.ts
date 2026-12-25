@@ -1,5 +1,6 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ChapterArt } from './chapter-art';
+import { ChapterPainting } from './chapter-painting';
 import { CHAPTERS, PROLOGUE } from './story.data';
 import { DeedList } from './deed-list';
 import { FolioIndex } from './folio-index';
@@ -30,6 +31,7 @@ const PROLOGUE_NAME = 'The book in the crate';
 @Component({
   imports: [
     ChapterArt,
+    ChapterPainting,
     DeedList,
     FolioIndex,
     LostTexts,
@@ -63,12 +65,22 @@ const PROLOGUE_NAME = 'The book in the crate';
       font-size: 1.125rem;
       line-height: 1.55;
     }
+    /* Twice as wide as high, like the picture, so that the words don't jump when it is there. */
+    .painting {
+      aspect-ratio: 2;
+      margin-bottom: 1rem;
+      border: 1px solid #f4bd5866;
+      border-radius: 8px;
+      background: var(--well);
+      box-shadow: 0 6px 18px #00000066;
+      overflow: hidden;
+    }
+    /* Almost as wide as the gold frame around the page. */
+    article .painting {
+      margin: -0.5rem -0.375rem 1.125rem;
+    }
     /* Room for the picture, so that the words don't jump when it is there. */
     .art {
-      height: 5rem;
-      margin-bottom: 0.875rem;
-    }
-    .art.small {
       display: inline-block;
       width: 2.25rem;
       height: 2.25rem;
@@ -137,9 +149,9 @@ const PROLOGUE_NAME = 'The book in the crate';
         <app-waking-summary data-tour="waking" />
         @let newest = chapters()[0];
         <article class="page framed" data-tour="chapter">
-          <div class="art">
+          <div class="painting">
             @defer (on immediate) {
-              <app-chapter-art [of]="newest.name" />
+              <app-chapter-painting [of]="newest.name" />
             }
           </div>
           <h2>{{ newest.title }}</h2>
@@ -151,15 +163,22 @@ const PROLOGUE_NAME = 'The book in the crate';
           @if (chapters().length > 1) {
             <h2>Earlier</h2>
             @for (chapter of chapters().slice(1); track chapter.title) {
-              <details>
+              <details #details (toggle)="onToggle(chapter.name, details.open)">
                 <summary>
-                  <span class="art small">
+                  <span class="art">
                     @defer (on idle) {
-                      <app-chapter-art small [of]="chapter.name" />
+                      <app-chapter-art [of]="chapter.name" />
                     }
                   </span>
                   {{ chapter.title }}
                 </summary>
+                @if (open().has(chapter.name)) {
+                  <div class="painting">
+                    @defer (on immediate) {
+                      <app-chapter-painting [of]="chapter.name" />
+                    }
+                  </div>
+                }
                 @for (paragraph of chapter.text; track $index) {
                   <p>{{ paragraph }}</p>
                 }
@@ -216,6 +235,18 @@ export class Story {
       })),
     ].reverse(),
   );
+
+  /** The older chapters that lie open. Only these get their illustration. */
+  protected readonly open = signal<ReadonlySet<string>>(new Set());
+
+  protected onToggle(name: string, isOpen: boolean): void {
+    this.open.update((names) => {
+      const next = new Set(names);
+      if (isOpen) next.add(name);
+      else next.delete(name);
+      return next;
+    });
+  }
 
   constructor() {
     // An effect runs again whenever a signal that it reads changes. While the chapters are open, the

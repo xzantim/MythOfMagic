@@ -1,4 +1,4 @@
-import { Component, booleanAttribute, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { dot } from './night-scene';
 import { Drawing, PictureComponent } from './picture';
 import { Part, PictureId } from './pictures.data';
@@ -184,93 +184,31 @@ function quill(tint: string): Drawing {
 }
 
 /**
- * The picture that belongs to a chapter: large between two gold flourishes above the newest one, or
- * small beside a title. It repeats what the title says, so screen readers skip it.
+ * The small round picture beside the title of a chapter. It repeats what the title says, so screen
+ * readers skip it.
  */
 @Component({
   imports: [PictureComponent],
   selector: 'app-chapter-art',
   styles: `
-    :host {
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-      justify-content: center;
-    }
-    svg {
-      flex: 0 1 9rem;
-      min-width: 0;
-      height: 2rem;
-      fill: none;
-      stroke: var(--accent);
-      stroke-width: 1.25;
-      stroke-linecap: round;
-      opacity: 0.75;
-    }
-    svg:last-child {
-      scale: -1 1;
-    }
-    .leaf {
-      fill: var(--accent);
-      stroke: none;
-    }
-    /* A round window with a double gold edge. */
     .round {
-      flex: none;
       box-sizing: border-box;
-      width: 5rem;
-      height: 5rem;
-      padding: 0.875rem;
-      border: 2px solid var(--accent-deep);
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0.3125rem;
+      border: 1px solid var(--accent-deep);
       border-radius: 50%;
       background: radial-gradient(
         circle at 50% 35%,
         color-mix(in srgb, var(--tint) 45%, var(--well)),
         color-mix(in srgb, var(--tint) 8%, var(--well)) 80%
       );
-      box-shadow:
-        inset 0 0 0 3px var(--well),
-        inset 0 0 0 4px #f4bd5880,
-        0 0 1.5rem color-mix(in srgb, var(--tint) 30%, transparent);
-    }
-    :host(.small) .round {
-      width: 2.25rem;
-      height: 2.25rem;
-      padding: 0.3125rem;
-      border-width: 1px;
-      box-shadow: none;
     }
   `,
-  template: `
-    @if (!small()) {
-      <svg viewBox="0 0 144 32" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
-        <path
-          d="M2 16H92c14 0 16-12 28-12 9 0 12 10 4 12-6 1-8-6-3-7M92 16c14 0 16 12 28 12 9 0 12-10 4-12-6-1-8 6-3 7"
-        />
-        <path
-          class="leaf"
-          d="M138 16l4-4 2 4-2 4zM78 16q-8-8-18-6 4 7 18 6zM78 16q-8 8-18 6 4-7 18-6zM44 16l4-2.5 4 2.5-4 2.5z"
-        />
-      </svg>
-    }
-    <app-picture class="round" [of]="picture()" />
-    @if (!small()) {
-      <svg viewBox="0 0 144 32" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
-        <path
-          d="M2 16H92c14 0 16-12 28-12 9 0 12 10 4 12-6 1-8-6-3-7M92 16c14 0 16 12 28 12 9 0 12-10 4-12-6-1-8 6-3 7"
-        />
-        <path
-          class="leaf"
-          d="M138 16l4-4 2 4-2 4zM78 16q-8-8-18-6 4 7 18 6zM78 16q-8 8-18 6 4-7 18-6zM44 16l4-2.5 4 2.5-4 2.5z"
-        />
-      </svg>
-    }
-  `,
-  host: { '[class.small]': 'small()' },
+  template: `<app-picture class="round" [of]="picture()" />`,
 })
 export class ChapterArt {
   /** The title of the chapter, without its number. */
   readonly of = input.required<string>();
-  readonly small = input(false, { transform: booleanAttribute });
   protected readonly picture = computed(() => CHAPTER_ART[this.of()] ?? 'leads');
 }

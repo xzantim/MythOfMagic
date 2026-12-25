@@ -1,0 +1,2362 @@
+import { Light, Painting, Stroke } from './painting';
+import {
+  LOOKS,
+  Strokes,
+  bottle,
+  candle,
+  cloud,
+  dice,
+  fade,
+  fill,
+  firs,
+  flat,
+  glow,
+  grass,
+  hills,
+  house,
+  lampPost,
+  lantern,
+  line,
+  maker,
+  mist,
+  moon,
+  openBook,
+  oval,
+  person,
+  put,
+  rings,
+  room,
+  round,
+  sky,
+  smallBook,
+  stars,
+  table,
+  tilt,
+  tree,
+  unwriter,
+  wispLight,
+} from './painting-props';
+import { dot } from './night-scene';
+
+/*
+ * An illustration for every chapter of the story, by its title. Each shows what happens in the
+ * chapter: chapter-art.spec.ts checks that every chapter has one. The strokes are in the order that
+ * they are painted, so what is far away comes first. Each is a function, so that the game only works
+ * out the one that the player looks at.
+ */
+
+const paint = (things: Strokes[], ...lights: Light[]): Painting => ({
+  strokes: flat(things),
+  lights,
+});
+const wisp = (x: number, y: number, size = 20): Light => ({ x, y, size });
+
+/** A clear night over the hills, which many chapters start from. */
+const night = (seed: number, moonAt: [number, number] | null = [62, 34]): Strokes[] => [
+  sky('#0b1430', '#4a5f9e'),
+  glow('#ffb98a', 160, 118, 220, 0.4, 46),
+  stars(46, seed),
+  moonAt ? moon(moonAt[0], moonAt[1], 11) : [],
+  hills(88, 16, seed, '#4a5488', '#6d6c9c'),
+  mist(108, '#ffd9c0', 0.3),
+  hills(102, 11, seed + 3, '#2c3a62', '#42507c'),
+];
+
+/** A table top close by, for pictures of what lies on it. */
+const tableTop = (y = 112): Strokes[] => [
+  fade('#8a5b38', '#3e2519', `M0 ${y}H320V160H0z`),
+  fill('#ffe2b0', `M0 ${y}H320v1.4H0z`, 0.5),
+  line(
+    '#3b2317',
+    0.9,
+    `M0 ${y + 12}q80-3 160 0t160 0M0 ${y + 27}q90 3 180 0t140 1M0 ${y + 40}h320`,
+    0.5,
+  ),
+];
+
+const lying = (x: number, y: number, r: number): string => oval(x, y, r, round(r * 0.3));
+
+/** A thistle that is asleep. It glows a little, and leans the way it dreams. */
+const thistle = (lean: number): Strokes[] =>
+  tilt(
+    lean,
+    line('#4a7a5a', 2, 'M0 0C-1-10 1-18 0-26'),
+    fill('#5a9068', 'M0-4l-13-5 4-1-6-6 9 3-2-5zM0-8l13-6-4-1 6-6-9 3 2-5z'),
+    glow('#ff8fd0', 0, -34, 17, 0.6),
+    fill('#e06ab8', 'M-9-46l5 5 1-9 3 7 3-7 1 9 5-5-3 14H-6z'),
+    fill('#ffc4ea', 'M-4-44l2 10h4l2-10-4 6z'),
+    fade('#8a5a9c', '#4a3a68', 'M-7-33H7q0 9-7 9t-7-9z'),
+  );
+
+/** A flower from before the first morning, which turns to watch who goes by. */
+const wakeflower = (): Strokes[] => [
+  line('#5f8a78', 1.8, 'M0 0C-2-9 2-16 0-24'),
+  fill('#7fae94', 'M0-5q-10 0-12-7 9-1 12 7zM0-9q9 0 11-7-8-1-11 7z'),
+  glow('#fff3d0', 0, -29, 16, 0.7),
+  fill(
+    '#fff6e6',
+    [0, 1, 2, 3, 4, 5]
+      .map((n) => dot(round(7 * Math.cos(n * 1.047)), round(-29 + 7 * Math.sin(n * 1.047)), 4))
+      .join(''),
+  ),
+  fill('#ffc4a8', dot(0, -29, 4.6)),
+  fill('#7a3f4a', dot(0, -29, 2)),
+];
+
+const hen = (): Strokes[] => [
+  fill('#000', oval(0, 0, 12, 2), 0.25),
+  line('#d98a2b', 1.3, 'M-2-6V0M3-6V0'),
+  fade(
+    '#f6ead6',
+    '#c9a07a',
+    'M-13-20c2 6 8 4 11 0 2-5 3-8 7-8s6 4 5 9c0 8-4 14-11 14S-13-12-13-20z',
+  ),
+  fill('#c9574a', 'M4-28q-1-4 2-4 2-2 3 0 3-1 2 4zM10-22q2 3 0 5-2-2 0-5z'),
+  fill('#e6a93c', 'M10-26l5 2-5 2z'),
+  fill('#1d1516', dot(7.5, -25, 0.8)),
+];
+
+/**
+ * A way out into another landscape: a whole picture, squeezed until it's as narrow as the door. The
+ * wall goes on top of it, with holes where the doors are.
+ */
+const throughDoor = (x: number, view: Strokes[]): Stroke[] =>
+  flat(view).map((stroke) => ({
+    ...stroke,
+    at: `translate(${x - 48} 48) scale(0.3 0.62) ${stroke.at ?? ''}`,
+  }));
+
+export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
+  'The book in the crate': () =>
+    paint(
+      [
+        room(238),
+        tableTop(),
+        glow('#ffc977', 150, 100, 150, 0.45, 80),
+        // The crate, with almanacs in it.
+        put(
+          52,
+          122,
+          1,
+          fill('#000', oval(0, 2, 42, 5), 0.35),
+          fill('#5f7fb8', 'M-26-44l20-5 4 22h-20z'),
+          fill('#b5564a', 'M-2-47l18-2 1 24H0z'),
+          fill('#6f9a58', 'M18-43l12 3-5 20H15z'),
+          fill('#fff', 'M-20-40l10-2.5.8 4-10 2.5zM3-41l9-1 .3 4-9 1z', 0.5),
+          fade('#a8733f', '#6b4524', 'M-36-30h72V2h-72z'),
+          line('#4a2d18', 1.2, 'M-36-19.5h72M-36-9h72', 0.8),
+          fade('#8a5a30', '#53341b', 'M-38-32h7V3h-7zM31-32h7V3h-7z'),
+          fill('#ffe2b0', 'M-36-30h72v1h-72z', 0.4),
+        ),
+        // The first circle, in flour.
+        line('#fff6e4', 2.6, lying(172, 138, 88), 0.5),
+        line('#fffdf6', 1, lying(172, 138, 85), 0.8),
+        put(172, 128, 0.94, openBook()),
+        // The nine circles on the left page, and the list on the right.
+        put(
+          172,
+          128,
+          0.94,
+          line(
+            '#a5612c',
+            0.7,
+            [17, 14.5, 12, 9.5, 7, 4.5, 2.2].map((r) => oval(-35, -3.5, r, r * 0.3)).join(''),
+          ),
+          line(
+            '#6a5136',
+            0.7,
+            'M16-6.5q18-4 38-1.5M15-4q19-4 40-1.5M14-1.5q20-4 42-1.5M13 1q22-4 44-1',
+            0.75,
+          ),
+          glow('#ffe9b0', 0, -9, 26, 0.95, 15),
+        ),
+        put(286, 128, 1.5, candle()),
+      ],
+      wisp(172, 113, 34),
+    ),
+
+  'The first word': () =>
+    paint(
+      [
+        room(26),
+        // Herbs that hang up to dry.
+        line('#2a1a14', 1.4, 'M84 12q70 7 146 0'),
+        [108, 134, 176, 204].map((x, index) =>
+          put(
+            x,
+            15,
+            1,
+            line('#4f7a45', 1.6, 'M0 0v9M0 8l-8 20M0 8l-4 24M0 8v25M0 8l5 23M0 8l9 18'),
+            fill(
+              index % 2 ? '#7fb069' : '#6a9d62',
+              dot(-8, 28, 3) + dot(-4, 33, 3.4) + dot(0, 35, 3) + dot(5, 32, 3.4) + dot(9, 27, 3),
+            ),
+            line('#c9a566', 1.4, 'M-2 9h4'),
+          ),
+        ),
+        tableTop(),
+        glow('#8fb2ff', 160, 96, 130, 0.5, 60),
+        put(160, 134, 1.18, openBook('#bcd0ff')),
+        // "Once" runs together out of the drops.
+        put(
+          116,
+          126.5,
+          0.85,
+          glow('#6f95ff', 0, 0, 40, 0.7, 14),
+          line(
+            '#2f4fc0',
+            2.4,
+            'M-14-6c-7-1-9 8-3 9s9-8 3-9M-6 3c1-5 2-6 3-5s0 5 1 5 1-6 4-6 0 6 2 6M13-3c-5-2-7 6-2 6 3 0 3-2 5-3s4-3 2-4-5 6-1 7 4-1 6-3',
+          ),
+        ),
+        fill('#6f95ff', dot(96, 133, 1.4) + dot(150, 121, 1.1) + dot(140, 134, 1)),
+        // The hand with the green fingers, and the drop that falls from it.
+        put(
+          196,
+          68,
+          1,
+          fade('#74839a', '#46536a', 'M24-8L44-40 130-96V-14L50 10z'),
+          fade(
+            '#d9a886',
+            '#8fae6a',
+            'M28-10C18-10 6-6-4 0l-14 9c-3 3 0 5 3 4l12-5C-12 16-20 19-26 26c-1 4 3 4 5 2l19-14C-8 21-12 25-14 31c0 3 4 3 5 1L4 17C2 23 0 26 1 31c1 2 4 2 4-1l8-14C24 14 36 10 42 4z',
+          ),
+          fill(
+            '#4f8a45',
+            'M-26 26c-1 4 3 4 5 2l6-4.5-4-4zM-14 31c0 3 4 3 5 1l4-4.5-4-3zM-18 9c-3 3 0 5 3 4l5-2-3-5z',
+            0.8,
+          ),
+        ),
+        glow('#8fb2ff', 154, 104, 18, 0.9),
+        fade('#dfe9ff', '#5f86f5', 'M154 94c4 6 5.5 8 5.5 11a5.5 5.5 0 0 1-11 0c0-3 1.5-5 5.5-11z'),
+        fill('#fff', 'M152 102c-1.5 2-1.5 3-1 5 1.5-1 1.5-3 1-5z', 0.9),
+      ],
+      wisp(216, 116, 30),
+    ),
+
+  'Cloth, plank and bar': () =>
+    paint(
+      [
+        room(250),
+        // Tools on the wall, and a broom for the floor that has to be swept.
+        line('#2a1a14', 2, 'M66 44h110'),
+        put(84, 45, 1, fill('#a8733f', 'M-1.5 0h3v24h-3z'), fill('#93a2b0', 'M-9 24H9v7H-9z')),
+        put(
+          114,
+          45,
+          1,
+          fade('#c4cfd8', '#7d8b98', 'M-6 8h12l-2 32h-8z'),
+          fill('#a8733f', 'M-4 0h8v9h-8z'),
+        ),
+        put(146, 45, 1, line('#a8733f', 3, 'M0 0v16'), line('#93a2b0', 3, 'M-9 20q9-8 18 0')),
+        tilt(
+          9,
+          put(
+            226,
+            88,
+            1,
+            line('#a8733f', 2.6, 'M0 0V-52'),
+            fade('#e0b45c', '#8f6528', 'M-4-4h8l7 30H-11z'),
+            line('#7a4f24', 1.4, 'M-5 1H5'),
+          ),
+        ),
+        put(40, 126, 1.7, table(64)),
+        tableTop(116),
+        glow('#ffc977', 170, 100, 150, 0.4, 60),
+        // Cloth.
+        put(
+          66,
+          134,
+          1.15,
+          fill('#000', oval(4, 4, 46, 6), 0.3),
+          fade('#4f8f77', '#2f5e54', 'M-34-12h56v14h-56z'),
+          fill('#7fc4a4', oval(22, -5, 5, 7)),
+          line('#2f5e54', 1, oval(22, -5, 3, 4.5)),
+          fade('#d98a6a', '#9c4f42', 'M-28-27h50v14h-50z'),
+          fill('#f2b79a', oval(22, -20, 5, 7)),
+          line('#9c4f42', 1, oval(22, -20, 3, 4.5)),
+          fade('#d98a6a', '#b0604e', 'M-28-13h26l3 17h-26z'),
+          line('#ffd7bd', 0.8, 'M-23 1h20', 0.7),
+        ),
+        // Planks.
+        put(
+          164,
+          138,
+          1.1,
+          fill('#000', oval(0, 3, 46, 5), 0.3),
+          [0, 1, 2].flatMap((row) => [
+            fade('#d9a566', '#a87440', `M${-40 + row * 3} ${-6 - row * 7}l72-3 7 3-72 4z`),
+            fill('#8a5a30', `M${-33 + row * 3} ${-2 - row * 7}l72-4v5l-72 4z`),
+            fill('#5f3d20', `M${-40 + row * 3} ${-6 - row * 7}l7 4v5l-7-4z`),
+          ]),
+          line('#8a5a30', 0.6, 'M-20-22.5l44-2M-12-20.5l34-1.7', 0.7),
+        ),
+        // Bars.
+        put(
+          262,
+          138,
+          1.1,
+          fill('#000', oval(0, 3, 38, 5), 0.3),
+          [
+            [-18, 0],
+            [14, 0],
+            [-2, -11],
+          ].flatMap(([x, y]) => [
+            fade('#c98a5a', '#7a452c', `M${x - 15} ${y}l4-9h22l4 9z`),
+            fill('#ffd9b0', `M${x - 11} ${y - 9}h22l-2-2h-18z`),
+            fill('#fff', `M${x - 12} ${y - 1}l3-7h3l-3 7z`, 0.4),
+          ]),
+        ),
+      ],
+      wisp(130, 92, 26),
+    ),
+
+  'Under the washing': () =>
+    paint(
+      [
+        night(5, [262, 32]),
+        firs(0, 86, 112, 20, '#1d2a48', 4),
+        hills(125, 3, 2, '#2f4a44', '#1b2f30'),
+        // The kiln, the hump, and the way in.
+        put(
+          40,
+          122,
+          1.25,
+          fade('#8a5a48', '#4d3238', 'M-17 0C-18-20-12-30-6-34h12C12-30 18-20 17 0z'),
+          fill('#3a262c', 'M-6-40H6v7H-6z'),
+          fill('#241820', 'M-6 0v-8a6 6 0 0 1 12 0v8z'),
+          line('#3a262c', 0.8, 'M-16-10h32M-13-22h26', 0.6),
+        ),
+        fade('#4f7a58', '#22392f', 'M66 126C82 74 130 58 168 60s82 22 92 66z'),
+        fill(
+          '#8fc48a',
+          'M66 126C82 74 130 58 168 60c26 1.5 48 8 65 22-28-16-62-19-92-10-38 11-60 32-75 54z',
+          0.35,
+        ),
+        glow('#ffc261', 166, 108, 70, 0.75, 48),
+        fill('#5d6675', 'M142 126V98q0-20 24-20t24 20v28h-9V99q0-12-15-12t-15 12v27z'),
+        fade('#ffd98a', '#b06a34', 'M151 126V99q0-12 15-12t15 12v27z'),
+        // The table inside has a circle burned into it, and the wisp on the wall is painted.
+        line('#7a3f20', 0.9, oval(166, 113, 8, 2.5)),
+        fill('#8a4d28', 'M154 116h24v2.5h-24zM156 118h2v8h-2zM174 118h2v8h-2z'),
+        fill('#fff6d0', dot(172, 97, 2.2)),
+        // The pole that sank in, and the washing.
+        line('#3b2b26', 2.4, 'M216 84l8-34M292 126V62'),
+        line('#d9cdb4', 0.8, 'M224 51q34 16 68 12'),
+        fade('#f2e8d4', '#a8a6b0', 'M234 55.5l15 4-2 22-15-4z'),
+        fade('#d98a7a', '#8a5058', 'M253 60.5l12 2-1 18-13-2z'),
+        fade('#a9c4e0', '#6d7f9c', 'M269 63l14 .5 1 24-15-.5z'),
+        hills(134, 3, 9, '#2a4436', '#101c1c'),
+        put(112, 136, 1.05, maker({ arms: 'up' })),
+        put(133, 101, 0.9, lantern()),
+        grass(0, 320, 158, 12, '#0c1618', 6),
+      ],
+      wisp(196, 122, 24),
+    ),
+
+  'Lights on the hill': () =>
+    paint(
+      [
+        night(8, [250, 28]),
+        hills(116, 7, 12, '#24345a', '#2c3c5c'),
+        // The valley full of lanterns.
+        (() => {
+          const roll = dice(23);
+          return Array.from({ length: 46 }, () => {
+            const y = 100 + roll() * 34;
+            return [round(roll() * 320), round(y), round(0.5 + (y - 96) / 26)];
+          }).flatMap(([x, y, r]) => [
+            glow('#ffbf66', x, y, r * 6, 0.65),
+            fill('#fff0c0', dot(x, y, r)),
+          ]);
+        })(),
+        put(150, 126, 0.55, house('#3b3f58', '#232843')),
+        put(196, 121, 0.45, house('#3b3f58', '#232843')),
+        put(226, 127, 0.6, house('#3b3f58', '#232843')),
+        // The ridge, with everybody who is on the way up.
+        fade('#2c4038', '#0c1618', 'M0 98C40 96 78 104 118 126s110 20 202 34H0z'),
+        grass(4, 116, 104, 6, '#1b2b28', 4),
+        put(214, 153, 0.62, person(LOOKS.farmer)),
+        put(224, 145, 0.5, lantern()),
+        put(182, 149, 0.72, person(LOOKS.weaver)),
+        put(152, 143, 0.68, person(LOOKS.boy)),
+        put(162, 131, 0.55, lantern()),
+        put(38, 114, 1.25, maker({ arms: 'out' })),
+        put(64, 87, 1.1, smallBook()),
+        put(94, 121, 1.12, person(LOOKS.oldWoman, { arm: 'M-4-27q-6 2-10-2' })),
+      ],
+      wisp(80, 72, 26),
+      wisp(20, 60, 16),
+      wisp(120, 92, 14),
+    ),
+
+  'A swept floor': () =>
+    paint(
+      [
+        room(248),
+        put(
+          20,
+          128,
+          1.2,
+          line('#a8733f', 2.6, 'M0 0L-7-70'),
+          fade('#e0b45c', '#8f6528', 'M-5-14h8l8 18H-9z'),
+        ),
+        put(92, 116, 1.05, table(54)),
+        put(84, 89, 1, smallBook()),
+        // The curtains lean in.
+        line('#2a1a14', 2.4, 'M230 18h82'),
+        fade(
+          '#b5564a',
+          '#6f3538',
+          'M242 18h16c-2 26-8 42-24 58-6-4-9-7-9-10 13-14 17-28 17-48zM300 18h-14c0 26-6 42-20 56-6-2-9-5-9-8 14-12 22-26 27-48z',
+          0.95,
+        ),
+        rings(168, 134, 82, 1),
+        glow('#ffd98a', 168, 122, 90, 0.5, 50),
+        put(168, 138, 1.5, maker({ pose: 'kneel', shine: 0.35 })),
+        line(
+          '#fff3d6',
+          0.8,
+          'M58 142q16 3 26-1M262 146q-14 3-24 0M70 152q18 0 30-4M244 126q-10-3-18-1',
+          0.35,
+        ),
+      ],
+      wisp(88, 130, 22),
+      wisp(112, 148, 22),
+      wisp(224, 150, 22),
+      wisp(250, 131, 22),
+      wisp(206, 113, 18),
+      wisp(126, 114, 18),
+    ),
+
+  'What the fire leaves': () =>
+    paint(
+      [
+        room(null, '#4a3346'),
+        tableTop(118),
+        glow('#b98aff', 214, 90, 120, 0.55, 80),
+        // The crucible over its fire.
+        put(
+          214,
+          132,
+          1.25,
+          fill('#000', oval(0, 2, 40, 5), 0.35),
+          glow('#ff8f4a', 0, -6, 46, 0.9, 22),
+          fill(
+            '#ff9d3f',
+            'M-22 0C-26-8-18-12-18-20-10-14-10-10-6-22 0-16 0-10 4-18 10-12 8-8 14-16 20-10 20-4 20 0z',
+          ),
+          fill('#fff0b8', 'M-14 0c-2-5 2-7 2-11 5 4 5 6 8-1 4 4 4 6 6 2 4 4 4 6 6 10z'),
+          line('#2a2430', 2.6, 'M-30 2L-20-32M30 2L20-32'),
+          fade('#5d5468', '#2b2533', 'M-26-46h52c0 18-8 30-18 32H-8C-18-16-26-28-26-46z'),
+          fill('#fff', 'M-24-44h5c0 14 4 22 11 28-9-3-16-12-16-28z', 0.18),
+          fill('#7a7088', oval(0, -46, 28, 5)),
+          fade('#ecd3ff', '#a566f0', oval(0, -46, 24, 3.6)),
+          glow('#c79bff', 0, -52, 40, 0.8, 22),
+          fill(
+            '#c79bff',
+            'M-14-49c-4-8 4-12 0-22 9 6 8 12 6 18 5-6 4-12 10-20 0 10 6 12 4 22 4-3 5-6 5-10 5 6 3 9 1 12z',
+            0.6,
+          ),
+        ),
+        // The empty page, where letters and the marks of a knife come up.
+        put(96, 140, 1.15, openBook('#ffcf9a')),
+        line('#8a4f2a', 0.8, 'M34 132q24-8 50-3M32 136q28-8 54-2.5M42 128q18-6 36-3', 0.7),
+        line(
+          '#b99f74',
+          1.1,
+          'M40 131l10-5M54 133l9-6M68 131l8-5M44 137l9-5M110 128l9 5M126 126l10 5M140 128l9 5',
+          0.8,
+        ),
+        line('#9c3f2f', 1, 'M108 134q3-3 6 0t6-1M124 132q3-2 5 0t5 0q3-2 5 0', 0.9),
+        fade('#ffe3f4', '#c06af0', 'M96 100c3 5 4 6 4 8.5a4 4 0 0 1-8 0c0-2.5 1-3.5 4-8.5z'),
+        glow('#d9a0ff', 96, 108, 16, 0.8),
+        put(26, 124, 1.2, bottle('#8f5fd0')),
+        put(46, 122, 1, bottle('#5f8fd0')),
+        put(292, 128, 1.3, bottle('#d06f8f')),
+      ],
+      wisp(150, 96, 24),
+    ),
+
+  'The kitchen shelf': () =>
+    paint(
+      [
+        room(null),
+        glow('#ffc977', 150, 84, 170, 0.5, 90),
+        // Two hundred bottles, and the plates that had to move.
+        [44, 78, 112].flatMap((y, row) => {
+          const roll = dice(row + 31);
+          const colours = [
+            '#e0776a',
+            '#e6a94c',
+            '#7fbf6a',
+            '#58b0a8',
+            '#6f8fe0',
+            '#a878d8',
+            '#d97fae',
+            '#c9b06a',
+          ];
+          return [
+            fill('#000', `M14 ${y}h226v6H14z`, 0.28),
+            ...Array.from({ length: 18 }, (_, index) =>
+              put(
+                24 + index * 12.3,
+                y,
+                0.95 + roll() * 0.55,
+                bottle(colours[Math.floor(roll() * 8)]),
+              ),
+            ),
+            fade('#a8733f', '#6b4524', `M12 ${y}h230v4H12z`),
+            fill('#ffe2b0', `M12 ${y}h230v.8H12z`, 0.5),
+          ];
+        }),
+        fill('#6b4524', 'M10 22h5v96h-5zM239 22h5v96h-5z'),
+        tableTop(130),
+        // Labels.
+        put(118, 146, 2.1, bottle('#f0b84a')),
+        fill('#fff0cc', 'M112 134h12v7h-12z'),
+        line('#8a5a30', 0.6, 'M114 136.5h8M114 138.5h6'),
+        put(96, 148, 1.8, bottle('#7a9cf0')),
+        fill('#fff0cc', 'M91 138h10v6H91z'),
+        line('#8a5a30', 0.6, 'M93 140h6M93 142h4'),
+        // The plates.
+        put(
+          38,
+          148,
+          1,
+          [0, 1, 2, 3, 4].map((n) => [
+            fill('#b9c3cf', oval(0, -n * 3.2, 22, 4)),
+            fill('#e6ebf0', oval(0, -n * 3.2 - 1, 22, 4)),
+            line('#7fa0c9', 0.6, oval(0, -n * 3.2 - 1, 15, 2.5)),
+          ]),
+        ),
+        glow('#ffd98a', 146, 128, 44, 0.8),
+        put(
+          154,
+          148,
+          1.9,
+          fade('#f4c45c', '#b0702c', 'M-3.5 0v-7q0-2 2.2-3v-4h2.6v4q2.2 1 2.2 3v7z'),
+          fill('#fff', 'M-2.4-1v-6q0-1.2 1-2v8z', 0.5),
+        ),
+        put(276, 158, 1.7, maker({ arms: 'both' })),
+      ],
+      wisp(154, 112, 34),
+    ),
+
+  Noon: () =>
+    paint([
+      sky('#3f86c4', '#cfe6e2'),
+      glow('#fff4c4', 160, 18, 150, 1, 110),
+      fill('#fffbe6', dot(160, 20, 13)),
+      line('#fff6cf', 1.6, 'M160-2v-6M184 20h14M136 20h-14M177 37l9 9M143 37l-9 9', 0.8),
+      cloud(58, 40, 1.1, '#ffffff', 0.7),
+      cloud(262, 54, 0.9, '#ffffff', 0.6),
+      cloud(228, 26, 0.6, '#ffffff', 0.5),
+      hills(92, 12, 6, '#7fb0a4', '#a9cdb4'),
+      hills(106, 9, 3, '#6da07c', '#83b37f'),
+      put(286, 112, 0.7, house('#c9b08a', '#9c5a42', '#5a6b7a')),
+      put(258, 112, 0.7, tree('#4f8a56', '#8fc070')),
+      fade('#8fc06a', '#4c7f48', 'M0 122Q160 92 320 124V160H0z'),
+      grass(0, 320, 158, 8, '#3f6f3f', 4),
+      grass(20, 300, 128, 3, '#6da058', 8),
+      fill('#fffbe0', lying(142, 134, 78), 0.28),
+      line('#fff9dc', 2, lying(142, 134, 78)),
+      line('#d9a83c', 0.8, lying(142, 134, 75)),
+      put(128, 138, 1.2, maker({ arms: 'out' })),
+      // The shadow is up, and off to the gate.
+      put(
+        214,
+        138,
+        1.2,
+        fill('#1d3040', 'M-5-30C-9-25-11-10-12 0Q0 3 12 0C11-10 9-25 5-30z', 0.82),
+        fill('#1d3040', 'M0-43C-7-42-9-35-7.5-28-3-25 3-25 7.5-28 9-35 7-42 0-43z', 0.82),
+        line('#1d3040', 3.4, 'M4-25q8-1 11-8M-4-25q-8 4-9 9', 0.82),
+      ),
+      line('#8a5f38', 2.4, 'M262 140v-20M298 142v-22M262 124h36M262 131h36M264 138l32-16'),
+      line('#8a5f38', 2, 'M298 126h22M298 134h22'),
+    ]),
+
+  'The Unwriter': () =>
+    paint(
+      [
+        sky('#05070f', '#141c33'),
+        ...[...stars(22, 3, 60)],
+        hills(108, 9, 4, '#0c1322', '#121b2e'),
+        firs(170, 320, 122, 44, '#080d18', 12),
+        firs(0, 60, 118, 30, '#0a101d', 5),
+        fade('#28261f', '#0b0d12', 'M0 124Q160 116 320 126V160H0z'),
+        // The light only goes so far.
+        glow('#ffc261', 108, 104, 108, 0.75, 72),
+        glow('#ffd98a', 108, 140, 100, 0.35, 16),
+        put(74, 140, 1.25, lampPost()),
+        put(128, 142, 1.35, maker({ arms: 'out' })),
+        put(156, 112, 1.2, smallBook()),
+        glow('#04070d', 222, 90, 74, 0.8, 74),
+        put(216, 146, 1.85, unwriter(true)),
+        grass(0, 320, 159, 9, '#06090f', 7),
+      ],
+      wisp(100, 78, 16),
+    ),
+
+  'The second telling': () =>
+    paint(
+      [
+        room(248),
+        // The fire.
+        fade('#6d6268', '#3b343c', 'M50 30h84v82H50z'),
+        line(
+          '#2e282f',
+          1,
+          'M50 46h84M50 62h20M114 62h20M50 78h16M118 78h16M50 94h16M118 94h16M70 30v16M100 30v16M84 46v14M60 62v16M126 62v16M58 94v18M126 94v18',
+          0.7,
+        ),
+        fill('#1a1115', 'M66 112V82q0-18 26-18t26 18v30z'),
+        fade('#8a5b38', '#5b3a25', 'M44 26h96v7H44z'),
+        glow('#ff9d3f', 92, 104, 90, 0.95, 60),
+        fill(
+          '#ff8a34',
+          'M74 112C70 98 82 96 82 82 92 88 92 94 96 78 106 88 104 96 108 90 114 98 112 106 110 112z',
+        ),
+        fill('#fff0b8', 'M82 112c-2-8 6-10 6-17 6 4 5 8 8 4 5 5 5 9 4 13z'),
+        fill('#4a2d1c', 'M70 110h44v4H70z'),
+        // The two circles are in the floor already.
+        rings(206, 142, 60, 2, '#ffb95c'),
+        put(60, 26, 1, bottle('#7fbf6a')),
+        put(120, 26, 1.1, lantern()),
+        // Somebody moves up to make room.
+        put(
+          44,
+          146,
+          1,
+          fade('#8a5b38', '#4a2d1c', 'M-24-14h72v4h-72z'),
+          fill('#4a2d1c', 'M-20-10h4V0h-4zM40-10h4V0h-4z'),
+        ),
+        put(48, 138, 1.3, person(LOOKS.oldWoman, { sit: true, arm: 'M4-26q7 0 9-3' })),
+        put(206, 146, 1.45, maker({ arms: 'up' })),
+        line('#6b4524', 3.2, 'M236 150V70'),
+        line('#c98f56', 1.4, 'M235.5 150V70'),
+        line('#e9b64c', 2.2, 'M236 72c-9-3-9-15 0-17 9 2 9 14 0 17'),
+        fill('#bfe3ff', dot(236, 63.5, 3.8)),
+        glow('#9cc8ff', 236, 63, 20, 0.8),
+      ],
+      wisp(150, 78, 22),
+    ),
+
+  'Even the ants': () =>
+    paint(
+      [
+        sky('#e9c27a', '#f6e6b4'),
+        glow('#fff8da', 250, 30, 130, 1, 90),
+        // Down among the stems, where everything is large.
+        [
+          [20, 150, 0.6],
+          [70, 130, 0.45],
+          [128, 150, 0.4],
+          [210, 140, 0.45],
+          [262, 150, 0.6],
+          [306, 120, 0.5],
+        ].map(([x, h, o]) => line('#8fae62', 5, `M${x} 160q-8-${h / 2} 6-${h}`, o)),
+        glow('#fffbe0', 160, 120, 200, 0.55, 60),
+        // Whoever is doing the naming.
+        put(178, 150, 2.9, maker({ pose: 'kneel' })),
+        glow('#fffbe0', 178, 120, 90, 0.35, 60),
+        fade('#8a6a42', '#4a3322', 'M0 134q80-8 160-3t160-3v32H0z'),
+        line('#ffd98a', 2.4, 'M-10 148q170-44 340 0', 0.8),
+        line('#fffbe6', 0.9, 'M-10 148q170-44 340 0'),
+        // Thyme and plantain.
+        put(
+          58,
+          140,
+          1.5,
+          line('#5f7f42', 1.8, 'M0 0C-2-20 2-34-2-52M-1-16l-8-6M0-26l8-7M-1-38l-7-5'),
+          fill(
+            '#7fa35a',
+            oval(-9, -22, 4, 2) +
+              oval(9, -33, 4, 2) +
+              oval(-9, -43, 4, 2) +
+              oval(6, -14, 4, 2) +
+              oval(-6, -8, 4, 2),
+          ),
+          fill('#c98ad0', dot(-2, -54, 4) + dot(-6, -50, 3) + dot(2, -49, 3.2) + dot(-2, -46, 3)),
+        ),
+        put(
+          268,
+          140,
+          1.5,
+          fade(
+            '#8fbf5f',
+            '#4c7a3c',
+            'M0 0C-26-6-34-26-30-46-12-38-2-22 0 0zM0 0C20-8 30-24 26-44 10-36 0-20 0 0z',
+          ),
+          line('#d3e6a0', 0.8, 'M0 0C-10-16-20-32-28-44M0 0C8-16 16-30 24-42'),
+          line('#5f7f42', 1.6, 'M0 0V-48'),
+          fill('#a8804c', oval(0, -54, 3, 8)),
+        ),
+        // Ants, all called Margaret.
+        [
+          [96, 143, 1.3],
+          [128, 139, 1.25],
+          [160, 138, 1.2],
+          [190, 139, 1.15],
+        ].map(([x, y, size]) =>
+          put(
+            x,
+            y,
+            size,
+            line('#5a2418', 0.9, 'M-6-3l-4 4M-3-3l-1 5M0-3l3 5M6-7l3-5M7.5-6.5l5-3'),
+            fill('#8f3f24', oval(-8, -5, 5, 3.3)),
+            fill('#a84c2c', oval(-1, -4.5, 3, 2.2)),
+            fill('#a84c2c', dot(5, -5.5, 2.9)),
+            fill('#fff', oval(-9, -6.4, 2, 1), 0.4),
+            fill('#1a0c08', dot(6, -6, 0.7)),
+          ),
+        ),
+        // A beetle, and the button.
+        put(
+          214,
+          128,
+          1.3,
+          line('#1c2a3a', 1, 'M-6 0l-4 3M0 1v4M6 0l4 3'),
+          fade('#4f9fae', '#1f4a6a', 'M-10 0C-10-12 10-12 10 0z'),
+          line('#14283c', 0.8, 'M0-9V0'),
+          fill('#14283c', dot(11, -2, 3)),
+          fill('#fff', 'M-7-3c1-3 3-4 5-5-1 2-2 4-5 5z', 0.6),
+        ),
+        put(
+          120,
+          151,
+          1,
+          fill('#000', oval(1, 2, 13, 4), 0.3),
+          fade('#e06a5a', '#9c3a3a', oval(0, 0, 12, 4.5)),
+          line('#ffb7a6', 0.7, oval(0, -0.5, 9.5, 3.2)),
+          fill(
+            '#4a1c1e',
+            dot(-2.5, -1, 0.9) + dot(2.5, -1, 0.9) + dot(-2.5, 1, 0.9) + dot(2.5, 1, 0.9),
+          ),
+        ),
+        grass(0, 320, 162, 9, '#5a7038', 11),
+      ],
+      wisp(232, 66, 26),
+    ),
+
+  'The first alphabet': () =>
+    paint(
+      [
+        room(null, '#4b4258'),
+        // The door, and who is in it.
+        fade('#0d1428', '#2c3a62', 'M250 36h50v76h-50z'),
+        fill('#fff', dot(260, 48, 0.8) + dot(291, 58, 0.7) + dot(286, 44, 0.6)),
+        line('#1f1415', 3.5, 'M250 113V35h50v78'),
+        put(275, 114, 1.38, unwriter()),
+        tableTop(118),
+        glow('#6fd8d0', 140, 88, 130, 0.5, 80),
+        // The hammer, with a word on its head.
+        put(
+          120,
+          142,
+          1.25,
+          fill('#000', oval(4, 2, 62, 5), 0.3),
+          fade('#b9824a', '#6b4524', 'M8-9l56 5v6L8-1z'),
+          fade('#c4d0da', '#5d6b7a', 'M-26-22h36v24h-36z'),
+          fill('#e6eef4', 'M-26-22h36v3h-36z'),
+          fill('#46525f', 'M-32-19h6V-1h-6z'),
+          glow('#7ff0e4', -8, -9, 24, 0.8),
+          line(
+            '#d9fffa',
+            1.6,
+            'M-21-15v12M-21-13l6 3-6 3M-10-15v12M-10-15l5 4M-10-10l5 4M1-15v12M-2-12l6 6',
+          ),
+        ),
+        // The letters that aren't from any school.
+        [
+          [52, 62, 1.5, 'M0-12v24M0-10l9 5-9 5'],
+          [88, 40, 1.3, 'M-6-10v20M6-10v20M-6 0L6-4'],
+          [134, 34, 1.5, 'M0-12v24M0-12L8-4M0-12l-8 8'],
+          [180, 46, 1.3, 'M-6-10L6 10M6-10L-6 10'],
+          [212, 78, 1.2, 'M0-12v24M0-2l8-7M0 5l8-7'],
+          [66, 98, 1.1, 'M0-10L7 0 0 10-7 0z'],
+        ].map(([x, y, size, d]) =>
+          put(
+            x as number,
+            y as number,
+            size as number,
+            glow('#6fe0d6', 0, 0, 22, 0.75),
+            line('#58c8c0', 4, d as string, 0.35),
+            line('#effffc', 1.7, d as string),
+          ),
+        ),
+        put(28, 144, 1.2, smallBook()),
+      ],
+      { x: 150, y: 84, size: 24, colour: '#9ff5ea' },
+    ),
+
+  'Whose hand': () =>
+    paint(
+      [
+        sky('#070b18', '#26345f'),
+        stars(56, 17, 100),
+        hills(108, 9, 7, '#131c36', '#1d294a'),
+        // The first maker of all, as large as the dark.
+        glow('#8fa8d8', 218, 64, 110, 0.3, 90),
+        put(
+          222,
+          160,
+          3.3,
+          fade('#101830', '#060a15', 'M-5-39C-11-30-13-10-17 0H17C13-10 11-30 5-39z', 0.92),
+          fade(
+            '#17213c',
+            '#0b1122',
+            'M0-53C-7-52-9-44-7.5-37-3-34 3-34 7.5-37 9-44 7-52 0-53z',
+            0.95,
+          ),
+          fill('#02040a', 'M-.4-49c-4 .4-5.3 5-4.3 9.5 2.6 2 6 2 8.6 0 1-4.5-.3-9.1-4.3-9.5z'),
+          line(
+            '#a9bfec',
+            0.35,
+            'M-7.6-38c-1.2-8 1.6-14 7.6-14.8 6 .8 8.8 6.8 7.6 14.8M-5.5-38C-11-30-13-10-17 0',
+            0.7,
+          ),
+          fill('#cfdcff', dot(-1.9, -43.5, 0.4) + dot(1.3, -43.5, 0.4)),
+        ),
+        fade('#1b2436', '#080c15', 'M0 132Q160 122 320 134V160H0z'),
+        put(34, 140, 1.3, lampPost()),
+        glow('#ffc261', 60, 140, 80, 0.4, 14),
+        // Eight pages, one from each telling.
+        [
+          [134, 86, -18],
+          [124, 62, -30],
+          [136, 38, -12],
+          [160, 22, 8],
+          [110, 100, -40],
+          [152, 60, 4],
+          [104, 44, -24],
+          [128, 16, -6],
+        ].map(([x, y, turn], index) =>
+          put(
+            x,
+            y,
+            0.9,
+            glow('#ffe6ad', 0, 0, 15, 0.55),
+            tilt(
+              turn,
+              fill('#f6e6bd', 'M-6-8H6V8H-6z', 0.95 - index * 0.06),
+              line('#8a6a45', 0.6, 'M-4-5h8M-4-2.5h7M-4 0h8M-4 2.5h5', 0.8),
+            ),
+          ),
+        ),
+        put(96, 144, 1.3, maker({ arms: 'up' })),
+        put(122, 98, 1.3, smallBook()),
+        grass(0, 320, 159, 8, '#05080f', 3),
+      ],
+      wisp(74, 88, 18),
+    ),
+
+  'What the others left': () =>
+    paint(
+      [
+        room(258),
+        // The pages over the bench, all together for the first time.
+        [70, 92, 114, 136, 158, 180, 212, 234].map((x, index) =>
+          put(
+            x,
+            38 + (index % 3) * 3,
+            1,
+            tilt(
+              (index % 3) * 4 - 4,
+              fill('#000', 'M-7-8H9V13H-7z', 0.25),
+              fill('#f0dfb6', 'M-8-10H8v21H-8z'),
+              line(
+                '#5f7fb8',
+                0.7,
+                ['M-5-6h10v8H-5zM-5 5h8', 'M0-6l5 8H-5zM-5 5h9', `${oval(0, -2, 4.5, 4.5)}M-4 6h8`][
+                  index % 3
+                ],
+              ),
+              fill('#d0503f', dot(0, -8.5, 1)),
+            ),
+          ),
+        ),
+        fade('#6b4930', '#2b1b16', 'M0 108H320V160H0z'),
+        line('#1c1010', 0.9, 'M0 122H320M0 140H320', 0.5),
+        glow('#ffc977', 150, 134, 150, 0.6, 40),
+        // Spoons, lamps, seals, and the comb with a red hair.
+        [52, 66, 80].map((x) =>
+          put(
+            x,
+            142,
+            1.15,
+            fill('#c4cfd8', oval(0, -14, 3.5, 5)),
+            fill('#8d9aa6', 'M-1-9h2V6h-2z'),
+          ),
+        ),
+        [100, 122].map((x, index) =>
+          put(
+            x,
+            143,
+            1.25,
+            fade(
+              index ? '#cf7a4b' : '#8fae7a',
+              '#5b3a2c',
+              'M-9-6h14l5-3-3 6c-1 5-4 6-8 6s-7-3-8-9z',
+            ),
+            fill('#ffb45c', 'M8-14c2 3 2 5 0 5s-2-2 0-5z'),
+            glow('#ffb45c', 8, -11, 10, 0.8),
+          ),
+        ),
+        [150, 170].map((x, index) =>
+          put(
+            x,
+            142,
+            1.2,
+            fade('#c9574a', '#7d2f33', dot(0, -5, 7)),
+            line('#f0a090', 0.8, index ? oval(0, -5, 3.5, 3.5) : 'M-3-7l3 4 3-4M0-9v7'),
+          ),
+        ),
+        put(
+          200,
+          140,
+          1.3,
+          fade('#e6d2a6', '#a88a5a', 'M-12-12h24v6h-24z'),
+          line('#c9b183', 1.3, 'M-11-6v7M-8-6v7M-5-6v7M-2-6v7M1-6v7M4-6v7M7-6v7M10-6v7'),
+          line('#d0402c', 0.8, 'M-6 0c6 6 10-8 18 2'),
+        ),
+        put(126, 156, 0.62, openBook()),
+        // One of them is known to somebody.
+        put(268, 150, 1.4, unwriter()),
+        line('#141b2a', 5.6, 'M262 102q-10 6-20 6'),
+        put(
+          238,
+          112,
+          1.15,
+          tilt(-50, fill('#dce6ee', oval(0, -14, 3.5, 5)), fill('#9aa7b3', 'M-1-9h2V6h-2z')),
+        ),
+        put(20, 153, 1.3, maker({ pose: 'kneel' })),
+      ],
+      wisp(212, 92, 24),
+    ),
+
+  'Something like a cat': () =>
+    paint(
+      [
+        sky('#0a1230', '#3b4a86'),
+        stars(54, 21, 70),
+        moon(272, 26, 9),
+        hills(86, 10, 5, '#2c3866', '#3d4a7a'),
+        // Every lamp in the village has come on.
+        [
+          [24, 118, 1.5, '#4d4664', '#2f2b4a'],
+          [74, 112, 1.2, '#5a4c62', '#3a2f4c'],
+          [112, 108, 0.95, '#4b4764', '#322e50'],
+          [212, 108, 0.95, '#544a66', '#372f50'],
+          [252, 112, 1.25, '#4a4866', '#2c2c4c'],
+          [300, 119, 1.55, '#5a4a5c', '#3a2c44'],
+        ].map(([x, y, size, wall, roof]) =>
+          put(
+            x as number,
+            y as number,
+            size as number,
+            house(wall as string, roof as string, '#ffcf7a'),
+          ),
+        ),
+        fade('#39405c', '#141a2c', 'M0 116Q160 106 320 117V160H0z'),
+        fade(
+          '#8a7a72',
+          '#3a3440',
+          'M150 109h14C176 122 210 142 236 160H76C108 142 138 122 150 109z',
+          0.75,
+        ),
+        line(
+          '#2a2636',
+          0.8,
+          'M144 116h28M132 124h54M118 133h84M102 144h118M128 124l-8 9M150 116l-4 8M170 116l5 8M156 124v9M184 133l8 11M140 133l-6 11M168 133l3 11',
+          0.45,
+        ),
+        [
+          [30, 126],
+          [80, 119],
+          [246, 119],
+          [296, 127],
+        ].map(([x, y]) => glow('#ffb95c', x, y, 30, 0.45, 7)),
+        glow('#ffb95c', 160, 118, 74, 0.8, 60),
+        glow('#ffd98a', 160, 146, 66, 0.55, 12),
+        put(160, 146, 1.55, maker({ shine: 0.45 })),
+        // A real one comes along.
+        put(
+          196,
+          150,
+          1,
+          fill(
+            '#0c1018',
+            'M-10-8C-10-13 2-13 5-10L6-17l3 3h3l3-3 1 7c0 4-3 6-6 6v4H8v-4H-4v4h-2.5v-5C-9-4-10-6-10-8z',
+          ),
+          line('#0c1018', 2, 'M-9-8c-7-2-6-10-3-13'),
+          fill('#ffd98a', dot(9, -10.5, 0.8) + dot(12.5, -10.5, 0.8)),
+        ),
+      ],
+      wisp(130, 86, 16),
+      wisp(190, 78, 14),
+    ),
+
+  'A thistle that dreams': () =>
+    paint(
+      [
+        sky('#160f33', '#8a4f8c'),
+        stars(48, 9, 80),
+        glow('#ff9ac4', 160, 112, 220, 0.4, 40),
+        hills(92, 10, 9, '#44306a', '#6b4482'),
+        put(62, 114, 1.15, house('#5a4668', '#38284c')),
+        put(98, 114, 0.8, tree('#33284e', '#5a4576', '#1f1730')),
+        fade('#3b2a52', '#150f26', 'M0 112Q160 104 320 114V160H0z'),
+        (() => {
+          const roll = dice(5);
+          return Array.from({ length: 30 }, (_, index) => {
+            const y = 116 + index * 1.5;
+            return put(8 + roll() * 304, y, 0.36 + (index / 30) * 0.75, thistle(roll() * 16 - 8));
+          });
+        })(),
+        glow('#ffb95c', 92, 126, 64, 0.35, 40),
+        put(84, 140, 1.2, maker({ arms: 'out' })),
+        put(262, 140, 1.4, unwriter()),
+        put(172, 164, 2.5, thistle(-4)),
+        glow('#ff8fd0', 172, 92, 70, 0.55),
+        line('#ffd0f0', 1.4, 'M204 58h9l-9 10h9M220 40h7l-7 8h7M232 26h5l-5 6h5', 0.75),
+      ],
+      { x: 60, y: 96, size: 12, colour: '#ff9ad8' },
+      { x: 128, y: 104, size: 14, colour: '#ff9ad8' },
+      { x: 226, y: 98, size: 12, colour: '#ff9ad8' },
+      { x: 296, y: 112, size: 14, colour: '#ff9ad8' },
+    ),
+
+  'A word with the rain': () =>
+    paint([
+      sky('#1b2740', '#5f7488'),
+      cloud(60, 26, 2.3, '#2c3a52', 0.95),
+      cloud(170, 18, 2.7, '#26334a', 0.95),
+      cloud(276, 28, 2.2, '#2f3e56', 0.95),
+      cloud(120, 36, 1.7, '#3b4b64', 0.9),
+      cloud(230, 40, 1.6, '#3b4b64', 0.9),
+      hills(100, 10, 2, '#3a5064', '#57707a'),
+      mist(110, '#cfe0e6', 0.4),
+      line(
+        '#a9c4d8',
+        0.7,
+        Array.from(
+          { length: 60 },
+          (_, n) => `M${(n * 53) % 320} ${46 + ((n * 17) % 22)}l-1.5 7`,
+        ).join(''),
+        0.45,
+      ),
+      fade('#4a6a54', '#1a2c2a', 'M0 130Q140 92 320 134V160H0z'),
+      rings(138, 128, 58, 2),
+      // It stopped halfway, with a small lamp in every drop.
+      (() => {
+        const roll = dice(41);
+        return Array.from({ length: 58 }, () => {
+          const x = round(roll() * 320);
+          const y = round(58 + roll() * 72);
+          const size = round(0.6 + roll() * 0.7);
+          return [
+            glow('#ffd98a', x, y, 6 * size, 0.7),
+            fill(
+              '#eaf6ff',
+              `M${x} ${y - 4 * size}c${1.7 * size} ${3 * size} ${2.1 * size} ${3.4 * size} ${2.1 * size} ${4.6 * size}a${2.1 * size} ${2.1 * size} 0 0 1${-4.2 * size} 0c0${-1.2 * size} ${0.4 * size}${-1.6 * size} ${2.1 * size}${-4.6 * size}z`.replace(
+                /(\d)-/g,
+                '$1 -',
+              ),
+              0.9,
+            ),
+          ];
+        });
+      })(),
+      put(272, 134, 1.45, tree('#2f4f46', '#5a8068')),
+      put(278, 138, 1.25, unwriter()),
+      put(138, 132, 1.45, maker({ arms: 'both', shine: 0.4 })),
+      grass(0, 320, 159, 9, '#12201f', 5),
+    ]),
+
+  'The workshop at the end': () =>
+    paint(
+      [
+        room(26),
+        put(214, 122, 1.9, table(104, '#8f6038')),
+        glow('#ffc977', 200, 84, 130, 0.55, 80),
+        // The plank, the plane and what comes off it.
+        fade('#e6b878', '#b07f48', 'M150 65h112v7H150z'),
+        fill('#fff0cc', 'M150 65h112v1.4H150z', 0.7),
+        put(
+          220,
+          65,
+          1.2,
+          fade('#8a5b38', '#53341b', 'M-14 0v-7h22l6 3v4z'),
+          fill('#c4d0da', 'M-3-7l5-8 3 1.5-4 6.5z'),
+          line('#6b4524', 3, 'M9-7q5-1 4-6'),
+        ),
+        line(
+          '#e6b878',
+          1.6,
+          'M206 62c-5-8 6-11 5-4s-10 2-7-5M196 66c-5-6 3-10 4-4M176 123c-5-6 4-9 4-3s-8 1-5-4M190 128c-4-5 4-8 3-2M236 126c-5-6 4-9 4-3s-8 1-5-4M252 131c-4-5 4-8 3-2',
+        ),
+        put(258, 128, 1.55, unwriter()),
+        line('#141b2a', 6, 'M250 72Q240 66 233 58'),
+        line('#8fa8d8', 0.7, 'M249 69Q240 63 234 56', 0.5),
+        line('#2a1a14', 2, 'M120 40h70'),
+        put(
+          132,
+          41,
+          0.9,
+          fade('#c4cfd8', '#7d8b98', 'M-6 8h12l-2 28h-8z'),
+          fill('#a8733f', 'M-4 0h8v9h-8z'),
+        ),
+        put(156, 41, 0.9, fill('#a8733f', 'M-1.5 0h3v24h-3z'), fill('#93a2b0', 'M-9 24H9v7H-9z')),
+        put(178, 41, 0.9, line('#a8733f', 3, 'M0 0v14'), line('#93a2b0', 3, 'M-8 18q8-8 16 0')),
+        put(110, 140, 1.5, maker({ arms: 'out' })),
+        tilt(0, put(140, 112, 1, fade('#e0b070', '#a87440', 'M-6-22h9v44h-9z'))),
+        put(
+          30,
+          142,
+          1,
+          fill('#a87440', 'M-20-3h50v4h-50zM-16-8h50v4h-50zM-20-13h46v4h-46z'),
+          fill('#ffe2b0', 'M-20-3h50v1h-50zM-16-8h50v1h-50zM-20-13h46v1h-46z', 0.5),
+        ),
+      ],
+      wisp(182, 44, 22),
+    ),
+
+  'What people keep': () =>
+    paint([
+      sky('#f2b56a', '#f7dfae'),
+      glow('#fff3cf', 60, 40, 130, 0.9, 80),
+      hills(74, 9, 4, '#c99a86', '#d9b494'),
+      put(26, 104, 1.5, house('#d9b88a', '#a8573f', '#7a5a4a')),
+      put(292, 104, 1.6, house('#cda882', '#8f4c42', '#7a5a4a')),
+      put(160, 96, 1.05, house('#d3b48c', '#9a5f4a', '#7a5a4a')),
+      put(126, 97, 0.7, tree('#6f8f52', '#a9bf6a')),
+      fade('#d9b98a', '#8a6548', 'M0 104H320V160H0z'),
+      line(
+        '#8a6548',
+        0.8,
+        'M0 116h320M0 130h320M0 146h320M40 104l-10 12M110 104l-6 12M210 104l5 12M280 104l12 12M70 116l-10 14M160 116v14M250 116l9 14',
+        0.35,
+      ),
+      // Two stalls.
+      [
+        [72, '#c9574a', '#f4e4c4'],
+        [252, '#4f8a86', '#f4e4c4'],
+      ].map(([x, one, two]) =>
+        put(
+          x as number,
+          124,
+          1.3,
+          line('#6b4524', 1.8, 'M-24 0v-46M24 0v-46'),
+          fade('#a8733f', '#6b4524', 'M-28-18h56V0h-56z'),
+          fill('#ffe2b0', 'M-28-18h56v1.5h-56z', 0.6),
+          fill('#7fae5a', dot(-20, -21, 3.5) + dot(-13, -21, 3.5) + dot(-16.5, -26, 3.5)),
+          fill('#e08a3c', dot(-3, -21, 3.5) + dot(4, -21, 3.5) + dot(0.5, -26, 3.5)),
+          fill('#c9574a', dot(14, -21, 3.5) + dot(21, -21, 3.5) + dot(17.5, -26, 3.5)),
+          [0, 1, 2, 3, 4, 5].map((n) =>
+            fill(
+              n % 2 ? (two as string) : (one as string),
+              `M${-30 + n * 10}-46l${n < 3 ? 2 : -0}-10h9l1 10q-5 6-10 0z`,
+            ),
+          ),
+          fill('#fff', 'M-28-56h56v2h-56z', 0.25),
+        ),
+      ),
+      // The child tells it, and the old woman knows better.
+      put(
+        160,
+        148,
+        1,
+        fade('#b9824a', '#6b4524', 'M-16-14h32V0h-32z'),
+        line('#53341b', 0.8, 'M-16-7h32'),
+      ),
+      put(160, 134, 1.05, person(LOOKS.child, { arm: 'M4-27q8-3 10-11' })),
+      put(200, 152, 1.35, person(LOOKS.oldWoman, { arm: 'M-4-27q-8-2-10-9' })),
+      put(118, 154, 1.3, maker({ back: true })),
+      put(88, 156, 1.25, person(LOOKS.farmer)),
+      put(234, 157, 1.25, person(LOOKS.boy)),
+      put(44, 158, 1.3, person(LOOKS.weaver)),
+      put(272, 159, 1.3, person(LOOKS.smith)),
+    ]),
+
+  Floorboards: () =>
+    paint(
+      [
+        room(248),
+        put(76, 122, 1.75, table(76)),
+        // The bench puts out leaves.
+        line(
+          '#5f8f4c',
+          1.6,
+          'M36 78c-8-10 2-16-3-28M112 77c8-9-1-14 5-25M112 66q8-1 10-6M35 64q-8-2-9-8M74 77c0-8 5-10 3-18',
+        ),
+        fill(
+          '#7fbf6a',
+          oval(33, 48, 4, 5.5) +
+            oval(25, 55, 4.5, 3) +
+            oval(117, 50, 4, 5.5) +
+            oval(123, 59, 4.5, 3) +
+            oval(77, 57, 3.5, 5) +
+            oval(42, 69, 4, 2.5) +
+            oval(105, 69, 4, 2.5),
+        ),
+        put(76, 77, 1, smallBook()),
+        // Two boards have gone through.
+        fill('#0c0709', 'M196 136l26-3 8 5 16-3-3 12-20 3-9-4-16 3z'),
+        line('#8a5b38', 1.8, 'M196 136l10 4M222 133l3 6M246 135l-9 5M243 147l-8-4M199 149l9-5'),
+        glow('#8fe0a0', 120, 142, 120, 0.35, 26),
+        // Moss and violets in every footprint.
+        [
+          [222, 143, 1],
+          [186, 151, 1.05],
+          [160, 139, 0.95],
+          [124, 150, 1.05],
+          [98, 138, 0.95],
+          [62, 150, 1.05],
+          [36, 139, 0.95],
+        ].map(([x, y, size], index) =>
+          put(
+            x,
+            y,
+            size,
+            index
+              ? [
+                  fill('#2f5a36', oval(0, 0, 13, 4.2)),
+                  fill('#6fae58', oval(-1, -1, 10.5, 3)),
+                  grass(-11, 11, 1, 6, '#7fbf5f', index),
+                  fill(
+                    '#a88af0',
+                    dot(-6, -6, 1.7) +
+                      dot(-3.5, -6.5, 1.7) +
+                      dot(-4.8, -4.5, 1.7) +
+                      dot(4, -7.5, 1.7) +
+                      dot(6.5, -7, 1.7) +
+                      dot(5.2, -5.3, 1.7),
+                  ),
+                  fill('#ffe08a', dot(-4.8, -5.8, 0.8) + dot(5.2, -6.6, 0.8)),
+                ]
+              : [],
+          ),
+        ),
+        rings(272, 140, 44, 2, '#a9e8a0'),
+        put(276, 146, 1.55, maker({ shine: 0.4 })),
+      ],
+      wisp(168, 104, 22),
+      { x: 206, y: 120, size: 12, colour: '#a9f0a0' },
+    ),
+
+  'The eight': () =>
+    paint(
+      [
+        sky('#0a1026', '#141f44'),
+        // Eight valleys, like sheets in a drawer. Everybody in them is asleep.
+        Array.from({ length: 8 }, (_, n) => {
+          const y = 62 + n * 12.5;
+          const cold = [
+            '#5a6fa8',
+            '#51659e',
+            '#485b93',
+            '#3f5187',
+            '#37477a',
+            '#2f3d6c',
+            '#27345e',
+            '#202b50',
+          ][n];
+          return [
+            hills(y, 5, n * 2.3 + 1, cold, '#141c3a'),
+            line(
+              '#c4d6ff',
+              0.7,
+              hills(y, 5, n * 2.3 + 1, cold)
+                .d.replace(/^M0 160L/, 'M')
+                .replace(/V160z$/, ''),
+              0.55 - n * 0.04,
+            ),
+            put(
+              40 + ((n * 83) % 250),
+              y + 7,
+              0.42,
+              fill('#141c38', 'M-13 0v-14h26V0zM-16-13L-8-25H9l7 12z'),
+              fill('#8fa8e8', 'M-8-11h6v6h-6z', 0.55),
+            ),
+            put(
+              76 + ((n * 137) % 220),
+              y + 7,
+              0.34,
+              fill('#141c38', 'M-13 0v-14h26V0zM-16-13L-8-25H9l7 12z'),
+              fill('#8fa8e8', 'M-8-11h6v6h-6z', 0.55),
+            ),
+          ];
+        }),
+        // Hands press up from below.
+        Array.from({ length: 8 }, (_, n) =>
+          put(
+            22 + n * 39.5,
+            146 - (n % 2) * 6,
+            1,
+            glow('#a9c4ff', 0, 0, 20, 0.55),
+            [-7, 7].map((x) =>
+              put(
+                x,
+                0,
+                x < 0 ? -0.62 : 0.62,
+                fill(
+                  '#dbe7ff',
+                  'M-5 8C-7 0-7-3-6-8q1.5-2 2.5 0l.6 6 .5-9q1.5-2 2.6 0l.3 9 1.4-8q1.5-1.6 2.4.3L3.6-1l2-5q1.7-1 2 .8C7 2 6 6 5 9z',
+                  0.8,
+                ),
+              ),
+            ),
+          ),
+        ),
+        // The valley that is awake, on top of them all.
+        glow('#ffbf66', 160, 48, 170, 0.5, 30),
+        stars(30, 6, 36),
+        fade('#4a5a48', '#26323a', 'M0 54Q80 44 160 50T320 48V60Q240 58 160 61T0 65z'),
+        put(236, 53, 0.55, house('#6a5560', '#42334a')),
+        put(262, 52, 0.45, house('#6a5560', '#42334a')),
+        put(212, 54, 0.45, tree('#3b5548', '#6a8a64')),
+        put(120, 58, 0.92, maker({ pose: 'kneel', shine: 0.3 })),
+        put(156, 57, 0.95, unwriter()),
+      ],
+      wisp(96, 40, 14),
+    ),
+
+  Mythwood: () =>
+    paint(
+      [
+        sky('#14243f', '#b98a5a'),
+        stars(40, 12, 60),
+        glow('#ffdf9a', 160, 70, 190, 0.85, 90),
+        hills(108, 9, 8, '#5a6a6a', '#8a8468'),
+        mist(116, '#ffe6b0', 0.5),
+        fade('#5f7a48', '#1f3028', 'M0 128Q160 112 320 128V160H0z'),
+        // One ring for every time that anyone began with "Once".
+        [58, 44, 31, 19].map((r, n) =>
+          line('#fff0c0', 0.8, oval(166, 48, r * 1.7, r), 0.16 + n * 0.07),
+        ),
+        fade(
+          '#8a5f3c',
+          '#3a2519',
+          'M146 138C152 116 150 96 146 74 138 62 122 58 108 44l5-3c14 10 26 14 36 20L148 26h6l6 32c8-14 12-26 24-38l5 3c-8 14-14 28-18 40 12-8 24-10 36-20l3 4c-12 12-26 18-36 28-2 22 0 42 8 65z',
+        ),
+        fill('#ffdf9a', 'M150 136c4-20 4-42 0-62l3-2c4 20 5 44 1 66z', 0.4),
+        line('#3a2519', 1, 'M160 132c2-18 2-36-1-54M168 130c0-16-1-30 0-46', 0.6),
+        [
+          ['#7a6a2c', 0, 0],
+          ['#c9983c', -4, -4],
+          ['#f4cf6a', -7, -8],
+        ].map(([colour, dx, dy], n) =>
+          fill(
+            colour as string,
+            [
+              [108, 38, 24],
+              [142, 20, 27],
+              [184, 16, 28],
+              [216, 38, 23],
+              [164, 34, 22],
+              [84, 52, 13],
+              [238, 54, 12],
+            ]
+              .map(([x, y, r]) => dot(x + (dx as number), y + (dy as number), r * (1 - n * 0.22)))
+              .join(''),
+            [1, 0.8, 0.5][n],
+          ),
+        ),
+        fill(
+          '#ffe9a8',
+          dot(96, 78, 1.3) +
+            dot(228, 84, 1.2) +
+            dot(122, 92, 1) +
+            dot(206, 100, 1.3) +
+            dot(250, 104, 1) +
+            dot(82, 108, 1.2),
+        ),
+        put(124, 142, 1.35, maker({ pose: 'sit' })),
+        put(
+          150,
+          142,
+          1,
+          fill('#c9574a', 'M-9 0q9-4 18 0l-2 2H-7z'),
+          fill('#f0d9a8', oval(-2, -2.5, 4, 2)),
+          fill('#c9574a', dot(4, -3, 2)),
+        ),
+        grass(0, 320, 159, 10, '#16241f', 5),
+      ],
+      wisp(70, 84, 18),
+      wisp(260, 76, 20),
+      wisp(196, 118, 14),
+    ),
+
+  'The light in the trench': () =>
+    paint(
+      [
+        sky('#22264f', '#e08a5a'),
+        stars(20, 4, 40),
+        glow('#ffb07a', 160, 88, 220, 0.7, 36),
+        hills(88, 9, 11, '#5a4468', '#8a5a66'),
+        firs(210, 318, 98, 18, '#3a2e4a', 8),
+        firs(4, 70, 98, 16, '#3a2e4a', 9),
+        fade('#6b5344', '#33262a', 'M0 100Q160 92 320 101V160H0z'),
+        glow('#ffd98a', 160, 104, 120, 0.9, 66),
+        fill('#ffe9ae', 'M112 132L86-10H234L208 132z', 0.09),
+        fill('#fff3cc', 'M126 132L112 0H208L194 132z', 0.1),
+        // The trench, in steps, with the light at the bottom.
+        fade('#4a352c', '#8a5a3a', 'M70 108H250L226 160H94z'),
+        fade('#8a6040', '#c98a4c', 'M88 118H232L212 160H108z'),
+        fade('#ffcf7a', '#fff6d6', 'M106 130H214L200 160H120z'),
+        line('#fff0c0', 0.9, 'M70 108H250M88 118H232', 0.55),
+        fill('#cf7a4b', 'M94 113h9l-1 5h-7z'),
+        fill('#b4c2cd', 'M214 112h8v6h-8z'),
+        fill('#cf7a4b', dot(222, 126, 3)),
+        [58, 86].map((x) => line('#a87440', 1.6, `M${x} 96L${x + 14} 128`)),
+        line('#a87440', 1.2, 'M61 102l28 0M65 111h28M69 120h28'),
+        put(38, 118, 1.25, person(LOOKS.farmer, { arm: 'M4-27q8 0 10-6' })),
+        line('#8a5b38', 2, 'M52 122V72'),
+        fill('#93a2b0', 'M48 118h8v8q-4 4-8 0z'),
+        put(268, 118, 1.25, person(LOOKS.smith)),
+        put(292, 121, 1.2, person(LOOKS.boy)),
+        line('#8a5b38', 2, 'M280 124V84'),
+        fill('#93a2b0', 'M276 118h8v8q-4 4-8 0z'),
+        put(22, 128, 1.15, person(LOOKS.oldWoman)),
+        put(236, 130, 1.25, maker({ pose: 'kneel' })),
+      ],
+      wisp(150, 86, 22),
+      wisp(176, 60, 14),
+      wisp(134, 48, 12),
+    ),
+
+  'More than two sides': () =>
+    paint(
+      [
+        // Three ways out, and the maker takes them all.
+        [
+          [
+            62,
+            [
+              sky('#3f86c4', '#dcebd0'),
+              hills(104, 12, 3, '#6da07c', '#8fbf74'),
+              hills(128, 6, 5, '#8fc06a', '#5a8f4c'),
+              cloud(170, 50, 1, '#fff', 0.7),
+            ],
+          ],
+          [
+            160,
+            [
+              sky('#26345f', '#e6a06a'),
+              hills(108, 9, 6, '#4a4468', '#6b5570'),
+              put(178, 134, 1.2, house('#6a5560', '#42334a')),
+              hills(134, 3, 2, '#3a4438', '#1f2a26'),
+            ],
+          ],
+          [
+            258,
+            [
+              sky('#f0a878', '#f7dcae'),
+              glow('#fff3cf', 160, 92, 70, 1),
+              fade('#d98a7a', '#4f6a94', 'M0 104H320V160H0z'),
+              line('#ffe9c4', 1.2, 'M120 110h50M134 118h60M110 128h44M150 140h50', 0.6),
+              fade('#8a5b38', '#53341b', 'M150 132h90v5h-90zM160 137h4v23h-4zM196 137h4v23h-4z'),
+            ],
+          ],
+        ].map(([x, view]) => throughDoor(x as number, view as Strokes[])),
+        // The wall runs round the picture one way and round the doors the other, which leaves them open.
+        fade(
+          '#1d1744',
+          '#352a68',
+          `M0 0H320V160H0z${[62, 160, 258].map((x) => `M${x - 30} 150H${x + 30}V84a30 30 0 0 0-60 0z`).join('')}`,
+        ),
+        stars(60, 15, 150),
+        [62, 160, 258].map((x) => [
+          line('#b4a4ff', 5, `M${x - 30} 150V84a30 30 0 0 1 60 0v66`, 0.3),
+          line('#efe9ff', 1.4, `M${x - 30} 150V84a30 30 0 0 1 60 0v66`),
+        ]),
+        fade('#2a2352', '#0f0b22', 'M0 146Q160 138 320 146V160H0z'),
+        [62, 160, 258].map((x) => glow('#cfc4ff', x, 150, 46, 0.6, 8)),
+        put(62, 146, 1.2, maker({ back: true })),
+        put(160, 148, 1.3, maker({ shine: 0.3 })),
+        put(252, 146, 1.15, maker({ arms: 'out' })),
+        put(284, 146, 1.1, person(LOOKS.farmer, { arm: 'M-4-27q-7 1-10 1' })),
+        fill('#f0d9a8', 'M264 113h9l-1 4h-8z'),
+      ],
+      { x: 110, y: 60, size: 16, colour: '#c4b4ff' },
+      { x: 210, y: 52, size: 18, colour: '#c4b4ff' },
+    ),
+
+  'The missing chapter': () =>
+    paint(
+      [
+        sky('#6f9cc4', '#f7d9ae'),
+        glow('#fff3cf', 250, 84, 130, 1, 70),
+        hills(90, 11, 7, '#8f9cb4', '#c9b8ae'),
+        mist(100, '#fff3dc', 0.6),
+        firs(170, 300, 106, 18, '#6f8a88', 6),
+        fade('#8fae7a', '#4c6f50', 'M0 110Q160 100 320 108V160H0z'),
+        // The river that she came up from.
+        fade('#e6f0f0', '#7faac0', 'M320 116C268 118 236 122 226 130s16 16 60 30h34z'),
+        line('#fff', 1, 'M262 126h22M276 136h26M296 147h18M244 131h12', 0.75),
+        // The kitchen door, and the porridge.
+        fade('#c9a878', '#8a6a4c', 'M0 40h104v96H0z'),
+        fade('#9c5a42', '#6f3d32', 'M0 22h94l22 24H0z'),
+        fill('#fff', 'M0 22h94l1.5 1.6H0z', 0.4),
+        line('#7a5a40', 0.8, 'M0 62h40M0 84h40M0 108h40M88 72h16M88 98h16', 0.5),
+        fade('#5a3420', '#a86a38', 'M46 136V72q0-6 6-6h28q6 0 6 6v64z'),
+        glow('#ffb95c', 66, 104, 42, 0.8, 46),
+        fill('#a9c9d9', 'M14 62h20v20H14z'),
+        line('#6b4524', 1.8, 'M14 62h20v20H14zM24 62v20M14 72h20'),
+        put(66, 138, 1.5, person(LOOKS.firstMaker, { arm: 'M4-27q8 1 13 1' })),
+        fade('#4a5563', '#262d38', 'M88 98h22q0 9-11 9t-11-9z'),
+        line('#262d38', 2, 'M86 99L78 97'),
+        fill('#f0dfb6', oval(99, 98, 10, 2)),
+        line('#8a94a0', 1.6, 'M96 94q-4-6 0-10t0-10M103 94q-4-6 0-10t0-10', 0.7),
+        put(204, 142, 1.45, person(LOOKS.sister, { arm: 'M-4-27q-8 0-11-8' })),
+        fill(
+          '#a9d3e6',
+          dot(192, 148, 1.5) + dot(214, 149, 1.3) + dot(222, 145, 1) + dot(230, 142, 1.2),
+          0.9,
+        ),
+        put(142, 146, 1.35, maker()),
+        grass(108, 320, 159, 8, '#3b5a40', 8),
+      ],
+      wisp(120, 74, 16),
+    ),
+
+  'Nine lamps': () =>
+    paint([
+      sky('#0d1230', '#5a4a86'),
+      stars(50, 13, 70),
+      glow('#ffcf8a', 160, 110, 230, 0.7, 60),
+      hills(96, 9, 3, '#3a3a6a', '#5a4f80'),
+      hills(110, 6, 8, '#2f3a58', '#46506a'),
+      fade('#3a4a48', '#121a22', 'M0 124Q160 112 320 124V160H0z'),
+      // The valleys open into one another.
+      [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((n) => {
+        const x = 160 + n * 34;
+        const y = 116 + n * n * 1.3;
+        const size = 1.05 + Math.abs(n) * 0.09;
+        return [
+          glow('#ffc977', x, y - 34 * size, 34, 0.75),
+          put(
+            x,
+            y,
+            size,
+            fill('#6b4a2c', 'M-10 0v-34q0-10 10-10t10 10V0H7v-33q0-7-7-7t-7 7V0z'),
+            fade(
+              [
+                '#4f6a9c',
+                '#7a5a8f',
+                '#5a8a86',
+                '#8a6a4c',
+                '#c98a4c',
+                '#6f8a4c',
+                '#4c7a9c',
+                '#8f5a6a',
+                '#5a5a9c',
+              ][n + 4],
+              '#ffd9a0',
+              'M-7 0v-33q0-7 7-7t7 7V0z',
+            ),
+            fill('#fff', 'M-10 0v-34q0-10 10-10-9 1-9 10V0z', 0.3),
+          ),
+          put(x, y - 44 * size, 1, lantern()),
+          n % 2
+            ? put(
+                x,
+                y + 1,
+                0.62,
+                person([LOOKS.weaver, LOOKS.farmer, LOOKS.boy, LOOKS.smith][(n + 3) / 2]),
+              )
+            : [],
+        ];
+      }),
+      put(132, 154, 1.15, maker({ back: true, shine: 0.35 })),
+      put(188, 154, 1.15, person(LOOKS.firstMaker, { back: true })),
+      grass(0, 320, 160, 8, '#0c1219', 4),
+    ]),
+
+  'A night of yours': () =>
+    paint(
+      [
+        sky('#070c22', '#3a4f94'),
+        line('#a9bfff', 26, 'M-10 70Q120 10 330 40', 0.06),
+        line('#cfdcff', 11, 'M-10 68Q120 12 330 36', 0.08),
+        stars(150, 19, 104),
+        moon(214, 48, 25),
+        hills(112, 9, 6, '#26356a', '#3a4a80'),
+        mist(122, '#cfdcff', 0.35),
+        firs(236, 320, 124, 20, '#141f40', 7),
+        firs(0, 44, 124, 26, '#141f40', 3),
+        // The wall behind the workshop.
+        fade('#4a5470', '#1f2638', 'M0 128H320V160H0z'),
+        line(
+          '#161c2c',
+          1,
+          'M0 138h320M0 149h320M24 128v10M66 128v10M108 128v10M150 128v10M192 128v10M234 128v10M276 128v10M44 138v11M88 138v11M130 138v11M172 138v11M214 138v11M256 138v11M298 138v11',
+          0.6,
+        ),
+        fill('#cfdcff', 'M0 128H320v1.2H0z', 0.4),
+        put(112, 130, 1.5, maker({ pose: 'sit', back: true, shine: 0.45 })),
+        put(158, 130, 1.45, person(LOOKS.firstMaker, { sit: true, back: true })),
+        put(134, 128, 0.85, lantern()),
+      ],
+      wisp(60, 92, 18),
+      wisp(268, 104, 14),
+    ),
+
+  'Whose dream it is': () =>
+    paint(
+      [
+        sky('#0a1430', '#1f3a5a'),
+        glow('#a9d0ff', 178, 70, 170, 0.6, 100),
+        // A cave of roots, with somebody enormous in it.
+        fill(
+          '#060b18',
+          'M0 0H320V14C280 26 262 10 236 22S190 14 164 20 110 12 84 24 34 18 0 34zM0 0V160H26C10 120 34 80 12 50z',
+        ),
+        fill('#060b18', 'M320 0V160h-22c14-40-10-80 8-114z'),
+        line(
+          '#0d1730',
+          3,
+          'M60 18q4 18-4 30M120 14q-4 16 4 26M206 16q6 14 0 26M262 14q-4 20 6 34M90 18q2 10 8 14',
+        ),
+        put(
+          184,
+          154,
+          3.3,
+          fade(
+            '#b9d6ff',
+            '#3f5f94',
+            'M-7-26C-16-20-24-8-26 0H26C24-8 16-20 7-26 3-28-3-28-7-26z',
+            0.5,
+          ),
+          fade(
+            '#dcebff',
+            '#8fb2e6',
+            'M0-43C-7-42-9-35-7.5-28-3-25 3-25 7.5-28 9-35 7-42 0-43z',
+            0.55,
+          ),
+          fill(
+            '#eef6ff',
+            'M-.4-39.5c-4 .4-5.5 5-4.5 9.8 2.6 2 6.4 2 9 0 1-4.8-.5-9.4-4.5-9.8z',
+            0.6,
+          ),
+          line('#3a5a8c', 0.5, 'M-3.2-33.5q1 .8 2 0M.8-33.5q1 .8 2 0M-1.2-30.5q1 .6 2 0', 0.9),
+          line('#dcebff', 0.3, 'M-7-26C-16-20-24-8-26 0M7-26C16-20 24-8 26 0', 0.7),
+        ),
+        // Mana comes off them like steam.
+        line(
+          '#9cc4ff',
+          1.6,
+          'M132 84c-8-12 6-20-2-34M150 26c-6-8 4-12 0-20M224 28c6-8-4-12 0-20M242 80c8-12-6-20 2-36M262 110c8-10-4-18 4-30M104 112c-8-10 4-18-4-30',
+          0.4,
+        ),
+        // The blanket, as far as it goes.
+        fade('#c9785a', '#7a3f42', 'M118 160C126 132 150 120 178 122s58 10 68 38z', 0.95),
+        line(
+          '#f0b48a',
+          1.2,
+          'M128 146q54-22 110 0M122 156q62-22 122 0M156 124l-10 36M186 122v38M214 126l10 34',
+          0.6,
+        ),
+        fill('#0b1220', 'M0 154Q160 146 320 154V160H0z'),
+        put(92, 156, 0.95, maker({ arms: 'up', shine: 0.35 })),
+      ],
+      { x: 128, y: 44, size: 16, colour: '#a9d0ff' },
+      { x: 248, y: 40, size: 18, colour: '#a9d0ff' },
+      { x: 268, y: 74, size: 13, colour: '#a9d0ff' },
+      { x: 100, y: 76, size: 14, colour: '#a9d0ff' },
+      wisp(62, 118, 20),
+    ),
+
+  Practice: () =>
+    paint([
+      sky('#6fa8d0', '#f0e2b8'),
+      glow('#fff6d4', 70, 40, 130, 0.9, 80),
+      cloud(238, 34, 1.2, '#fff', 0.75),
+      cloud(292, 58, 0.8, '#fff', 0.6),
+      hills(98, 11, 9, '#8fb0a0', '#b4c99a'),
+      fade('#9cc070', '#4f7f48', 'M0 122Q160 112 320 122V160H0z'),
+      fill('#000', oval(134, 140, 66, 5), 0.2),
+      // One barn, held up for an hour.
+      put(
+        134,
+        84,
+        2.35,
+        fade('#b5503f', '#7a3230', 'M-26 0v-18L-14-30h28l12 12V0z'),
+        fade('#6f4a3a', '#4a2f2a', 'M-29-16L-15-32h30l14 16-2 2L13-29.5h-26L-27-14z'),
+        fade('#f0dfc0', '#c9ac80', 'M-8 0v-14H8V0z'),
+        line('#7a3230', 1, 'M-8 0L8-14M8 0L-8-14M0-14V0M-8-14H8V0H-8z'),
+        fill('#3a2420', 'M-3.5-24h7v5h-7z'),
+        line('#8f3c34', 0.6, 'M-22 0v-20M-16 0v-24M-12 0v-20M12 0v-20M16 0v-24M22 0v-20', 0.8),
+      ),
+      fill('#8a6a45', 'M76 84h116l-5 5-7-1-8 5-9-5-12 4-10-4-13 5-10-5-9 4-9-4-8 3-9-3z'),
+      put(134, 142, 1.55, maker({ arms: 'both', shine: 0.5 })),
+      // The one who asks the questions, and the hen.
+      put(228, 146, 1.08, person(LOOKS.child, { arm: 'M-4-27q-6 2-9-1' })),
+      fill('#fff6dc', 'M208 108h9v13h-9z'),
+      line('#8a6a45', 0.7, 'M210 111h5M210 114h5M210 117h4'),
+      put(256, 150, 1.25, person(LOOKS.oldWoman)),
+      put(286, 152, 1.35, person(LOOKS.sister)),
+      put(52, 148, 1.1, hen()),
+      grass(0, 320, 159, 7, '#3f6a3e', 9),
+    ]),
+
+  'The bottom of the trench': () =>
+    paint(
+      [
+        // Down through every valley there has been.
+        fade('#1a2340', '#3a3a5a', 'M0 0H320V14H0z'),
+        stars(10, 2, 10),
+        [
+          '#5a7a4c',
+          '#7a5f42',
+          '#6a5240',
+          '#74563a',
+          '#5c4638',
+          '#665038',
+          '#4f3d34',
+          '#56423a',
+          '#433430',
+        ].map((colour, n) => [
+          fade(colour, '#2a2024', `M0 ${12 + n * 11}q60-${3 + (n % 3)} 120 0t100 1 100-1V160H0z`),
+          line('#ffe2b0', 0.7, `M0 ${12 + n * 11}q60-${3 + (n % 3)} 120 0t100 1 100-1`, 0.28),
+        ]),
+        [
+          [30, 38, '#cf7a4b'],
+          [292, 50, '#8494a3'],
+          [52, 72, '#e6d2a6'],
+          [274, 84, '#cf7a4b'],
+          [22, 96, '#8494a3'],
+          [300, 104, '#e6d2a6'],
+          [66, 50, '#8494a3'],
+          [256, 32, '#e6d2a6'],
+        ].map(([x, y, colour], n) =>
+          put(
+            x as number,
+            y as number,
+            0.9,
+            fill(colour as string, n % 2 ? 'M-7-3h14v6H-7z' : 'M-6-5h12l-2 9h-8z'),
+            fill('#fff', n % 2 ? 'M-7-3h14v1.5H-7z' : 'M-6-5h12l-.5 2h-11z', 0.35),
+          ),
+        ),
+        // The shaft.
+        fade('#1c1620', '#3b2a26', 'M92 0H228L236 160H84z'),
+        glow('#ffc261', 160, 122, 90, 0.95, 66),
+        line('#6b4a34', 2.2, 'M92 0L84 160M228 0L236 160'),
+        [24, 52, 80, 106].map((y) => line('#8a6040', 2.6, `M91 ${y}h138`, 0.35)),
+        line('#a87440', 1.8, 'M106 0V132M118 0V132'),
+        line(
+          '#a87440',
+          1.4,
+          Array.from({ length: 14 }, (_, n) => `M106 ${4 + n * 9.5}h12`).join(''),
+        ),
+        line('#c9b183', 0.8, 'M164 0V58'),
+        put(164, 70, 1.3, lantern()),
+        // A swept floor, one circle, and two small dents.
+        fade('#a8845a', '#5a4030', 'M84 134H236V160H84z'),
+        rings(170, 146, 46, 1),
+        fill('#3a281e', oval(164, 147, 3.5, 1.5) + oval(175, 147, 3.5, 1.5)),
+        put(128, 152, 1.25, maker({ pose: 'kneel' })),
+        put(214, 154, 1.15, person(LOOKS.firstMaker, { arm: 'M-4-27q-6-2-8-8' })),
+        put(204, 116, 0.8, lantern()),
+      ],
+      wisp(150, 104, 18),
+    ),
+
+  'The Circle of the Name': () =>
+    paint(
+      [
+        sky('#0a0a26', '#2a1f52'),
+        stars(60, 23, 150),
+        glow('#ffd98a', 160, 104, 210, 0.95, 120),
+        // All nine, from the first to the last.
+        Array.from({ length: 9 }, (_, n) => {
+          const r = 156 - n * 15.5;
+          return [
+            line('#ffcf7a', 3.4, lying(160, 118, r), 0.22),
+            line(n === 8 ? '#fff' : '#ffeab8', n === 8 ? 1.6 : 1, lying(160, 118, r), 0.95),
+          ];
+        }),
+        line(
+          '#fff0c4',
+          0.8,
+          Array.from({ length: 24 }, (_, n) => {
+            const a = (n * Math.PI) / 12;
+            return `M${round(160 + 34 * Math.cos(a))} ${round(118 + 10 * Math.sin(a))}L${round(160 + 152 * Math.cos(a))} ${round(118 + 45 * Math.sin(a))}`;
+          }).join(''),
+          0.16,
+        ),
+        fill('#fff3cc', 'M138 118L118 0H202L182 118z', 0.2),
+        fill('#fff9e6', 'M148 118L138 0H182L172 118z', 0.28),
+        // The name, in no letters that anybody could read here.
+        line('#fff', 1.8, 'M136 125q3-6 6 0t6-1q2-5 5-2t5 2q4-7 7-1t6 0q3-5 6-1t6-1'),
+        put(160, 120, 1.5, maker({ arms: 'both', shine: 0.7 })),
+        put(286, 150, 1.3, person(LOOKS.firstMaker, { back: true })),
+        // The list comes up, black and sharp.
+        put(40, 142, 1.6, smallBook()),
+      ],
+      wisp(96, 66, 20),
+      wisp(222, 60, 22),
+      wisp(60, 96, 14),
+      wisp(262, 100, 16),
+    ),
+
+  'Good advice': () =>
+    paint(
+      [
+        room(236),
+        glow('#ffc977', 160, 92, 130, 0.75, 80),
+        put(82, 150, 1.7, person(LOOKS.oldWoman, { sit: true, arm: 'M4-26q9 2 15-1' })),
+        put(
+          240,
+          150,
+          1.7,
+          maker({ pose: 'sit', shine: 0.35, arms: 'out' }).map((stroke) => ({
+            ...stroke,
+            at: `scale(-1 1) ${stroke.at ?? ''}`,
+          })),
+        ),
+        put(160, 152, 1.75, table(70)),
+        put(160, 106.5, 1.2, lantern()),
+        [
+          [128, '#d98a6a'],
+          [192, '#7f9cd0'],
+        ].map(([x, colour]) =>
+          put(
+            x as number,
+            106.5,
+            1.05,
+            fade(colour as string, '#6a3f3a', 'M-6-9H6c0 6-2 9-4 9h-4c-2 0-4-3-4-9z'),
+            line(colour as string, 1.3, 'M6-7q5 0 3.5 3.5T4-2'),
+            line('#fff', 1.2, 'M-2-12q-3-4 0-7t0-7M2.5-12q-3-4 0-7t0-7', 0.45),
+          ),
+        ),
+        put(146, 108, 1, fill('#e6ebf0', oval(0, -1, 8, 2)), fill('#c98a4c', 'M-5-2q5-6 10 0z')),
+        put(34, 112, 1.05, table(44)),
+        put(24, 85, 1, bottle('#7fbf6a')),
+        put(36, 85, 1.1, bottle('#e6a94c')),
+        put(47, 85, 0.9, bottle('#d97fae')),
+      ],
+      wisp(126, 34, 18),
+      wisp(208, 40, 16),
+    ),
+
+  'The first things': () =>
+    paint(
+      [
+        sky('#142a52', '#f0b0a0'),
+        stars(36, 28, 60),
+        glow('#fff0d8', 236, 96, 190, 0.95, 70),
+        fill('#fff', 'M236 40l1.6 9 9 1.6-9 1.6-1.6 9-1.6-9-9-1.6 9-1.6z'),
+        glow('#fff', 236, 50, 26, 0.9),
+        hills(100, 9, 4, '#6a6a98', '#c49aa4'),
+        mist(112, '#fff0dc', 0.6),
+        fade('#7a9c8c', '#26403f', 'M0 116Q160 104 320 116V160H0z'),
+        (() => {
+          const roll = dice(14);
+          return Array.from({ length: 34 }, (_, index) =>
+            put(6 + roll() * 308, 118 + index * 1.2, 0.4 + (index / 34) * 0.72, wakeflower()),
+          );
+        })(),
+        // The firstwood, which has one ring, and a primordium.
+        put(74, 134, 1.15, tree('#d9e6c4', '#fffdf0', '#a88f74')),
+        glow('#fffbe0', 74, 88, 54, 0.6),
+        put(
+          272,
+          146,
+          1.5,
+          fill('#000', oval(0, 1, 16, 3), 0.25),
+          fade('#f4d9ff', '#7a5fb0', 'M-14 0l-3-10 7-12 11-4 11 7 4 12-4 7z'),
+          fill('#fff', 'M-17-10l7-12 4 11-6 11h-2zM1-26l11 7-9 6z', 0.45),
+          glow('#e6c4ff', 0, -12, 30, 0.7),
+        ),
+        put(168, 146, 1.4, maker({ shine: 0.6, arms: 'out' })),
+        [
+          [122, 158, 1.35],
+          [212, 160, 1.45],
+          [40, 161, 1.5],
+          [300, 162, 1.3],
+        ].map(([x, y, size]) => put(x, y, size, wakeflower())),
+      ],
+      { x: 130, y: 98, size: 16, colour: '#fff3d0' },
+      { x: 206, y: 92, size: 14, colour: '#fff3d0' },
+      { x: 108, y: 112, size: 12, colour: '#fff3d0' },
+    ),
+
+  'Nine valleys lend a hand': () =>
+    paint(
+      [
+        sky('#3a4a86', '#f0a878'),
+        stars(16, 5, 34),
+        glow('#ffd9a0', 250, 84, 190, 0.85, 60),
+        hills(92, 10, 5, '#7a6a98', '#c08a94'),
+        hills(110, 8, 9, '#5a5f7c', '#7a7080'),
+        // Up from the bridge, past the workshop and on to the top.
+        fade('#e6cfc4', '#7f90b4', 'M216 160c10-14 34-22 104-24v24z'),
+        fade(
+          '#5f7a58',
+          '#1f2f30',
+          'M0 66C50 68 90 88 140 112s110 22 180 24v2c-70 0-96 10-108 22H0z',
+        ),
+        fade(
+          '#c9a878',
+          '#7a6050',
+          'M30 69C76 80 112 106 160 122s90 12 160 15l-1 6c-70-2-116 0-166-14S78 90 22 72z',
+          0.8,
+        ),
+        put(
+          286,
+          143,
+          1,
+          fade('#a89a94', '#5f5560', 'M-32 2v-8q32-16 64 0v8H20q-20-16-40 0z'),
+          line('#d9c9c0', 1, 'M-32-7q32-16 64 0', 0.7),
+        ),
+        [
+          [286, 128, 0.78, LOOKS.boy, 'log'],
+          [256, 134, 0.85, LOOKS.weaver, 'cloth'],
+          [226, 135, 0.92, LOOKS.smith, 'bar'],
+          [194, 132, 0.98, LOOKS.sister, 'basket'],
+          [162, 126, 1.02, LOOKS.farmer, 'log'],
+          [130, 114, 1.06, LOOKS.oldWoman, 'basket'],
+          [98, 100, 0.95, LOOKS.child, 'cloth'],
+        ].map(([x, y, size, look, load]) =>
+          put(
+            x as number,
+            y as number,
+            -(size as number),
+            person(look as typeof LOOKS.boy, { arm: 'M4-27q5-4 6-13M-4-27q-5-4-6-13' }),
+            put(
+              0,
+              -43,
+              1,
+              load === 'log'
+                ? [
+                    fade('#a8733f', '#6b4524', 'M-18-6h34v6h-34z'),
+                    fill('#f0c890', oval(16, -3, 2.2, 3)),
+                  ]
+                : load === 'cloth'
+                  ? [
+                      fade('#d98a6a', '#9c4f42', 'M-13-7h24v7h-24z'),
+                      fill('#f2b79a', oval(11, -3.5, 2.2, 3.5)),
+                    ]
+                  : load === 'bar'
+                    ? fade('#e6d2a6', '#a88a5a', 'M-12 0l3-7H9l3 7z')
+                    : [
+                        fade('#b9824a', '#6b4524', 'M-11-7h22l-3 7H-8z'),
+                        fill('#c9574a', dot(-6, -8, 3) + dot(1, -9, 3)),
+                        fill('#7fae5a', dot(6, -8, 3)),
+                      ],
+            ),
+          ),
+        ),
+        put(52, 80, 1.25, maker({ shine: 0.6, arms: 'out' })),
+        grass(0, 210, 160, 9, '#16221f', 6),
+      ],
+      wisp(24, 34, 18),
+      wisp(92, 42, 14),
+    ),
+
+  'The night before': () =>
+    paint(
+      [
+        sky('#101a44', '#c98a94'),
+        stars(44, 31, 70),
+        glow('#ffd0b0', 260, 108, 170, 0.85, 44),
+        hills(100, 9, 7, '#4a4a80', '#8a6a8c'),
+        hills(114, 6, 3, '#36406a', '#54507a'),
+        fade('#3f5450', '#141d24', 'M0 126Q100 104 200 122T320 128V160H0z'),
+        // The world's best jumble sale.
+        rings(84, 134, 74, 3),
+        [
+          [44, 132, '#c9574a'],
+          [58, 128, '#5f8fd0'],
+          [120, 131, '#e0a840'],
+        ].map(([x, y, colour]) =>
+          put(
+            x as number,
+            y as number,
+            1,
+            fill('#000', oval(0, 1, 12, 2), 0.3),
+            fade(colour as string, '#4a2f3a', 'M-10 0v-15h20V0z'),
+            fill('#fff0c4', 'M-1.5-15h3V0h-3zM-10-9h20v2.5h-20z', 0.8),
+          ),
+        ),
+        put(
+          84,
+          130,
+          1.3,
+          fade('#8a5b38', '#53341b', 'M-14 0v-14h28V0z'),
+          fade('#a87440', '#6b4524', 'M-15-13q0-9 15-9t15 9z'),
+          fill('#ffd98a', 'M-3-15h6v7h-6z'),
+        ),
+        put(100, 128, 0.9, lantern()),
+        put(30, 138, 0.9, lantern()),
+        put(136, 138, 0.9, lantern()),
+        put(66, 122, 1.1, bottle('#a878d8')),
+        put(
+          108,
+          143,
+          1.2,
+          fade('#d98a6a', '#9c4f42', 'M-13-7h24v7h-24z'),
+          fill('#f2b79a', oval(11, -3.5, 2.2, 3.5)),
+        ),
+        put(60, 146, 1.2, fade('#e6d2a6', '#a88a5a', 'M-12 0l3-7H9l3 7z')),
+        line('#c98a4c', 2, 'M74 116L70 86M96 114l8-28'),
+        fill('#e9b64c', dot(70, 84, 3)),
+        fill('#bfe3ff', dot(105, 84, 3)),
+        // Three on the wall.
+        fade('#5a5f78', '#2a3044', 'M186 126H320V152H186z'),
+        line(
+          '#1f2436',
+          1,
+          'M186 138h134M206 126v12M236 126v12M266 126v12M296 126v12M220 138v14M250 138v14M280 138v14',
+          0.6,
+        ),
+        fill('#ffe0d0', 'M186 126H320v1.2H186z', 0.4),
+        put(214, 128, 1.4, maker({ pose: 'sit', shine: 0.6 })),
+        put(254, 128, 1.35, person(LOOKS.firstMaker, { sit: true })),
+        put(274, 128, 1.25, tilt(-13, person(LOOKS.sister, { sit: true }))),
+        line('#5a86b8', 0.8, 'M268 108q2 1 3.5 0', 0),
+      ],
+      wisp(150, 98, 18),
+      wisp(178, 74, 12),
+    ),
+
+  'The Waking': () =>
+    paint(
+      [
+        sky('#4a78c0', '#ffe0a0'),
+        glow('#fff6d0', 160, 92, 240, 1, 130),
+        fill(
+          '#fff3c4',
+          Array.from({ length: 13 }, (_, n) => {
+            const a = Math.PI + (n * Math.PI) / 12;
+            return `M160 92L${round(160 + 260 * Math.cos(a - 0.045))} ${round(92 + 260 * Math.sin(a - 0.045))}L${round(160 + 260 * Math.cos(a + 0.045))} ${round(92 + 260 * Math.sin(a + 0.045))}z`;
+          }).join(''),
+          0.3,
+        ),
+        fill('#fffdf0', dot(160, 88, 25)),
+        cloud(56, 34, 1.2, '#fff3dc', 0.75),
+        cloud(268, 28, 1.4, '#fff3dc', 0.75),
+        cloud(226, 54, 0.7, '#ffe6c4', 0.7),
+        line('#5a6a94', 1, 'M96 46q4-4 7 0 3-4 7 0M112 36q3-3 5 0 3-3 5 0M206 34q3-3 6 0 3-3 6 0'),
+        // Nine valleys, one behind the other.
+        [
+          '#f0bf9a',
+          '#dcae98',
+          '#c4a294',
+          '#a99c8c',
+          '#8f9c80',
+          '#7a9c74',
+          '#669668',
+          '#528a5a',
+          '#437a50',
+        ].map((colour, n) => hills(92 + n * 5.5, 7 - n * 0.3, n * 1.9 + 2, colour)),
+        [
+          [40, 112, 0.42],
+          [84, 122, 0.5],
+          [236, 114, 0.42],
+          [286, 124, 0.55],
+          [206, 128, 0.5],
+        ].map(([x, y, size]) => [
+          put(x, y, size, house('#f0dcb4', '#b5654c')),
+          line('#fff', 1, `M${x + 3} ${y - 14}q-3-4 0-7t0-6`, 0.6),
+        ]),
+        line('#ffe9b0', 2.6, 'M320 122c-40 2-60 6-70 12s-10 14-30 26', 0.85),
+        // The workshop step, and two boots.
+        fade('#6fae5a', '#2f5f3c', 'M0 140Q100 128 200 142T320 148V160H0z'),
+        fade('#c9a878', '#8a6a4c', 'M0 74h52v72H0z'),
+        fade('#b5604a', '#7a3f38', 'M0 58h48l18 20H0z'),
+        fill('#fff', 'M0 58h48l1.5 1.6H0z', 0.5),
+        fade('#6b4226', '#8a5b38', 'M14 146v-46q0-5 5-5h16q5 0 5 5v46z'),
+        fade('#cfc4b4', '#8a8078', 'M4 144h88v9H4z'),
+        fill('#fff', 'M4 144h88v1.3H4z', 0.6),
+        glow('#fff0b8', 74, 116, 80, 0.8),
+        put(72, 146, 1.45, maker({ pose: 'sit', shine: 0.8 })),
+        put(104, 151, 1, fade('#7a4f30', '#4a2d1c', 'M-5-11h6v7l5 2v3H-5zM7-9h6v6l5 2v3H7z')),
+        put(142, 154, 1.15, person(LOOKS.child, { arm: 'M-4-27q-6-3-8-10' })),
+        grass(110, 320, 160, 8, '#2f5a38', 5),
+      ],
+      { x: 52, y: 92, size: 12, colour: '#fff3c0' },
+      { x: 118, y: 84, size: 14, colour: '#fff3c0' },
+    ),
+
+  'The child with the book': () =>
+    paint(
+      [
+        sky('#5a9cd4', '#e6f0d4'),
+        glow('#fff9dc', 262, 26, 130, 1, 80),
+        fill('#fffbe6', dot(262, 24, 11)),
+        cloud(70, 36, 1.3, '#fff', 0.85),
+        cloud(176, 24, 0.9, '#fff', 0.7),
+        hills(98, 12, 5, '#8fb8c0', '#b9d3b4'),
+        hills(116, 8, 2, '#84b088', '#a0c48a'),
+        put(36, 122, 0.55, house('#f0dcb4', '#b5654c')),
+        put(60, 125, 0.5, house('#f0dcb4', '#9a5f4a')),
+        put(268, 122, 0.6, tree('#5a9058', '#9cc878')),
+        fade('#9ccc6a', '#4f8a4c', 'M0 152C70 146 90 108 160 106s90 40 160 46v8H0z'),
+        glow('#ffe9a8', 160, 98, 70, 0.7, 40),
+        put(154, 118, 0.66, openBook()),
+        line(
+          '#7a5a38',
+          0.7,
+          'M118 113q14-4 28-1M120 116q14-4 27-1M164 112q14-3 28 1M163 115q14-3 28 1',
+          0.7,
+        ),
+        put(204, 122, 1.55, person(LOOKS.child, { sit: true, arm: 'M-4-27q-7 3-12 6' })),
+        tilt(
+          0,
+          put(
+            182,
+            92,
+            1,
+            tilt(
+              35,
+              fill('#f0b84a', 'M-1.5-16h3V0h-3z'),
+              fill('#2b1c1a', 'M-1.5 0h3L0 4z'),
+              fill('#e08a8a', 'M-1.5-18h3v2.5h-3z'),
+            ),
+          ),
+        ),
+        // Something in the air is listening.
+        line(
+          '#fff',
+          1.2,
+          'M92 70c14-14 34-14 44-2s-6 20-10 11 14-14 28-6M214 56c12-10 30-8 36 2s-8 14-10 6',
+          0.75,
+        ),
+        grass(20, 300, 160, 10, '#3f7540', 3),
+        fill(
+          '#fff',
+          dot(66, 146, 1.7) +
+            dot(88, 138, 1.5) +
+            dot(250, 142, 1.7) +
+            dot(276, 150, 1.7) +
+            dot(110, 128, 1.3),
+        ),
+        fill('#f0c84a', dot(66, 146, 0.7) + dot(250, 142, 0.7) + dot(276, 150, 0.7)),
+      ],
+      { x: 112, y: 62, size: 18, colour: '#fff3c0' },
+      { x: 236, y: 58, size: 14, colour: '#fff3c0' },
+    ),
+
+  'Borrowed tools': () =>
+    paint(
+      [
+        sky('#243a6a', '#e6a87a'),
+        stars(18, 7, 36),
+        hills(92, 8, 4, '#5a6088', '#94808c'),
+        firs(214, 320, 108, 24, '#4a4c6a', 6),
+        fade('#6a7f5a', '#26352f', 'M0 116H320V160H0z'),
+        fade('#d0ac7c', '#8a6848', 'M22 34H206V132H22z'),
+        fade('#94523f', '#613230', 'M6 40L36 4H192l30 36z'),
+        fill('#fff', 'M36 4H192l1 1.6H35z', 0.35),
+        line(
+          '#7d5c40',
+          0.9,
+          'M22 58h40M22 80h40M22 104h40M140 58h66M140 104h66M50 58v22M170 104v28M190 58v-18M40 104v28',
+          0.45,
+        ),
+        fade('#9cc4d6', '#ffd98a', 'M158 64h30v28h-30z'),
+        line('#6b4524', 2.4, 'M158 64h30v28h-30zM173 64v28M158 78h30'),
+        glow('#ffd98a', 173, 80, 40, 0.6),
+        fade('#5a3420', '#b5743c', 'M66 132V78q0-8 8-8h42q8 0 8 8v54z'),
+        glow('#ffb95c', 95, 106, 60, 0.8),
+        fill('#7a5a44', 'M60 132V70q0-6 6-6h58q6 0 6 6v62h-5V72q0-3-3-3H69q-3 0-3 3v60z'),
+        // The carving over the door. Its nose is wrong.
+        put(
+          95,
+          60,
+          1,
+          fade('#c98f56', '#7d5230', 'M-25 2q0-28 25-28t25 28z'),
+          line('#5b3a20', 1.2, 'M-25 2q0-28 25-28t25 28z'),
+          fill('#e6b87c', 'M-10 1c0-8 3-11 6-12h8c3 1 6 4 6 12z'),
+          fill('#e6b87c', dot(0, -15, 5.5)),
+          fill('#c08548', 'M.5-16.5l6.5 3.5-6.5 1z'),
+          fill('#5b3a20', dot(-2, -16.5, 0.7) + dot(2, -16.5, 0.7)),
+          fill('#fff0cc', 'M-7-6L0-4l7-2v5L0 1l-7-2z'),
+          line('#5b3a20', 0.6, 'M0-4V1'),
+        ),
+        // The boy, the chisel, and the first maker.
+        put(108, 140, 1.3, person(LOOKS.boy, { arm: 'M4-27q8 0 11-5' })),
+        put(
+          130,
+          98,
+          1.25,
+          tilt(
+            30,
+            fade('#dce6ee', '#8d9aa6', 'M-2.5-20h5v16h-5z'),
+            fade('#c9574a', '#8a3a34', 'M-2-4h4V8h-4z'),
+          ),
+        ),
+        fill('#fff', 'M140 78l1 4 4 1-4 1-1 4-1-4-4-1 4-1z'),
+        put(236, 146, 1.45, person(LOOKS.firstMaker, { sit: true, arm: 'M4-26q-1 7-6 9' })),
+        put(236, 150, 1, fade('#8a7f78', '#4f4a50', 'M-22-4h44v9h-44z')),
+        put(284, 146, 1.3, maker({ shine: 0.75 })).map((stroke) => ({
+          ...stroke,
+          opacity: (stroke.opacity ?? 1) * 0.6,
+        })),
+        put(196, 136, 1, fill('#a87440', 'M-10-4h20v4h-20zM-7-8h18v4h-18z')),
+        grass(130, 320, 160, 8, '#1a2622', 7),
+      ],
+      wisp(262, 74, 18),
+    ),
+
+  'Two endings': () =>
+    paint(
+      [
+        sky('#2f3f7c', '#f0a88a'),
+        stars(20, 26, 40),
+        glow('#ffd0a0', 60, 98, 180, 0.7, 50),
+        // One of the times that you said so with a rainbow.
+        ['#e0705a', '#eda24e', '#f2d86a', '#86c07a', '#6a9ce0', '#9a7ed0'].map((colour, n) =>
+          line(
+            colour,
+            3.6,
+            `M${34 + n * 3.6} 130A${126 - n * 3.6} ${106 - n * 3.6} 0 0 1 ${286 - n * 3.6} 130`,
+            0.5,
+          ),
+        ),
+        hills(104, 9, 6, '#5f5a88', '#94748c'),
+        hills(116, 7, 3, '#4a5070', '#5f5c74'),
+        fade('#455a50', '#18232a', 'M0 126Q160 114 320 126V160H0z'),
+        put(38, 130, 1.4, house('#8a6a68', '#54405a')),
+        put(286, 131, 1.45, house('#8a6a68', '#54405a')),
+        put(74, 124, 0.95, house('#7a6068', '#4a3a54')),
+        put(250, 124, 0.95, house('#7a6068', '#4a3a54')),
+        // The two of them, each with a book, and the chair.
+        glow('#ffc977', 160, 122, 90, 0.8, 50),
+        put(160, 146, 1.35, table(66)),
+        put(160, 111, 0.95, lantern()),
+        put(142, 111, 1, smallBook()),
+        put(178, 111, 1, smallBook()),
+        put(106, 148, 1.35, person(LOOKS.weaver, { arm: 'M4-27q9-3 12-10' })),
+        put(214, 148, -1.35, person(LOOKS.farmer, { arm: 'M4-27q9-3 12-10' })),
+        put(80, 152, 1.2, person(LOOKS.smith)),
+        put(242, 152, -1.2, person(LOOKS.oldWoman, { arm: 'M4-26q6 3 9 1' })),
+        put(160, 158, 1, line('#a87440', 2.2, 'M-14 0l16-9M-4 1l12-3M14-1l-4-12M6-6l12-4')),
+        grass(0, 320, 160, 7, '#101a1e', 8),
+      ],
+      wisp(122, 84, 14),
+      wisp(198, 80, 14),
+    ),
+
+  'The hand in the margin': () =>
+    paint(
+      [
+        // The page itself, by lamplight.
+        fade('#3b2519', '#1f130f', 'M0 0H320V160H0z'),
+        glow('#ffc977', 230, 40, 220, 0.6, 150),
+        fill('#000', 'M26 12L300 4l8 160H20z', 0.35),
+        fade('#fbeecb', '#d9bf8c', 'M22 8L296 0l8 160H16z'),
+        fill('#b0915c', 'M22 8l10-.3L28 160H16z', 0.4),
+        line('#c9ab74', 0.8, 'M112 5L110 160'),
+        line(
+          '#7a5f42',
+          1.2,
+          Array.from({ length: 11 }, (_, n) => {
+            const y = 24 + n * 13;
+            return `M124 ${y}q12-3 24 0t26-1 28 1 26-1 28 0q8-1 ${14 + ((n * 7) % 16)}-1`;
+          }).join(''),
+          0.55,
+        ),
+        // What she asked, and the answers that were crossed out.
+        line(
+          '#3d5aa8',
+          2,
+          'M40 24l4 12 4-10 4 10 4-12M61 24v12M61 31q4-5 6 0v5M72 33a3 3 0 1 0 6 0 3 3 0 1 0-6 0M37 52v6M37 55a3 3 0 1 0-6 0 3 3 0 1 0 6 0M41.5 58v-6M41.5 54q1-2.5 4-2M49 55.5h6q0-3.5-3-3.5t-3 3.5 3 3 2.8-1M65 52q0 5 3 5t3-5M71 52v6q0 5-6 4M81 55a3 3 0 1 0-6 0 3 3 0 1 0 6 0M85 52q0 6 3 6t3-6v6M96 49q4-4 6 0t-4 5v2M98 60v.5',
+        ),
+        line('#5b3a2a', 1.3, 'M42 80q4-5 7 0t7 0 7 0 7 0 7 0 8 0M42 90q4-5 7 0t7 0 7 0 7 0'),
+        line('#b5483a', 1.5, 'M38 80q26 3 54-2M38 90q20 3 42-1'),
+        line(
+          '#5b3a2a',
+          1.7,
+          'M46 114l5-12 4 12M47 110h6M66 114v-9q0-4 4-3M63 107h6M73 114v-7q2-3 4-1M80 114v-7M80 104v.3M84 111h5q0-4-3-4t-3 4 6 2.5M92 114v-7q5-2 5 2v5M106 102v12q-6 1-6-3.5t6-3.5',
+        ),
+        // Somebody drew a wisp there in the morning, with a hat.
+        glow('#ffd98a', 70, 140, 22, 0.9),
+        line(
+          '#d98a2b',
+          1.5,
+          `${oval(70, 141, 8, 7.5)}M54 141h-4M90 141h-4M57 130l-3-2M83 130l3-2M58 151l-3 2M82 151l3 2`,
+        ),
+        line('#3d5aa8', 1.6, 'M60 133q10 3 20 0M64 133v-9h12v9'),
+        fill('#3d5aa8', 'M64 129h12v2.5H64z'),
+        fill('#5b3a2a', dot(67, 140, 1) + dot(73, 140, 1)),
+        line('#5b3a2a', 1.1, 'M67 143.5q3 2.5 6 0'),
+        // The pen.
+        put(
+          238,
+          128,
+          1.5,
+          tilt(
+            -38,
+            fade('#e6eefc', '#8fa8d8', 'M0 0C-12-20-10-52 6-74 16-50 14-20 4 0z'),
+            line('#5f7fb8', 0.9, 'M2 4C1-24 3-50 6-72'),
+            line('#8fa8d8', 0.8, 'M1-20l-7-6M2-34l-8-7M3-20l7-8M4-36l7-8'),
+            fill('#2b1c1a', 'M0 0h4L2 12z'),
+          ),
+        ),
+      ],
+      wisp(288, 30, 26),
+    ),
+
+  'What everybody knows': () =>
+    paint(
+      [
+        sky('#131c4a', '#d98f7a'),
+        stars(50, 33, 66),
+        glow('#ffd0a0', 206, 104, 200, 0.75, 40),
+        // The lamps come on, one valley after the next.
+        ['#5a5688', '#50507e', '#464a74', '#3c4368', '#333c5c'].map((colour, n) => {
+          const y = 86 + n * 9;
+          const roll = dice(n + 60);
+          return [
+            hills(y, 7, n * 1.7 + 4, colour, '#2c3454'),
+            Array.from({ length: 9 }, () => {
+              const x = round(90 + roll() * 230);
+              const at = round(y + 5 + roll() * 6);
+              return [
+                glow('#ffbf66', x, at, 5 + n * 1.6, 0.75),
+                fill('#fff0c0', dot(x, at, 0.7 + n * 0.2)),
+              ];
+            }),
+          ];
+        }),
+        fade('#3c5248', '#101a1e', 'M0 114C60 108 120 116 170 134s90 16 150 26H0z'),
+        put(96, 122, 0.9, tree('#24383a', '#4a6458')).slice(0, 0),
+        // The bench, warm on one side.
+        put(
+          84,
+          142,
+          1.25,
+          fade('#8a5b38', '#4a2d1c', 'M-42-14h84v4h-84zM-42-28h84v4h-84z'),
+          fill('#4a2d1c', 'M-38-30h3V2h-3zM35-30h3V2h-3z'),
+        ),
+        glow('#ffd98a', 60, 112, 66, 0.75),
+        put(
+          60,
+          142,
+          1.35,
+          person(
+            { ...LOOKS.child, hair: '#e6e0da', style: 'bun', long: true },
+            { sit: true, arm: 'M4-26q6 3 10 2' },
+          ),
+        ),
+        put(104, 142, 1.35, person(LOOKS.firstMaker, { sit: true, arm: 'M-4-26q-7 0-9-3' })),
+        put(
+          84,
+          106,
+          0.85,
+          fade('#7f9cd0', '#46536a', 'M-6-9H6c0 6-2 9-4 9h-4c-2 0-4-3-4-9z'),
+          line('#7f9cd0', 1.3, 'M6-7q5 0 3.5 3.5T4-2'),
+          line('#fff', 1.2, 'M-2-12q-3-4 0-7t0-7M2.5-12q-3-4 0-7t0-7', 0.5),
+        ),
+        put(24, 148, 0.42, openBook()),
+        grass(0, 230, 160, 10, '#0c1518', 5),
+      ],
+      wisp(60, 66, 24),
+      wisp(132, 84, 14),
+      wisp(28, 92, 14),
+    ),
+};

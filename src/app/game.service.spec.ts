@@ -215,9 +215,22 @@ describe('GameService', () => {
     expect(game.amounts().mana).toBeCloseTo(5 + 1_804 * 0.5);
     expect(game.amounts().plant1).toBe(180);
     expect(game.taskElapsed()).toBeCloseTo(4);
+  });
+
+  it('should only welcome the player back after an hour, but keep what a shorter break made', () => {
+    game.toggleTask(game.tasks[0]);
+    game.save();
+    reopenAfter(3_590_000);
+    expect(game.awayReport()).toBeNull();
+    expect(game.amounts().plant1).toBe(359);
+    expect(game.logEntries()[0].text).toBe('You were away for 59m.');
+
+    game.amounts.update((amounts) => ({ ...amounts, plant1: 0 })); // or the store would fill up
+    game.save();
+    reopenAfter(3_600_000);
     expect(game.awayReport()).toMatchObject({
-      seconds: 1_800,
-      materials: [{ name: 'Fey dew' }, { name: 'Herbs', gained: 180 }],
+      seconds: 3_600,
+      materials: [{ name: 'Fey dew' }, { name: 'Herbs', gained: game.amounts().plant1 }],
       task: { name: 'Forage herbs', stillWorking: true },
     });
   });
@@ -234,8 +247,15 @@ describe('GameService', () => {
     game.toggleTask(game.tasks[0]);
     hideFor(30_000);
     expect(game.awayReport()).toBeNull();
-    hideFor(600_000);
-    expect(game.awayReport()?.materials).toEqual([{ name: 'Herbs', gained: 60, full: false }]);
+    hideFor(1_800_000);
+    expect(game.awayReport()).toBeNull();
+    game.amounts.update((amounts) => ({ ...amounts, plant1: 0 })); // or the store would fill up
+    hideFor(3_600_000);
+    expect(game.awayReport()?.materials).toContainEqual({
+      name: 'Herbs',
+      gained: game.amounts().plant1,
+      full: false,
+    });
   });
 
   it('should say how long ago the work ran out', () => {

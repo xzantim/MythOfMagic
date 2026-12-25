@@ -12,7 +12,16 @@ import {
 import { GameService } from './game.service';
 import { ViewState } from './view-state';
 import { CIRCLES, Circle, TENTH_CIRCLE } from './waking.data';
-import { MIDDLE, OUTSIDE, STEP, WIDEST, widthOf } from './waking-circles';
+import {
+  LAMPS_AT,
+  LAMP_GLASS,
+  LAMP_SHAPE,
+  MIDDLE,
+  OUTSIDE,
+  STEP,
+  WIDEST,
+  widthOf,
+} from './waking-circles';
 import { LONGEST_NAME, WakingService } from './waking.service';
 
 /** The line is made of this many short pieces. The circle is closed once all of them are there. */
@@ -108,6 +117,17 @@ interface Spot {
       fill: #fff6d5;
       filter: drop-shadow(0 0 3px var(--accent));
     }
+    /* All five burn before the player can draw their circle. */
+    .lamp {
+      stroke: var(--accent);
+      stroke-width: 1.5;
+      fill: var(--surface);
+      filter: drop-shadow(0 0 4px var(--accent));
+    }
+    .glass {
+      stroke: none;
+      fill: #fff6d5;
+    }
     .closed .line {
       animation: close 1.4s ease-out;
     }
@@ -188,6 +208,14 @@ interface Spot {
               [attr.stroke-width]="width()"
             />
             <path class="line" [attr.d]="line()" [attr.stroke-width]="width() * 1.4" />
+            @if (isTenth()) {
+              @for (lamp of lamps; track $index) {
+                <g class="lamp" [attr.transform]="'translate(' + lamp.x + ' ' + lamp.y + ')'">
+                  <path [attr.d]="lampShape" />
+                  <path class="glass" [attr.d]="lampGlass" />
+                </g>
+              }
+            }
             @if (tip(); as at) {
               <circle class="tip" [attr.cx]="at.x" [attr.cy]="at.y" [attr.r]="width() * 1.3" />
             }
@@ -234,6 +262,9 @@ export class CircleDrawing {
 
   protected readonly middle = MIDDLE;
   protected readonly pieces = PIECES;
+  protected readonly lamps = LAMPS_AT;
+  protected readonly lampShape = LAMP_SHAPE;
+  protected readonly lampGlass = LAMP_GLASS;
   protected readonly longestName = LONGEST_NAME;
 
   /** Which circle this is, counted from 0 and from the outside in. It stays the same after the circle is closed. The tenth goes round the first one. */
@@ -258,7 +289,9 @@ export class CircleDrawing {
   /** The part of the picture that shows. It comes closer for the smaller circles, and shows all of them at the end. */
   private readonly half = computed(() => {
     const widest = Math.max(WIDEST, this.radius());
-    return this.closed() ? widest * 1.08 : this.radius() * 1.22;
+    // The lamps of the tenth circle need some room outside it.
+    if (this.closed()) return widest * (this.isTenth() ? 1.16 : 1.08);
+    return this.radius() * 1.22;
   });
   protected readonly box = computed(() => {
     const start = MIDDLE - this.half();

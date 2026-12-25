@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { BOOK_PAGES } from './book.data';
 import { CircleDrawing } from './circle-drawing';
 import { DivinityService } from './divinity.service';
-import { FULL_SCORE, LODGE } from './divinity.data';
+import { FULL_SCORE } from './divinity.data';
 import { DreamFighter } from './dream-fighter.service';
 import { DREAM_TEXTS } from './dream-texts.data';
 import { DreamWatch } from './dream-watch';
@@ -24,6 +24,7 @@ import { GameService } from './game.service';
 import { LAST_ENDING } from './last-ending.data';
 import { LastEnding } from './last-ending';
 import { SEALS } from './prestige.data';
+import { LODGE_OFFERS } from './lodge-things.data';
 import { PrestigeService } from './prestige.service';
 import { QUALITIES } from './qualities.data';
 import { SAVE_KEY } from './save.service';
@@ -188,7 +189,7 @@ describe('The tenth circle', () => {
     const plain = fighter.knownStrength(hive, {});
     const withLamps = fighter.knownStrength(FIRST_DREAM, {});
     expect(withLamps).toBeCloseTo(plain * (1 + LAMPS * LAMP_STRENGTH));
-    game.buyFromLodge(LODGE.find(({ id }) => id === 'lamp')!);
+    game.buyFromLodge(LODGE_OFFERS.find(({ id }) => id === 'lamp')!);
     expect(divinity.has('lamp')).toBe(true);
     expect(fighter.knownStrength(hive, {})).toBe(plain);
     expect(fighter.knownStrength(FIRST_DREAM, {})).toBeCloseTo(

@@ -41,7 +41,7 @@ export type Paint =
   | 'night'
   | 'shine'
   // The same colours, but for a line instead of a filled shape.
-  | `${'tint' | 'dark' | 'light' | 'bark' | 'steel' | 'iron' | 'leaf' | 'gold' | 'ink' | 'night'} line`;
+  | `${'tint' | 'dark' | 'light' | 'wood' | 'bark' | 'steel' | 'iron' | 'leaf' | 'gold' | 'paper' | 'ink' | 'night'} line`;
 
 /** One shape: its paint, and its outline in the language of SVG paths. */
 export type Part = [Paint, string];

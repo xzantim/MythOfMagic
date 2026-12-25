@@ -30,15 +30,9 @@ import { craftingXp, enchantingXp, xpFromBefore } from './crafting.data';
 import { CraftingData, CraftingService } from './crafting.service';
 import { DreamData, DreamService, Fight } from './dream.service';
 import { InterludeData, InterludeService } from './interlude.service';
-import {
-  BookProgress,
-  DEEP_SHELVES,
-  EXTRA_HANDS,
-  LodgeThing,
-  grown,
-  scoreOf,
-} from './divinity.data';
+import { BookProgress, DEEP_SHELVES, EXTRA_HANDS, grown, scoreOf } from './divinity.data';
 import { DivinityData, DivinityService } from './divinity.service';
+import type { LodgeOffer } from './lodge-things.data';
 import { DREAMS, DREAM_BOTTLES, isValleyDream, keepsakeText } from './dreams.data';
 import { FeedbackService } from './feedback.service';
 import { FestivalData, FestivalService } from './festival.service';
@@ -1224,7 +1218,7 @@ export class GameService {
   }
 
   /** Buys something in the lodge. */
-  buyFromLodge(thing: LodgeThing): void {
+  buyFromLodge(thing: LodgeOffer): void {
     if (!this.divinity.buy(thing)) return;
     this.prestige.useLodge();
     this.divinity.drawGifts(this.prestige.seals());

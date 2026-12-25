@@ -1,11 +1,16 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { About } from './about';
-import { FULL_SCORE, LODGE, SCORE_LINES, counted, scoreOf } from './divinity.data';
+import { FULL_SCORE, SCORE_LINES, counted, scoreOf } from './divinity.data';
 import { DivinityService } from './divinity.service';
 import { GameService } from './game.service';
+import { DIVINITY, LODGE_DRAWINGS, SCORE_DRAWINGS, pastBook } from './lodge-drawings.data';
+import { lodgePainting, lodgeRoom, passingOn } from './lodge-paintings.data';
 import { lodgeText } from './lodge-texts.data';
+import { LODGE_OFFERS } from './lodge-things.data';
+import { PaintingComponent } from './painting';
 import { PictureComponent } from './picture';
 import { Price } from './price';
+import { ScoreWheel } from './score-wheel';
 import { SealGiftChoice, SealGifts } from './seal-gifts';
 import { ViewState } from './view-state';
 import { WakingService } from './waking.service';
@@ -15,7 +20,15 @@ import { WakingService } from './waking.service';
  * divinity that they get for it.
  */
 @Component({
-  imports: [About, PictureComponent, Price, SealGiftChoice, SealGifts],
+  imports: [
+    About,
+    PaintingComponent,
+    PictureComponent,
+    Price,
+    ScoreWheel,
+    SealGiftChoice,
+    SealGifts,
+  ],
   selector: 'app-lodge',
   styles: `
     p {
@@ -60,10 +73,71 @@ import { WakingService } from './waking.service';
     .score .points {
       flex: none;
     }
-    progress {
-      width: 100%;
+    .score app-picture {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+    .score .fact {
+      align-items: center;
+    }
+    .score .fact > :nth-child(2) {
+      flex: 1;
+    }
+    app-score-wheel {
+      margin: 0 auto 1rem;
+    }
+    app-painting {
+      border-radius: 8px;
+      box-shadow:
+        inset 0 0 0 1px #ffffff1f,
+        0 4px 14px #00000066;
+    }
+    article app-painting,
+    .passing {
+      margin-bottom: 1rem;
+      animation: appear 1.2s ease-out;
+    }
+    .passing {
       max-width: 38rem;
-      margin-bottom: 0.75rem;
+    }
+    .room {
+      max-width: 48rem;
+      margin-bottom: 1rem;
+    }
+    @keyframes appear {
+      from {
+        opacity: 0;
+      }
+    }
+    .divinity {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .divinity app-picture {
+      width: 2rem;
+      height: 2rem;
+      filter: drop-shadow(0 0 6px #f4bd5880);
+    }
+    .cards .well {
+      width: 4rem;
+      height: 4rem;
+    }
+    /* A light for every rank, and one that is lit for every rank the player has. */
+    .ranks {
+      display: flex;
+      gap: 0.3125rem;
+      margin-top: 0.375rem;
+    }
+    .ranks i {
+      flex: 0 1 1rem;
+      height: 0.375rem;
+      border-radius: 1rem;
+      background: var(--line);
+    }
+    .ranks .lit {
+      background: var(--accent);
+      box-shadow: 0 0 5px #f4bd5899;
     }
     .compare {
       display: grid;
@@ -84,10 +158,29 @@ import { WakingService } from './waking.service';
       margin-top: auto;
       color: var(--bonus);
     }
-    ol {
+    .books {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+      gap: 0.5rem;
       margin: 0;
-      padding-left: 1.5rem;
-      line-height: 1.6;
+      padding: 0;
+      list-style: none;
+    }
+    .books li {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      min-width: 0;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow-wrap: anywhere;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      app-painting {
+        animation: none !important;
+      }
     }
   `,
   template: `
@@ -107,6 +200,9 @@ import { WakingService } from './waking.service';
     <div class="halves">
       <div>
         <article class="page framed">
+          @for (painting of [painting()]; track painting) {
+            <app-painting [of]="painting" />
+          }
           <h3>{{ page().title }}</h3>
           @for (paragraph of page().text; track $index) {
             <p>{{ paragraph }}</p>
@@ -115,10 +211,11 @@ import { WakingService } from './waking.service';
       </div>
       <div>
         <h2>This book: {{ score() }} of {{ full }}</h2>
-        <progress aria-label="This book" [value]="score()" [max]="full"></progress>
+        <app-score-wheel [lines]="lines()" />
         <ul class="score">
           @for (line of lines(); track line.id) {
             <li class="fact" [class.done]="line.have === line.most">
+              <app-picture [of]="line.drawing" />
               <span
                 >{{ line.name
                 }}{{ line.most > 1 ? ': ' + line.have + ' of ' + line.most : '' }}</span
@@ -144,6 +241,7 @@ import { WakingService } from './waking.service';
             </button>
           </div>
         } @else {
+          <app-painting class="passing" [of]="passing" />
           <p>
             This goes back further than a rewrite does, to the day you found the book. The Waking is
             at the end again, and you’ll get there faster than last time.
@@ -190,7 +288,8 @@ import { WakingService } from './waking.service';
       </div>
     </div>
 
-    <h2>Your divinity: {{ divinity.left() }}</h2>
+    <h2 class="divinity"><app-picture [of]="emblem" />Your divinity: {{ divinity.left() }}</h2>
+    <app-painting class="room" [of]="room()" />
     @if (divinity.isLater()) {
       <p class="hint">
         What you choose here works until you pass this book on. Then you get all of your divinity
@@ -211,7 +310,7 @@ import { WakingService } from './waking.service';
           (click)="game.buyFromLodge(each.thing)"
         >
           <span class="card-top">
-            <app-picture class="well" [of]="each.thing.picture" />
+            <app-picture class="well" [of]="each.drawing" />
             <span class="card-name">{{ each.thing.name }}</span>
           </span>
           <span>{{ each.thing.text }}</span>
@@ -220,6 +319,11 @@ import { WakingService } from './waking.service';
             <span>{{ each.thing.gives }}</span>
             @if (each.thing.costs.length > 1) {
               <span class="now">Rank {{ each.rank }} of {{ each.thing.costs.length }}</span>
+              <span class="ranks" aria-hidden="true">
+                @for (cost of each.thing.costs; track cost) {
+                  <i [class.lit]="$index < each.rank"></i>
+                }
+              </span>
             }
           </span>
           @if (each.cost !== null) {
@@ -240,9 +344,13 @@ import { WakingService } from './waking.service';
       <app-seal-gifts />
       <h2>Your earlier books</h2>
       <p class="bonus">+{{ xpBonus() }}% skill XP, because you’ve done all this before</p>
-      <ol>
+      <!-- Safari doesn't call a list without numbers a list, unless it has the role. -->
+      <ol class="books" role="list">
         @for (book of divinity.past(); track $index) {
-          <li>{{ book.name || 'No name in the last circle' }}: {{ book.score }} divinity</li>
+          <li>
+            <app-picture [of]="cover($index)" />
+            <span>{{ book.name || 'No name in the last circle' }}: {{ book.score }} divinity</span>
+          </li>
         }
       </ol>
     }
@@ -257,17 +365,30 @@ export class Lodge {
 
   /** True after the first tap, so that one stray tap can't end the book. */
   protected readonly confirming = signal(false);
+  protected readonly emblem = DIVINITY;
+  protected readonly cover = pastBook;
+  protected readonly passing = passingOn();
+  protected readonly painting = computed(() => lodgePainting(this.divinity.past().length));
+  /** One of the player on a chair for each book, and everything that they have chosen. */
+  protected readonly room = computed(() =>
+    lodgeRoom(this.divinity.past().length + 1, this.divinity.lodge()),
+  );
   protected readonly page = computed(() => lodgeText(this.divinity.past().length));
   protected readonly score = computed(() => scoreOf(this.game.bookProgress()));
   protected readonly lines = computed(() => {
     const progress = this.game.bookProgress();
-    return SCORE_LINES.map((line) => ({ ...line, have: counted(line, progress) }));
+    return SCORE_LINES.map((line) => ({
+      ...line,
+      have: counted(line, progress),
+      drawing: SCORE_DRAWINGS[line.id],
+    }));
   });
   protected readonly things = computed(() =>
-    LODGE.map((thing) => {
+    LODGE_OFFERS.map((thing) => {
       const rank = this.divinity.lodge()[thing.id];
       return {
         thing,
+        drawing: LODGE_DRAWINGS[thing.id],
         rank,
         cost: this.divinity.cost(thing),
       };

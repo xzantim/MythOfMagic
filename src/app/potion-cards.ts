@@ -6,6 +6,7 @@ import { GameService } from './game.service';
 import { POTIONS, POTION_USES, Potion, PotionUse, potionBonus } from './potions.data';
 import { PotionService } from './potion.service';
 import { PrestigeService } from './prestige.service';
+import { QuietPlaceComponent } from './quiet-place';
 import { Switch } from './switch';
 import { TimePipe } from './time.pipe';
 import { Batch, ViewState } from './view-state';
@@ -13,7 +14,7 @@ import { PictureComponent } from './picture';
 
 /** The Potions area of the Magic tab: what is working now, and what the player could use. */
 @Component({
-  imports: [AmountPipe, PercentPipe, PictureComponent, Switch, TimePipe],
+  imports: [AmountPipe, PercentPipe, PictureComponent, QuietPlaceComponent, Switch, TimePipe],
   selector: 'app-potion-cards',
   styles: `
     /* A shelf with a place for each kind of potion. */
@@ -165,6 +166,7 @@ import { PictureComponent } from './picture';
       }
     </ul>
     @if (inStock().length === 0) {
+      <app-quiet-place of="potions" />
       <p class="hint">
         You have no potions. You can brew some under Alchemy on the Processing tab.
       </p>

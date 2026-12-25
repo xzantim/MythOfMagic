@@ -9,13 +9,14 @@ import { endlessText } from './endless-texts.data';
 import { QUEST_TEXTS, QuestText } from './quest-texts.data';
 import { QUESTS, QuestService, questOf } from './quest.service';
 import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
+import { QuietPlaceComponent } from './quiet-place';
 
 /**
  * The quests that the player is on, and the ones that they can take on, on the Explore tab. The
  * words that come with it are a big file, so Explore only loads this inside @defer.
  */
 @Component({
-  imports: [About, AmountPipe, Portrait, QuestNeeds],
+  imports: [About, AmountPipe, Portrait, QuestNeeds, QuietPlaceComponent],
   selector: 'app-quest-board',
   styles: `
     :host {
@@ -112,6 +113,7 @@ import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
   template: `
     <h2>Quests</h2>
     @if (!planner.isOpen()) {
+      <app-quiet-place of="quests" />
       <p class="hint">
         Nobody has asked you for anything yet. Put up your first building, on the Buildings tab, and
         word will get round.

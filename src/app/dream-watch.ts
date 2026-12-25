@@ -30,6 +30,7 @@ import { WORDS } from './game.data';
 import { OutfitService } from './outfit.service';
 import { PictureComponent } from './picture';
 import { PictureId } from './pictures.data';
+import { QuietPlaceComponent } from './quiet-place';
 import { WakingService } from './waking.service';
 
 /** What each thing to bring is called, and what the player calls it when it helps. */
@@ -50,7 +51,7 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
 
 /** The Dreams area of the Explore tab: getting ready for a bad dream, the fight, and the keepsakes. */
 @Component({
-  imports: [About, AmountPipe, DreamStage, PercentPipe, PictureComponent],
+  imports: [About, AmountPipe, DreamStage, PercentPipe, PictureComponent, QuietPlaceComponent],
   selector: 'app-dream-watch',
   styles: `
     :host {
@@ -442,6 +443,9 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
             </div>
           } @else if (dreams.beaten().length === total) {
             <p>You’ve seen off all of them. They may be back once you’ve performed the Waking.</p>
+          }
+          @if (!dreams.isAwake()) {
+            <app-quiet-place of="dreams" />
           }
           @if (dreams.beaten().length < total) {
             <p class="hint">

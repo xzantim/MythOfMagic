@@ -35,6 +35,8 @@ export type DreamMood = 'calm' | 'coming' | 'open' | 'gone';
       box-shadow:
         inset 0 0 0 1px #ffffff1f,
         0 4px 14px #00000066;
+      /* Inside the edge, and over the picture. */
+      outline-offset: -3px;
       overflow: hidden;
       transition: box-shadow 0.3s;
     }
@@ -106,17 +108,15 @@ export type DreamMood = 'calm' | 'coming' | 'open' | 'gone';
       scale: 1;
     }
     :host(.coming) {
-      box-shadow:
-        inset 0 0 0 3px var(--warning),
-        0 0 1.25rem #ffa08a66;
+      outline: 3px solid var(--warning);
+      box-shadow: 0 0 1.25rem #ffa08a66;
     }
     :host(.coming) .dream {
       scale: 1.2;
     }
     :host(.open) {
-      box-shadow:
-        inset 0 0 0 3px var(--bonus),
-        0 0 1.25rem #8fe3c44d;
+      outline: 3px solid var(--bonus);
+      box-shadow: 0 0 1.25rem #8fe3c44d;
     }
     :host(.open) .dream {
       rotate: -14deg;
@@ -133,6 +133,11 @@ export type DreamMood = 'calm' | 'coming' | 'open' | 'gone';
     @media (max-height: 760px) {
       :host {
         --scene-height: 7rem;
+      }
+    }
+    @media (max-height: 680px) {
+      :host {
+        --scene-height: 5.25rem;
       }
     }
     @media (prefers-reduced-motion: reduce) {

@@ -73,8 +73,17 @@ const PLACES = [4, 13, 24, 33, 45, 54, 63, 72, 84, 95].map((left, index) => ({
       position: absolute;
       top: 0;
       left: 0;
-      width: 100%;
+      width: 160%;
       height: 1.5rem;
+      /* Smaller than it is drawn, so that it hangs over the title and not across it. */
+      transform: scale(0.625);
+      transform-origin: 0 0;
+    }
+    @media (min-width: 901px) {
+      .string {
+        width: 125%;
+        transform: scale(0.8);
+      }
     }
     .air {
       position: absolute;

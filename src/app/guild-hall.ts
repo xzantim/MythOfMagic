@@ -24,6 +24,7 @@ import { Portrait } from './portrait';
 import { GUILD_PORTRAITS, portraitOf } from './portraits.data';
 import { QuestNeeds } from './quest-needs';
 import { boonText } from './quests.data';
+import { QuietPlaceComponent } from './quiet-place';
 import { TITLES } from './titles.data';
 import { TitleService } from './title.service';
 
@@ -42,7 +43,7 @@ interface PartLine {
  * line. The words are a big file, so Explore only loads this inside @defer.
  */
 @Component({
-  imports: [GuildCrest, LostTextView, PictureComponent, Portrait, QuestNeeds],
+  imports: [GuildCrest, LostTextView, PictureComponent, Portrait, QuestNeeds, QuietPlaceComponent],
   selector: 'app-guild-hall',
   styles: `
     :host {
@@ -163,6 +164,7 @@ interface PartLine {
   template: `
     <h2>Guilds</h2>
     @if (!planner.isOpen()) {
+      <app-quiet-place of="guilds" />
       <p class="hint" data-tour="guilds-closed">
         The guilds haven’t heard about you yet. They will once your seven skills have
         {{ firstLevel }} levels between them. You have {{ planner.totalLevel() }}.

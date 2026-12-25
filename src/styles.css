@@ -61,6 +61,8 @@
   /* A thin gold line with a small diamond in each hollow corner, like the edge of a page in an old
      book. The browser stretches the sides to fit: see .framed. */
   --frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' fill='none' stroke='%23f4bd58'%3E%3Cpath stroke-opacity='.45' d='M15 1.5h30a13.5 13.5 0 0 0 13.5 13.5v30a13.5 13.5 0 0 0-13.5 13.5h-30a13.5 13.5 0 0 0-13.5-13.5v-30a13.5 13.5 0 0 0 13.5-13.5z'/%3E%3Cpath stroke='none' fill='%23f4bd58' fill-opacity='.8' d='M5.5 2.5l3 3-3 3-3-3zM54.5 2.5l3 3-3 3-3-3zM5.5 51.5l3 3-3 3-3-3zM54.5 51.5l3 3-3 3-3-3z'/%3E%3C/svg%3E");
+  --arrow-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23f4bd58' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+  --arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23f4bd58' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 2l4 4-4 4'/%3E%3C/svg%3E");
   --diamond: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath fill='%23f4bd58' d='M4.5 0L9 4.5 4.5 9 0 4.5z'/%3E%3C/svg%3E");
   /* Tells the browser to draw its own parts, such as the select list, in dark colours. */
   color-scheme: dark;
@@ -618,13 +620,33 @@ progress::-moz-progress-bar {
 
 select {
   min-height: 44px;
-  padding: 0.5rem;
+  padding: 0.5rem 2rem 0.5rem 0.75rem;
   border: 1px solid var(--edge);
   border-radius: var(--radius);
-  background: var(--raised);
+  background:
+    var(--arrow-down) no-repeat right 0.75rem center / 0.75rem,
+    linear-gradient(#ffffff12, transparent 60%),
+    var(--raised);
   box-shadow: var(--lift);
   color: inherit;
   font: inherit;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  appearance: none;
+}
+
+/* The list that opens can't have a gradient behind it. */
+option {
+  background: var(--night-raised);
+  color: var(--text);
+}
+
+/* A small gold arrow instead of the browser's own triangle. It points down once it is open. */
+summary {
+  list-style-image: var(--arrow-right);
+}
+details[open] > summary {
+  list-style-image: var(--arrow-down);
 }
 
 .card.active:enabled {

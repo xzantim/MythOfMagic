@@ -8,6 +8,7 @@ import { FESTIVALS, Festival, nextStart } from './festivals.data';
 import { PictureComponent } from './picture';
 import { PrestigeService } from './prestige.service';
 import { QuestNeeds } from './quest-needs';
+import { QuietPlaceComponent } from './quiet-place';
 import { TimePipe } from './time.pipe';
 
 /**
@@ -15,7 +16,7 @@ import { TimePipe } from './time.pipe';
  * and the whole year. Explore only loads this, with all the words, when the player opens it.
  */
 @Component({
-  imports: [DatePipe, FestivalScene, PictureComponent, QuestNeeds, TimePipe],
+  imports: [DatePipe, FestivalScene, PictureComponent, QuestNeeds, QuietPlaceComponent, TimePipe],
   selector: 'app-festival-ground',
   styles: `
     :host {
@@ -128,6 +129,7 @@ import { TimePipe } from './time.pipe';
   `,
   template: `
     @if (!planner.isOpen()) {
+      <app-quiet-place of="festival" />
       <h2>Festival</h2>
       <p class="hint">
         The nine valleys celebrate five times a year. You’ll be invited once people know you, so put

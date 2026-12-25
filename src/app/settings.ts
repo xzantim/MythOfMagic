@@ -1,8 +1,10 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { AboutGame } from './about-game';
 import { BackupService } from './backup.service';
 import { GameService } from './game.service';
 import { InstallService } from './install.service';
+import { unpack } from './pack';
 import { SaveCopy, SaveService } from './save.service';
 import { SoundService } from './sound.service';
 import { Switch } from './switch';
@@ -18,7 +20,7 @@ import {
 
 /** The Settings tab. Angular creates it when the tab opens and destroys it when the tab closes. */
 @Component({
-  imports: [DatePipe, Switch],
+  imports: [AboutGame, DatePipe, Switch],
   selector: 'app-settings',
   styleUrl: './settings.css',
   templateUrl: './settings.html',
@@ -89,7 +91,7 @@ export class Settings {
   protected async pick(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
     this.message.set('');
-    this.picked.set(file ? { name: file.name, text: await file.text() } : null);
+    this.picked.set(file ? { name: file.name, text: await unpack(await file.text()) } : null);
     input.value = ''; // so that picking the same file again still counts as a change
   }
 

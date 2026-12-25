@@ -73,8 +73,19 @@ Good places to start:
 - `game.data.ts` has the materials, tasks, upgrades and buildings.
 - `game.service.ts` is the heart of the game. It keeps the amounts and moves time forward.
 - `app.ts` and `app.html` are the frame around every screen: the title, the tabs and the log.
-- `story.data.ts` has the chapters. It gives the ending away.
+- `story.data.ts` has the chapters and what finishes them, and `chapter-texts.data.ts` has their
+  words. They give the ending away.
 - `src/styles.css` has the colours and everything that all screens share.
+
+## Feedback from testers
+
+The **Feedback** button sends a note to the maker of the game by email, through
+[Web3Forms](https://web3forms.com). If you publish a copy of your own, put your own access key in
+`tester-note.service.ts`, or your players’ notes will come here.
+
+A tester can add their save to a note. It’s the long text after “Save”, which starts with `packed:`.
+Put it in a `.txt` file and choose **Load a backup** under **Settings**. That replaces your own game,
+so make a backup first.
 
 ## How a change goes live
 
@@ -87,6 +98,16 @@ Good places to start:
 
 Players who have been here before start with the copy on their own device. The game fetches the new
 version in the background, says so at the top, and uses it from the next start.
+
+### A new version number
+
+Not every change needs one. When there’s something to tell the players:
+
+1. Raise `VERSION` in `src/app/version.ts`, and put the same number in `package.json`.
+2. Add what’s new at the top of the list in `src/app/releases.data.ts`.
+
+A test checks that the three agree. Players who had an older version get a line at the top of the
+game that leads to the news. Settings also shows which commit the game was built from.
 
 ## Licence
 

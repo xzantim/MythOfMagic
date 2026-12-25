@@ -127,8 +127,9 @@ export class Cost {
     for (const { id, amount } of this.all()) {
       const missing = amount - this.game.amounts()[id];
       if (missing <= 0) continue;
-      if (this.game.rate(id) <= 0 || amount > this.game.caps()[id]) return null;
-      longest = Math.max(longest, missing / this.game.rate(id));
+      const balance = this.game.balance(id);
+      if (balance <= 0 || amount > this.game.caps()[id]) return null;
+      longest = Math.max(longest, missing / balance);
     }
     return longest > 0 && longest < LONGEST_WAIT ? longest : null;
   });

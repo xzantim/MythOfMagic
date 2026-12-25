@@ -196,8 +196,8 @@ export function readChoice(choice: QueueLoops): { loops: number | null; untilFul
               Repeat the queue: {{ game.repeatQueue() ? 'on' : 'off' }}
             </button>
             <p class="hint">
-              {{ game.linedUp().length }} of {{ game.queuePlaces() }} places used. A task also ends
-              when you run out of materials for it, and then the next one starts.
+              {{ game.linedUp().length }} of {{ game.queuePlaces() }} places used. If you run out of
+              materials for a task, the rest of it waits here and the next one starts.
             </p>
           </div>
         }

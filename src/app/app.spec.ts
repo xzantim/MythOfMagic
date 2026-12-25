@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { GameService } from './game.service';
+import { PrestigeService } from './prestige.service';
+import { TapGuard } from './tap-guard';
 import { TotalsService } from './totals.service';
 import { VIEW_KEY, ViewState } from './view-state';
 
@@ -198,6 +200,55 @@ describe('App', () => {
     dialog().querySelector<HTMLButtonElement>('.end button')!.click();
     await fixture.whenStable();
     expect(dialog().textContent!.trim()).toBe('');
+  });
+
+  it('should not let a double tap undo itself', async () => {
+    const fixture = TestBed.createComponent(App);
+    const game = TestBed.inject(GameService);
+    const page = fixture.nativeElement as HTMLElement;
+    TestBed.inject(ViewState).activeTab.set('Gather');
+    await fixture.whenStable();
+    const card = page.querySelector<HTMLButtonElement>('[data-tour="gather.plant1"]')!;
+    card.click();
+    card.click();
+    expect(game.activeTask()?.id).toBe('gather.plant1');
+    await fixture.whenStable();
+    // Stop turns into a button that starts the task again, in the same place.
+    const button = () => page.querySelector<HTMLButtonElement>('app-active-task button')!;
+    button().click();
+    await fixture.whenStable();
+    expect(button().textContent).toContain('again');
+    button().click();
+    expect(game.activeTask()).toBe(null);
+  });
+
+  it('should tell a double tap from two taps', () => {
+    const guard = new TapGuard();
+    const at = (timeStamp: number) => ({ timeStamp }) as Event;
+    expect(guard.isDouble(at(0), 'a')).toBe(false);
+    expect(guard.isDouble(at(200), 'a')).toBe(true);
+    expect(guard.isDouble(at(250), 'b')).toBe(false); // something else
+    expect(guard.isDouble(at(1_000), 'b')).toBe(false);
+  });
+
+  it('should only put one task on the side, and then start tasks as usual', async () => {
+    const fixture = TestBed.createComponent(App);
+    const game = TestBed.inject(GameService);
+    const view = TestBed.inject(ViewState);
+    const page = fixture.nativeElement as HTMLElement;
+    TestBed.inject(PrestigeService).seals.set(1);
+    view.activeTab.set('Gather');
+    await fixture.whenStable();
+    page.querySelector<HTMLButtonElement>('[data-tour="side"]')!.click();
+    await fixture.whenStable();
+    page.querySelector<HTMLButtonElement>('[data-tour="gather.plant1"]')!.click();
+    expect(game.sideTasks().map(({ id }) => id)).toEqual(['gather.plant1']);
+    expect(game.activeTask()).toBe(null);
+    view.family.set('wood');
+    await fixture.whenStable();
+    page.querySelector<HTMLButtonElement>('[data-tour="gather.log1"]')!.click();
+    expect(game.activeTask()?.id).toBe('gather.log1');
+    expect(game.sideTasks().map(({ id }) => id)).toEqual(['gather.plant1']);
   });
 
   it('should ignore a damaged view', async () => {

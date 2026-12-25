@@ -1,5 +1,5 @@
 import { Component, booleanAttribute, computed, inject, input } from '@angular/core';
-import { AmountPipe } from './amount.pipe';
+import { AmountPipe, formatRate } from './amount.pipe';
 import { ExamineService } from './examine.service';
 import { Flash } from './flash';
 import { FAMILIES, RESOURCES, Resource, ResourceId } from './game.data';
@@ -49,14 +49,14 @@ const GROUPS = [...FAMILIES, { id: 'rare' as const, name: 'Rare' }].map(({ id, n
         <app-picture of="mana" />
         <span class="have">
           <strong>{{ floor(game.amounts().mana) | amount }}</strong>
-          <span class="cap"> / {{ game.caps().mana | amount }}</span>
+          <span class="cap"> / {{ game.caps().mana | amount: 'short' }}</span>
         </span>
         <span class="rate">
-          Mana
+          <span class="label">Mana&ngsp;</span>
           @if (game.isFull('mana')) {
             <span class="risky">full</span>
           } @else {
-            +{{ game.rate('mana') | amount }}/s
+            {{ formatRate(game.balance('mana')) }}
           }
         </span>
         <progress
@@ -81,7 +81,7 @@ const GROUPS = [...FAMILIES, { id: 'rare' as const, name: 'Rare' }].map(({ id, n
               {{ group.name }}
             </span>
             <span class="total" [class.risky]="group.full">
-              {{ group.total | amount }}
+              {{ group.total | amount: 'short' }}
               @if (group.full) {
                 <span class="full"> (full)</span>
               }
@@ -119,6 +119,7 @@ const GROUPS = [...FAMILIES, { id: 'rare' as const, name: 'Rare' }].map(({ id, n
 export class Inventory {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
+  protected readonly formatRate = formatRate;
   protected readonly examine = inject(ExamineService);
   /** Whether to take as little room as possible, for phones. */
   readonly compact = input(false, { transform: booleanAttribute });

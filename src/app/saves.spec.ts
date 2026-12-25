@@ -70,6 +70,41 @@ describe('Protecting the save', () => {
     vi.restoreAllMocks();
   });
 
+  it('should not write over a game that began in another tab after this one opened', () => {
+    // This tab was in the background from the start, so it hasn't read or written a save yet.
+    game.save();
+    const save = JSON.parse(localStorage.getItem(SAVE_KEY)!);
+    localStorage.clear();
+    start();
+    localStorage.setItem(
+      SAVE_KEY,
+      JSON.stringify({ ...save, amounts: { ...save.amounts, mana: 900 } }),
+    );
+    vi.advanceTimersByTime(11_000);
+    expect(mana()).toBeGreaterThanOrEqual(900);
+    expect(JSON.parse(localStorage.getItem(SAVE_KEY)!).amounts.mana).toBeGreaterThanOrEqual(900);
+  });
+
+  it('should warn on every tab when the browser refuses to save', () => {
+    TestBed.inject(ViewState).sound.set('off');
+    const { fixture, page, tap } = show(Notices);
+    expect(page.textContent!.trim()).toBe('');
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    game.save();
+    fixture.detectChanges();
+    expect(page.textContent).toContain('isn’t saving your game');
+    setItem.mockRestore();
+    game.save();
+    fixture.detectChanges();
+    expect(page.textContent!.trim()).toBe(''); // there is room again
+    game.saveFailed.set(true);
+    fixture.detectChanges();
+    tap('I know');
+    expect(page.textContent!.trim()).toBe('');
+  });
+
   describe('earlier copies', () => {
     it('should put the game aside once on each day, as it was before', () => {
       setMana(10);

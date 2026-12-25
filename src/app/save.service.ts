@@ -34,7 +34,8 @@ export class SaveService {
   isChangedElsewhere(): boolean {
     try {
       const saved = localStorage.getItem(SAVE_KEY);
-      return saved !== null && this.known !== null && saved !== this.known;
+      // `known` is null in a tab that opened before there was a save. One that is there now isn't its own.
+      return saved !== null && saved !== this.known;
     } catch {
       return false;
     }

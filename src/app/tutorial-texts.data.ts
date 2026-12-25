@@ -231,7 +231,7 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
     title: 'Change your queue',
     text: [
       'Tap the line to open the list. You can choose how many times to do each task, take one out, or have the whole queue repeat.',
-      'If you choose “until full”, the task ends when its store is full. Any task also ends when you run out of materials for it.',
+      'If you choose “until full”, the task ends when its store is full. If you run out of materials for a task, the rest of it waits in the queue until you have more.',
     ],
   },
   queuePause: {

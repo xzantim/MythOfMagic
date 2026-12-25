@@ -1030,6 +1030,78 @@ describe('GameService', () => {
     expect(game.activeTask()?.id).toBe('gather.log1');
   });
 
+  it('should do everything that the player lined up, however slowly the materials come in', () => {
+    vi.mocked(Math.random).mockReturnValue(0.5); // no loop fails
+    give({ mana: 1e6 });
+    game.toggleTask(task('gather.log1'));
+    game.addToQueue(task('process.log1'), 20); // more than there are logs for
+    vi.advanceTimersByTime(60_000);
+    while (game.activeTask()?.id !== 'gather.log1') vi.advanceTimersByTime(1_000);
+    expect(totals().processed).toBeGreaterThan(0);
+    const rest = game.queue()[0];
+    expect(rest.taskId).toBe('process.log1');
+    expect(rest.loops).toBeGreaterThan(0);
+    expect(rest.loops).toBeLessThan(20);
+    expect(game.activeTask()?.id).toBe('gather.log1');
+
+    game.save();
+    reopenAfter(3_600_000);
+    expect(game.linedUp()).toEqual([]);
+    expect(totals().processed).toBeGreaterThan(16); // now and then a loop of the 20 fails
+    expect(game.activeTask()?.id).toBe('gather.log1');
+  });
+
+  it('should let the rest of a task wait at the front of the queue, and others go first', () => {
+    give({ log1: 4, mana: 1e6 });
+    game.addToQueue(task('process.log1'), 10); // enough for 2
+    game.addToQueue(task('gather.ore1'), 3);
+    vi.advanceTimersByTime(15_000);
+    expect(game.activeTask()?.id).toBe('gather.ore1');
+    expect(game.queue()).toEqual([{ taskId: 'process.log1', loops: 8 }]);
+    vi.advanceTimersByTime(60_000);
+    expect(game.activeTask()).toBe(null);
+    give({ log1: 2 });
+    vi.advanceTimersByTime(200);
+    expect(game.activeTask()?.id).toBe('process.log1');
+    expect(game.loopsLeft()).toBe(8);
+  });
+
+  it('should not bring back a task without a limit that ran out of materials', () => {
+    give({ log1: 2, mana: 1e6 });
+    game.toggleTask(task('process.log1'));
+    vi.advanceTimersByTime(10_000);
+    expect(game.activeTask()).toBe(null);
+    expect(game.queue()).toEqual([]);
+  });
+
+  it('should go on filling a store after the materials have run out, until it is full', () => {
+    vi.mocked(Math.random).mockReturnValue(0.5); // no loop fails
+    give({ log1: 2, plank1: 398, mana: 1e6 });
+    game.addToQueue(task('process.log1'), null, true);
+    vi.advanceTimersByTime(10_000);
+    expect(game.queue()).toEqual([{ taskId: 'process.log1', loops: null, untilFull: true }]);
+    give({ log1: 200 });
+    vi.advanceTimersByTime(60_000);
+    expect(game.isFull('plank1')).toBe(true);
+    expect(game.activeTask()).toBe(null);
+    expect(game.queue()).toEqual([]);
+  });
+
+  it('should take what the tasks use off what comes in', () => {
+    give({ log1: 100, mana: 1_000 });
+    const { cost } = task('process.log1');
+    const saw = task('process.log1');
+    game.toggleTask(saw);
+    expect(game.balance('mana')).toBeCloseTo(-cost!.mana! / game.loopSeconds(saw));
+    expect(game.balance('log1')).toBeCloseTo(-cost!.log1! / game.loopSeconds(saw));
+    expect(game.balance('plank1')).toBeCloseTo(game.rate('plank1'));
+    const before = game.amounts().mana;
+    vi.advanceTimersByTime(40_000);
+    expect((game.amounts().mana - before) / 40).toBeCloseTo(game.balance('mana'), 0);
+    game.toggleTask(saw);
+    expect(game.balance('mana')).toBe(0);
+  });
+
   it('should change a task in the queue, and free the stuck queue of an older save', () => {
     openSave({
       version: 5,

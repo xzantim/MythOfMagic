@@ -1,10 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { BackupService } from './backup.service';
+import { GameService } from './game.service';
 import { TutorialService } from './tutorial.service';
 import { UpdateService } from './update.service';
 import { ViewState } from './view-state';
 
-/** A line above the page that says there's a new version, or that it's time for a backup. */
+/** A line above the page if the game can't be saved, there's a new version, or it's time for a backup. */
 @Component({
   selector: 'app-notices',
   styles: `
@@ -23,7 +24,16 @@ import { ViewState } from './view-state';
     }
   `,
   template: `
-    @if (updates.isReady() && !isLater()) {
+    @if (game.saveFailed() && !knowsRisk()) {
+      <div role="alert">
+        <p>
+          This browser isn’t saving your game, so you’ll lose your progress when you close the page.
+          Its storage may be full or blocked. Download a backup before you go.
+        </p>
+        <button type="button" (click)="backups.download()">Download a backup</button>
+        <button type="button" (click)="knowsRisk.set(true)">I know</button>
+      </div>
+    } @else if (updates.isReady() && !isLater()) {
       <div role="status">
         <p>There’s a new version of the game. Your progress stays as it is.</p>
         <button type="button" (click)="updates.reload()">Start the new version</button>
@@ -54,6 +64,7 @@ import { ViewState } from './view-state';
   `,
 })
 export class Notices {
+  protected readonly game = inject(GameService);
   protected readonly updates = inject(UpdateService);
   protected readonly backups = inject(BackupService);
   protected readonly view = inject(ViewState);
@@ -65,4 +76,6 @@ export class Notices {
   protected readonly canSend = this.backups.canSend();
   /** Closing the game and opening it again gives the player the new version too. */
   protected readonly isLater = signal(false);
+  /** Whether the player has read that the game isn't being saved. */
+  protected readonly knowsRisk = signal(false);
 }

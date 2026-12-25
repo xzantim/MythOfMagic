@@ -11,6 +11,8 @@ export interface DeedState {
   spellsKnown: number;
   /** How many of the bad dreams the player has seen off. */
   dreamsBeaten: number;
+  /** How many crosses the player has found in their garden. */
+  plantsCrossed: number;
   /** How many challenges have given all of their lasting reward. */
   challengesDone: number;
   /** All the finished ranks of all the challenges together. */
@@ -265,6 +267,14 @@ export const DEEDS: Deed[] = [
     folios: 3,
     goal: 5,
     have: ({ dreamsBeaten }) => dreamsBeaten,
+  },
+  {
+    id: 'crosses8',
+    name: 'Dirt under your nails',
+    description: 'Find 8 crosses in your garden',
+    folios: 3,
+    goal: 8,
+    have: ({ plantsCrossed }) => plantsCrossed,
   },
   quickDeed('Skimming', 89, 6, 3),
   {

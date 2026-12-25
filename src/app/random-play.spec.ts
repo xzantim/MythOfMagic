@@ -33,6 +33,7 @@ import { SCHOOLS, STUDIES } from './studies.data';
 import { ApprenticeWorker } from './apprentice-worker.service';
 import { JOBS, SHARES } from './apprentice.data';
 import { ApprenticeService } from './apprentice.service';
+import { GardenService } from './garden.service';
 import { OutfitService } from './outfit.service';
 import { DreamFighter } from './dream-fighter.service';
 import { DreamService } from './dream.service';
@@ -137,6 +138,7 @@ describe('Random play', () => {
       const apprentice = TestBed.inject(ApprenticeService);
       const worker = TestBed.inject(ApprenticeWorker);
       const outfits = TestBed.inject(OutfitService);
+      const garden = TestBed.inject(GardenService);
       const fighter = TestBed.inject(DreamFighter);
       const spells = TestBed.inject(SpellService);
       const prestige = TestBed.inject(PrestigeService);
@@ -241,6 +243,12 @@ describe('Random play', () => {
         },
         () => outfits.add(game.wornIds()),
         () =>
+          withAny(garden.open(), (plot) => {
+            if (!garden.isFree(plot)) garden.move(plot, pick(garden.open()));
+            else withAny(garden.known(), ({ id }) => garden.sow(plot, id));
+            if (random() < 0.1) garden.digUp(plot);
+          }),
+        () =>
           withAny(outfits.outfits(), (outfit) => {
             game.wearOutfit(outfit);
             outfits.toggleSkill(outfit, pick(SKILLS).id);
@@ -333,6 +341,7 @@ describe('Random play', () => {
         'dreams',
         'apprentice',
         'outfits',
+        'garden',
       ]) {
         expect(after[part], part).toEqual(before[part]);
       }

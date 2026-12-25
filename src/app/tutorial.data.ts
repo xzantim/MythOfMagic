@@ -1,6 +1,7 @@
 import { Amounts, EMPOWERMENTS, RESOURCE_NAMES, ResourceId, TASKS } from './game.data';
 import type { GameService } from './game.service';
 import { LEVELS_PER_WISDOM } from './perks.data';
+import { SEED_LEVEL } from './garden.data';
 import { SEALS, SEALS_FOR } from './prestige.data';
 import { GIFT_EVERY, MOST_QUESTS } from './quests.data';
 import { Tab } from './tab-icon';
@@ -20,6 +21,7 @@ export interface Place {
       | 'family'
       | 'buildingLine'
       | 'equipmentArea'
+      | 'gatherArea'
       | 'craftingArea'
       | 'tapMode'
       | 'storyArea'
@@ -58,7 +60,7 @@ const COUNTS: Record<number, string> = { 3: 'three', 9: 'nine', 10: 'ten' };
 const FIRST_SEAL = SEALS[SEALS_FOR.sideTask - 1];
 const FORAGE: Advice = {
   text: 'Tap Forage herbs.',
-  place: { tab: 'Gather', areas: { family: 'plants' } },
+  place: { tab: 'Gather', areas: { gatherArea: 'gather', family: 'plants' } },
   target: 'gather.plant1',
 };
 
@@ -144,7 +146,7 @@ function makeGoods(game: GameService, id: ResourceId, need: number): Advice {
     }
     return {
       text: `You need ${rawNeed} ${RESOURCE_NAMES[raw].toLowerCase()}. Tap ${gather.name}.`,
-      place: { tab: 'Gather', areas },
+      place: { tab: 'Gather', areas: { gatherArea: 'gather', ...areas } },
       target: gather.id,
       progress,
     };
@@ -252,7 +254,7 @@ export const TUTORIAL: TutorialStep[] = [
       game.activeTaskId() === 'gather.log1' || game.amounts().log1 >= 10 || hasGarden(game),
     advice: () => ({
       text: 'Tap Chop pine.',
-      place: { tab: 'Gather', areas: { family: 'wood', tapMode: 'start' } },
+      place: { tab: 'Gather', areas: { gatherArea: 'gather', family: 'wood', tapMode: 'start' } },
       target: 'gather.log1',
     }),
   },
@@ -373,7 +375,11 @@ export const TUTORIAL: TutorialStep[] = [
       'With Queue, you can line up a few tasks to do one after another. That’s useful when you’re going to be away for a while.',
       `The more you work with a material, the higher your mastery of it, and that gives you bonuses. Every ${LEVELS_PER_WISDOM} mastery levels earn you a point of wisdom, which you can spend on perks at the bottom of this page.`,
     ],
-    advice: () => ({ text: '', place: { tab: 'Gather' }, target: 'queue' }),
+    advice: () => ({
+      text: '',
+      place: { tab: 'Gather', areas: { gatherArea: 'gather' } },
+      target: 'queue',
+    }),
   },
   {
     id: 'ruin',
@@ -457,6 +463,19 @@ export const TUTORIAL: TutorialStep[] = [
       text: '',
       place: { tab: 'Explore', areas: { exploreArea: 'dreams' } },
       target: 'area.dreams',
+    }),
+  },
+  {
+    id: 'plots',
+    title: 'Your garden',
+    text: [
+      `From level ${SEED_LEVEL} in Foraging, you find seeds while you forage. You plant those in your own garden on the Gather tab, and every plant gives you a small bonus once it’s fully grown.`,
+      'Two plants next to an empty plot can cross into something new. The seed book there has a clue for each one, and nothing ever withers.',
+    ],
+    advice: () => ({
+      text: '',
+      place: { tab: 'Gather', areas: { gatherArea: 'garden' } },
+      target: 'tab.Gather',
     }),
   },
   {

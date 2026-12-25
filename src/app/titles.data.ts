@@ -1,4 +1,5 @@
 import type { DeedState } from './deeds.data';
+import { CROSSES } from './garden.data';
 import { GUILDS, GuildId } from './guilds.data';
 import type { Effects } from './paths.data';
 
@@ -224,6 +225,15 @@ export const TITLES: Title[] = [
     rewardText: '+10% chance of rare finds',
     goal: 9,
     have: ({ dreamsBeaten }) => dreamsBeaten,
+  },
+  {
+    id: 'garden',
+    name: 'Keeper of the Garden',
+    description: 'Find every cross in your garden',
+    effects: { potions: 1.05 },
+    rewardText: '+5% potion strength',
+    goal: CROSSES.length,
+    have: ({ plantsCrossed }) => plantsCrossed,
   },
   {
     id: 'undaunted',

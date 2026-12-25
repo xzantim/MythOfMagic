@@ -14,6 +14,7 @@ import { FamiliarService } from './familiar.service';
 import { FloatingNotes } from './floating-notes';
 import { RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
+import { GardenService } from './garden.service';
 import { Gather } from './gather';
 import { Inventory } from './inventory';
 import { GuildPlanner } from './guild-planner.service';
@@ -99,6 +100,7 @@ export class App {
   private readonly planner = inject(QuestPlanner);
   private readonly guildPlanner = inject(GuildPlanner);
   private readonly apprentice = inject(ApprenticeService);
+  private readonly garden = inject(GardenService);
   /** These two are only here so that they work on every tab. */
   private readonly spellCaster = inject(SpellCaster);
   private readonly apprenticeWorker = inject(ApprenticeWorker);
@@ -157,6 +159,7 @@ export class App {
       const isReady = this.planner.ready().length > 0 || this.guildPlanner.isReady();
       return this.wayfaring.waiting().length > 0 || isReady || this.dreams.hasNew();
     }
+    if (tab === 'Gather') return this.garden.hasNew();
     if (tab === 'Research') return this.apprentice.isNew();
     return tab === 'Equipment' && this.familiars.hasNew();
   }
@@ -185,6 +188,12 @@ export class App {
     const left = 1 - this.game.taskElapsed() / task.seconds;
     return Math.ceil(left * this.game.loopSeconds(task));
   });
+
+  /** Shows the tasks, also when the player last looked at the garden. */
+  protected goGather(): void {
+    this.view.gatherArea.set('gather');
+    this.activeTab.set('Gather');
+  }
 
   protected readonly placeColour = placeColour;
   protected readonly names = RESOURCE_NAMES;

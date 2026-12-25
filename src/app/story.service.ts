@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { InterludeService } from './interlude.service';
 import { CHAPTERS, Goal } from './story.data';
 import { TotalsService } from './totals.service';
 import { WakingService } from './waking.service';
@@ -21,6 +22,7 @@ export function placeAmongAll(count: number, added: Goal['total'][]): number {
 export class StoryService {
   private readonly totals = inject(TotalsService).totals;
   private readonly waking = inject(WakingService);
+  private readonly interludes = inject(InterludeService);
 
   /** Everything that a chapter's goal can ask for. */
   private readonly counts = computed<Record<Goal['total'], number>>(() => ({
@@ -76,5 +78,11 @@ export class StoryService {
 
   /** How many finished chapters the player has seen on the Story tab. This is saved. */
   readonly read = signal(0);
-  readonly hasNew = computed(() => this.finished() > this.read());
+  readonly hasNew = computed(() => this.finished() > this.read() || this.interludes.hasNew());
+
+  /** The player has the story open in front of them. */
+  markRead(): void {
+    this.read.set(this.finished());
+    this.interludes.markRead();
+  }
 }

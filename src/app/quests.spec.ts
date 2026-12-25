@@ -721,6 +721,7 @@ describe('Quests', () => {
       reach(41, 0);
       TestBed.inject(FamiliarService).resting.set(true);
       TestBed.inject(ViewState).moments.set('off');
+      vi.spyOn(TestBed.inject(PrestigeService), 'hasRituals').mockReturnValue(false);
       for (const id of ['rangers', 'mages'] as const) {
         guilds.startTelling();
         guildPlanner.join(id);

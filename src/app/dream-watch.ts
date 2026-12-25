@@ -450,7 +450,8 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
           @if (dreams.beaten().length < total) {
             <p class="hint">
               @if (!dreams.isAwake()) {
-                The first one turns up after your first dig.
+                The first one finds you some time after chapter 4 of the story, once you’ve been on
+                a dig.
               } @else if (dreams.beaten().length === total - 1) {
                 There’s one left, and it’s in the ruin at the very bottom.
               } @else {

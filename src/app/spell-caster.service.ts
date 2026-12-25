@@ -384,7 +384,7 @@ export class SpellCaster {
         return { text: `+1 ${building.name}`, work: () => game.addBuilding(building) };
       }
       case 'candleEnd':
-        if (this.prestige.rewrites() === 0) return blocked('You have no rituals to use it for yet');
+        if (!this.prestige.hasRituals()) return blocked('You have no rituals to use it for yet');
         if (this.prestige.secondsToCandle() === null) return blocked('You have all your candles');
         return {
           text: 'A quarter of a candle',

@@ -1,0 +1,45 @@
+export type InterludeId = 'bees' | 'broom' | 'candles' | 'river' | 'line';
+
+/**
+ * A short scene between two chapters of the story. Unlike a chapter it has no number and nothing
+ * waits for it. It just turns up while the player works towards the next chapter.
+ */
+export interface Interlude {
+  id: InterludeId;
+  title: string;
+  /** The number of the last chapter that must be finished before it. */
+  after: number;
+  /** The number of the chapter that it must come before. */
+  before: number;
+  /** The levels that all skills need together. */
+  level: number;
+  /** What the player can do from then on, for the message about it. */
+  opens?: string;
+}
+
+/**
+ * The first telling has two long waits in its story: before chapter 5, which needs every skill at
+ * level 15, and before chapter 8, which needs every skill at level 35. These share them out. So keep
+ * `level` below 7 times that, or one could come too late. The words are in interlude-texts.data.ts.
+ */
+export const INTERLUDES: Interlude[] = [
+  {
+    id: 'bees',
+    title: 'The neighbour’s bees',
+    after: 4,
+    before: 5,
+    level: 75,
+    opens: 'You can face bad dreams now, under Dreams on the Explore tab.',
+  },
+  { id: 'broom', title: 'Something to sweep with', after: 4, before: 5, level: 100 },
+  {
+    id: 'candles',
+    title: 'Four small candles',
+    after: 6,
+    before: 8,
+    level: 165,
+    opens: 'You can perform rituals now. They’re with the progress of the next chapter.',
+  },
+  { id: 'river', title: 'The river at a walk', after: 6, before: 8, level: 200 },
+  { id: 'line', title: 'A line missing', after: 6, before: 8, level: 240 },
+];

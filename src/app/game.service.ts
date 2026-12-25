@@ -26,6 +26,7 @@ import { Helper, Tool } from './dig';
 import { REFILL_SECONDS, SWEEP_CANDLE } from './prestige.data';
 import { FamiliarData, FamiliarService } from './familiar.service';
 import { DreamData, DreamService, Fight } from './dream.service';
+import { InterludeData, InterludeService } from './interlude.service';
 import { DREAMS, DREAM_BOTTLES, keepsakeText } from './dreams.data';
 import { FeedbackService } from './feedback.service';
 import { FestivalData, FestivalService } from './festival.service';
@@ -251,6 +252,7 @@ interface SaveData {
   guilds: GuildData;
   spells: SpellData;
   dreams: DreamData;
+  interludes: InterludeData;
   apprentice: ApprenticeData;
   outfits: OutfitData;
   garden: GardenData;
@@ -452,6 +454,7 @@ export class GameService {
   private readonly moments = inject(MomentService);
   private readonly spells = inject(SpellService);
   private readonly dreams = inject(DreamService);
+  private readonly interludes = inject(InterludeService);
   private readonly apprentice = inject(ApprenticeService);
   private readonly outfits = inject(OutfitService);
   private readonly garden = inject(GardenService);
@@ -567,6 +570,10 @@ export class GameService {
   });
   readonly lowestLevel = computed(() =>
     Math.min(...this.skills.map(({ id }) => this.levels()[id].level)),
+  );
+  /** The levels of all skills together. */
+  readonly totalLevel = computed(() =>
+    this.skills.reduce((sum, { id }) => sum + this.levels()[id].level, 0),
   );
 
   /** How many seals rewriting the myth now would open. */
@@ -948,6 +955,7 @@ export class GameService {
       momentum: this.momentum.left(),
       spells: this.spells.save(),
       dreams: this.dreams.save(),
+      interludes: this.interludes.save(),
       apprentice: this.apprentice.save(),
       outfits: this.outfits.save(),
       garden: this.garden.save(),
@@ -1186,6 +1194,7 @@ export class GameService {
     this.momentum.load(null);
     this.spells.load(null);
     this.dreams.load(null);
+    this.interludes.load(null);
     this.apprentice.load(null);
     this.outfits.load(null);
     this.garden.load(null);
@@ -1355,7 +1364,7 @@ export class GameService {
       produces: task.produces,
       amount: Math.ceil(loops * this.taskYield(task)),
     });
-    if (this.prestige.rewrites() > 0 && this.prestige.secondsToCandle() !== null) {
+    if (this.prestige.hasRituals() && this.prestige.secondsToCandle() !== null) {
       gifts.push({ kind: 'candle', amount: WISP_CANDLE });
     }
     if (this.prestige.hasRule('fullWisps')) return gifts;
@@ -3142,6 +3151,7 @@ export class GameService {
     this.momentum.load(data.momentum);
     this.spells.load(data.spells);
     this.dreams.load(data.dreams);
+    this.interludes.load(data.interludes);
     this.apprentice.load(data.apprentice);
     this.outfits.load(data.outfits);
     this.garden.load(data.garden);
@@ -3552,6 +3562,7 @@ export class GameService {
         true,
       );
     }
+    this.tellInterludes();
     this.findStrays();
     if (this.sealsReady() > this.sealsSeen) {
       this.celebrate('seal', 'A seal is ready to open', 'Rewrite the myth to open it.', true);
@@ -3603,6 +3614,18 @@ export class GameService {
       this.addLog(`You’ve seen off ${dream.name}. ${count}. ${name} is yours (${reward}).`);
     }
     this.celebrate('dream', `You’ve seen off ${dream.name}`, `${name}: ${reward}.`, true);
+  }
+
+  /** Tells the player about the scenes that have just turned up between two chapters. */
+  private tellInterludes(): void {
+    for (const { title, opens } of this.interludes.notice(
+      this.story.finished(),
+      this.totalLevel(),
+    )) {
+      const text = `Read it on the Story tab.${opens ? ` ${opens}` : ''}`;
+      this.addLog(`There’s a new page in the story: ${title}. ${text}`);
+      this.celebrate('chapter', title, text, true);
+    }
   }
 
   /** Tells the player about the texts that turned up while they were doing something else. */

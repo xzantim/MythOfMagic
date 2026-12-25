@@ -32,6 +32,28 @@ export const CHAPTER_ART: Record<string, PictureId | Drawing> = {
     ['bark line', 'M2 10q12 6 22 4'],
   ),
   'Lights on the hill': 'lantern',
+  'The neighbour’s bees': drawing(
+    '#e0a83f',
+    [
+      'dark',
+      'M24 4c10 0 14 5 15 10 5 4 6 10 3 14 1 7-3 12-18 12S5 35 6 28C3 24 4 18 9 14c1-5 5-10 15-10z',
+    ],
+    [
+      'tint',
+      'M24 5c9 0 13 4 14 8H10c1-4 5-8 14-8zM8 16h32q4 5 2 9H6q-2-4 2-9zM7 28h34q-2 10-17 10T7 28z',
+    ],
+    ['night', dot(24, 27, 5.5)],
+    ['light line', 'M13 10q4-3 9-3M9 19h6'],
+    ['gold line', 'M4 44q4-4 8 0t8 0 8 0 8 0 8 0'],
+  ),
+  'Something to sweep with': drawing(
+    '#e0b45c',
+    ['wood', 'M35 2l4 3-16 22-4-3z'],
+    ['dark', 'M17 22l9 7-8 16L4 34z'],
+    ['tint', 'M17 22l5 4-10 14-8-6z'],
+    ['bark line', 'M14 26l9 7M10 37l7-9M15 41l6-9'],
+    ['light', dot(32, 40, 1.6) + dot(38, 43, 1.2) + dot(37, 36, 1)],
+  ),
   'A swept floor': drawing(
     '#d9a85a',
     ['gold line', 'M8 38a18 6 0 1 0 32 0 18 6 0 1 0-32 0'],
@@ -42,6 +64,31 @@ export const CHAPTER_ART: Record<string, PictureId | Drawing> = {
   ),
   'What the fire leaves': 'refining',
   'The kitchen shelf': 'potions',
+  'Four small candles': drawing(
+    '#f4bd58',
+    ['paper', 'M4 24h7v19H4zM15 18h7v25h-7zM26 24h7v19h-7zM37 18h7v25h-7z'],
+    [
+      'tint',
+      'M7.5 9q6 8 0 13-6-5 0-13zM18.5 3q6 8 0 13-6-5 0-13zM29.5 9q6 8 0 13-6-5 0-13zM40.5 3q6 8 0 13-6-5 0-13z',
+    ],
+    ['bark line', 'M2 44h44'],
+  ),
+  'The river at a walk': drawing(
+    '#6fb0cc',
+    ['paper', 'M6 22L13 32h22l7-10-12 4L24 8l-6 18z'],
+    ['light', 'M24 8l6 18-6 5-6-5z'],
+    ['tint line', 'M3 37q5-4 10 0t11 0 11 0 10 0'],
+    ['light line', 'M9 43q4-3 8 0t8 0 8 0 7 0'],
+  ),
+  'A line missing': drawing(
+    '#5a6f8c',
+    ['dark', 'M9 4h30v41H9z'],
+    ['paper', 'M13 6h24v37H13z'],
+    ['tint', 'M8 4h5v41H8z'],
+    ['ink line', 'M17 13h16M17 19h16M17 37h9'],
+    ['light', 'M16 24h18v7H16z'],
+    ['bark line', 'M18 29l4-3M24 29l4-3M30 29l3-2'],
+  ),
   Noon: drawing(
     '#f2b84b',
     ['light line', 'M24 3v6M24 39v6M3 24h6M39 24h6M9 9l4 4M35 35l4 4M39 9l-4 4M13 35l-4 4'],

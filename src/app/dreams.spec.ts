@@ -23,6 +23,8 @@ import { FamiliarService } from './familiar.service';
 import { FAMILIARS } from './familiars.data';
 import { SKILLS, WORDS, xpForLevel } from './game.data';
 import { GameService } from './game.service';
+import { InterludeService } from './interlude.service';
+import { INTERLUDES } from './interludes.data';
 import { MomentumService } from './momentum.service';
 import { PrestigeService } from './prestige.service';
 import { RUNE_TEXTS } from './lore.data';
@@ -41,6 +43,8 @@ describe('Bad dreams', () => {
     game = TestBed.inject(GameService);
     dreams = TestBed.inject(DreamService);
     fighter = TestBed.inject(DreamFighter);
+    // The scene in the story that wakes them.
+    TestBed.inject(InterludeService).notice(INTERLUDES[0].after, INTERLUDES[0].level);
   };
   const dream = (id: DreamId): Dream => DREAMS.find((each) => each.id === id)!;
   const findRuins = (count: number) => TestBed.inject(ArchaeologyService).load({ ruins: count });

@@ -1,20 +1,33 @@
-name: Deploy to Pages
+name: Test and deploy
 
+# A pull request gets the tests and a build. A merge to main gets both again, and then goes live.
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Something newer replaces a run that is still busy. Pull requests never get in the way of a deploy.
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
   cancel-in-progress: true
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx ng test --watch=false
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -27,13 +40,21 @@ jobs:
       - run: npx ng build --base-href /${{ github.event.repository.name }}/
       # Lets Angular routes survive a page refresh on GitHub Pages
       - run: cp dist/myth-of-magic/browser/index.html dist/myth-of-magic/browser/404.html
+      # The licences of Angular, the fonts and the rest have to come along with the game
+      - run: cp dist/myth-of-magic/3rdpartylicenses.txt dist/myth-of-magic/browser/
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
         with:
           path: dist/myth-of-magic/browser
 
+  # Waits for both jobs above, and doesn't start if one of them fails.
   deploy:
-    needs: build
+    needs: [test, build]
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -47,6 +47,10 @@ export const GUIDE_NAMES = {
   equipment: 'Equipment',
   archaeology: 'Archaeology',
   guilds: 'Guilds',
+  brewing: 'Alchemy and runes',
+  mastery: 'Mastery',
+  story: 'Story',
+  character: 'Character',
 };
 export type GuideId = keyof typeof GUIDE_NAMES;
 export const GUIDE_IDS = Object.keys(GUIDE_NAMES) as GuideId[];
@@ -194,6 +198,10 @@ export class ViewState {
     archaeology: this.remember('guide.archaeology', ['new', 'on', 'off']),
     equipment: this.remember('guide.equipment', ['new', 'on', 'off']),
     guilds: this.remember('guide.guilds', ['new', 'on', 'off']),
+    brewing: this.remember('guide.brewing', ['new', 'on', 'off']),
+    mastery: this.remember('guide.mastery', ['new', 'on', 'off']),
+    story: this.remember('guide.story', ['new', 'on', 'off']),
+    character: this.remember('guide.character', ['new', 'on', 'off']),
   };
   /** The tips that the player has read. */
   readonly seenTips = this.rememberList('seenTips');
@@ -201,6 +209,9 @@ export class ViewState {
   readonly hasTips = computed(() => GUIDE_IDS.some((id) => this.guides[id]() !== 'off'));
 
   constructor() {
+    // Whoever was at a step that has gone since then has seen everything before it.
+    const step = this.saved['tutorialStep'];
+    if (step && step !== this.tutorialStep()) this.tutorialStep.set(TUTORIAL.at(-1)!.id);
     // An effect runs again whenever a signal that it reads changes, so this saves every change.
     effect(() => {
       const values = Object.entries(this.remembered).map(([name, value]) => [name, value()]);
@@ -243,15 +254,34 @@ export class ViewState {
   showTips(guide: GuideId): void {
     this.seenTips.update((seen) => seen.filter((id) => !id.startsWith(`${guide}.`)));
     this.guides[guide].set('on');
-    if (guide === 'equipment') {
-      this.equipmentArea.set('equipment');
-      this.craftingArea.set('make');
-      this.activeTab.set('Equipment');
-      return;
+    switch (guide) {
+      case 'equipment':
+        this.equipmentArea.set('equipment');
+        this.craftingArea.set('make');
+        this.activeTab.set('Equipment');
+        break;
+      case 'archaeology':
+      case 'guilds':
+        this.exploreArea.set(guide === 'guilds' ? 'guilds' : 'dig');
+        this.digArea.set('site');
+        this.activeTab.set('Explore');
+        break;
+      case 'brewing':
+        this.processingArea.set('brew');
+        this.activeTab.set('Processing');
+        break;
+      case 'mastery':
+        this.gatherArea.set('gather');
+        this.activeTab.set('Gather');
+        break;
+      case 'story':
+        this.storyArea.set('chapters');
+        this.activeTab.set('Story');
+        break;
+      case 'character':
+        this.characterArea.set('you');
+        this.activeTab.set('Character');
     }
-    this.exploreArea.set(guide === 'guilds' ? 'guilds' : 'dig');
-    this.digArea.set('site');
-    this.activeTab.set('Explore');
   }
 }
 

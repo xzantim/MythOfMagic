@@ -1,59 +1,103 @@
-# MythOfMagic
+# Myth of Magic
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+A quiet game about herbs, runes and a very old ritual. You found the book in a crate of unsold
+almanacs, and it wants to be finished.
 
-## Development server
+**[Play it in your browser](https://xzantim.github.io/MythOfMagic/)**. It’s free, there’s nothing to
+sign up for, and it works on a phone as well as on a computer.
 
-To start a local development server, run:
+![The story screen, with a painting of lanterns spreading across a dark valley](docs/story.jpg)
 
-```bash
-ng serve
-```
+## The game
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Myth of Magic is an incremental game. You start by picking herbs, one at a time, and turn them into
+mana. Mana pays for upgrades and buildings that do some of the work for you, and those pay for
+better ones. All the while you’re getting ready for the Waking, the ritual in the middle of the book.
 
-## Code scaffolding
+- **Skills:** forage, chop and mine, then turn what you find into planks, bars, potions and runes.
+- **Exploring:** dig up old ruins, send familiars on trips, take on quests and join a guild.
+- **Story:** a new chapter opens as you go, each with its own painting.
+- **Rewriting:** start the story again with permanent bonuses, and get further each time.
+- **Time away:** the game works out what you made while it was closed.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+<p>
+  <img src="docs/gather.jpg" width="32%" alt="The Gather screen on a phone, with plants to forage">
+  <img src="docs/buildings.jpg" width="32%" alt="The Buildings screen, with a small valley and its first tower">
+  <img src="docs/dig.jpg" width="32%" alt="The Explore screen, with a ruin to dig up">
+</p>
 
-```bash
-ng generate component component-name
-```
+### Your save
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+The game saves itself in your browser, on your own device. If you clear the browser’s data, the save
+goes with it, so make a backup now and then under **Settings**. You can also use a backup to move
+your game to another device.
 
-```bash
-ng generate --help
-```
+You can install the game from **Settings** too. After that it has its own icon and works without a
+connection.
 
-## Building
+## Running it on your own computer
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+The game is made with [Angular](https://angular.dev). You need [Node.js](https://nodejs.org) 24,
+which comes with `npm`.
 
 ```bash
-ng e2e
+npm ci      # installs exactly the packages in package-lock.json
+npm start   # the same as ng serve
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Then open <http://localhost:4200>. The page reloads by itself when you save a file.
 
-## Additional Resources
+| Command                       | What it does                                             |
+| ----------------------------- | -------------------------------------------------------- |
+| `npm start`                   | Runs the game on your computer                           |
+| `npm test`                    | Runs the tests, and runs them again when you save a file |
+| `npm test -- --watch=false`   | Runs the tests once, like GitHub does                    |
+| `npm run build`               | Makes the finished game in `dist/myth-of-magic/browser`  |
+| `npx prettier --write <file>` | Tidies up the layout of a file                           |
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Finding your way around the code
+
+Everything is in `src/app`. The end of a file’s name says what kind of file it is.
+
+| File           | What’s in it                                                                                              |
+| -------------- | --------------------------------------------------------------------------------------------------------- |
+| `*.data.ts`    | Content: items, prices, texts and pictures. To change what something costs or says, start here            |
+| `*.service.ts` | Rules, and what the game remembers while it runs                                                          |
+| `*.spec.ts`    | Tests                                                                                                     |
+| Other `.ts`    | Mostly components, which are the parts of the screen. Some have an `.html` and a `.css` file next to them |
+
+Good places to start:
+
+- `game.data.ts` has the materials, tasks, upgrades and buildings.
+- `game.service.ts` is the heart of the game. It keeps the amounts and moves time forward.
+- `app.ts` and `app.html` are the frame around every screen: the title, the tabs and the log.
+- `story.data.ts` has the chapters. It gives the ending away.
+- `src/styles.css` has the colours and everything that all screens share.
+
+## How a change goes live
+
+[`deploy.yml`](.github/workflows/deploy.yml) tells GitHub what to do:
+
+1. A pull request to `main` gets a build and all the tests. The result is at the bottom of the pull
+   request.
+2. A merge to `main` gets both again. If they pass, the new version goes live on GitHub Pages. If
+   either one fails, the version that’s already there stays.
+
+Players who have been here before start with the copy on their own device. The game fetches the new
+version in the background, says so at the top, and uses it from the next start.
+
+## Licence
+
+Copyright © 2026 xzantim. The game is under the [MIT licence](LICENSE): its code, text, pictures,
+sounds and music. You may use, change and share any of it, even in something you sell, as long as you
+keep the copyright line and the licence with it.
+
+Some parts were made by other people and have licences of their own:
+
+- The [Alegreya](https://github.com/huertatipografica/Alegreya) font is by the Alegreya Project
+  Authors, and the Almendra font is by Ana Sanfelippo. Both are under the
+  [SIL Open Font License](https://openfontlicense.org).
+- [Angular](https://angular.dev), [RxJS](https://rxjs.dev) and
+  [tslib](https://github.com/microsoft/tslib) run the game.
+
+Their full notices are [published with the game](https://xzantim.github.io/MythOfMagic/3rdpartylicenses.txt).

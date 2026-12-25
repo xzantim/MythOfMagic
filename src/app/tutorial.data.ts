@@ -208,11 +208,12 @@ function saveMana(game: GameService, need: number): Advice {
 }
 
 /**
- * The main tutorial: the story and the goal, then gathering, mana, the first two buildings, the queue, research
- * and the first quest, and at the end a short look at the rest. Testers found it too fast once, so
- * each step is about one thing, and what the player does comes between what they read. Archaeology,
- * equipment and the guilds have tips of their own, in tips.data.ts, for the first visit there. A
- * new feature that the player has to know about needs a place in one of the two.
+ * The main tutorial: the story and the goal, then gathering, mana, the first two buildings, the
+ * queue, research, the first quest and the first essence. Testers found it too fast once, so each
+ * step is about one thing, and what the player does comes between what they read. It only shows what
+ * they can use straight away. Everything that comes later has tips of its own, in tips.data.ts, for
+ * the first visit there. A new feature that the player has to know about needs a place in one of
+ * the two.
  */
 export const TUTORIAL_PARTS: TutorialPart[] = [
   {
@@ -319,6 +320,15 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
           };
         },
       },
+      // The player reads the next steps while the wood for the second building comes in.
+      {
+        id: 'pine',
+        isDone: (game) =>
+          game.activeTaskId() === 'gather.log1' ||
+          hasCamp(game) ||
+          has(game, game.cost(camp(game)), 'plank1'),
+        advice: () => CHOP,
+      },
       {
         id: 'stores',
         advice: show('area.stores', { tab: 'Buildings', areas: { buildingLine: 'stores' } }),
@@ -333,14 +343,6 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
       {
         id: 'plan',
         advice: show('camp1', { tab: 'Buildings', areas: { buildingLine: 'camp' } }),
-      },
-      {
-        id: 'pine',
-        isDone: (game) =>
-          game.activeTaskId() === 'gather.log1' ||
-          hasCamp(game) ||
-          has(game, game.cost(camp(game)), 'plank1'),
-        advice: () => CHOP,
       },
       { id: 'progress', advice: show('progress') },
       { id: 'visitors' },
@@ -433,49 +435,7 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
           };
         },
       },
-      {
-        id: 'runes',
-        advice: show('processing-areas', { tab: 'Processing' }),
-      },
-      {
-        id: 'mastery',
-        advice: show('mastery', { tab: 'Gather', areas: { gatherArea: 'gather' } }),
-      },
-      { id: 'restStronger', isRest: true },
-    ],
-  },
-  {
-    id: 'later',
-    name: 'What comes later',
-    steps: [
-      { id: 'gear', advice: show('tab.Equipment') },
-      { id: 'outside', advice: show('tab.Explore') },
-      // Only the tab, because the garden isn't there until the player has found some seeds.
-      { id: 'plots', advice: show('tab.Gather') },
-      {
-        id: 'story',
-        advice: show('story-areas', { tab: 'Story' }),
-      },
-      {
-        id: 'rewrite',
-        advice: show('area.rewrite', { tab: 'Story', areas: { storyArea: 'rewrite' } }),
-      },
-      {
-        id: 'character',
-        advice: show('tab.Character'),
-      },
-      {
-        id: 'away',
-        advice: show('active-task'),
-      },
-      {
-        id: 'settings',
-        advice: show('tab.Settings'),
-      },
-      {
-        id: 'ready',
-        advice: show('progress'),
-      },
+      { id: 'ready', advice: show('progress') },
     ],
   },
 ];

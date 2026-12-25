@@ -327,14 +327,14 @@ describe('GameService', () => {
 
   it('should charge every resource in a building cost, or none', () => {
     const garden = game.buildingLines[0].tiers[0];
-    give({ mana: 60, plank1: 4 });
+    give({ mana: 60, plank1: 2 });
     game.buy(garden);
-    expect(game.amounts()).toMatchObject({ mana: 60, plank1: 4 });
+    expect(game.amounts()).toMatchObject({ mana: 60, plank1: 2 });
 
-    give({ plank1: 5 });
+    give({ plank1: 3 });
     game.buy(garden);
     expect(game.amounts()).toMatchObject({ mana: 10, plank1: 0 });
-    expect(game.cost(garden)).toEqual({ mana: 58, plank1: 6 });
+    expect(game.cost(garden)).toEqual({ mana: 58, plank1: 4 });
     vi.advanceTimersByTime(20_000);
     expect(game.amounts().plant1).toBeCloseTo(1);
   });
@@ -816,7 +816,7 @@ describe('GameService', () => {
       mana: 100 + 33 + 50 + 150 + 150 + 45 + 300,
       gathered: 5 + 10,
       rewritten: 0,
-      processed: 2 + 5 + 6 + 3,
+      processed: 2 + 3 + 6 + 3,
       refined: 3,
       dug: 0,
       helped: 0,

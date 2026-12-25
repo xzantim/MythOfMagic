@@ -11,6 +11,9 @@ import { ExamineCard } from './examine-card';
 import { Explore } from './explore';
 import { DreamService } from './dream.service';
 import { FamiliarService } from './familiar.service';
+import { FestivalDecorations } from './festival-decorations';
+import { FestivalPlanner } from './festival-planner.service';
+import { FestivalService } from './festival.service';
 import { FloatingNotes } from './floating-notes';
 import { RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
@@ -67,6 +70,7 @@ const LINES_SHOWN = 20;
     Equipment,
     ExamineCard,
     Explore,
+    FestivalDecorations,
     FloatingNotes,
     Gather,
     Inventory,
@@ -113,6 +117,8 @@ export class App {
   private readonly apprentice = inject(ApprenticeService);
   private readonly garden = inject(GardenService);
   protected readonly eggs = inject(EggService);
+  private readonly festivalPlanner = inject(FestivalPlanner);
+  protected readonly festivals = inject(FestivalService);
   /** These four are only here so that they work from the start, on every tab. */
   private readonly install = inject(InstallService);
   private readonly updates = inject(UpdateService);
@@ -172,7 +178,12 @@ export class App {
     }
     if (tab === 'Explore') {
       const isReady = this.planner.ready().length > 0 || this.guildPlanner.isReady();
-      return this.wayfaring.waiting().length > 0 || isReady || this.dreams.hasNew();
+      return (
+        this.wayfaring.waiting().length > 0 ||
+        isReady ||
+        this.dreams.hasNew() ||
+        this.festivalPlanner.hasNew()
+      );
     }
     if (tab === 'Gather') return this.garden.hasNew();
     if (tab === 'Research') return this.apprentice.isNew();

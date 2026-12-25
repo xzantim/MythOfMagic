@@ -94,7 +94,13 @@ import { WakingSummary } from './waking-summary';
     } @else if (view.storyArea() === 'titles') {
       <app-title-list />
     } @else if (view.storyArea() === 'rewrite') {
-      <app-rewrite />
+      @defer (on immediate) {
+        <app-rewrite />
+      } @placeholder {
+        <p class="hint">You sharpen the pen.</p>
+      } @error {
+        <p class="hint">The ink has dried up. Reload the page and try again.</p>
+      }
     } @else if (view.storyArea() === 'index') {
       <app-folio-index />
     } @else if (view.storyArea() === 'studies') {

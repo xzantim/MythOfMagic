@@ -2,6 +2,7 @@ import { RUINS } from './archaeology.data';
 import { DREAMS } from './dreams.data';
 import { RARE_COLOURS } from './eggs.data';
 import { FAMILIARS } from './familiars.data';
+import { FESTIVAL_FINDS } from './festivals.data';
 import { WORDS } from './game.data';
 import { GARDEN_PLANTS } from './garden.data';
 import { TEXT_COUNT } from './lore.service';
@@ -27,6 +28,7 @@ export type BookPageId =
   | 'dreams'
   | 'legends'
   | 'titles'
+  | 'festivals'
   | 'secrets';
 
 /** Everything that a page of the collection book can count. */
@@ -40,6 +42,7 @@ export interface BookState extends TitleState {
   pairs: number;
   titles: number;
   secrets: number;
+  festivalFinds: number;
 }
 
 /** A page of the collection book. A full one gives something small, and stays full permanently. */
@@ -171,6 +174,14 @@ export const BOOK_PAGES: BookPage[] = [
     '+1% equipment strength',
   ),
   page('titles', 'Titles', TITLES.length, (state) => state.titles, { xp: 1.01 }, '+1% skill XP'),
+  page(
+    'festivals',
+    'From the festivals',
+    FESTIVAL_FINDS.length,
+    (state) => state.festivalFinds,
+    { xp: 1.01 },
+    '+1% skill XP',
+  ),
   // Secrets never give anything. See secrets.data.ts.
   page('secrets', 'Secrets', SECRET_COUNT, (state) => state.secrets),
 ];

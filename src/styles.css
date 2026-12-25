@@ -751,7 +751,7 @@ select {
   }
 }
 
-/* On the narrowest phones, six areas only fit on one line in small letters. */
+/* On the narrowest phones, six areas are too narrow to tap on one line, so they get two of three. */
 @media (max-width: 360px) {
   .card .well {
     width: 2.125rem;
@@ -767,9 +767,17 @@ select {
     font-size: 0.75rem;
   }
 
+  .switch.areas:has(> button:nth-child(6)) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .switch.areas:has(> button:nth-child(7)) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
   .switch.areas:has(> button:nth-child(6)) button {
-    padding-inline: 0;
-    font-size: 0.6563rem;
+    font-size: 0.75rem;
   }
 
   .switch.areas:has(> button:nth-child(7)) button {

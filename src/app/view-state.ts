@@ -7,7 +7,7 @@ import { TUTORIAL } from './tutorial.data';
 
 export type MagicArea = 'actions' | 'upgrades' | 'potions' | 'spells';
 export type ProcessingArea = 'process' | 'refine' | 'brew' | 'carve';
-export type ExploreArea = 'dig' | 'trips' | 'quests' | 'guilds' | 'dreams';
+export type ExploreArea = 'dig' | 'trips' | 'quests' | 'guilds' | 'dreams' | 'festival';
 export type GatherArea = 'gather' | 'garden';
 export type CharacterArea = 'you' | 'book';
 export type ResearchArea = 'research' | 'apprentice';
@@ -67,6 +67,7 @@ export class ViewState {
     'quests',
     'guilds',
     'dreams',
+    'festival',
   ]);
   readonly digArea = this.remember<DigArea>('digArea', ['site', 'blueprints', 'finds']);
   readonly digHelper = this.remember<DigHelper>('digHelper', [

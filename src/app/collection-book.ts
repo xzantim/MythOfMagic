@@ -10,6 +10,9 @@ import { EggService } from './egg.service';
 import { RARE_COLOURS } from './eggs.data';
 import { FamiliarService } from './familiar.service';
 import { FAMILIARS } from './familiars.data';
+import { findDrawing } from './festival-texts.data';
+import { FestivalService } from './festival.service';
+import { FESTIVALS } from './festivals.data';
 import { ITEMS, ItemLineId, WORDS } from './game.data';
 import { GameService } from './game.service';
 import { plantDrawing } from './garden-texts.data';
@@ -197,6 +200,7 @@ export class CollectionBook {
   private readonly dreams = inject(DreamService);
   private readonly eggs = inject(EggService);
   private readonly familiars = inject(FamiliarService);
+  private readonly festivals = inject(FestivalService);
   private readonly garden = inject(GardenService);
   private readonly lore = inject(LoreService);
   private readonly prestige = inject(PrestigeService);
@@ -343,6 +347,12 @@ export class CollectionBook {
           name,
           description,
           Object.keys(effects)[0] as PictureId,
+        ),
+      ),
+    festivals: () =>
+      FESTIVALS.flatMap(({ name: festival, finds }) =>
+        finds.map(({ id, name }) =>
+          entry(this.festivals.finds().includes(id), name, festival, findDrawing(id)),
         ),
       ),
     secrets: () =>

@@ -34,6 +34,8 @@ const PICTURES: Record<string, PictureId> = {
   egg: 'worldEgg',
   secret: 'rareFinds',
   book: 'learning',
+  festival: 'candles',
+  festivalFind: 'candles',
 };
 
 /** Shows level-ups, finished deeds and other good news over the page for a few seconds. */

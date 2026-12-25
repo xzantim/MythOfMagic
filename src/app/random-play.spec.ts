@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ArchaeologyService } from './archaeology.service';
 import { CHALLENGES } from './challenges.data';
 import { DEVICES } from './archaeology.data';
+import { FestivalPlanner } from './festival-planner.service';
+import { FESTIVALS } from './festivals.data';
 import { FAMILIARS } from './familiars.data';
 import { FamiliarService } from './familiar.service';
 import {
@@ -247,6 +249,13 @@ describe('Random play', () => {
         () => outfits.add(game.wornIds()),
         () => TestBed.inject(SecretService).find(pick(['lawn', 'seat', 'mirror'])),
         () => {
+          const festivals = TestBed.inject(FestivalPlanner);
+          festivals.light(pick(FESTIVALS));
+          festivals.update();
+          festivals.ready().forEach((isReady, index) => isReady && festivals.finish(index));
+          if (random() < 0.2) festivals.putOut();
+        },
+        () => {
           eggs.add(pick(PLACES).id);
           withAny(eggs.nest(), (egg) => game.hatchEgg(egg));
         },
@@ -353,6 +362,7 @@ describe('Random play', () => {
         'eggs',
         'secrets',
         'book',
+        'festivals',
       ]) {
         expect(after[part], part).toEqual(before[part]);
       }

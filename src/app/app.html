@@ -102,6 +102,12 @@
 </div>
 
 <app-welcome-back />
+<!-- Not during a fight, where every second counts. -->
+@defer (on idle) {
+  @if (!dreams.isFighting()) {
+    <app-notices />
+  }
+}
 
 <div class="layout">
   <aside>
@@ -161,7 +167,13 @@
     } @else if (activeTab() === 'Log') {
       <app-log-view />
     } @else if (activeTab() === 'Settings') {
-      <app-settings />
+      @defer (on immediate) {
+        <app-settings />
+      } @placeholder {
+        <p class="hint">You look for the right drawer.</p>
+      } @error {
+        <p class="hint">The drawer is stuck. Reload the page and try again.</p>
+      }
     }
   </main>
 </div>

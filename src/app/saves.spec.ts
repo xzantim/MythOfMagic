@@ -1,0 +1,294 @@
+import { DatePipe } from '@angular/common';
+import { TestBed } from '@angular/core/testing';
+import { SwUpdate } from '@angular/service-worker';
+import { Subject } from 'rxjs';
+import { BACKUP_KEY, BackupService } from './backup.service';
+import { xpForLevel } from './game.data';
+import { GameService } from './game.service';
+import { InstallService } from './install.service';
+import { Notices } from './notices';
+import { COPIES_KEY, MOST_COPIES, SAVE_KEY, SaveService } from './save.service';
+import { Settings } from './settings';
+import { MORNING } from './test-time';
+import { UpdateService } from './update.service';
+import { ViewState } from './view-state';
+
+const DAY_MS = 24 * 3_600_000;
+
+describe('Protecting the save', () => {
+  let game: GameService;
+  let saves: SaveService;
+  const versions = new Subject<{ type: string }>();
+  const checkForUpdate = vi.fn(() => Promise.resolve(false));
+
+  const start = () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [Notices, Settings],
+      providers: [
+        {
+          provide: SwUpdate,
+          useValue: {
+            isEnabled: true,
+            versionUpdates: versions,
+            unrecoverable: new Subject(),
+            checkForUpdate,
+          },
+        },
+      ],
+    });
+    game = TestBed.inject(GameService);
+    saves = TestBed.inject(SaveService);
+  };
+  const daysLater = (days: number) => vi.setSystemTime(Date.now() + days * DAY_MS);
+  const mana = () => game.amounts().mana;
+  const setMana = (amount: number) =>
+    game.amounts.update((amounts) => ({ ...amounts, mana: amount }));
+  const show = <T>(component: new () => T) => {
+    const fixture = TestBed.createComponent(component);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const tap = (name: string) => {
+      const button = [...page.querySelectorAll('button')].find((each) =>
+        each.textContent!.includes(name),
+      );
+      if (!button) throw new Error(`There is no button "${name}"`);
+      button.click();
+      fixture.detectChanges();
+    };
+    return { fixture, page, tap };
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers({ now: MORNING });
+    checkForUpdate.mockClear();
+    start();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  describe('earlier copies', () => {
+    it('should put the game aside once on each day, as it was before', () => {
+      setMana(10);
+      game.save();
+      expect(saves.copies()).toEqual([]); // there was nothing before this
+      setMana(20);
+      game.save();
+      expect(JSON.parse(saves.copies()[0].text).amounts.mana).toBe(10);
+      setMana(30);
+      game.save();
+      expect(saves.copies()).toHaveLength(1);
+      daysLater(1);
+      setMana(40);
+      game.save();
+      expect(saves.copies()).toHaveLength(2);
+      expect(JSON.parse(saves.copies()[0].text).amounts.mana).toBe(30);
+    });
+
+    it('should drop the oldest, and still be there after the page loads again', () => {
+      for (let day = 0; day < MOST_COPIES + 3; day++) {
+        setMana(day);
+        game.save();
+        daysLater(1);
+      }
+      expect(saves.copies()).toHaveLength(MOST_COPIES);
+      const before = saves.copies();
+      start();
+      expect(saves.copies()).toEqual(before);
+    });
+
+    it('should start from the newest good copy if the save is damaged', () => {
+      setMana(77);
+      game.save();
+      game.save();
+      const text = localStorage.getItem(SAVE_KEY)!;
+      localStorage.setItem(SAVE_KEY, text.slice(0, 100));
+      start();
+      expect(mana()).toBeGreaterThanOrEqual(77);
+      expect(game.log()[0]).toContain('damaged');
+    });
+
+    it('should let the player go back after they delete their save', () => {
+      setMana(500);
+      const { page, tap } = show(Settings);
+      tap('Delete save');
+      tap('Delete my progress');
+      expect(mana()).toBe(0);
+      tap('10 March');
+      tap('Go back');
+      expect(mana()).toBeGreaterThanOrEqual(500);
+      expect(page.textContent).toContain('You’re back at the earlier copy');
+    });
+
+    it('should keep the game that a backup replaces', () => {
+      setMana(5);
+      const backup = game.backup();
+      setMana(900);
+      expect(game.restore(backup)).toBe(true);
+      expect(JSON.parse(saves.copies()[0].text).amounts.mana).toBe(900);
+      const count = saves.copies().length;
+      expect(game.restore('{"hello": 1}')).toBe(false);
+      expect(saves.copies()).toHaveLength(count);
+    });
+
+    it('should give up the copies when there is no room for the save', () => {
+      game.save();
+      game.save();
+      expect(saves.copies()).toHaveLength(1);
+      const real = Storage.prototype.setItem;
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+        this: Storage,
+        key,
+        text,
+      ) {
+        if (key === SAVE_KEY && (localStorage.getItem(COPIES_KEY) ?? '[]') !== '[]') {
+          throw new Error('full');
+        }
+        real.call(this, key, text);
+      });
+      setMana(3);
+      game.save();
+      expect(game.saveFailed()).toBe(false);
+      expect(saves.copies()).toEqual([]);
+    });
+
+    it('should ignore copies that aren’t copies', () => {
+      localStorage.setItem(COPIES_KEY, '[null, 3, {"at": 5}, {"at": 5, "text": "{}"}]');
+      start();
+      expect(saves.copies()).toEqual([{ at: 5, text: '{}' }]);
+      localStorage.setItem(COPIES_KEY, 'oops');
+      start();
+      expect(saves.copies()).toEqual([]);
+    });
+  });
+
+  describe('the reminder', () => {
+    const getAlong = () => game.xp.update((xp) => ({ ...xp, foraging: xpForLevel(20) }));
+    const minute = () => vi.advanceTimersByTime(60_000);
+
+    it('should come after a week, but not to somebody who has hardly begun', () => {
+      const backups = TestBed.inject(BackupService);
+      daysLater(8);
+      minute();
+      expect(backups.isDue()).toBe(false);
+      getAlong();
+      expect(backups.isDue()).toBe(true);
+    });
+
+    it('should wait another week after a backup or "Not now"', () => {
+      getAlong();
+      const backups = TestBed.inject(BackupService);
+      daysLater(6);
+      minute();
+      expect(backups.isDue()).toBe(false);
+      daysLater(1);
+      minute();
+      const { page, tap } = show(Notices);
+      expect(page.textContent).toContain('only saved on this device');
+      tap('Not now');
+      expect(page.textContent!.trim()).toBe('');
+      daysLater(7);
+      minute();
+      expect(backups.isDue()).toBe(true);
+      URL.createObjectURL = vi.fn(() => 'blob:x');
+      URL.revokeObjectURL = vi.fn();
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+      backups.download();
+      expect(backups.isDue()).toBe(false);
+      expect(backups.lastMade()).toBe(Date.now());
+      start();
+      expect(TestBed.inject(BackupService).lastMade()).toBe(Date.now());
+    });
+
+    it('should come as often as the player likes', () => {
+      getAlong();
+      const backups = TestBed.inject(BackupService);
+      const { backupReminder } = TestBed.inject(ViewState);
+      daysLater(8);
+      minute();
+      backupReminder.set('month');
+      expect(backups.isDue()).toBe(false);
+      daysLater(23);
+      minute();
+      expect(backups.isDue()).toBe(true);
+      backupReminder.set('off');
+      expect(backups.isDue()).toBe(false);
+    });
+
+    it('should not believe a time in the future', () => {
+      localStorage.setItem(BACKUP_KEY, JSON.stringify({ made: Date.now() + DAY_MS, asked: 'x' }));
+      start();
+      expect(TestBed.inject(BackupService).lastMade()).toBeNull();
+    });
+
+    it('should send a backup to another app where the device can', async () => {
+      const share = vi.fn((_: ShareData) => Promise.resolve());
+      Object.assign(navigator, { share, canShare: () => true });
+      const backups = TestBed.inject(BackupService);
+      expect(backups.canSend()).toBe(true);
+      expect(await backups.send()).toBe(true);
+      const [file] = share.mock.calls[0][0].files!;
+      expect(file.name).toMatch(/^myth-of-magic-.*\.txt$/);
+      expect(backups.lastMade()).toBe(Date.now());
+      share.mockImplementation(() => Promise.reject(new Error('closed')));
+      expect(await backups.send()).toBe(false);
+      Object.assign(navigator, { share: undefined, canShare: undefined });
+      expect(backups.canSend()).toBe(false);
+    });
+  });
+
+  describe('new versions', () => {
+    it('should tell the player when one is ready', () => {
+      TestBed.inject(UpdateService);
+      const { fixture, page, tap } = show(Notices);
+      versions.next({ type: 'VERSION_DETECTED' });
+      fixture.detectChanges();
+      expect(page.textContent).not.toContain('new version');
+      versions.next({ type: 'VERSION_READY' });
+      fixture.detectChanges();
+      expect(page.textContent).toContain('There’s a new version of the game');
+      tap('Later');
+      expect(page.textContent).not.toContain('new version');
+    });
+
+    it('should look for one when the player comes back after a few hours', () => {
+      TestBed.inject(UpdateService);
+      const comeBackAfter = (hours: number) => {
+        vi.setSystemTime(Date.now() + hours * 3_600_000);
+        document.dispatchEvent(new Event('visibilitychange'));
+      };
+      comeBackAfter(2);
+      expect(checkForUpdate).not.toHaveBeenCalled();
+      comeBackAfter(2);
+      comeBackAfter(1);
+      expect(checkForUpdate).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('installing', () => {
+    it('should offer a button once the browser says that it can', async () => {
+      TestBed.inject(InstallService);
+      const { fixture, page, tap } = show(Settings);
+      expect(page.textContent).not.toContain('Install the game now');
+      expect(page.querySelectorAll('section')[1].querySelector('button')).toBeNull();
+      const prompt = vi.fn(() => Promise.resolve({ outcome: 'accepted' }));
+      window.dispatchEvent(Object.assign(new Event('beforeinstallprompt'), { prompt }));
+      fixture.detectChanges();
+      tap('Install the game');
+      expect(prompt).toHaveBeenCalledTimes(1);
+      window.dispatchEvent(new Event('appinstalled'));
+      fixture.detectChanges();
+      expect(page.textContent).toContain('The game is installed on this device');
+    });
+
+    it('should show the day of the last backup', () => {
+      localStorage.setItem(BACKUP_KEY, JSON.stringify({ made: Date.now() - DAY_MS }));
+      start();
+      const day = new DatePipe('en-US').transform(Date.now() - DAY_MS, 'd MMMM y')!;
+      expect(show(Settings).page.textContent).toContain(day);
+    });
+  });
+});

@@ -953,18 +953,27 @@ export class GameService {
     return JSON.stringify(this.saveData());
   }
 
-  /** Replaces the game with one from a backup. Returns false, and changes nothing, if it isn't one. */
+  /**
+   * Replaces the game with one from a backup or an earlier copy, and puts the old one aside. Returns
+   * false, and changes nothing, if it isn't one.
+   */
   restore(text: string): boolean {
     const data = parseBackup(text);
-    if (!data || !this.saves.save(data)) return false;
+    if (!data) return false;
+    this.save();
+    this.saves.putAside();
+    if (!this.saves.save(data)) return false;
     this.clear();
     this.load();
     return true;
   }
 
-  /** Deletes all progress and starts a new game. */
+  /** Starts a new game. The old one is put aside with the earlier copies. */
   reset(): void {
-    if (this.saves.isChangedElsewhere()) this.saves.load(); // or save() would bring that game back
+    if (this.saves.isChangedElsewhere())
+      this.saves.load(); // or save() would bring that game back
+    else this.save();
+    this.saves.putAside();
     this.clear();
     this.save();
   }
@@ -2929,8 +2938,9 @@ export class GameService {
     const saved = this.saves.load() as Partial<SaveData> | null;
     if (typeof saved !== 'object' || saved === null) return;
     const data: Partial<SaveData> = convertSave({ ...saved });
-    const welcome =
-      saved.version === 5
+    const welcome = this.saves.wasDamaged
+      ? 'Your save was damaged, so this is the copy from the last day before that.'
+      : saved.version === 5
         ? 'Welcome back.'
         : 'Welcome back. The game has grown, and a few things have new names. Nothing of yours was lost.';
 

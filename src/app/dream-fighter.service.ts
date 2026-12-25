@@ -16,6 +16,7 @@ import { FamiliarService } from './familiar.service';
 import { FAMILIARS, FamiliarId } from './familiars.data';
 import { FAMILIES, FamilyId, PotionId, RESOURCE_NAMES, TIERS, WORDS, potionId } from './game.data';
 import { GameService } from './game.service';
+import { OutfitService } from './outfit.service';
 import { SpellService } from './spell.service';
 import { TotalsService } from './totals.service';
 import { WayfaringService } from './wayfaring.service';
@@ -35,6 +36,7 @@ export class DreamFighter {
   private readonly game = inject(GameService);
   private readonly dreams = inject(DreamService);
   private readonly familiars = inject(FamiliarService);
+  private readonly outfits = inject(OutfitService);
   private readonly spells = inject(SpellService);
   private readonly totals = inject(TotalsService);
   private readonly wayfaring = inject(WayfaringService);
@@ -44,12 +46,21 @@ export class DreamFighter {
     const levels = Object.values(this.game.levels()).map(({ level }) => level);
     return levels.reduce((sum, level) => sum + level, 0) / levels.length;
   });
+  /** What the player wears in dreams: the outfit they chose for it, and what they have on where it has nothing. */
+  private readonly clothes = computed(() => {
+    const outfit = this.outfits.forDreams();
+    const chosen = outfit ? this.game.outfitItems(outfit) : [];
+    return this.game.slots.flatMap(({ id }) => {
+      const own = chosen.find((item) => item.slot === id);
+      const worn = this.game.items.find((item) => item.slot === id && this.game.isEquipped(item));
+      return own ?? worn ?? [];
+    });
+  });
   /** What the equipment adds. An empty slot counts for nothing, and a better quality for more. */
   private readonly equipment = computed(() => {
-    const worn = this.game.items.filter(
-      (item) => item.slot !== 'finger' && this.game.isEquipped(item),
+    const tiers = this.clothes().map(
+      (item) => item.tier * (this.game.itemQuality(item)?.strength ?? 1),
     );
-    const tiers = worn.map((item) => item.tier * (this.game.itemQuality(item)?.strength ?? 1));
     return (TIER_STRENGTH * tiers.reduce((sum, tier) => sum + tier, 0)) / this.game.slots.length;
   });
 

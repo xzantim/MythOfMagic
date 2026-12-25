@@ -25,6 +25,7 @@ import {
 } from './dreams.data';
 import { FAMILIARS } from './familiars.data';
 import { WORDS } from './game.data';
+import { OutfitService } from './outfit.service';
 import { PictureComponent } from './picture';
 import { PictureId } from './pictures.data';
 import { WakingService } from './waking.service';
@@ -400,6 +401,19 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
             </select>
           </label>
         }
+        @if (outfits.outfits().length > 0) {
+          <label class="choice">
+            What to wear in the dream
+            <select #outfit (change)="outfits.wearInDreams(+outfit.value || null)">
+              <option value="" [selected]="!outfits.forDreams()">What you’re wearing now</option>
+              @for (each of outfits.outfits(); track each.id) {
+                <option [value]="each.id" [selected]="each === outfits.forDreams()">
+                  {{ each.name }}
+                </option>
+              }
+            </select>
+          </label>
+        }
         @let brought = this.brought();
         <div class="panel">
           <div class="who">
@@ -510,6 +524,7 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
 export class DreamWatch {
   protected readonly dreams = inject(DreamService);
   protected readonly fighter = inject(DreamFighter);
+  protected readonly outfits = inject(OutfitService);
   protected readonly waking = inject(WakingService);
   protected readonly texts = DREAM_TEXTS;
   protected readonly aids = AIDS;

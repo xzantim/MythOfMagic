@@ -6,9 +6,14 @@ import { FamiliarService } from './familiar.service';
 import { BONUS_NAMES, Item, RING_FINGERS } from './game.data';
 import { GameService } from './game.service';
 import { ItemQuality } from './item-quality';
+import { OutfitList } from './outfit-list';
+import { OutfitService } from './outfit.service';
 import { Switch } from './switch';
 import { EquipmentArea, ViewState } from './view-state';
 import { PictureComponent } from './picture';
+
+/** How many items the player has made before they see the outfits. */
+const ITEMS_FOR_OUTFITS = 4;
 
 /** Some items under one heading, or a hint if there are none. */
 interface ItemGroup {
@@ -17,9 +22,12 @@ interface ItemGroup {
   hint: string;
 }
 
-/** The Equipment tab. It has three areas: what the player wears, the Crafting bench and the familiars. */
+/**
+ * The Equipment tab. It has four areas: what the player wears, the Crafting bench, the outfits and the
+ * familiars.
+ */
 @Component({
-  imports: [Crafting, FamiliarList, ItemQuality, PercentPipe, PictureComponent, Switch],
+  imports: [Crafting, FamiliarList, ItemQuality, OutfitList, PercentPipe, PictureComponent, Switch],
   selector: 'app-equipment',
   templateUrl: './equipment.html',
 })
@@ -28,10 +36,16 @@ export class Equipment {
   protected readonly bonusNames = BONUS_NAMES;
   protected readonly view = inject(ViewState);
   private readonly familiars = inject(FamiliarService);
+  private readonly outfits = inject(OutfitService);
+  /** With only a few items there is nothing to choose between yet. */
+  protected readonly hasOutfits = computed(
+    () => this.game.crafted().length >= ITEMS_FOR_OUTFITS || this.outfits.outfits().length > 0,
+  );
   /** A dot marks the familiars when there is a new one. */
   protected readonly areas = computed<{ id: EquipmentArea; name: string }[]>(() => [
     { id: 'equipment', name: 'Equipment' },
     { id: 'crafting', name: 'Crafting' },
+    ...(this.hasOutfits() ? [{ id: 'outfits' as const, name: 'Outfits' }] : []),
     { id: 'familiars', name: this.familiars.hasNew() ? 'Familiars •' : 'Familiars' },
   ]);
 

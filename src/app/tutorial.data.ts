@@ -348,6 +348,7 @@ export const TUTORIAL: TutorialStep[] = [
     text: [
       'You’re using your staff now. Improve makes an item stronger, and Enchant gives it a second bonus. Every now and then, something you make turns out better than usual and is stronger from the start.',
       'With Write, you put a magic word on an item for another bonus. You need essence to enchant and runes to write, and you make both on the Processing tab.',
+      'Once you’ve made a few items, you can save what you’re wearing under Outfits. Then one tap changes everything, or an outfit goes on by itself for the tasks you choose.',
     ],
     advice: () => ({
       text: '',

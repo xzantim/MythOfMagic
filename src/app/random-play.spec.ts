@@ -33,6 +33,7 @@ import { SCHOOLS, STUDIES } from './studies.data';
 import { ApprenticeWorker } from './apprentice-worker.service';
 import { JOBS, SHARES } from './apprentice.data';
 import { ApprenticeService } from './apprentice.service';
+import { OutfitService } from './outfit.service';
 import { DreamFighter } from './dream-fighter.service';
 import { DreamService } from './dream.service';
 import { SpellCaster } from './spell-caster.service';
@@ -135,6 +136,7 @@ describe('Random play', () => {
       const dreams = TestBed.inject(DreamService);
       const apprentice = TestBed.inject(ApprenticeService);
       const worker = TestBed.inject(ApprenticeWorker);
+      const outfits = TestBed.inject(OutfitService);
       const fighter = TestBed.inject(DreamFighter);
       const spells = TestBed.inject(SpellService);
       const prestige = TestBed.inject(PrestigeService);
@@ -237,6 +239,14 @@ describe('Random play', () => {
           apprentice.share.set(pick(SHARES));
           worker.work();
         },
+        () => outfits.add(game.wornIds()),
+        () =>
+          withAny(outfits.outfits(), (outfit) => {
+            game.wearOutfit(outfit);
+            outfits.toggleSkill(outfit, pick(SKILLS).id);
+            outfits.wearInDreams(outfit.id);
+            if (random() < 0.2) outfits.remove(outfit);
+          }),
         () => withAny(spells.known(), ({ id }) => spells.chooseSelf(id)),
         () => withAny(quests.board(), (id) => planner.accept(id)),
         () => withAny(planner.ready(), (id) => planner.finish(id)),
@@ -322,6 +332,7 @@ describe('Random play', () => {
         'spells',
         'dreams',
         'apprentice',
+        'outfits',
       ]) {
         expect(after[part], part).toEqual(before[part]);
       }

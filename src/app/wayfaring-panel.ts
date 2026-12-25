@@ -11,6 +11,7 @@ import { PictureComponent } from './picture';
 import { POTIONS, Potion, tonicBottles, tonicSaves } from './potions.data';
 import { PrestigeService } from './prestige.service';
 import { TimePipe } from './time.pipe';
+import { TripScene } from './trip-scene';
 import {
   ALL_NOTES,
   MAX_WAYFARING,
@@ -24,7 +25,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
 
 /** The trips of the familiars that stay at home, and a small form to send the next one. */
 @Component({
-  imports: [AmountPipe, Cost, PercentPipe, PictureComponent, TimePipe],
+  imports: [AmountPipe, Cost, PercentPipe, PictureComponent, TimePipe, TripScene],
   selector: 'app-wayfaring-panel',
   styles: `
     :host {
@@ -54,14 +55,44 @@ import { Trip, WayfaringService } from './wayfaring.service';
       box-shadow: var(--lift);
       font-variant-numeric: tabular-nums;
     }
-    /* The familiar on the left, and where it is beside it. */
-    .traveller {
-      display: flex;
-      gap: 0.75rem;
-      align-items: center;
+    /* Where the familiar goes, from edge to edge at the top. It keeps its height while it loads. */
+    .view {
+      position: relative;
+      height: 6.25rem;
+      margin: -0.75rem -0.75rem 0.125rem;
+      border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+      background: var(--well);
+      overflow: hidden;
     }
-    .traveller .well {
+    app-trip-scene {
+      animation: arrive 0.3s;
+    }
+    @keyframes arrive {
+      from {
+        opacity: 0;
+      }
+    }
+    /* The familiar walks across the picture and back. */
+    .walker {
+      position: absolute;
+      bottom: 0.25rem;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-width: 2px;
       border-radius: 50%;
+      box-shadow: 0 3px 8px #000000a6;
+      transition: left 0.6s linear;
+    }
+    .home .walker {
+      border-color: var(--accent);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      app-trip-scene {
+        animation: none;
+      }
+      .walker {
+        transition: none;
+      }
     }
     .home {
       border-color: var(--accent);
@@ -131,19 +162,26 @@ import { Trip, WayfaringService } from './wayfaring.service';
 
         @for (trip of wayfaring.trips(); track trip.familiar) {
           <div class="trip" [class.home]="trip.secondsLeft === 0">
-            <div class="traveller">
-              <app-picture class="well" [of]="eggs.look(trip.familiar)" />
-              <p>
-                <strong>{{ who(trip.familiar).name }}</strong>
-                @if (trip.secondsLeft === 0) {
-                  is back from {{ inText(where(trip.place)) }}.
-                } @else {
-                  has gone to {{ inText(where(trip.place)) }}. Back in
-                  @let left = trip.secondsLeft / game.tripSpeed();
-                  {{ left | time }}.
-                }
-              </p>
+            <div class="view">
+              @defer (on immediate) {
+                <app-trip-scene [place]="where(trip.place)" />
+              }
+              <app-picture
+                class="well walker"
+                [of]="eggs.look(trip.familiar)"
+                [style.left.%]="walked(trip)"
+              />
             </div>
+            <p>
+              <strong>{{ who(trip.familiar).name }}</strong>
+              @if (trip.secondsLeft === 0) {
+                is back from {{ inText(where(trip.place)) }}.
+              } @else {
+                has gone to {{ inText(where(trip.place)) }}. Back in
+                @let left = trip.secondsLeft / game.tripSpeed();
+                {{ left | time }}.
+              }
+            </p>
             @if (trip.secondsLeft === 0) {
               <div class="buttons">
                 <button type="button" class="special" (click)="game.welcomeHome(trip)">
@@ -184,6 +222,11 @@ import { Trip, WayfaringService } from './wayfaring.service';
             </p>
           } @else {
             <div class="form">
+              <div class="view">
+                @defer (on immediate) {
+                  <app-trip-scene [place]="place()" />
+                }
+              </div>
               <label>
                 Send
                 <select
@@ -383,6 +426,15 @@ export class WayfaringPanel {
 
   protected where(id: PlaceId): Place {
     return PLACES.find((each) => each.id === id)!;
+  }
+
+  /**
+   * Where the familiar is in the picture, in percent from the left. It is at the far end when half of
+   * the time is over. In whole steps, so that the browser doesn't paint it ten times a second.
+   */
+  protected walked({ length, secondsLeft }: Trip): number {
+    const part = length > 0 ? secondsLeft / length : 0;
+    return 4 + Math.round(76 * (1 - Math.abs(2 * part - 1)));
   }
 
   /** The place's name in the middle of a sentence. */

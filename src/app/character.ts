@@ -11,11 +11,12 @@ import { CharacterArea, ViewState } from './view-state';
 import { TitleService } from './title.service';
 import { VisitWeek } from './visit-week';
 import { WakingService } from './waking.service';
+import { Mirror } from './mirror';
 import { PictureComponent } from './picture';
 
 /** The Character screen: levels, equipment, every bonus with its sources, and what the player owns. */
 @Component({
-  imports: [About, AmountPipe, CollectionBook, PictureComponent, Switch, VisitWeek],
+  imports: [About, AmountPipe, CollectionBook, Mirror, PictureComponent, Switch, VisitWeek],
   selector: 'app-character',
   styleUrl: './character.css',
   templateUrl: './character.html',

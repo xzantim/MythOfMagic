@@ -3,14 +3,33 @@ import { GameService } from './game.service';
 import { StoreCards } from './store-cards';
 import { Switch } from './switch';
 import { UpgradeCards } from './upgrade-cards';
+import { ValleyView } from './valley-view';
 import { BuildingArea, ViewState } from './view-state';
 
 /** The Buildings tab. It shows one line of buildings at a time, or the stores. */
 @Component({
-  imports: [StoreCards, Switch, UpgradeCards],
+  imports: [StoreCards, Switch, UpgradeCards, ValleyView],
   selector: 'app-buildings',
+  styles: `
+    /* It keeps its height while the picture loads, so that the cards don't jump. */
+    .valley {
+      max-width: 76rem;
+      height: 6.25rem;
+      margin-bottom: 0.75rem;
+      box-sizing: border-box;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--well);
+      overflow: hidden;
+    }
+  `,
   template: `
     <app-switch areas label="Kind of building" [options]="areas" [(value)]="view.buildingLine" />
+    <div class="valley">
+      @defer (on immediate) {
+        <app-valley-view />
+      }
+    </div>
     @if (view.buildingLine() === 'stores') {
       <app-store-cards />
     } @else {

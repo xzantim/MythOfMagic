@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FESTIVAL_TEXTS, FIND_TEXTS } from './festival-texts.data';
 import { FestivalPlanner } from './festival-planner.service';
+import { FestivalScene } from './festival-scene';
 import { FestivalService } from './festival.service';
 import { FESTIVALS, Festival, nextStart } from './festivals.data';
 import { PictureComponent } from './picture';
@@ -14,7 +15,7 @@ import { TimePipe } from './time.pipe';
  * and the whole year. Explore only loads this, with all the words, when the player opens it.
  */
 @Component({
-  imports: [DatePipe, PictureComponent, QuestNeeds, TimePipe],
+  imports: [DatePipe, FestivalScene, PictureComponent, QuestNeeds, TimePipe],
   selector: 'app-festival-ground',
   styles: `
     :host {
@@ -49,6 +50,12 @@ import { TimePipe } from './time.pipe';
       max-width: 42rem;
       border-color: #f4bd5859;
       background: linear-gradient(120deg, #f4bd5829, transparent 65%), var(--surface);
+    }
+    /* From edge to edge, at the top of the card. */
+    app-festival-scene {
+      margin: -0.75rem -0.75rem 0.125rem;
+      border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+      overflow: hidden;
     }
     .on h2 {
       margin: 0;
@@ -131,6 +138,7 @@ import { TimePipe } from './time.pipe';
         @let festival = current.festival;
         @let words = texts[festival.id];
         <section class="on">
+          <app-festival-scene [of]="festival.id" />
           <h2>{{ festival.name }}</h2>
           <p class="about">{{ words.about }}</p>
           <p class="muted">

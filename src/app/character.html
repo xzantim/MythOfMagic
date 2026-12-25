@@ -14,17 +14,24 @@
     <p class="hint">The book is stuck on its shelf. Reload the page and try again.</p>
   }
 } @else {
-  <p class="standing">
-    What you are: <strong>{{ waking.standing() }}</strong>
-  </p>
-  @if (titles.wornTitle(); as title) {
-    <p class="standing">
-      What people call you: <strong>{{ title.name }}</strong>
-    </p>
-  }
-  <section class="visits">
-    <app-visit-week />
-  </section>
+  <div class="columns top">
+    <div class="you">
+      <app-mirror [worn]="worn()" />
+      <div>
+        <p class="standing">
+          <span>What you are:</span> <strong>{{ waking.standing() }}</strong>
+        </p>
+        @if (titles.wornTitle(); as title) {
+          <p class="standing">
+            <span>What people call you:</span> <strong>{{ title.name }}</strong>
+          </p>
+        }
+      </div>
+    </div>
+    <section class="visits">
+      <app-visit-week />
+    </section>
+  </div>
   <div class="columns">
     <section>
       <h2>Skills</h2>

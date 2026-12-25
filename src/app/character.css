@@ -6,7 +6,26 @@
 }
 
 .standing strong {
+  display: block;
   color: var(--accent);
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+/* The mirror on the left, and who is in it on the right. */
+.you {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  max-width: 28rem;
+}
+
+.you app-mirror {
+  width: min(45%, 12.5rem);
+}
+
+.you .standing:last-child {
+  margin-bottom: 0;
 }
 
 /* As many columns as fit, so one on a phone. */
@@ -19,9 +38,9 @@
   margin-bottom: 1.5rem;
 }
 
-/* As wide as the columns below, on a phone and on a wide screen. */
-.visits {
-  max-width: 28rem;
+/* Who the player is, and beside that on a wide screen the days that they came. */
+.top {
+  align-items: center;
   margin-bottom: 0.75rem;
 }
 

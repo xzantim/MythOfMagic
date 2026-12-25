@@ -1,18 +1,18 @@
-import { PercentPipe } from '@angular/common';
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
+import { ApprenticeWorker } from './apprentice-worker.service';
+import { ApprenticeService } from './apprentice.service';
 import { Buildings } from './buildings';
 import { Celebrations } from './celebrations';
 import { CircleDrawing } from './circle-drawing';
 import { Character } from './character';
-import { Cost } from './cost';
 import { Equipment } from './equipment';
 import { ExamineCard } from './examine-card';
 import { Explore } from './explore';
 import { DreamService } from './dream.service';
 import { FamiliarService } from './familiar.service';
 import { FloatingNotes } from './floating-notes';
-import { BONUS_NAMES, RESOURCE_NAMES } from './game.data';
+import { RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
 import { Gather } from './gather';
 import { Inventory } from './inventory';
@@ -32,6 +32,7 @@ import { SideTask } from './side-task';
 import { Processing } from './processing';
 import { QuestLine } from './quest-line';
 import { QuestPlanner } from './quest-planner.service';
+import { ResearchTab } from './research';
 import { RitualBar } from './ritual-bar';
 import { Story } from './story';
 import { StoryGoal } from './story-goal';
@@ -55,7 +56,6 @@ const LINES_SHOWN = 20;
     Celebrations,
     Character,
     CircleDrawing,
-    Cost,
     Equipment,
     ExamineCard,
     Explore,
@@ -66,12 +66,12 @@ const LINES_SHOWN = 20;
     Magic,
     MomentumLine,
     MomentCard,
-    PercentPipe,
     PictureComponent,
     PlaceScene,
     Processing,
     QuestLine,
     Settings,
+    ResearchTab,
     RitualBar,
     SideTask,
     Story,
@@ -98,8 +98,10 @@ export class App {
   protected readonly dreams = inject(DreamService);
   private readonly planner = inject(QuestPlanner);
   private readonly guildPlanner = inject(GuildPlanner);
-  /** Only so that it exists on every tab, because a spell can cast itself. */
+  private readonly apprentice = inject(ApprenticeService);
+  /** These two are only here so that they work on every tab. */
   private readonly spellCaster = inject(SpellCaster);
+  private readonly apprenticeWorker = inject(ApprenticeWorker);
   private readonly titles = inject(TitleService);
   protected readonly title = signal('Myth of Magic');
 
@@ -155,6 +157,7 @@ export class App {
       const isReady = this.planner.ready().length > 0 || this.guildPlanner.isReady();
       return this.wayfaring.waiting().length > 0 || isReady || this.dreams.hasNew();
     }
+    if (tab === 'Research') return this.apprentice.isNew();
     return tab === 'Equipment' && this.familiars.hasNew();
   }
 
@@ -184,6 +187,5 @@ export class App {
   });
 
   protected readonly placeColour = placeColour;
-  protected readonly bonusNames = BONUS_NAMES;
   protected readonly names = RESOURCE_NAMES;
 }

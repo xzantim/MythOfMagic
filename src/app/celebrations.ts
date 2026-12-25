@@ -28,6 +28,7 @@ const PICTURES: Record<string, PictureId> = {
   visit: 'candles',
   spell: 'words',
   dream: 'thirdEye',
+  apprentice: 'learning',
 };
 
 /** Shows level-ups, finished deeds and other good news over the page for a few seconds. */

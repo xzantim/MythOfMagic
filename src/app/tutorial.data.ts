@@ -488,7 +488,7 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'rewrite',
     title: 'Rewriting the myth',
     text: [
-      `At level ${FIRST_SEAL.level} in every skill and chapter ${FIRST_SEAL.chapter} of the story, you can rewrite the myth. That means starting again, with your skills back at level 1 and your stores empty. But you’ll be much faster the second time, and you can run a second task alongside the first.`,
+      `At level ${FIRST_SEAL.level} in every skill and chapter ${FIRST_SEAL.chapter} of the story, you can rewrite the myth. That means starting again, with your skills back at level 1 and your stores empty. But you’ll be much faster the second time, you can run a second task alongside the first, and an apprentice helps with the buying.`,
       'You keep the story, your circles, your familiars and what you’ve dug up. You’ll rewrite the myth several times before you can perform the Waking.',
     ],
     advice: () => ({ text: '', place: { tab: 'Story' }, target: 'area.rewrite' }),

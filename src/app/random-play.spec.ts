@@ -30,6 +30,9 @@ import { QuestService } from './quest.service';
 import { RITUALS } from './rituals.data';
 import { STORES } from './storage.data';
 import { SCHOOLS, STUDIES } from './studies.data';
+import { ApprenticeWorker } from './apprentice-worker.service';
+import { JOBS, SHARES } from './apprentice.data';
+import { ApprenticeService } from './apprentice.service';
 import { DreamFighter } from './dream-fighter.service';
 import { DreamService } from './dream.service';
 import { SpellCaster } from './spell-caster.service';
@@ -130,6 +133,8 @@ describe('Random play', () => {
       const planner = TestBed.inject(QuestPlanner);
       const caster = TestBed.inject(SpellCaster);
       const dreams = TestBed.inject(DreamService);
+      const apprentice = TestBed.inject(ApprenticeService);
+      const worker = TestBed.inject(ApprenticeWorker);
       const fighter = TestBed.inject(DreamFighter);
       const spells = TestBed.inject(SpellService);
       const prestige = TestBed.inject(PrestigeService);
@@ -227,6 +232,11 @@ describe('Random play', () => {
           // A fight only goes on while the game is open.
           for (let second = 0; second < 5; second++) vi.advanceTimersByTime(1_000);
         },
+        () => {
+          apprentice.toggle(pick(JOBS).id);
+          apprentice.share.set(pick(SHARES));
+          worker.work();
+        },
         () => withAny(spells.known(), ({ id }) => spells.chooseSelf(id)),
         () => withAny(quests.board(), (id) => planner.accept(id)),
         () => withAny(planner.ready(), (id) => planner.finish(id)),
@@ -311,6 +321,7 @@ describe('Random play', () => {
         'archaeology',
         'spells',
         'dreams',
+        'apprentice',
       ]) {
         expect(after[part], part).toEqual(before[part]);
       }

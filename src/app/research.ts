@@ -1,0 +1,90 @@
+import { PercentPipe } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
+import { ApprenticePanel } from './apprentice-panel';
+import { ApprenticeService } from './apprentice.service';
+import { Cost } from './cost';
+import { BONUS_NAMES } from './game.data';
+import { GameService } from './game.service';
+import { PictureComponent } from './picture';
+import { Switch } from './switch';
+import { ResearchArea, ViewState } from './view-state';
+
+/** The Research tab. From the second telling on, it's also where the player teaches the apprentice. */
+@Component({
+  imports: [ApprenticePanel, Cost, PercentPipe, PictureComponent, Switch],
+  selector: 'app-research',
+  template: `
+    @if (apprentice.places() > 0) {
+      <app-switch
+        areas
+        label="Research or apprentice"
+        [options]="areas()"
+        [(value)]="view.researchArea"
+      />
+    }
+    @if (apprentice.places() > 0 && view.researchArea() === 'apprentice') {
+      <app-apprentice-panel />
+    } @else {
+      @if (game.knowsShortcuts()) {
+        <button
+          type="button"
+          class="all"
+          [disabled]="game.learnable().length === 0"
+          (click)="game.learnAll()"
+        >
+          Research all you can
+        </button>
+      }
+      <div class="cards">
+        @for (research of game.research; track research.id) {
+          @let cost = game.researchCost(research);
+          <button
+            type="button"
+            class="card"
+            [class.active]="!cost"
+            [disabled]="!cost || !game.canAfford(cost)"
+            (click)="game.learn(research)"
+          >
+            <span class="card-top">
+              <app-picture class="well" [of]="research.bonus.id" />
+              <span class="card-name">
+                {{ research.name }} ({{ game.ranks()[research.id] }}/{{ research.costs.length }})
+              </span>
+            </span>
+            <span class="gives">
+              <span class="caption">You get</span>
+              <span>
+                +{{ research.bonus.amount | percent }} {{ bonusNames[research.bonus.id] }}
+                @if (!cost) {
+                  each rank
+                }
+              </span>
+              <span class="now"> +{{ game.researchBonus(research).amount | percent }} so far </span>
+            </span>
+            @if (cost) {
+              <app-cost [cost]="cost" />
+            } @else {
+              <span>
+                {{
+                  game.ranks()[research.id] < research.costs.length
+                    ? 'Needs another seal'
+                    : 'Complete'
+                }}
+              </span>
+            }
+          </button>
+        }
+      </div>
+    }
+  `,
+})
+export class ResearchTab {
+  protected readonly game = inject(GameService);
+  protected readonly view = inject(ViewState);
+  protected readonly apprentice = inject(ApprenticeService);
+  protected readonly bonusNames = BONUS_NAMES;
+  protected readonly areas = computed<{ id: ResearchArea; name: string }[]>(() => [
+    { id: 'research', name: 'Research' },
+    { id: 'apprentice', name: this.apprentice.isNew() ? 'Apprentice •' : 'Apprentice' },
+  ]);
+}

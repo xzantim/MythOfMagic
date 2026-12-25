@@ -161,7 +161,7 @@ export class SoundPlayer implements SoundListener {
     const button = target instanceof Element && target.closest('button, summary, a[href]');
     if (!button || !this.studio) return;
     const before = this.count;
-    const id = button.matches('.tab') ? 'tab' : 'tap';
+    const id = button.matches('.tab, h1 button') ? 'tab' : 'tap';
     // This runs before the button does anything, so it has to wait for that.
     setTimeout(() => {
       if (this.count === before) this.play(id);

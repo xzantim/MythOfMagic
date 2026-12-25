@@ -32,6 +32,18 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('Myth of Magic');
   });
 
+  it('should open Story when the player taps the title', async () => {
+    const fixture = TestBed.createComponent(App);
+    const view = TestBed.inject(ViewState);
+    view.activeTab.set('Gather');
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    compiled.querySelector<HTMLButtonElement>('h1 button')!.click();
+    await fixture.whenStable();
+    expect(view.activeTab()).toBe('Story');
+    expect(compiled.querySelector('app-story')).not.toBeNull();
+  });
+
   it('should show the active task on every tab', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();

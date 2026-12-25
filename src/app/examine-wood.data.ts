@@ -18,7 +18,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'A forked hazel twig dips towards water. Lately it dips wherever you hold it, as though something under the ground were calling.',
     'A door made of this will outlast its house. In some of the buried valleys the doors are all that’s left, standing upright in the earth.',
     'Brown and very slow. It took half a day to drip into the bottle, and it takes nearly as long to drip out.',
-    'It makes you feel as solid as the tree. Somebody walked into you in the lane, and they were the one who had to sit down.',
+    'It makes you feel as solid as the tree. A bullock walked into you in the lane, and it was the bullock that had to sit down.',
     'A broad trunk on a deep root. The first makers cut it into their doorsteps, and you can still find it there when the house has gone.',
   ),
   // Willow, ash
@@ -122,7 +122,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   ),
   // Hawthorn, juniper
   notes(
-    'A hawthorn that stands alone in a field is a door, and farmers plough round it. You looked behind yours, and saw a second field, with somebody else ploughing round the other side.',
+    'A hawthorn that stands alone in a field is a door, and farmers plough round it. You looked behind yours, and saw a second field, with another farmer ploughing round the other side.',
     'People burn it to clear the air after a death, or a long winter. You’ve put a bundle aside. It has been a very long winter.',
     'It makes good, straight planks for almost anything, but never for a coffin. By morning, the nails have always come out again.',
     'White at the top and red at the bottom, like the tree in flower and in fruit. Don’t shake it. It has thorns.',
@@ -197,8 +197,8 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'Kings were crowned beneath it. Each time, the tree dropped an acorn on the new king’s head, and you could tell the good ones, because they laughed.',
     'The poems say a branch of it will take you to the land of the dead and back. You hold on to it tightly, and think about the word “back”.',
     'Whatever shape of table you make from it, there’s no place at the head. Everyone who sits down is equal.',
-    'It stands up tall in the glass, like somebody about to make a speech. You’ve started saying good morning to it.',
-    'When you speak, the whole room goes quiet. You’d only wanted somebody to pass the salt.',
+    'It stands up tall in the glass, like an uncle about to make a speech. You’ve started saying good morning to it.',
+    'When you speak, the whole room goes quiet. You’d only wanted the salt.',
     'An acorn wearing a crown. Drawn in a hurry, it looks more like a small child in a big hat.',
   ),
   // Dawnwood, flamewood
@@ -207,14 +207,14 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'It has been burning since before you were born, and it has never burned down. You carry the logs by the end that isn’t alight.',
     'You laid a new floor with it. At six every morning, the whole workshop blushes.',
     'Pink, like the first light on the ridge, and a little brighter every time you look.',
-    'It gives you a second wind, just when the first has run out.',
+    'It gives you a second wind, just when the first has run out. The woodcutters save theirs for the walk home.',
     'A tree stump with one new shoot. It’s carved for people who are starting again, and you’ve cut a good many for yourself.',
   ),
   // Firstwood, namewood
   notes(
     'It has a single ring, because there was only ever one year before it. When you lay your hand on the bark, you can feel how surprised it is to be a tree.',
     'The initials of every couple who ever lived are carved into it already. You found your own. You aren’t telling anyone whose were next to them.',
-    'This is the plank every other plank is trying to be.',
+    'Every other plank in the workshop looks like a sketch of this one. You’ve measured it four times and still can’t bring yourself to cut it.',
     'The clearest thing you’ve ever seen. Colours hadn’t been settled when this tree grew, so it borrows the colour of your shirt.',
     'You do everything as if it were the first time. The delight is worth it, but the carpentry is dreadful.',
     'One mark, straight down. Somebody made it in the dark with a burnt stick, to see whether it would stay.',
@@ -223,7 +223,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   notes(
     'You walked through the forest for an hour before you saw it was all one branch, and you hadn’t reached the trunk yet.',
     'Its roots go down through all eight buried valleys. If you lay your hand on them, you can feel the sleepers’ hearts. You sawed very, very gently.',
-    'A single plank, big enough to build a village on. There’s a knot at one end, and somebody already has.',
+    'A single plank, big enough to build a village on. There’s smoke coming from a knot at the far end, so you’ve sawn round it.',
     'When you look into the bottle, the glass seems very far away, and curved, like a horizon.',
     'Rub it on a beam and the beam will never break. Rub it on your shoulders, and you find out how much other people are carrying.',
     'Roots, a trunk, branches and a small bird. The bird isn’t part of the rune, but every carver who ever lived has put it in.',
@@ -233,7 +233,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'Nobody can tell a lie with their back against it. The village comes up here for weddings, and to settle who broke the window.',
     'All forty households of the mill laid their hands on this log and swore to finish what they’d begun. The forty handprints are still there.',
     'Perfectly flat and perfectly square. Now you can see that everything else in the workshop is crooked.',
-    'It reflects your face exactly as it is. You look rather tired.',
+    'It reflects your face exactly as it is. There’s a light behind it these days, and you weren’t holding a lamp.',
     'It tightens whatever has worked loose: chair legs, ladders, promises.',
     'A line, as straight as you can make it. How straight that turns out to be is what the rune says about you.',
   ),

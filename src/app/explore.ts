@@ -63,7 +63,13 @@ import { WayfaringService } from './wayfaring.service';
         <p class="hint">You took a wrong turn on the way. Reload the page and try again.</p>
       }
     } @else if (familiars.found().length > 0) {
-      <app-wayfaring-panel />
+      @defer (on immediate) {
+        <app-wayfaring-panel />
+      } @placeholder {
+        <p class="hint">You spread the map out on the table.</p>
+      } @error {
+        <p class="hint">The map won’t unfold. Reload the page and try again.</p>
+      }
     } @else {
       <p class="hint">
         Familiars can go on trips for you and bring things home. You haven’t found one yet. There

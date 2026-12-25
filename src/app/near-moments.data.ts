@@ -211,7 +211,7 @@ export const COMPANION_MOMENTS: Moment[] = [
       {
         name: 'Wind it up',
         reward: 'learn',
-        text: 'You find the key under its left wing. After eleven turns it’s singing.',
+        text: 'You find the key under its left wing. After eleven turns it’s purring like a cat.',
       },
       {
         name: 'Work to its rhythm',

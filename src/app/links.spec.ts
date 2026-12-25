@@ -370,7 +370,7 @@ describe('Links between the systems', () => {
     expect(archaeology.lastRuin()).toBeNull();
   });
 
-  it('should show the choices on the screens', () => {
+  it('should show the choices on the screens', async () => {
     startWith((save) => {
       save.crafted = ['staff1'];
       save.equipped = { hand: 'staff1' };
@@ -388,6 +388,9 @@ describe('Links between the systems', () => {
     view.digHelper.set('none');
     expect(text()).not.toContain('Marks 2 tiles');
     view.exploreArea.set('trips');
+    text();
+    // The trips are in a @defer block, so they need a moment.
+    await vi.waitFor(() => expect(page.querySelector('app-wayfaring-panel')).toBeTruthy());
     expect(text()).toMatch(/\d+% chance of a lead/);
     view.activeTab.set('Equipment');
     view.equipmentArea.set('crafting');

@@ -1,6 +1,7 @@
 import { Component, DestroyRef, afterRenderEffect, inject, signal, untracked } from '@angular/core';
 import { GameService } from './game.service';
 import { MomentService } from './moment.service';
+import { SoundService } from './sound.service';
 import { ViewState } from './view-state';
 import { Spot, WISP_SIZE, findSpot, isClear, isOnScreen } from './wisp-spot';
 import { WispService } from './wisp.service';
@@ -118,6 +119,7 @@ export class WanderingWisp {
   protected readonly giftSpot = signal({ x: 0, y: 0, isLeft: true });
   private readonly view = inject(ViewState);
   private readonly moments = inject(MomentService);
+  private readonly sounds = inject(SoundService);
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
@@ -156,6 +158,7 @@ export class WanderingWisp {
     const isLeft = x < window.innerWidth / 2;
     this.giftSpot.set({ x: isLeft ? x + WISP_SIZE : window.innerWidth - x, y, isLeft });
     this.gift.set(this.game.catchWisp() ?? '');
+    this.sounds.play('wisp');
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.gift.set(''), GIFT_MS);
   }

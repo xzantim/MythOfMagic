@@ -23,6 +23,8 @@ export type Batch = '1' | '10' | 'max';
 export type BuyAmount = '1' | '10' | 'double' | 'max';
 export type LevelAmount = '1' | 'max';
 export type TapMode = 'start' | 'queue' | 'side';
+/** 'new' means that the game hasn't asked yet. */
+export type SoundChoice = 'new' | 'off' | 'quiet' | 'medium' | 'loud';
 export type CelebrationChoice = 'all' | 'big' | 'off';
 export type QueueLoops = '10' | '100' | '1000' | 'full' | 'all';
 export type InventoryGroup = FamilyId | 'rare';
@@ -136,6 +138,10 @@ export class ViewState {
   readonly celebrations = this.remember<CelebrationChoice>('celebrations', ['all', 'big', 'off']);
   /** Whether buttons and the inventory light up when something is used, bought or made. */
   readonly effects = this.remember<'on' | 'off'>('effects', ['on', 'off']);
+
+  /** How loud the game is, and whether there's wind or rain behind it. */
+  readonly sound = this.remember<SoundChoice>('sound', ['new', 'off', 'quiet', 'medium', 'loud']);
+  readonly background = this.remember<'on' | 'off'>('background', ['on', 'off']);
 
   /** How often the game reminds the player to make a backup. */
   readonly backupReminder = this.remember<'week' | 'month' | 'off'>('backupReminder', [

@@ -525,7 +525,7 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'settings',
     title: 'You’re ready',
     text: [
-      'Under Settings, you can install the game like an app, make a backup of it, or start this tutorial again. Before you stop playing, start a task. It carries on without you, and you’ll see what you got when you come back.',
+      'Under Settings, you can turn on the sound, install the game like an app, make a backup of it, or start this tutorial again. Before you stop playing, start a task. It carries on without you, and you’ll see what you got when you come back.',
       'Each day in a row that you come back makes your tasks a little faster, and after a week there’s a gift.',
       'A good next step is to build a camp and a mine, which gather wood and metal for you. After that, work towards your first circle.',
     ],

@@ -201,6 +201,11 @@
 @defer (on idle) {
   <app-secret-watcher />
 }
+@if (wantsSound()) {
+  @defer (on immediate) {
+    <app-sound-player />
+  }
+}
 <app-tutorial />
 <app-floating-notes />
 <app-circle-drawing />

@@ -1,6 +1,7 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { formatAmount } from './amount.pipe';
 import { Amounts, ResourceId, listAmounts, nameFor } from './game.data';
+import { SoundService } from './sound.service';
 import { ViewState } from './view-state';
 
 /** A few words that float up from the button that the player tapped. */
@@ -38,6 +39,7 @@ const SIDE = 92;
 @Injectable({ providedIn: 'root' })
 export class FeedbackService {
   private readonly view = inject(ViewState);
+  private readonly sounds = inject(SoundService);
 
   readonly notes = signal<FloatingNote[]>([]);
   readonly changes = signal<Partial<Record<ResourceId, AmountChange>>>({});
@@ -121,8 +123,10 @@ export class FeedbackService {
         : { ...note, more: note.more + 1 },
     );
     // Once for each tap is enough, however much it did.
-    if (!this.isOn() || !this.tapped || this.tapped.isLit) return;
+    if (!this.tapped || this.tapped.isLit) return;
     this.tapped.isLit = true;
+    this.sounds.play('buy');
+    if (!this.isOn()) return;
     animate(this.tapped.button, [
       { boxShadow: '0 0 0 2px var(--accent), 0 0 18px var(--accent)' },
       { boxShadow: '0 0 0 2px transparent, 0 0 18px transparent' },

@@ -1,6 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { BackupService } from './backup.service';
+import { TutorialService } from './tutorial.service';
 import { UpdateService } from './update.service';
+import { ViewState } from './view-state';
 
 /** A line above the page that says there's a new version, or that it's time for a backup. */
 @Component({
@@ -27,6 +29,15 @@ import { UpdateService } from './update.service';
         <button type="button" (click)="updates.reload()">Start the new version</button>
         <button type="button" (click)="isLater.set(true)">Later</button>
       </div>
+    } @else if (asksForSound()) {
+      <div role="status">
+        <p>
+          The game can make sounds now: wind and rain, a chime for a wisp, the scrape of your
+          trowel. Would you like to hear them?
+        </p>
+        <button type="button" (click)="view.sound.set('quiet')">Turn the sound on</button>
+        <button type="button" (click)="view.sound.set('off')">Keep it silent</button>
+      </div>
     } @else if (backups.isDue()) {
       <div role="status">
         <p>
@@ -45,6 +56,12 @@ import { UpdateService } from './update.service';
 export class Notices {
   protected readonly updates = inject(UpdateService);
   protected readonly backups = inject(BackupService);
+  protected readonly view = inject(ViewState);
+  private readonly tutorial = inject(TutorialService);
+  /** Asks once, because nobody likes a page that starts to make noise by itself. */
+  protected readonly asksForSound = computed(
+    () => this.view.sound() === 'new' && !this.tutorial.isOn() && !this.tutorial.isOffered(),
+  );
   protected readonly canSend = this.backups.canSend();
   /** Closing the game and opening it again gives the player the new version too. */
   protected readonly isLater = signal(false);

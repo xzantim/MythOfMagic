@@ -38,3 +38,7 @@ p {
   border-color: var(--warning);
   background: #6b2a2a;
 }
+/* Something else can follow a switch in the same section. */
+app-switch:not(:last-child) {
+  margin-bottom: 0.75rem;
+}

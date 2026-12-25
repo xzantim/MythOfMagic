@@ -138,6 +138,24 @@
   </div>
 </section>
 <section>
+  <h2>Sound</h2>
+  <p>
+    Every tab has wind, rain or a fire in the background, and some of what you do makes a sound. If
+    you hear nothing, check that your phone isn’t on silent.
+  </p>
+  <app-switch
+    label="How loud the game is"
+    [options]="soundChoices"
+    [value]="view.sound() === 'new' ? 'off' : view.sound()"
+    (valueChange)="view.sound.set($event)"
+  />
+  @if (view.sound() !== 'new' && view.sound() !== 'off') {
+    <p>Wind, rain and fire:</p>
+    <app-switch label="Wind, rain and fire" [options]="effectChoices" [(value)]="view.background" />
+    <button type="button" (click)="sounds.play('wisp')">Try it</button>
+  }
+</section>
+<section>
   <h2>Celebrations</h2>
   <p>
     Level-ups, deeds, titles and chapters pop up for a few seconds. They’re always in the log too.

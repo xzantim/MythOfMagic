@@ -1,6 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { GameService } from './game.service';
 import { pack } from './pack';
+import { PlayTimeService } from './play-time.service';
+import { StoryService } from './story.service';
+import { TutorialService } from './tutorial.service';
 import { BUILD, VERSION } from './version';
 import { ViewState } from './view-state';
 
@@ -24,6 +27,9 @@ export type NoteState = 'writing' | 'sending' | 'sent' | 'failed';
 export class TesterNoteService {
   private readonly game = inject(GameService);
   private readonly view = inject(ViewState);
+  private readonly playTime = inject(PlayTimeService);
+  private readonly story = inject(StoryService);
+  private readonly tutorial = inject(TutorialService);
 
   readonly text = signal('');
   /** The tester's own address, if they would like an answer. */
@@ -32,9 +38,15 @@ export class TesterNoteService {
   readonly withSave = signal(false);
   readonly state = signal<NoteState>('writing');
 
-  /** What the note says about the game and the device. The form shows it before it's sent. */
+  /**
+   * What the note says about the game, how far the player is, and the device. The form shows it
+   * before it's sent.
+   */
   about(): { name: string; value: string }[] {
     return [
+      { name: 'Time played', value: this.playTime.text() },
+      { name: 'Chapter', value: this.chapter() },
+      { name: 'Tutorial', value: this.tutorial.progress() },
       { name: 'Version', value: BUILD ? `${VERSION} (${BUILD})` : VERSION },
       { name: 'Screen', value: this.view.activeTab() },
       { name: 'Window', value: `${window.innerWidth} × ${window.innerHeight}` },
@@ -62,6 +74,13 @@ export class TesterNoteService {
     } catch {
       return false;
     }
+  }
+
+  /** The chapter that the player is working towards, as the Progress panel shows it. */
+  private chapter(): string {
+    const next = this.story.next();
+    if (!next) return 'All of them are written';
+    return `${next.number}, ${Math.floor((100 * next.have) / next.goal.amount)}% done`;
   }
 
   /** Returns whether the note has arrived. */

@@ -216,6 +216,7 @@ import { TitleData, TitleService } from './title.service';
 import { TitleState, VISIT_TITLES } from './titles.data';
 import { BookState } from './book.data';
 import { BookData, BookService } from './book.service';
+import { PlayTimeData, PlayTimeService } from './play-time.service';
 import { ValleyData, ValleyService } from './valley.service';
 import {
   CELLAR_LEVELS,
@@ -288,6 +289,7 @@ interface SaveData {
   book: BookData;
   valley: ValleyData;
   festivals: FestivalData;
+  playTime: PlayTimeData;
   titles: TitleData;
   visits: VisitData;
   /** From before there were quests. */
@@ -493,6 +495,7 @@ export class GameService {
   private readonly book = inject(BookService);
   private readonly valley = inject(ValleyService);
   private readonly festivals = inject(FestivalService);
+  private readonly playTime = inject(PlayTimeService);
 
   /** Whether anyone has ever had the player's help, or been promised it. */
   readonly hasTakenQuest = computed(() => this.quests.active().length + this.quests.finished() > 0);
@@ -1030,6 +1033,7 @@ export class GameService {
       book: this.book.save(),
       valley: this.valley.save(),
       festivals: this.festivals.save(),
+      playTime: this.playTime.save(),
       sides: this.chosenSideIds().map((taskId) => ({
         taskId,
         elapsed: this.sideElapsed()[taskId] ?? 0,
@@ -1363,6 +1367,7 @@ export class GameService {
     this.book.load(null);
     this.valley.load(null);
     this.festivals.load(null);
+    this.playTime.restart();
     this.lastHatched.set(null);
     this.unfinished = null;
     this.catchUp.set(null);
@@ -3397,6 +3402,7 @@ export class GameService {
     this.book.load(data.book);
     this.valley.load(data.valley);
     this.festivals.load(data.festivals);
+    this.playTime.load(data.playTime);
     this.lastHatched.set(null);
     this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
@@ -3784,6 +3790,7 @@ export class GameService {
     this.tellOfFestival(this.festivals.pass(seconds));
     if (!this.catchingUp) {
       this.momentum.pass(seconds);
+      this.playTime.pass(seconds);
       // A fight stands still while nobody is looking.
       const ended = this.dreams.pass(seconds);
       if (ended) this.endFight(ended);

@@ -37,7 +37,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx ng build --base-href /${{ github.event.repository.name }}/
+      # BUILD_ID is the start of the commit's id. Settings shows it next to the version.
+      - run: npx ng build --base-href /${{ github.event.repository.name }}/ --define "BUILD_ID='${GITHUB_SHA::7}'"
       # Lets Angular routes survive a page refresh on GitHub Pages
       - run: cp dist/myth-of-magic/browser/index.html dist/myth-of-magic/browser/404.html
       # The licences of Angular, the fonts and the rest have to come along with the game

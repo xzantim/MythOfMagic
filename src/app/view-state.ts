@@ -76,6 +76,8 @@ export class ViewState {
 
   /** Not remembered: every visit opens on the story. */
   readonly activeTab = signal<Tab>('Story');
+  /** Whether the player has asked what's new, which is at the bottom of Settings. */
+  readonly wantsNews = signal(false);
   readonly storyArea = signal<StoryArea>('chapters');
   /** The one of Linnet's tellings that the player has chosen for their next run. */
   readonly nextTelling = signal<string | null>(null);

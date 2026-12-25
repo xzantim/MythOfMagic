@@ -88,6 +88,16 @@ Good places to start:
 Players who have been here before start with the copy on their own device. The game fetches the new
 version in the background, says so at the top, and uses it from the next start.
 
+### A new version number
+
+Not every change needs one. When there’s something to tell the players:
+
+1. Raise `VERSION` in `src/app/version.ts`, and put the same number in `package.json`.
+2. Add what’s new at the top of the list in `src/app/releases.data.ts`.
+
+A test checks that the three agree. Players who had an older version get a line at the top of the
+game that leads to the news. Settings also shows which commit the game was built from.
+
 ## Licence
 
 Copyright © 2026 xzantim. The game is under the [MIT licence](LICENSE): its code, text, pictures,

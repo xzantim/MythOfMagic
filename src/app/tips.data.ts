@@ -29,6 +29,8 @@ import { GUILDS_LEVEL } from './guilds.data';
 import { LEVELS_PER_WISDOM } from './perks.data';
 import type { PerkService } from './perk.service';
 import { SEALS, SEALS_FOR } from './prestige.data';
+import type { PrestigeService } from './prestige.service';
+import { CANDLE_SECONDS, RITUAL_SECONDS } from './rituals.data';
 import type { StoryService } from './story.service';
 import type { GuideId, ViewState } from './view-state';
 
@@ -42,6 +44,7 @@ export interface TipContext {
   guilds: GuildService;
   guildPlanner: GuildPlanner;
   perks: PerkService;
+  prestige: PrestigeService;
   story: StoryService;
 }
 
@@ -731,7 +734,7 @@ const BREWING: Guide = {
           id: 'brewing.runes',
           title: 'Runes',
           text: () => [
-            'You need runes for two things: writing words on your equipment, and casting spells on the Magic tab.',
+            'You need runes to write words on your equipment, and to cast spells on the Magic tab. Later, some of the circles take them too.',
           ],
           target: () => 'area.carve',
         },
@@ -779,6 +782,19 @@ const STORY: Guide = {
     {
       isHere: ({ view }) => view.storyArea() === 'chapters',
       tips: [
+        {
+          id: 'story.rituals',
+          title: 'Your first rituals',
+          text: () => [
+            `A ritual burns one candle and helps you for ${RITUAL_SECONDS / 60} minutes. You get a new candle about every ${CANDLE_SECONDS / 60} minutes.`,
+            'You’ll find your rituals here on every tab. On a phone, tap this line to open them.',
+          ],
+          target: () => 'progress',
+          when: ({ game, prestige }) =>
+            prestige.hasRituals() && game.deedState().totals.rewritten === 0,
+          // On a phone the rituals open right under this line, where the bubble would cover them.
+          isDone: ({ game, view }) => view.panelOpen() || game.deedState().totals.performed > 0,
+        },
         {
           id: 'story.areas',
           title: 'More than the story',

@@ -34,7 +34,7 @@ export interface Place {
   goal: Goal;
   /** The Wayfaring level that opens it. */
   level: number;
-  /** Candles and footnotes are no use before the first rewrite. */
+  /** The places with candles and footnotes wait for the first rewrite. */
   needsRewrite?: boolean;
   /** These familiars know the way, and bring more. */
   likedBy: FamiliarId[];

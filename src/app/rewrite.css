@@ -89,3 +89,21 @@ ol span:not(.bonus) {
 .open strong {
   color: var(--accent);
 }
+
+.telling {
+  max-width: 38rem;
+  margin-bottom: 1rem;
+}
+
+.telling .aim {
+  margin-bottom: 0.75rem;
+}
+
+.telling button {
+  margin-top: 0.75rem;
+}
+
+.linnet {
+  display: block;
+  margin-bottom: 1.5rem;
+}

@@ -178,7 +178,8 @@ export class App {
     if (this.waiting.isOn(tab)) return true;
     if (tab === 'Story') {
       const canRead = this.story.hasNew() || this.lore.hasNew() || this.secrets.hasNew();
-      const hasEarned = this.prestige.hasNewDeeds() || this.titles.hasNew();
+      const hasEarned =
+        this.prestige.hasNewDeeds() || this.titles.hasNew() || this.prestige.hasNewPages();
       return canRead || hasEarned;
     }
     if (tab === 'Explore') return this.dreams.hasNew();

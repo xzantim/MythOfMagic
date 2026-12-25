@@ -10,6 +10,7 @@ import { Effects } from './paths.data';
 import { RITUAL_PAIRS } from './rituals.data';
 import { SECRET_COUNT } from './secret.service';
 import { SPELLS } from './spells.data';
+import { TELLINGS } from './tellings.data';
 import { TITLES, TitleState } from './titles.data';
 import { PLACES } from './wayfaring.data';
 
@@ -29,6 +30,7 @@ export type BookPageId =
   | 'legends'
   | 'titles'
   | 'festivals'
+  | 'tellings'
   | 'secrets';
 
 /** Everything that a page of the collection book can count. */
@@ -43,6 +45,7 @@ export interface BookState extends TitleState {
   titles: number;
   secrets: number;
   festivalFinds: number;
+  tellings: number;
 }
 
 /** A page of the collection book. A full one gives something small, and stays full permanently. */
@@ -181,6 +184,14 @@ export const BOOK_PAGES: BookPage[] = [
     (state) => state.festivalFinds,
     { xp: 1.01 },
     '+1% skill XP',
+  ),
+  page(
+    'tellings',
+    'Linnet’s book',
+    TELLINGS.length,
+    (state) => state.tellings,
+    { taskSpeed: 1.02 },
+    '+2% task speed',
   ),
   // Secrets never give anything. See secrets.data.ts.
   page('secrets', 'Secrets', SECRET_COUNT, (state) => state.secrets),

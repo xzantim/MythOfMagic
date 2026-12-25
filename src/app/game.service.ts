@@ -666,6 +666,7 @@ export class GameService {
     titles: this.titles.earned().length,
     secrets: this.secrets.found().length,
     festivalFinds: this.festivals.finds().length,
+    tellings: this.prestige.tellingsDone().length,
   }));
 
   readonly canRewrite = computed(() => this.prestige.canRewrite(this.lowestLevel()));
@@ -1022,14 +1023,20 @@ export class GameService {
     this.save();
   }
 
-  /** Ends the run, collects what it was worth, and starts the next one on a path, with a challenge, or neither. */
+  /**
+   * Ends the run, collects what it was worth, and starts the next one on a path, with a challenge, or
+   * neither. One of Linnet's tellings takes the place of all of those.
+   */
   rewrite(
     path: PathId | null = null,
     challenge: ChallengeId | null = null,
     heirloom: ItemId | null = null,
     maker: MakerId | null = null,
+    telling: string | null = null,
   ): void {
     if (!this.canRewrite()) return;
+    const toldLinnets = this.prestige.currentTelling();
+    const pagesBefore = this.prestige.tellingsDone().length;
     const told = this.prestige.currentMaker();
     const makersBefore = this.prestige.makersDone().length;
 
@@ -1045,6 +1052,7 @@ export class GameService {
     this.prestige.pickPath(path);
     this.prestige.pickChallenge(challenge);
     this.prestige.pickMaker(maker);
+    if (telling) this.prestige.pickTelling(telling);
     const keep = this.pickKept(heirloom);
     this.clearRun();
     keep();
@@ -1075,6 +1083,11 @@ export class GameService {
       const title = `A last page for ${inText(told.name)}`;
       this.addLog(`${title}. ${told.rewardText}. Read it under Lost texts on the Story tab.`);
       this.celebrate('maker', title, `${told.rewardText}. Read it on the Story tab.`, true);
+    }
+    if (toldLinnets && this.prestige.tellingsDone().length > pagesBefore) {
+      const title = 'A page in Linnet’s book';
+      this.addLog(`${title}: ${toldLinnets.name}. Read it under Linnet on the Story tab.`);
+      this.celebrate('telling', title, `${toldLinnets.name}. Read it on the Story tab.`, true);
     }
     if (sealsBefore === 0 && this.sidePlaces() > 0) this.tellOfSideTask();
     if (opened > 0) this.tellOfApprentice(sealsBefore === 0);

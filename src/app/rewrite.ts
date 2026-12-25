@@ -21,13 +21,25 @@ import { PATHS, PATHS_CHAPTER, PathId } from './paths.data';
 import { BOOSTS, MAX_BOOST_RANK, SEALS } from './prestige.data';
 import { countOf, PrestigeService } from './prestige.service';
 import { PerkService } from './perk.service';
+import { TellingRules } from './telling-rules';
+import { TELLINGS, TELLING_LEVEL } from './tellings.data';
 import { StoryService } from './story.service';
 import { PictureComponent } from './picture';
+import { ViewState } from './view-state';
 import { Price } from './price';
 
 /** The Rewrite area: the seals, the button that starts a new run, and the glyph shop. */
 @Component({
-  imports: [AmountPipe, ChoiceCards, ItemQuality, PathTurn, PictureComponent, Price, RaceList],
+  imports: [
+    AmountPipe,
+    ChoiceCards,
+    ItemQuality,
+    PathTurn,
+    PictureComponent,
+    Price,
+    RaceList,
+    TellingRules,
+  ],
   selector: 'app-rewrite',
   styleUrl: './rewrite.css',
   templateUrl: './rewrite.html',
@@ -75,7 +87,17 @@ export class Rewrite {
   /** The item that the player wants to keep, if they have that perk. */
   protected readonly heirloom = signal<ItemId | null>(null);
   /** True after the first tap on Rewrite, so that one stray tap can't end the run. */
-  protected readonly confirming = signal(false);
+  private readonly view = inject(ViewState);
+  /** The one of Linnet's tellings that the player has chosen in her book. */
+  protected readonly nextTelling = computed(
+    () => TELLINGS.find(({ id }) => id === this.view.nextTelling()) ?? null,
+  );
+  protected readonly tellingLevel = TELLING_LEVEL;
+  /** Whether some of those are left to tell. */
+  protected readonly hasTellings = computed(
+    () => this.prestige.tellingsOpen() > this.prestige.tellingsDone().length,
+  );
+  protected readonly confirming = signal(this.nextTelling() !== null);
 
   /** A telling can have a challenge or go the way of a maker, so choosing one drops the other. */
   protected chooseChallenge(id: ChallengeId | null): void {
@@ -88,17 +110,27 @@ export class Rewrite {
     if (id) this.chosenChallenge.set(null);
   }
 
+  protected openLinnet(): void {
+    this.view.storyArea.set('linnet');
+  }
+
+  protected dropTelling(): void {
+    this.view.nextTelling.set(null);
+  }
+
   protected rewrite(): void {
     this.game.rewrite(
       this.chosenPath(),
       this.chosenChallenge(),
       this.heirloom(),
       this.chosenMaker(),
+      this.view.nextTelling(),
     );
     this.heirloom.set(null);
     this.chosenChallenge.set(null);
     this.chosenPath.set(null);
     this.chosenMaker.set(null);
+    this.view.nextTelling.set(null);
     this.confirming.set(false);
   }
 }

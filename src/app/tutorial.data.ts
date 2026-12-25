@@ -419,7 +419,7 @@ export const TUTORIAL: TutorialStep[] = [
     title: 'Familiars',
     text: [
       'Sometimes an animal finds you while you work, and becomes your familiar. Choose one to take along on the Equipment tab, and it helps you with your tasks.',
-      'You can send the others on trips from here. They bring back materials, and sometimes a lead. Familiars can help you dig, too.',
+      'You can send the others on trips from here. They bring back materials, and sometimes a lead or an egg. An egg hatches in a few hours, and some hold a familiar in a rare colour. Familiars can help you dig, too.',
     ],
     advice: () => ({ text: '', place: { tab: 'Explore' }, target: 'area.trips' }),
   },

@@ -31,7 +31,13 @@ import { FeedbackService } from './feedback.service';
 import { GuildData, GuildService } from './guild.service';
 import { StrayText } from './lore.data';
 import { LoreData, LoreService } from './lore.service';
-import { FAMILIARS, Familiar, MAX_FAMILIAR_LEVEL, SECOND_TRAIT_LEVEL } from './familiars.data';
+import {
+  FAMILIARS,
+  Familiar,
+  FamiliarId,
+  MAX_FAMILIAR_LEVEL,
+  SECOND_TRAIT_LEVEL,
+} from './familiars.data';
 import {
   Action,
   Amounts,
@@ -181,6 +187,8 @@ import { AWAKE, DOORS, DRAUGHT_LEVEL, Gift, OMENS, WAKING_COST, WAKING_LEVEL } f
 import { WakingData, WakingService } from './waking.service';
 import { BY_HAND, MILL_SIDE_SPEED, MakerId } from './makers.data';
 import { Outfit, OutfitData, OutfitService, kindOf } from './outfit.service';
+import { Egg, EggData, EggService, Hatched } from './egg.service';
+import { YOUNG_LEARNING, eggChance } from './eggs.data';
 import { GardenData, GardenNews, GardenService } from './garden.service';
 import { CROSSES, Plant, SEEDS, SEED_LEVEL, plantText } from './garden.data';
 import { MomentumData, MomentumService } from './momentum.service';
@@ -242,6 +250,7 @@ interface SaveData {
   apprentice: ApprenticeData;
   outfits: OutfitData;
   garden: GardenData;
+  eggs: EggData;
   titles: TitleData;
   visits: VisitData;
   /** From before there were quests. */
@@ -286,6 +295,8 @@ export interface AwayReport {
   familiars: string[];
   /** The names of the plants that turned out to be something new. */
   plants: string[];
+  /** How many eggs became ready to hatch. */
+  eggs: number;
   /** The names of the familiars that came home from a trip. */
   travellers: string[];
   /** Whether a side task was going when the player left. */
@@ -305,6 +316,7 @@ interface Departure {
   chapters: number;
   familiars: number;
   plants: Plant[];
+  readyEggs: number;
   waiting: number;
   task: Task | null;
   hadSideTask: boolean;
@@ -427,6 +439,7 @@ export class GameService {
   private readonly apprentice = inject(ApprenticeService);
   private readonly outfits = inject(OutfitService);
   private readonly garden = inject(GardenService);
+  private readonly eggs = inject(EggService);
 
   /** Whether anyone has ever had the player's help, or been promised it. */
   readonly hasTakenQuest = computed(() => this.quests.active().length + this.quests.finished() > 0);
@@ -575,6 +588,8 @@ export class GameService {
       spellsKnown: this.spells.known().length,
       dreamsBeaten: this.dreams.beaten().length,
       plantsCrossed: this.garden.crosses(),
+      eggsHatched: this.eggs.hatched(),
+      rareColours: this.eggs.rare().length,
       challengesDone: this.challenges.done().length,
       challengeRanks: this.challenges.total(),
       boostRanks: sum(boosts()),
@@ -761,6 +776,8 @@ export class GameService {
   });
 
   /** What the last familiar brought home, to show on the Familiars screen. */
+  /** What came out of the last egg, in words. */
+  readonly lastHatched = signal<(Hatched & { title: string; reward: string }) | null>(null);
   readonly lastTrip = signal<{
     name: string;
     finds: string;
@@ -882,6 +899,7 @@ export class GameService {
       apprentice: this.apprentice.save(),
       outfits: this.outfits.save(),
       garden: this.garden.save(),
+      eggs: this.eggs.save(),
       sides: this.chosenSideIds().map((taskId) => ({
         taskId,
         elapsed: this.sideElapsed()[taskId] ?? 0,
@@ -1091,6 +1109,8 @@ export class GameService {
     this.apprentice.load(null);
     this.outfits.load(null);
     this.garden.load(null);
+    this.eggs.load(null);
+    this.lastHatched.set(null);
     this.waking.load(null);
     this.archaeology.load(null);
     this.lore.load(null);
@@ -1398,13 +1418,51 @@ export class GameService {
     return 'It found a lead as well, for your next dig.';
   }
 
+  /** Lets a trip bring an egg, with some luck and room in the nest. Returns that in a sentence, or null. */
+  private findEgg({ place, hours }: Trip): string | null {
+    if (!this.eggs.hasRoom() || Math.random() >= eggChance(hours)) return null;
+    this.eggs.add(place);
+    return 'It carried an egg home too, and put it in the nest above your familiars.';
+  }
+
+  /** Opens an egg that is ready to hatch. */
+  hatchEgg(egg: Egg): void {
+    const hatched = this.eggs.hatch(egg);
+    if (!hatched) return;
+    const { familiar, rare } = hatched;
+    const name = FAMILIARS.find(({ id }) => id === familiar)!.name.toLowerCase();
+    const title = rare ? rare.name : `A young ${name}`;
+    const reward = rare ? `${rare.rewardText}, permanently` : this.learnFromYoung(familiar);
+    this.lastHatched.set({ ...hatched, title, reward });
+    this.addLog(`Hatched: ${rare ? rare.name : `a young ${name}`}. ${reward}.`);
+    if (rare) this.celebrate('egg', rare.name, `${reward}.`, true);
+    this.save();
+  }
+
+  /** What a familiar gets from looking after a young one. If it can't learn any more, it finds a lead. */
+  private learnFromYoung(id: FamiliarId): string {
+    const before = this.familiars.level(id);
+    if (before === MAX_FAMILIAR_LEVEL) {
+      this.archaeology.bringLead();
+      return 'Yours showed it a good place to dig, so you have a new lead';
+    }
+    this.familiars.learn(id, YOUNG_LEARNING);
+    const level = this.familiars.level(id);
+    const text = 'Yours learned as much as on 45 minutes of travelling';
+    return level > before ? `${text}, and is now level ${level}` : text;
+  }
+
   /** Lets a familiar in that is back from a trip, and takes what it found. */
   welcomeHome(trip: Trip): void {
     if (trip.secondsLeft > 0 || !this.wayfaring.trips().includes(trip)) return;
     const familiar = FAMILIARS.find(({ id }) => id === trip.familiar)!;
     const place = PLACES.find(({ id }) => id === trip.place)!;
     const finds = this.takeFinds(place, trip.hours * this.wayfaring.bonus(familiar, place));
-    const extra = this.findOnTheWay(this.leadChance(familiar, place, trip.hours));
+    const extras = [
+      this.findOnTheWay(this.leadChance(familiar, place, trip.hours)),
+      this.findEgg(trip),
+    ];
+    const extra = extras.filter(Boolean).join(' ') || null;
     if (this.prestige.hasRule('refills')) this.potions.extend(trip.hours * REFILL_SECONDS);
     const levelBefore = this.wayfaring.level();
     const note = this.wayfaring.welcomeHome(trip);
@@ -2856,6 +2914,8 @@ export class GameService {
     this.apprentice.load(data.apprentice);
     this.outfits.load(data.outfits);
     this.garden.load(data.garden);
+    this.eggs.load(data.eggs);
+    this.lastHatched.set(null);
     this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
@@ -3033,6 +3093,7 @@ export class GameService {
       chapters: this.story.finished(),
       familiars: this.familiars.found().length,
       plants: this.garden.known(),
+      readyEggs: this.eggs.ready(),
       waiting: this.wayfaring.waiting().length,
       task: this.activeTask(),
       hadSideTask: this.sideTasks().length > 0,
@@ -3082,6 +3143,7 @@ export class GameService {
         .known()
         .filter((plant) => plant.parents && !left.plants.includes(plant))
         .map(({ name }) => name),
+      eggs: this.eggs.ready() - left.readyEggs,
       travellers:
         this.wayfaring.waiting().length > left.waiting
           ? this.wayfaring
@@ -3206,6 +3268,10 @@ export class GameService {
       this.activeTask()?.skill === 'foraging' && this.levels().foraging.level >= SEED_LEVEL;
     this.advance(seconds);
     this.tellOfGarden(this.garden.pass(seconds, isForaging));
+    if (this.eggs.pass(seconds) > 0) {
+      this.addLog('An egg is ready to hatch. See Familiars on the Equipment tab.');
+      this.celebrate('egg', 'An egg is ready to hatch', 'See Familiars on the Equipment tab.');
+    }
     if (!this.catchingUp) {
       this.momentum.pass(seconds);
       // A fight stands still while nobody is looking.

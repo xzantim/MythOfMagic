@@ -31,6 +31,7 @@ const PICTURES: Record<string, PictureId> = {
   apprentice: 'learning',
   seeds: 'garden1',
   plant: 'garden1',
+  egg: 'worldEgg',
 };
 
 /** Shows level-ups, finished deeds and other good news over the page for a few seconds. */

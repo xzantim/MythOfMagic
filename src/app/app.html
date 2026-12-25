@@ -187,3 +187,6 @@
 @defer (when waking.sceneOpen(); prefetch on idle) {
   <app-waking-scene />
 }
+@defer (when waking.endingOpen()) {
+  <app-last-ending />
+}

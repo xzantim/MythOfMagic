@@ -78,8 +78,7 @@ export class WaitingService {
     const add = (id: string, text: string, area: 'waking' | 'rewrite' | 'lodge') =>
       things.push({ id, text, tab: 'Story', open: () => view.storyArea.set(area) });
     if (game.canWake()) add('wake', 'You can perform the Waking', 'waking');
-    if (game.canDraw())
-      add('circle', `You can draw the ${this.waking.nextCircle()!.name}`, 'waking');
+    if (game.canDraw()) add('circle', `You can draw the ${this.waking.toDraw()!.name}`, 'waking');
     if (GIFTS.some((gift) => game.canGive(gift))) {
       add('gift', 'You can give a gift for the Waking', 'waking');
     }

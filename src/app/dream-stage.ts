@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { RUINS } from './archaeology.data';
 import { DREAM_TEXTS } from './dream-texts.data';
 import { Dream } from './dreams.data';
-import { NightScene } from './night-scene';
+import { NightScene, Scene, dot } from './night-scene';
 import { Painting, PaintingComponent } from './painting';
 import { glow, maker, put } from './painting-props';
 import { PictureComponent } from './picture';
@@ -15,6 +15,20 @@ const YOU: Painting = {
   strokes: [glow('#ffe3a0', 20, 28, 24, 0.5), ...put(18, 48, 1, maker({ arms: 'up' }))],
   lights: [{ x: 38, y: 8, size: 22 }],
 };
+
+/** The place behind the tenth circle: the lodge with its lights on, and a fence with a gate in it. */
+const HILL: Scene = {
+  body: 'M-40 90C30 84 60 52 120 50h92c60 2 90 34 150 40v12H-40zM128 50V32l-7 1 41-22 41 22-7-1v18zM178 22V10h8v16z',
+  shade:
+    'M164 12l39 21-7-1v18h-34zM182 10h4v14h-4zM212 50c60 2 90 34 150 40v12H200c20-16 20-36 12-52z',
+  rim: 'M122 32l40-21M58 74q22-22 62-24M129 50V34',
+  lines:
+    'M24 96V72M52 96V70M80 96V69M20 78h64M20 88h64M236 96V69M264 96V70M292 96V72M232 78h64M232 88h64M84 96l22-10M84 72l22-6M106 90V64M232 96l-22-10M232 72l-22-6M210 90V64M184 8q-7-6 0-12',
+  light:
+    'M136 38h8v8h-8zM150 38h8v8h-8zM170 38h8v8h-8zM184 38h8v8h-8z' +
+    [24, 80, 158, 236, 292].map((x) => dot(x, 66, 3)).join(''),
+};
+const HILL_SKY = '#3c4680';
 
 /** What the dream is doing: only there, about to hit, off balance, or gone. */
 export type DreamMood = 'calm' | 'coming' | 'open' | 'gone';
@@ -169,6 +183,11 @@ export class DreamStage {
   readonly isShielded = input(false);
   protected readonly you = YOU;
   protected readonly look = computed(() => DREAM_TEXTS[this.of().id]);
-  protected readonly scene = computed(() => RUIN_SCENES[this.of().ruin]);
-  protected readonly sky = computed(() => RUINS.find(({ id }) => id === this.of().ruin)!.earth);
+  protected readonly scene = computed(() => {
+    const { ruin } = this.of();
+    return ruin ? RUIN_SCENES[ruin] : HILL;
+  });
+  protected readonly sky = computed(
+    () => RUINS.find(({ id }) => id === this.of().ruin)?.earth ?? HILL_SKY,
+  );
 }

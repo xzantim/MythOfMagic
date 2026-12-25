@@ -52,6 +52,7 @@ import { ViewState } from './view-state';
 import { WaitingList } from './waiting-list';
 import { WaitingService } from './waiting.service';
 import { WanderingWisp } from './wandering-wisp';
+import { LastEnding } from './last-ending';
 import { WakingScene } from './waking-scene';
 import { WakingService } from './waking.service';
 import { WelcomeBack } from './welcome-back';
@@ -94,6 +95,7 @@ const LINES_SHOWN = 20;
     Tips,
     Tutorial,
     WaitingList,
+    LastEnding,
     WakingScene,
     WanderingWisp,
     WelcomeBack,

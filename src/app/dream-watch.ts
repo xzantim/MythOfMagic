@@ -22,7 +22,10 @@ import {
   Dream,
   DreamAid,
   DreamId,
+  FIRST_DREAM,
+  ValleyDream,
   WARNING_SECONDS,
+  isValleyDream,
   keepsakeText,
 } from './dreams.data';
 import { FAMILIARS } from './familiars.data';
@@ -31,6 +34,7 @@ import { OutfitService } from './outfit.service';
 import { PictureComponent } from './picture';
 import { PictureId } from './pictures.data';
 import { QuietPlaceComponent } from './quiet-place';
+import { ViewState } from './view-state';
 import { WakingService } from './waking.service';
 
 /** What each thing to bring is called, and what the player calls it when it helps. */
@@ -301,19 +305,25 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
           <app-dream-stage mood="gone" [of]="fight.dream" />
           <div>
             <h3>You’ve seen off {{ fight.dream.name }}</h3>
-            <p>
-              {{ fight.dream.keepsake.name }} is yours.
-              <span class="bonus">{{ gives(fight.dream) }}, permanently.</span>
-            </p>
+            @if (withKeepsake(fight.dream); as dream) {
+              <p>
+                {{ dream.keepsake.name }} is yours.
+                <span class="bonus">{{ gives(dream) }}, permanently.</span>
+              </p>
+            }
           </div>
-          @if (dreams.winsOver(fight.dream) === 1) {
+          @if (fight.dream === firstDream || dreams.winsOver(fight.dream) === 1) {
             <div class="end">
               @for (line of texts[id].end; track $index) {
                 <p>{{ line }}</p>
               }
             </div>
           }
-          <button type="button" class="special" (click)="dreams.leave()">Carry on</button>
+          @if (fight.dream === firstDream) {
+            <button type="button" class="special" (click)="openGate()">Open the gate</button>
+          } @else {
+            <button type="button" class="special" (click)="dreams.leave()">Carry on</button>
+          }
         </div>
       } @else {
         <div class="panel">
@@ -422,7 +432,7 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
               }
 
               <dl>
-                @for (part of fighter.parts(brought.familiar); track part.name) {
+                @for (part of fighter.parts(brought.familiar, dream); track part.name) {
                   <dt class="muted">{{ part.name }}</dt>
                   <dd class="muted">{{ part.amount | amount }}</dd>
                 }
@@ -437,7 +447,7 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
               }
               <p class="gives">
                 <span class="caption">You get</span>
-                <span>{{ dream.keepsake.name }} ({{ nextGift(dream) }})</span>
+                <span>{{ prize(dream) }}</span>
               </p>
               <button type="button" class="special" (click)="face(dream)">Face it</button>
             </div>
@@ -497,6 +507,8 @@ export class DreamWatch {
   protected readonly fighter = inject(DreamFighter);
   protected readonly outfits = inject(OutfitService);
   protected readonly waking = inject(WakingService);
+  private readonly view = inject(ViewState);
+  protected readonly firstDream = FIRST_DREAM;
   protected readonly texts = DREAM_TEXTS;
   protected readonly aids = AIDS;
   protected readonly aidNames = AID_NAMES;
@@ -508,11 +520,10 @@ export class DreamWatch {
   private readonly injector = inject(Injector);
   private readonly arena = viewChild<ElementRef<HTMLElement>>('arena');
 
-  protected readonly chosenId = signal<DreamId | null>(null);
   /** The dream that the player picked, or else the weakest one. */
   protected readonly chosen = computed<Dream | null>(() => {
     const open = this.dreams.open();
-    return open.find(({ id }) => id === this.chosenId()) ?? open.at(0) ?? null;
+    return open.find(({ id }) => id === this.view.dream()) ?? open.at(0) ?? null;
   });
 
   /** What the player picked against each dream. Nothing here means that they haven't said. */
@@ -535,7 +546,7 @@ export class DreamWatch {
   }
 
   protected choose(id: string): void {
-    this.chosenId.set(DREAMS.find((dream) => dream.id === id)?.id ?? null);
+    this.view.dream.set(this.dreams.open().find((dream) => dream.id === id)?.id ?? null);
   }
 
   protected bring({ id }: Dream, aid: DreamAid, thing: string): void {
@@ -608,12 +619,27 @@ export class DreamWatch {
   }
 
   /** What a keepsake gives now. */
-  protected gives(dream: Dream): string {
+  protected gives(dream: ValleyDream): string {
     return keepsakeText(dream, this.dreams.winsOver(dream));
   }
 
-  /** What it would give after the next win. */
-  protected nextGift(dream: Dream): string {
-    return keepsakeText(dream, this.dreams.winsOver(dream) + 1);
+  /** The same dream if it leaves something, which all but the First Dream do. */
+  protected withKeepsake(dream: Dream): ValleyDream | null {
+    return isValleyDream(dream) ? dream : null;
+  }
+
+  /** What the player gets for the next win. */
+  protected prize(dream: Dream): string {
+    if (!isValleyDream(dream)) {
+      return this.dreams.isFirstBeaten() ? 'The last ending again' : 'One last ending, and a title';
+    }
+    const next = keepsakeText(dream, this.dreams.winsOver(dream) + 1);
+    return `${dream.keepsake.name} (${next})`;
+  }
+
+  /** What the First Dream leaves behind is an ending, over the whole screen. */
+  protected openGate(): void {
+    this.dreams.leave();
+    this.waking.endingOpen.set(true);
   }
 }

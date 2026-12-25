@@ -11,8 +11,8 @@ import {
 } from '@angular/core';
 import { GameService } from './game.service';
 import { ViewState } from './view-state';
-import { CIRCLES, Circle } from './waking.data';
-import { MIDDLE, STEP, WIDEST, widthOf } from './waking-circles';
+import { CIRCLES, Circle, TENTH_CIRCLE } from './waking.data';
+import { MIDDLE, OUTSIDE, STEP, WIDEST, widthOf } from './waking-circles';
 import { LONGEST_NAME, WakingService } from './waking.service';
 
 /** The line is made of this many short pieces. The circle is closed once all of them are there. */
@@ -194,7 +194,7 @@ interface Spot {
           </svg>
           @if (closed()) {
             <p class="sign" role="status">{{ circle.sign }}</p>
-            <p class="bonus">{{ circle.rewardText }}, permanently</p>
+            <p class="bonus">{{ circle.rewardText }}{{ isTenth() ? '' : ', permanently' }}</p>
             @if (asksName()) {
               <label>
                 The name in the middle
@@ -236,7 +236,7 @@ export class CircleDrawing {
   protected readonly pieces = PIECES;
   protected readonly longestName = LONGEST_NAME;
 
-  /** Which circle this is, counted from 0. It stays the same after the circle is closed. */
+  /** Which circle this is, counted from 0 and from the outside in. It stays the same after the circle is closed. The tenth goes round the first one. */
   private readonly index = signal(0);
   protected readonly circle = signal<Circle | null>(null);
   /** The pieces of the line that are there. */
@@ -256,13 +256,16 @@ export class CircleDrawing {
     () => widthOf(this.index()) * (this.radius() / WIDEST) ** 0.5,
   );
   /** The part of the picture that shows. It comes closer for the smaller circles, and shows all of them at the end. */
-  private readonly half = computed(() => (this.closed() ? WIDEST * 1.08 : this.radius() * 1.22));
+  private readonly half = computed(() => {
+    const widest = Math.max(WIDEST, this.radius());
+    return this.closed() ? widest * 1.08 : this.radius() * 1.22;
+  });
   protected readonly box = computed(() => {
     const start = MIDDLE - this.half();
     return `${start} ${start} ${2 * this.half()} ${2 * this.half()}`;
   });
   protected readonly before = computed(() =>
-    CIRCLES.slice(0, this.index()).map((_, each) => ({
+    CIRCLES.slice(0, this.index() === OUTSIDE ? CIRCLES.length : this.index()).map((_, each) => ({
       radius: WIDEST - STEP * each,
       width: widthOf(each),
     })),
@@ -281,6 +284,7 @@ export class CircleDrawing {
     const last = this.last();
     return last === null || this.closed() ? null : this.pointAt(last + 0.5);
   });
+  protected readonly isTenth = computed(() => this.index() === OUTSIDE);
   protected readonly asksName = computed(() => this.index() === CIRCLES.length - 1);
   protected readonly hint = computed(() => {
     if (this.isShort()) {
@@ -308,8 +312,9 @@ export class CircleDrawing {
   }
 
   private start(): void {
-    this.index.set(this.waking.drawn());
-    this.circle.set(this.waking.nextCircle());
+    const circle = this.waking.toDraw();
+    this.index.set(circle === TENTH_CIRCLE ? OUTSIDE : this.waking.drawn());
+    this.circle.set(circle);
     this.drawn.set(new Set());
     this.closed.set(false);
     this.byItself.set(false);

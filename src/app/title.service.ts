@@ -1,6 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { combineEffects } from './paths.data';
-import { TITLES, Title, TitleState } from './titles.data';
+import { ALL_TITLES, LAST_TITLE, Title, TitleState } from './titles.data';
 
 export interface TitleData {
   earned: string[];
@@ -13,25 +13,27 @@ export interface TitleData {
 export class TitleService {
   /** The ids, the newest last. */
   readonly earned = signal<string[]>([]);
+  /** How many count for the collection book and for bonuses: all but the one for the last ending. */
+  readonly counted = computed(() => this.earned().filter((id) => id !== LAST_TITLE.id).length);
   /** How many of them the player has seen on the Story tab. */
   readonly seen = signal(0);
   readonly hasNew = computed(() => this.earned().length > this.seen());
   /** The id of the title that the player goes by, if they have chosen one. It's only for show. */
   readonly worn = signal<string | null>(null);
-  readonly wornTitle = computed(() => TITLES.find(({ id }) => id === this.worn()) ?? null);
+  readonly wornTitle = computed(() => ALL_TITLES.find(({ id }) => id === this.worn()) ?? null);
 
   /** What all of them change together. It doesn't matter which one the player goes by. */
   readonly effects = computed(() =>
     combineEffects(
-      TITLES.filter(({ id }) => this.earned().includes(id)).map(({ effects }) => effects),
+      ALL_TITLES.filter(({ id }) => this.earned().includes(id)).map(({ effects }) => effects),
     ),
   );
 
   /** Gives the player every title that they have just earned, and returns those. */
   award(state: TitleState): Title[] {
     const earned = this.earned();
-    if (earned.length === TITLES.length) return [];
-    const added = TITLES.filter(
+    if (earned.length === ALL_TITLES.length) return [];
+    const added = ALL_TITLES.filter(
       ({ id, goal, have }) => !earned.includes(id) && have(state) >= goal,
     );
     if (added.length === 0) return [];
@@ -53,7 +55,7 @@ export class TitleService {
   load(saved: Partial<TitleData> | null | undefined): void {
     const ids: unknown[] = Array.isArray(saved?.earned) ? saved.earned : [];
     // In the order of the save, because the newest one comes last.
-    const known = new Set(ids.filter((id) => TITLES.some((title) => title.id === id)));
+    const known = new Set(ids.filter((id) => ALL_TITLES.some((title) => title.id === id)));
     this.earned.set([...known] as string[]);
     const seen = saved?.seen;
     this.seen.set(typeof seen === 'number' && seen >= 0 ? Math.min(seen, known.size) : 0);

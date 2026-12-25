@@ -71,7 +71,16 @@ export const grown = <K extends string>(
 export const XP_PER_BOOK = 0.5;
 
 export type LodgeId =
-  'hands' | 'pages' | 'glyphs' | 'habits' | 'shelves' | 'road' | 'helpers' | 'ways' | 'table';
+  | 'hands'
+  | 'pages'
+  | 'glyphs'
+  | 'habits'
+  | 'shelves'
+  | 'road'
+  | 'helpers'
+  | 'ways'
+  | 'table'
+  | 'lamp';
 
 /** Something to buy in the lodge. It works until the player passes the book on. */
 export interface LodgeThing {
@@ -173,6 +182,14 @@ export const LODGE: LodgeThing[] = [
     text: 'You know where the left turning goes by now. This time you can look down the right one too.',
     gives: 'When your path splits, you get both ways instead of choosing one',
     costs: [70],
+  },
+  {
+    id: 'lamp',
+    name: 'A lamp outside',
+    picture: 'candles',
+    text: 'It hangs on the far side of the gate, so that you can see what you’re dealing with.',
+    gives: '25% more strength against the First Dream, which is outside the tenth circle',
+    costs: [100],
   },
 ];
 

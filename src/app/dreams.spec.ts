@@ -9,12 +9,12 @@ import {
   AID_FACTOR,
   DREAMS,
   DREAM_BOTTLES,
-  Dream,
   DreamId,
   EASY_RATIO,
   FAIR_RATIO,
   HARD_RATIO,
   RETURN_STRENGTH,
+  ValleyDream,
   WARNING_SECONDS,
   keepsakeEffects,
   keepsakeText,
@@ -46,7 +46,7 @@ describe('Bad dreams', () => {
     // The scene in the story that wakes them.
     TestBed.inject(InterludeService).notice(INTERLUDES[0].after, INTERLUDES[0].level);
   };
-  const dream = (id: DreamId): Dream => DREAMS.find((each) => each.id === id)!;
+  const dream = (id: DreamId): ValleyDream => DREAMS.find((each) => each.id === id)!;
   const findRuins = (count: number) => TestBed.inject(ArchaeologyService).load({ ruins: count });
   const reachLevel = (level: number) =>
     game.xp.set(

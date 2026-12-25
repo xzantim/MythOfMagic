@@ -12,6 +12,8 @@ export interface TitleState extends DeedState {
   guildLines: Record<GuildId, number>;
   /** The most days in a row that the player has ever come back. */
   mostDays: number;
+  /** 1 once they have seen off the First Dream. */
+  firstDream: number;
 }
 
 /**
@@ -292,3 +294,18 @@ export const TITLES: Title[] = [
   },
   ...VISIT_TITLES,
 ];
+
+/**
+ * For whoever has seen off the First Dream. It isn't in the list above, so the collection book is
+ * full without it, and the list on the Story tab only shows it once it's there.
+ */
+export const LAST_TITLE: Title = {
+  id: 'company',
+  name: 'Good Company',
+  description: 'See off the First Dream, behind the tenth circle',
+  effects: {},
+  rewardText: 'A name to go by',
+  goal: 1,
+  have: ({ firstDream }) => firstDream,
+};
+export const ALL_TITLES: Title[] = [...TITLES, LAST_TITLE];

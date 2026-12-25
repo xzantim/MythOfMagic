@@ -111,6 +111,19 @@ export const CIRCLES: Circle[] = [
   },
 ];
 
+/** How many Wakings it takes before the player can draw the circle outside the other nine. */
+export const LAMPS = 5;
+/** It gives nothing but a way out, to the First Dream. It isn't one of the nine, and each book needs a new one. */
+export const TENTH_CIRCLE: Circle = {
+  name: 'Tenth Circle',
+  page: 'Draw it round the other nine, and leave room for a gate. Count everybody first.',
+  sign: 'There’s a gate on the hill. Whatever was leaning on the other side has stopped, and seems to be waiting.',
+  level: 0,
+  cost: { oil21: 500 },
+  effects: {},
+  rewardText: 'You can face the First Dream in this book',
+};
+
 /** Something that the finished circles ask for. The player gives each one whole, in any order. */
 export interface Gift {
   id: string;

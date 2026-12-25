@@ -1,5 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
-import { CIRCLES, GIFTS } from './waking.data';
+import { Component, computed, inject, input } from '@angular/core';
+import { CIRCLES, GIFTS, LAMPS, TENTH_CIRCLE } from './waking.data';
 import { WakingService } from './waking.service';
 
 const SIZE = 200;
@@ -7,8 +7,16 @@ export const MIDDLE = SIZE / 2;
 /** The radius of the outermost circle, and how much smaller each of the next ones is. */
 export const WIDEST = 92;
 export const STEP = 9;
+/** Where the tenth circle is among the others, counted from the outside in: one step outside the first. */
+export const OUTSIDE = -1;
 /** Each one is finer than the one around it. */
 export const widthOf = (index: number): number => 3 - 0.2 * index;
+
+/** A place on a circle, where 0 is the top and 1 is once all the way round. */
+function placeOn(radius: number, share: number): { x: number; y: number } {
+  const angle = 2 * Math.PI * share - Math.PI / 2;
+  return { x: MIDDLE + radius * Math.cos(angle), y: MIDDLE + radius * Math.sin(angle) };
+}
 
 /** A picture of the great ritual. Circles that the player has drawn are gold, and gifts are lights. */
 @Component({
@@ -55,6 +63,23 @@ export const widthOf = (index: number): number => 3 - 0.2 * index;
       stroke: none;
       fill: var(--bonus);
     }
+    /* The tenth circle is hardly there until the player draws it. */
+    .tenth {
+      stroke-dasharray: 1 3;
+    }
+    .tenth.drawn {
+      stroke-dasharray: none;
+    }
+    .lamp {
+      stroke: var(--muted);
+      stroke-width: 1.5;
+      fill: var(--surface);
+    }
+    .lamp.lit {
+      stroke: var(--accent);
+      fill: #fff6d5;
+      filter: drop-shadow(0 0 4px var(--accent));
+    }
     .middle {
       stroke: none;
       fill: var(--line);
@@ -81,7 +106,7 @@ export const widthOf = (index: number): number => 3 - 0.2 * index;
     }
   `,
   template: `
-    <svg [attr.viewBox]="box" role="img" [attr.aria-label]="label()">
+    <svg [attr.viewBox]="box()" role="img" [attr.aria-label]="label()">
       <defs>
         <radialGradient id="waking-glow">
           <stop offset="0" stop-color="#f4bd58" stop-opacity="0.4" />
@@ -109,6 +134,25 @@ export const widthOf = (index: number): number => 3 - 0.2 * index;
       @for (light of lights(); track $index) {
         <circle class="gift" [attr.cx]="light.x" [attr.cy]="light.y" r="4" />
       }
+      @if (showsTenth()) {
+        <circle
+          class="tenth"
+          [attr.cx]="middle"
+          [attr.cy]="middle"
+          [attr.r]="tenthRadius"
+          [class.drawn]="waking.tenth()"
+          [class.next]="waking.toDraw() === tenth"
+        />
+        @for (lamp of lamps; track $index) {
+          <circle
+            class="lamp"
+            [attr.cx]="lamp.x"
+            [attr.cy]="lamp.y"
+            r="7"
+            [class.lit]="$index < waking.wakings()"
+          />
+        }
+      }
       <circle
         class="middle"
         [class.awake]="waking.woken()"
@@ -118,7 +162,7 @@ export const widthOf = (index: number): number => 3 - 0.2 * index;
       />
     </svg>
     @if (waking.drawn() > 1) {
-      <svg class="marks" [attr.viewBox]="box" aria-hidden="true">
+      <svg class="marks" [attr.viewBox]="box()" aria-hidden="true">
         <circle [attr.cx]="middle" [attr.cy]="middle" [attr.r]="marksRadius" />
       </svg>
     }
@@ -126,7 +170,19 @@ export const widthOf = (index: number): number => 3 - 0.2 * index;
 })
 export class WakingCircles {
   protected readonly waking = inject(WakingService);
-  protected readonly box = `0 0 ${SIZE} ${SIZE}`;
+  /** Whether to draw the circle outside the nine, with its lamps. */
+  readonly showsTenth = input(false);
+  protected readonly tenth = TENTH_CIRCLE;
+  protected readonly tenthRadius = WIDEST - STEP * OUTSIDE;
+  /** The lamps stand on it, evenly spaced from the top. */
+  protected readonly lamps = Array.from({ length: LAMPS }, (_, index) =>
+    placeOn(this.tenthRadius, index / LAMPS),
+  );
+  /** It needs a little more room with the tenth circle. */
+  protected readonly box = computed(() => {
+    const more = this.showsTenth() ? 11 : 0;
+    return `${-more} ${-more} ${SIZE + 2 * more} ${SIZE + 2 * more}`;
+  });
   protected readonly middle = MIDDLE;
   protected readonly marksRadius = WIDEST - STEP / 2;
   protected readonly circles = CIRCLES.map((_, index) => ({
@@ -135,10 +191,7 @@ export class WakingCircles {
   }));
   /** The gifts stand on the outermost circle, evenly spaced from the top. */
   protected readonly lights = computed(() =>
-    this.waking.given().map((_, index) => {
-      const angle = (2 * Math.PI * index) / GIFTS.length - Math.PI / 2;
-      return { x: MIDDLE + WIDEST * Math.cos(angle), y: MIDDLE + WIDEST * Math.sin(angle) };
-    }),
+    this.waking.given().map((_, index) => placeOn(WIDEST, index / GIFTS.length)),
   );
   protected readonly label = computed(
     () => `The ritual: ${this.waking.drawn()} of ${CIRCLES.length} circles drawn`,

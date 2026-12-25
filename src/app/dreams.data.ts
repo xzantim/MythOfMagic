@@ -10,7 +10,16 @@ import type { Effects } from './paths.data';
  */
 
 export type DreamId =
-  'hive' | 'mouse' | 'pot' | 'surveyor' | 'sky' | 'night' | 'nought' | 'reader' | 'kitchen';
+  | 'hive'
+  | 'mouse'
+  | 'pot'
+  | 'surveyor'
+  | 'sky'
+  | 'night'
+  | 'nought'
+  | 'reader'
+  | 'kitchen'
+  | 'first';
 
 /** The things that the player can bring to a fight. */
 export type DreamAid = 'potion' | 'word' | 'familiar';
@@ -22,11 +31,18 @@ export interface Weakness {
   familiar: FamiliarId;
 }
 
+/** What the player keeps from a dream, which nobody can make. */
+export interface Keepsake {
+  name: string;
+  effects: Partial<Effects>;
+  text: string;
+}
+
 export interface Dream {
   id: DreamId;
   name: string;
-  /** The ruin that it comes out of. */
-  ruin: RuinId;
+  /** The ruin that it comes out of, if it comes out of one. */
+  ruin?: RuinId;
   /** The player is about even with it when their own strength is the same. */
   strength: number;
   weakness: Weakness;
@@ -36,12 +52,21 @@ export interface Dream {
   blows: number;
   /** How much of its strength it gets back when a big blow lands. */
   mends?: number;
-  /** What the player keeps from it, which nobody can make. */
-  keepsake: { name: string; effects: Partial<Effects>; text: string };
+  /** The First Dream has none. */
+  keepsake?: Keepsake;
 }
 
+/** One of the nine that walk about in the valleys. */
+export interface ValleyDream extends Dream {
+  ruin: RuinId;
+  keepsake: Keepsake;
+}
+
+/** Tells TypeScript that this is one of the nine, with a ruin and a keepsake. */
+export const isValleyDream = (dream: Dream): dream is ValleyDream => dream.keepsake !== undefined;
+
 /** Saves hold the ids, so don't change those. */
-export const DREAMS: Dream[] = [
+export const DREAMS: ValleyDream[] = [
   {
     id: 'hive',
     name: 'The Empty Hive',
@@ -184,7 +209,7 @@ export const dreamStrength = ({ strength }: Dream, wins: number): number =>
   wins === 0 ? strength : Math.round(RETURN_STRENGTH * RETURN_GROWTH ** (wins - 1));
 
 /** What a keepsake multiplies after this many wins. */
-export function keepsakeEffects({ keepsake }: Dream, wins: number): Partial<Effects> {
+export function keepsakeEffects({ keepsake }: ValleyDream, wins: number): Partial<Effects> {
   if (wins === 0) return {};
   const share = 1 + KEEPSAKE_STEP * (wins - 1);
   return Object.fromEntries(
@@ -193,11 +218,29 @@ export function keepsakeEffects({ keepsake }: Dream, wins: number): Partial<Effe
 }
 
 /** The same in words, such as "+5% building output". */
-export function keepsakeText(dream: Dream, wins: number): string {
+export function keepsakeText(dream: ValleyDream, wins: number): string {
   const [factor] = Object.values(keepsakeEffects(dream, Math.max(1, wins)));
   const percent = Math.round((factor - 1) * 1_000) / 10;
   return `+${percent}% ${dream.keepsake.text}`;
 }
+
+/**
+ * The one that the nine circles have been keeping out. It's behind the tenth circle, and it isn't in
+ * the list above, so whatever counts to nine still does. Nobody can win this in their first book: the
+ * best that a player can do without the lamps is about 0.45 of its strength, and it takes 0.54 to win
+ * with perfect casting.
+ */
+export const FIRST_DREAM: Dream = {
+  id: 'first',
+  name: 'The First Dream',
+  strength: 1_500,
+  weakness: { potion: 'wood', word: 'stead', familiar: 'dragon' },
+  every: 10,
+  blows: 0.5,
+};
+/** What each Waking adds to the player's strength against it, and the lamp from the lodge. */
+export const LAMP_STRENGTH = 0.15;
+export const OUTSIDE_LAMP = 0.25;
 
 /** How many bottles a potion takes. The player only uses them up if they win. */
 export const DREAM_BOTTLES = 5;

@@ -1,4 +1,5 @@
 import type { DreamAid, DreamId } from './dreams.data';
+import { dots } from './night-scene';
 import type { Drawing } from './picture';
 
 /** What the player reads about a bad dream. */
@@ -319,6 +320,38 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
       ['gold', 'M36 24a2 2 0 1 0 4 0 2 2 0 1 0-4 0zM36 30a2 2 0 1 0 4 0 2 2 0 1 0-4 0z'],
       ['iron', 'M35.5 35h5v5h-5z'],
       ['shine', 'M5 19.5l8 0-8 8zM6.5 21v3l3-3z'],
+    ],
+  },
+  first: {
+    looks:
+      'It’s a patch of night without a single star in it, and it’s about as big as the sky. It has been leaning on the outside of the nine circles since the very first night. It’s bitterly cold.',
+    hints: {
+      potion: 'You’ve got five lamps to keep burning out here, and they won’t fill themselves.',
+      word: 'It never leaves its place, so you’ll have to stay in yours. Hale Marrin had a word for that.',
+      familiar:
+        'You’ll need somebody who gives off warm air. They can be quite small, whatever they tell you.',
+    },
+    end: [
+      'It has stopped pushing. Out past the lamps the dark is getting smaller, and it’s doing it very quietly, like somebody who has just noticed that they’re in the way.',
+      'By the time it reaches the gate, it’s no taller than your knee.',
+    ],
+    tint: '#4b5596',
+    parts: [
+      [
+        'tint',
+        'M1 47C-1 32 3 20 8 14 12 5 18 1 25 1c9 0 16 5 18 14 5 8 5 20 3 32l-5-4-6 4-6-4-6 4-6-4-6 4-5-4z',
+      ],
+      [
+        'night',
+        'M2.5 45C1 32 5 21 10 15 13 7 19 2.5 25 2.500c8 0 14 4 16 13 5 8 5 18 3 29l-3-3-6 4-6-4-6 4-6-4-6 4-5-4z',
+      ],
+      ['light', dots(4.5, [17, 22], [32, 22])],
+      ['ink', dots(2.7, [17.8, 22.6], [32.8, 22.6])],
+      ['shine', dots(0.9, [16.8, 21.4], [31.8, 21.4])],
+      [
+        'tint',
+        'M12.5 14.500q3-3 7-2.500l.2 1.500q-3.5-.3-6.3 2.200zM36.5 14.500q-3-3-7-2.500l-.2 1.500q3.5-.3 6.3 2.200zM22 33q2.5-2.5 5 0l-.8 1q-1.7-1.5-3.4 0z',
+      ],
     ],
   },
 };

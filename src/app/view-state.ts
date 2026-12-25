@@ -1,4 +1,5 @@
 import { Injectable, computed, Signal, WritableSignal, effect, signal } from '@angular/core';
+import type { DreamId } from './dreams.data';
 import { FAMILIARS, FamiliarId } from './familiars.data';
 import { BuildingLineId, FamilyId, PotionId } from './game.data';
 import { POTIONS } from './potions.data';
@@ -98,6 +99,8 @@ export class ViewState {
     'dreams',
     'festival',
   ]);
+  /** The bad dream that the player is getting ready for. */
+  readonly dream = signal<DreamId | null>(null);
   readonly digArea = this.remember<DigArea>('digArea', ['site', 'blueprints', 'finds']);
   readonly digHelper = this.remember<DigHelper>('digHelper', [
     'companion',

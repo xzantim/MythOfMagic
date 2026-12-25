@@ -1,0 +1,121 @@
+import { Component, computed, inject } from '@angular/core';
+import { Cost } from './cost';
+import { DreamService } from './dream.service';
+import { FIRST_DREAM, LAMP_STRENGTH } from './dreams.data';
+import { GameService } from './game.service';
+import { ViewState } from './view-state';
+import { LAMPS, TENTH_CIRCLE } from './waking.data';
+import { WakingService } from './waking.service';
+
+/** The circle outside the nine, for a player who has performed the Waking at least once. */
+@Component({
+  imports: [Cost],
+  selector: 'app-tenth-circle',
+  styles: `
+    section {
+      display: grid;
+      gap: 0.5rem;
+    }
+    h2 {
+      margin-bottom: 0;
+    }
+    p {
+      margin: 0;
+    }
+    .quote {
+      font-family: var(--story-font);
+      font-size: 1.125rem;
+      font-style: italic;
+    }
+    app-cost {
+      border-radius: 8px;
+      overflow: hidden;
+    }
+  `,
+  template: `
+    <section class="note" aria-labelledby="tenth-circle">
+      <h2 id="tenth-circle">The Tenth Circle</h2>
+      @if (isBeaten()) {
+        <p>The gate is open, and nothing is leaning on it any more.</p>
+      } @else if (waking.tenth()) {
+        <p>{{ circle.sign }}</p>
+      } @else if (missing() > 0) {
+        <p>
+          There’s one more circle outside the nine, so faint that you only see it when you look
+          away. It has five lamps on it, and every Waking lights one. You can draw it once all five
+          are lit.
+        </p>
+      } @else {
+        <p>All five lamps are lit, and now you can see what the circle is for.</p>
+        <p class="quote">“{{ circle.page }}”</p>
+      }
+      <p class="fact">
+        <span>Lamps lit</span>
+        <span>{{ lit() }} of {{ lamps }}</span>
+      </p>
+      <p class="bonus">
+        +{{ strength() }}% strength against
+        {{ missing() > 0 ? 'whatever is outside it' : 'the First Dream' }}: {{ each }}% for each of
+        your Wakings
+      </p>
+      @if (waking.tenth() && !isBeaten()) {
+        <p class="gives">
+          <span class="caption">You get</span>
+          <span>{{ prize() }}, if you see off the First Dream</span>
+        </p>
+        <button type="button" [class.special]="waking.woken()" (click)="goOut()">
+          Go out to the First Dream
+        </button>
+      } @else if (!waking.tenth() && missing() === 0) {
+        <p class="fact">
+          <span>Your nine circles in this book</span>
+          <span [class.risky]="!waking.circlesDone()">{{ waking.drawn() }} of 9</span>
+        </p>
+        <app-cost [cost]="circle.cost" />
+        <p class="gives">
+          <span class="caption">You get</span>
+          <span>{{ circle.rewardText }}</span>
+        </p>
+        <button
+          type="button"
+          [class.special]="waking.woken()"
+          [disabled]="!waking.circlesDone() || !game.canDraw()"
+          (click)="waking.drawing.set(true)"
+        >
+          Draw the Tenth Circle
+        </button>
+      }
+      @if (dreams.isFirstBeaten()) {
+        <button type="button" (click)="waking.endingOpen.set(true)">
+          Read the last ending again
+        </button>
+      }
+    </section>
+  `,
+})
+export class TenthCircle {
+  protected readonly waking = inject(WakingService);
+  protected readonly dreams = inject(DreamService);
+  protected readonly game = inject(GameService);
+  private readonly view = inject(ViewState);
+  protected readonly circle = TENTH_CIRCLE;
+  protected readonly lamps = LAMPS;
+  protected readonly each = Math.round(100 * LAMP_STRENGTH);
+
+  protected readonly lit = computed(() => Math.min(LAMPS, this.waking.wakings()));
+  protected readonly missing = computed(() => LAMPS - this.lit());
+  /** Later Wakings go on making the lamps brighter. */
+  protected readonly strength = computed(() => this.each * this.waking.wakings());
+  /** Whether the player has seen it off in this book. */
+  protected readonly isBeaten = computed(() => this.dreams.isBeatenNow(FIRST_DREAM));
+  protected readonly prize = computed(() =>
+    this.dreams.isFirstBeaten() ? 'The last ending again' : 'One last ending, and a title',
+  );
+
+  /** Opens the dreams on the Explore tab, with this one chosen. */
+  protected goOut(): void {
+    this.view.dream.set(FIRST_DREAM.id);
+    this.view.exploreArea.set('dreams');
+    this.view.activeTab.set('Explore');
+  }
+}

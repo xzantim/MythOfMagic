@@ -7,8 +7,10 @@ import {
   DOORS,
   GIFTS,
   GIFT_EFFECTS,
+  LAMPS,
   OMENS,
   STANDINGS,
+  TENTH_CIRCLE,
 } from './waking.data';
 
 /** What a save holds about the Waking. */
@@ -22,6 +24,8 @@ export interface WakingData {
   thirdSide: boolean;
   /** How often the player has performed it, in all their books together. */
   wakings: number;
+  /** Whether they have drawn the tenth circle in this book. */
+  tenth: boolean;
 }
 
 export const LONGEST_NAME = 24;
@@ -53,9 +57,19 @@ export class WakingService {
   /** Whether the scene of the Waking is on the screen. */
   readonly sceneOpen = signal(false);
 
-  /** The circle to draw now, or null once they are all there. */
+  /** Whether the player has drawn the tenth circle in this book. */
+  readonly tenth = signal(false);
+  /** Whether the ending behind the tenth circle is on the screen. */
+  readonly endingOpen = signal(false);
+
+  /** The circle to draw now, or null once all nine are there. */
   readonly nextCircle = computed(() => CIRCLES.at(this.drawn()) ?? null);
   readonly circlesDone = computed(() => this.drawn() === CIRCLES.length);
+  /** The circle that the player can draw now: one of the nine, or the tenth once all its lamps are lit. */
+  readonly toDraw = computed(() => {
+    const canGoOn = this.circlesDone() && this.wakings() >= LAMPS && !this.tenth();
+    return this.nextCircle() ?? (canGoOn ? TENTH_CIRCLE : null);
+  });
   readonly giftsDone = computed(() => this.given().length === GIFTS.length);
 
   /** What the player is by now. */
@@ -104,6 +118,7 @@ export class WakingService {
       name: this.name().trim(),
       thirdSide: this.thirdSide(),
       wakings: this.wakings(),
+      tenth: this.tenth(),
     };
   }
 
@@ -123,6 +138,7 @@ export class WakingService {
     // A save from before books could be passed on can have at most one.
     const wakings = readCount(saved?.wakings, Number.MAX_SAFE_INTEGER);
     this.wakings.set(Math.max(wakings, this.woken() ? 1 : 0));
+    this.tenth.set(saved?.tenth === true && this.circlesDone() && this.wakings() >= LAMPS);
     this.omens.set(
       saved
         ? readCount(saved.omens, OMENS.length)
@@ -132,6 +148,7 @@ export class WakingService {
     this.thirdSide.set(saved?.thirdSide === true && (drawn > DOORS || this.hasWoken()));
     this.drawing.set(false);
     this.sceneOpen.set(false);
+    this.endingOpen.set(false);
   }
 }
 

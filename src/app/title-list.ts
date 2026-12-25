@@ -5,7 +5,7 @@ import { GameService } from './game.service';
 import { PictureComponent } from './picture';
 import { PictureId } from './pictures.data';
 import { TitleService } from './title.service';
-import { TITLES, Title } from './titles.data';
+import { ALL_TITLES, TITLES, Title } from './titles.data';
 
 /** The titles: the ones that the player has, where they choose which to go by, and the rest. */
 @Component({
@@ -86,7 +86,7 @@ import { TITLES, Title } from './titles.data';
     }
   `,
   template: `
-    <h2>Titles: {{ titles.earned().length }} of {{ all }}</h2>
+    <h2>Titles: {{ titles.counted() }} of {{ all }}</h2>
     <app-about topic="titles">
       A title is harder to get than a deed and gives you more. You keep all of your titles through
       every rewrite, and all of their bonuses count at the same time. The one you go by is shown on
@@ -139,7 +139,7 @@ export class TitleList {
 
   /** The newest first. */
   protected readonly earned = computed(() =>
-    [...this.titles.earned()].reverse().map((id) => TITLES.find((title) => title.id === id)!),
+    [...this.titles.earned()].reverse().map((id) => ALL_TITLES.find((title) => title.id === id)!),
   );
   protected readonly toEarn = computed(() =>
     TITLES.filter(({ id }) => !this.titles.earned().includes(id)),
@@ -155,6 +155,6 @@ export class TitleList {
 
   /** The drawing of the first thing that it makes better. */
   protected picture({ effects }: Title): PictureId {
-    return Object.keys(effects)[0] as PictureId;
+    return (Object.keys(effects)[0] ?? 'candles') as PictureId;
   }
 }

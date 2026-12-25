@@ -397,7 +397,7 @@ export class PrestigeService {
     const { divinity } = this;
     const isAway = divinity.hasGift('nightLamp') && this.momentum.isAway();
     const dreams = divinity.hasGift('dreamcatcher') ? this.dreams.beatenNow().length : 0;
-    const titles = divinity.hasGift('callingCards') ? this.titles.earned().length : 0;
+    const titles = divinity.hasGift('callingCards') ? this.titles.counted() : 0;
     return {
       taskSpeed: (isAway ? LAMP_SPEED : 1) * (1 + SPEED_PER_DREAM * dreams),
       xp: 1 + XP_PER_TITLE * titles,

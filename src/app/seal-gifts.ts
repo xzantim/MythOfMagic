@@ -70,7 +70,7 @@ export class SealGiftChoice {
   protected readonly gifts = computed(() =>
     this.divinity.offer().map((id) => ({
       gift: giftOf(id),
-      now: giftNow(id, this.dreams.beatenNow().length, this.titles.earned().length),
+      now: giftNow(id, this.dreams.beatenNow().length, this.titles.counted()),
     })),
   );
   /** How many other seals still have a gift for the player. */
@@ -139,7 +139,7 @@ export class SealGifts {
   protected readonly gifts = computed(() =>
     this.divinity.gifts().map((id) => ({
       gift: giftOf(id),
-      now: giftNow(id, this.dreams.beatenNow().length, this.titles.earned().length),
+      now: giftNow(id, this.dreams.beatenNow().length, this.titles.counted()),
     })),
   );
 }

@@ -8,10 +8,14 @@ import {
   EASY_RATIO,
   FAIR_RATIO,
   FAMILIAR_STRENGTH,
+  FIRST_DREAM,
   HARD_RATIO,
+  LAMP_STRENGTH,
+  OUTSIDE_LAMP,
   SPELL_STRENGTH,
   TIER_STRENGTH,
 } from './dreams.data';
+import { DivinityService } from './divinity.service';
 import { FamiliarService } from './familiar.service';
 import { FAMILIARS, FamiliarId } from './familiars.data';
 import { FAMILIES, FamilyId, PotionId, RESOURCE_NAMES, TIERS, WORDS, potionId } from './game.data';
@@ -19,6 +23,7 @@ import { GameService } from './game.service';
 import { OutfitService } from './outfit.service';
 import { SpellService } from './spell.service';
 import { TotalsService } from './totals.service';
+import { WakingService } from './waking.service';
 import { WayfaringService } from './wayfaring.service';
 
 /** What the player takes along to a fight. */
@@ -40,6 +45,8 @@ export class DreamFighter {
   private readonly spells = inject(SpellService);
   private readonly totals = inject(TotalsService);
   private readonly wayfaring = inject(WayfaringService);
+  private readonly waking = inject(WakingService);
+  private readonly divinity = inject(DivinityService);
 
   /** The average level of the player's skills. */
   private readonly level = computed(() => {
@@ -98,7 +105,7 @@ export class DreamFighter {
   }
 
   /** Where the player's strength comes from, without what helps against one dream. */
-  parts(familiar: string | undefined): { name: string; amount: number }[] {
+  parts(familiar: string | undefined, dream?: Dream): { name: string; amount: number }[] {
     const level = familiar ? this.familiars.level(familiar as FamiliarId) : 0;
     const basic = [
       { name: 'Your skill levels', amount: this.level() },
@@ -107,14 +114,24 @@ export class DreamFighter {
     ];
     const sum = basic.reduce((total, { amount }) => total + amount, 0);
     const known = this.spells.known().length;
-    return [...basic, { name: 'The spells you know', amount: sum * known * SPELL_STRENGTH }];
+    const spells = sum * known * SPELL_STRENGTH;
+    const parts = [...basic, { name: 'The spells you know', amount: spells }];
+    if (dream !== FIRST_DREAM) return parts;
+    // The lamps are up on the hill, so they only help with what is out there.
+    const wakings = this.waking.wakings();
+    const lamps = {
+      name: `Your ${wakings} Wakings`,
+      amount: (sum + spells) * wakings * LAMP_STRENGTH,
+    };
+    const outside = { name: 'A lamp outside', amount: (sum + spells) * OUTSIDE_LAMP };
+    return [...parts, lamps, ...(this.divinity.has('lamp') ? [outside] : [])];
   }
 
   private strength(dream: Dream, brought: Brought, helps: (aid: DreamAid) => boolean): number {
     const right = (Object.keys(brought) as DreamAid[]).filter(
       (aid) => brought[aid] === dream.weakness[aid] && helps(aid),
     );
-    const parts = this.parts(brought.familiar);
+    const parts = this.parts(brought.familiar, dream);
     return parts.reduce((sum, { amount }) => sum + amount, 0) * AID_FACTOR ** right.length;
   }
 
@@ -129,6 +146,9 @@ export class DreamFighter {
     if (ratio >= EASY_RATIO) return 'You should win this, even without casting anything.';
     if (ratio >= FAIR_RATIO) return 'You can win this if you cast at the right moments.';
     if (ratio >= HARD_RATIO) return 'This will be hard. It helps to bring the right things.';
+    if (dream === FIRST_DREAM) {
+      return 'It’s much stronger than you are. Every Waking helps against it, and so does the lamp in the lodge.';
+    }
     return 'It’s much stronger than you are. Come back with higher skill levels or better equipment.';
   }
 

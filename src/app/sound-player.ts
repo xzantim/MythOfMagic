@@ -48,7 +48,8 @@ export class SoundPlayer implements SoundListener {
   });
   private readonly mood = computed((): Mood => {
     if (!this.isOn() || this.view.music() === 'off') return 'none';
-    if (this.waking.sceneOpen() || this.book.sceneOpen()) return 'waking';
+    const isEnding = this.waking.sceneOpen() || this.waking.endingOpen() || this.book.sceneOpen();
+    if (isEnding) return 'waking';
     return this.dreams.isFighting() ? 'dream' : 'calm';
   });
 

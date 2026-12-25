@@ -7,6 +7,7 @@ import {
   Dream,
   DreamAid,
   DreamId,
+  FIRST_DREAM,
   LOSE_SECONDS,
   OPEN_SECONDS,
   STRIKE,
@@ -88,16 +89,18 @@ export class DreamService {
   readonly beatenNow = computed(() => this.beaten().filter((dream) => this.isBeatenNow(dream)));
   /**
    * The dreams that the player can face. After the Waking, the old ones come back. A new book has
-   * all of them again, as weak as they were at first.
+   * all of them again, as weak as they were at first. The First Dream is behind the tenth circle.
    */
-  readonly open = computed(() => {
+  readonly open = computed<Dream[]>(() => {
     const found = this.archaeology.ruins().map(({ id }) => id);
     const old = DREAMS.length - 1;
-    return DREAMS.filter((dream, index) => {
+    const inValleys = DREAMS.filter((dream, index) => {
       if (this.isBeatenNow(dream)) return this.waking.woken();
       if (!this.isAwake()) return false;
       return found.includes(dream.ruin) && (index < old || this.beatenNow().length >= old);
     });
+    const isOutside = this.waking.tenth() && !this.isBeatenNow(FIRST_DREAM);
+    return isOutside ? [...inValleys, FIRST_DREAM] : inValleys;
   });
   /** Whether there's one that the player hasn't tried to face yet. */
   readonly hasNew = computed(() => this.open().some(({ id }) => !this.tried()[id]));
@@ -108,6 +111,9 @@ export class DreamService {
       effects: keepsakeEffects(dream, this.winsOver(dream)),
     })),
   );
+
+  /** Whether the player has ever seen off the First Dream. */
+  readonly isFirstBeaten = computed(() => this.winsOver(FIRST_DREAM) > 0);
 
   winsOver({ id }: Dream): number {
     return this.wins()[id] ?? 0;
@@ -234,7 +240,7 @@ export class DreamService {
   load(saved: Partial<DreamData> | null | undefined): void {
     const wins: DreamData['wins'] = {};
     const tried: DreamData['tried'] = {};
-    for (const { id } of DREAMS) {
+    for (const { id } of [...DREAMS, FIRST_DREAM]) {
       const count: unknown = saved?.wins?.[id];
       if (typeof count === 'number' && count >= 1) wins[id] = Math.min(1_000, Math.floor(count));
       const things: unknown = saved?.tried?.[id];

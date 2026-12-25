@@ -13,6 +13,7 @@ import {
   WAKING_COST,
   WAKING_LEVEL,
 } from './waking.data';
+import { TenthCircle } from './tenth-circle';
 import { ViewState } from './view-state';
 import { WakingCircles } from './waking-circles';
 import { WakingService } from './waking.service';
@@ -20,7 +21,7 @@ import { PictureComponent } from './picture';
 
 /** The Waking area of the Story tab: the great ritual, step by step. */
 @Component({
-  imports: [Cost, PictureComponent, WakingCircles],
+  imports: [Cost, PictureComponent, TenthCircle, WakingCircles],
   selector: 'app-waking-panel',
   styles: `
     .top {
@@ -115,7 +116,7 @@ import { PictureComponent } from './picture';
     <div class="halves">
       <div>
         <div class="top">
-          <app-waking-circles />
+          <app-waking-circles [showsTenth]="waking.hasWoken()" />
           <div>
             <h2>The Waking</h2>
             <p>This is the ritual in your book. You need nine circles, nine gifts and one word.</p>
@@ -214,6 +215,9 @@ import { PictureComponent } from './picture';
             </button>
             <button type="button" (click)="view.storyArea.set('lodge')">Go up to the lodge</button>
           </section>
+        }
+        @if (waking.hasWoken()) {
+          <app-tenth-circle />
         }
       </div>
       <div>

@@ -39,7 +39,7 @@ import {
   scoreOf,
 } from './divinity.data';
 import { DivinityData, DivinityService } from './divinity.service';
-import { DREAMS, DREAM_BOTTLES, keepsakeText } from './dreams.data';
+import { DREAMS, DREAM_BOTTLES, isValleyDream, keepsakeText } from './dreams.data';
 import { FeedbackService } from './feedback.service';
 import { FestivalData, FestivalService } from './festival.service';
 import { GuildData, GuildService } from './guild.service';
@@ -197,7 +197,17 @@ import {
   leadChance,
 } from './wayfaring.data';
 import { Trip, WayfaringData, WayfaringService } from './wayfaring.service';
-import { AWAKE, DOORS, DRAUGHT_LEVEL, Gift, OMENS, WAKING_COST, WAKING_LEVEL } from './waking.data';
+import {
+  AWAKE,
+  DOORS,
+  DRAUGHT_LEVEL,
+  Gift,
+  LAMPS,
+  OMENS,
+  TENTH_CIRCLE,
+  WAKING_COST,
+  WAKING_LEVEL,
+} from './waking.data';
 import { WakingData, WakingService } from './waking.service';
 import { BY_HAND, MILL_SIDE_SPEED, MakerId } from './makers.data';
 import { Outfit, OutfitData, OutfitService, kindOf } from './outfit.service';
@@ -682,6 +692,7 @@ export class GameService {
     deeds: this.prestige.deedsDone().length,
     guildLines: this.guilds.lines(),
     mostDays: this.visits.best(),
+    firstDream: this.dreams.isFirstBeaten() ? 1 : 0,
   }));
   /** What the collection book looks at. */
   readonly bookState = computed<BookState>(() => ({
@@ -691,7 +702,7 @@ export class GameService {
     words: this.book.words().length,
     legends: this.book.legends().length,
     pairs: this.prestige.pairsFound().length,
-    titles: this.titles.earned().length,
+    titles: this.titles.counted(),
     secrets: this.secrets.found().length,
     festivalFinds: this.festivals.finds().length,
     tellings: this.prestige.tellingsDone().length,
@@ -1383,15 +1394,16 @@ export class GameService {
 
   /** Whether the player can draw the next circle of the Waking now. */
   readonly canDraw = computed(() => {
-    const circle = this.waking.nextCircle();
+    const circle = this.waking.toDraw();
     return !!circle && this.lowestLevel() >= circle.level && this.canAfford(circle.cost);
   });
 
-  /** Draws the next circle of the Waking. Returns false if the player can't, or can't any more. */
+  /** Draws the next circle of the Waking, or the tenth. Returns false if the player can't, or can't any more. */
   drawCircle(): boolean {
-    const circle = this.waking.nextCircle();
+    const circle = this.waking.toDraw();
     if (!circle || !this.canDraw() || !this.pay(circle.cost)) return false;
-    this.waking.drawn.update((drawn) => drawn + 1);
+    if (circle === TENTH_CIRCLE) this.waking.tenth.set(true);
+    else this.waking.drawn.update((drawn) => drawn + 1);
     this.feedback.gained(circle.name);
     this.addLog(`You draw the ${circle.name}. ${circle.sign} ${circle.rewardText}.`);
     this.celebrate('circle', circle.name, circle.sign, true);
@@ -1433,6 +1445,9 @@ export class GameService {
     this.waking.wake();
     this.addLog(`You perform the Waking. ${AWAKE.rewardText}.`);
     if (isFirst) this.addLog('There’s a lodge at the top of the hill. See Lodge on the Story tab.');
+    const lamps = this.waking.wakings();
+    if (lamps <= LAMPS)
+      this.addLog(`A lamp comes on outside the nine circles (${lamps} of ${LAMPS}).`);
     this.save();
   }
 
@@ -3835,6 +3850,13 @@ export class GameService {
     }
     if (potion) this.pay({ [potion]: DREAM_BOTTLES });
     this.momentum.add('dream');
+    if (!isValleyDream(dream)) {
+      const isFirst = this.dreams.winsOver(dream) === 1;
+      const text = isFirst ? '. There’s one more ending to read.' : ' again.';
+      this.addLog(`You’ve seen off ${dream.name}${text}`);
+      this.celebrate('dream', `You’ve seen off ${dream.name}`, 'You can open the gate.', true);
+      return;
+    }
     const { name } = dream.keepsake;
     const reward = keepsakeText(dream, this.dreams.winsOver(dream));
     if (this.dreams.winsOver(dream) > 1) {

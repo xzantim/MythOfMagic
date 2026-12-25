@@ -10,6 +10,7 @@ import { GardenService } from './garden.service';
 import { DreamService } from './dream.service';
 import { FamiliarService } from './familiar.service';
 import { FeedbackService } from './feedback.service';
+import { FestivalService } from './festival.service';
 import { GuildService } from './guild.service';
 import { LoreService } from './lore.service';
 import {
@@ -158,6 +159,7 @@ export class PrestigeService {
   private readonly garden = inject(GardenService);
   private readonly eggs = inject(EggService);
   private readonly book = inject(BookService);
+  private readonly festivals = inject(FestivalService);
   private readonly wayfaring = inject(WayfaringService);
   private readonly momentum = inject(MomentumService);
   private readonly lore = inject(LoreService);
@@ -397,6 +399,7 @@ export class PrestigeService {
       ...this.garden.effectSources(),
       ...this.eggs.effectSources(),
       ...this.book.effectSources(),
+      ...this.festivals.effectSources(),
       ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ name, reward }) => ({
         name: `${name} path, finished`,
         effects: reward,
@@ -620,11 +623,15 @@ export class PrestigeService {
       (this.maker() === 'weaver' ? WEAVER_RITUALS : 1),
   );
 
+  burnCandle(): void {
+    this.candles.update((candles) => candles - 1);
+    this.feedback.usedUp('1 candle');
+  }
+
   /** Burns a candle to start a ritual, or to make it last longer. */
   perform({ id }: Ritual): void {
     if (!this.canPerform()) return;
-    this.candles.update((candles) => candles - 1);
-    this.feedback.usedUp('1 candle');
+    this.burnCandle();
     const seconds = this.ritualLength();
     this.ritualSeconds.update((rituals) => ({ ...rituals, [id]: rituals[id] + seconds }));
   }

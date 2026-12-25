@@ -31,6 +31,7 @@ import {
   MOST_OF_STORE,
   Need,
   Quest,
+  QuestIdea,
   REWARD_CANDLES,
   REWARD_FOOTNOTES,
   REWARD_GOODS_SECONDS,
@@ -509,7 +510,7 @@ export class QuestPlanner {
   // --- What the player gets ----------------------------------------------------------------------
 
   /** What a quest gives now. A long one gives more than a short one. */
-  rewardFor(quest: Quest): Reward {
+  rewardFor(quest: QuestIdea): Reward {
     const size = sizeOf(quest);
     const [kind, detail] = quest.reward.split('.');
     switch (kind) {

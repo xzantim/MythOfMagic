@@ -28,6 +28,7 @@ import { FamiliarData, FamiliarService } from './familiar.service';
 import { DreamData, DreamService, Fight } from './dream.service';
 import { DREAMS, DREAM_BOTTLES, keepsakeText } from './dreams.data';
 import { FeedbackService } from './feedback.service';
+import { FestivalData, FestivalService } from './festival.service';
 import { GuildData, GuildService } from './guild.service';
 import { StrayText } from './lore.data';
 import { LoreData, LoreService } from './lore.service';
@@ -256,6 +257,7 @@ interface SaveData {
   eggs: EggData;
   secrets: SecretData;
   book: BookData;
+  festivals: FestivalData;
   titles: TitleData;
   visits: VisitData;
   /** From before there were quests. */
@@ -447,6 +449,7 @@ export class GameService {
   private readonly eggs = inject(EggService);
   private readonly secrets = inject(SecretService);
   private readonly book = inject(BookService);
+  private readonly festivals = inject(FestivalService);
 
   /** Whether anyone has ever had the player's help, or been promised it. */
   readonly hasTakenQuest = computed(() => this.quests.active().length + this.quests.finished() > 0);
@@ -636,6 +639,7 @@ export class GameService {
     pairs: this.prestige.pairsFound().length,
     titles: this.titles.earned().length,
     secrets: this.secrets.found().length,
+    festivalFinds: this.festivals.finds().length,
   }));
 
   readonly canRewrite = computed(() => this.prestige.canRewrite(this.lowestLevel()));
@@ -921,6 +925,7 @@ export class GameService {
       eggs: this.eggs.save(),
       secrets: this.secrets.save(),
       book: this.book.save(),
+      festivals: this.festivals.save(),
       sides: this.chosenSideIds().map((taskId) => ({
         taskId,
         elapsed: this.sideElapsed()[taskId] ?? 0,
@@ -1006,6 +1011,7 @@ export class GameService {
     keep();
     this.quests.startTelling();
     this.guilds.startTelling();
+    this.festivals.startTelling();
     this.apprentice.startTelling();
     this.outfits.startTelling();
     this.perks.canForget.set(true);
@@ -1142,6 +1148,7 @@ export class GameService {
     this.eggs.load(null);
     this.secrets.load(null);
     this.book.load(null);
+    this.festivals.load(null);
     this.lastHatched.set(null);
     this.waking.load(null);
     this.archaeology.load(null);
@@ -2967,6 +2974,7 @@ export class GameService {
     this.eggs.load(data.eggs);
     this.secrets.load(data.secrets);
     this.book.load(data.book);
+    this.festivals.load(data.festivals);
     this.lastHatched.set(null);
     this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
@@ -3329,6 +3337,7 @@ export class GameService {
       this.addLog('An egg is ready to hatch. See Familiars on the Equipment tab.');
       this.celebrate('egg', 'An egg is ready to hatch', 'See Familiars on the Equipment tab.');
     }
+    this.tellOfFestival(this.festivals.pass(seconds));
     if (!this.catchingUp) {
       this.momentum.pass(seconds);
       // A fight stands still while nobody is looking.
@@ -3889,10 +3898,24 @@ export class GameService {
     this.countMade(given);
   }
 
+  /** Tells the player what has turned up at a festival. */
+  private tellOfFestival(ids: string[]): void {
+    if (ids.length === 0) return;
+    const { finds, name, rewardText } = this.festivals.current()!.festival;
+    const names = finds.filter(({ id }) => ids.includes(id)).map((find) => find.name);
+    const text = 'See Festival on the Explore tab.';
+    this.addLog(`From the festival: ${names.map(inSentence).join(', ')}. ${text}`);
+    this.celebrate('festivalFind', names.join(', '), text);
+    if (!this.festivals.hasAll(this.festivals.current()!.festival)) return;
+    this.addLog(`You have everything from ${name} now: ${rewardText}, permanently.`);
+    this.celebrate('festival', `${name}: you have everything`, `${rewardText}, permanently.`, true);
+  }
+
   /** Counts something that the player has done for their quests and for their guild. */
   private note(done: Doing, amount?: number): void {
     this.quests.count(done, amount);
     this.guilds.count(done, amount);
+    this.festivals.count(done, amount);
   }
 
   private countMade(made: Amounts): void {

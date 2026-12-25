@@ -97,6 +97,7 @@ export class FestivalPlanner {
     this.festivals.finish(index);
     reward.take();
     this.momentum.add('request');
+    this.game.thankWithWisp();
     this.feedback.gained(reward.text);
     this.game.addLog(`Festival quest done: ${quest.title}. ${reward.text}.`);
     this.game.save();

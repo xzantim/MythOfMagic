@@ -76,7 +76,7 @@ export class Crafting {
 
   /** On how many items the same word works, in words. */
   protected readonly wordUses = computed(
-    () => ['one item', 'two items', 'three items'][this.game.wordUses() - 1],
+    () => ['one item', 'two items', 'three items', 'four items'][this.game.wordUses() - 1],
   );
 
   protected readonly mostPushes = MOST_PUSHES;

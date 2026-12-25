@@ -84,6 +84,7 @@ import {
   Ritual,
   RitualId,
 } from './rituals.data';
+import { LAMP_SPEED, SPEED_PER_DREAM, WICK_SECONDS, XP_PER_TITLE } from './seal-gifts.data';
 import { StoryService } from './story.service';
 import { TELLINGS, TELLINGS_AT_ONCE, TELLING_LEVEL } from './tellings.data';
 import { TitleService } from './title.service';
@@ -361,8 +362,12 @@ export class PrestigeService {
     const turns = this.currentPath()?.turns ?? [];
     return this.divinity.has('ways') ? turns : turns.slice(turn, turn + 1);
   });
-  /** Every skill must reach this level before the path turns: halfway to the next seal. */
-  readonly turnLevel = computed(() => Math.round((this.nextSeal()?.level ?? WAKING_LEVEL) / 2));
+  /** Every skill must reach this level before the path turns: halfway to the next seal, or none with A signpost. */
+  readonly turnLevel = computed(() =>
+    this.divinity.hasGift('signpost')
+      ? 1
+      : Math.round((this.nextSeal()?.level ?? WAKING_LEVEL) / 2),
+  );
   readonly canPickPath = computed(() => this.story.finished() >= PATHS_CHAPTER);
   /** The challenge of this run, if the player took one on. */
   readonly challenge = signal<ChallengeId | null>(null);
@@ -386,6 +391,18 @@ export class PrestigeService {
       ),
     ),
   );
+
+  /** The gifts from the seals that work through these. The others are where the game uses them. */
+  private readonly giftEffects = computed<Partial<Effects>>(() => {
+    const { divinity } = this;
+    const isAway = divinity.hasGift('nightLamp') && this.momentum.isAway();
+    const dreams = divinity.hasGift('dreamcatcher') ? this.dreams.beatenNow().length : 0;
+    const titles = divinity.hasGift('callingCards') ? this.titles.earned().length : 0;
+    return {
+      taskSpeed: (isAway ? LAMP_SPEED : 1) * (1 + SPEED_PER_DREAM * dreams),
+      xp: 1 + XP_PER_TITLE * titles,
+    };
+  });
 
   /** The familiars on a trip, as one text. Like activeRituals, it stays the same while they walk. */
   private readonly away = computed(() =>
@@ -434,6 +451,7 @@ export class PrestigeService {
       { name: 'Titles', effects: this.titles.effects() },
       { name: 'Guilds', effects: this.guilds.effects() },
       { name: `Crafting level ${this.crafting.level()}`, effects: this.crafting.effects() },
+      { name: 'Gifts from the seals', effects: this.giftEffects() },
       { name: 'Familiars', effects: this.familiars.effects() },
       { name: 'Familiars on trips', effects: this.awayEffects() },
       ...this.waking.effectSources(),
@@ -606,6 +624,7 @@ export class PrestigeService {
     this.earnWords(xp);
     this.seals.update((seals) => seals + this.sealsReady(lowestLevel));
     this.glyphsEarned.update((earned) => earned + this.glyphsWaiting());
+    this.divinity.drawGifts(this.seals());
     this.rewrites.update((rewrites) => rewrites + 1);
     this.lastSplits.set(this.splits());
     this.splits.set({});
@@ -786,7 +805,14 @@ export class PrestigeService {
     if (!this.canPerform()) return;
     this.burnCandle();
     const seconds = this.ritualLength();
-    this.ritualSeconds.update((rituals) => ({ ...rituals, [id]: rituals[id] + seconds }));
+    const more = this.divinity.hasGift('wicks') ? WICK_SECONDS : 0;
+    this.ritualSeconds.update((rituals) => {
+      const next = { ...rituals, [id]: rituals[id] + seconds };
+      for (const other of RITUALS) {
+        if (other.id !== id && rituals[other.id] > 0) next[other.id] += more;
+      }
+      return next;
+    });
   }
 
   /** Notes down the pairs that are on. Returns the ones that the player hadn't found before. */

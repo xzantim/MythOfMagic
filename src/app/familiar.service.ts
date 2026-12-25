@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import type { DeedState } from './deeds.data';
+import { DivinityService } from './divinity.service';
 import {
   FAMILIARS,
   Familiar,
@@ -15,6 +16,7 @@ import { SkillId } from './game.data';
 import { Effects, combineEffects } from './paths.data';
 import { PerkService } from './perk.service';
 import { SECOND_FAMILIAR_SHARE } from './perks.data';
+import { TREATS } from './seal-gifts.data';
 
 type SecondsEach = Partial<Record<FamiliarId, number>>;
 
@@ -32,6 +34,7 @@ export interface FamiliarData {
 @Injectable({ providedIn: 'root' })
 export class FamiliarService {
   private readonly perks = inject(PerkService);
+  private readonly divinity = inject(DivinityService);
 
   /** In the order that the player found them. */
   readonly found = signal<FamiliarId[]>([]);
@@ -78,9 +81,12 @@ export class FamiliarService {
   readonly highestLevel = computed(() => Math.max(0, ...this.found().map((id) => this.level(id))));
 
   /** What everyone who travels along changes. */
-  readonly effects = computed(() =>
-    combineEffects(this.party().map(({ familiar, share }) => this.effectsOf(familiar, share))),
-  );
+  readonly effects = computed(() => {
+    const treats = this.divinity.hasGift('treats') ? TREATS : 1;
+    return combineEffects(
+      this.party().map(({ familiar, share }) => this.effectsOf(familiar, share * treats)),
+    );
+  });
 
   /** What a familiar changes with a share of its bonus. */
   effectsOf(familiar: Familiar, share: number): Partial<Effects> {

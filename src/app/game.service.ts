@@ -214,6 +214,15 @@ import { TitleState, VISIT_TITLES } from './titles.data';
 import { BookState } from './book.data';
 import { BookData, BookService } from './book.service';
 import { ValleyData, ValleyService } from './valley.service';
+import {
+  CELLAR_LEVELS,
+  GLOVES_SPEED,
+  LEVEL_CANDLE,
+  LOWEST_XP,
+  MAGPIE_FINDS,
+  SURE_LEAD_HOURS,
+  SealGiftId,
+} from './seal-gifts.data';
 import { SecretData, SecretService } from './secret.service';
 import { SpellData, SpellService } from './spell.service';
 import { START_TOTALS, TotalId, Totals, TotalsService, totalOf } from './totals.service';
@@ -720,7 +729,8 @@ export class GameService {
   readonly wordUses = computed(
     () =>
       (this.perks.has('doubleMeaning') ? MORE_WORD_USES : WORD_USES) +
-      (this.prestige.path() === 'enchanter' ? 1 : 0),
+      (this.prestige.path() === 'enchanter' ? 1 : 0) +
+      (this.divinity.hasGift('blottingPaper') ? 1 : 0),
   );
 
   /**
@@ -1140,6 +1150,11 @@ export class GameService {
     if (!this.divinity.isLater()) {
       if (sealsBefore === 0 && this.sidePlaces() > 0) this.tellOfSideTask();
       if (opened > 0) this.tellOfApprentice(sealsBefore === 0);
+    } else if (opened > 0) {
+      const title = opened === 1 ? 'The seal has a gift for you' : 'The seals have gifts for you';
+      const text = 'Choose one under Lodge on the Story tab.';
+      this.addLog(`${title}. ${text}`);
+      this.celebrate('sealGift', title, text, true);
     }
     this.save();
   }
@@ -1201,9 +1216,26 @@ export class GameService {
   buyFromLodge(thing: LodgeThing): void {
     if (!this.divinity.buy(thing)) return;
     this.prestige.useLodge();
+    this.divinity.drawGifts(this.prestige.seals());
     this.feedback.gained(thing.name);
     this.addLog(`From the lodge: ${thing.name}. ${thing.gives}.`);
     this.save();
+  }
+
+  /** Takes one of the gifts that a seal has brought. If another seal still has one, that comes next. */
+  chooseGift(id: SealGiftId, name: string, gives: string): void {
+    if (!this.divinity.chooseGift(id)) return;
+    this.divinity.drawGifts(this.prestige.seals());
+    this.feedback.gained(name);
+    this.addLog(`A gift from a seal: ${name}. ${gives}.`);
+    this.save();
+  }
+
+  /** Brings a wisp for a quest that the player has just finished, if they have the gift for that. */
+  thankWithWisp(): void {
+    if (!this.divinity.hasGift('openDoor') || !this.wisps.hasRoom()) return;
+    this.wisps.call();
+    this.addLog('A wandering wisp comes in through the open door.');
   }
 
   /** Tells the player that they can do two things at once now. */
@@ -1525,10 +1557,11 @@ export class GameService {
     const task = this.momentTask(moment);
     const loops = Math.max(1, (seconds / this.loopSeconds(task)) * this.successChance(task));
     if (reward === 'xp') {
-      return { made: {}, xp: Math.ceil(loops * task.xp * this.multipliers().xp) };
+      return { made: {}, xp: Math.ceil(loops * this.taskXp(task)) };
     }
     if (reward === 'rare' && task.rare) {
-      return { made: { [task.rare.id]: Math.ceil(loops * this.rareChance(task)) }, xp: 0 };
+      const rares = loops * this.rareChance(task) * this.rareAmount();
+      return { made: { [task.rare.id]: Math.ceil(rares) }, xp: 0 };
     }
     return { made: { [task.produces]: Math.ceil(loops * this.taskYield(task)) }, xp: 0 };
   }
@@ -1625,6 +1658,7 @@ export class GameService {
 
   /** How likely a trip is to find a lead or a scrap of map as well, from 0 to 1. */
   leadChance(familiar: Familiar, place: Place, hours: number): number {
+    if (this.divinity.hasGift('oldStones') && hours >= SURE_LEAD_HOURS) return 1;
     return leadChance(hours * this.wayfaring.bonus(familiar, place));
   }
 
@@ -1910,7 +1944,7 @@ export class GameService {
       if (goal.kind === 'materials') {
         finds[task.produces] = Math.ceil(loops * this.taskYield(task));
       } else if (task.rare) {
-        finds[task.rare.id] = Math.ceil(loops * this.rareChance(task));
+        finds[task.rare.id] = Math.ceil(loops * this.rareChance(task) * this.rareAmount());
       }
     }
     return finds;
@@ -2004,6 +2038,7 @@ export class GameService {
   nextEmpowerment({ id, baseCost }: Upgrade): { owned: number; cost: Amounts } | null {
     const next = EMPOWERMENTS.at(this.empowered()[id]);
     if (!next) return null;
+    if (this.divinity.hasGift('oldFavour')) return { owned: next.owned, cost: {} };
     const cost = scaleAmounts(baseCost, next.materials);
     cost.mana = (baseCost.mana ?? 0) * next.mana;
     return { owned: next.owned, cost };
@@ -2095,11 +2130,14 @@ export class GameService {
     return { [processedId(family, tier)]: price };
   }
 
-  /** Makes a store one level bigger. */
+  /** How many levels a store gets for the price of one. */
+  readonly storeStep = computed(() => (this.divinity.hasGift('cellar') ? CELLAR_LEVELS : 1));
+
+  /** Makes a store one level bigger, or two with A spare key. */
   expand(store: Store, tell = true): void {
     const cost = this.storeCost(store);
     if (!this.pay(cost)) return;
-    this.storage.raise(store.id);
+    this.storage.raise(store.id, this.storeStep());
     this.totals.count('bought');
     this.note({ kind: 'store' });
     if (!tell) return;
@@ -2365,7 +2403,16 @@ export class GameService {
   /** How much quicker a task goes than its basic time. */
   private taskSpeed(task: Task): number {
     const fromLevel = task.cost ? 1 + SPEED_PER_LEVEL * this.levelsAbove(task) : 1;
-    return fromLevel * this.multipliers().taskSpeed;
+    return fromLevel * this.multipliers().taskSpeed * (this.wearsGloves(task) ? GLOVES_SPEED : 1);
+  }
+
+  /** Whether a task goes faster because another one trains the same skill at the same time. */
+  private wearsGloves(task: Task): boolean {
+    if (!this.divinity.hasGift('gloves')) return false;
+    const running = [this.activeTask(), ...this.sideTasks().filter((side) => this.canStart(side))];
+    return (
+      running.includes(task) && running.filter((each) => each?.skill === task.skill).length > 1
+    );
   }
 
   /** How long one loop of a task takes, with bonuses. */
@@ -2377,6 +2424,7 @@ export class GameService {
   successChance(task: Task): number {
     if (this.prestige.maker() === 'potter') return 1;
     if (task.successChance === undefined) return 1;
+    if (this.divinity.hasGift('clamp') && task.skill !== 'refining') return 1;
     if (this.perks.has('secondNature') && this.mastery.level(materialOf(task)) === MAX_MASTERY) {
       // The Brittle glass challenge still makes refining harder.
       return task.skill === 'refining' ? Math.min(1, this.prestige.effects().refineSuccess) : 1;
@@ -2418,13 +2466,23 @@ export class GameService {
 
   /** The experience for a loop that works, with bonuses. */
   taskXp(task: Task): number {
-    return task.xp * this.multipliers().xp;
+    return task.xp * this.skillXp(task.skill);
+  }
+
+  /** What the experience in a skill is multiplied by. */
+  private skillXp(skill: SkillId): number {
+    const isLowest = this.levels()[skill].level === this.lowestLevel();
+    const patience = isLowest && this.divinity.hasGift('patience') ? LOWEST_XP : 1;
+    return this.multipliers().xp * patience;
   }
 
   /** The chance of a rare material in each loop that works. It can't pass 100%. */
   rareChance({ rare }: Task): number {
     return rare ? Math.min(1, rare.chance * this.multipliers().rareFinds) : 0;
   }
+
+  /** How many of a rare material the player finds at a time. */
+  readonly rareAmount = computed(() => (this.divinity.hasGift('magpie') ? MAGPIE_FINDS : 1));
 
   /** What the finished ranks of a research add together. */
   researchBonus({ id, bonus }: Research): Bonus {
@@ -2557,6 +2615,11 @@ export class GameService {
   /** Decides by chance whether an item that the player has just made is better than usual. */
   private rollQuality(item: Item): void {
     const quality = pickQuality(Math.random(), this.crafting.luck());
+    if (this.divinity.hasGift('pencil') && (!quality || quality.id === 'fine')) {
+      // Every item gets this, so it isn't news, and it doesn't count towards deeds and titles.
+      this.qualities.update((all) => ({ ...all, [item.id]: 'superb' }));
+      return;
+    }
     if (!quality) return;
     this.qualities.update((all) => ({ ...all, [item.id]: quality.id }));
     if (quality.id === 'fine') return; // there are too many of these to stop for each one
@@ -3281,6 +3344,7 @@ export class GameService {
       paths: this.prestige.pathsDone(),
       feats: this.challenges.total() + this.prestige.makersDone().length,
     });
+    this.divinity.drawGifts(this.prestige.seals());
     this.mastery.load(data.mastery);
     this.perks.load(data.perks); // mastery pays for them, so after that
     this.wisps.load(data.wisps);
@@ -3909,7 +3973,9 @@ export class GameService {
     do {
       // A potion that stands still doesn't end. Without this, one with hardly any time left would cut
       // hours away into steps as short as that.
-      const isStill = this.prestige.hasRule('stillPotions') && this.prestige.isRitualOn();
+      const isStill =
+        (this.prestige.hasRule('stillPotions') && this.prestige.isRitualOn()) ||
+        (this.divinity.hasGift('stoppers') && this.catchingUp);
       // Never less than a millisecond, so that rounding can't make this go on for ever.
       const change = Math.min(
         this.prestige.secondsToChange(),
@@ -4091,7 +4157,7 @@ export class GameService {
     if (task.cost && loops > worked && this.perks.has('nothingWasted')) {
       this.giveBack(task.cost, loops - worked);
     }
-    const rares = roll(worked * this.rareChance(task));
+    const rares = roll(worked * this.rareChance(task)) * this.rareAmount();
     const made: Amounts = { [task.produces]: roll(worked * this.taskYield(task)) };
     if (task.rare) made[task.rare.id] = rares;
     this.make(made);
@@ -4102,7 +4168,7 @@ export class GameService {
     }
 
     const xp = task.xp * (worked + (loops - worked) * FAILED_XP);
-    this.addXp(task.skill, xp * this.multipliers().xp);
+    this.addXp(task.skill, xp * this.skillXp(task.skill));
     this.practise(task, loops);
     this.meetFamiliars(task, seconds, aside);
     if (!aside) this.lastResult.set(worked === 0 ? 'failed' : `+${describeAmounts(made)}`);
@@ -4192,6 +4258,9 @@ export class GameService {
     if (level > levelBefore) {
       const name = this.skills.find(({ id }) => id === skill)?.name;
       this.addLog(`${name} is now level ${level}.`);
+      if (this.divinity.hasGift('candleEnds')) {
+        this.prestige.addCandle(LEVEL_CANDLE * (level - levelBefore));
+      }
       this.race(levelBefore, level, xpBefore, amount);
       const unlocked = this.tasks
         .filter((task) => task.skill === skill && task.level > levelBefore && task.level <= level)

@@ -6,6 +6,7 @@ import { GameService } from './game.service';
 import { lodgeText } from './lodge-texts.data';
 import { PictureComponent } from './picture';
 import { Price } from './price';
+import { SealGiftChoice, SealGifts } from './seal-gifts';
 import { ViewState } from './view-state';
 import { WakingService } from './waking.service';
 
@@ -14,7 +15,7 @@ import { WakingService } from './waking.service';
  * divinity that they get for it.
  */
 @Component({
-  imports: [About, PictureComponent, Price],
+  imports: [About, PictureComponent, Price, SealGiftChoice, SealGifts],
   selector: 'app-lodge',
   styles: `
     p {
@@ -95,8 +96,13 @@ import { WakingService } from './waking.service';
       Once you’ve performed the Waking, you can pass the book on: leave it for yourself on the day
       you found it, and begin again. What you finished in this book becomes divinity, which you
       spend here on help for the new one. A book is everything from an empty workshop to the Waking.
-      There’s no hurry. You can stay in this one for as long as you like.
+      In every book after the first, each seal you open also has a gift for you, which you choose
+      here. There’s no hurry. You can stay in this book for as long as you like.
     </app-about>
+
+    @if (divinity.offer().length > 0) {
+      <app-seal-gift-choice />
+    }
 
     <div class="halves">
       <div>
@@ -152,6 +158,9 @@ import { WakingService } from './waking.service';
                 <li>Folios, footnotes, the Index and studies</li>
                 <li>The Waking: its circles, gifts and bonuses</li>
                 <li>What you’ve chosen in the lodge. You get all of that divinity back.</li>
+                @if (divinity.gifts().length > 0) {
+                  <li>The gifts you’ve chosen at the seals</li>
+                }
               </ul>
             </div>
             <div>
@@ -228,6 +237,7 @@ import { WakingService } from './waking.service';
     </div>
 
     @if (divinity.isLater()) {
+      <app-seal-gifts />
       <h2>Your earlier books</h2>
       <p class="bonus">+{{ xpBonus() }}% skill XP, because you’ve done all this before</p>
       <ol>

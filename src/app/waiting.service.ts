@@ -3,6 +3,7 @@ import { ApprenticeService } from './apprentice.service';
 import { MOST_LEADS } from './archaeology.data';
 import { ArchaeologyService } from './archaeology.service';
 import { BookService } from './book.service';
+import { DivinityService } from './divinity.service';
 import { EggService } from './egg.service';
 import { FestivalPlanner } from './festival-planner.service';
 import { FestivalService } from './festival.service';
@@ -40,6 +41,7 @@ export class WaitingService {
   private readonly apprentice = inject(ApprenticeService);
   private readonly archaeology = inject(ArchaeologyService);
   private readonly book = inject(BookService);
+  private readonly divinity = inject(DivinityService);
   private readonly eggs = inject(EggService);
   private readonly festivals = inject(FestivalService);
   private readonly festivalPlanner = inject(FestivalPlanner);
@@ -73,7 +75,7 @@ export class WaitingService {
   private story(): Waiting[] {
     const { game, view } = this;
     const things: Waiting[] = [];
-    const add = (id: string, text: string, area: 'waking' | 'rewrite') =>
+    const add = (id: string, text: string, area: 'waking' | 'rewrite' | 'lodge') =>
       things.push({ id, text, tab: 'Story', open: () => view.storyArea.set(area) });
     if (game.canWake()) add('wake', 'You can perform the Waking', 'waking');
     if (game.canDraw())
@@ -81,6 +83,7 @@ export class WaitingService {
     if (GIFTS.some((gift) => game.canGive(gift))) {
       add('gift', 'You can give a gift for the Waking', 'waking');
     }
+    if (this.divinity.offer().length > 0) add('sealGift', 'A seal has a gift for you', 'lodge');
     if (this.book.isComplete() && !this.book.ended()) {
       things.push({
         id: 'lastPage',

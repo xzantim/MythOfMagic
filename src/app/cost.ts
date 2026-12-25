@@ -77,6 +77,8 @@ const LONGEST_WAIT = 10 * 24 * 3_600;
           }
         </span>
       </span>
+    } @empty {
+      <span>Nothing</span>
     }
     @if (hidden() > 0) {
       <span>and {{ hidden() }} more</span>

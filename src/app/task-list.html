@@ -107,7 +107,8 @@
           <span>+{{ game.taskXp(task) | amount }} XP</span>
           @if (task.rare; as rare) {
             <span class="now">
-              {{ game.rareChance(task) | percent: '1.0-1' }} chance of {{ names[rare.id] }}
+              {{ game.rareChance(task) | percent: '1.0-1' }} chance of
+              {{ game.rareAmount() > 1 ? game.rareAmount() + ' ' : '' }}{{ names[rare.id] }}
             </span>
           }
         </span>

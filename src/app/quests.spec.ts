@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RUINS } from './archaeology.data';
 import { ArchaeologyService } from './archaeology.service';
+import { DivinityService } from './divinity.service';
 import { FamiliarService } from './familiar.service';
 import { FAMILIARS } from './familiars.data';
 import {
@@ -415,6 +416,17 @@ describe('Quests', () => {
       expect(asks.length).toBeGreaterThan(0);
       expect(new Set(asks).size).toBe(asks.length);
     }
+  });
+
+  it('should bring a wisp for a quest with the open door from a seal', () => {
+    reach(45, 0);
+    const wisps = TestBed.inject(WispService);
+    TestBed.inject(DivinityService).gifts.set(['openDoor']);
+    take('geese2');
+    quests.count({ kind: 'work', skill: 'foraging', resource: 'plant27' }, 1e9);
+    expect(wisps.waiting()).toBe(0);
+    planner.finish('geese2');
+    expect(wisps.waiting()).toBe(1);
   });
 
   it('should give something permanent for every ten quests', () => {

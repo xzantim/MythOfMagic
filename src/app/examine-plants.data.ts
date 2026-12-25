@@ -6,7 +6,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   // Herbs
   notes(
     'Green, bitter and mostly dandelion. These were the first plants that ever dripped mana for you, and they still grow right up to the kitchen door, as if they were waiting to be let in.',
-    'Small brown mushrooms that come up overnight. Shepherds say each one marks a spot where somebody once fell asleep.',
+    'Small brown mushrooms that come up overnight. Shepherds say each ring of them marks the spot where a traveller lay down for a nap.',
     'Rough cloth that sheds on everything. It does well enough for sacks and aprons, and for patching the elbows of better cloth.',
     'One green drop that smells of cut grass. It took a whole armful of herbs to make, and the rest of the armful is now grey dust.',
     'It tastes of lawn. You feel better straight away, though that may only be relief at having finished it.',
@@ -53,14 +53,14 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'Wraithvine grows on ruined walls, and keeps their shape after the last stone has gone. You once walked through a doorway made of nothing else, and wiped your feet.',
     'They come up in the shape of whatever lies buried beneath them. This ring was a dog, curled up asleep, so you picked only from the edge.',
     'The cloth weighs almost nothing. If you wear it in a crowd, people step aside for you without knowing why.',
-    'A cold grey essence. When somebody leaves the room, it leans towards the door after them.',
+    'A cold grey essence. When you leave the room, it leans towards the door after you.',
     'It takes the ache out of old wounds, and even out of old quarrels. The quarrels come back by morning.',
     'A long line that crosses itself and carries on. People cut this rune over the door of a house where somebody is missed.',
   ),
   // Dragonthorns
   notes(
     'No dragon has been seen here for a thousand years, but the thorns still grow in a ring with their points outwards, guarding something that is no longer there.',
-    'Squeeze one and it bursts, and the juice burns. Only the wrens will eat them, and the wrens round here are afraid of nothing.',
+    'Squeeze one and it bursts, and the juice burns. Only the wrens will eat them, and the wrens round here aren’t afraid of anything.',
     'A cloth that will turn a blade. It will also turn needles and scissors, so tailors charge double for it.',
     'Thick, and as dark as old blood. If you set the bottle down near gold, it rolls an inch closer.',
     'Courage in a bottle. It wears off by morning, which is when most people find out what they did with it.',
@@ -109,7 +109,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'Sleep under it, and you wake with creases on your cheek in the shape of a coastline that isn’t on any map.',
     'The light in this bottle keeps changing shape. It becomes whatever you were just about to think of.',
     'You’ll dream all day with your eyes open. Stay away from the saw.',
-    'This rune looks different every time you glance back at it, but it always means the same thing, and it always works.',
+    'This rune won’t settle on a shape. You’ve cut it as a feather, as a stair and as a small dog, and the stone glowed for every one of them.',
   ),
   // Fablefern
   notes(
@@ -123,7 +123,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   // Omenvines
   notes(
     'It puts out a shoot in whatever direction trouble is coming from. Yours used to point every way at once. Lately they’ve all been pointing straight down.',
-    'Somebody at the mill once found nine of these growing in a ring, on the morning the wheel stopped. They had them for lunch.',
+    'On the morning the wheel stopped, the miller found nine of these growing in a ring round the door. He had them for lunch.',
     'Tomorrow’s weather shows in the pattern along the hem. Hardly anyone thinks to look down there.',
     'It turns dark a few minutes before bad news arrives. You’ve grown fond of having the warning.',
     'You’ll know who’s at the door before they knock, and what they’ve come to ask. It stops being fun by the evening.',
@@ -131,7 +131,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   ),
   // Mythblooms
   notes(
-    'They spring up wherever the Myth has been told aloud. There’s a thick patch by the market well, and a single flower in the middle of the moor, where somebody must have told it to themselves.',
+    'They spring up wherever the Myth has been told aloud. There’s a thick patch by the market well, and a single flower in the middle of the moor, where a shepherd must have told it to the sheep.',
     'Hundreds of these mushrooms share one root. Pull one up here, and another falls over a mile away.',
     'This is what heroes wear in all the old stories. The stories never mention how much it itches.',
     'Slow, golden and strangely familiar, like the voice of whoever first told you a story.',
@@ -142,14 +142,14 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   notes(
     'The petals are blank when they open and covered in writing by evening. The rain washes them clean overnight, so you’ve started going out at dusk with a notebook.',
     'They stain your fingers blue for a week. The Unwriter won’t touch them, and moves to the other end of the table when you bring them in.',
-    'A cloth as smooth as good paper. Be careful what you lean on, or you’ll spend the day wearing somebody’s shopping list.',
+    'A cloth as smooth as good paper. Be careful what you lean on, or you’ll spend the day wearing your own shopping list.',
     'Dip a pen in it and it will finish your sentence for you. It’s usually kinder than you were going to be.',
     'For when you know the word you want and can’t quite reach it. The word arrives, and brings all its cousins.',
     'A blot with a tail. It began as an apprentice’s mistake, they say, and has come to mean “I’m still here”.',
   ),
   // Loreroots
   notes(
-    'The root goes down and down. You dug for a day and a half, through a layer of ash and then through somebody’s kitchen floor, and never came to the end of it.',
+    'The root goes down and down. You dug for a day and a half, through a layer of ash and then through a kitchen floor with the table still laid, and never came to the end of it.',
     'A soft grey moss that grows on old books, and on very old people if they sit still. It does neither of them any harm.',
     'Each thread holds a separate story, and the weaving makes them one. Most of it turns out to be about the weather.',
     'It settles into layers, one for each buried valley. If you hold the bottle level and breathe quietly, you can count all eight.',
@@ -171,7 +171,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'When they’re ripe, these mushrooms let go of the ground. On a still autumn day you can see a whole crop of them floating among the rooks.',
     'Cloth so light that you’ve had to sew lead into the hem. Before you did, you spent an afternoon getting it down from an elm.',
     'The drop floats in the middle of its bottle and touches nothing.',
-    'You’ll be a stone lighter until teatime. Stay off bridges, and keep hold of somebody.',
+    'You’ll be a stone lighter until teatime. Stay off bridges, and keep hold of the banister.',
     'This rune sits a hair’s breadth above the stone. You couldn’t explain to anyone how you carved it there.',
   ),
   // Veilferns
@@ -189,7 +189,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'They say this is what the gods eat. It has the texture of cold porridge, which may explain a good deal about the gods.',
     'Whoever wears it looks as if they’ve just had wonderful news.',
     'It lights the whole workshop from the top shelf. Directly beneath the bottle there’s a circle of floor where nothing casts a shadow.',
-    'It makes you patient with everybody for a day. People have started asking for it by the crate, for their relatives.',
+    'It makes you patient with everybody for a day. There’s a run on it before every wedding.',
     'A plain ring. It’s the oldest rune there is, and you’ve been drawing it since that first night at the kitchen table.',
   ),
   // Crowncups
@@ -216,7 +216,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'When this fruit first grew, nobody had ever eaten anything. It still tastes of the first time.',
     'You can’t fall asleep under it, and nothing can creep up on you. It’s used for the cloaks of people who sit up with the sick.',
     'This essence is wide awake. You put the bottle on the shelf facing the wall, and when you came back it was facing you.',
-    'You won’t need to sleep for a week. By the end of it you’ll owe an apology to everyone you talked to at four in the morning.',
+    'It keeps a person wide awake for a week. The midwife takes a crate of it, and so does anyone with a new puppy.',
     'An open eye. The same rune is cut into the oldest floor in the world, by somebody who knelt there in the dark.',
   ),
   // Worldsprigs
@@ -233,9 +233,9 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'Each flower opens with a name written inside it, and somewhere a newborn child is given that name. You’re careful which ones you pick.',
     'Say your own name while you eat one, and you’ll hear how it sounds to the people who love you.',
     'It’s softest at the collar, where a name would be sewn. This cloth doesn’t need one. It knows whose it is.',
-    'You asked it what it was called, and it told you. You had to look away for a while.',
+    'You asked it what it was called, and it said your gran’s name, in her voice. You keep that bottle by the bed.',
     'For a day, nobody forgets to thank you. You hadn’t noticed until then how often they do.',
-    'This rune is different for everyone who carves it, because it’s their own name. Yours has a small slip at the end, where somebody interrupted you.',
+    'This rune is different for everyone who carves it, because it’s their own name. Yours has a small slip at the end, where the wisp jogged your elbow.',
   ),
   // Morrowroses
   notes(

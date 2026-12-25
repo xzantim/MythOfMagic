@@ -335,7 +335,7 @@ export const RUINS: Ruin[] = [
     effectText: 'task speed',
     wonder: {
       name: 'The saved hour',
-      text: 'Somebody saved an hour for later, and never came back for it. It’s about the size of a plum, and you can hear it ticking.',
+      text: 'An hour that was put by for later and never collected. It’s about the size of a plum, and you can hear it ticking.',
       effect: 'taskSpeed',
       factor: 1.5,
       rewardText: '×1.5 task speed',
@@ -466,7 +466,7 @@ export const RUINS: Ruin[] = [
       artefact(
         'broom',
         'Worn broom',
-        'The floor has to be swept before you draw the first circle. Somebody else knew that too.',
+        'The floor has to be swept before you draw the first circle. Whoever worked here knew that too.',
       ),
       artefact(
         'stick',

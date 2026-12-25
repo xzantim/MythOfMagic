@@ -6,15 +6,38 @@ import { GameService } from './game.service';
 import { Switch } from './switch';
 import { BuyAmount, ViewState } from './view-state';
 import { PictureComponent } from './picture';
+import { UpgradeNote } from './upgrade-note';
 
 /** How many show that are ready to empower. The button above them does the rest as well. */
 const READY_SHOWN = 4;
 
 /** A card for each upgrade in a list, and for each one that is ready to empower. The Magic and Buildings tabs both use it. */
 @Component({
-  imports: [AmountPipe, Cost, PictureComponent, Switch],
+  imports: [AmountPipe, Cost, PictureComponent, Switch, UpgradeNote],
   selector: 'app-upgrade-cards',
+  styles: `
+    /* It keeps room for the words while they load, so that the cards don't jump. */
+    .newest {
+      max-width: 42rem;
+      min-height: 3rem;
+      margin-bottom: 0.75rem;
+    }
+    /* The same words take three lines on a phone. */
+    @media (max-width: 40rem) {
+      .newest {
+        min-height: 4.5rem;
+      }
+    }
+  `,
   template: `
+    @if (newest(); as newest) {
+      <div class="newest">
+        <!-- The browser fetches these words the first time that the player has something to visit. -->
+        @defer (on immediate) {
+          <app-upgrade-note [upgrade]="newest" />
+        }
+      </div>
+    }
     @if (ready().length > 0) {
       <h2>Ready to double ({{ ready().length }})</h2>
       @if (ready().length > 1) {
@@ -121,6 +144,12 @@ export class UpgradeCards {
     if (amount === 'double') return this.game.untilEmpowerment(upgrade) ?? 1;
     return Number(amount);
   }
+
+  /** The best one that the player has, or undefined before they have any. */
+  protected readonly newest = computed(() => {
+    const owned = this.game.owned();
+    return [...this.upgrades()].reverse().find(({ id }) => owned[id] > 0);
+  });
 
   /** The tiers that the player has, and the next one if the seals allow it. */
   protected readonly visible = computed(() => {

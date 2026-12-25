@@ -197,6 +197,8 @@ import { MomentData, MomentService } from './moment.service';
 import { familiarInText } from './near-moments.data';
 import { TitleData, TitleService } from './title.service';
 import { TitleState, VISIT_TITLES } from './titles.data';
+import { BookState } from './book.data';
+import { BookData, BookService } from './book.service';
 import { SecretData, SecretService } from './secret.service';
 import { SpellData, SpellService } from './spell.service';
 import { START_TOTALS, TotalId, Totals, TotalsService, totalOf } from './totals.service';
@@ -253,6 +255,7 @@ interface SaveData {
   garden: GardenData;
   eggs: EggData;
   secrets: SecretData;
+  book: BookData;
   titles: TitleData;
   visits: VisitData;
   /** From before there were quests. */
@@ -443,6 +446,7 @@ export class GameService {
   private readonly garden = inject(GardenService);
   private readonly eggs = inject(EggService);
   private readonly secrets = inject(SecretService);
+  private readonly book = inject(BookService);
 
   /** Whether anyone has ever had the player's help, or been promised it. */
   readonly hasTakenQuest = computed(() => this.quests.active().length + this.quests.finished() > 0);
@@ -622,6 +626,18 @@ export class GameService {
     guildLines: this.guilds.lines(),
     mostDays: this.visits.best(),
   }));
+  /** What the collection book looks at. */
+  readonly bookState = computed<BookState>(() => ({
+    ...this.titleState(),
+    plants: this.garden.known().length,
+    texts: this.lore.count(),
+    words: this.book.words().length,
+    legends: this.book.legends().length,
+    pairs: this.prestige.pairsFound().length,
+    titles: this.titles.earned().length,
+    secrets: this.secrets.found().length,
+  }));
+
   readonly canRewrite = computed(() => this.prestige.canRewrite(this.lowestLevel()));
 
   /** On how many items the same word works at a time. */
@@ -904,6 +920,7 @@ export class GameService {
       garden: this.garden.save(),
       eggs: this.eggs.save(),
       secrets: this.secrets.save(),
+      book: this.book.save(),
       sides: this.chosenSideIds().map((taskId) => ({
         taskId,
         elapsed: this.sideElapsed()[taskId] ?? 0,
@@ -1115,6 +1132,7 @@ export class GameService {
     this.garden.load(null);
     this.eggs.load(null);
     this.secrets.load(null);
+    this.book.load(null);
     this.lastHatched.set(null);
     this.waking.load(null);
     this.archaeology.load(null);
@@ -2281,6 +2299,20 @@ export class GameService {
     if (older) this.addLog(`Equipped: ${name}, in place of ${this.itemName(older)}.`);
   }
 
+  /** Tells the player about the pages of the collection book that have just become full. */
+  private fillBook(): void {
+    const pages = this.book.fill(this.bookState());
+    for (const { name, rewardText } of pages) {
+      this.addLog(
+        `A page of your collection book is full: ${name} (${rewardText ?? 'every one'}).`,
+      );
+    }
+    if (pages.length === 0) return;
+    const title =
+      pages.length === 1 ? `${pages[0].name}: a full page` : `${pages.length} full pages`;
+    this.celebrate('book', title, 'See your collection book on the Character screen.', true);
+  }
+
   /** Decides by chance whether an item that the player has just made is better than usual. */
   private rollQuality(item: Item): void {
     const quality = pickQuality(Math.random());
@@ -2293,7 +2325,9 @@ export class GameService {
       ? `You’ve made a legendary ${inSentence(item.name)}. It’s ${quality.text}.`
       : `This one is ${quality.text}.`;
     this.celebrate(`craft.${item.id}`, this.itemName(item), text, isLegendary);
-    if (isLegendary) this.addLog(text);
+    if (!isLegendary) return;
+    this.book.addLegend(item.line);
+    this.addLog(text);
   }
 
   /** The item's quality, or null if there is nothing special about it. */
@@ -2642,6 +2676,7 @@ export class GameService {
       return;
     }
     this.written.update((all) => ({ ...all, [item.id]: { id: word.id, tier } }));
+    this.book.addWord(word.id);
     this.totals.count('inscribed');
     this.note({ kind: 'write' });
     this.feedback.gained(word.name);
@@ -2921,6 +2956,7 @@ export class GameService {
     this.garden.load(data.garden);
     this.eggs.load(data.eggs);
     this.secrets.load(data.secrets);
+    this.book.load(data.book);
     this.lastHatched.set(null);
     this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
@@ -2982,6 +3018,11 @@ export class GameService {
       }
     }
     this.written.set(written);
+    // Older saves don't have a book, but the items show some of what belongs in it.
+    for (const written of Object.values(this.written())) if (written) this.book.addWord(written.id);
+    for (const { id, line } of ITEMS) {
+      if (this.qualities()[id] === 'legendary') this.book.addLegend(line);
+    }
     this.potions.load(data.potions);
     const task = this.tasks.find(({ id }) => id === data.activeTaskId);
     if (task && this.isUnlocked(task)) {
@@ -3295,6 +3336,7 @@ export class GameService {
     const visit = document.visibilityState === 'visible' ? this.checkIn() : null;
     this.finishDeeds();
     this.awardTitles();
+    this.fillBook();
     this.lastTick = now;
     if (this.story.finished() > this.chaptersLogged) {
       this.chaptersLogged = this.story.finished();

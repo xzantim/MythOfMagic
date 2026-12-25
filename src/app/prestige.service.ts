@@ -4,6 +4,7 @@ import { ArchaeologyService } from './archaeology.service';
 import { CHALLENGES, CHALLENGES_CHAPTER, CHALLENGE_LEVEL, ChallengeId } from './challenges.data';
 import { ChallengeRanks, ChallengeService, SavedChallenges } from './challenge.service';
 import { DEEDS, Deed } from './deeds.data';
+import { BookService } from './book.service';
 import { EggService } from './egg.service';
 import { GardenService } from './garden.service';
 import { DreamService } from './dream.service';
@@ -156,6 +157,7 @@ export class PrestigeService {
   private readonly dreams = inject(DreamService);
   private readonly garden = inject(GardenService);
   private readonly eggs = inject(EggService);
+  private readonly book = inject(BookService);
   private readonly wayfaring = inject(WayfaringService);
   private readonly momentum = inject(MomentumService);
   private readonly lore = inject(LoreService);
@@ -394,6 +396,7 @@ export class PrestigeService {
       ...this.dreams.effectSources(),
       ...this.garden.effectSources(),
       ...this.eggs.effectSources(),
+      ...this.book.effectSources(),
       ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ name, reward }) => ({
         name: `${name} path, finished`,
         effects: reward,

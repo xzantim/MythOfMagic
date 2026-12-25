@@ -26,6 +26,9 @@ const GUILD_STORY_IDS = [
   ...GUILDS.flatMap(({ id, parts }) => parts.map((_, index) => storyId(id, index))),
   ALL_GUILDS_STORY_ID,
 ];
+export const GUILD_STORY_COUNT = GUILD_STORY_IDS.length;
+/** How many texts there are to find, in the ruins and everywhere else. */
+export const TEXT_COUNT = DUG_TEXTS.length + ALL_STRAYS.length + GUILD_STORY_COUNT;
 /** Everything that a save can say the player has read. */
 const READABLE_IDS = [
   ...[...DUG_TEXTS, ...ALL_STRAYS, ...MAKERS.map(({ page }) => page)].map(({ id }) => id),
@@ -43,7 +46,7 @@ export class LoreService {
   private readonly dug = signal<Partial<Record<RuinId, number>>>({});
   private readonly read = signal<string[]>([]);
 
-  readonly total = DUG_TEXTS.length + ALL_STRAYS.length + GUILD_STORY_IDS.length;
+  readonly total = TEXT_COUNT;
   /** The texts that turned up outside the ruins. The totals never go down, so neither does this. */
   readonly strays = computed(
     () => ALL_STRAYS.filter(({ goal }) => this.totals()[goal.total] >= goal.amount),

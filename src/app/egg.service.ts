@@ -137,8 +137,13 @@ export class EggService {
   load(saved: Partial<EggData> | null | undefined): void {
     const count = (value: unknown) =>
       typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
-    const familiars = (list: unknown) =>
-      FAMILIARS.map(({ id }) => id).filter((id) => Array.isArray(list) && list.includes(id));
+    // In the order of the save, without anything unknown or anything twice.
+    const familiars = (list: unknown): FamiliarId[] =>
+      Array.isArray(list)
+        ? FAMILIARS.map(({ id }) => id)
+            .filter((id) => list.includes(id))
+            .sort((a, b) => list.indexOf(a) - list.indexOf(b))
+        : [];
     const nest: Partial<Egg>[] = Array.isArray(saved?.nest) ? saved.nest : [];
     this.nest.set(
       nest

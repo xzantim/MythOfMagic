@@ -517,7 +517,7 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'character',
     title: 'Character and Log',
     text: [
-      'Character shows your levels, your equipment and what all your bonuses add up to. If you miss a message, you can read it in the Log, next to it.',
+      'Character shows your levels, your equipment and what all your bonuses add up to. It also has your collection book, with everything there is to find. If you miss a message, you can read it in the Log, next to it.',
     ],
     advice: () => ({ text: '', target: 'tab.Character' }),
   },

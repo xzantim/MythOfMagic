@@ -150,7 +150,14 @@
     } @else if (activeTab() === 'Story') {
       <app-story />
     } @else if (activeTab() === 'Character') {
-      <app-character />
+      <!-- Loads late, so that the game itself starts sooner. -->
+      @defer (on immediate) {
+        <app-character />
+      } @placeholder {
+        <p class="hint">You look in the mirror.</p>
+      } @error {
+        <p class="hint">The mirror has steamed up. Reload the page and try again.</p>
+      }
     } @else if (activeTab() === 'Log') {
       <app-log-view />
     } @else if (activeTab() === 'Settings') {

@@ -19,12 +19,14 @@ export interface Stroke {
   at?: string;
 }
 
-/** A small light that drifts through the picture: its place, its size and its colour. */
+/** A small light in the picture: its place, its size and its colour. */
 export interface Light {
   x: number;
   y: number;
   size: number;
   colour?: string;
+  /** A lamp or a fire flickers where it is. Any other light drifts about. */
+  isFixed?: boolean;
 }
 
 /** A whole picture. */
@@ -95,6 +97,31 @@ let paintings = 0;
       translate: -50% -50%;
       animation: drift 7s ease-in-out infinite alternate;
     }
+    .light.fixed {
+      background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--glow) 55%, transparent),
+        color-mix(in srgb, var(--glow) 20%, transparent) 40%,
+        transparent 70%
+      );
+      animation: flicker 3.7s ease-in-out infinite;
+    }
+    @keyframes flicker {
+      18% {
+        opacity: 0.6;
+      }
+      31% {
+        opacity: 0.9;
+        transform: scale(1.06);
+      }
+      47% {
+        opacity: 0.5;
+      }
+      72% {
+        opacity: 0.8;
+        transform: scale(0.95);
+      }
+    }
     @keyframes drift {
       40% {
         opacity: 0.75;
@@ -141,6 +168,7 @@ let paintings = 0;
     @for (light of of().lights; track $index) {
       <span
         class="light"
+        [class.fixed]="light.isFixed"
         [style.left.%]="(light.x / width()) * 100"
         [style.top.%]="(light.y / height()) * 100"
         [style.width.%]="(light.size / width()) * 100"

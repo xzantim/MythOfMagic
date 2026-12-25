@@ -367,6 +367,13 @@ describe('Passing the book on', () => {
     special()!.click();
     lodge.detectChanges();
     expect(divinity.isLater()).toBe(true);
+    // The scene is on the screen until the player opens the book.
+    const scene = () => page.querySelector('app-passing-scene .words');
+    expect(scene()!.textContent).toContain('You have 40 divinity');
+    expect(page.querySelectorAll('.rising')).toHaveLength(1);
+    special()!.click();
+    lodge.detectChanges();
+    expect(scene()).toBeNull();
     expect(special()).toBeNull();
     expect(page.textContent).toContain('Wren: 40 divinity');
     expect(page.textContent).toContain(TIMES[0].title);

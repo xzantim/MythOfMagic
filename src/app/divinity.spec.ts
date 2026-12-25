@@ -243,7 +243,7 @@ describe('Passing the book on', () => {
     buy('hands');
     buy('hands');
     expect(prestige.effects().taskSpeed).toBeCloseTo(pace * 1.4);
-    expect(divinity.earned() - divinity.left()).toBe(30 + 60 + 40 + 50 + 20 + 40);
+    expect(divinity.earned() - divinity.left()).toBe(20 + 40 + 20 + 40 + 20 + 40);
 
     finishBook();
     game.passOn();

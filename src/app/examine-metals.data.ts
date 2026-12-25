@@ -41,7 +41,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   ),
   // Mithril, luminite
   notes(
-    'As light as a leaf and almost impossible to break. The seams run straight down for miles. There are old ladders in them, going further than anybody has rope for.',
+    'As light as a leaf and almost impossible to break. The seams run straight down for miles. There are old ladders in them, going further than any rope you own.',
     'It glows as long as you aren’t afraid. That makes it a poor lamp for one person, and a very good one for two.',
     'You dropped a bar of it, and had time to fetch a cushion before it landed.',
     'It looks like water that has decided to be a jewel instead.',
@@ -69,7 +69,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   // Orichalcum, phasmatite
   notes(
     'It comes from a city that sank. The people there covered their walls with it, and the walls still shine up through the water. Fishermen steer home by them.',
-    'It’s only solid while somebody is looking at it. The trick is to swing the pick without blinking.',
+    'It’s only solid while you’re looking at it. The trick is to swing the pick without blinking.',
     'A red-gold metal that sweats salt water when there’s a storm coming.',
     'Hold it to your ear and you can hear bells, very deep down. They sound quite cheerful.',
     'It lets you hold your breath for a very long time. Try to remember to stop.',
@@ -89,9 +89,9 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'It grows in old graveyards, on the iron of the fences. People expect it to be gloomy, but it’s a peaceful metal to work with, and very quiet.',
     'It fell from the sky one night, eleven hundred years ago, and went straight through the roof of a barn. The cow was never the same again. She’d begun to give advice.',
     'However long you hold it, it stays cold. After a while you get the feeling it’s holding your hand as well.',
-    'You’ve never seen anything keep so still.',
+    'It’s the only bottle on the shelf that never catches the light. You’ve moved carts, slammed doors and dropped a bucket, and it has yet to ripple.',
     'For one minute, your heart stops. You’ll be very well rested afterwards.',
-    'A bone, a hinge and a gate. It should only be carved by somebody who has had their supper, and has people waiting for them at home.',
+    'A bone, a hinge and a gate. Have your supper before you carve it, and make sure you’re expected home.',
   ),
   // Umbrite, eclipsite
   notes(
@@ -190,7 +190,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'It’s white-hot, but it won’t burn you. It asked your name first.',
     'This is the fire every other fire is a picture of.',
     'It burns away your doubts. You’ve kept one or two of them in a tin, because you make better soup with them.',
-    'A flame with a door in it. Somebody has left the door ajar.',
+    'A flame with a door in it. The door is ajar, and there’s a draught.',
   ),
   // Regalium, kingsgold
   notes(
@@ -198,7 +198,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'It buys loyalty, but only from people who would have given it for nothing. The last queen spent all of hers on a bridge.',
     'Every time you turn round, the bars have rearranged themselves so you’re standing in the middle.',
     'It catches all the light in the room, and then shares it out fairly.',
-    'Your word will be law until midnight. You gave everybody the day off, and went to bed.',
+    'Your word will be law until midnight. You gave everybody the day off, and did the washing-up yourself.',
     'An empty throne. Seen from behind, the same rune means “beggar”.',
   ),
   // Aurorite, dawnsteel
@@ -208,7 +208,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'First it’s rose, then gold, then too bright to look at. You’ve been trying to cool this bar for a week.',
     'Somewhere in the bottle a cock is crowing. It sounds very small and very sure of itself.',
     'Whatever was troubling you looks better now. It’s still there, but at least you can see it.',
-    'A door with light shining under it.',
+    'A door with light shining under it. You find you’ve knocked before you carve it.',
   ),
   // Primordium, godstone
   notes(
@@ -223,15 +223,15 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   notes(
     'This is the weight that keeps everything else in its place. When you lifted one lump, the whole hill sighed. You promised to bring it back when you’ve finished.',
     'There’s a map of the world on it. You found your own hill, and on the hill there was a dot. You waved, and you’re almost sure the dot waved first.',
-    'It takes nine people to lift one bar. You’ve been carrying them two at a time, and hadn’t noticed until somebody screamed.',
+    'It takes nine people to lift one bar. You’ve been carrying them two at a time, and hadn’t noticed until the baker screamed.',
     'It pulls gently at everything near it. Moths fly round the bottle in circles, and so do the smaller spoons.',
     'You feel the full weight on your shoulders, and you know you can bear it. It isn’t any lighter. You’ve just got stronger.',
-    'Somebody standing with their arms raised, under a square. You always took it for a dancer. Now you can see they’re holding something up.',
+    'A figure with its arms raised, under a square. You always took it for a dancer. Now you can see it’s holding something up.',
   ),
   // Verithium, oathsilver
   notes(
     'You can only find it by admitting the truth. You stood in the dark and said you’d have drawn the circles anyway, even if you’d known what they cost. The whole wall lit up.',
-    'A promise made over it can’t be broken. The first maker asked you for a small piece and wouldn’t say why. You’ve since seen their sister wearing it.',
+    'A promise made over it can’t be broken. Arden asked you for a small piece and wouldn’t say why. You’ve since seen Nell wearing it.',
     'It rings true, and for a moment afterwards everything else in the room does too. You found a cracked cup that way.',
     'Perfectly clear, all the way through. There’s nothing hidden in it at all.',
     'It shows you what you really want. It turned out to be a cup of tea, and for everybody to be all right.',

@@ -97,7 +97,7 @@ export const SECRETS: Secret[] = [
     when: ({ hour, diggers }) => hour === 0 && diggers.includes('cat'),
     text: [
       'It’s past midnight, and you’re digging by lamplight with a cat made of ink. You can only see it when it blinks.',
-      'It ignores everything you uncover. Then it scratches in a corner that you had written off, sits down in the hole and looks satisfied. You check the hole later. It’s exactly the size of the cat.',
+      'It ignores everything you uncover. Then it scratches in a corner you’d written off, sits down in the hole and looks satisfied. You check the hole later. It’s exactly the size of the cat.',
     ],
     clue: 'Midnight is a good hour for digging, if you bring somebody who can see in the dark and has been known to sit on your notes.',
   },
@@ -107,7 +107,7 @@ export const SECRETS: Secret[] = [
     when: ({ hour, party }) => hour >= 2 && hour < 4 && party.includes('owl'),
     text: [
       'The clock says it’s far too late. Your owl, on the other hand, has just had breakfast.',
-      'It has tidied your desk, sharpened three pencils and put the difficult books on top. You realise that it thinks you finally keep sensible hours.',
+      'It has tidied your desk, sharpened three pencils and put the difficult books on top. It seems to think you’ve finally started keeping sensible hours.',
     ],
     clue: 'One of your familiars wonders why you’re never at your desk between two and four in the morning.',
   },
@@ -200,8 +200,8 @@ export const SECRETS: Secret[] = [
     title: 'Mistaken identity',
     when: ({ fight, worn }) => fight !== null && worn.head?.line === 'mask',
     text: [
-      'The bad dream comes up to you, stops and looks at your mask. It walks round you once. You get the feeling that it’s checking a list.',
-      'Then it decides that you’re probably the right person and carries on. It does seem less sure of itself.',
+      'The bad dream comes up to you, stops and looks at your mask. It walks round you once. It seems to be checking you against a list.',
+      'Then it decides you’re probably the right person, and carries on with much less conviction.',
     ],
     clue: 'Would a bad dream know who you were if it couldn’t see your face?',
   },
@@ -235,7 +235,7 @@ export const SECRETS: Secret[] = [
     when: ({ party, potions }) => party.includes('toad') && potions.length === 3,
     text: [
       'There’s tonic in you, oil on your things and tincture all over the workshop. Your toad goes round and tastes all three.',
-      'It turns green, which is normal, then slightly less green, then green again. It gives you to understand that the second one needs salt.',
+      'It turns green, which is normal, then slightly less green, then green again. You gather that the second one needs salt.',
     ],
     clue: 'Your toad would like to try a tonic, an oil and a tincture, and compare them. It needs all three at once.',
   },
@@ -257,7 +257,7 @@ export const SECRETS: Secret[] = [
     when: ({ trips }) => trips.some((place) => countOf(trips, place) >= 3),
     text: [
       'You’ve sent three of them to the same place, separately, and forgotten to tell them.',
-      'They meet at the gate. There’s an awkward moment. Then they share out the sandwiches and agree to come home at different times, so that you won’t feel bad about it.',
+      'They meet at the gate. There’s an awkward moment. Then they share out the sandwiches and agree to come home at different times, so you won’t feel bad about it.',
     ],
     clue: 'What would three familiars say to each other if they all happened to be sent on a trip to the same place?',
   },
@@ -347,7 +347,7 @@ export const SECRETS: Secret[] = [
     when: ({ tried }) => tried.some((runes) => isSame([...runes])),
     text: [
       'You put down a rune, then the same rune, then the same one again. Then you wait.',
-      'For a moment there’s a feeling in the air as if somebody were about to answer. Then it goes away. You suppose that saying a thing louder doesn’t make it clearer, in this language either.',
+      'For a moment there’s a feeling in the air as if somebody were about to answer. Then it goes away. Saying a thing louder doesn’t make it any clearer, it turns out, not even in runes.',
     ],
     clue: 'Try for a spell with only one kind of rune. It won’t work, but at least you’ll have made your point.',
   },
@@ -357,7 +357,7 @@ export const SECRETS: Secret[] = [
     when: ({ tried }) => tried.some(isMirrored),
     text: [
       'You lay out five runes that read the same from the left and from the right. The result is rather beautiful, and it does nothing.',
-      'Then every rune turns over, all at once, and lies still again. It still does nothing. You’re fairly sure that it did it backwards, though.',
+      'Then every rune turns over, all at once, and lies still again. It still does nothing. You’re fairly sure it did it backwards, though.',
     ],
     clue: 'Try a row of five runes that reads the same in a mirror. It isn’t a spell, but it’s very neat.',
   },

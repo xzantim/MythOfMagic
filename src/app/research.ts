@@ -52,6 +52,7 @@ import { ResearchArea, ViewState } from './view-state';
                 {{ research.name }} ({{ game.ranks()[research.id] }}/{{ research.costs.length }})
               </span>
             </span>
+            <span>{{ research.text }}</span>
             <span class="gives">
               <span class="caption">You get</span>
               <span>

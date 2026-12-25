@@ -344,7 +344,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
           'The potter. Five, and one they threw out.',
           'The beekeeper. Five. She only had to knock on a door.',
         ],
-        note: 'That’s seven. There was an eighth above them, but somebody has scraped at the name until the page has worn thin. You can still make out the number. It’s an eight. At the bottom there’s a line ruled for the next one.',
+        note: 'That’s seven. There was an eighth above them, but the name has been scraped at until the page has worn thin. You can still make out the number. It’s an eight. At the bottom there’s a line ruled for the next one.',
       },
     ],
     ending:
@@ -384,7 +384,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
       },
     ],
     ending:
-      'The first maker of all. Somebody small, who was up before anyone else and finished all nine circles.',
+      'The one who woke the world. They were small, they were up before anyone else, and they finished all nine circles.',
   },
 ];
 
@@ -483,7 +483,7 @@ export const STRAY_TEXTS: StrayText[] = [
     title: 'What the wisp was humming',
     goal: { total: 'caught', amount: 15 },
     lines: ['One, two, three, four, five, six, seven, eight...'],
-    note: 'You hold it up to your ear. It’s counting under its breath, in the voice of somebody who’s trying to stay awake. It gets as far as eight, and loses its place, and starts again.',
+    note: 'You hold it up to your ear. It’s counting under its breath, the way you do when you’re trying to stay awake. It gets as far as eight, and loses its place, and starts again.',
   },
   {
     id: 'candles',

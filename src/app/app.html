@@ -90,7 +90,7 @@
       @if (last && game.canStart(last)) {
         <button type="button" (click)="game.toggleTask(last)">{{ last.name }} again</button>
       } @else if (activeTab() !== 'Gather') {
-        <button type="button" (click)="activeTab.set('Gather')">Go to Gather</button>
+        <button type="button" (click)="goGather()">Go to Gather</button>
       }
     }
   </section>

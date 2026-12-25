@@ -181,6 +181,8 @@ import { AWAKE, DOORS, DRAUGHT_LEVEL, Gift, OMENS, WAKING_COST, WAKING_LEVEL } f
 import { WakingData, WakingService } from './waking.service';
 import { BY_HAND, MILL_SIDE_SPEED, MakerId } from './makers.data';
 import { Outfit, OutfitData, OutfitService, kindOf } from './outfit.service';
+import { GardenData, GardenNews, GardenService } from './garden.service';
+import { CROSSES, Plant, SEEDS, SEED_LEVEL, plantText } from './garden.data';
 import { MomentumData, MomentumService } from './momentum.service';
 import { MOMENT_LUCK, MOMENT_SECONDS, Moment, MomentChoice, MomentReward } from './moments.data';
 import { MomentData, MomentService } from './moment.service';
@@ -239,6 +241,7 @@ interface SaveData {
   dreams: DreamData;
   apprentice: ApprenticeData;
   outfits: OutfitData;
+  garden: GardenData;
   titles: TitleData;
   visits: VisitData;
   /** From before there were quests. */
@@ -281,6 +284,8 @@ export interface AwayReport {
   chapters: number;
   /** The names of the familiars that the player found. */
   familiars: string[];
+  /** The names of the plants that turned out to be something new. */
+  plants: string[];
   /** The names of the familiars that came home from a trip. */
   travellers: string[];
   /** Whether a side task was going when the player left. */
@@ -299,6 +304,7 @@ interface Departure {
   levels: Record<SkillId, LevelProgress>;
   chapters: number;
   familiars: number;
+  plants: Plant[];
   waiting: number;
   task: Task | null;
   hadSideTask: boolean;
@@ -420,6 +426,7 @@ export class GameService {
   private readonly dreams = inject(DreamService);
   private readonly apprentice = inject(ApprenticeService);
   private readonly outfits = inject(OutfitService);
+  private readonly garden = inject(GardenService);
 
   /** Whether anyone has ever had the player's help, or been promised it. */
   readonly hasTakenQuest = computed(() => this.quests.active().length + this.quests.finished() > 0);
@@ -567,6 +574,7 @@ export class GameService {
       makersDone: this.prestige.makersDone().length,
       spellsKnown: this.spells.known().length,
       dreamsBeaten: this.dreams.beaten().length,
+      plantsCrossed: this.garden.crosses(),
       challengesDone: this.challenges.done().length,
       challengeRanks: this.challenges.total(),
       boostRanks: sum(boosts()),
@@ -873,6 +881,7 @@ export class GameService {
       dreams: this.dreams.save(),
       apprentice: this.apprentice.save(),
       outfits: this.outfits.save(),
+      garden: this.garden.save(),
       sides: this.chosenSideIds().map((taskId) => ({
         taskId,
         elapsed: this.sideElapsed()[taskId] ?? 0,
@@ -1081,6 +1090,7 @@ export class GameService {
     this.dreams.load(null);
     this.apprentice.load(null);
     this.outfits.load(null);
+    this.garden.load(null);
     this.waking.load(null);
     this.archaeology.load(null);
     this.lore.load(null);
@@ -2845,6 +2855,7 @@ export class GameService {
     this.dreams.load(data.dreams);
     this.apprentice.load(data.apprentice);
     this.outfits.load(data.outfits);
+    this.garden.load(data.garden);
     this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));
@@ -3021,6 +3032,7 @@ export class GameService {
       levels: this.levels(),
       chapters: this.story.finished(),
       familiars: this.familiars.found().length,
+      plants: this.garden.known(),
       waiting: this.wayfaring.waiting().length,
       task: this.activeTask(),
       hadSideTask: this.sideTasks().length > 0,
@@ -3066,6 +3078,10 @@ export class GameService {
         .found()
         .slice(left.familiars)
         .map((id) => FAMILIARS.find((each) => each.id === id)!.name),
+      plants: this.garden
+        .known()
+        .filter((plant) => plant.parents && !left.plants.includes(plant))
+        .map(({ name }) => name),
       travellers:
         this.wayfaring.waiting().length > left.waiting
           ? this.wayfaring
@@ -3186,7 +3202,10 @@ export class GameService {
     // The welcome-back card tells the player about a long time away, so don't celebrate it as well.
     this.catchingUp = seconds >= AWAY_SECONDS || document.visibilityState === 'hidden';
     this.momentum.isAway.set(this.catchingUp);
+    const isForaging =
+      this.activeTask()?.skill === 'foraging' && this.levels().foraging.level >= SEED_LEVEL;
     this.advance(seconds);
+    this.tellOfGarden(this.garden.pass(seconds, isForaging));
     if (!this.catchingUp) {
       this.momentum.pass(seconds);
       // A fight stands still while nobody is looking.
@@ -3229,6 +3248,24 @@ export class GameService {
     this.catchingUp = false;
     const isTold = document.visibilityState === 'visible' && this.comeBack(visit);
     if (visit && !isTold) this.celebrateVisit(visit);
+  }
+
+  /** Tells the player about new seeds, and about plants that turned out to be something new. */
+  private tellOfGarden({ found, crossed }: GardenNews): void {
+    if (found.length > 0) {
+      const seeds = found.map(({ name }) => name.toLowerCase()).join(' and ');
+      const isFirst = found.includes(SEEDS[0]);
+      const text = isFirst
+        ? `You found some seeds while foraging: ${seeds}. You can plant them under Garden on the Gather tab.`
+        : `You found some new seeds while foraging: ${seeds}.`;
+      this.addLog(text);
+      this.celebrate('seeds', isFirst ? 'You have a garden now' : 'New seeds', text, isFirst);
+    }
+    for (const plant of crossed) {
+      const count = `That makes ${this.garden.crosses()} of ${CROSSES.length} crosses`;
+      this.addLog(`Something new in your garden: ${plant.name}. ${count}.`);
+      this.celebrate('plant', `New in your garden: ${plant.name}`, `${plantText(plant)}.`);
+    }
   }
 
   /** Tells the player how a fight against a bad dream ended. The bottles are only used up if they won. */

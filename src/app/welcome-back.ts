@@ -106,6 +106,9 @@ const MATERIALS_SHOWN = 4;
               {{ name }} has found you. See your new familiar on the Equipment tab.
             </p>
           }
+          @for (name of report.plants; track name) {
+            <p class="bonus">Something new has grown in your garden: {{ name }}.</p>
+          }
           @for (name of report.travellers; track name) {
             <p class="bonus">{{ name }} is back from a trip and waiting on the Explore tab.</p>
           }

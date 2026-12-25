@@ -11,12 +11,18 @@
   <div class="note">
     <strong>Your path: {{ path.name }}</strong>
     <p>{{ path.description }} {{ path.rule }}</p>
-    @if (prestige.currentTurn(); as turn) {
+    @for (turn of prestige.currentTurns(); track turn.name) {
       <p class="bonus">{{ turn.name }}: {{ turn.text }}.</p>
-    } @else if (!prestige.canTurn(game.lowestLevel())) {
+    }
+    @if (prestige.turn() === null && !prestige.canTurn(game.lowestLevel())) {
       <p>
-        At level {{ prestige.turnLevel() }} in every skill, you choose how it goes on:
-        {{ path.turns[0].name }} or {{ path.turns[1].name }}.
+        @if (divinity.has('ways')) {
+          At level {{ prestige.turnLevel() }} in every skill, it goes both ways:
+          {{ path.turns[0].name }} and {{ path.turns[1].name }}.
+        } @else {
+          At level {{ prestige.turnLevel() }} in every skill, you choose how it goes on:
+          {{ path.turns[0].name }} or {{ path.turns[1].name }}.
+        }
       </p>
     }
   </div>

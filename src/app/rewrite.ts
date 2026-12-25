@@ -9,6 +9,7 @@ import {
   MAX_CHALLENGE_RANK,
 } from './challenges.data';
 import { Choice, ChoiceCards } from './choice-cards';
+import { DivinityService } from './divinity.service';
 import { ItemId } from './game.data';
 import { GameService } from './game.service';
 import { GuildService } from './guild.service';
@@ -50,6 +51,7 @@ export class Rewrite {
   protected readonly countOf = countOf;
   protected readonly game = inject(GameService);
   protected readonly prestige = inject(PrestigeService);
+  protected readonly divinity = inject(DivinityService);
   protected readonly story = inject(StoryService);
   protected readonly perks = inject(PerkService);
   protected readonly guilds = inject(GuildService);

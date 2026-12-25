@@ -30,7 +30,14 @@ import { craftingXp, enchantingXp, xpFromBefore } from './crafting.data';
 import { CraftingData, CraftingService } from './crafting.service';
 import { DreamData, DreamService, Fight } from './dream.service';
 import { InterludeData, InterludeService } from './interlude.service';
-import { BookProgress, DEEP_SHELVES, LodgeThing, grown, scoreOf } from './divinity.data';
+import {
+  BookProgress,
+  DEEP_SHELVES,
+  EXTRA_HANDS,
+  LodgeThing,
+  grown,
+  scoreOf,
+} from './divinity.data';
 import { DivinityData, DivinityService } from './divinity.service';
 import { DREAMS, DREAM_BOTTLES, keepsakeText } from './dreams.data';
 import { FeedbackService } from './feedback.service';
@@ -1238,10 +1245,19 @@ export class GameService {
   takeTurn(index: 0 | 1): void {
     if (!this.prestige.canTurn(this.lowestLevel())) return;
     this.prestige.turn.set(index);
-    const { name, text } = this.prestige.currentTurn()!;
+    const { name, text } = this.prestige.currentPath()!.turns[index];
     this.feedback.gained(name);
     this.addLog(`You choose ${name}. ${text}.`);
     this.save();
+  }
+
+  /** Takes both ways where the player's path splits, for whoever has that from the lodge. */
+  private takeBothTurns(): void {
+    this.prestige.turn.set(0);
+    const [left, right] = this.prestige.currentTurns();
+    const text = `${left.name}: ${left.text}. ${right.name}: ${right.text}.`;
+    this.addLog(`Your path splits, and you go both ways. ${text}`);
+    this.celebrate('turn', 'Your path goes both ways', text, true);
   }
 
   /** Remembers what the perks keep through a rewrite. Returns a function that gives it back. */
@@ -3041,8 +3057,9 @@ export class GameService {
 
   /** How fast a side task goes. Only the first one gets quicker with the perk. */
   private sideSpeed(place: number): number {
-    if (this.prestige.maker() === 'mill') return MILL_SIDE_SPEED;
-    return place === 0 && this.perks.has('sideWork') ? SIDE_WORK_SPEED : SIDE_SPEED;
+    const extra = this.divinity.has('helpers') ? EXTRA_HANDS : 0;
+    if (this.prestige.maker() === 'mill') return MILL_SIDE_SPEED + extra;
+    return (place === 0 && this.perks.has('sideWork') ? SIDE_WORK_SPEED : SIDE_SPEED) + extra;
   }
 
   /**
@@ -3715,6 +3732,8 @@ export class GameService {
       this.celebrate('seal', 'A seal is ready to open', 'Rewrite the myth to open it.', true);
     }
     this.sealsSeen = this.sealsReady();
+    if (this.divinity.has('ways') && this.prestige.canTurn(this.lowestLevel()))
+      this.takeBothTurns();
     const canTurn = this.prestige.canTurn(this.lowestLevel());
     if (canTurn && !this.turnSeen) {
       this.addLog('Your path splits. Choose how it goes on under Rewrite on the Story tab.');

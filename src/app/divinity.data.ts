@@ -70,7 +70,8 @@ export const grown = <K extends string>(
 /** How much more skill XP each book that the player has passed on gives. */
 export const XP_PER_BOOK = 0.5;
 
-export type LodgeId = 'hands' | 'pages' | 'glyphs' | 'habits' | 'shelves' | 'road';
+export type LodgeId =
+  'hands' | 'pages' | 'glyphs' | 'habits' | 'shelves' | 'road' | 'helpers' | 'ways';
 
 /** Something to buy in the lodge. It works until the player passes the book on. */
 export interface LodgeThing {
@@ -94,6 +95,8 @@ export const BORROWED_RANK = 3;
 export const DEEP_SHELVES = 3;
 /** How much faster trips and leads are with Short cuts. */
 export const SHORT_CUTS = 2;
+/** What Extra hands adds to the speed of every side task, where 1 is the speed of the active one. */
+export const EXTRA_HANDS = 0.5;
 
 /** Saves hold the ids, so don't change those. */
 export const LODGE: LodgeThing[] = [
@@ -145,6 +148,23 @@ export const LODGE: LodgeThing[] = [
     gives:
       'The extra rule of each seal works before you open the seal, such as potions that don’t run down during a ritual',
     costs: [60],
+  },
+  {
+    id: 'helpers',
+    name: 'Extra hands',
+    picture: 'tools5',
+    text: 'You’ve sent yourself down the hill for the afternoon. You’d forgotten how slowly you used to saw.',
+    gives:
+      'Your second and third tasks run at full speed instead of half, or at 150% if they were at full speed already',
+    costs: [60],
+  },
+  {
+    id: 'ways',
+    name: 'Both ways',
+    picture: 'leads',
+    text: 'You know where the left turning goes by now. This time you can look down the right one too.',
+    gives: 'When your path splits, you get both ways instead of choosing one',
+    costs: [70],
   },
 ];
 

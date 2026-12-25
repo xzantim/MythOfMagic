@@ -23,6 +23,7 @@ import { LinnetBook } from './linnet-book';
 import { Lodge } from './lodge';
 import { TIMES, lodgeText } from './lodge-texts.data';
 import { PATHS } from './paths.data';
+import { PerkService } from './perk.service';
 import { BOOSTS, SEALS, boostCost, glyphsFor } from './prestige.data';
 import { PrestigeService } from './prestige.service';
 import { SAVE_KEY } from './save.service';
@@ -249,6 +250,38 @@ describe('Passing the book on', () => {
     expect(divinity.left()).toBe(divinity.earned());
     expect(divinity.lodge()).toEqual(expect.objectContaining({ hands: 0, pages: 0, glyphs: 0 }));
     expect(prestige.seals()).toBe(0);
+  });
+
+  it('should take both ways where a path splits, also when one was chosen already', () => {
+    richBook();
+    const [path] = PATHS;
+    prestige.path.set(path.id);
+    setLevels(prestige.turnLevel());
+    game.takeTurn(1);
+    expect(prestige.currentTurns()).toEqual([path.turns[1]]);
+    const { potions } = prestige.effects();
+    buy('ways');
+    expect(prestige.currentTurns()).toEqual(path.turns);
+    expect(prestige.effects().potions).toBeCloseTo(potions * path.turns[0].effects.potions!);
+
+    prestige.turn.set(null);
+    expect(prestige.currentTurns()).toEqual([]);
+    vi.advanceTimersByTime(1000);
+    expect(prestige.currentTurns()).toEqual(path.turns);
+    expect(game.log().join()).toContain('you go both ways');
+  });
+
+  it('should make side tasks faster, on top of the perk and the miller', () => {
+    richBook();
+    const speed = (place: number) =>
+      (game as unknown as { sideSpeed(place: number): number }).sideSpeed(place);
+    expect(speed(0)).toBe(0.5);
+    buy('helpers');
+    expect([speed(0), speed(1)]).toEqual([1, 1]);
+    vi.spyOn(TestBed.inject(PerkService), 'has').mockImplementation((id) => id === 'sideWork');
+    expect([speed(0), speed(1)]).toEqual([1.5, 1]);
+    prestige.maker.set('mill');
+    expect([speed(0), speed(1)]).toEqual([2, 2]);
   });
 
   it('should go on after a save, and not carry anything over to a whole new game', () => {

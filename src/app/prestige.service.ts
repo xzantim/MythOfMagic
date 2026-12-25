@@ -354,7 +354,13 @@ export class PrestigeService {
   readonly currentPath = computed(() => PATHS.find(({ id }) => id === this.path()) ?? null);
   /** Which of the path's two turns the player took, or null while they haven't. */
   readonly turn = signal<number | null>(null);
-  readonly currentTurn = computed(() => this.currentPath()?.turns[this.turn() ?? -1] ?? null);
+  /** The turns that work now: the one that the player took, or both with Both ways from the lodge. */
+  readonly currentTurns = computed(() => {
+    const turn = this.turn();
+    if (turn === null) return [];
+    const turns = this.currentPath()?.turns ?? [];
+    return this.divinity.has('ways') ? turns : turns.slice(turn, turn + 1);
+  });
   /** Every skill must reach this level before the path turns: halfway to the next seal. */
   readonly turnLevel = computed(() => Math.round((this.nextSeal()?.level ?? WAKING_LEVEL) / 2));
   readonly canPickPath = computed(() => this.story.finished() >= PATHS_CHAPTER);
@@ -407,7 +413,7 @@ export class PrestigeService {
   private readonly sourcesButPotions = computed<{ name: string; effects: Partial<Effects> }[]>(
     () => [
       { name: `${this.currentPath()?.name} path`, effects: this.currentPath()?.effects ?? {} },
-      { name: `${this.currentTurn()?.name}`, effects: this.currentTurn()?.effects ?? {} },
+      ...this.currentTurns(),
       {
         name: `${this.currentChallenge()?.name} challenge`,
         effects: this.currentChallenge()?.effects ?? {},

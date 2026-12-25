@@ -36,6 +36,8 @@ const EMPTY_LODGE: Record<LodgeId, number> = {
   habits: 0,
   shelves: 0,
   road: 0,
+  helpers: 0,
+  ways: 0,
 };
 /** Longer names than this can't come from the game. */
 const LONGEST_NAME = 24;

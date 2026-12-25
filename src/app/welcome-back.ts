@@ -109,6 +109,12 @@ const MATERIALS_SHOWN = 4;
           @for (name of report.plants; track name) {
             <p class="bonus">Something new has grown in your garden: {{ name }}.</p>
           }
+          @if (report.eggs > 0) {
+            <p class="bonus">
+              {{ report.eggs === 1 ? 'An egg is' : report.eggs + ' eggs are' }} ready to hatch. See
+              Familiars on the Equipment tab.
+            </p>
+          }
           @for (name of report.travellers; track name) {
             <p class="bonus">{{ name }} is back from a trip and waiting on the Explore tab.</p>
           }

@@ -183,6 +183,7 @@ describe('App', () => {
       chapters: 0,
       familiars: [],
       plants: [],
+      eggs: 2,
       travellers: ['Hedgehog'],
       levels: [],
       mana: 0,

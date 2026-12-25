@@ -2380,6 +2380,8 @@ describe('GameService', () => {
       spellsKnown: 24,
       dreamsBeaten: 9,
       plantsCrossed: 24,
+      eggsHatched: 10,
+      rareColours: 14,
       pathsDone: PATHS.length,
       challengesDone: CHALLENGES.length,
       challengeRanks: CHALLENGES.length * MAX_CHALLENGE_RANK,

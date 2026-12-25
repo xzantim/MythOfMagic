@@ -1,5 +1,7 @@
 import { PercentPipe } from '@angular/common';
 import { Component, computed, effect, inject } from '@angular/core';
+import { EggNest } from './egg-nest';
+import { EggService } from './egg.service';
 import {
   FAMILIARS,
   Familiar,
@@ -15,7 +17,7 @@ import { GameService } from './game.service';
 
 /** The familiars: the ones that the player has found, and clues to the others. */
 @Component({
-  imports: [PercentPipe, PictureComponent],
+  imports: [EggNest, PercentPipe, PictureComponent],
   selector: 'app-familiar-list',
   styles: `
     /* A round portrait, with a little light behind the animal. */
@@ -65,6 +67,15 @@ import { GameService } from './game.service';
     }
   `,
   template: `
+    @if (eggs.isKnown()) {
+      @defer (on immediate) {
+        <app-egg-nest />
+      } @placeholder {
+        <p class="hint">You tiptoe up to the nest.</p>
+      } @error {
+        <p class="hint">The nest didn’t load. Reload the page and try again.</p>
+      }
+    }
     <h2>Familiars: {{ familiars.found().length }} of {{ total }}</h2>
     <p class="hint">
       Familiars find you while you work. Take one along and it helps you, and gains levels while
@@ -91,7 +102,7 @@ import { GameService } from './game.service';
           [disabled]="isAway || familiars.resting()"
           (click)="familiars.toggle(familiar)"
         >
-          <span class="picture"><app-picture [of]="familiar.id" /></span>
+          <span class="picture"><app-picture [of]="eggs.look(familiar.id)" /></span>
           <span class="card-name">{{ familiar.name }}</span>
           <span class="mastery">
             Level {{ level }}
@@ -142,6 +153,7 @@ import { GameService } from './game.service';
 export class FamiliarList {
   private readonly game = inject(GameService);
   protected readonly familiars = inject(FamiliarService);
+  protected readonly eggs = inject(EggService);
   protected readonly wayfaring = inject(WayfaringService);
   protected readonly total = FAMILIARS.length;
   protected readonly maxLevel = MAX_FAMILIAR_LEVEL;

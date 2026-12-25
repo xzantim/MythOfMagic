@@ -1,5 +1,6 @@
 import type { DeedState } from './deeds.data';
 import { CROSSES } from './garden.data';
+import { FAMILIARS } from './familiars.data';
 import { GUILDS, GuildId } from './guilds.data';
 import type { Effects } from './paths.data';
 
@@ -234,6 +235,15 @@ export const TITLES: Title[] = [
     rewardText: '+5% potion strength',
     goal: CROSSES.length,
     have: ({ plantsCrossed }) => plantsCrossed,
+  },
+  {
+    id: 'colours',
+    name: 'Keeper of Every Colour',
+    description: 'Find every familiar in its rare colour',
+    effects: { learning: 1.1 },
+    rewardText: 'Familiars learn 10% faster',
+    goal: FAMILIARS.length,
+    have: ({ rareColours }) => rareColours,
   },
   {
     id: 'undaunted',

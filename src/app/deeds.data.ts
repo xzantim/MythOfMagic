@@ -13,6 +13,9 @@ export interface DeedState {
   dreamsBeaten: number;
   /** How many crosses the player has found in their garden. */
   plantsCrossed: number;
+  /** How many eggs have hatched, and how many rare colours the player has found. */
+  eggsHatched: number;
+  rareColours: number;
   /** How many challenges have given all of their lasting reward. */
   challengesDone: number;
   /** All the finished ranks of all the challenges together. */
@@ -267,6 +270,14 @@ export const DEEDS: Deed[] = [
     folios: 3,
     goal: 5,
     have: ({ dreamsBeaten }) => dreamsBeaten,
+  },
+  {
+    id: 'eggs10',
+    name: 'Mind the shells',
+    description: 'Hatch 10 eggs',
+    folios: 3,
+    goal: 10,
+    have: ({ eggsHatched }) => eggsHatched,
   },
   {
     id: 'crosses8',

@@ -1,5 +1,6 @@
 import { PercentPipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { EggService } from './egg.service';
 import { FAMILIARS, FamiliarId } from './familiars.data';
 import { FamiliarService } from './familiar.service';
 import { AmountPipe } from './amount.pipe';
@@ -129,7 +130,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
     @for (trip of wayfaring.trips(); track trip.familiar) {
       <div class="trip" [class.home]="trip.secondsLeft === 0">
         <div class="traveller">
-          <app-picture class="well" [of]="trip.familiar" />
+          <app-picture class="well" [of]="eggs.look(trip.familiar)" />
           <p>
             <strong>{{ who(trip.familiar).name }}</strong>
             @if (trip.secondsLeft === 0) {
@@ -280,6 +281,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
 export class WayfaringPanel {
   protected readonly game = inject(GameService);
   protected readonly wayfaring = inject(WayfaringService);
+  protected readonly eggs = inject(EggService);
   protected readonly familiars = inject(FamiliarService);
   protected readonly prestige = inject(PrestigeService);
   protected readonly maxLevel = MAX_WAYFARING;

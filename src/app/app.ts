@@ -14,6 +14,7 @@ import { FamiliarService } from './familiar.service';
 import { FloatingNotes } from './floating-notes';
 import { RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
+import { EggService } from './egg.service';
 import { GardenService } from './garden.service';
 import { Gather } from './gather';
 import { Inventory } from './inventory';
@@ -101,6 +102,7 @@ export class App {
   private readonly guildPlanner = inject(GuildPlanner);
   private readonly apprentice = inject(ApprenticeService);
   private readonly garden = inject(GardenService);
+  protected readonly eggs = inject(EggService);
   /** These two are only here so that they work on every tab. */
   private readonly spellCaster = inject(SpellCaster);
   private readonly apprenticeWorker = inject(ApprenticeWorker);
@@ -161,7 +163,7 @@ export class App {
     }
     if (tab === 'Gather') return this.garden.hasNew();
     if (tab === 'Research') return this.apprentice.isNew();
-    return tab === 'Equipment' && this.familiars.hasNew();
+    return tab === 'Equipment' && (this.familiars.hasNew() || this.eggs.ready() > 0);
   }
 
   /** What the folded panel on a phone says about what is inside. */

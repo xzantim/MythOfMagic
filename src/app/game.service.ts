@@ -2404,7 +2404,18 @@ export class GameService {
     if (pages.length === 0) return;
     const title =
       pages.length === 1 ? `${pages[0].name}: a full page` : `${pages.length} full pages`;
-    this.celebrate('book', title, 'See your collection book on the Character screen.', true);
+    const isComplete = this.book.isComplete();
+    if (isComplete) {
+      this.addLog('Your collection book is full. There’s one more page, at the back.');
+    }
+    this.celebrate(
+      'book',
+      isComplete ? 'Your collection book is full' : title,
+      isComplete
+        ? 'There’s one more page, at the back. Find it on the Character screen.'
+        : 'See your collection book on the Character screen.',
+      true,
+    );
   }
 
   /** Decides by chance whether an item that the player has just made is better than usual. */

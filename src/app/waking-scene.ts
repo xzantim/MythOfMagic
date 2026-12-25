@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { NAME_PART, WAKING_SCENE } from './waking.data';
+import { NAME_PART, WAKING_SCENE } from './waking-scene.data';
 import { WakingCircles } from './waking-circles';
 import { WakingService } from './waking.service';
 

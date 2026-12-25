@@ -10,7 +10,8 @@ import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
 import { MORNING } from './test-time';
 import { ViewState } from './view-state';
-import { CIRCLES, GIFTS, OMENS, STANDINGS, WAKING_LEVEL, WAKING_SCENE } from './waking.data';
+import { CIRCLES, GIFTS, OMENS, STANDINGS, WAKING_LEVEL } from './waking.data';
+import { WAKING_SCENE } from './waking-scene.data';
 import { WakingService } from './waking.service';
 
 describe('The Waking', () => {
@@ -187,6 +188,7 @@ describe('The Waking', () => {
     waking.sceneOpen.set(true);
     await fixture.whenStable();
     const scene = () => page.querySelector('app-waking-scene')!;
+    await vi.waitUntil(() => scene());
     for (const text of WAKING_SCENE) {
       expect(scene().textContent).toContain(text);
       scene().querySelector('button')!.click();

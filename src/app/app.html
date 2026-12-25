@@ -177,5 +177,10 @@
   <app-tutorial />
 }
 <app-floating-notes />
-<app-circle-drawing />
-<app-waking-scene />
+<!-- The browser fetches these ahead of time, so that they open at once. -->
+@defer (when waking.drawing(); prefetch on idle) {
+  <app-circle-drawing />
+}
+@defer (when waking.sceneOpen(); prefetch on idle) {
+  <app-waking-scene />
+}

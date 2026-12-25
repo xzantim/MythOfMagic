@@ -44,7 +44,9 @@ import { StoryGoal } from './story-goal';
 import { StoryService } from './story.service';
 import { Tab, TabIcon } from './tab-icon';
 import { TitleService } from './title.service';
+import { Tips } from './tips';
 import { Tutorial } from './tutorial';
+import { TutorialService } from './tutorial.service';
 import { UpdateService } from './update.service';
 import { SoundPlayer } from './sound-player';
 import { ViewState } from './view-state';
@@ -89,6 +91,7 @@ const LINES_SHOWN = 20;
     Story,
     StoryGoal,
     TabIcon,
+    Tips,
     Tutorial,
     WaitingList,
     WakingScene,
@@ -108,6 +111,7 @@ export class App {
   private readonly secrets = inject(SecretService);
   private readonly prestige = inject(PrestigeService);
   protected readonly familiars = inject(FamiliarService);
+  protected readonly tutorial = inject(TutorialService);
   protected readonly dreams = inject(DreamService);
   private readonly apprentice = inject(ApprenticeService);
   protected readonly eggs = inject(EggService);

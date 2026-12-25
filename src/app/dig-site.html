@@ -28,7 +28,7 @@
 
   <div class="site" #site>
     @if (game.dig(); as dig) {
-      <div class="status top">
+      <div class="status top" data-tour="strokes">
         <span>
           {{ digRuin()?.name }}
           @if (dig.rich) {
@@ -59,7 +59,7 @@
     }
 
     @if (archaeology.isDigging()) {
-      <div class="switch" role="group" aria-label="Tool">
+      <div class="switch" role="group" aria-label="Tool" data-tour="dig-tools">
         @for (each of tools(); track each.id) {
           <button
             type="button"
@@ -91,9 +91,9 @@
       }
     } @else {
       @if (game.lastHaul(); as last) {
-        <app-dig-haul [last]="last" />
+        <app-dig-haul data-tour="haul" [last]="last" />
       } @else {
-        <app-ruin-scene [ruin]="ruin()">
+        <app-ruin-scene data-tour="ruin" [ruin]="ruin()">
           <strong>{{ ruin().name }}</strong>
           <span>{{ ruin().description }}</span>
         </app-ruin-scene>
@@ -109,7 +109,7 @@
         </label>
       }
       @if (helpers().length > 0) {
-        <label class="choice">
+        <label class="choice" data-tour="helper">
           Helper
           <select
             [value]="helper()?.id ?? 'none'"
@@ -193,6 +193,7 @@
       <div class="buttons">
         <button
           type="button"
+          data-tour="dig-with-lead"
           [class.special]="archaeology.leads() > 0"
           [disabled]="archaeology.leads() === 0"
           (click)="start(true)"
@@ -208,7 +209,7 @@
           Dig
         </button>
         @if (archaeology.leads() > 0) {
-          <button type="button" (click)="game.sendCrew(ruin())">
+          <button type="button" data-tour="crew" (click)="game.sendCrew(ruin())">
             Send the crew on
             {{ archaeology.leads() === 1 ? 'your lead' : 'all ' + archaeology.leads() + ' leads' }}
           </button>
@@ -227,7 +228,7 @@
   </div>
 
   @if (!archaeology.isDigging()) {
-    <h2>Your luck: ×{{ luck(false) | number: '1.0-2' }}</h2>
+    <h2 data-tour="luck">Your luck: ×{{ luck(false) | number: '1.0-2' }}</h2>
     <p class="hint">
       @if (hasWonder()) {
         You already have the wonder from {{ inText(ruin().name) }}.
@@ -245,7 +246,7 @@
     </p>
 
     @if (archaeology.hidden(); as next) {
-      <h2>A hidden ruin</h2>
+      <h2 data-tour="hidden-ruin">A hidden ruin</h2>
       <app-ruin-scene class="site" [ruin]="next" lost />
       <p class="hint">
         There’s another ruin out there. Finding it takes Archaeology level {{ next.level }} and

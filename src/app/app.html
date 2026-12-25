@@ -25,7 +25,7 @@
 
 <!-- Stays at the top of the screen while the page scrolls. -->
 <div class="top-bar">
-  <nav>
+  <nav data-tour="tabs">
     @for (tab of tabs; track tab) {
       <button
         type="button"
@@ -217,7 +217,16 @@
     <app-sound-player />
   }
 }
-<app-tutorial />
+<!-- The bubbles that explain a screen on the first visits there. -->
+@defer (when view.hasTips()) {
+  @if (view.hasTips()) {
+    <app-tips />
+  }
+}
+<!-- The browser fetches the tutorial, with all its words, for the players who take it. -->
+@defer (when tutorial.isOffered() || tutorial.isOn()) {
+  <app-tutorial />
+}
 <app-floating-notes />
 <app-circle-drawing />
 <app-waking-scene />

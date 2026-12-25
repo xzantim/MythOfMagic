@@ -41,6 +41,7 @@ import { ResearchArea, ViewState } from './view-state';
           <button
             type="button"
             class="card"
+            [attr.data-tour]="research.id"
             [class.active]="!cost"
             [disabled]="!cost || !game.canAfford(cost)"
             (click)="game.learn(research)"

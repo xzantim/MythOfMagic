@@ -7,7 +7,14 @@ import { SaveCopy, SaveService } from './save.service';
 import { SoundService } from './sound.service';
 import { Switch } from './switch';
 import { TutorialService } from './tutorial.service';
-import { CelebrationChoice, SoundChoice, ViewState } from './view-state';
+import {
+  CelebrationChoice,
+  GUIDE_IDS,
+  GUIDE_NAMES,
+  GuideId,
+  SoundChoice,
+  ViewState,
+} from './view-state';
 
 /** The Settings tab. Angular creates it when the tab opens and destroys it when the tab closes. */
 @Component({
@@ -25,6 +32,7 @@ export class Settings {
     { id: 'off', name: 'None' },
   ];
   protected readonly tutorial = inject(TutorialService);
+  protected readonly guides = GUIDE_IDS.map((id) => ({ id, name: GUIDE_NAMES[id] }));
   protected readonly backups = inject(BackupService);
   protected readonly canSend = this.backups.canSend();
   protected readonly install = inject(InstallService);
@@ -104,9 +112,16 @@ export class Settings {
     this.pickedCopy.set(null);
   }
 
+  /** The tips wait while the tutorial is open, so that has to go first. */
+  protected showTips(id: GuideId): void {
+    if (this.tutorial.isOn()) this.view.tutorialHidden.set(true);
+    this.view.showTips(id);
+  }
+
   protected reset(): void {
     this.game.reset();
     this.tutorial.offer();
+    this.view.resetTips();
     this.confirmingReset.set(false);
   }
 }

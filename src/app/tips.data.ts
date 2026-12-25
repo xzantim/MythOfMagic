@@ -1,0 +1,680 @@
+import { COPIES_FOR_RANK, LEAD_SECONDS, MOST_LEADS, RUINS } from './archaeology.data';
+import type { ArchaeologyService } from './archaeology.service';
+import {
+  Dig,
+  Find,
+  FindKind,
+  LEVELS_PER_STROKE,
+  findAt,
+  hintAt,
+  isWhole,
+  pickStrokes,
+  strokesFor,
+  wholeFinds,
+} from './dig';
+import type { FamiliarService } from './familiar.service';
+import { Amounts, MAX_IMPROVEMENTS, RESOURCE_NAMES, RING_FINGERS, listAmounts } from './game.data';
+import type { GameService } from './game.service';
+import type { GuildPlanner } from './guild-planner.service';
+import type { GuildService } from './guild.service';
+import { GUILDS_LEVEL } from './guilds.data';
+import type { GuideId, ViewState } from './view-state';
+
+/** What a tip can look at to decide whether its moment has come, and what it says. */
+export interface TipContext {
+  game: GameService;
+  view: ViewState;
+  archaeology: ArchaeologyService;
+  familiars: FamiliarService;
+  guilds: GuildService;
+  guildPlanner: GuildPlanner;
+}
+
+/**
+ * A bubble that points at something on the page. It waits until the player is there and its moment
+ * has come, so what they do decides which tip comes next.
+ */
+export interface Tip {
+  /** Starts with the id of its guide, such as 'equipment.worn'. */
+  id: string;
+  title: string;
+  /** One paragraph each. Short, because the bubble must not cover what it talks about. */
+  text: (now: TipContext) => string[];
+  /** The data-tour attribute of what it points at. */
+  target: (now: TipContext) => string;
+  /** The data-tour attribute of something bigger that the bubble must not cover either. */
+  beside?: string;
+  /** Whether its moment has come. Without this, it comes as soon as the player is there. */
+  when?: (now: TipContext) => boolean;
+  /** Whether the player has done what it asks. Then it goes away by itself. */
+  isDone?: (now: TipContext) => boolean;
+}
+
+/** The tips for one screen, or for one area of it. */
+interface TipGroup {
+  isHere: (now: TipContext) => boolean;
+  tips: Tip[];
+}
+
+/** Everything that the game explains about a part of it, on the first visits there. */
+export interface Guide {
+  id: GuideId;
+  /** Whether the player is at that screen. */
+  isHere: (view: ViewState) => boolean;
+  /** Whether the player knows their way already, because they played before there were tips. */
+  isKnown: (now: TipContext) => boolean;
+  groups: TipGroup[];
+}
+
+// --- Archaeology ---------------------------------------------------------------------------------
+
+/** What each find looks like in the ground, for a player who has uncovered a part of it. */
+const SHAPES: Record<FindKind, string> = {
+  shards: 'This is half of a pot of shards. The other half is right beside it.',
+  cache: 'This is part of a cache. A cache fills three tiles in a row.',
+  artefact: 'This is part of an artefact. An artefact fills three tiles, round a corner.',
+  page: 'This is part of a blueprint page. A page fills four tiles, in a square.',
+  map: 'This is a lead. It fills only one tile.',
+  wonder: 'This is a wonder.',
+};
+const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+const LEAD_STROKES = strokesFor(1, true) - strokesFor(1, false);
+/** When the player is this short of strokes, they should finish what they have started. */
+const FEW_STROKES = 4;
+
+/** The empty tiles that the player has opened, with how many tiles around each have something. */
+const emptyTiles = (dig: Dig | null) =>
+  (dig?.open ?? [])
+    .filter((tile) => !findAt(dig!, tile))
+    .map((tile) => ({ tile, hint: hintAt(dig!, tile) }));
+/** The first tile with a number, which the player is most likely to look at. */
+const numbered = (dig: Dig | null) => emptyTiles(dig).filter(({ hint }) => hint > 0);
+const blank = (dig: Dig | null) => emptyTiles(dig).find(({ hint }) => hint === 0);
+/** Something that the player has uncovered, but not all of it. */
+const started = (dig: Dig | null): Find | undefined =>
+  dig?.finds.find(
+    (find) => !isWhole(dig, find) && find.tiles.some((tile) => dig.open.includes(tile)),
+  );
+const openTileOf = (dig: Dig, find: Find) => find.tiles.find((tile) => dig.open.includes(tile));
+const slab = (dig: Dig | null) => dig?.slabs.find((tile) => !dig.open.includes(tile));
+const used = (dig: Dig | null) => (dig ? dig.strokes - dig.strokesLeft : 0);
+const timesDug = ({ game }: TipContext) => game.deedState().totals.dug;
+
+const isAtDig = ({ view }: TipContext, area: string) =>
+  view.activeTab() === 'Explore' && view.exploreArea() === 'dig' && view.digArea() === area;
+
+const ARCHAEOLOGY: Guide = {
+  id: 'archaeology',
+  isHere: (view) => view.activeTab() === 'Explore' && view.exploreArea() === 'dig',
+  isKnown: (now) => timesDug(now) >= 5,
+  groups: [
+    {
+      isHere: (now) => isAtDig(now, 'site') && now.archaeology.isDigging(),
+      tips: [
+        {
+          id: 'archaeology.ground',
+          title: 'What’s down there',
+          text: ({ game }) => [
+            // A wonder stays a surprise.
+            `There are ${NUMBERS[game.dig()!.finds.filter(({ kind }) => kind !== 'wonder').length]} things buried here. Most of them are bigger than one tile, so you have to open a few tiles to get one out.`,
+          ],
+          target: () => 'dig-ground',
+        },
+        {
+          id: 'archaeology.strokes',
+          title: 'Your strokes',
+          text: ({ game }) => [
+            `Opening a tile takes one stroke. You have ${game.dig()!.strokesLeft} left, and when they run out, the dig is over.`,
+          ],
+          target: () => 'strokes',
+        },
+        {
+          id: 'archaeology.first',
+          title: 'Open a tile',
+          text: () => [
+            'Tap a tile somewhere near the middle. An open tile tells you about the tiles around it, and there are more of those than at the edge.',
+          ],
+          target: () => 'dig-ground',
+          isDone: ({ game }) => used(game.dig()) > 0,
+        },
+        {
+          id: 'archaeology.few',
+          title: 'Nearly out of strokes',
+          text: ({ game }) => [
+            `You have ${game.dig()!.strokesLeft} left. Try to finish what you’ve started, because you don’t get anything that’s still partly covered.`,
+          ],
+          target: () => 'strokes',
+          when: ({ game }) =>
+            (game.dig()?.strokesLeft ?? 0) <= FEW_STROKES && !!started(game.dig()),
+        },
+        {
+          id: 'archaeology.part',
+          title: 'You’ve hit something',
+          text: ({ game }) => [
+            SHAPES[started(game.dig())!.kind],
+            'Open the rest of it too. Once you have it all, there’s a gold line around it.',
+          ],
+          target: ({ game }) => `tile.${openTileOf(game.dig()!, started(game.dig())!)}`,
+          beside: 'dig-ground',
+          when: ({ game }) => !!started(game.dig()),
+        },
+        {
+          id: 'archaeology.whole',
+          title: 'That’s all of it',
+          text: () => [
+            'The gold line means that this is yours, whatever happens next.',
+            'The numbers around it still count these tiles. Take them off when you work out where to dig next.',
+          ],
+          target: ({ game }) => `tile.${wholeFinds(game.dig()!)[0].tiles[0]}`,
+          beside: 'dig-ground',
+          when: ({ game }) => wholeFinds(game.dig()!).length > 0,
+        },
+        {
+          id: 'archaeology.number',
+          title: 'What the number means',
+          text: ({ game }) => {
+            const { hint } = numbered(game.dig())[0];
+            return [
+              `This tile is empty, but ${NUMBERS[hint]} of the tiles around it ${hint === 1 ? 'has' : 'have'} something in ${hint === 1 ? 'it' : 'them'}. Corners count too.`,
+              'Open one of those next. The higher the number, the better your chances.',
+            ];
+          },
+          target: ({ game }) => `tile.${numbered(game.dig())[0].tile}`,
+          beside: 'dig-ground',
+          when: ({ game }) => numbered(game.dig()).length > 0,
+        },
+        {
+          id: 'archaeology.blank',
+          title: 'Nothing here',
+          text: () => [
+            'There’s no number on this tile, so there’s nothing in any of the tiles around it. You don’t have to open those.',
+          ],
+          target: ({ game }) => `tile.${blank(game.dig())!.tile}`,
+          beside: 'dig-ground',
+          when: ({ game }) => !!blank(game.dig()),
+        },
+        {
+          id: 'archaeology.compare',
+          title: 'Put the numbers together',
+          text: () => [
+            'Look for a covered tile next to two or three high numbers. There’s probably something in it.',
+            'Once you’ve found as much around a number as it says, the other tiles there are empty.',
+          ],
+          target: () => 'dig-ground',
+          when: ({ game }) => numbered(game.dig()).length > 1,
+        },
+        {
+          id: 'archaeology.slab',
+          title: 'A stone slab',
+          text: () => [
+            'There’s a slab on this tile, so it takes two strokes to open. Leave it alone unless the numbers tell you that there’s something under it.',
+          ],
+          target: ({ game }) => `tile.${slab(game.dig())}`,
+          beside: 'dig-ground',
+          when: ({ game }) => used(game.dig()) >= 3 && slab(game.dig()) !== undefined,
+        },
+        {
+          id: 'archaeology.pick',
+          title: 'The pickaxe',
+          text: ({ game }) => [
+            `You can switch to the pickaxe here. For ${NUMBERS[pickStrokes(game.dig()!)]} strokes, it opens a tile and the four beside it, slabs too.`,
+            'It damages what’s under the tile you tap. If you tap one that’s open already, nothing gets broken.',
+          ],
+          target: () => 'dig-tools',
+          when: ({ game }) => used(game.dig()) >= 5,
+        },
+      ],
+    },
+    {
+      isHere: (now) => isAtDig(now, 'site') && !now.archaeology.isDigging(),
+      tips: [
+        {
+          id: 'archaeology.ruin',
+          title: 'A house under the grass',
+          text: () => [
+            'The mound behind your kiln turns out to be a buried house. Whoever lived there tried to perform the Waking too, long before you.',
+            'Digging here is a small game of its own. You’ll get tips along the way, just when you need them.',
+          ],
+          target: () => 'ruin',
+          when: ({ game }) => !game.lastHaul(),
+        },
+        {
+          id: 'archaeology.start',
+          title: 'Your first dig',
+          text: () => [
+            'Tap Dig to start. It’s free, you can do it as often as you like, and your active task carries on in the meantime.',
+          ],
+          target: () => 'start-dig',
+          when: (now) => timesDug(now) === 0,
+        },
+        {
+          id: 'archaeology.haul',
+          title: 'What you brought home',
+          text: () => [
+            'After a dig, you see here what you found. It’s fine if that isn’t much: you get better at reading the numbers, and every dig gives you Archaeology XP.',
+            `You also get one more stroke for every ${LEVELS_PER_STROKE} levels.`,
+          ],
+          target: () => 'haul',
+          when: ({ game }) => !!game.lastHaul(),
+        },
+        {
+          id: 'archaeology.leads',
+          title: 'Leads',
+          text: () => [
+            `A lead is a clue to a better place to dig. You get one every ${LEAD_SECONDS / 60} minutes, even while the game is closed, and you can keep ${MOST_LEADS}.`,
+          ],
+          target: () => 'leads',
+          when: (now) => timesDug(now) > 0,
+        },
+        {
+          id: 'archaeology.useLead',
+          title: 'Follow a lead',
+          text: () => [
+            `With a lead, there’s more in the ground, and you get ${LEAD_STROKES} more strokes and twice the XP. Try it for your next dig.`,
+          ],
+          target: () => 'dig-with-lead',
+          when: (now) => timesDug(now) > 0 && now.archaeology.leads() > 0,
+          isDone: ({ game }) => !!game.dig()?.rich,
+        },
+        {
+          id: 'archaeology.crew',
+          title: 'Your crew',
+          text: () => [
+            'If you don’t feel like digging, your crew can follow your leads for you. They find less than you would, but it only takes one tap.',
+          ],
+          target: () => 'crew',
+          when: (now) => timesDug(now) > 1 && now.archaeology.leads() > 0,
+        },
+        {
+          id: 'archaeology.hidden',
+          title: 'More ruins',
+          text: ({ archaeology }) => [
+            `There are ${NUMBERS[RUINS.length] ?? RUINS.length} ruins in all, and each has better things in it than the last.`,
+            `To look for the next one, you need Archaeology level ${archaeology.hidden()!.level} and ${archaeology.leadsToHidden()} leads. So keep a few leads once you get close to that level.`,
+          ],
+          target: () => 'hidden-ruin',
+          when: (now) => timesDug(now) > 1 && !!now.archaeology.hidden(),
+        },
+        {
+          id: 'archaeology.luck',
+          title: 'Wonders',
+          text: () => [
+            'Once in a very long while, there’s a wonder in the ground. It gives you a powerful permanent bonus, and you’ll see it shining.',
+            'Your luck gets better with your level, and with every dig in a row where you find everything.',
+          ],
+          target: () => 'luck',
+          when: (now) => timesDug(now) > 2,
+        },
+        {
+          id: 'archaeology.helper',
+          title: 'Bring a familiar',
+          text: () => [
+            'A familiar can help you dig. Each one does that in its own way, and you can read how once you’ve chosen it here.',
+          ],
+          target: () => 'helper',
+          when: ({ familiars }) => familiars.found().length > 0,
+        },
+        {
+          id: 'archaeology.dreams',
+          title: 'Something walks here at night',
+          text: () => [
+            'Most ruins have a bad dream. You can try to see it off under Dreams, in a fight of about a minute.',
+            'You lose nothing if it beats you.',
+          ],
+          target: () => 'area.dreams',
+          when: (now) => timesDug(now) > 2,
+        },
+      ],
+    },
+    {
+      isHere: (now) => isAtDig(now, 'blueprints'),
+      tips: [
+        {
+          id: 'archaeology.blueprints',
+          title: 'Blueprints',
+          text: () => [
+            'Every ruin hides the pages of one blueprint. When you’ve dug up all of them, you can make what’s on it.',
+            'Some blueprints are for equipment, and others for machines with a permanent bonus. You pay for those with shards, which you dig up too.',
+          ],
+          target: () => 'area.blueprints',
+        },
+      ],
+    },
+    {
+      isHere: (now) => isAtDig(now, 'finds'),
+      tips: [
+        {
+          id: 'archaeology.finds',
+          title: 'Artefacts',
+          text: () => [
+            'Your artefacts are on this shelf. Each one gives you a small permanent bonus.',
+            `If you find the same one again, that’s good news: with ${COPIES_FOR_RANK[1]} and with ${COPIES_FOR_RANK[2]} of them, the bonus gets bigger.`,
+          ],
+          target: () => 'area.finds',
+        },
+      ],
+    },
+  ],
+};
+
+// --- Equipment -----------------------------------------------------------------------------------
+
+const staff = (game: GameService) => game.items.find(({ id }) => id === 'staff1')!;
+const hasMade = ({ game }: TipContext) => game.crafted().length > 0;
+const canMakeStaff = ({ game }: TipContext) => game.canAfford(game.craftCost(staff(game)));
+const hasRing = ({ game }: TipContext) =>
+  game.items.some((item) => item.slot === 'finger' && game.isCrafted(item));
+
+/** What the player is still short of, such as "5 pine planks and 40 mana". */
+function missing(game: GameService, cost: Amounts): string {
+  const parts = listAmounts(cost)
+    .map(({ id, amount }) => ({ id, short: Math.ceil(amount - game.amounts()[id]) }))
+    .filter(({ short }) => short > 0)
+    .map(({ id, short }) => {
+      const name = RESOURCE_NAMES[id].toLowerCase();
+      return `${short} ${short === 1 ? name.replace(/s$/, '') : name}`;
+    });
+  return [parts.slice(0, -1).join(', '), parts.at(-1)].filter(Boolean).join(' and ');
+}
+
+const isAtEquipment = ({ view }: TipContext, area: string) =>
+  view.activeTab() === 'Equipment' && view.equipmentArea() === area;
+const isAtCrafting = (now: TipContext, area: string) =>
+  isAtEquipment(now, 'crafting') && now.view.craftingArea() === area;
+
+const EQUIPMENT: Guide = {
+  id: 'equipment',
+  isHere: (view) => view.activeTab() === 'Equipment',
+  isKnown: ({ game }) => game.deedState().totals.crafted >= 4,
+  groups: [
+    {
+      isHere: (now) => isAtEquipment(now, 'equipment'),
+      tips: [
+        {
+          id: 'equipment.worn',
+          title: 'What you’re wearing',
+          text: () => [
+            `You can wear one thing in your hand, on your head, on your body, on your feet and round your neck, and ${RING_FINGERS} rings.`,
+            'Everything you wear helps you all the time, whatever you’re doing.',
+          ],
+          target: () => 'area.equipment',
+        },
+        {
+          id: 'equipment.go',
+          title: 'Nothing to wear yet',
+          text: () => ['You make your equipment yourself. Tap Crafting to see what you can make.'],
+          target: () => 'area.crafting',
+          when: (now) => !hasMade(now),
+          isDone: ({ view }) => view.equipmentArea() === 'crafting',
+        },
+        {
+          id: 'equipment.swap',
+          title: 'Changing',
+          text: () => [
+            'Tap something to take it off or put it on. When you make something better, you put it on by yourself.',
+          ],
+          target: () => 'area.equipment',
+          when: hasMade,
+        },
+        {
+          id: 'equipment.rings',
+          title: 'Rings',
+          text: () => [
+            `You have ${RING_FINGERS} fingers, and the bonuses of all your rings add up. Bands and signets go on your fingers as well, but a signet also makes you worse at something.`,
+          ],
+          target: () => 'area.equipment',
+          when: hasRing,
+        },
+      ],
+    },
+    {
+      isHere: (now) => isAtCrafting(now, 'make'),
+      tips: [
+        {
+          id: 'equipment.first',
+          title: 'Start with a staff',
+          text: ({ game }) => [
+            'Every card shows the bonus you get and what the item costs.',
+            `A Pine staff is a good first choice. It gives you ${Math.round(staff(game).bonus.amount * 100)}% more mana from your Magic upgrades, and you need mana for everything else.`,
+          ],
+          target: () => 'staff1',
+          when: (now) => !hasMade(now),
+        },
+        {
+          id: 'equipment.cost',
+          title: 'What you still need',
+          text: ({ game }) => [
+            `You’re still short of ${missing(game, game.craftCost(staff(game)))}.`,
+            'You make planks and bars on the Processing tab, from pine and copper. Come back when you have it all.',
+          ],
+          target: () => 'staff1',
+          when: (now) => !hasMade(now) && !canMakeStaff(now),
+        },
+        {
+          id: 'equipment.make',
+          title: 'You can make it now',
+          text: () => ['You have everything you need for the Pine staff. Tap the card to make it.'],
+          target: () => 'staff1',
+          when: (now) => !hasMade(now) && canMakeStaff(now),
+          isDone: hasMade,
+        },
+        {
+          id: 'equipment.made',
+          title: 'You’re using it already',
+          text: () => [
+            'You put on what you make straight away, unless you have something better.',
+            'Now and then, something turns out finer than usual, and then its bonus is bigger too.',
+          ],
+          target: () => 'area.equipment',
+          when: hasMade,
+        },
+        {
+          id: 'equipment.more',
+          title: 'Three ways to make it better',
+          text: () => [
+            'You can improve an item, enchant it, and write a word on it. All three work at the same time.',
+            'Have a look at Improve first. It’s the easiest.',
+          ],
+          target: () => 'crafting-areas',
+          when: hasMade,
+          isDone: ({ view }) => view.craftingArea() !== 'make',
+        },
+      ],
+    },
+    {
+      isHere: (now) => isAtCrafting(now, 'improve') && hasMade(now),
+      tips: [
+        {
+          id: 'equipment.improve',
+          title: 'Improve',
+          text: () => [
+            `You can improve an item up to ${MAX_IMPROVEMENTS} times. Each time, its bonus gets a bit bigger, and the next improvement a bit dearer.`,
+          ],
+          target: () => 'area.improve',
+        },
+        {
+          id: 'equipment.birch',
+          title: 'A second material',
+          text: () => [
+            'Improving takes something extra. For a Pine staff that’s birch, which you can chop from level 3 in Woodcutting.',
+            'Other items need fieldcaps or tin. You can get those from level 3 as well.',
+          ],
+          target: () => 'crafting-areas',
+        },
+      ],
+    },
+    {
+      isHere: (now) => isAtCrafting(now, 'enchant') && hasMade(now),
+      tips: [
+        {
+          id: 'equipment.enchant',
+          title: 'Enchant',
+          text: () => [
+            'An enchantment gives an item a second bonus, and you choose which one. You can make it stronger later.',
+            'An item holds only one. If you put another one on it, the first is gone.',
+          ],
+          target: () => 'area.enchant',
+        },
+        {
+          id: 'equipment.essence',
+          title: 'What it takes',
+          text: () => [
+            'You need essence and something rare, such as a rough gem. You get both when you refine materials, on the Processing tab.',
+          ],
+          target: () => 'crafting-areas',
+        },
+      ],
+    },
+    {
+      isHere: (now) => isAtCrafting(now, 'write') && hasMade(now),
+      tips: [
+        {
+          id: 'equipment.write',
+          title: 'Write a word',
+          text: () => [
+            'A magic word gives an item two more bonuses. You write it with runes, which you carve on the Processing tab.',
+            'The same word only works on one item at a time, so give each item a different one.',
+          ],
+          target: () => 'area.write',
+        },
+      ],
+    },
+    {
+      isHere: (now) => isAtEquipment(now, 'outfits'),
+      tips: [
+        {
+          id: 'equipment.outfits',
+          title: 'Outfits',
+          text: () => [
+            'Save what you’re wearing as an outfit, and you can put it all back on with one tap.',
+            'An outfit can also go on by itself for the tasks you choose.',
+          ],
+          target: () => 'area.outfits',
+        },
+      ],
+    },
+    {
+      isHere: (now) => isAtEquipment(now, 'familiars'),
+      tips: [
+        {
+          id: 'equipment.familiars',
+          title: 'Familiars',
+          text: () => [
+            'Animals may find you while you work, and stay with you. The clues here tell you where to look for each of them.',
+            'Take one along and it helps you. The others can go on trips for you, on the Explore tab.',
+          ],
+          target: () => 'area.familiars',
+        },
+      ],
+    },
+  ],
+};
+
+// --- Guilds --------------------------------------------------------------------------------------
+
+const isAtGuilds = ({ view }: TipContext) =>
+  view.activeTab() === 'Explore' && view.exploreArea() === 'guilds';
+
+const GUILDS: Guide = {
+  id: 'guilds',
+  isHere: (view) => view.activeTab() === 'Explore' && view.exploreArea() === 'guilds',
+  isKnown: ({ game, guilds }) => guilds.part() > 0 || game.deedState().totals.rewritten > 0,
+  groups: [
+    {
+      isHere: (now) => isAtGuilds(now) && !now.guildPlanner.isOpen(),
+      tips: [
+        {
+          id: 'guilds.what',
+          title: 'Five guilds',
+          text: () => [
+            'Farmers, builders, rangers, mages and scholars each have a guild. You can join one, and it gives you a series of quests with permanent bonuses.',
+          ],
+          target: () => 'area.guilds',
+        },
+        {
+          id: 'guilds.closed',
+          title: 'Not yet',
+          text: ({ guildPlanner }) => [
+            `They want to see some work from you first. Your skills need ${GUILDS_LEVEL} levels between them, and you have ${guildPlanner.totalLevel()}.`,
+            'The first levels of a skill go quickly, so try the ones you haven’t used much.',
+          ],
+          target: () => 'guilds-closed',
+        },
+      ],
+    },
+    {
+      isHere: (now) => isAtGuilds(now) && now.guildPlanner.canJoin(),
+      tips: [
+        {
+          id: 'guilds.choose',
+          title: 'You can join a guild',
+          text: () => [
+            'Each guild cares about a different kind of work, and that’s what its quests are about. Pick one whose work you like doing.',
+          ],
+          target: () => 'guild-focus',
+        },
+        {
+          id: 'guilds.bonuses',
+          title: 'What you get',
+          text: () => [
+            'A guild has six parts for you, and each gives you a permanent bonus. Tap here to see them all.',
+            'If you finish all six before you rewrite the myth, you also get a permanent title.',
+          ],
+          target: () => 'guild-bonuses',
+        },
+        {
+          id: 'guilds.one',
+          title: 'One at a time',
+          text: () => [
+            'You stay with your guild until you rewrite the myth, so have a look at all five before you tap Join.',
+            'You won’t miss out on the others. After each rewrite, you can choose again.',
+          ],
+          target: () => 'guild-join',
+        },
+      ],
+    },
+    {
+      isHere: (now) => isAtGuilds(now) && !!now.guilds.current(),
+      tips: [
+        {
+          id: 'guilds.ready',
+          title: 'All done',
+          text: () => [
+            'You’ve done everything on the list. Tap Hand it in for your bonus, and your guild tells you one of its stories.',
+          ],
+          target: () => 'guild',
+          when: ({ guildPlanner }) => guildPlanner.isReady(),
+          isDone: ({ guilds }) => guilds.part() > 0,
+        },
+        {
+          id: 'guilds.part',
+          title: 'Your guild quest',
+          text: () => [
+            'This is what your guild wants you to do now. It works like any other quest: do what’s on the list, then come back and hand it in.',
+            'It doesn’t take up one of your three places for quests.',
+          ],
+          target: () => 'guild',
+          when: ({ guilds }) => !!guilds.active(),
+        },
+        {
+          id: 'guilds.later',
+          title: 'What comes after',
+          text: () => [
+            'These are all the parts, with the bonus for each. The next one opens when your skills have enough levels between them.',
+          ],
+          target: () => 'guild-parts',
+        },
+        {
+          id: 'guilds.ask',
+          title: 'Ask about the Waking',
+          text: ({ guilds }) => [
+            `The guilds remember things that aren’t in your book. You can ask ${guilds.current()!.speaker} about them here, and there’s more to ask as you get further.`,
+          ],
+          target: () => 'guild-ask',
+        },
+      ],
+    },
+  ],
+};
+
+export const GUIDES: Guide[] = [ARCHAEOLOGY, EQUIPMENT, GUILDS];

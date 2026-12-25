@@ -1,0 +1,163 @@
+import { TestBed } from '@angular/core/testing';
+import { App } from './app';
+import { createDig, findAt, hintAt, wholeFinds } from './dig';
+import { GameService } from './game.service';
+import { GuildPlanner } from './guild-planner.service';
+import { TipService } from './tip.service';
+import { GUIDES } from './tips.data';
+import { TutorialService } from './tutorial.service';
+import { ViewState } from './view-state';
+
+describe('Tips', () => {
+  beforeEach(() => localStorage.clear());
+
+  const open = async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const view = TestBed.inject(ViewState);
+    const tips = TestBed.inject(TipService);
+    const page = fixture.nativeElement as HTMLElement;
+    const game = TestBed.inject(GameService);
+    const id = () => tips.tip()?.id;
+    /** Reads every tip that comes up, and returns their ids. */
+    const readAll = async () => {
+      const seen: string[] = [];
+      for (await fixture.whenStable(); tips.tip() && seen.length < 20; await fixture.whenStable()) {
+        const target = tips.target()!;
+        expect(page.querySelector(`[data-tour="${target}"]`), `${id()}: ${target}`).toBeTruthy();
+        expect(tips.text().join(' ')).not.toContain('undefined');
+        seen.push(id()!);
+        tips.next();
+      }
+      return seen;
+    };
+    TestBed.inject(TutorialService).stop();
+    return { fixture, page, view, tips, game, id, readAll };
+  };
+
+  it('should have short tips with ids of their own guide', () => {
+    const ids = GUIDES.flatMap(({ id, groups }) =>
+      groups.flatMap(({ tips }) => {
+        for (const tip of tips) expect(tip.id.startsWith(`${id}.`), tip.id).toBe(true);
+        return tips.map((tip) => tip.id);
+      }),
+    );
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('should start on the first visit to a screen, but not during the tutorial', async () => {
+    const { fixture, page, view, id } = await open();
+    TestBed.inject(TutorialService).start();
+    view.exploreArea.set('dig');
+    view.activeTab.set('Explore');
+    await fixture.whenStable();
+    expect(id()).toBeUndefined();
+    expect(view.guides.archaeology()).toBe('new');
+
+    TestBed.inject(TutorialService).stop();
+    await fixture.whenStable();
+    expect(id()).toBe('archaeology.ruin');
+    expect(page.querySelector('app-tips')!.textContent).toContain('A house under the grass');
+
+    view.activeTab.set('Magic');
+    await fixture.whenStable();
+    expect(id()).toBeUndefined();
+  });
+
+  it('should explain a dig while the player digs', async () => {
+    const { fixture, page, view, tips, game, id, readAll } = await open();
+    view.exploreArea.set('dig');
+    view.activeTab.set('Explore');
+    expect(await readAll()).toEqual(['archaeology.ruin', 'archaeology.start']);
+
+    // With a random number that is always 0, the ground is always the same.
+    const plan = { level: 1, rich: false, hasPages: true, hasWonder: false };
+    const dig = createDig('house', plan, () => 0);
+    game.dig.set(dig);
+    expect(await readAll()).toEqual([
+      'archaeology.ground',
+      'archaeology.strokes',
+      'archaeology.first',
+    ]);
+    const pot = dig.finds.find(({ tiles }) => tiles.length === 2)!;
+    game.strikeAt('trowel', pot.tiles[0]);
+    await fixture.whenStable();
+    expect(id()).toBe('archaeology.part');
+    expect(page.querySelector('app-tips')!.textContent).toContain('half of a pot of shards');
+    // It goes once it's no longer true, and comes back another time.
+    while (wholeFinds(game.dig()!).length === 0) game.strikeAt('trowel', pot.tiles[1]);
+    await fixture.whenStable();
+    expect(id()).toBe('archaeology.whole');
+    expect(view.seenTips()).not.toContain('archaeology.part');
+    await readAll();
+
+    const beside = Array.from({ length: 36 }, (_, tile) => tile).find(
+      (tile) => !findAt(dig, tile) && hintAt(dig, tile) > 0 && !dig.slabs.includes(tile),
+    )!;
+    game.strikeAt('trowel', beside);
+    await fixture.whenStable();
+    expect(id()).toBe('archaeology.number');
+    expect(tips.target()).toBe(`tile.${beside}`);
+  });
+
+  it('should tell what the first item still needs, and when the player can make it', async () => {
+    const { fixture, view, tips, game, id, readAll } = await open();
+    view.activeTab.set('Equipment');
+    await readAll();
+    view.equipmentArea.set('crafting');
+    await fixture.whenStable();
+    expect(id()).toBe('equipment.first');
+    tips.next();
+    game.amounts.update((amounts) => ({ ...amounts, mana: 200, plank1: 3 }));
+    await fixture.whenStable();
+    expect(tips.text()[0]).toBe('You’re still short of 2 pine planks and 1 copper bar.');
+    tips.next();
+    game.amounts.update((amounts) => ({ ...amounts, plank1: 5, bar1: 1 }));
+    await fixture.whenStable();
+    expect(id()).toBe('equipment.make');
+    game.craft(game.items.find(({ id: item }) => item === 'staff1')!);
+    await fixture.whenStable();
+    expect(id()).toBe('equipment.made');
+    for (const area of ['make', 'improve', 'enchant', 'write'] as const) {
+      view.craftingArea.set(area);
+      expect((await readAll()).length, area).toBeGreaterThan(0);
+    }
+  });
+
+  it('should explain the guilds before and after they open', async () => {
+    const { view, game, readAll } = await open();
+    view.exploreArea.set('guilds');
+    view.activeTab.set('Explore');
+    expect(await readAll()).toEqual(['guilds.what', 'guilds.closed']);
+    game.xp.update(
+      (xp) => Object.fromEntries(Object.keys(xp).map((id) => [id, 5_000])) as typeof xp,
+    );
+    expect(await readAll()).toEqual(['guilds.choose', 'guilds.bonuses', 'guilds.one']);
+    TestBed.inject(GuildPlanner).join('farmers');
+    expect(await readAll()).toEqual(['guilds.part', 'guilds.later', 'guilds.ask']);
+  });
+
+  it('should leave players alone who know the screen or don’t want tips', async () => {
+    const { fixture, view, tips, id } = await open();
+    view.activeTab.set('Equipment');
+    await fixture.whenStable();
+    tips.stop();
+    await fixture.whenStable();
+    expect(id()).toBeUndefined();
+    view.showTips('equipment');
+    await fixture.whenStable();
+    expect(id()).toBe('equipment.worn');
+  });
+
+  it('should not explain a screen to someone who has used it a lot', async () => {
+    const { fixture, view, game, id } = await open();
+    game.amounts.update((amounts) => ({ ...amounts, mana: 900, plank1: 90, bar1: 90 }));
+    for (const item of ['staff1', 'tools1', 'ring1', 'band1']) {
+      game.craft(game.items.find((each) => each.id === item)!);
+    }
+    view.activeTab.set('Equipment');
+    await fixture.whenStable();
+    expect(id()).toBeUndefined();
+    expect(view.guides.equipment()).toBe('off');
+  });
+});

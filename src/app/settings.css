@@ -42,3 +42,6 @@ p {
 app-switch:not(:last-child) {
   margin-bottom: 0.75rem;
 }
+.buttons + p {
+  margin-top: 0.75rem;
+}

@@ -124,8 +124,8 @@
     @if (tutorial.isOn()) {
       The tutorial is open. You can stop it here, or start again from the first step.
     } @else {
-      The tutorial introduces the story and shows you how everything works, up to your first quest.
-      It takes about 15 minutes, and you keep your progress.
+      The tutorial introduces the story and shows you how everything works. It takes about 20
+      minutes, and you keep your progress.
     }
   </p>
   <div class="buttons">
@@ -135,6 +135,18 @@
     <button type="button" (click)="tutorial.start()">
       {{ tutorial.isOn() ? 'Start again' : 'Start the tutorial' }}
     </button>
+  </div>
+  <p>Or go straight to one part:</p>
+  <div class="buttons">
+    @for (part of tutorial.parts; track part.id) {
+      <button type="button" (click)="tutorial.start(part)">{{ part.name }}</button>
+    }
+  </div>
+  <p>These screens have tips of their own, which appear while you use them. See them again:</p>
+  <div class="buttons">
+    @for (guide of guides; track guide.id) {
+      <button type="button" (click)="showTips(guide.id)">{{ guide.name }}</button>
+    }
   </div>
 </section>
 <section>

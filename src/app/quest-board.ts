@@ -111,8 +111,8 @@ import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
     <h2>Quests</h2>
     @if (!planner.isOpen()) {
       <p class="hint">
-        Nobody has asked you for anything yet. Craft your first item, on the Equipment tab, and word
-        will get round.
+        Nobody has asked you for anything yet. Put up your first building, on the Buildings tab, and
+        word will get round.
       </p>
     } @else {
       @if (last(); as finished) {
@@ -136,7 +136,7 @@ import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
       @if (quests.active().length === 0) {
         <p class="hint">You aren’t on a quest now. Take one on below.</p>
       }
-      <div class="quests">
+      <div class="quests" data-tour="your-quests">
         @for (each of active(); track each.id) {
           <article [class.ready]="each.isReady">
             <div class="card-top">

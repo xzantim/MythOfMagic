@@ -124,7 +124,7 @@
         <h3>What you keep</h3>
         <ul>
           <li>Seals</li>
-          <li>Glyphs and boosts</li>
+          <li>Glyphs, boosts and what’s in your valley</li>
           <li>Folios, footnotes, the Index and studies</li>
           <li>Deeds, mastery, wisdom, familiars and Wayfaring</li>
           <li>Your titles, and the bonuses from every guild</li>
@@ -303,4 +303,16 @@
       </button>
     }
   </div>
+  @if (prestige.valleyOpen()) {
+    <h2>Your valley</h2>
+    @defer (on immediate) {
+      <app-valley-shop />
+    } @placeholder {
+      <p class="hint">You go and look out of the window.</p>
+    }
+  } @else if (hasFullBoost()) {
+    <p class="hint">
+      Once all four boosts are complete, you can spend your glyphs on the picture of your valley.
+    </p>
+  }
 }

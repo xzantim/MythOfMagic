@@ -25,6 +25,7 @@ import { TellingRules } from './telling-rules';
 import { TELLINGS, TELLING_LEVEL } from './tellings.data';
 import { StoryService } from './story.service';
 import { PictureComponent } from './picture';
+import { ValleyShop } from './valley-shop';
 import { ViewState } from './view-state';
 import { Price } from './price';
 
@@ -39,6 +40,7 @@ import { Price } from './price';
     Price,
     RaceList,
     TellingRules,
+    ValleyShop,
   ],
   selector: 'app-rewrite',
   styleUrl: './rewrite.css',
@@ -54,6 +56,10 @@ export class Rewrite {
   protected readonly parts = PARTS;
   protected readonly seals = SEALS;
   protected readonly boosts = BOOSTS;
+  /** Then the player starts to wonder what the glyphs are for afterwards. */
+  protected readonly hasFullBoost = computed(() =>
+    BOOSTS.some(({ id }) => this.prestige.boosts()[id] >= MAX_BOOST_RANK),
+  );
   protected readonly maxRank = MAX_BOOST_RANK;
   protected readonly paths = PATHS;
   protected readonly pathsChapter = PATHS_CHAPTER;

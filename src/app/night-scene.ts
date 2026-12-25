@@ -22,6 +22,11 @@ export interface Scene {
   lines?: string;
   /** What still glows there. */
   light?: string;
+  /**
+   * How much more ground there is in front, below the grid. The picture is higher by as much. What
+   * stands there brings its own light on the ground.
+   */
+  front?: number;
 }
 
 /** A round shape. */
@@ -92,7 +97,7 @@ const FIREFLIES = [
     svg {
       display: block;
       width: 100%;
-      height: var(--scene-height, 6.25rem);
+      height: calc(var(--scene-height, 6.25rem) * var(--share, 1));
       stroke-linecap: round;
     }
     /* The corners are a little darker, which draws the eye to the middle. */
@@ -230,7 +235,7 @@ const FIREFLIES = [
     }
   `,
   template: `
-    <svg viewBox="0 0 320 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <svg [attr.viewBox]="box()" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <defs>
         <linearGradient id="night-mist" x2="0" y2="1">
           <stop offset="0" stop-color="#fff" stop-opacity="0" />
@@ -274,7 +279,7 @@ const FIREFLIES = [
       @if (scene().light) {
         <path class="halo" [attr.d]="scene().light" />
       }
-      <path class="ground" d="M-400 86q200-5 560-1t600-1v30H-400z" />
+      <path class="ground" d="M-400 86q200-5 560-1t600-1v99H-400z" />
       @for (x of pools(); track x) {
         <ellipse class="pool" [attr.cx]="x" cy="89" rx="24" ry="5" />
       }
@@ -287,12 +292,12 @@ const FIREFLIES = [
       <path class="rim" [attr.d]="scene().rim" />
       <path class="lines" [attr.d]="scene().lines" />
       <path class="grass" [attr.d]="grass" />
-      <path class="near" [attr.d]="near" />
+      <path class="near" [attr.d]="near" [attr.transform]="'translate(0 ' + front() + ')'" />
     </svg>
     @if (scene().light) {
       <svg
         class="lights"
-        viewBox="0 0 320 100"
+        [attr.viewBox]="box()"
         preserveAspectRatio="xMidYMax meet"
         aria-hidden="true"
       >
@@ -308,7 +313,7 @@ const FIREFLIES = [
       ></span>
     }
   `,
-  host: { '[style.--sky]': 'sky()' },
+  host: { '[style.--sky]': 'sky()', '[style.--share]': '(100 + front()) / 100' },
 })
 export class NightScene {
   readonly scene = input.required<Scene>();
@@ -318,5 +323,9 @@ export class NightScene {
   protected readonly firs = FIRS;
   protected readonly near = NEAR;
   protected readonly fireflies = FIREFLIES;
-  protected readonly pools = computed(() => lightsAt(this.scene().light));
+  protected readonly front = computed(() => this.scene().front ?? 0);
+  protected readonly box = computed(() => `0 0 320 ${100 + this.front()}`);
+  protected readonly pools = computed(() =>
+    this.scene().front === undefined ? lightsAt(this.scene().light) : [],
+  );
 }

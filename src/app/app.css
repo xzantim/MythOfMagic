@@ -64,6 +64,28 @@ h1 {
   filter: drop-shadow(0 2px 2px #000000b3) drop-shadow(0 0 12px #f4bd5859);
 }
 
+/* The title is a button, but still looks like a title: the gold comes from the h1 around it. It must
+   not move under the finger as other buttons do, because the gold would stay behind. */
+h1 button,
+h1 button:active:enabled {
+  display: block;
+  /* The button is taller than its letters, for a fingertip. This keeps the h1 as tall as the letters,
+     so that they get all of the gold. */
+  margin-block: min(0px, (1.2em - 44px) / 2);
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  line-height: inherit;
+  text-align: left;
+  translate: none;
+}
+
+/* A little brighter under the finger. */
+h1:active {
+  filter: brightness(1.2) drop-shadow(0 0 12px #f4bd58a6);
+}
+
 /* Keeps the tabs and the active task in view while the page scrolls. */
 .top-bar {
   position: sticky;

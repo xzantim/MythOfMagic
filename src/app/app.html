@@ -5,7 +5,10 @@
       <app-festival-decorations [of]="festivals.current()!.festival.id" />
     }
   }
-  <h1>{{ title() }}</h1>
+  <!-- Takes the player home, as the name of a website does. -->
+  <h1>
+    <button type="button" title="Open the story" (click)="openTab('Story')">{{ title() }}</button>
+  </h1>
   <div class="more">
     @for (tab of moreTabs; track tab) {
       <button

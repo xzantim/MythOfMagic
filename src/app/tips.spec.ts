@@ -3,6 +3,7 @@ import { App } from './app';
 import { createDig, findAt, hintAt, wholeFinds } from './dig';
 import { GameService } from './game.service';
 import { GuildPlanner } from './guild-planner.service';
+import { InterludeService } from './interlude.service';
 import { TipService } from './tip.service';
 import { GUIDES } from './tips.data';
 import { MasteryService } from './mastery.service';
@@ -151,6 +152,9 @@ describe('Tips', () => {
     expect(await readAll()).toEqual([]); // the story tab, before the first chapter
     TestBed.inject(TotalsService).count('gathered', 100);
     expect(await readAll()).toEqual(['story.areas']);
+    // A scene in the first telling brings the rituals.
+    TestBed.inject(InterludeService).notice(6, 200);
+    expect(await readAll()).toEqual(['story.rituals']);
     view.storyArea.set('rewrite');
     await vi.waitUntil(() => fixture.nativeElement.querySelector('app-rewrite'), 10_000);
     expect(await readAll()).toEqual(['story.rewrite']);

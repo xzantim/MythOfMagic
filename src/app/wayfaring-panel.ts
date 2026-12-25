@@ -306,7 +306,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
         }
       </div>
       <div>
-        @if (wayfaring.trips().length > 0 && prestige.rewrites() > 0) {
+        @if (wayfaring.trips().length > 0 && prestige.hasRituals()) {
           <p class="hint">
             @if (prestige.ritualSeconds().moonwell > 0) {
               <span class="bonus">

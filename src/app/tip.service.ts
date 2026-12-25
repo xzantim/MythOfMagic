@@ -7,6 +7,7 @@ import { GuildPlanner } from './guild-planner.service';
 import { GuildService } from './guild.service';
 import { GUIDES, Guide, Tip, TipContext } from './tips.data';
 import { PerkService } from './perk.service';
+import { PrestigeService } from './prestige.service';
 import { StoryService } from './story.service';
 import { TutorialService } from './tutorial.service';
 import { ViewState } from './view-state';
@@ -28,6 +29,7 @@ export class TipService {
     guilds: inject(GuildService),
     guildPlanner: inject(GuildPlanner),
     perks: inject(PerkService),
+    prestige: inject(PrestigeService),
     story: inject(StoryService),
   };
 

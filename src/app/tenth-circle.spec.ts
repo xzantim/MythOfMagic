@@ -375,6 +375,6 @@ describe('The tenth circle', () => {
     save.divinity.past.pop();
     open(save);
     expect(divinity.lodge().lamps).toBe(0);
-    expect(divinity.left()).toBe(3 * 45 - 40);
+    expect(divinity.left()).toBe(3 * 45 - 20); // for Marked pages
   });
 });

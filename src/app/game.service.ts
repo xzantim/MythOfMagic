@@ -220,7 +220,7 @@ import { ValleyData, ValleyService } from './valley.service';
 import {
   CELLAR_LEVELS,
   GLOVES_SPEED,
-  LEVEL_CANDLE,
+  LEVELS_PER_CANDLE,
   LOWEST_XP,
   MAGPIE_FINDS,
   SURE_LEAD_HOURS,
@@ -4293,7 +4293,7 @@ export class GameService {
       const name = this.skills.find(({ id }) => id === skill)?.name;
       this.addLog(`${name} is now level ${level}.`);
       if (this.divinity.hasGift('candleEnds')) {
-        this.prestige.addCandle(LEVEL_CANDLE * (level - levelBefore));
+        this.prestige.addCandle((level - levelBefore) / LEVELS_PER_CANDLE);
       }
       this.race(levelBefore, level, xpBefore, amount);
       const unlocked = this.tasks

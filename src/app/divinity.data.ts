@@ -104,19 +104,22 @@ export const SHORT_CUTS = 2;
 export const EXTRA_HANDS = 0.5;
 
 /**
+ * The prices follow what each thing takes off the time for a book. Task speed and skill XP take off the
+ * most, and more materials hardly any.
+ *
  * Saves hold the ids, so don't change those. This file is in the first download, so the names and the
  * words are in lodge-things.data.ts, which loads with the lodge.
  */
 export const LODGE: LodgeThing[] = [
   { id: 'hands', costs: Array.from({ length: 10 }, (_, rank) => 20 * (rank + 1)) },
-  { id: 'road', costs: [30] },
-  { id: 'shelves', costs: [30] },
-  { id: 'pages', costs: [40] },
-  { id: 'table', costs: [40] },
-  { id: 'glyphs', costs: [50] },
-  { id: 'habits', costs: [60] },
+  { id: 'road', costs: [20] },
+  { id: 'shelves', costs: [20] },
+  { id: 'pages', costs: [20] },
+  { id: 'table', costs: [30] },
+  { id: 'glyphs', costs: [40] },
+  { id: 'habits', costs: [40] },
+  { id: 'ways', costs: [40] },
   { id: 'helpers', costs: [60] },
-  { id: 'ways', costs: [70] },
   // Two books with a full score pay for all five, and leave nothing for the rest of the lodge.
   { id: 'lamps', costs: Array.from({ length: LAMPS }, () => 40) },
   { id: 'lamp', costs: [100] },

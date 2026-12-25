@@ -84,7 +84,14 @@ import {
   Ritual,
   RitualId,
 } from './rituals.data';
-import { LAMP_SPEED, SPEED_PER_DREAM, WICK_SECONDS, XP_PER_TITLE } from './seal-gifts.data';
+import {
+  CLAMP_SPEED,
+  LAMP_SPEED,
+  SIGNPOST_XP,
+  SPEED_PER_DREAM,
+  WICK_SECONDS,
+  XP_PER_TITLE,
+} from './seal-gifts.data';
 import { StoryService } from './story.service';
 import { TELLINGS, TELLINGS_AT_ONCE, TELLING_LEVEL } from './tellings.data';
 import { TitleService } from './title.service';
@@ -398,9 +405,11 @@ export class PrestigeService {
     const isAway = divinity.hasGift('nightLamp') && this.momentum.isAway();
     const dreams = divinity.hasGift('dreamcatcher') ? this.dreams.beatenNow().length : 0;
     const titles = divinity.hasGift('callingCards') ? this.titles.counted() : 0;
+    const clamp = divinity.hasGift('clamp') ? CLAMP_SPEED : 1;
+    const signpost = divinity.hasGift('signpost') && this.turn() !== null ? SIGNPOST_XP : 1;
     return {
-      taskSpeed: (isAway ? LAMP_SPEED : 1) * (1 + SPEED_PER_DREAM * dreams),
-      xp: 1 + XP_PER_TITLE * titles,
+      taskSpeed: clamp * (isAway ? LAMP_SPEED : 1) * (1 + SPEED_PER_DREAM * dreams),
+      xp: signpost * (1 + XP_PER_TITLE * titles),
     };
   });
 

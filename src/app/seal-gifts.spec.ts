@@ -202,7 +202,7 @@ describe('Gifts from the seals', () => {
       prestige.candles.set(0);
       give('candleEnds');
       game.addXp('mining', xpForLevel(6));
-      expect(prestige.candles()).toBeCloseTo(0.5);
+      expect(prestige.candles()).toBeCloseTo(5 / 25);
       game.addXp('mining', xpForLevel(90));
       expect(prestige.candles()).toBe(prestige.maxCandles());
     });
@@ -223,7 +223,7 @@ describe('Gifts from the seals', () => {
       give('cellar');
       const room = game.space(store, game.storeStep());
       game.expand(store);
-      expect(levels().mana).toBe(3);
+      expect(levels().mana).toBe(4);
       expect(game.space(store)).toBe(room);
     });
 
@@ -231,7 +231,7 @@ describe('Gifts from the seals', () => {
       const wisps = TestBed.inject(WispService);
       give('wispPairs');
       wisps.pass(90);
-      expect(wisps.waiting()).toBe(2);
+      expect(wisps.waiting()).toBe(3);
       wisps.pass(3600);
       expect(wisps.waiting()).toBe(3);
     });
@@ -275,7 +275,7 @@ describe('Gifts from the seals', () => {
       const refine = task('refining');
       const before = game.successChance(refine);
       expect(game.successChance(failing)).toBeLessThan(1);
-      give('clamp');
+      expect(compare('clamp', () => prestige.effects().taskSpeed)).toBeCloseTo(1.15);
       expect(game.successChance(failing)).toBe(1);
       expect(game.successChance(refine)).toBe(before);
     });
@@ -392,8 +392,11 @@ describe('Gifts from the seals', () => {
     it('A signpost', () => {
       prestige.path.set(PATHS[0].id);
       expect(prestige.canTurn(1)).toBe(false);
-      give('signpost');
+      expect(compare('signpost', () => prestige.effects().xp)).toBe(1);
       expect(prestige.canTurn(1)).toBe(true);
+      const { xp } = prestige.effects();
+      prestige.turn.set(0);
+      expect(prestige.effects().xp).toBeCloseTo(xp * 1.15);
     });
 
     it('A magpie’s address', () => {
@@ -404,7 +407,7 @@ describe('Gifts from the seals', () => {
       game.toggleTask(rare);
       const { id } = rare.rare!;
       seconds(rare.seconds + 1);
-      expect(game.amounts()[id]).toBe(3);
+      expect(game.amounts()[id]).toBe(5);
     });
 
     it('Chalk on your cuff', () => {

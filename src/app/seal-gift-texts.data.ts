@@ -1,6 +1,9 @@
 import {
   CHALK_REST,
+  CLAMP_SPEED,
   LAMP_SPEED,
+  LEVELS_PER_CANDLE,
+  SIGNPOST_XP,
   SPEED_PER_DREAM,
   SealGiftId,
   XP_PER_TITLE,
@@ -22,7 +25,7 @@ export const SEAL_GIFTS: SealGift[] = [
     id: 'candleEnds',
     name: 'Candle ends',
     text: 'Somebody has been saving them in a biscuit tin. You know exactly who.',
-    gives: 'Every new skill level gives you a tenth of a candle',
+    gives: `Every ${LEVELS_PER_CANDLE} new skill levels give you a candle`,
   },
   {
     id: 'nightLamp',
@@ -34,13 +37,13 @@ export const SEAL_GIFTS: SealGift[] = [
     id: 'cellar',
     name: 'A spare key',
     text: 'It fits a door behind the flour sacks. There’s another cellar down there, and somebody has swept it.',
-    gives: 'Every level you build for a store gives you a second one for free',
+    gives: 'Every level you build for a store gives you two more for free',
   },
   {
     id: 'wispPairs',
     name: 'A saucer of milk',
-    text: 'Wisps don’t drink milk. They like to be asked, though, and they bring a friend.',
-    gives: 'Wandering wisps come two at a time',
+    text: 'Wisps don’t drink milk. They like to be asked, though, and they bring their friends.',
+    gives: 'Wandering wisps come three at a time',
   },
   {
     id: 'stoppers',
@@ -58,7 +61,7 @@ export const SEAL_GIFTS: SealGift[] = [
     id: 'clamp',
     name: 'A third hand',
     text: 'It’s only a wooden clamp, but it has never dropped anything. You can’t say that of the other two.',
-    gives: 'Your tasks never fail, apart from refining',
+    gives: `Your tasks run ${percent(CLAMP_SPEED - 1)} faster and never fail, apart from refining`,
   },
   {
     id: 'patience',
@@ -88,7 +91,7 @@ export const SEAL_GIFTS: SealGift[] = [
     id: 'treats',
     name: 'A bag of treats',
     text: 'They’re small and hard, and they smell of fish. You’ve never had such good company.',
-    gives: 'The familiars you take along help twice as much',
+    gives: 'The familiars you take along help three times as much',
   },
   {
     id: 'blottingPaper',
@@ -130,13 +133,13 @@ export const SEAL_GIFTS: SealGift[] = [
     id: 'signpost',
     name: 'A signpost',
     text: 'You must have carried it all the way from the crossroads. There’s still mud on the end.',
-    gives: 'Your path splits at the start of a telling, instead of halfway to the next seal',
+    gives: `Your path splits at the start of a telling, and once you’ve chosen a way, your skills gain ${percent(SIGNPOST_XP - 1)} more XP`,
   },
   {
     id: 'magpie',
     name: 'A magpie’s address',
     text: 'Knock twice, it says, and bring something shiny of your own.',
-    gives: 'When a task finds something rare, you get three of it instead of one',
+    gives: 'When a task finds something rare, you get five of it instead of one',
   },
   {
     id: 'chalk',

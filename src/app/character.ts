@@ -4,6 +4,9 @@ import { ArchaeologyService } from './archaeology.service';
 import { CharacterService, percentText } from './character.service';
 import { BONUS_NAMES, RESOURCE_NAMES, Upgrade } from './game.data';
 import { GameService } from './game.service';
+import { CollectionBook } from './collection-book';
+import { Switch } from './switch';
+import { CharacterArea, ViewState } from './view-state';
 import { TitleService } from './title.service';
 import { VisitWeek } from './visit-week';
 import { WakingService } from './waking.service';
@@ -11,7 +14,7 @@ import { PictureComponent } from './picture';
 
 /** The Character screen: levels, equipment, every bonus with its sources, and what the player owns. */
 @Component({
-  imports: [AmountPipe, PictureComponent, VisitWeek],
+  imports: [AmountPipe, CollectionBook, PictureComponent, Switch, VisitWeek],
   selector: 'app-character',
   styleUrl: './character.css',
   templateUrl: './character.html',
@@ -22,6 +25,11 @@ export class Character {
   protected readonly waking = inject(WakingService);
   protected readonly titles = inject(TitleService);
   protected readonly archaeology = inject(ArchaeologyService);
+  protected readonly view = inject(ViewState);
+  protected readonly areas: { id: CharacterArea; name: string }[] = [
+    { id: 'you', name: 'Character' },
+    { id: 'book', name: 'Collection book' },
+  ];
   protected readonly bonusNames = BONUS_NAMES;
   protected readonly names = RESOURCE_NAMES;
   protected readonly percent = percentText;

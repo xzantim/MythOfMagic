@@ -9,6 +9,7 @@ export type MagicArea = 'actions' | 'upgrades' | 'potions' | 'spells';
 export type ProcessingArea = 'process' | 'refine' | 'brew' | 'carve';
 export type ExploreArea = 'dig' | 'trips' | 'quests' | 'guilds' | 'dreams';
 export type GatherArea = 'gather' | 'garden';
+export type CharacterArea = 'you' | 'book';
 export type ResearchArea = 'research' | 'apprentice';
 /** The lines of buildings, and the stores beside them. */
 export type BuildingArea = BuildingLineId | 'stores';
@@ -90,6 +91,7 @@ export class ViewState {
     'stores',
   ]);
   readonly gatherArea = this.remember<GatherArea>('gatherArea', ['gather', 'garden']);
+  readonly characterArea = this.remember<CharacterArea>('characterArea', ['you', 'book']);
   readonly researchArea = this.remember<ResearchArea>('researchArea', ['research', 'apprentice']);
   readonly equipmentArea = this.remember<EquipmentArea>('equipmentArea', [
     'equipment',

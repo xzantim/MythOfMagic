@@ -352,6 +352,7 @@ describe('Random play', () => {
         'garden',
         'eggs',
         'secrets',
+        'book',
       ]) {
         expect(after[part], part).toEqual(before[part]);
       }

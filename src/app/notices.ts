@@ -42,10 +42,10 @@ import { ViewState } from './view-state';
     } @else if (asksForSound()) {
       <div role="status">
         <p>
-          The game can make sounds now: wind and rain, a chime for a wisp, the scrape of your
-          trowel. Would you like to hear them?
+          The game has music and sounds: rain on the roof, a fire, the scrape of your trowel. Would
+          you like to hear them?
         </p>
-        <button type="button" (click)="view.sound.set('quiet')">Turn the sound on</button>
+        <button type="button" (click)="view.sound.set('medium')">Turn the sound on</button>
         <button type="button" (click)="view.sound.set('off')">Keep it silent</button>
       </div>
     } @else if (backups.isDue()) {

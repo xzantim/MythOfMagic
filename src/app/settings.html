@@ -152,9 +152,12 @@
 <section>
   <h2>Sound</h2>
   <p>
-    Every tab has wind, rain or a fire in the background, and some of what you do makes a sound. If
-    you hear nothing, check that your phone isn’t on silent.
+    Every tab has wind, rain or a fire in the background, music plays now and then, and most of what
+    you do makes a sound. If you hear nothing, check that your phone isn’t on silent.
   </p>
+  @if (view.sound() !== 'new' && view.sound() !== 'off') {
+    <p>The whole game:</p>
+  }
   <app-switch
     label="How loud the game is"
     [options]="soundChoices"
@@ -162,8 +165,16 @@
     (valueChange)="view.sound.set($event)"
   />
   @if (view.sound() !== 'new' && view.sound() !== 'off') {
+    <p>Music:</p>
+    <app-switch label="Music" [options]="soundChoices" [(value)]="view.music" />
     <p>Wind, rain and fire:</p>
-    <app-switch label="Wind, rain and fire" [options]="effectChoices" [(value)]="view.background" />
+    <app-switch label="Wind, rain and fire" [options]="soundChoices" [(value)]="view.background" />
+    <p>Buttons, digs and good news:</p>
+    <app-switch
+      label="Buttons, digs and good news"
+      [options]="soundChoices"
+      [(value)]="view.shortSounds"
+    />
     <button type="button" (click)="sounds.play('wisp')">Try it</button>
   }
 </section>

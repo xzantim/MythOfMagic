@@ -1030,14 +1030,15 @@ function gatheringLine(
   };
 }
 
-// The materials for a building go up by one or two each tier.
+// The materials for a building go up by one or two each tier. The first garden and the first camp are
+// cheaper than that, because a new player builds them in the tutorial and has to wait for every plank.
 export const BUILDING_LINES: BuildingLine[] = [
   gatheringLine('garden', 'Gardens', ' garden', PLANTS, 50, (tier) => ({
-    [processedId(WOOD, tier)]: 4 + tier,
+    [processedId(WOOD, tier)]: tier === 1 ? 3 : 4 + tier,
   })),
   gatheringLine('camp', 'Camps', ' camp', WOOD, 100, (tier) => ({
-    [processedId(WOOD, tier)]: 4 + tier,
-    [processedId(METALS, tier)]: 1 + tier,
+    [processedId(WOOD, tier)]: tier === 1 ? 3 : 4 + tier,
+    [processedId(METALS, tier)]: tier === 1 ? 1 : 1 + tier,
   })),
   gatheringLine('mine', 'Mines', ' mine', METALS, 200, (tier) => ({
     [processedId(WOOD, tier)]: 4 + tier,

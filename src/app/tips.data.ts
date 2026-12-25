@@ -13,11 +13,22 @@ import {
   wholeFinds,
 } from './dig';
 import type { FamiliarService } from './familiar.service';
-import { Amounts, MAX_IMPROVEMENTS, RESOURCE_NAMES, RING_FINGERS, listAmounts } from './game.data';
+import {
+  Amounts,
+  MAX_IMPROVEMENTS,
+  RESOURCE_NAMES,
+  RING_FINGERS,
+  TASKS,
+  listAmounts,
+} from './game.data';
 import type { GameService } from './game.service';
 import type { GuildPlanner } from './guild-planner.service';
 import type { GuildService } from './guild.service';
 import { GUILDS_LEVEL } from './guilds.data';
+import { LEVELS_PER_WISDOM } from './perks.data';
+import type { PerkService } from './perk.service';
+import { SEALS, SEALS_FOR } from './prestige.data';
+import type { StoryService } from './story.service';
 import type { GuideId, ViewState } from './view-state';
 
 /** What a tip can look at to decide whether its moment has come, and what it says. */
@@ -28,6 +39,8 @@ export interface TipContext {
   familiars: FamiliarService;
   guilds: GuildService;
   guildPlanner: GuildPlanner;
+  perks: PerkService;
+  story: StoryService;
 }
 
 /**
@@ -682,4 +695,140 @@ const GUILDS: Guide = {
   ],
 };
 
-export const GUIDES: Guide[] = [ARCHAEOLOGY, EQUIPMENT, GUILDS];
+// --- Alchemy and Runecrafting -------------------------------------------------------------------
+
+const levelOf = (task: string) => TASKS.find(({ id }) => id === task)!.level;
+
+const BREWING: Guide = {
+  id: 'brewing',
+  isHere: (view) =>
+    view.activeTab() === 'Processing' && ['brew', 'carve'].includes(view.processingArea()),
+  isKnown: ({ game }) => {
+    const { brewed, carved, rewritten } = game.deedState().totals;
+    return (brewed > 0 && carved > 0) || rewritten > 0;
+  },
+  groups: [
+    {
+      isHere: ({ view }) => view.processingArea() === 'brew',
+      tips: [
+        {
+          id: 'brewing.potions',
+          title: 'Potions',
+          text: () => [
+            'Potions give you a bonus for a while. Once you’ve brewed one, you use it under Potions on the Magic tab.',
+            `You brew them from materials that you can gather from level ${levelOf('gather.berry1')} on.`,
+          ],
+          target: () => 'area.brew',
+        },
+      ],
+    },
+    {
+      isHere: ({ view }) => view.processingArea() === 'carve',
+      tips: [
+        {
+          id: 'brewing.runes',
+          title: 'Runes',
+          text: () => [
+            'You need runes for two things: writing words on your equipment, and casting spells on the Magic tab.',
+          ],
+          target: () => 'area.carve',
+        },
+      ],
+    },
+  ],
+};
+
+// --- Mastery -------------------------------------------------------------------------------------
+
+const MASTERY: Guide = {
+  id: 'mastery',
+  isHere: (view) => view.activeTab() === 'Gather' && view.gatherArea() === 'gather',
+  isKnown: ({ game, perks }) => perks.learned().length > 0 || game.deedState().totals.rewritten > 0,
+  groups: [
+    {
+      isHere: () => true,
+      tips: [
+        {
+          id: 'mastery.wisdom',
+          title: 'You’ve earned some wisdom',
+          text: () => [
+            'The more you work with a material, the higher your mastery of it, and that gives you bonuses.',
+            `Every ${LEVELS_PER_WISDOM} mastery levels also earn you a point of wisdom. Tap here to spend it on a perk.`,
+          ],
+          target: () => 'mastery',
+          when: ({ perks }) => perks.wisdom() > 0,
+          isDone: ({ perks }) => perks.learned().length > 0,
+        },
+      ],
+    },
+  ],
+};
+
+// --- Story ---------------------------------------------------------------------------------------
+
+/** What the first rewrite needs. It opens the second task. */
+const FIRST_SEAL = SEALS[SEALS_FOR.sideTask - 1];
+
+const STORY: Guide = {
+  id: 'story',
+  isHere: (view) => view.activeTab() === 'Story',
+  isKnown: ({ game, story }) => story.finished() > 3 || game.deedState().totals.rewritten > 0,
+  groups: [
+    {
+      isHere: ({ view }) => view.storyArea() === 'chapters',
+      tips: [
+        {
+          id: 'story.areas',
+          title: 'More than the story',
+          text: () => [
+            'You draw your circles under Waking, and each one makes you permanently stronger.',
+            'Deeds and titles are goals with permanent rewards. If you ever do something odd, you may find a secret too.',
+          ],
+          target: () => 'story-areas',
+          // There's enough to read here before the first chapter.
+          when: ({ story }) => story.finished() > 0,
+        },
+      ],
+    },
+    {
+      isHere: ({ view }) => view.storyArea() === 'rewrite',
+      tips: [
+        {
+          id: 'story.rewrite',
+          title: 'Rewriting the myth',
+          text: () => [
+            `At level ${FIRST_SEAL.level} in every skill and chapter ${FIRST_SEAL.chapter} of the story, you can start again at level 1 with empty stores. You keep your story, circles, familiars and finds.`,
+            'The second time is much faster, and you can do two tasks at once. You’ll do this several times before you can perform the Waking.',
+          ],
+          target: () => 'area.rewrite',
+        },
+      ],
+    },
+  ],
+};
+
+// --- Character -----------------------------------------------------------------------------------
+
+const CHARACTER: Guide = {
+  id: 'character',
+  isHere: (view) => view.activeTab() === 'Character',
+  isKnown: ({ game }) => game.deedState().totals.rewritten > 0,
+  groups: [
+    {
+      isHere: ({ view }) => view.characterArea() === 'you',
+      tips: [
+        {
+          id: 'character.book',
+          title: 'Everything about you',
+          text: () => [
+            'This page shows your levels, what you’re wearing and what all your bonuses add up to. Your collection book is here too.',
+            'If you miss a message, you can read it in the Log, next to Character.',
+          ],
+          target: () => 'area.book',
+        },
+      ],
+    },
+  ],
+};
+
+export const GUIDES: Guide[] = [ARCHAEOLOGY, EQUIPMENT, GUILDS, BREWING, MASTERY, STORY, CHARACTER];

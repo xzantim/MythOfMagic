@@ -5,8 +5,11 @@ import { GameService } from './game.service';
 import { GuildPlanner } from './guild-planner.service';
 import { TipService } from './tip.service';
 import { GUIDES } from './tips.data';
+import { MasteryService } from './mastery.service';
+import { LEVELS_PER_WISDOM } from './perks.data';
+import { TotalsService } from './totals.service';
 import { TutorialService } from './tutorial.service';
-import { ViewState } from './view-state';
+import { GUIDE_IDS, ViewState } from './view-state';
 
 describe('Tips', () => {
   beforeEach(() => localStorage.clear());
@@ -141,6 +144,45 @@ describe('Tips', () => {
     expect(await readAll()).toEqual(['guilds.choose', 'guilds.bonuses', 'guilds.one']);
     TestBed.inject(GuildPlanner).join('farmers');
     expect(await readAll()).toEqual(['guilds.part', 'guilds.later', 'guilds.ask']);
+  });
+
+  it('should explain what the tutorial leaves for later, on the first visit there', async () => {
+    const { fixture, view, readAll } = await open();
+    expect(await readAll()).toEqual([]); // the story tab, before the first chapter
+    TestBed.inject(TotalsService).count('gathered', 100);
+    expect(await readAll()).toEqual(['story.areas']);
+    view.storyArea.set('rewrite');
+    await vi.waitUntil(() => fixture.nativeElement.querySelector('app-rewrite'), 10_000);
+    expect(await readAll()).toEqual(['story.rewrite']);
+
+    view.processingArea.set('brew');
+    view.activeTab.set('Processing');
+    expect(await readAll()).toEqual(['brewing.potions']);
+    view.processingArea.set('carve');
+    expect(await readAll()).toEqual(['brewing.runes']);
+
+    view.activeTab.set('Character');
+    await vi.waitUntil(() => fixture.nativeElement.querySelector('app-character'), 10_000);
+    expect(await readAll()).toEqual(['character.book']);
+
+    // Mastery only has something to do once there's some wisdom to spend.
+    view.activeTab.set('Gather');
+    expect(await readAll()).toEqual([]);
+    const mastery = TestBed.inject(MasteryService);
+    while (mastery.total() < LEVELS_PER_WISDOM) mastery.practise('plant1', 600);
+    expect(await readAll()).toEqual(['mastery.wisdom']);
+  });
+
+  it('should show the tips of every screen again from Settings', async () => {
+    const { fixture, view, tips } = await open();
+    TestBed.inject(TotalsService).count('gathered', 100);
+    for (const guide of GUIDE_IDS) {
+      view.guides[guide].set('off');
+      view.showTips(guide);
+      await fixture.whenStable();
+      expect(tips.guide()?.id).toBe(guide);
+      expect(view.guides[guide]()).toBe('on');
+    }
   });
 
   it('should leave players alone who know the screen or don’t want tips', async () => {

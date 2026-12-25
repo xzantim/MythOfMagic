@@ -481,6 +481,8 @@ export class GameService {
   });
   /** The task that ended or was stopped last, to start again with one tap. */
   readonly lastTask = signal<Task | null>(null);
+  /** Whether lastTask came from the queue. The rest of it then waits there, at the front. */
+  private lastHasRest = false;
   /** How much of the active task's current loop is done, from 0 up to the task's `seconds`. */
   readonly taskElapsed = signal(0);
   /** How many loops the active task should do, or null if there is no limit. */
@@ -1445,6 +1447,13 @@ export class GameService {
     this.addLog(`${familiar.name} sets off on a trip, and will be back in ${time}.`);
   }
 
+  /** Calls a familiar back from a trip, for a player who has changed their mind. It brings nothing. */
+  callBack(trip: Trip): void {
+    if (!this.wayfaring.callBack(trip)) return;
+    const { name } = FAMILIARS.find(({ id }) => id === trip.familiar)!;
+    this.addLog(`${name} has turned round and come home with nothing.`);
+  }
+
   /** How likely a trip is to find a lead or a scrap of map as well, from 0 to 1. */
   leadChance(familiar: Familiar, place: Place, hours: number): number {
     return leadChance(hours * this.wayfaring.bonus(familiar, place));
@@ -2173,6 +2182,12 @@ export class GameService {
     return this.isUnlocked(task) && this.canAfford(task.cost ?? {});
   }
 
+  /** The first thing that the player doesn't have enough of for one loop of a task, or null. */
+  shortOf({ cost = {} }: Task): ResourceId | null {
+    const ids = Object.keys(cost) as ResourceId[];
+    return ids.find((id) => this.amounts()[id] < cost[id]!) ?? null;
+  }
+
   /** How many levels the player is above what a task needs. */
   private levelsAbove(task: Task): number {
     return Math.max(0, this.levels()[task.skill].level - task.level);
@@ -2833,12 +2848,24 @@ export class GameService {
     const stopping = this.activeTaskId() === task.id;
     if (!stopping && !this.canStart(task)) return;
 
+    const rest = this.restOfActive();
     this.setActive(stopping ? null : task.id);
     // This is now the task that carries on after the queue, so an older one doesn't come back.
     if (!stopping) this.queue.set(this.linedUp());
+    this.putBack(rest);
+    this.lastHasRest = stopping && rest !== null;
     // The player wants this now, so the queue waits until they say so, or until this ends.
     this.queuePaused.set(stopping || this.queue().length > 0);
     this.addLog(`${stopping ? 'Stopped' : 'Started'}: ${task.name}.`);
+  }
+
+  /** Starts the task that the player has just stopped again. One from the queue goes on where it was. */
+  startAgain(): void {
+    const last = this.lastTask();
+    const first = this.linedUp().at(0);
+    const isRest = this.lastHasRest && first?.taskId === last?.id;
+    if (first && isRest && this.queueProblem(first) === null) this.startQueue();
+    else if (last) this.toggleTask(last);
   }
 
   isAside(id: TaskId): boolean {
@@ -2970,6 +2997,22 @@ export class GameService {
       // stands still.
       .slice(0, this.queuePlaces() + 1);
     return endless ? [...others, endless] : others;
+  }
+
+  /**
+   * What the active task still has to do, if it came from the queue. In a queue that repeats it's the
+   * whole task, or it would get shorter every time.
+   */
+  private restOfActive(): QueuedTask | null {
+    const task = this.activeTask();
+    const loops = this.repeatQueue() ? this.activeLoops() : this.loopsLeft();
+    if (!task || this.isActiveEndless() || loops === 0) return null;
+    return queued(task.id, loops, this.untilFull());
+  }
+
+  /** Puts the rest of a task at the front of the queue, so that the player doesn't lose it. */
+  private putBack(rest: QueuedTask | null): void {
+    if (rest) this.queue.update((queue) => this.tidyQueue([rest, ...queue]));
   }
 
   removeFromQueue(index: number): void {
@@ -3730,10 +3773,9 @@ export class GameService {
    */
   private endTask(task: Task, ranOut: boolean): void {
     const loops = this.activeLoops();
-    const left = this.loopsLeft();
     const untilFull = this.untilFull();
-    const isDone = untilFull ? this.isFull(task.produces) : left === 0;
-    const wasEndless = this.isActiveEndless();
+    const isDone = untilFull && this.isFull(task.produces);
+    const rest = ranOut && !isDone ? this.restOfActive() : null;
     this.setActive(null);
     this.queuePaused.set(false);
     // A task that the player started by hand, while a full queue waited for materials, has no place
@@ -3741,15 +3783,15 @@ export class GameService {
     if (this.repeatQueue() && this.linedUp().length <= this.queuePlaces()) {
       // No log line here: a short task could fill the log in a minute.
       this.enqueue(queued(task.id, loops, untilFull));
-    } else if (ranOut && !isDone && !wasEndless) {
-      // The player asked for more than there was material for. The rest waits at the front of the
-      // queue, and goes on as soon as something brings more.
-      const rest = queued(task.id, left, untilFull);
-      this.queue.update((queue) => this.tidyQueue([rest, ...queue]));
+    } else if (rest) {
+      // The player asked for more than there was material for. It goes on as soon as something
+      // brings more.
+      this.putBack(rest);
     } else {
+      const short = this.shortOf(task);
       this.addLog(
-        ranOut
-          ? `Stopped: ${task.name}. You have run out of materials.`
+        ranOut && short
+          ? `Stopped: ${task.name}. You have run out of ${RESOURCE_NAMES[short].toLowerCase()}.`
           : `Finished: ${task.name}.`,
       );
     }

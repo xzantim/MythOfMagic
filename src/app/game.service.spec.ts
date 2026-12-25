@@ -993,8 +993,100 @@ describe('GameService', () => {
     game.startQueue();
     vi.advanceTimersByTime(11_000);
     expect(game.activeTask()?.id).toBe('gather.log1');
-    // Only the last one that they started comes back.
-    expect(game.queue()).toEqual([{ taskId: 'gather.plant1', loops: null }]);
+    // The first one had only just begun, so it goes on. Of the tasks that the player started by
+    // hand, only the last one comes back.
+    expect(game.queue()).toEqual([
+      { taskId: 'gather.log1', loops: 100 },
+      { taskId: 'gather.plant1', loops: null },
+    ]);
+  });
+
+  it('should keep the rest of a queued task when the player starts something else', () => {
+    game.addToQueue(task('gather.log1'), 10); // nothing is going on, so it starts
+    game.addToQueue(task('gather.ore1'), 5);
+    vi.advanceTimersByTime(31_000);
+    game.toggleTask(task('gather.plant1'));
+    expect(game.queue()).toEqual([
+      { taskId: 'gather.log1', loops: 7 },
+      { taskId: 'gather.ore1', loops: 5 },
+    ]);
+    game.toggleTask(task('gather.ore1')); // the player changes their mind again
+    expect(game.linedUp().length).toBe(2);
+    game.startQueue();
+    vi.advanceTimersByTime(11_000);
+    expect(game.activeTask()?.id).toBe('gather.log1');
+    expect(game.loopsLeft()).toBe(7);
+  });
+
+  it('should go on with a queued task that the player stopped', () => {
+    game.addToQueue(task('gather.log1'), 10);
+    vi.advanceTimersByTime(21_000);
+    game.toggleTask(task('gather.log1'));
+    vi.advanceTimersByTime(60_000);
+    expect(game.activeTask()).toBe(null);
+    expect(game.queue()).toEqual([{ taskId: 'gather.log1', loops: 8 }]);
+    game.startAgain();
+    expect(game.loopsLeft()).toBe(8);
+    expect(game.queue()).toEqual([]);
+
+    // One that they started by hand has no limit, and has none the next time either.
+    game.toggleTask(task('gather.plant1'));
+    game.toggleTask(task('gather.plant1'));
+    game.startAgain();
+    expect(game.activeTask()?.id).toBe('gather.plant1');
+    expect(game.loopsLeft()).toBe(null);
+    expect(game.linedUp()).toEqual([{ taskId: 'gather.log1', loops: 8 }]);
+  });
+
+  it('should not make a task in a repeating queue shorter when the player stops it', () => {
+    game.repeatQueue.set(true);
+    game.addToQueue(task('gather.log1'), 10);
+    vi.advanceTimersByTime(21_000);
+    game.toggleTask(task('gather.log1'));
+    expect(game.queue()).toEqual([{ taskId: 'gather.log1', loops: 10 }]);
+  });
+
+  it('should never lose a task from the queue, whatever the player taps', () => {
+    vi.mocked(Math.random).mockReturnValue(0.5);
+    give({ mana: 1e6, plant1: 100, log1: 100, ore1: 100 });
+    const ids: TaskId[] = [
+      'gather.log1',
+      'gather.ore1',
+      'gather.plant1',
+      'process.log1',
+      'refine.plant1',
+    ];
+    // Simple numbers that look random, but are the same every time.
+    let seed = 1;
+    const pick = (count: number) => (seed = (seed * 16_807) % 2_147_483_647) % count;
+    /** How many loops there are still to do. */
+    const left = () =>
+      game.queue().reduce((sum, { loops }) => sum + (loops ?? 0), game.loopsLeft() ?? 0);
+    let added = 0;
+    for (let step = 0; step < 300; step++) {
+      const each = task(ids[pick(ids.length)]);
+      const before = left();
+      const isAdding = pick(5) === 0 && game.canQueue(each);
+      if (isAdding) {
+        game.addToQueue(each, 3);
+        added++;
+      } else
+        [() => game.toggleTask(each), () => game.startQueue(), () => game.startAgain()][pick(3)]();
+      expect(left(), `step ${step}`).toBe(before + (isAdding ? 3 : 0));
+      vi.advanceTimersByTime(1_000 * pick(30));
+      expect(left()).toBeLessThanOrEqual(before + 3);
+    }
+    expect(added).toBeGreaterThan(10);
+  });
+
+  it('should say what a task has run out of', () => {
+    give({ log1: 2, mana: 0 });
+    const saw = task('process.log1');
+    expect(game.shortOf(saw)).toBe('mana');
+    give({ log1: 200, mana: saw.cost!.mana! });
+    game.toggleTask(saw);
+    vi.advanceTimersByTime(10_000);
+    expect(game.log()[0]).toMatch(/^Stopped: .* You have run out of mana\.$/);
   });
 
   it('should go on with a paused queue when the task before it runs out of materials', () => {

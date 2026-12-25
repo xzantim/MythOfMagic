@@ -123,6 +123,14 @@ export class WayfaringService {
     return true;
   }
 
+  /** Ends a trip early, without finds. Returns false if the familiar is home already. */
+  callBack({ familiar }: Trip): boolean {
+    const trip = this.trips().find((each) => each.familiar === familiar);
+    if (!trip || trip.secondsLeft === 0) return false;
+    this.trips.update((trips) => trips.filter((each) => each !== trip));
+    return true;
+  }
+
   /** Lets some time go by. Returns the familiars that have just come home. */
   pass(seconds: number): Familiar[] {
     // Leave the signal alone when nobody is on the road, so nothing else has to be worked out.

@@ -183,6 +183,10 @@ function lineUp(game: GameService): Advice {
   };
 }
 
+/** Points at the queue. If the player has emptied it, there is nothing to see until they fill it. */
+const showQueue = (game: GameService): Advice =>
+  game.queue().length > 0 ? { text: '', target: 'queue' } : lineUp(game);
+
 /** How to pick enough herbs, for something that uses the herbs themselves. */
 function pickHerbs(game: GameService, need: number): Advice {
   const have = Math.floor(game.amounts().plant1);
@@ -262,11 +266,15 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
       {
         id: 'wisp',
         isDone: (game) => wisps(game) > 0,
-        advice: () => ({
-          text: 'Buy a Wisp.',
-          place: { tab: 'Magic', areas: { magicArea: 'upgrades' } },
-          target: 'wisp',
-        }),
+        // Somebody who has skipped the step before doesn't have the mana yet.
+        advice: (game) =>
+          game.amounts().mana < FIRST_MANA
+            ? getFirstMana(game)
+            : {
+                text: 'Buy a Wisp.',
+                place: { tab: 'Magic', areas: { magicArea: 'upgrades' } },
+                target: 'wisp',
+              },
       },
       {
         id: 'rate',
@@ -374,9 +382,9 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
         isDone: (game) => game.queue().length > 0,
         advice: lineUp,
       },
-      { id: 'queueNext', advice: show('queue') },
-      { id: 'queueList', advice: show('queue') },
-      { id: 'queuePause', advice: show('queue') },
+      { id: 'queueNext', advice: showQueue },
+      { id: 'queueList', advice: showQueue },
+      { id: 'queuePause', advice: showQueue },
       { id: 'restQueue', isRest: true },
     ],
   },

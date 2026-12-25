@@ -86,6 +86,10 @@ describe('Tips', () => {
     expect(page.querySelector('app-tips')!.textContent).toContain('half of a pot of shards');
     // It goes once it's no longer true, and comes back another time.
     while (wholeFinds(game.dig()!).length === 0) game.strikeAt('trowel', pot.tiles[1]);
+    // The page looks at the tip now and then, also before the next one has come.
+    expect(id()).toBe('archaeology.part');
+    expect(tips.target()).toBeNull();
+    expect(tips.text()).toEqual([]);
     await fixture.whenStable();
     expect(id()).toBe('archaeology.whole');
     expect(view.seenTips()).not.toContain('archaeology.part');

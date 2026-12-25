@@ -1,5 +1,6 @@
 import { PercentPipe } from '@angular/common';
 import { Component, computed, effect, inject } from '@angular/core';
+import { About } from './about';
 import { EggNest } from './egg-nest';
 import { EggService } from './egg.service';
 import {
@@ -17,7 +18,7 @@ import { GameService } from './game.service';
 
 /** The familiars: the ones that the player has found, and clues to the others. */
 @Component({
-  imports: [EggNest, PercentPipe, PictureComponent],
+  imports: [About, EggNest, PercentPipe, PictureComponent],
   selector: 'app-familiar-list',
   styles: `
     /* A round portrait, with a little light behind the animal. */
@@ -77,16 +78,14 @@ import { GameService } from './game.service';
       }
     }
     <h2>Familiars: {{ familiars.found().length }} of {{ total }}</h2>
-    <p class="hint">
+    <app-about topic="familiars">
       Familiars find you while you work. Take one along and it helps you, and gains levels while
       you’re busy with a task. You keep them all when you rewrite the myth.
-    </p>
-    @if (familiars.found().length > 0) {
-      <p class="hint">
+      @if (familiars.found().length > 0) {
         The ones at home can go on trips for you. Any of them can also help you dig, unless it’s on
         a trip. You do both on the Explore tab.
-      </p>
-    }
+      }
+    </app-about>
     <div class="cards">
       @for (familiar of found(); track familiar.id) {
         @let level = familiars.level(familiar.id);

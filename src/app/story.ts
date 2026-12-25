@@ -68,6 +68,16 @@ import { WakingSummary } from './waking-summary';
     .totals {
       margin-top: 1.5rem;
     }
+    /* On a wide screen the chapter is on the left, and the rest beside it. */
+    @media (min-width: 1100px) {
+      .halves {
+        grid-template-rows: auto 1fr;
+      }
+      article {
+        grid-row: 1 / 3;
+        grid-column: 1;
+      }
+    }
   `,
   template: `
     <app-switch
@@ -106,29 +116,33 @@ import { WakingSummary } from './waking-summary';
     } @else if (view.storyArea() === 'studies') {
       <app-study-cards />
     } @else {
-      <app-waking-summary data-tour="waking" />
-      @let newest = chapters()[0];
-      <article class="page framed" data-tour="chapter">
-        <h2>{{ newest.title }}</h2>
-        @for (paragraph of newest.text; track $index) {
-          <p>{{ paragraph }}</p>
-        }
-      </article>
-      @if (chapters().length > 1) {
-        <h2>Earlier</h2>
-        @for (chapter of chapters().slice(1); track chapter.title) {
-          <details>
-            <summary>{{ chapter.title }}</summary>
-            @for (paragraph of chapter.text; track $index) {
-              <p>{{ paragraph }}</p>
+      <div class="halves">
+        <app-waking-summary data-tour="waking" />
+        @let newest = chapters()[0];
+        <article class="page framed" data-tour="chapter">
+          <h2>{{ newest.title }}</h2>
+          @for (paragraph of newest.text; track $index) {
+            <p>{{ paragraph }}</p>
+          }
+        </article>
+        <div>
+          @if (chapters().length > 1) {
+            <h2>Earlier</h2>
+            @for (chapter of chapters().slice(1); track chapter.title) {
+              <details>
+                <summary>{{ chapter.title }}</summary>
+                @for (paragraph of chapter.text; track $index) {
+                  <p>{{ paragraph }}</p>
+                }
+              </details>
             }
+          }
+          <details class="totals">
+            <summary>Your lifetime totals</summary>
+            <app-totals-list />
           </details>
-        }
-      }
-      <details class="totals">
-        <summary>Your lifetime totals</summary>
-        <app-totals-list />
-      </details>
+        </div>
+      </div>
     }
   `,
 })

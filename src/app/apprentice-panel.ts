@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { About } from './about';
 import { JOBS, SHARES } from './apprentice.data';
 import { ApprenticeService } from './apprentice.service';
 import { PictureComponent } from './picture';
@@ -6,22 +7,20 @@ import { Switch } from './switch';
 
 /** The Apprentice area of the Research tab: the jobs to choose from, and how much they may spend. */
 @Component({
-  imports: [PictureComponent, Switch],
+  imports: [About, PictureComponent, Switch],
   selector: 'app-apprentice-panel',
   template: `
     <h2>Your apprentice: {{ apprentice.jobs().length }} of {{ apprentice.places() }} jobs</h2>
-    <p class="hint">
+    <app-about topic="apprentice">
       Somebody turned up at the workshop with their own broom and asked if you needed any help.
       They’ll do some of the buying for you while the game is open, and catch up when you come back.
-    </p>
-    <p class="hint">
       @if (apprentice.places() < jobs.length) {
         They can do one job for every seal you’ve opened. If you choose one too many, they drop the
         oldest.
       } @else {
         They can do all of the jobs at once now.
       }
-    </p>
+    </app-about>
     <h3>How much they may spend</h3>
     <app-switch
       label="How much the apprentice may spend"

@@ -145,6 +145,9 @@ export class ViewState {
   /** Whether Processing explains the skills that use materials up. */
   readonly showHelp = this.remember('showHelp', [true, false]);
 
+  /** The explanations that the player has seen, so that they start folded. See About. */
+  readonly seen = this.rememberList('seen');
+
   /** Which good news pops up on the screen. */
   readonly celebrations = this.remember<CelebrationChoice>('celebrations', ['all', 'big', 'off']);
   /** Whether buttons and the inventory light up when something is used, bought or made. */
@@ -195,6 +198,10 @@ export class ViewState {
     });
   }
 
+  markSeen(topic: string): void {
+    if (!this.seen().includes(topic)) this.seen.update((topics) => [...topics, topic]);
+  }
+
   /** Makes a signal that starts with the saved value, or with the first one that is allowed. */
   private remember<T>(name: string, allowed: readonly T[]): WritableSignal<T> {
     const saved = this.saved[name] as T;
@@ -211,8 +218,9 @@ export class ViewState {
     return value;
   }
 
-  /** Forgets all tips, for a new game. */
+  /** Forgets all tips and explanations, for a new game. */
   resetTips(): void {
+    this.seen.set([]);
     this.seenTips.set([]);
     for (const id of GUIDE_IDS) this.guides[id].set('new');
   }

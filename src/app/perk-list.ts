@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { About } from './about';
 import { ChallengeService } from './challenge.service';
 import { PerkService } from './perk.service';
 import { LEVELS_PER_WISDOM, PERKS } from './perks.data';
@@ -7,7 +8,7 @@ import { Price } from './price';
 
 /** The perks, and the wisdom to learn them with. */
 @Component({
-  imports: [PictureComponent, Price],
+  imports: [About, PictureComponent, Price],
   selector: 'app-perk-list',
   styles: `
     h2 {
@@ -25,16 +26,14 @@ import { Price } from './price';
   `,
   template: `
     <h2>Perks: {{ perks.wisdom() }} wisdom to spend</h2>
-    <p class="hint">
+    <app-about topic="perks">
       You earn a point of wisdom for every {{ levels }} mastery levels, with
-      {{ perks.levelsToNext() }} to go until the next. Challenges give wisdom too.
-    </p>
-    <p class="hint">
-      Perks are permanent. After each rewrite you can take your wisdom back once and choose again.
+      {{ perks.levelsToNext() }} to go until the next. Challenges give wisdom too. Perks are
+      permanent. After each rewrite you can take your wisdom back once and choose again.
       @if (challenges.wisdom() % 1 > 0) {
         You also have half a point from a challenge. One more rank makes it whole.
       }
-    </p>
+    </app-about>
     <div class="cards">
       @for (perk of all; track perk.id) {
         @let learned = perks.has(perk.id);

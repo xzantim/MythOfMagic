@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { AmountPipe } from './amount.pipe';
+import { ActiveTask } from './active-task';
 import { ApprenticeWorker } from './apprentice-worker.service';
 import { ApprenticeService } from './apprentice.service';
 import { Buildings } from './buildings';
@@ -14,9 +14,7 @@ import { FamiliarService } from './familiar.service';
 import { FestivalDecorations } from './festival-decorations';
 import { FestivalService } from './festival.service';
 import { FloatingNotes } from './floating-notes';
-import { RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
-import { EggService } from './egg.service';
 import { Gather } from './gather';
 import { Inventory } from './inventory';
 import { LogView } from './log-view';
@@ -26,7 +24,6 @@ import { MomentumLine } from './momentum-line';
 import { MomentCard } from './moment-card';
 import { InstallService } from './install.service';
 import { Notices } from './notices';
-import { PictureComponent } from './picture';
 import { PlaceScene, placeColour } from './place-scene';
 import { PrestigeService } from './prestige.service';
 import { ScreenService } from './screen.service';
@@ -61,7 +58,7 @@ const LINES_SHOWN = 20;
 
 @Component({
   imports: [
-    AmountPipe,
+    ActiveTask,
     Buildings,
     Celebrations,
     Character,
@@ -78,7 +75,6 @@ const LINES_SHOWN = 20;
     MomentumLine,
     Notices,
     MomentCard,
-    PictureComponent,
     PlaceScene,
     Processing,
     QuestLine,
@@ -110,11 +106,10 @@ export class App {
   private readonly lore = inject(LoreService);
   private readonly secrets = inject(SecretService);
   private readonly prestige = inject(PrestigeService);
-  protected readonly familiars = inject(FamiliarService);
+  private readonly familiars = inject(FamiliarService);
   protected readonly tutorial = inject(TutorialService);
   protected readonly dreams = inject(DreamService);
   private readonly apprentice = inject(ApprenticeService);
-  protected readonly eggs = inject(EggService);
   protected readonly festivals = inject(FestivalService);
   protected readonly waiting = inject(WaitingService);
   /** These four are only here so that they work from the start, on every tab. */
@@ -204,20 +199,5 @@ export class App {
     return parts.join(' · ') || 'Progress';
   });
 
-  /** Whole seconds until the active task pays out. */
-  protected readonly secondsLeft = computed(() => {
-    const task = this.game.activeTask();
-    if (!task) return 0;
-    const left = 1 - this.game.taskElapsed() / task.seconds;
-    return Math.ceil(left * this.game.loopSeconds(task));
-  });
-
-  /** Shows the tasks, also when the player last looked at the garden. */
-  protected goGather(): void {
-    this.view.gatherArea.set('gather');
-    this.activeTab.set('Gather');
-  }
-
   protected readonly placeColour = placeColour;
-  protected readonly names = RESOURCE_NAMES;
 }

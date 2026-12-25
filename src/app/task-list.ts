@@ -15,6 +15,28 @@ import { ProcessingArea, QueueLoops, ViewState } from './view-state';
 @Component({
   imports: [AmountPipe, Cost, DecimalPipe, PercentPipe, PictureComponent, Switch, TaskQueue],
   selector: 'app-task-list',
+  // With room to spare, the choice of material goes beside the skill.
+  styles: `
+    @media (min-width: 1200px) {
+      :host {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: 0 0.75rem;
+        align-items: center;
+        max-width: 76rem;
+      }
+      :host > * {
+        grid-column: 1 / -1;
+      }
+      :host > app-switch:first-child {
+        grid-column: 1;
+      }
+      app-switch:first-child + .skill {
+        grid-column: 2;
+        max-width: none;
+      }
+    }
+  `,
   templateUrl: './task-list.html',
 })
 export class TaskList {

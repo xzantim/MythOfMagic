@@ -287,7 +287,7 @@ describe('Secrets', () => {
     expect(page.textContent).toContain('very even');
     const clues = new Set<string>();
     for (let i = 0; i < SECRET_COUNT - 1; i++) {
-      page.querySelector('button')!.click();
+      page.querySelector<HTMLButtonElement>('section button')!.click();
       fixture.detectChanges();
       clues.add(page.querySelector('.clue')!.textContent!);
     }

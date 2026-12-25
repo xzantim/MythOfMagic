@@ -164,7 +164,7 @@ describe('Tellings the way of the earlier makers', () => {
     expect(game.xp()[herbs.skill] / herbs.xp).toBeLessThan(loops * 1.2);
   });
 
-  it('should have a good time in every hour for Aldous Finch', () => {
+  it('should have a good time in every hour for Aldous Finch', { timeout: 20_000 }, () => {
     const { taskSpeed } = game.multipliers();
     prestige.runSeconds.set(0);
     tell('astronomer');

@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { About } from './about';
 import { EGG_DRAWING, RARE_NOTES, YOUNG_NOTES } from './egg-texts.data';
 import { Egg, EggService } from './egg.service';
 import { HATCH_SECONDS, NEST_SIZE, RARE_COLOURS } from './eggs.data';
@@ -10,7 +11,7 @@ import { PLACES } from './wayfaring.data';
 
 /** The nest above the familiars: the eggs that wait there, and the rare colours from them. */
 @Component({
-  imports: [PictureComponent, TimePipe],
+  imports: [About, PictureComponent, TimePipe],
   selector: 'app-egg-nest',
   styles: `
     ul {
@@ -21,6 +22,31 @@ import { PLACES } from './wayfaring.data';
       margin: 0 0 1rem;
       padding: 0;
       list-style: none;
+    }
+    /* Room for a full nest, side by side. The egg stands above what there is to say about it. */
+    .nest {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      max-width: 40rem;
+    }
+    .nest li {
+      flex-direction: column;
+      gap: 0.375rem;
+      padding: 0.625rem 0.5rem;
+      font-size: 0.875rem;
+      line-height: 1.3;
+      text-align: center;
+    }
+    .nest .well {
+      width: 4rem;
+      height: 4rem;
+    }
+    /* The buttons and the bars line up, also when one name is longer than another. */
+    .nest li > div {
+      grid-template-rows: 1fr auto;
+      width: 100%;
+    }
+    .nest button {
+      padding-inline: 0.25rem;
     }
     li,
     .hatched {
@@ -73,13 +99,13 @@ import { PLACES } from './wayfaring.data';
   `,
   template: `
     <h2>Nest: {{ eggs.nest().length }} of {{ size }} eggs</h2>
-    <p class="hint">
+    <app-about topic="nest">
       Familiars sometimes bring an egg home from a trip. The longer the trip, the better the chance.
       Most eggs hold a familiar you know, but a few hold one in a rare colour.
-      @if (!eggs.hasRoom()) {
-        The nest is full, so nobody will bring you another one yet.
-      }
-    </p>
+    </app-about>
+    @if (!eggs.hasRoom()) {
+      <p class="hint">The nest is full, so nobody will bring you another one yet.</p>
+    }
     @if (game.lastHatched(); as last) {
       <div class="hatched" role="status">
         <app-picture class="well" [of]="last.rare ? eggs.drawingOf(last.rare) : last.familiar" />
@@ -91,16 +117,16 @@ import { PLACES } from './wayfaring.data';
       </div>
     }
     @if (eggs.nest().length > 0) {
-      <ul>
+      <ul class="nest">
         @for (egg of eggs.nest(); track $index) {
           <li>
             <app-picture class="well" [of]="drawing" />
             <div>
-              <span>An egg from {{ from(egg) }}</span>
+              <span>From {{ from(egg) }}</span>
               @if (egg.secondsLeft === 0) {
                 <button type="button" class="special" (click)="game.hatchEgg(egg)">Open it</button>
               } @else {
-                <span class="muted">Hatches in {{ egg.secondsLeft | time }}</span>
+                <span class="muted">{{ egg.secondsLeft | time }} left</span>
                 <progress
                   aria-label="How close it is to hatching"
                   [value]="hatchSeconds - egg.secondsLeft"

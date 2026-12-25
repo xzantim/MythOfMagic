@@ -81,79 +81,85 @@ import { TotalsService } from './totals.service';
     @if (spells.known().length < total) {
       @let length = this.length();
       <h2>Discover a spell</h2>
-      @if (spells.known().length === 0) {
-        <p class="hint">
-          Put some runes in a row and try them. If they spell something, you’ve discovered a spell
-          and it’s cast straight away. If they don’t, you find out how close you were.
-        </p>
-      }
-      @if (totals.totals().carved < 1) {
-        <p class="hint">
-          You need runes for this. You can carve some under Runecrafting on the Processing tab.
-        </p>
-      }
-      @if (spells.longest() > 3) {
-        <app-switch
-          label="How many runes"
-          [options]="lengths()"
-          [value]="lengthId()"
-          (valueChange)="chosenLength.set($event)"
-        />
-      }
-      <div class="bench">
-        <p>Tap a rune to change it.</p>
-        <div class="row" role="group" aria-label="Runes to try">
-          @for (letter of row(); track $index) {
+      <div class="halves">
+        <div>
+          @if (spells.known().length === 0) {
+            <p class="hint">
+              Put some runes in a row and try them. If they spell something, you’ve discovered a
+              spell and it’s cast straight away. If they don’t, you find out how close you were.
+            </p>
+          }
+          @if (totals.totals().carved < 1) {
+            <p class="hint">
+              You need runes for this. You can carve some under Runecrafting on the Processing tab.
+            </p>
+          }
+          @if (spells.longest() > 3) {
+            <app-switch
+              label="How many runes"
+              [options]="lengths()"
+              [value]="lengthId()"
+              (valueChange)="chosenLength.set($event)"
+            />
+          }
+          <div class="bench">
+            <p>Tap a rune to change it.</p>
+            <div class="row" role="group" aria-label="Runes to try">
+              @for (letter of row(); track $index) {
+                <button
+                  type="button"
+                  [attr.aria-label]="'Rune ' + ($index + 1) + ': ' + nameOf(letter)"
+                  (click)="change($index)"
+                >
+                  <app-picture [of]="caster.runeOf(letter)" />
+                  {{ nameOf(letter) }}
+                </button>
+              }
+            </div>
+            @if (hiddenLeft() === 0) {
+              <p>You’ve discovered every spell with {{ length }} runes.</p>
+            } @else if (whyNot(); as why) {
+              <p role="status">{{ why }}</p>
+            } @else {
+              <p>
+                {{ hiddenLeft() }} {{ hiddenLeft() === 1 ? 'spell' : 'spells' }} with
+                {{ length }} runes left to discover.
+              </p>
+              <app-cost [cost]="cost()" />
+            }
             <button
               type="button"
-              [attr.aria-label]="'Rune ' + ($index + 1) + ': ' + nameOf(letter)"
-              (click)="change($index)"
+              class="special"
+              [disabled]="hiddenLeft() === 0 || whyNot() || !game.canAfford(cost())"
+              (click)="attempt()"
             >
-              <app-picture [of]="caster.runeOf(letter)" />
-              {{ nameOf(letter) }}
+              Try these runes
             </button>
+          </div>
+          @if (spells.nextLength(); as next) {
+            <p class="hint">
+              Once you know {{ next.known }} spells, you can try rows of {{ next.length }} runes.
+            </p>
           }
         </div>
-        @if (hiddenLeft() === 0) {
-          <p>You’ve discovered every spell with {{ length }} runes.</p>
-        } @else if (whyNot(); as why) {
-          <p role="status">{{ why }}</p>
-        } @else {
-          <p>
-            {{ hiddenLeft() }} {{ hiddenLeft() === 1 ? 'spell' : 'spells' }} with {{ length }} runes
-            left to discover.
-          </p>
-          <app-cost [cost]="cost()" />
+        @if (hiddenLeft() > 0 && tried().length > 0) {
+          <div>
+            <h3>What you’ve tried</h3>
+            <ul class="tried">
+              @for (each of tried(); track each.runes) {
+                <li [class.close]="each.wrong === 1">
+                  <span class="runes" role="img" [attr.aria-label]="spell(each.runes)">
+                    @for (letter of each.letters; track $index) {
+                      <app-picture [of]="caster.runeOf(letter)" />
+                    }
+                  </span>
+                  {{ each.wrong > 2 ? 'not close' : each.wrong + ' wrong' }}
+                </li>
+              }
+            </ul>
+          </div>
         }
-        <button
-          type="button"
-          class="special"
-          [disabled]="hiddenLeft() === 0 || whyNot() || !game.canAfford(cost())"
-          (click)="attempt()"
-        >
-          Try these runes
-        </button>
       </div>
-      @if (spells.nextLength(); as next) {
-        <p class="hint">
-          Once you know {{ next.known }} spells, you can try rows of {{ next.length }} runes.
-        </p>
-      }
-      @if (hiddenLeft() > 0 && tried().length > 0) {
-        <h3>What you’ve tried</h3>
-        <ul class="tried">
-          @for (each of tried(); track each.runes) {
-            <li [class.close]="each.wrong === 1">
-              <span class="runes" role="img" [attr.aria-label]="spell(each.runes)">
-                @for (letter of each.letters; track $index) {
-                  <app-picture [of]="caster.runeOf(letter)" />
-                }
-              </span>
-              {{ each.wrong > 2 ? 'not close' : each.wrong + ' wrong' }}
-            </li>
-          }
-        </ul>
-      }
     }
 
     <h2>Your spells: {{ spells.known().length }} of {{ total }}</h2>

@@ -139,10 +139,12 @@ export const placeColour = (tab: Tab): string => PLACES[tab].colour;
       overflow: visible;
       stroke-linecap: round;
     }
-    /* The title takes more room than the buttons, so on a phone the middle lies to the right. */
+    /* On a phone it is a little smaller, so that it fits between the title and the buttons. */
     @media (max-width: 600px) {
       svg {
-        translate: calc(-50% + 0.625rem) 0;
+        width: 340px;
+        height: 54.4px;
+        translate: -50.5% 0;
       }
     }
     /* Three rows of hills. The further away, the more of the evening light is on them. */

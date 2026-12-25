@@ -491,6 +491,26 @@ const EQUIPMENT: Guide = {
           when: hasMade,
         },
         {
+          id: 'equipment.level',
+          title: 'Your Crafting level',
+          text: () => [
+            'Every item you make gives you XP in Crafting, and so does every enchantment. You get more for higher tiers.',
+            'With each level, items cost a little less, and they turn out fine, superb or even legendary more often.',
+          ],
+          target: () => 'crafting-level',
+          when: hasMade,
+        },
+        {
+          id: 'equipment.rewrite',
+          title: 'If you start again',
+          text: () => [
+            'Later on, you can rewrite the myth and start again from the beginning. You then lose your items, with their improvements, enchantments and words.',
+            'You keep your Crafting level, so your next equipment is cheaper and better from the first item on.',
+          ],
+          target: () => 'crafting-level',
+          when: hasMade,
+        },
+        {
           id: 'equipment.more',
           title: 'Three ways to make it better',
           text: () => [
@@ -815,7 +835,7 @@ const STORY: Guide = {
           id: 'story.rewrite',
           title: 'Rewriting the myth',
           text: () => [
-            `At level ${FIRST_SEAL.level} in every skill and chapter ${FIRST_SEAL.chapter} of the story, you can start again at level 1 with empty stores. You keep your story, circles, familiars and finds.`,
+            `At level ${FIRST_SEAL.level} in every skill and chapter ${FIRST_SEAL.chapter} of the story, you can start again at level 1 with empty stores. Your items go too, but you keep your Crafting level, story, circles, familiars and finds.`,
             'The second time is much faster, and you can do two tasks at once. You’ll do this several times before you can perform the Waking.',
           ],
           target: () => 'area.rewrite',

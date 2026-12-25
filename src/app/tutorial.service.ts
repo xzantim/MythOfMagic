@@ -21,6 +21,8 @@ const AREA_NAMES: Record<string, string> = {
   rewrite: 'Rewrite',
   gather: 'Gather',
   quests: 'Quests',
+  crafting: 'Crafting',
+  make: 'Make',
 };
 
 /** Leads a new player through the game. ViewState remembers how far they are. */

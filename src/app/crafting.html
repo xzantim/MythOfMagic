@@ -5,20 +5,65 @@
   [(value)]="view.craftingArea"
 />
 
+<div class="skill" data-tour="crafting-level">
+  <app-picture class="well" of="tools4" />
+  <div>
+    <h2>
+      Crafting: <span class="level">level {{ crafting.level() }}</span>
+    </h2>
+    <span>
+      @if (crafting.progress(); as progress) {
+        {{ progress.xp | amount }} / {{ progress.needed | amount }} XP
+      } @else {
+        Highest level
+      }
+    </span>
+  </div>
+  <button
+    type="button"
+    [class.active]="view.showHelp()"
+    [attr.aria-expanded]="view.showHelp()"
+    aria-label="About crafting"
+    (click)="view.showHelp.set(!view.showHelp())"
+  >
+    ?
+  </button>
+  @if (crafting.progress(); as progress) {
+    <progress
+      aria-label="Crafting progress to the next level"
+      [value]="progress.xp"
+      [max]="progress.needed"
+    ></progress>
+  }
+</div>
+@if (view.showHelp()) {
+  <p class="hint">
+    You get XP for every item you make and every enchantment you add or strengthen, and more for
+    higher tiers. With each level, items cost a little less to make and improve, and turn out well
+    more often. You keep your Crafting level when you rewrite the myth, but not your items.
+  </p>
+  @if (view.craftingArea() === 'make') {
+    <p class="hint">
+      @if (saved() > 0) {
+        At your level, making and improving items costs {{ saved() | percent: '1.0-1' }} less.
+      }
+      What you make can turn out fine (1 in {{ oneIn(qualities.fine) | number: '1.0-1' }}, +{{
+        qualities.fine.strength - 1 | percent
+      }}), superb (1 in {{ oneIn(qualities.superb) | number: '1.0-0' }}, +{{
+        qualities.superb.strength - 1 | percent
+      }}) or legendary (1 in {{ oneIn(qualities.legendary) | number: '1.0-0' }}, +{{
+        qualities.legendary.strength - 1 | percent
+      }}).
+    </p>
+  }
+}
+
 @if (view.craftingArea() === 'make') {
   @if (game.knowsShortcuts()) {
     <button type="button" class="all" [disabled]="!canMakeAny()" (click)="game.craftAll()">
       Make all you can
     </button>
   }
-  <p class="hint">
-    What you make can turn out fine (1 in {{ qualities.fine.oneIn }}, +{{
-      qualities.fine.strength - 1 | percent
-    }}), superb (1 in {{ qualities.superb.oneIn }}, +{{ qualities.superb.strength - 1 | percent }})
-    or legendary (1 in {{ qualities.legendary.oneIn | number }}, +{{
-      qualities.legendary.strength - 1 | percent
-    }}).
-  </p>
   <div class="cards">
     @for (item of game.nextItems(); track item.id) {
       @let cost = game.craftCost(item);
@@ -44,6 +89,7 @@
               −{{ -drawback.amount | percent }} {{ bonusNames[drawback.id] }}
             </span>
           }
+          <span>+{{ craftingXp(item.tier) | amount }} Crafting XP</span>
         </span>
         <app-cost [cost]="cost" />
       </button>
@@ -293,6 +339,7 @@
                   up from +{{ game.enchantmentBonus(item)!.amount | percent: '1.0-1' }}
                 </span>
               }
+              <span>+{{ enchantingXp(level - plan.count + 1, level) | amount }} Crafting XP</span>
             </span>
             @if (game.pushLevels(item) > 0) {
               <span class="risky">Ends the push on this item, and its shards are gone</span>

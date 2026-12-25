@@ -1,24 +1,34 @@
 import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
+import { craftingXp, enchantingXp } from './crafting.data';
+import { CraftingService } from './crafting.service';
 import { BONUS_NAMES, Item, ItemId, MOST_PUSHES, TIERS, wordCost } from './game.data';
 import { GameService } from './game.service';
 import { ItemQuality } from './item-quality';
-import { QUALITIES } from './qualities.data';
+import { QUALITIES, Quality } from './qualities.data';
 import { Switch } from './switch';
 import { CraftingArea, LevelAmount, ViewState } from './view-state';
 import { PictureComponent } from './picture';
 
 /** The Crafting area: make, improve and enchant items, and write words on them. */
 @Component({
-  imports: [Cost, DecimalPipe, ItemQuality, PercentPipe, PictureComponent, Switch],
+  imports: [AmountPipe, Cost, DecimalPipe, ItemQuality, PercentPipe, PictureComponent, Switch],
   selector: 'app-crafting',
   templateUrl: './crafting.html',
 })
 export class Crafting {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
+  protected readonly crafting = inject(CraftingService);
   protected readonly bonusNames = BONUS_NAMES;
+  protected readonly craftingXp = craftingXp;
+  protected readonly enchantingXp = enchantingXp;
+  /** What the player's level takes off the price of items, as a share. */
+  protected readonly saved = computed(() => 1 - this.crafting.effects().itemCost!);
+  /** How often each quality turns up at the player's level: 80 is once in 80 items. */
+  protected readonly oneIn = (quality: Quality): number => quality.oneIn / this.crafting.luck();
   protected readonly qualities = QUALITIES;
   protected readonly areas: { id: CraftingArea; name: string }[] = [
     { id: 'make', name: 'Make' },

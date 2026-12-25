@@ -18,6 +18,7 @@ const KINDS_WITH_PICTURE = [
 const PICTURES: Record<string, PictureId> = {
   archaeology: 'shards',
   wayfaring: 'trips',
+  crafting: 'tools4',
   wonder: 'digLuck',
   chapter: 'researchCost',
   lore: 'leads',

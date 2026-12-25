@@ -128,7 +128,14 @@ describe('Tips', () => {
     game.craft(game.items.find(({ id: item }) => item === 'staff1')!);
     await fixture.whenStable();
     expect(id()).toBe('equipment.made');
-    for (const area of ['make', 'improve', 'enchant', 'write'] as const) {
+    // What levels do, and what a rewrite does to them.
+    expect(await readAll()).toEqual([
+      'equipment.made',
+      'equipment.level',
+      'equipment.rewrite',
+      'equipment.more',
+    ]);
+    for (const area of ['improve', 'enchant', 'write'] as const) {
       view.craftingArea.set(area);
       expect((await readAll()).length, area).toBeGreaterThan(0);
     }

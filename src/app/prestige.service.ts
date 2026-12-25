@@ -3,6 +3,7 @@ import { formatAmount } from './amount.pipe';
 import { ArchaeologyService } from './archaeology.service';
 import { CHALLENGES, CHALLENGES_CHAPTER, CHALLENGE_LEVEL, ChallengeId } from './challenges.data';
 import { ChallengeRanks, ChallengeService, SavedChallenges } from './challenge.service';
+import { CraftingService } from './crafting.service';
 import { DEEDS, Deed } from './deeds.data';
 import { BookService } from './book.service';
 import { EggService } from './egg.service';
@@ -171,6 +172,7 @@ export class PrestigeService {
   private readonly book = inject(BookService);
   private readonly festivals = inject(FestivalService);
   private readonly wayfaring = inject(WayfaringService);
+  private readonly crafting = inject(CraftingService);
   private readonly momentum = inject(MomentumService);
   private readonly lore = inject(LoreService);
   private readonly quests = inject(QuestService);
@@ -422,6 +424,7 @@ export class PrestigeService {
       { name: 'Deeds', effects: this.deedEffects() },
       { name: 'Titles', effects: this.titles.effects() },
       { name: 'Guilds', effects: this.guilds.effects() },
+      { name: `Crafting level ${this.crafting.level()}`, effects: this.crafting.effects() },
       { name: 'Familiars', effects: this.familiars.effects() },
       { name: 'Familiars on trips', effects: this.awayEffects() },
       ...this.waking.effectSources(),

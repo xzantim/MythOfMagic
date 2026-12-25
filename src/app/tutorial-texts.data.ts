@@ -346,7 +346,7 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
     title: 'Going away for a while',
     text: [
       'Your task and your queue carry on while the game is closed, so start something before you leave.',
-      'You’ll see what you got when you come back.',
+      'If you’re gone for an hour or more, you’ll see what you got when you come back.',
     ],
   },
   settings: {

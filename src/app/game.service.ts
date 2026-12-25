@@ -374,8 +374,10 @@ const AUTOSAVE_MS = 10_000;
 const MAX_LOG_LINES = 200;
 /** News that is already on one of this many newest lines counts up there instead of on a new line. */
 const SAME_NEWS_LINES = 3;
-/** Being away for less than this, such as to answer a message, is not worth a report. */
+/** Being gone for less than this, such as to answer a message, does not count as being away. */
 const AWAY_SECONDS = 5 * 60;
+/** The welcome-back dialog is only for a time away of at least this. The log has shorter ones. */
+const REPORT_SECONDS = 60 * 60;
 /**
  * After this many milliseconds of adding up a long time away, the page gets a turn. A queue ends a
  * task every few seconds, so days with one take so much work that the page would freeze.
@@ -3323,7 +3325,7 @@ export class GameService {
 
   /**
    * Tells the player what they gained while they were away, and what today's first visit brings.
-   * Returns false, and tells them nothing, if they weren't away for long enough.
+   * Returns false, and leaves it to the log, if they weren't away for long enough.
    */
   private comeBack(visit: Visit | null): boolean {
     const left = this.departure;
@@ -3331,6 +3333,8 @@ export class GameService {
     if (!left) return false;
     const seconds = (this.lastTick - left.at) / 1000;
     if (seconds < AWAY_SECONDS) return false;
+    this.addLog(`You were away for ${formatTime(seconds)}.`);
+    if (seconds < REPORT_SECONDS) return false;
 
     // The highest tiers are worth the most. Rare materials have no tier, and are worth more still.
     const materials = this.resources
@@ -3378,7 +3382,6 @@ export class GameService {
         idleSeconds: this.idleSeconds,
       },
     });
-    this.addLog(`You were away for ${formatTime(seconds)}.`);
     return true;
   }
 
@@ -3481,7 +3484,7 @@ export class GameService {
     const seconds = Math.max(0, now - this.lastTick) / 1000;
     // A computer that sleeps stops the page without hiding it first.
     if (seconds >= AWAY_SECONDS) this.leave();
-    // The welcome-back card tells the player about a long time away, so don't celebrate it as well.
+    // The welcome-back dialog or the log tells the player about this time, so don't celebrate it.
     this.catchingUp = seconds >= AWAY_SECONDS || document.visibilityState === 'hidden';
     this.momentum.isAway.set(this.catchingUp);
     this.unfinished ??= {
@@ -3490,7 +3493,9 @@ export class GameService {
       wasForaging:
         this.activeTask()?.skill === 'foraging' && this.levels().foraging.level >= SEED_LEVEL,
     };
-    const left = this.goOn(this.unfinished.steps);
+    // Less than an hour is quick to add up, so do that in one go. It has no dialog to wait in.
+    const limit = seconds < REPORT_SECONDS ? Infinity : CATCH_UP_MS;
+    const left = this.goOn(this.unfinished.steps, limit);
     if (left !== null) {
       // The next tick goes on with it. The rest of this one has to wait until that is done.
       this.catchUp.set({ seconds, left });
@@ -3655,15 +3660,15 @@ export class GameService {
     yield* this.playThrough(seconds);
   }
 
-  /** Does as much of some steps as fits in a tick. Returns the seconds left, or null if it's done. */
-  private goOn(steps: Generator<number>): number | null {
+  /** Does some steps for up to `limit` milliseconds. Returns the seconds left, or null if it's done. */
+  private goOn(steps: Generator<number>, limit: number): number | null {
     const start = performance.now();
     let left: number | null = null;
     this.inOneGo(() => {
       do {
         const { done, value } = steps.next();
         left = done ? null : value;
-      } while (left !== null && performance.now() - start < CATCH_UP_MS);
+      } while (left !== null && performance.now() - start < limit);
     });
     return left;
   }

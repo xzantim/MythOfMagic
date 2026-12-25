@@ -1,22 +1,21 @@
-Myth of Magic
-Copyright (c) 2026 xzantim. All rights reserved.
+MIT License
 
-You may play the game, for free, at https://xzantim.github.io/MythOfMagic/, and install it on your
-own devices from there.
+Copyright (c) 2026 xzantim
 
-The source code is public so that people can read it. Apart from what the law or GitHub's Terms of
-Service allow, you may not copy, change, publish, share or sell the game or any part of it without
-written permission from the copyright holder. That includes its code, text, pictures, sounds and
-music.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-Parts made by other people
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-This licence doesn't cover the parts that other people made, such as the Alegreya and Almendra fonts,
-Angular, RxJS and tslib. Those belong to their own authors and come under their own licences, which
-this one doesn't limit. Their notices are published with the game, at
-https://xzantim.github.io/MythOfMagic/3rdpartylicenses.txt
-
-No warranty
-
-The game is provided "as is", without warranty of any kind. As far as the law allows, the copyright
-holder isn't liable for any loss or damage that comes from using it, including a lost save.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

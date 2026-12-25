@@ -112,7 +112,7 @@ const LOOK_MS = 200;
         </p>
         <p>
           The tutorial shows you how everything works while you play. It has
-          {{ tutorial.parts.length }} short parts, about 20 minutes in all, and you can take a break
+          {{ tutorial.parts.length }} short parts, about 15 minutes in all, and you can take a break
           after each one.
         </p>
         <p>You can also skip it, and start it later from Settings.</p>

@@ -9,7 +9,7 @@ import { QuestPlanner } from './quest-planner.service';
 import { TUTORIAL, TUTORIAL_PARTS } from './tutorial.data';
 import { TUTORIAL_TEXTS } from './tutorial-texts.data';
 import { TutorialService } from './tutorial.service';
-import { ViewState } from './view-state';
+import { VIEW_KEY, ViewState } from './view-state';
 
 describe('New player screens', () => {
   beforeEach(() => localStorage.clear());
@@ -133,7 +133,7 @@ describe('New player screens', () => {
     const view = TestBed.inject(ViewState);
     tutorial.start();
     view.tutorialStep.set('planks');
-    game.amounts.update((amounts) => ({ ...amounts, plank1: 4, log1: 1, mana: 5 }));
+    game.amounts.update((amounts) => ({ ...amounts, plank1: 2, log1: 1, mana: 5 }));
     expect(tutorial.advice()?.progress).toEqual({ have: 1, need: 2 });
     game.amounts.update((amounts) => ({ ...amounts, log1: 2 }));
     expect(tutorial.advice()?.target).toBe('tab.Processing');
@@ -164,6 +164,12 @@ describe('New player screens', () => {
     planner.accept(planner.offers()[0].quest.id);
     await fixture.whenStable();
     expect(tutorial.step().id).toBe('questGoing');
+  });
+
+  it('should not start again for a player who was at a step that has gone', () => {
+    const saved = { tutorial: 'on', tutorialStep: 'settings' };
+    localStorage.setItem(VIEW_KEY, JSON.stringify(saved));
+    expect(TestBed.inject(ViewState).tutorialStep()).toBe('ready');
   });
 
   it('should say something short at every step', () => {
@@ -198,7 +204,7 @@ describe('New player screens', () => {
 
     tutorial.start(TUTORIAL_PARTS[4]);
     await fixture.whenStable();
-    expect(card.textContent).toContain('Part 5 of 6, step 1 of');
+    expect(card.textContent).toContain('Part 5 of 5, step 1 of');
   });
 
   it('should have the player line up a task and see the queue', async () => {

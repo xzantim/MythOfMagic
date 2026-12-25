@@ -5,6 +5,8 @@ import { GameService } from './game.service';
 import { GuildPlanner } from './guild-planner.service';
 import { GuildService } from './guild.service';
 import { GUIDES, Guide, Tip, TipContext } from './tips.data';
+import { PerkService } from './perk.service';
+import { StoryService } from './story.service';
 import { TutorialService } from './tutorial.service';
 import { ViewState } from './view-state';
 
@@ -23,6 +25,8 @@ export class TipService {
     familiars: inject(FamiliarService),
     guilds: inject(GuildService),
     guildPlanner: inject(GuildPlanner),
+    perks: inject(PerkService),
+    story: inject(StoryService),
   };
 
   /** The guide of the screen that the player is on. */

@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject } from '@angular/core';
+import { ChapterArt } from './chapter-art';
 import { CHAPTERS, PROLOGUE } from './story.data';
 import { DeedList } from './deed-list';
 import { FolioIndex } from './folio-index';
@@ -19,12 +20,16 @@ import { StoryArea, ViewState } from './view-state';
 import { WakingPanel } from './waking-panel';
 import { WakingSummary } from './waking-summary';
 
+/** How the book came to the player, before the first chapter. */
+const PROLOGUE_NAME = 'The book in the crate';
+
 /**
  * The Story tab, where the game opens. It has the great ritual and the newest chapter at the top,
  * the older chapters folded away below, and areas for everything else about the myth.
  */
 @Component({
   imports: [
+    ChapterArt,
     DeedList,
     FolioIndex,
     LostTexts,
@@ -57,6 +62,18 @@ import { WakingSummary } from './waking-summary';
       font-family: var(--story-font);
       font-size: 1.125rem;
       line-height: 1.55;
+    }
+    /* Room for the picture, so that the words don't jump when it is there. */
+    .art {
+      height: 5rem;
+      margin-bottom: 0.875rem;
+    }
+    .art.small {
+      display: inline-block;
+      width: 2.25rem;
+      height: 2.25rem;
+      margin: 0 0.625rem 0 0.25rem;
+      vertical-align: middle;
     }
     summary {
       min-height: 44px;
@@ -120,6 +137,11 @@ import { WakingSummary } from './waking-summary';
         <app-waking-summary data-tour="waking" />
         @let newest = chapters()[0];
         <article class="page framed" data-tour="chapter">
+          <div class="art">
+            @defer (on immediate) {
+              <app-chapter-art [of]="newest.name" />
+            }
+          </div>
           <h2>{{ newest.title }}</h2>
           @for (paragraph of newest.text; track $index) {
             <p>{{ paragraph }}</p>
@@ -130,7 +152,14 @@ import { WakingSummary } from './waking-summary';
             <h2>Earlier</h2>
             @for (chapter of chapters().slice(1); track chapter.title) {
               <details>
-                <summary>{{ chapter.title }}</summary>
+                <summary>
+                  <span class="art small">
+                    @defer (on idle) {
+                      <app-chapter-art small [of]="chapter.name" />
+                    }
+                  </span>
+                  {{ chapter.title }}
+                </summary>
                 @for (paragraph of chapter.text; track $index) {
                   <p>{{ paragraph }}</p>
                 }
@@ -179,8 +208,9 @@ export class Story {
   /** What the player can read, newest first. The last one is how the book came to them. */
   protected readonly chapters = computed(() =>
     [
-      { title: 'The book in the crate', text: PROLOGUE },
+      { name: PROLOGUE_NAME, title: PROLOGUE_NAME, text: PROLOGUE },
       ...CHAPTERS.slice(0, this.story.finished()).map(({ title, text }, index) => ({
+        name: title,
         title: `Chapter ${index + 1}: ${title}`,
         text,
       })),

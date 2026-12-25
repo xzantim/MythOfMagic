@@ -13,12 +13,23 @@
   position: fixed;
   inset: 0;
   z-index: -1;
-  background:
-    url('./sky-chart.svg') calc(100% + 11rem) calc(100% + 9rem) / 84rem no-repeat,
-    linear-gradient(
-      color-mix(in srgb, var(--place) 24%, var(--background)),
-      var(--background) 34rem
-    );
+  --chart: url('./sky-chart.svg') calc(100% + 11rem) calc(100% + 9rem) / 84rem no-repeat;
+  --light: linear-gradient(
+    color-mix(in srgb, var(--place) 24%, var(--background)),
+    var(--background) 34rem
+  );
+  background: var(--chart), var(--light);
+}
+
+/* The loose stars only fit beside a wide game. On a phone they are behind the words, where one of them
+   looks like an apostrophe or a dot. */
+@media (min-width: 901px) {
+  :host::before {
+    background:
+      var(--chart),
+      url('./sky-stars.svg') calc(100% + 11rem) calc(100% + 9rem) / 84rem no-repeat,
+      var(--light);
+  }
 }
 
 header {

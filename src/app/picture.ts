@@ -77,7 +77,7 @@ export interface Drawing {
     }
   `,
   template: `
-    <svg viewBox="0 0 48 48" aria-hidden="true">
+    <svg [attr.viewBox]="box()" aria-hidden="true">
       @for (part of drawing().parts; track $index) {
         <path [attr.class]="part[0]" [attr.d]="part[1]" />
       }
@@ -88,6 +88,8 @@ export interface Drawing {
 export class PictureComponent {
   /** An id, or a drawing that isn't in pictures.data.ts. */
   readonly of = input.required<PictureId | Drawing>();
+  /** The grid that it is drawn on. Only large drawings, such as the one in the mirror, need another. */
+  readonly box = input('0 0 48 48');
   protected readonly drawing = computed<Drawing>(() => {
     const of = this.of();
     if (typeof of !== 'string') return of;

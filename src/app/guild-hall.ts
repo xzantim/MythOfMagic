@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FinishedPart, GuildPlanner } from './guild-planner.service';
+import { GuildCrest } from './guild-crest';
 import { GUILD_ANSWERS } from './guild-stories.data';
 import { storyOf } from './guild-stories';
 import { GUILD_TEXTS } from './guild-texts.data';
@@ -39,7 +40,7 @@ interface PartLine {
  * line. The words are a big file, so Explore only loads this inside @defer.
  */
 @Component({
-  imports: [LostTextView, PictureComponent, QuestNeeds],
+  imports: [GuildCrest, LostTextView, PictureComponent, QuestNeeds],
   selector: 'app-guild-hall',
   styles: `
     :host {
@@ -187,7 +188,7 @@ interface PartLine {
         @if (guilds.currentPart(); as part) {
           <article class="now" [class.ready]="planner.isReady()" data-tour="guild">
             <div class="card-top">
-              <app-picture class="well" [of]="guild.picture" />
+              <app-guild-crest [guild]="guild" />
               <div>
                 <h4>{{ part.title }}</h4>
                 <p class="who">{{ guild.speaker }}, {{ guild.about }}</p>
@@ -288,7 +289,7 @@ interface PartLine {
           @for (guild of all; track guild.id) {
             <article>
               <div class="card-top">
-                <app-picture class="well" [of]="guild.picture" />
+                <app-guild-crest [guild]="guild" />
                 <div>
                   <h3>{{ guild.name }}</h3>
                   <p class="who">{{ guild.speaker }}, {{ guild.about }}</p>

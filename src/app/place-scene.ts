@@ -249,7 +249,7 @@ export const placeColour = (tab: Tab): string => PLACES[tab].colour;
         </linearGradient>
       </defs>
       <path class="falling" d="M250 24L298 0" />
-      <path class="moon" d="M290 -13a13 13 0 1 0 13 20 15 15 0 0 1-13-20z" />
+      <path class="moon" d="M290 2a13 13 0 1 0 13 20 15 15 0 0 1-13-20z" />
       <path
         class="furthest"
         d="M-900 66V34l60-14 50 12 80-22 70 24 60-10 90 16 70-22 60 14 80-20 70 26 60-12 50 10 60-22 60 16 70-24 60 22 90-14 60 18 80-24 70 20 60-14 90 20 70-18 80 14v30z"

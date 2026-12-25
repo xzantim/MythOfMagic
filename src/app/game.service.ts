@@ -11,6 +11,7 @@ import {
   isAncientLine,
   potShards,
 } from './archaeology.data';
+import { ApprenticeData, ApprenticeService } from './apprentice.service';
 import { ArchaeologyData, ArchaeologyService, Haul, inText } from './archaeology.service';
 import { CelebrationService } from './celebration.service';
 import { ChallengeService } from './challenge.service';
@@ -235,6 +236,7 @@ interface SaveData {
   guilds: GuildData;
   spells: SpellData;
   dreams: DreamData;
+  apprentice: ApprenticeData;
   titles: TitleData;
   visits: VisitData;
   /** From before there were quests. */
@@ -414,6 +416,7 @@ export class GameService {
   private readonly moments = inject(MomentService);
   private readonly spells = inject(SpellService);
   private readonly dreams = inject(DreamService);
+  private readonly apprentice = inject(ApprenticeService);
 
   /** Whether anyone has ever had the player's help, or been promised it. */
   readonly hasTakenQuest = computed(() => this.quests.active().length + this.quests.finished() > 0);
@@ -865,6 +868,7 @@ export class GameService {
       momentum: this.momentum.left(),
       spells: this.spells.save(),
       dreams: this.dreams.save(),
+      apprentice: this.apprentice.save(),
       sides: this.chosenSideIds().map((taskId) => ({
         taskId,
         elapsed: this.sideElapsed()[taskId] ?? 0,
@@ -941,6 +945,7 @@ export class GameService {
     keep();
     this.quests.startTelling();
     this.guilds.startTelling();
+    this.apprentice.startTelling();
     this.perks.canForget.set(true);
     const opened = this.prestige.seals() - sealsBefore;
     const gained = [
@@ -965,6 +970,7 @@ export class GameService {
       this.celebrate('maker', title, `${told.rewardText}. Read it on the Story tab.`, true);
     }
     if (sealsBefore === 0 && this.sidePlaces() > 0) this.tellOfSideTask();
+    if (opened > 0) this.tellOfApprentice(sealsBefore === 0);
     this.save();
   }
 
@@ -973,6 +979,16 @@ export class GameService {
     const text = 'You can run a second task alongside the first now. Tap Side on the Gather tab.';
     this.addLog(text);
     this.celebrate('side', 'Two tasks at once', text, true);
+  }
+
+  /** Tells the player that the apprentice is there, or can do another job. */
+  private tellOfApprentice(isFirst: boolean): void {
+    const where = 'See Apprentice on the Research tab.';
+    const text = isFirst
+      ? `You have an apprentice now, who can do some of the buying for you. ${where}`
+      : `Your apprentice can do another job now. ${where}`;
+    this.addLog(text);
+    if (isFirst) this.celebrate('apprentice', 'You have an apprentice', text, true);
   }
 
   /** Whether the Circle of Doors has a way out that nobody has told the player about. */
@@ -1058,6 +1074,7 @@ export class GameService {
     this.momentum.load(null);
     this.spells.load(null);
     this.dreams.load(null);
+    this.apprentice.load(null);
     this.waking.load(null);
     this.archaeology.load(null);
     this.lore.load(null);
@@ -1759,12 +1776,13 @@ export class GameService {
   }
 
   /** Makes a store one level bigger. */
-  expand(store: Store): void {
+  expand(store: Store, tell = true): void {
     const cost = this.storeCost(store);
     if (!this.pay(cost)) return;
     this.storage.raise(store.id);
     this.totals.count('bought');
     this.note({ kind: 'store' });
+    if (!tell) return;
     const level = this.storage.levels()[store.id];
     this.feedback.gained(`${store.name} ${level}`);
     this.addLog(`Built: ${store.name} ${level} for ${describeAmounts(cost)}.`);
@@ -1882,20 +1900,25 @@ export class GameService {
   );
 
   /**
-   * Buys as many as it can from a list, always the one that makes the most for its price. Tiers
+   * The one from a list that makes the most for its price, of those whose price is allowed. Tiers
    * that make different things can't be compared, so then the highest tier goes first.
    */
-  buyAll(upgrades: Upgrade[]): void {
+  bestBuy(upgrades: Upgrade[], isAllowed: (cost: Amounts) => boolean): Upgrade | null {
     const open = upgrades.filter(({ tier }) => tier <= this.maxTier());
     const same = new Set(open.map(({ produces }) => produces)).size === 1;
     const worth = (upgrade: Upgrade) =>
       same ? this.output(upgrade) / (this.cost(upgrade).mana ?? 1) : upgrade.tier;
+    return open
+      .filter((upgrade) => isAllowed(this.cost(upgrade)))
+      .reduce<Upgrade | null>((a, b) => (a && worth(a) >= worth(b) ? a : b), null);
+  }
+
+  /** Buys as many as it can from a list, always the best one first. */
+  buyAll(upgrades: Upgrade[]): void {
     const bought: Record<string, number> = {};
     this.feedback.together(() => {
       for (let count = 0; count < MOST_AT_ONCE; count++) {
-        const next = open
-          .filter((upgrade) => this.canAfford(this.cost(upgrade)))
-          .reduce<Upgrade | null>((a, b) => (a && worth(a) >= worth(b) ? a : b), null);
+        const next = this.bestBuy(upgrades, (cost) => this.canAfford(cost));
         if (!next) break;
         this.buy(next, 1, false);
         bought[next.name] = (bought[next.name] ?? 0) + 1;
@@ -2254,17 +2277,20 @@ export class GameService {
    * The next item to make of each kind: one tier above the best that the player has made. If they
    * know better ones from an earlier telling, it is the best of those that they can pay for.
    */
-  readonly nextItems = computed(() =>
-    ITEM_LINES.filter((line) => this.isKnown(line)).flatMap((line) => {
+  readonly nextItems = computed(() => this.nextItemsWithin((cost) => this.canAfford(cost)));
+
+  /** The same, for somebody who may not spend everything that the player has. */
+  nextItemsWithin(isAllowed: (cost: Amounts) => boolean): Item[] {
+    return ITEM_LINES.filter((line) => this.isKnown(line)).flatMap((line) => {
       const tiers = this.items.filter((item) => item.line === line);
       const best = tiers.map((item) => this.isCrafted(item)).lastIndexOf(true);
       const open = tiers.slice(0, this.maxTier()).slice(best + 1);
       if (open.length === 0) return [];
       // Every ring has a finger to go on, so with rings no tier is worth skipping.
       const known = open.filter(({ slot, tier }) => slot !== 'finger' && tier <= this.knownTier());
-      return [known.filter((item) => this.canAfford(this.craftCost(item))).at(-1) ?? open[0]];
-    }),
-  );
+      return [known.filter((item) => isAllowed(this.craftCost(item))).at(-1) ?? open[0]];
+    });
+  }
 
   /**
    * The two best items of each kind, and whatever is equipped or legendary. Other old ones only add
@@ -2735,6 +2761,7 @@ export class GameService {
     this.momentum.load(data.momentum);
     this.spells.load(data.spells);
     this.dreams.load(data.dreams);
+    this.apprentice.load(data.apprentice);
     this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));

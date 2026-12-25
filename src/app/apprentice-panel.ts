@@ -1,0 +1,84 @@
+import { Component, inject } from '@angular/core';
+import { JOBS, SHARES } from './apprentice.data';
+import { ApprenticeService } from './apprentice.service';
+import { PictureComponent } from './picture';
+import { Switch } from './switch';
+
+/** The Apprentice area of the Research tab: the jobs to choose from, and how much they may spend. */
+@Component({
+  imports: [PictureComponent, Switch],
+  selector: 'app-apprentice-panel',
+  template: `
+    <h2>Your apprentice: {{ apprentice.jobs().length }} of {{ apprentice.places() }} jobs</h2>
+    <p class="hint">
+      Somebody turned up at the workshop with their own broom and asked if you needed any help.
+      They’ll do some of the buying for you while the game is open, and catch up when you come back.
+    </p>
+    <p class="hint">
+      @if (apprentice.places() < jobs.length) {
+        They can do one job for every seal you’ve opened. If you choose one too many, they drop the
+        oldest.
+      } @else {
+        They can do all of the jobs at once now.
+      }
+    </p>
+    <h3>How much they may spend</h3>
+    <app-switch
+      label="How much the apprentice may spend"
+      [options]="shares"
+      [value]="shareId()"
+      (valueChange)="setShare($event)"
+    />
+    <p class="hint">
+      @if (apprentice.share() === 1) {
+        They buy anything that you can pay for.
+      } @else {
+        They only buy something if it costs {{ shareId() }}% or less of what you have. They leave
+        the rest to you.
+      }
+    </p>
+    <div class="cards">
+      @for (job of jobs; track job.id) {
+        @let isOn = apprentice.jobs().includes(job.id);
+        @let count = apprentice.done()[job.id] ?? 0;
+        <button
+          type="button"
+          class="card"
+          [class.active]="isOn"
+          [attr.aria-pressed]="isOn"
+          (click)="apprentice.toggle(job.id)"
+        >
+          <span class="card-top">
+            <app-picture class="well" [of]="job.picture" />
+            <span class="card-name">{{ job.name }}</span>
+          </span>
+          <span>{{ job.description }}</span>
+          @if (count > 0) {
+            <span class="bonus">{{ job.done(count) }} in this telling</span>
+          }
+          <span>{{ isOn ? 'Tap to stop' : 'Tap to start' }}</span>
+        </button>
+      }
+    </div>
+  `,
+})
+export class ApprenticePanel {
+  protected readonly apprentice = inject(ApprenticeService);
+  protected readonly jobs = JOBS;
+  protected readonly shares = SHARES.map((share) => ({
+    id: String(share * 100),
+    name: `${share * 100}%`,
+  }));
+
+  constructor() {
+    this.apprentice.met.set(true);
+  }
+
+  protected shareId(): string {
+    return String(this.apprentice.share() * 100);
+  }
+
+  protected setShare(id: string): void {
+    this.apprentice.share.set(SHARES.find((share) => String(share * 100) === id)!);
+  }
+}

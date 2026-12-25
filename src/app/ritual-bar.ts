@@ -53,7 +53,7 @@ import { PictureComponent } from './picture';
       cursor: pointer;
     }
     /* The list of resources is narrow beside the tab's content, so use two rows there. */
-    @media (min-width: 901px) {
+    @media (min-width: 901px) and (max-width: 1399px) {
       div {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }

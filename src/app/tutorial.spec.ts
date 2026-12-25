@@ -6,7 +6,8 @@ import { GameService } from './game.service';
 import { GardenService } from './garden.service';
 import { PrestigeService } from './prestige.service';
 import { QuestPlanner } from './quest-planner.service';
-import { TUTORIAL } from './tutorial.data';
+import { TUTORIAL, TUTORIAL_PARTS } from './tutorial.data';
+import { TUTORIAL_TEXTS } from './tutorial-texts.data';
 import { TutorialService } from './tutorial.service';
 import { ViewState } from './view-state';
 
@@ -53,6 +54,8 @@ describe('New player screens', () => {
     expect(tutorial.advice()?.target).toBe('chapter'); // the story, and then the goal of the game
     tutorial.next();
     expect(tutorial.advice()?.target).toBe('waking');
+    tutorial.next();
+    expect(tutorial.advice()?.target).toBe('tabs');
     tutorial.next();
     expect(tutorial.advice()?.target).toBe('tab.Gather');
     view.activeTab.set('Gather');
@@ -158,7 +161,53 @@ describe('New player screens', () => {
     await fixture.whenStable();
     planner.accept(planner.offers()[0].quest.id);
     await fixture.whenStable();
-    expect(tutorial.step().id).toBe('guilds');
+    expect(tutorial.step().id).toBe('questGoing');
+  });
+
+  it('should say something short at every step', () => {
+    expect(Object.keys(TUTORIAL_TEXTS).sort()).toEqual(TUTORIAL.map(({ id }) => id).sort());
+    for (const [id, { title, text }] of Object.entries(TUTORIAL_TEXTS)) {
+      expect(title, id).toBeTruthy();
+      // Testers couldn't keep up when a card said more than this.
+      expect(text.length, id).toBeLessThanOrEqual(2);
+      expect(text.join(' ').split(' ').length, id).toBeLessThanOrEqual(65);
+    }
+  });
+
+  it('should let the player take a break between the parts', async () => {
+    const { fixture, page, button, game } = await open();
+    const tutorial = TestBed.inject(TutorialService);
+    const view = TestBed.inject(ViewState);
+    tutorial.start();
+    for (const part of TUTORIAL_PARTS.slice(0, -1)) expect(part.steps.at(-1)!.isRest).toBe(true);
+    view.tutorialStep.set('restBuilding');
+    await fixture.whenStable();
+    button('Take a break', 'app-tutorial').click();
+    await fixture.whenStable();
+    const card = page.querySelector('app-tutorial')!;
+    expect(card.textContent!.trim()).toBe('Tutorial: A second building');
+
+    // While the card is away, nothing gets skipped.
+    view.tutorialStep.set('pine');
+    await fixture.whenStable();
+    game.toggleTask(game.tasks.find(({ id }) => id === 'gather.log1')!);
+    await fixture.whenStable();
+    expect(tutorial.step().id).toBe('pine');
+
+    tutorial.start(TUTORIAL_PARTS[3]);
+    await fixture.whenStable();
+    expect(card.textContent).toContain('Part 4 of 5, step 1 of');
+  });
+
+  it('should bring the first quests once there is a building', async () => {
+    const { game } = await open();
+    const planner = TestBed.inject(QuestPlanner);
+    planner.update();
+    expect(planner.offers()).toEqual([]);
+    game.amounts.update((amounts) => ({ ...amounts, mana: 100, plank1: 10 }));
+    game.buy(game.buildingLines.find(({ id }) => id === 'garden')!.tiers[0]);
+    planner.update();
+    expect(planner.offers().length).toBeGreaterThan(0);
   });
 
   it('should let the player step through all of it', async () => {

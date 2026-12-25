@@ -23,7 +23,14 @@ import { MagicArea, ViewState } from './view-state';
     } @else if (view.magicArea() === 'potions') {
       <app-potion-cards />
     } @else if (view.magicArea() === 'spells') {
-      <app-spell-book />
+      <!-- The browser fetches the spellbook the first time that the player opens it. -->
+      @defer (on immediate) {
+        <app-spell-book />
+      } @placeholder {
+        <p class="hint">You blow the dust off the spellbook.</p>
+      } @error {
+        <p class="hint">The spellbook won’t open. Reload the page and try again.</p>
+      }
     } @else {
       <app-action-cards [actions]="game.actions" />
     }

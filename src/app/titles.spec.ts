@@ -84,7 +84,7 @@ describe('Titles', () => {
     list.detectChanges();
     expect(page.textContent).toContain(`Titles: 2 of ${TITLES.length}`);
     expect(titles.hasNew()).toBe(false);
-    const buttons = () => [...page.querySelectorAll('button')];
+    const buttons = () => [...page.querySelectorAll<HTMLButtonElement>('li button')];
     expect(buttons().map((each) => each.textContent?.trim())).toEqual([
       'Go by this',
       'You go by this',

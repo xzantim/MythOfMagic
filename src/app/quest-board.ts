@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { About } from './about';
 import { AmountPipe } from './amount.pipe';
 import { PictureComponent } from './picture';
 import { QuestNeeds } from './quest-needs';
@@ -13,7 +14,7 @@ import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
  * words that come with it are a big file, so Explore only loads this inside @defer.
  */
 @Component({
-  imports: [AmountPipe, PictureComponent, QuestNeeds],
+  imports: [About, AmountPipe, PictureComponent, QuestNeeds],
   selector: 'app-quest-board',
   styles: `
     :host {
@@ -111,10 +112,17 @@ import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
     <h2>Quests</h2>
     @if (!planner.isOpen()) {
       <p class="hint">
-        Nobody has asked you for anything yet. Craft your first item, on the Equipment tab, and word
-        will get round.
+        Nobody has asked you for anything yet. Put up your first building, on the Buildings tab, and
+        word will get round.
       </p>
     } @else {
+      <app-about topic="quests">
+        What you do counts from when you take a quest on, and once for every quest that asks for it.
+        Research that you know already counts too. Quests have no time limit, and they stay with you
+        when you rewrite the myth. You have done {{ quests.done().length }} of the {{ all }} stories
+        from the valleys. When there are none left that you can do, people come with other jobs, and
+        those never run out.
+      </app-about>
       @if (last(); as finished) {
         <article class="ready thanks" role="status">
           <div class="card-top">
@@ -136,7 +144,7 @@ import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
       @if (quests.active().length === 0) {
         <p class="hint">You aren’t on a quest now. Take one on below.</p>
       }
-      <div class="quests">
+      <div class="quests" data-tour="your-quests">
         @for (each of active(); track each.id) {
           <article [class.ready]="each.isReady">
             <div class="card-top">
@@ -228,13 +236,6 @@ import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
           </article>
         }
       </div>
-      <p class="hint">
-        What you do counts from when you take a quest on, and once for every quest that asks for it.
-        Research that you know already counts too. Quests have no time limit, and they stay with you
-        when you rewrite the myth. You have done {{ quests.done().length }} of the {{ all }} stories
-        from the valleys. When there are none left that you can do, people come with other jobs, and
-        those never run out.
-      </p>
     }
   `,
 })

@@ -25,7 +25,7 @@
 
 <!-- Stays at the top of the screen while the page scrolls. -->
 <div class="top-bar">
-  <nav>
+  <nav data-tour="tabs">
     @for (tab of tabs; track tab) {
       <button
         type="button"
@@ -50,59 +50,7 @@
   }
 
   <!-- Outside the tab content, so it shows whichever tab is open. -->
-  <section class="active-task" data-tour="active-task" aria-label="Active task">
-    @if (game.activeTask(); as task) {
-      <!-- Each finished loop makes a new picture, which starts its little jump again. -->
-      @for (loop of [game.loopsDone()]; track loop) {
-        <app-picture class="well" [of]="task.produces" />
-      }
-      <span class="task-name">
-        @for (each of familiars.party(); track each.familiar.id) {
-          <app-picture
-            class="companion"
-            [of]="eggs.look(each.familiar.id)"
-            [title]="each.familiar.name"
-          />
-        }
-        {{ task.name }}
-        @if (game.loopsLeft(); as left) {
-          ({{ left | amount }} left)
-        } @else if (game.untilFull()) {
-          (until full)
-        }
-      </span>
-      <span class="task-reward">
-        {{ secondsLeft() }}s ·
-        @if (game.isFull(task.produces)) {
-          <span class="risky">{{ names[task.produces] }} full, still earning XP</span>
-        } @else if (game.lastResult(); as result) {
-          <span [class.risky]="result === 'failed'">{{ result }}</span>
-        } @else {
-          {{ names[task.produces] }}
-        }
-      </span>
-      <progress
-        aria-label="Active task progress"
-        [value]="game.taskElapsed()"
-        [max]="task.seconds"
-      ></progress>
-      <button type="button" (click)="game.toggleTask(task)">Stop</button>
-    } @else {
-      @let last = game.lastTask();
-      <span class="idle">
-        @if (last && game.isUnlocked(last) && !game.canStart(last)) {
-          {{ last.name }}: out of materials.
-        } @else {
-          No active task.
-        }
-      </span>
-      @if (last && game.canStart(last)) {
-        <button type="button" (click)="game.toggleTask(last)">{{ last.name }} again</button>
-      } @else if (activeTab() !== 'Gather') {
-        <button type="button" (click)="goGather()">Go to Gather</button>
-      }
-    }
-  </section>
+  <app-active-task />
   <app-side-task />
 </div>
 
@@ -217,7 +165,16 @@
     <app-sound-player />
   }
 }
-<app-tutorial />
+<!-- The bubbles that explain a screen on the first visits there. -->
+@defer (when view.hasTips()) {
+  @if (view.hasTips()) {
+    <app-tips />
+  }
+}
+<!-- The browser fetches the tutorial, with all its words, for the players who take it. -->
+@defer (when tutorial.isOffered() || tutorial.isOn()) {
+  <app-tutorial />
+}
 <app-floating-notes />
 <app-circle-drawing />
 <app-waking-scene />

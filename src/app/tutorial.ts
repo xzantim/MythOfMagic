@@ -1,18 +1,11 @@
-import { Component, DestroyRef, ElementRef, inject } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, inject } from '@angular/core';
+import { TUTORIAL_TEXTS } from './tutorial-texts.data';
 import { TutorialService } from './tutorial.service';
+import { addRing, findTarget, removeRing } from './tour-target';
 import { ViewState } from './view-state';
 
 /** How often to look where the target is. It can move, or only appear once a tab has opened. */
 const LOOK_MS = 200;
-
-/**
- * Finds what the card talks about. Phones have another button for some things, and then the page
- * has both and hides one, so this takes the first that the player can see.
- */
-function find(name: string): Element | null {
-  const all = [...document.querySelectorAll(`[data-tour="${name}"]`)];
-  return all.find((each) => each.getClientRects().length > 0) ?? all[0] ?? null;
-}
 
 /** The card of the tutorial. It also puts a ring around what the card talks about. */
 @Component({
@@ -47,6 +40,12 @@ function find(name: string): Element | null {
       display: grid;
       gap: 0.375rem;
     }
+    ul {
+      display: grid;
+      gap: 0.25rem;
+      margin: 0;
+      padding-left: 1.25rem;
+    }
     .top,
     .buttons {
       display: flex;
@@ -68,6 +67,8 @@ function find(name: string): Element | null {
     }
     .buttons button {
       flex: 1;
+      padding-inline: 0.5rem;
+      white-space: nowrap;
     }
     .now {
       color: var(--bonus);
@@ -110,8 +111,9 @@ function find(name: string): Element | null {
           enough, you’ll gather materials, make magic, build, craft and explore old ruins.
         </p>
         <p>
-          The tutorial introduces the story and shows you how everything works while you play. It
-          takes about 15 minutes, and you keep everything you make.
+          The tutorial shows you how everything works while you play. It has
+          {{ tutorial.parts.length }} short parts, about 20 minutes in all, and you can take a break
+          after each one.
         </p>
         <p>You can also skip it, and start it later from Settings.</p>
         <div class="buttons">
@@ -122,7 +124,7 @@ function find(name: string): Element | null {
     } @else if (tutorial.isOn() && view.tutorialHidden()) {
       <section class="small" aria-label="Tutorial">
         <button type="button" (click)="view.tutorialHidden.set(false)">
-          Tutorial: {{ tutorial.step().title }}
+          Tutorial: {{ tutorial.indexInPart() === 0 ? tutorial.part().name : text().title }}
         </button>
       </section>
     } @else if (tutorial.isOn()) {
@@ -130,14 +132,24 @@ function find(name: string): Element | null {
       @let advice = tutorial.advice();
       <section aria-label="Tutorial">
         <div class="top">
-          <span>Tutorial, {{ tutorial.index() + 1 }} of {{ tutorial.count }}</span>
+          <span>
+            Part {{ tutorial.partIndex() + 1 }} of {{ tutorial.parts.length }}, step
+            {{ tutorial.indexInPart() + 1 }} of {{ tutorial.part().steps.length }}
+          </span>
           <button type="button" (click)="view.tutorialHidden.set(true)">Hide</button>
           <button type="button" (click)="tutorial.stop()">Skip all</button>
         </div>
         <div aria-live="polite">
-          <h2>{{ step.title }}</h2>
-          @for (paragraph of step.text; track paragraph) {
+          <h2>{{ text().title }}</h2>
+          @for (paragraph of text().text; track paragraph) {
             <p>{{ paragraph }}</p>
+          }
+          @if (text().ideas; as ideas) {
+            <ul>
+              @for (idea of ideas; track idea) {
+                <li>{{ idea }}</li>
+              }
+            </ul>
           }
         </div>
         @if (advice?.text) {
@@ -156,13 +168,18 @@ function find(name: string): Element | null {
           @if (tutorial.index() > 0) {
             <button type="button" (click)="tutorial.back()">Back</button>
           }
+          @if (step.isRest) {
+            <button type="button" (click)="tutorial.takeBreak()">Take a break</button>
+          }
           <button type="button" [class.special]="tutorial.isDone()" (click)="tutorial.next()">
             {{
               tutorial.index() === tutorial.count - 1
                 ? 'Finish'
-                : tutorial.isDone()
-                  ? 'Next'
-                  : 'Skip this step'
+                : step.isRest
+                  ? 'Carry on'
+                  : tutorial.isDone()
+                    ? 'Next'
+                    : 'Skip this step'
             }}
           </button>
         </div>
@@ -173,6 +190,7 @@ function find(name: string): Element | null {
 export class Tutorial {
   protected readonly tutorial = inject(TutorialService);
   protected readonly view = inject(ViewState);
+  protected readonly text = computed(() => TUTORIAL_TEXTS[this.tutorial.step().id]);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private target: Element | null = null;
   private wasShown = false;
@@ -202,14 +220,14 @@ export class Tutorial {
 
     const name =
       this.tutorial.isOn() && !this.view.tutorialHidden() && this.tutorial.advice()?.target;
-    this.mark(name ? find(name) : null);
+    this.mark(name ? findTarget(name) : null);
   }
 
-  /** Puts the ring around an element, and takes it off the last one. The ring is in styles.css. */
+  /** Puts the ring around an element, and takes it off the last one. */
   private mark(target: Element | null): void {
     if (target === this.target) return;
-    this.target?.removeAttribute('data-tour-now');
-    target?.setAttribute('data-tour-now', '');
+    removeRing(this.target);
+    addRing(target);
     this.target = target;
     // The bar at the top and the tabs are always in view.
     if (target?.closest('.top-bar')) return;

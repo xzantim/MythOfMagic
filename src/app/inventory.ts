@@ -47,35 +47,40 @@ const GROUPS = [...FAMILIES, { id: 'rare' as const, name: 'Rare' }].map(({ id, n
         (click)="examine.show(mana)"
       >
         <app-picture of="mana" />
-        <span>Mana</span>
-        <strong>{{ floor(game.amounts().mana) | amount }}</strong>
-        <span class="cap">/ {{ game.caps().mana | amount }}</span>
-        @if (game.isFull('mana')) {
-          <span class="risky">Full</span>
-        } @else {
-          <span class="cap">+{{ game.rate('mana') | amount }}/s</span>
-        }
+        <span class="have">
+          <strong>{{ floor(game.amounts().mana) | amount }}</strong>
+          <span class="cap"> / {{ game.caps().mana | amount }}</span>
+        </span>
+        <span class="rate">
+          Mana
+          @if (game.isFull('mana')) {
+            <span class="risky">full</span>
+          } @else {
+            +{{ game.rate('mana') | amount }}/s
+          }
+        </span>
         <progress
           aria-label="Storage for Mana"
           [value]="game.amounts().mana"
           [max]="game.caps().mana"
         ></progress>
       </button>
+      <!-- With four of them there's only room for the pictures, so the open list says its name. -->
       <div class="groups" role="group" aria-label="Kinds of materials">
         @for (group of groups(); track group.id) {
           <button
             type="button"
             [class.active]="group.id === view.openGroup()"
             [attr.aria-expanded]="group.id === view.openGroup()"
+            [title]="group.name"
             [appFlash]="group.ids"
             (click)="toggle(group.id)"
           >
             <app-picture [of]="group.id" />
             <span class="name">
               {{ group.name }}
-              <span aria-hidden="true">{{ group.id === view.openGroup() ? '▴' : '▾' }}</span>
             </span>
-            <span [class.risky]="group.full">
+            <span class="total" [class.risky]="group.full">
               {{ group.total | amount }}
               @if (group.full) {
                 <span class="full"> (full)</span>
@@ -86,15 +91,19 @@ const GROUPS = [...FAMILIES, { id: 'rare' as const, name: 'Rare' }].map(({ id, n
       </div>
       @if (openGroup(); as group) {
         <div class="open">
-          <p class="tip">Tap anything here to see what it’s for.</p>
+          <p class="tip">
+            <strong>{{ group.name }}.</strong> Tap anything to see what it’s for.
+          </p>
           @for (resource of group.resources; track resource.id) {
             <app-resource-line [resource]="resource" [appFlash]="[resource.id]" />
           }
         </div>
       }
     } @else {
-      <h2>Inventory</h2>
-      <p class="tip">Click anything here to see what it’s for.</p>
+      <div class="top">
+        <h2>Inventory</h2>
+        <p class="tip">Click to see what it’s for.</p>
+      </div>
       <app-resource-line [resource]="mana" [appFlash]="['mana']" />
       @for (group of groups(); track group.id) {
         <details open>

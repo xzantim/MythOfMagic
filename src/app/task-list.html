@@ -3,7 +3,7 @@
 }
 
 @let current = progress();
-<div class="skill">
+<div class="skill" data-tour="skill">
   <app-picture class="well" [of]="skill().id" />
   <div>
     <h2>
@@ -13,11 +13,7 @@
       @if (current.xpNeeded; as needed) {
         {{ floor(current.xpIntoLevel) | amount }} / {{ needed | amount }} XP
       } @else {
-        {{
-          game.moreSeals()
-            ? 'Level limit reached. Open the next seal to go higher'
-            : 'Highest level'
-        }}
+        {{ game.moreSeals() ? 'Highest level before the next seal' : 'Highest level' }}
       }
     </span>
   </div>

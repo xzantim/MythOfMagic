@@ -45,7 +45,7 @@ describe('Coming back every day', () => {
     expect(visits.bonus()).toBe(0);
     expect(game.awayReport()).toBeNull();
     expect(TestBed.inject(CelebrationService).shown()).toEqual([]);
-    vi.advanceTimersByTime(3_600_000);
+    vi.advanceTimersByTime(600_000);
     comeBackAfter(0);
     expect(visits.streak()).toBe(1);
   });

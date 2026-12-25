@@ -2,7 +2,7 @@ import { Injectable, computed, effect, inject, untracked } from '@angular/core';
 import { GameService } from './game.service';
 import { GardenService } from './garden.service';
 import { TotalsService } from './totals.service';
-import { Advice, Place, TUTORIAL } from './tutorial.data';
+import { Advice, Place, TUTORIAL, TUTORIAL_PARTS, TutorialPart } from './tutorial.data';
 import { ViewState } from './view-state';
 
 /** What the buttons are called that lead to a place, by the value that they choose. */
@@ -14,15 +14,13 @@ const AREA_NAMES: Record<string, string> = {
   wood: 'Wood',
   metals: 'Metals',
   garden: 'Gardens',
-  crafting: 'Crafting',
-  make: 'Make',
+  camp: 'Camps',
+  stores: 'Stores',
+  refine: 'Refine',
   chapters: 'Story',
+  rewrite: 'Rewrite',
   gather: 'Gather',
-  dig: 'Dig',
-  site: 'Site',
   quests: 'Quests',
-  guilds: 'Guilds',
-  dreams: 'Dreams',
 };
 
 /** Leads a new player through the game. ViewState remembers how far they are. */
@@ -46,6 +44,14 @@ export class TutorialService {
     () => this.view.tutorial() === 'new' && this.totals().bought + this.totals().crafted === 0,
   );
   readonly step = computed(() => TUTORIAL[this.index()]);
+  readonly parts = TUTORIAL_PARTS;
+  /** The number of the part that the player is in, from 0. */
+  readonly partIndex = computed(() =>
+    TUTORIAL_PARTS.findIndex(({ steps }) => steps.includes(this.step())),
+  );
+  readonly part = computed(() => TUTORIAL_PARTS[this.partIndex()]);
+  /** Which step of the part this is, from 0. */
+  readonly indexInPart = computed(() => this.part().steps.indexOf(this.step()));
   readonly isDone = computed(() => this.step().isDone?.(this.game) ?? true);
 
   /** What to do now, or null if this step is done. */
@@ -58,18 +64,20 @@ export class TutorialService {
 
   constructor() {
     // Goes on by itself when the player does what a step asks. If it was done already, such as in
-    // a tutorial that the player opened again, it waits for the Next button.
+    // a tutorial that the player opened again, it waits for the Next button. It also waits while the
+    // card is hidden, so that the player doesn't miss what the next steps say.
     let last = { step: '', done: true };
     effect(() => {
       const now = { step: this.step().id, done: this.isDone() };
-      const finished = this.isOn() && now.step === last.step && now.done && !last.done;
+      const isOpen = this.isOn() && !this.view.tutorialHidden();
+      const finished = isOpen && now.step === last.step && now.done && !last.done;
       last = now;
       if (finished) untracked(() => this.next());
     });
   }
 
-  start(): void {
-    this.view.tutorialStep.set(TUTORIAL[0].id);
+  start(part: TutorialPart = TUTORIAL_PARTS[0]): void {
+    this.view.tutorialStep.set(part.steps[0].id);
     this.view.tutorialHidden.set(false);
     this.view.tutorial.set('on');
   }
@@ -87,6 +95,12 @@ export class TutorialService {
     const next = TUTORIAL.at(this.index() + 1);
     if (next) this.view.tutorialStep.set(next.id);
     else this.stop();
+  }
+
+  /** Folds the card away at the end of a part. It opens again at the start of the next one. */
+  takeBreak(): void {
+    this.next();
+    this.view.tutorialHidden.set(true);
   }
 
   back(): void {

@@ -154,7 +154,7 @@ interface PartLine {
   template: `
     <h2>Guilds</h2>
     @if (!planner.isOpen()) {
-      <p class="hint">
+      <p class="hint" data-tour="guilds-closed">
         The guilds haven’t heard about you yet. They will once your seven skills have
         {{ firstLevel }} levels between them. You have {{ planner.totalLevel() }}.
       </p>
@@ -242,7 +242,7 @@ interface PartLine {
             the myth, you can join any of the five guilds, this one too.
           </p>
         }
-        <h3>Ask {{ guild.speaker }} about…</h3>
+        <h3 data-tour="guild-ask">Ask {{ guild.speaker }} about…</h3>
         @for (topic of answers(); track topic.id) {
           <app-lost-text [text]="topic" />
         }
@@ -254,7 +254,7 @@ interface PartLine {
             for lost texts in the ruins.
           </p>
         }
-        <h3>{{ guild.name }}, part by part</h3>
+        <h3 data-tour="guild-parts">{{ guild.name }}, part by part</h3>
         <ol>
           @for (line of linesOf(guild); track line.title) {
             <li [class.later]="line.state === 'later'">
@@ -295,7 +295,7 @@ interface PartLine {
                 </div>
               </div>
               <blockquote>“{{ textsOf(guild).invitation }}”</blockquote>
-              <p>{{ guild.focus }}.</p>
+              <p data-tour="guild-focus">{{ guild.focus }}.</p>
               <div class="gives">
                 <span class="caption">Title: {{ titleOf(guild).name }}</span>
                 <span>{{ titleOf(guild).rewardText }}</span>
@@ -304,7 +304,7 @@ interface PartLine {
                 }
               </div>
               <details>
-                <summary>
+                <summary data-tour="guild-bonuses">
                   Bonuses from the {{ parts }} parts ({{ earnedBy(guild) }} of
                   {{ parts * mostTimes }} earned)
                 </summary>
@@ -326,7 +326,9 @@ interface PartLine {
                   </button>
                   <button type="button" (click)="joining.set(null)">Not yet</button>
                 } @else {
-                  <button type="button" (click)="joining.set(guild.id)">Join</button>
+                  <button type="button" data-tour="guild-join" (click)="joining.set(guild.id)">
+                    Join
+                  </button>
                 }
               </div>
             </article>

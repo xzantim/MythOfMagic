@@ -10,7 +10,7 @@ import { WispService } from './wisp.service';
 const GIFT_MS = 3_000;
 
 /** What a wisp must never cover: the bars of the page and the card of the tutorial. */
-const BARS = 'header, .top-bar, nav, footer, app-tutorial section';
+const BARS = 'header, .top-bar, nav, footer, app-tutorial section, app-tips section';
 /** What it only covers if there is no other room. Cards are so big that most of one stays free. */
 const CONTROLS = ':is(button, a, input, select, summary):not(app-wandering-wisp *)';
 

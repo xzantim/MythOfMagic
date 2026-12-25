@@ -12,6 +12,7 @@ import {
   effectText,
   plantText,
 } from './garden.data';
+import { About } from './about';
 import { PLANT_TEXTS, SPROUT, plantDrawing } from './garden-texts.data';
 import { GardenService } from './garden.service';
 import { combineEffects } from './paths.data';
@@ -20,7 +21,7 @@ import { TimePipe, formatTime } from './time.pipe';
 
 /** The Garden area of the Gather tab: the plots, what stands on them and the seed book. */
 @Component({
-  imports: [PercentPipe, PictureComponent, TimePipe],
+  imports: [About, PercentPipe, PictureComponent, TimePipe],
   selector: 'app-garden-bed',
   styles: `
     .plots {
@@ -142,103 +143,112 @@ import { TimePipe, formatTime } from './time.pipe';
   `,
   template: `
     <h2>Your garden: {{ garden.crosses() }} of {{ all }} crosses</h2>
-    <p class="hint">
+    <app-about topic="garden">
       Every plant gives a bonus once it’s fully grown. Two different plants next to an empty plot
       can cross, and then something new comes up there. Corners count as next to each other.
-    </p>
-    <label>
-      Tap an empty plot to plant
-      <select #seeds (change)="choose(seeds.value)">
-        @for (plant of garden.known(); track plant.id) {
-          <option [value]="plant.id" [selected]="plant.id === seed()">
-            {{ plant.name }}{{ standing(plant.id) }}
-          </option>
+    </app-about>
+    <div class="halves">
+      <div>
+        <label>
+          Tap an empty plot to plant
+          <select #seeds (change)="choose(seeds.value)">
+            @for (plant of garden.known(); track plant.id) {
+              <option [value]="plant.id" [selected]="plant.id === seed()">
+                {{ plant.name }}{{ standing(plant.id) }}
+              </option>
+            }
+          </select>
+        </label>
+        @if (seed(); as id) {
+          <p class="hint">{{ gives(id) }}</p>
         }
-      </select>
-    </label>
-    @if (seed(); as id) {
-      <p class="hint">{{ gives(id) }}</p>
-    }
 
-    <div class="plots" [style.--size]="garden.size()">
-      @for (plot of garden.open(); track plot) {
-        @let content = garden.plots()[plot];
-        @let isRipe = garden.isRipe(plot);
-        <button
-          type="button"
-          class="plot"
-          [class.active]="plot === chosen()"
-          [class.family]="isRipe && garden.factorAt(plot) > 1"
-          [attr.aria-label]="label(plot)"
-          (click)="tap(plot)"
-        >
-          @if (content && isRipe) {
-            <app-picture [of]="draw(content.plant)" />
-          } @else if (content) {
-            <app-picture class="young" [of]="sprout" />
-            <progress [value]="grown(plot)"></progress>
-          } @else if (garden.promising().includes(plot)) {
-            <span class="maybe">?</span>
-          }
-        </button>
-      }
-    </div>
-
-    @if (chosen() !== null) {
-      @let plot = chosen()!;
-      @let plant = plantOn(plot);
-      <div class="panel" aria-live="polite">
-        @if (moving()) {
-          <p>Tap the plot to move it to. If something is growing there, the two change places.</p>
-          <div class="buttons">
-            <button type="button" (click)="moving.set(false)">Leave it here</button>
-          </div>
-        } @else {
-          <div class="who">
-            <app-picture class="well" [of]="garden.isRipe(plot) ? draw(plant.id) : sprout" />
-            <div>
-              <h3>{{ garden.isKnown(plant.id) ? plant.name : 'Something new' }}</h3>
-              @if (garden.isRipe(plot)) {
-                <p class="bonus">{{ worth(plot) }}</p>
-              } @else {
-                <p>Fully grown in {{ garden.secondsLeft(plot) | time }}</p>
+        <div class="plots" [style.--size]="garden.size()">
+          @for (plot of garden.open(); track plot) {
+            @let content = garden.plots()[plot];
+            @let isRipe = garden.isRipe(plot);
+            <button
+              type="button"
+              class="plot"
+              [class.active]="plot === chosen()"
+              [class.family]="isRipe && garden.factorAt(plot) > 1"
+              [attr.aria-label]="label(plot)"
+              (click)="tap(plot)"
+            >
+              @if (content && isRipe) {
+                <app-picture [of]="draw(content.plant)" />
+              } @else if (content) {
+                <app-picture class="young" [of]="sprout" />
+                <progress [value]="grown(plot)"></progress>
+              } @else if (garden.promising().includes(plot)) {
+                <span class="maybe">?</span>
               }
-            </div>
-          </div>
-          @if (!garden.isKnown(plant.id)) {
-            <p>You didn’t plant this. You’ll see what it is when it’s fully grown.</p>
+            </button>
           }
-          <div class="buttons">
-            <button type="button" (click)="moving.set(true)">Move</button>
-            <button type="button" class="risky" (click)="digUp(plot)">Dig up</button>
+        </div>
+      </div>
+      <div>
+        @if (chosen() !== null) {
+          @let plot = chosen()!;
+          @let plant = plantOn(plot);
+          <div class="panel" aria-live="polite">
+            @if (moving()) {
+              <p>
+                Tap the plot to move it to. If something is growing there, the two change places.
+              </p>
+              <div class="buttons">
+                <button type="button" (click)="moving.set(false)">Leave it here</button>
+              </div>
+            } @else {
+              <div class="who">
+                <app-picture class="well" [of]="garden.isRipe(plot) ? draw(plant.id) : sprout" />
+                <div>
+                  <h3>{{ garden.isKnown(plant.id) ? plant.name : 'Something new' }}</h3>
+                  @if (garden.isRipe(plot)) {
+                    <p class="bonus">{{ worth(plot) }}</p>
+                  } @else {
+                    <p>Fully grown in {{ garden.secondsLeft(plot) | time }}</p>
+                  }
+                </div>
+              </div>
+              @if (!garden.isKnown(plant.id)) {
+                <p>You didn’t plant this. You’ll see what it is when it’s fully grown.</p>
+              }
+              <div class="buttons">
+                <button type="button" (click)="moving.set(true)">Move</button>
+                <button type="button" class="risky" (click)="digUp(plot)">Dig up</button>
+              </div>
+            }
+          </div>
+        } @else if (garden.promising().length > 0) {
+          <p class="hint">
+            Something new could come up where you see a question mark. Give it time.
+          </p>
+        }
+
+        @if (garden.working().length > 0) {
+          <div class="panel">
+            <p class="gives">
+              <span class="caption">Your garden gives</span>
+              @for (total of totals(); track total) {
+                <span>{{ total }}</span>
+              }
+            </p>
           </div>
         }
-      </div>
-    } @else if (garden.promising().length > 0) {
-      <p class="hint">Something new could come up where you see a question mark. Give it time.</p>
-    }
-
-    @if (garden.working().length > 0) {
-      <div class="panel">
-        <p class="gives">
-          <span class="caption">Your garden gives</span>
-          @for (total of totals(); track total) {
-            <span>{{ total }}</span>
-          }
+        <p class="hint">
+          Nothing withers, and your garden stays when you rewrite the myth. Only one of each kind of
+          plant gives its bonus. You get {{ more | percent }} more from a plant next to one of its
+          parents, or next to one that came from it.
         </p>
+        @if (garden.nextSize(); as next) {
+          <p class="hint">
+            With {{ next.crosses }} crosses, your garden grows to {{ next.size }} by
+            {{ next.size }} plots.
+          </p>
+        }
       </div>
-    }
-    <p class="hint">
-      Nothing withers, and your garden stays when you rewrite the myth. Only one of each kind of
-      plant gives its bonus. You get {{ more | percent }} more from a plant next to one of its
-      parents, or next to one that came from it.
-    </p>
-    @if (garden.nextSize(); as next) {
-      <p class="hint">
-        With {{ next.crosses }} crosses, your garden grows to {{ next.size }} by
-        {{ next.size }} plots.
-      </p>
-    }
+    </div>
 
     <h2>Seed book: {{ garden.known().length }} of {{ total }} plants</h2>
     @if (garden.known().length - garden.crosses() < seedCount) {

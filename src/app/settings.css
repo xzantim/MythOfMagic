@@ -9,6 +9,25 @@ section {
   box-shadow: var(--lift);
 }
 
+/* Two columns next to each other where there is room, with every box in one piece. */
+@media (min-width: 1200px) {
+  :host {
+    display: block;
+    max-width: 76rem;
+    columns: 2;
+    column-gap: 0.75rem;
+  }
+
+  section {
+    break-inside: avoid;
+  }
+}
+
+/* A message that isn't there yet takes no room. */
+p:empty {
+  margin: 0;
+}
+
 h2 {
   margin-bottom: 0.375rem;
 }
@@ -41,4 +60,7 @@ p {
 /* Something else can follow a switch in the same section. */
 app-switch:not(:last-child) {
   margin-bottom: 0.75rem;
+}
+.buttons + p {
+  margin-top: 0.75rem;
 }

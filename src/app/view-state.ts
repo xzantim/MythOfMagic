@@ -1,4 +1,4 @@
-import { Injectable, Signal, WritableSignal, effect, signal } from '@angular/core';
+import { Injectable, computed, Signal, WritableSignal, effect, signal } from '@angular/core';
 import { FAMILIARS, FamiliarId } from './familiars.data';
 import { BuildingLineId, FamilyId, PotionId } from './game.data';
 import { POTIONS } from './potions.data';
@@ -30,6 +30,16 @@ export type QueueLoops = '10' | '100' | '1000' | 'full' | 'all';
 export type InventoryGroup = FamilyId | 'rare';
 /** 'new' means that the player hasn't said yet whether they want it. */
 export type TutorialChoice = 'new' | 'on' | 'off';
+/** The screens that have tips of their own, in tips.data.ts. */
+export const GUIDE_NAMES = {
+  equipment: 'Equipment',
+  archaeology: 'Archaeology',
+  guilds: 'Guilds',
+};
+export type GuideId = keyof typeof GUIDE_NAMES;
+export const GUIDE_IDS = Object.keys(GUIDE_NAMES) as GuideId[];
+/** 'new' means that the player hasn't been at that screen yet. */
+export type GuideChoice = 'new' | 'on' | 'off';
 /** Who comes along to a dig: always the companion, one familiar in particular, or nobody. */
 export type DigHelper = FamiliarId | 'companion' | 'none';
 
@@ -135,6 +145,9 @@ export class ViewState {
   /** Whether Processing explains the skills that use materials up. */
   readonly showHelp = this.remember('showHelp', [true, false]);
 
+  /** The explanations that the player has seen, so that they start folded. See About. */
+  readonly seen = this.rememberList('seen');
+
   /** Which good news pops up on the screen. */
   readonly celebrations = this.remember<CelebrationChoice>('celebrations', ['all', 'big', 'off']);
   /** Whether buttons and the inventory light up when something is used, bought or made. */
@@ -162,6 +175,17 @@ export class ViewState {
   /** Whether the tutorial is folded into a small button. */
   readonly tutorialHidden = this.remember('tutorialHidden', [false, true]);
 
+  /** Whether each screen still shows its tips. */
+  readonly guides: Record<GuideId, WritableSignal<GuideChoice>> = {
+    archaeology: this.remember('guide.archaeology', ['new', 'on', 'off']),
+    equipment: this.remember('guide.equipment', ['new', 'on', 'off']),
+    guilds: this.remember('guide.guilds', ['new', 'on', 'off']),
+  };
+  /** The tips that the player has read. */
+  readonly seenTips = this.rememberList('seenTips');
+  /** Whether there's a screen that may have something to explain. */
+  readonly hasTips = computed(() => GUIDE_IDS.some((id) => this.guides[id]() !== 'off'));
+
   constructor() {
     // An effect runs again whenever a signal that it reads changes, so this saves every change.
     effect(() => {
@@ -174,12 +198,46 @@ export class ViewState {
     });
   }
 
+  markSeen(topic: string): void {
+    if (!this.seen().includes(topic)) this.seen.update((topics) => [...topics, topic]);
+  }
+
   /** Makes a signal that starts with the saved value, or with the first one that is allowed. */
   private remember<T>(name: string, allowed: readonly T[]): WritableSignal<T> {
     const saved = this.saved[name] as T;
     const value = signal(allowed.includes(saved) ? saved : allowed[0]);
     this.remembered[name] = value;
     return value;
+  }
+
+  /** The same for a list of ids, which starts empty. */
+  private rememberList(name: string): WritableSignal<string[]> {
+    const saved = this.saved[name];
+    const value = signal<string[]>(Array.isArray(saved) ? saved.map(String) : []);
+    this.remembered[name] = value;
+    return value;
+  }
+
+  /** Forgets all tips and explanations, for a new game. */
+  resetTips(): void {
+    this.seen.set([]);
+    this.seenTips.set([]);
+    for (const id of GUIDE_IDS) this.guides[id].set('new');
+  }
+
+  /** Goes to a screen and shows its tips from the first one. */
+  showTips(guide: GuideId): void {
+    this.seenTips.update((seen) => seen.filter((id) => !id.startsWith(`${guide}.`)));
+    this.guides[guide].set('on');
+    if (guide === 'equipment') {
+      this.equipmentArea.set('equipment');
+      this.craftingArea.set('make');
+      this.activeTab.set('Equipment');
+      return;
+    }
+    this.exploreArea.set(guide === 'guilds' ? 'guilds' : 'dig');
+    this.digArea.set('site');
+    this.activeTab.set('Explore');
   }
 }
 

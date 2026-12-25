@@ -40,7 +40,7 @@ import { MATERIALS, MasteryService } from './mastery.service';
     }
   `,
   template: `
-    <details>
+    <details data-tour="mastery">
       <summary>
         Mastery: {{ mastery.total() | number }} of {{ materials * max | number }} levels{{
           bonuses()

@@ -95,8 +95,12 @@ export class QuestPlanner {
   /** The quests that were ready the last time, so that each one makes the news once. */
   private toldOf: string[] | null = null;
 
-  /** People come with quests once the player has made something, or been seen digging. */
+  /** People come with quests once the player has a building or an item, or was seen digging. */
   readonly isOpen = computed(() => {
+    const owned = this.game.owned();
+    if (this.game.buildingLines.some(({ tiers }) => tiers.some(({ id }) => owned[id] > 0))) {
+      return true;
+    }
     const { crafted, dug, rewritten } = this.totals.totals();
     return crafted > 0 || dug > 0 || rewritten > 0;
   });

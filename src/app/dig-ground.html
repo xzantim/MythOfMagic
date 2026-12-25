@@ -4,6 +4,7 @@
     <button
       type="button"
       class="tile"
+      [attr.data-tour]="'tile.' + tile.index"
       [class]="'look' + ((tile.index * 7) % 5)"
       [class.slab]="tile.slab"
       [class.known]="tile.known"

@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { About } from './about';
 import { AmountPipe } from './amount.pipe';
 import { ArchaeologyService } from './archaeology.service';
 import { CharacterService, percentText } from './character.service';
@@ -14,7 +15,7 @@ import { PictureComponent } from './picture';
 
 /** The Character screen: levels, equipment, every bonus with its sources, and what the player owns. */
 @Component({
-  imports: [AmountPipe, CollectionBook, PictureComponent, Switch, VisitWeek],
+  imports: [About, AmountPipe, CollectionBook, PictureComponent, Switch, VisitWeek],
   selector: 'app-character',
   styleUrl: './character.css',
   templateUrl: './character.html',

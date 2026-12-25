@@ -79,6 +79,7 @@ import {
   RitualId,
 } from './rituals.data';
 import { StoryService } from './story.service';
+import { TELLINGS, TELLINGS_AT_ONCE, TELLING_LEVEL } from './tellings.data';
 import { TitleService } from './title.service';
 import { VisitService } from './visit.service';
 import { TotalsService } from './totals.service';
@@ -99,6 +100,10 @@ export interface PrestigeData {
   pathsDone: PathId[];
   maker: MakerId | null;
   makersDone: MakerId[];
+  /** The one of Linnet's tellings that this run is, or null. */
+  telling: string | null;
+  tellingsDone: string[];
+  tellingsSeen: number;
   challenge: ChallengeId | null;
   challengeProgress: ChallengeRanks;
   /** The rank that this run is trying, if it has a challenge. */
@@ -292,6 +297,27 @@ export class PrestigeService {
   /** The ones that the player knows something about, from the ruins. */
   readonly knownMakers = computed(() =>
     MAKERS.filter(({ ruin }) => this.lore.from(ruin).length > 0),
+  );
+  /** The one of Linnet's tellings that this run is, if any. */
+  readonly telling = signal<string | null>(null);
+  readonly currentTelling = computed(
+    () => TELLINGS.find(({ id }) => id === this.telling()) ?? null,
+  );
+  /** The ones that the player has finished. Each is a page of Linnet's book. */
+  readonly tellingsDone = signal<string[]>([]);
+  /** How many tellings the player can choose from, with the ones that they have finished. */
+  readonly tellingsOpen = computed(() => {
+    if (!this.waking.woken()) return 0;
+    const done = this.tellingsDone();
+    // The first that isn't finished decides which part of the book the player is in.
+    const next = TELLINGS.findIndex(({ id }) => !done.includes(id));
+    if (next === -1) return TELLINGS.length;
+    return (Math.floor(next / TELLINGS_AT_ONCE) + 1) * TELLINGS_AT_ONCE;
+  });
+  /** How many pages there were when the player last looked, plus one for having looked at all. */
+  readonly tellingsSeen = signal(0);
+  readonly hasNewPages = computed(
+    () => this.waking.woken() && this.tellingsDone().length + 1 > this.tellingsSeen(),
   );
   /** Whether it's the good part of the hour in Aldous Finch's telling. */
   readonly isGoodTime = computed(
@@ -522,6 +548,31 @@ export class PrestigeService {
       this.makersDone.update((done) => [...done, maker]);
     }
     this.pickMaker(null);
+    const telling = this.telling();
+    if (telling && lowestLevel >= TELLING_LEVEL && !this.tellingsDone().includes(telling)) {
+      this.tellingsDone.update((done) => [...done, telling]);
+    }
+    this.telling.set(null);
+  }
+
+  /** Remembers that the player has looked at Linnet's book. */
+  seePages(): void {
+    this.tellingsSeen.set(this.tellingsDone().length + 1);
+  }
+
+  /**
+   * Makes the run that is about to start one of Linnet's tellings. It brings its own path, challenge
+   * and maker, which don't go together otherwise. They count as usual at the end of the run.
+   */
+  pickTelling(id: string): void {
+    const telling = TELLINGS.slice(0, this.tellingsOpen()).find((each) => each.id === id);
+    if (!telling) return;
+    this.telling.set(telling.id);
+    this.path.set(telling.path);
+    this.maker.set(telling.maker);
+    this.familiars.resting.set(telling.maker === 'beekeeper');
+    this.challenge.set(telling.challenge);
+    this.challengeRank.set(telling.rank);
   }
 
   /** Sets whose way the run that is about to start goes. It can't have a challenge as well. */
@@ -732,6 +783,9 @@ export class PrestigeService {
       pathsDone: this.pathsDone(),
       maker: this.maker(),
       makersDone: this.makersDone(),
+      telling: this.telling(),
+      tellingsDone: this.tellingsDone(),
+      tellingsSeen: this.tellingsSeen(),
       challenge: this.challenge(),
       challengeProgress: this.challenges.ranks(),
       challengeRank: this.challengeRank(),
@@ -769,6 +823,9 @@ export class PrestigeService {
     this.maker.set(MAKERS.find(({ id }) => id === saved?.maker)?.id ?? null);
     this.familiars.resting.set(this.maker() === 'beekeeper');
     this.makersDone.set(readIds(MAKERS, saved?.makersDone));
+    this.telling.set(TELLINGS.find(({ id }) => id === saved?.telling)?.id ?? null);
+    this.tellingsDone.set(readIds(TELLINGS, saved?.tellingsDone));
+    this.tellingsSeen.set(readCount(saved?.tellingsSeen, TELLINGS.length + 1));
     this.challenge.set(CHALLENGES.find(({ id }) => id === saved?.challenge)?.id ?? null);
     this.challenges.load(saved);
     const challenge = this.challenge();

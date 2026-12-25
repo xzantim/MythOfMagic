@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { formatAmount } from './amount.pipe';
 import { GameService } from './game.service';
+import { PrestigeService } from './prestige.service';
 import { ViewState } from './view-state';
 import { CIRCLES, GIFTS, WAKING_COST, WAKING_LEVEL } from './waking.data';
 import { WakingCircles } from './waking-circles';
@@ -70,6 +71,7 @@ import { WakingService } from './waking.service';
 export class WakingSummary {
   private readonly game = inject(GameService);
   private readonly waking = inject(WakingService);
+  private readonly prestige = inject(PrestigeService);
   protected readonly view = inject(ViewState);
 
   protected readonly heading = computed(() => {
@@ -103,7 +105,11 @@ export class WakingSummary {
       };
     }
     if (this.waking.woken()) {
-      return { text: 'All nine valleys are up. The story goes on, if you do.', have: 0, need: 0 };
+      const hasPages = this.prestige.tellingsDone().length > 0;
+      const text = hasPages
+        ? 'All nine valleys are up. The story goes on, if you do.'
+        : 'All nine valleys are up. Linnet has begun to tell the Myth her own way: see Linnet, above.';
+      return { text, have: 0, need: 0 };
     }
     return {
       text: this.game.canWake()

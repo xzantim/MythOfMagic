@@ -5,6 +5,7 @@ import { CHAPTERS, PROLOGUE } from './story.data';
 import { DeedList } from './deed-list';
 import { FolioIndex } from './folio-index';
 import { GameService } from './game.service';
+import { LinnetBook } from './linnet-book';
 import { LoreService } from './lore.service';
 import { LostTexts } from './lost-texts';
 import { PrestigeService } from './prestige.service';
@@ -34,6 +35,7 @@ const PROLOGUE_NAME = 'The book in the crate';
     ChapterPainting,
     DeedList,
     FolioIndex,
+    LinnetBook,
     LostTexts,
     Rewrite,
     SecretList,
@@ -112,12 +114,20 @@ const PROLOGUE_NAME = 'The book in the crate';
     <app-switch
       areas
       data-tour="story-areas"
-      label="The story, the Waking, lost texts, secrets, deeds, titles, rewriting, the Index or studies"
+      label="The story, the Waking, Linnet’s book, lost texts, secrets, deeds, titles, rewriting, the Index or studies"
       [options]="areas()"
       [(value)]="view.storyArea"
     />
     @if (view.storyArea() === 'waking') {
       <app-waking-panel />
+    } @else if (view.storyArea() === 'linnet') {
+      @defer (on immediate) {
+        <app-linnet-book />
+      } @placeholder {
+        <p class="hint">Linnet is looking for her pencil.</p>
+      } @error {
+        <p class="hint">Linnet has lent her book to somebody. Reload the page and try again.</p>
+      }
     } @else if (view.storyArea() === 'lore') {
       <app-lost-texts />
     } @else if (view.storyArea() === 'secrets') {
@@ -208,6 +218,9 @@ export class Story {
   protected readonly areas = computed<{ id: StoryArea; name: string }[]>(() => [
     { id: 'chapters', name: this.story.hasNew() ? 'Story •' : 'Story' },
     { id: 'waking', name: this.game.canDraw() || this.game.canWake() ? 'Waking •' : 'Waking' },
+    ...(this.prestige.tellingsOpen() > 0
+      ? [{ id: 'linnet' as const, name: this.prestige.hasNewPages() ? 'Linnet •' : 'Linnet' }]
+      : []),
     ...(this.lore.count() > 0
       ? [{ id: 'lore' as const, name: this.lore.hasNew() ? 'Lost texts •' : 'Lost texts' }]
       : []),

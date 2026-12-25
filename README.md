@@ -76,6 +76,16 @@ Good places to start:
 - `story.data.ts` has the chapters. It gives the ending away.
 - `src/styles.css` has the colours and everything that all screens share.
 
+## Feedback from testers
+
+The **Feedback** button sends a note to the maker of the game by email, through
+[Web3Forms](https://web3forms.com). If you publish a copy of your own, put your own access key in
+`tester-note.service.ts`, or your players’ notes will come here.
+
+A tester can add their save to a note. It’s the long text after “Save”, which starts with `packed:`.
+Put it in a `.txt` file and choose **Load a backup** under **Settings**. That replaces your own game,
+so make a backup first.
+
 ## How a change goes live
 
 [`deploy.yml`](.github/workflows/deploy.yml) tells GitHub what to do:

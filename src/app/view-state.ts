@@ -74,6 +74,8 @@ export class ViewState {
   private readonly remembered: Record<string, Signal<unknown>> = {};
   private readonly saved = readSaved();
 
+  /** Whether the form for a tester's note is open. Not remembered. */
+  readonly noteOpen = signal(false);
   /** Not remembered: every visit opens on the story. */
   readonly activeTab = signal<Tab>('Story');
   /** Whether the player has asked what's new, which is at the bottom of Settings. */

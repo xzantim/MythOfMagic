@@ -61,7 +61,7 @@ const GROUPS = [...FAMILIES, { id: 'rare' as const, name: 'Rare' }].map(({ id, n
           [max]="game.caps().mana"
         ></progress>
       </button>
-      <div class="groups" role="group" aria-label="Inventory">
+      <div class="groups" role="group" aria-label="Kinds of materials">
         @for (group of groups(); track group.id) {
           <button
             type="button"

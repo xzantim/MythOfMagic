@@ -3,6 +3,7 @@ import { App } from './app';
 import { CharacterService, percentText } from './character.service';
 import { FeedbackService } from './feedback.service';
 import { GameService } from './game.service';
+import { GardenService } from './garden.service';
 import { PrestigeService } from './prestige.service';
 import { QuestPlanner } from './quest-planner.service';
 import { TUTORIAL } from './tutorial.data';
@@ -63,6 +64,38 @@ describe('New player screens', () => {
     game.toggleTask(game.tasks[0]);
     await fixture.whenStable();
     expect(tutorial.step().id).toBe('task');
+  });
+
+  it('should only point at buttons that are there, by their right name', async () => {
+    const { fixture, page, game } = await open();
+    const tutorial = TestBed.inject(TutorialService);
+    const view = TestBed.inject(ViewState);
+    tutorial.start();
+    // Without a garden there is nothing to choose on the Gather tab, and with one there is.
+    for (const known of [[], ['daisy' as const]]) {
+      TestBed.inject(GardenService).load({ known });
+      for (const step of TUTORIAL) {
+        const place = step.advice?.(game).place;
+        if (!place) continue;
+        view.tutorialStep.set(step.id);
+        view.activeTab.set(place.tab);
+        for (const [area, wanted] of Object.entries(place.areas ?? {})) {
+          if (area === 'tapMode') continue; // The queue has its own words.
+          // Somewhere else on the right tab, so that the tutorial has to lead the way.
+          const chosen = view[area as 'exploreArea'];
+          chosen.set('elsewhere' as never);
+          const { text, target } = tutorial.advice()!;
+          expect(text).not.toContain('undefined');
+          await fixture.whenStable();
+          if (text.startsWith('Choose')) {
+            const button = page.querySelector(`[data-tour="${target}"]`);
+            expect(button, `${step.id} points at ${target}`).toBeTruthy();
+            expect(text).toBe(`Choose ${button!.textContent!.replace('•', '').trim()}.`);
+          }
+          chosen.set(wanted as never);
+        }
+      }
+    }
   });
 
   it('should lead to the button that turns herbs into mana', async () => {

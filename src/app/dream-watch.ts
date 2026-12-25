@@ -116,6 +116,16 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
     select {
       width: 100%;
     }
+    .choice {
+      white-space: nowrap;
+    }
+    /* Above each other on a phone, because the names of some dreams are long. */
+    @media (max-width: 600px) {
+      .choice {
+        display: grid;
+        gap: 0.25rem;
+      }
+    }
     dl {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;

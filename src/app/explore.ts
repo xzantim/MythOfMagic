@@ -1,4 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
+import { MOST_LEADS } from './archaeology.data';
+import { ArchaeologyService } from './archaeology.service';
 import { DigSite } from './dig-site';
 import { DreamService } from './dream.service';
 import { DreamWatch } from './dream-watch';
@@ -74,17 +76,19 @@ export class Explore {
   protected readonly view = inject(ViewState);
   protected readonly familiars = inject(FamiliarService);
   private readonly wayfaring = inject(WayfaringService);
+  private readonly archaeology = inject(ArchaeologyService);
   private readonly planner = inject(QuestPlanner);
   private readonly dreams = inject(DreamService);
   private readonly guildPlanner = inject(GuildPlanner);
   private readonly festivals = inject(FestivalPlanner);
   /**
-   * A dot marks the trips when a familiar waits at the door, the quests when one is ready, and the
-   * guilds when the player can join one or hand something in. It marks a bad dream that is new, and
-   * the festival when something has turned up there or a quest is ready.
+   * A dot marks the dig when there's no room for more leads, the trips when a familiar waits at the
+   * door, the quests when one is ready, and the guilds when the player can join one or hand something
+   * in. It marks a bad dream that is new, and the festival when something has turned up there or a
+   * quest is ready.
    */
   protected readonly areas = computed<{ id: ExploreArea; name: string }[]>(() => [
-    { id: 'dig', name: 'Dig' },
+    { id: 'dig', name: this.archaeology.leads() >= MOST_LEADS ? 'Dig •' : 'Dig' },
     { id: 'trips', name: this.wayfaring.waiting().length > 0 ? 'Trips •' : 'Trips' },
     { id: 'quests', name: this.planner.ready().length > 0 ? 'Quests •' : 'Quests' },
     {

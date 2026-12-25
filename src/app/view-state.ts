@@ -23,8 +23,10 @@ export type Batch = '1' | '10' | 'max';
 export type BuyAmount = '1' | '10' | 'double' | 'max';
 export type LevelAmount = '1' | 'max';
 export type TapMode = 'start' | 'side';
+export type Loudness = 'off' | 'quiet' | 'medium' | 'loud';
 /** 'new' means that the game hasn't asked yet. */
-export type SoundChoice = 'new' | 'off' | 'quiet' | 'medium' | 'loud';
+export type SoundChoice = 'new' | Loudness;
+const LOUDNESS: Loudness[] = ['medium', 'off', 'quiet', 'loud'];
 export type CelebrationChoice = 'all' | 'big' | 'off';
 /** How many loops a task in the queue does, or until its store is full. */
 export type QueueLoops = '10' | '100' | '1000' | 'full';
@@ -151,9 +153,12 @@ export class ViewState {
   /** Whether buttons and the inventory light up when something is used, bought or made. */
   readonly effects = this.remember<'on' | 'off'>('effects', ['on', 'off']);
 
-  /** How loud the game is, and whether there's wind or rain behind it. */
+  /** How loud the whole game is, and then each part of it: music, wind and rain, and short sounds. */
   readonly sound = this.remember<SoundChoice>('sound', ['new', 'off', 'quiet', 'medium', 'loud']);
-  readonly background = this.remember<'on' | 'off'>('background', ['on', 'off']);
+  readonly music = this.remember<Loudness>('music', LOUDNESS);
+  /** An older version kept 'on' here, and that becomes the first one. */
+  readonly background = this.remember<Loudness>('background', LOUDNESS);
+  readonly shortSounds = this.remember<Loudness>('shortSounds', LOUDNESS);
 
   /** How often the game reminds the player to make a backup. */
   readonly backupReminder = this.remember<'week' | 'month' | 'off'>('backupReminder', [

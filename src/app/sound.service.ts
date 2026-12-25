@@ -2,19 +2,43 @@ import { Injectable } from '@angular/core';
 
 /** The short sounds. Their recipes are in sounds.data.ts. */
 export type SoundId =
+  | 'tap'
+  | 'tab'
+  | 'buy'
   | 'wisp'
   | 'trowel'
   | 'pick'
   | 'find'
-  | 'circle'
   | 'good'
   | 'best'
-  | 'buy'
+  | 'level'
+  | 'chapter'
+  | 'quest'
+  | 'secret'
+  | 'craft'
+  | 'egg'
+  | 'plant'
+  | 'festival'
+  | 'road'
+  | 'seal'
+  | 'ritual'
+  | 'potion'
+  | 'moment'
+  | 'circle'
   | 'rewrite'
   | 'warning'
   | 'blow'
   | 'block'
-  | 'cast';
+  | 'cast'
+  | 'won'
+  | 'lost';
+
+/** Whoever makes the sounds. */
+export interface SoundListener {
+  play(id: SoundId): void;
+  /** `key` is the key of a celebration, such as 'level.mining'. */
+  news(key: string, big: boolean): void;
+}
 
 /**
  * Where the rest of the game asks for a sound. What makes the sounds is in sound-player.ts, which the
@@ -22,9 +46,14 @@ export type SoundId =
  */
 @Injectable({ providedIn: 'root' })
 export class SoundService {
-  listener: ((id: SoundId) => void) | null = null;
+  listener: SoundListener | null = null;
 
   play(id: SoundId): void {
-    this.listener?.(id);
+    this.listener?.play(id);
+  }
+
+  /** Something good has happened. sounds.data.ts says how that sounds. */
+  news(key: string, big: boolean): void {
+    this.listener?.news(key, big);
   }
 }

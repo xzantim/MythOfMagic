@@ -1,7 +1,7 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { formatAmount } from './amount.pipe';
 import { Amounts, ResourceId, listAmounts, nameFor } from './game.data';
-import { SoundService } from './sound.service';
+import { SoundId, SoundService } from './sound.service';
 import { ViewState } from './view-state';
 
 /** A few words that float up from the button that the player tapped. */
@@ -116,7 +116,7 @@ export class FeedbackService {
   }
 
   /** The tap bought or improved something. The button lights up for a moment as well. */
-  gained(text: string): void {
+  gained(text: string, sound: SoundId = 'buy'): void {
     this.note((note) =>
       note.gained.length < MOST_LINES
         ? { ...note, gained: [...note.gained, text] }
@@ -125,7 +125,7 @@ export class FeedbackService {
     // Once for each tap is enough, however much it did.
     if (!this.tapped || this.tapped.isLit) return;
     this.tapped.isLit = true;
-    this.sounds.play('buy');
+    this.sounds.play(sound);
     if (!this.isOn()) return;
     animate(this.tapped.button, [
       { boxShadow: '0 0 0 2px var(--accent), 0 0 18px var(--accent)' },

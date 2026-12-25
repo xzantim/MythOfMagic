@@ -32,12 +32,11 @@ export class CelebrationService {
 
   celebrate(key: string, title: string, text = '', big = false): void {
     // You hear this one even if nothing pops up, because the player drew it themselves.
-    if (key === 'circle') this.sounds.play('circle');
+    if (key === 'circle') this.sounds.news(key, big);
     const wanted = this.view.celebrations();
     if (wanted === 'off' || (wanted === 'big' && !big)) return;
 
-    if (key === 'rewrite') this.sounds.play('rewrite');
-    else if (key !== 'circle') this.sounds.play(big ? 'best' : 'good');
+    if (key !== 'circle') this.sounds.news(key, big);
     this.remove(key);
     this.shown.update((shown) => [...shown, { key, title, text, big }]);
     this.timers.set(

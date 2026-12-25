@@ -1268,7 +1268,7 @@ export class GameService {
     this.totals.count('performed');
     this.note({ kind: 'ritual', ritual: ritual.id });
     this.momentum.add('ritual');
-    this.feedback.gained(ritual.text);
+    this.feedback.gained(ritual.text, 'ritual');
     this.addLog(`You perform the ${ritual.name} ritual. ${ritual.text}.`);
     for (const { name, text } of this.prestige.findPairs()) {
       this.addLog(`Your two rituals run together: ${name}. ${text} while both are on.`);
@@ -2165,7 +2165,7 @@ export class GameService {
     if (count < 1 || !this.pay({ [potion.id]: count })) return;
     this.potions.drink(potion, this.useOf(potion, use), count);
     this.note({ kind: 'drink' }, count);
-    this.feedback.gained(use.text);
+    this.feedback.gained(use.text, 'potion');
     this.addLog(`Used: ${describeAmounts({ [potion.id]: count })}, ${use.name}.`);
   }
 

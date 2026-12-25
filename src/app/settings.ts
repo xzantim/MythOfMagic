@@ -12,7 +12,7 @@ import {
   GUIDE_IDS,
   GUIDE_NAMES,
   GuideId,
-  SoundChoice,
+  Loudness,
   ViewState,
 } from './view-state';
 
@@ -38,7 +38,7 @@ export class Settings {
   protected readonly install = inject(InstallService);
   protected readonly copies = inject(SaveService).copies;
   protected readonly sounds = inject(SoundService);
-  protected readonly soundChoices: { id: SoundChoice; name: string }[] = [
+  protected readonly soundChoices: { id: Loudness; name: string }[] = [
     { id: 'off', name: 'Off' },
     { id: 'quiet', name: 'Quiet' },
     { id: 'medium', name: 'Medium' },

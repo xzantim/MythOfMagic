@@ -43,6 +43,7 @@ import { StoryService } from './story.service';
 import { Tab, TabIcon } from './tab-icon';
 import { TaskQueue } from './task-queue';
 import { TitleService } from './title.service';
+import { TesterNoteForm } from './tester-note-form';
 import { Tips } from './tips';
 import { Tutorial } from './tutorial';
 import { TutorialService } from './tutorial.service';
@@ -92,6 +93,7 @@ const LINES_SHOWN = 20;
     StoryGoal,
     TabIcon,
     TaskQueue,
+    TesterNoteForm,
     Tips,
     Tutorial,
     WaitingList,

@@ -308,7 +308,10 @@ describe('Protecting the save', () => {
       TestBed.inject(InstallService);
       const { fixture, page, tap } = show(Settings);
       expect(page.textContent).not.toContain('Install the game now');
-      expect(page.querySelectorAll('section')[1].querySelector('button')).toBeNull();
+      const section = [...page.querySelectorAll('section')].find(
+        (each) => each.querySelector('h2')!.textContent === 'Install the game',
+      )!;
+      expect(section.querySelector('button')).toBeNull();
       const prompt = vi.fn(() => Promise.resolve({ outcome: 'accepted' }));
       window.dispatchEvent(Object.assign(new Event('beforeinstallprompt'), { prompt }));
       fixture.detectChanges();

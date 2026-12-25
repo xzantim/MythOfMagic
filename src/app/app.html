@@ -145,7 +145,8 @@
 @if (activeTab() !== 'Log') {
   <footer>
     <!-- On the left, because news pops up on the right. -->
-    <button type="button" (click)="activeTab.set('Log')">Full log</button>
+    <button type="button" (click)="activeTab.set('Log')"><span class="full">Full </span>log</button>
+    <button type="button" (click)="view.noteOpen.set(true)">Feedback</button>
     <div class="lines" role="region" aria-label="Latest news" tabindex="0">
       @for (entry of game.logEntries().slice(0, linesShown); track entry) {
         <p>{{ entry.text }}{{ entry.count > 1 ? ' ×' + entry.count : '' }}</p>
@@ -189,4 +190,8 @@
 }
 @defer (when waking.endingOpen()) {
   <app-last-ending />
+}
+<!-- Once it's there it stays, so that a half-written note does too. -->
+@defer (when view.noteOpen()) {
+  <app-tester-note-form />
 }

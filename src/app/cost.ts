@@ -11,7 +11,7 @@ const LINES_SHOWN = 5;
 const LONGEST_WAIT = 10 * 24 * 3_600;
 
 /**
- * Shows a cost under the label "Cost", one resource per line. A resource that the player is short of is marked, and shows
+ * Shows a cost under a label, one resource per line. A resource that the player is short of is marked, and shows
  * how much they have: 3 / 20 Oak planks. It also says so when the price doesn't fit in their store. A long list keeps only the first few and what is short.
  */
 @Component({
@@ -64,7 +64,7 @@ const LONGEST_WAIT = 10 * 24 * 3_600;
     }
   `,
   template: `
-    <span class="caption">Cost</span>
+    <span class="caption">{{ label() }}</span>
     @for (line of lines(); track line.id) {
       @let have = floor(game.amounts()[line.id]);
       <span class="line" [class.short]="have < line.amount">
@@ -102,6 +102,7 @@ export class Cost {
   protected readonly game = inject(GameService);
   /** Set by the parent's template: <app-cost [cost]="..." />. */
   readonly cost = input.required<Amounts>();
+  readonly label = input('Cost');
   private readonly all = computed(() => listAmounts(this.cost()));
   /** Several enchantment levels at once can cost a dozen things. */
   protected readonly lines = computed(() =>

@@ -8,7 +8,7 @@ import { MAX_MASTERY, materialOf } from './mastery.data';
 import { MasteryService } from './mastery.service';
 import { PictureComponent } from './picture';
 import { Switch } from './switch';
-import { LOOP_CHOICES, readChoice } from './task-queue';
+import { LOOP_CHOICES, readChoice } from './queue-entries';
 import { TapGuard } from './tap-guard';
 import { ProcessingArea, ViewState } from './view-state';
 

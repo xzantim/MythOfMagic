@@ -39,6 +39,8 @@ export interface TutorialStep {
   id: string;
   /** Whether the player has done it. A step without this only explains something. */
   isDone?: (game: GameService) => boolean;
+  /** Whether the player can leave it for later. It then never waits for them. */
+  isOptional?: boolean;
   advice?: (game: GameService) => Advice;
   /** Whether this is the end of a part, where the player can take a break. */
   isRest?: boolean;
@@ -131,6 +133,21 @@ function getFirstMana(game: GameService): Advice {
     text: `Wait until you have ${need} herbs. You have ${have}.`,
     target: 'active-task',
     progress,
+  };
+}
+
+/** Says when the player has enough Wisps to empower them. Until then it only points at them. */
+function empowerWisps(game: GameService): Advice {
+  const place: Place = { tab: 'Magic', areas: { magicArea: 'upgrades' } };
+  const wisp = game.upgrades[0];
+  if (!game.canEmpower(wisp)) return { text: '', place, target: 'wisp' };
+  const need = game.nextEmpowerment(wisp)!.cost.mana ?? 0;
+  const have = Math.floor(game.amounts().mana);
+  const text = `You have ${wisps(game)} Wisps, so you can empower them`;
+  return {
+    text: have < need ? `${text} once you have ${need} mana.` : `${text} now.`,
+    place,
+    target: 'empower.wisp',
   };
 }
 
@@ -301,7 +318,9 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
       },
       {
         id: 'empower',
-        advice: show('wisp', { tab: 'Magic', areas: { magicArea: 'upgrades' } }),
+        isOptional: true,
+        isDone: (game) => game.empowered().wisp > 0,
+        advice: empowerWisps,
       },
       {
         id: 'planks',

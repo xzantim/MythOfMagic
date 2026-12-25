@@ -54,12 +54,15 @@ export class TutorialService {
   readonly part = computed(() => TUTORIAL_PARTS[this.partIndex()]);
   /** Which step of the part this is, from 0. */
   readonly indexInPart = computed(() => this.part().steps.indexOf(this.step()));
-  readonly isDone = computed(() => this.step().isDone?.(this.game) ?? true);
+  /** Whether the player has done what the step asks, or null if it only explains something. */
+  readonly hasDone = computed(() => this.step().isDone?.(this.game) ?? null);
+  /** Whether the player can go on. */
+  readonly isDone = computed(() => this.step().isOptional || (this.hasDone() ?? true));
 
   /** What to do now, or null if this step is done. */
   readonly advice = computed<Advice | null>(() => {
     const step = this.step();
-    if (step.isDone && this.isDone()) return null;
+    if (this.hasDone()) return null;
     const advice = step.advice?.(this.game);
     return advice ? this.leadTo(advice) : null;
   });

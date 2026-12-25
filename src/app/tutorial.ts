@@ -154,7 +154,7 @@ const LOOK_MS = 200;
         </div>
         @if (advice?.text) {
           <p class="now">{{ advice?.text }}</p>
-        } @else if (step.isDone) {
+        } @else if (tutorial.hasDone()) {
           <p class="now">You’ve done this already.</p>
         }
         @if (advice?.progress; as progress) {

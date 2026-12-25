@@ -2,7 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
 import { RESOURCE_NAMES, Upgrade } from './game.data';
-import { GameService } from './game.service';
+import { GameService, describeAmounts } from './game.service';
 import { Switch } from './switch';
 import { BuyAmount, ViewState } from './view-state';
 import { PictureComponent } from './picture';
@@ -56,6 +56,7 @@ const READY_SHOWN = 4;
           <button
             type="button"
             class="card special"
+            [attr.data-tour]="'empower.' + upgrade.id"
             [disabled]="!game.canAfford(next.cost)"
             (click)="game.empower(upgrade)"
           >
@@ -85,13 +86,15 @@ const READY_SHOWN = 4;
     }
     <div class="cards">
       @for (upgrade of shown(); track upgrade.id) {
-        @let plan = game.planUpgrade(upgrade, wanted(upgrade));
+        @let asked = wanted(upgrade);
+        @let plan = game.planUpgrade(upgrade, asked);
+        @let isPart = view.buyAmount() !== 'max' && plan.count < asked;
         <button
           type="button"
           class="card"
           [attr.data-tour]="upgrade.id"
           [disabled]="!game.canAfford(plan.cost)"
-          (click)="game.buy(upgrade, wanted(upgrade))"
+          (click)="game.buy(upgrade, asked)"
         >
           <span class="card-top">
             <app-picture class="well" [of]="upgrade.id" />
@@ -108,10 +111,19 @@ const READY_SHOWN = 4;
               Buy {{ plan.count }}
               @if (view.buyAmount() === 'double' && game.untilEmpowerment(upgrade); as needed) {
                 of the {{ needed }} to double
+              } @else if (isPart) {
+                of {{ asked }}
               }
             </span>
+            @if (isPart) {
+              <!-- A tap buys what the player can pay for, but they also want to know what to save up for. -->
+              <span>All {{ asked }} cost {{ total(upgrade, asked) }}</span>
+            }
           }
-          <app-cost [cost]="plan.cost" />
+          <app-cost
+            [cost]="plan.cost"
+            [label]="view.buyAmount() === '1' ? 'Cost' : 'Cost for ' + plan.count"
+          />
         </button>
       }
     </div>
@@ -143,6 +155,11 @@ export class UpgradeCards {
     // After the last empowerment there is nothing to aim for, so then it buys one.
     if (amount === 'double') return this.game.untilEmpowerment(upgrade) ?? 1;
     return Number(amount);
+  }
+
+  /** What that many cost together, also if the player can't pay for them all yet. */
+  protected total(upgrade: Upgrade, count: number): string {
+    return describeAmounts(this.game.costOfSeveral(upgrade, count));
   }
 
   /** The best one that the player has, or undefined before they have any. */

@@ -588,6 +588,7 @@ export const NEWS: Record<string, SoundId> = {
   familiar: 'level',
   mastery: 'level',
   archaeology: 'level',
+  crafting: 'level',
   chapter: 'chapter',
   quest: 'quest',
   guild: 'quest',

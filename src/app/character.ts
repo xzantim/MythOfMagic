@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { About } from './about';
 import { AmountPipe } from './amount.pipe';
 import { ArchaeologyService } from './archaeology.service';
+import { CraftingService } from './crafting.service';
 import { CharacterService, percentText } from './character.service';
 import { BONUS_NAMES, RESOURCE_NAMES, Upgrade } from './game.data';
 import { GameService } from './game.service';
@@ -27,6 +28,7 @@ export class Character {
   protected readonly waking = inject(WakingService);
   protected readonly titles = inject(TitleService);
   protected readonly archaeology = inject(ArchaeologyService);
+  protected readonly crafting = inject(CraftingService);
   protected readonly view = inject(ViewState);
   protected readonly areas: { id: CharacterArea; name: string }[] = [
     { id: 'you', name: 'Character' },

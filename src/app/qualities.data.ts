@@ -70,12 +70,12 @@ export const LEGENDARY_NAMES: Record<ItemLineId, string> = {
 
 /**
  * Turns a number from 0 up to 1, such as one from Math.random(), into a quality, or null for an
- * ordinary item. The best ones are at the top end.
+ * ordinary item. The best ones are at the top end. With a luck of 2, all of them are twice as likely.
  */
-export function pickQuality(roll: number): Quality | null {
+export function pickQuality(roll: number, luck = 1): Quality | null {
   let top = 1;
   for (const id of ['legendary', 'superb', 'fine'] as const) {
-    top -= 1 / QUALITIES[id].oneIn;
+    top -= luck / QUALITIES[id].oneIn;
     if (roll >= top) return QUALITIES[id];
   }
   return null;

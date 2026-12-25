@@ -17,6 +17,8 @@ export interface Place {
       | 'gatherArea'
       | 'tapMode'
       | 'storyArea'
+      | 'equipmentArea'
+      | 'craftingArea'
     >
   >;
 }
@@ -209,7 +211,7 @@ function saveMana(game: GameService, need: number): Advice {
 
 /**
  * The main tutorial: the story and the goal, then gathering, mana, the first two buildings, the
- * queue, research, the first quest and the first essence. Testers found it too fast once, so each
+ * queue, research, the first quest, the first essence and a look at crafting. Testers found it too fast once, so each
  * step is about one thing, and what the player does comes between what they read. It only shows what
  * they can use straight away. Everything that comes later has tips of its own, in tips.data.ts, for
  * the first visit there. A new feature that the player has to know about needs a place in one of
@@ -392,7 +394,7 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
   },
   {
     id: 'stronger',
-    name: 'Research, quests and essence',
+    name: 'Research, quests and crafting',
     steps: [
       {
         id: 'research',
@@ -434,6 +436,13 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
             target: 'refine.plant1',
           };
         },
+      },
+      {
+        id: 'crafting',
+        advice: show('staff1', {
+          tab: 'Equipment',
+          areas: { equipmentArea: 'crafting', craftingArea: 'make' },
+        }),
       },
       { id: 'ready', advice: show('progress') },
     ],

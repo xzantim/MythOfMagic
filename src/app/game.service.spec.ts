@@ -1437,7 +1437,8 @@ describe('GameService', () => {
     game.rewrite('enchanter');
     expect(prestige().pathsDone()).toEqual(['smith']);
     expect(game.craftCost(staff).mana).toBeCloseTo(
-      Math.ceil(staff.cost.mana! * 0.9 * 0.98 * 0.97), // two deeds about improving items
+      // The path's reward, two deeds about improving items, and Crafting level 2.
+      Math.ceil(staff.cost.mana! * 0.9 * 0.98 * 0.97 * 0.998),
     );
     giveEverything();
     game.craft(staff);

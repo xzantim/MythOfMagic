@@ -25,6 +25,8 @@ import { DEEDS, DeedState } from './deeds.data';
 import { Helper, Tool } from './dig';
 import { REFILL_SECONDS, SWEEP_CANDLE } from './prestige.data';
 import { FamiliarData, FamiliarService } from './familiar.service';
+import { craftingXp, enchantingXp, xpFromBefore } from './crafting.data';
+import { CraftingData, CraftingService } from './crafting.service';
 import { DreamData, DreamService, Fight } from './dream.service';
 import { InterludeData, InterludeService } from './interlude.service';
 import { DREAMS, DREAM_BOTTLES, keepsakeText } from './dreams.data';
@@ -249,6 +251,7 @@ interface SaveData {
   familiars: FamiliarData;
   perks: PerkData;
   wayfaring: WayfaringData;
+  crafting: CraftingData;
   quests: QuestData;
   guilds: GuildData;
   spells: SpellData;
@@ -440,6 +443,7 @@ export class GameService {
   private readonly familiars = inject(FamiliarService);
   private readonly perks = inject(PerkService);
   private readonly wayfaring = inject(WayfaringService);
+  private readonly crafting = inject(CraftingService);
   private readonly quests = inject(QuestService);
   private readonly guilds = inject(GuildService);
   private readonly titles = inject(TitleService);
@@ -876,6 +880,8 @@ export class GameService {
   private turnSeen = false;
   /** How many seals were ready when the game last looked. */
   private sealsSeen = 0;
+  /** The Crafting level when the game last looked. */
+  private craftingSeen = 1;
   /** True inside advance(). Then everything writes in one copy of the amounts: see changeAmounts(). */
   private isAdvancing = false;
   private draft: Record<ResourceId, number> | null = null;
@@ -948,6 +954,7 @@ export class GameService {
       familiars: this.familiars.save(),
       perks: this.perks.save(),
       wayfaring: this.wayfaring.save(),
+      crafting: this.crafting.save(),
       archaeology: this.archaeology.save(),
       lore: this.lore.save(),
       storage: this.storage.save(),
@@ -1191,6 +1198,8 @@ export class GameService {
     this.moments.load(null);
     this.familiars.load(null);
     this.wayfaring.load(null);
+    this.crafting.load(null);
+    this.craftingSeen = 1;
     this.quests.load(null);
     this.guilds.load(null);
     this.titles.load(null);
@@ -2394,6 +2403,7 @@ export class GameService {
     this.crafted.update((ids) => [...ids, item.id]);
     this.totals.count('crafted');
     this.rollQuality(item);
+    this.crafting.learn(craftingXp(item.tier));
     this.note({ kind: 'craft' });
     const isRoom = this.hasRoomFor(item);
     const older = isRoom ? null : this.weakerThan(item);
@@ -2434,7 +2444,7 @@ export class GameService {
 
   /** Decides by chance whether an item that the player has just made is better than usual. */
   private rollQuality(item: Item): void {
-    const quality = pickQuality(Math.random());
+    const quality = pickQuality(Math.random(), this.crafting.luck());
     if (!quality) return;
     this.qualities.update((all) => ({ ...all, [item.id]: quality.id }));
     if (quality.id === 'fine') return; // there are too many of these to stop for each one
@@ -2690,10 +2700,12 @@ export class GameService {
     const plan = this.planEnchantment(item, enchantment, wanted);
     if (!this.isCrafted(item) || !plan || !this.pay(plan.cost)) return;
 
-    const level = this.nextEnchantmentLevel(item, enchantment) + plan.count - 1;
+    const first = this.nextEnchantmentLevel(item, enchantment);
+    const level = first + plan.count - 1;
     this.enchanted.update((all) => ({ ...all, [item.id]: { id: enchantment.id, level } }));
     if (this.pushed()?.item === item.id) this.pushed.set(null);
     this.totals.count('enchanted', plan.count);
+    this.crafting.learn(enchantingXp(first, level));
     this.note({ kind: 'enchant' }, plan.count);
     if (!tell) return;
     this.feedback.gained(`${enchantment.name} ${level}`);
@@ -3160,6 +3172,7 @@ export class GameService {
     this.archaeology.load(data.archaeology);
     // Only familiars that the player has can travel, and not the one that is digging.
     this.wayfaring.load(data.wayfaring);
+    this.crafting.load(data.crafting);
     this.quests.load(data.quests, data.requests);
     this.guilds.load(data.guilds);
     this.titles.load(data.titles);
@@ -3273,6 +3286,12 @@ export class GameService {
       data.totals ? readNumbers(START_TOTALS, data.totals) : this.estimateTotals(),
     );
 
+    if (!data.crafting) {
+      const { crafted, enchanted } = this.totals.totals();
+      this.crafting.learn(xpFromBefore(crafted + enchanted, this.maxTier()));
+    }
+    this.craftingSeen = this.crafting.level();
+
     // Some skills came later, with chapters of their own. Whoever is past those keeps their place.
     const hasNewSkills = data.totals?.brewed !== undefined;
     const added = (['brewed', 'carved', 'dug'] as const).filter(
@@ -3319,6 +3338,11 @@ export class GameService {
         'The hump behind your kiln is an old house. There’s a new skill, Archaeology: see Dig on the Explore tab.';
       this.addLog(text);
       this.celebrations.celebrate('dig', 'Something is buried here', text, true);
+    }
+    if (!data.crafting && this.totals.totals().crafted > 0) {
+      const text = `You get better at making things now. For all your work so far, you start at Crafting level ${this.crafting.level()}, and you keep it when you rewrite.`;
+      this.addLog(`${text} See Crafting on the Equipment tab.`);
+      this.celebrations.celebrate('crafting', 'A new skill: Crafting', text, true);
     }
     if (!data.lore && this.lore.hasNew()) {
       const text =
@@ -3581,6 +3605,12 @@ export class GameService {
     }
     this.tellInterludes();
     this.findStrays();
+    if (this.crafting.level() > this.craftingSeen) {
+      this.craftingSeen = this.crafting.level();
+      this.addLog(`Crafting is now level ${this.craftingSeen}.`);
+      const text = 'Items cost a little less, and turn out well more often.';
+      this.celebrate('crafting', `Crafting level ${this.craftingSeen}`, text);
+    }
     if (this.sealsReady() > this.sealsSeen) {
       this.celebrate('seal', 'A seal is ready to open', 'Rewrite the myth to open it.', true);
     }

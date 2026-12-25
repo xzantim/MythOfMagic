@@ -7,12 +7,18 @@ import { THEME } from './music.data';
 import { Mood, MusicPlayer } from './music-player';
 import { SoundStudio } from './sound-studio';
 import { SoundId, SoundListener, SoundService } from './sound.service';
-import { Layer, NEWS, PLACES, Recipe, SOUNDS, pitchOf } from './sounds.data';
+import { Layer, NEWS, Recipe, SOUNDS, pitchOf } from './sounds.data';
 import { Loudness, SoundChoice, ViewState } from './view-state';
 import { WakingService } from './waking.service';
 
 /** The volume of the whole game, and of each part of it. */
-const VOLUMES: Record<SoundChoice, number> = { new: 0, off: 0, quiet: 0.7, medium: 1.4, loud: 2.5 };
+const VOLUMES: Record<SoundChoice, number> = {
+  new: 0,
+  off: 0,
+  quiet: 0.42,
+  medium: 0.84,
+  loud: 2.5,
+};
 const PARTS: Record<Loudness, number> = { off: 0, quiet: 0.5, medium: 1, loud: 1.7 };
 /** The same sound doesn't start again within this many seconds, or it would get loud. */
 const GAP = 0.05;
@@ -41,11 +47,6 @@ export class SoundPlayer implements SoundListener {
   private readonly sounds = inject(SoundService);
 
   private readonly isOn = computed(() => VOLUMES[this.view.sound()] > 0);
-  /** Which background belongs to what the player is doing. */
-  private readonly place = computed(() => {
-    if (!this.isOn() || this.view.background() === 'off') return null;
-    return PLACES[this.dreams.isFighting() ? 'dream' : this.view.activeTab()];
-  });
   private readonly mood = computed((): Mood => {
     if (!this.isOn() || this.view.music() === 'off') return 'none';
     const isEnding = this.waking.sceneOpen() || this.waking.endingOpen() || this.book.sceneOpen();
@@ -95,10 +96,6 @@ export class SoundPlayer implements SoundListener {
 
     effect(() => this.setVolumes());
     effect(() => {
-      const place = this.place();
-      this.studio?.goTo(place);
-    });
-    effect(() => {
       const mood = this.mood();
       this.music?.change(mood);
     });
@@ -128,7 +125,6 @@ export class SoundPlayer implements SoundListener {
       this.music = new MusicPlayer(studio, this.view.activeTab);
       untracked(() => {
         this.setVolumes();
-        studio.goTo(this.place());
         this.music!.change(this.mood());
       });
       void this.prepare(studio);
@@ -139,7 +135,7 @@ export class SoundPlayer implements SoundListener {
   /** Has all sounds worked out, so that none of them is late when the game needs it. */
   private async prepare(studio: SoundStudio): Promise<void> {
     for (const [id, recipe] of Object.entries(SOUNDS)) {
-      // One after the other, because the music and the rain mustn't have to wait for all of them.
+      // One after the other, because the music mustn't have to wait for all of them.
       await this.versionsOf(studio, id, recipe);
     }
   }
@@ -148,12 +144,10 @@ export class SoundPlayer implements SoundListener {
     const { view, studio } = this;
     const all = VOLUMES[view.sound()];
     const music = PARTS[view.music()];
-    const places = PARTS[view.background()];
     const sounds = PARTS[view.shortSounds()];
     if (!studio) return;
     studio.setVolume(all);
     studio.slide(studio.music, music);
-    studio.slide(studio.places, places);
     studio.slide(studio.sounds, sounds);
   }
 

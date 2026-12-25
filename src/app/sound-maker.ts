@@ -1,4 +1,4 @@
-import { Layer, Loop, MATERIALS } from './sounds.data';
+import { Layer, MATERIALS } from './sounds.data';
 
 /**
  * Works out sounds, one number for each moment. Nothing here needs a browser, so the tests can
@@ -128,8 +128,8 @@ function addLayer(samples: Float32Array, layer: Layer, random: Random): void {
       return;
     }
     case 'slide': {
-      const { from, to = from, lasts, rise, wobble } = layer;
-      addSlide(samples, start, from, to, lasts, loud, rise, wobble);
+      const { from, to = from, lasts, rise } = layer;
+      addSlide(samples, start, from, to, lasts, loud, rise);
       return;
     }
     case 'thump': {
@@ -175,7 +175,7 @@ function addLayer(samples: Float32Array, layer: Layer, random: Random): void {
   }
 }
 
-/** Adds a tone that slides from one pitch to another, such as a whistle, a bubble or a bird. */
+/** Adds a tone that slides from one pitch to another, such as a whistle or a bubble. */
 function addSlide(
   samples: Float32Array,
   start: number,
@@ -184,7 +184,6 @@ function addSlide(
   lasts: number,
   loud: number,
   rise = lasts * 0.2,
-  wobble?: { often: number; deep: number },
 ): void {
   const length = Math.min(samples.length - start, Math.ceil(lasts * RATE));
   let turn = 0;
@@ -193,8 +192,7 @@ function addSlide(
   const climb = (to / from) ** (1 / (lasts * RATE));
   for (let index = 0; index < length; index++) {
     const time = index / RATE;
-    const sway = wobble ? 1 + wobble.deep * Math.sin(2 * Math.PI * wobble.often * time) : 1;
-    turn += step * sway;
+    turn += step;
     step *= climb;
     const fall = time < rise ? 1 : 0.5 + 0.5 * Math.cos((Math.PI * (time - rise)) / (lasts - rise));
     // A little of the tone above it makes it less like a machine.
@@ -263,49 +261,6 @@ export function setLoudness(samples: Float32Array, loudness: number): Float32Arr
 }
 
 /**
- * Many small sounds, scattered over a few seconds and over both ears: rain, a brook, a fire. What
- * runs over the end goes on at the start, so it can be repeated without a seam.
- */
-export function makeLoop({ seconds, layers, loud }: Loop, random: Random): Sides {
-  const length = Math.round(seconds * RATE);
-  const [left, right] = [0, 1].map(() => {
-    const longer = new Float32Array(Math.ceil((seconds + 1) * RATE));
-    for (const layer of layers) addLayer(longer, { ...layer, lasts: seconds }, random);
-    const ear = longer.slice(0, length);
-    longer.subarray(length).forEach((sample, index) => (ear[index] += sample));
-    return ear;
-  });
-  const factor = loud / Math.max(1e-9, loudnessOf(left));
-  // Each ear hears a little of the other one too, as it would outside.
-  const wide = (own: number, other: number) =>
-    Math.max(-0.95, Math.min(0.95, factor * (0.85 * own + 0.4 * other)));
-  return [
-    left.map((sample, index) => wide(sample, right[index])),
-    right.map((sample, index) => wide(sample, left[index])),
-  ];
-}
-
-/** A few seconds of plain hiss, different for each ear. Wind and rain are cut out of it. */
-export function makeHiss(seconds: number, random: Random): Sides {
-  const make = () => new Float32Array(seconds * RATE).map(() => random() * 2 - 1);
-  return [make(), make()];
-}
-
-/** How many values makeGusts() gives for each second. It's the least that browsers allow. */
-export const GUST_RATE = 8_000;
-
-/** The coming and going of the wind: a line between -1 and 1 that wanders and never jumps. */
-export function makeGusts(seconds: number, random: Random): Float32Array<ArrayBuffer> {
-  const points = Array.from({ length: seconds }, () => random() * 2 - 1);
-  return new Float32Array(seconds * GUST_RATE).map((_, index) => {
-    const place = index / GUST_RATE;
-    const share = place % 1;
-    const at = (step: number) => points[(Math.floor(place) + step) % seconds];
-    return at(0) + (at(1) - at(0)) * (0.5 - 0.5 * Math.cos(Math.PI * share));
-  });
-}
-
-/**
  * What a hall does to a short clap: a few early echoes, then many that get weaker and duller. The
  * browser puts this over every sound, so that they all seem to be in the same place.
  */
@@ -353,26 +308,18 @@ export type HeldVoice = keyof typeof HELD;
 /** Something for the workshop to work out. */
 export type Order =
   | { what: 'sound'; layers: Layer[]; loud: number }
-  | { what: 'loop'; loop: Loop }
   | { what: 'held'; voice: HeldVoice; pitch: number; loud: number }
-  | { what: 'echo'; rate: number; seconds: number }
-  | { what: 'hiss' | 'gusts'; seconds: number };
+  | { what: 'echo'; rate: number; seconds: number };
 
 /** Works out what an order asks for: one side, or two if it's different for each ear. */
 export function fill(order: Order, random: Random = Math.random): Float32Array<ArrayBuffer>[] {
   switch (order.what) {
     case 'sound':
       return [makeSound(order.layers, order.loud, random)];
-    case 'loop':
-      return makeLoop(order.loop, random);
     case 'held':
       return makeHeld(order.pitch, order.voice, order.loud, random);
     case 'echo':
       return makeEcho(order.rate, order.seconds, random);
-    case 'hiss':
-      return makeHiss(order.seconds, random);
-    case 'gusts':
-      return [makeGusts(order.seconds, random)];
   }
 }
 

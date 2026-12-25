@@ -44,6 +44,12 @@ const DRAWINGS_AT = 29;
       stroke: var(--accent);
       stroke-width: 7;
       transition: stroke-dasharray 0.6s;
+      animation: fill 0.8s ease-out;
+    }
+    @keyframes fill {
+      from {
+        stroke-dasharray: 0 100;
+      }
     }
     /* A part that is full shines. */
     .full {
@@ -61,6 +67,7 @@ const DRAWINGS_AT = 29;
       translate: -50% -50%;
       opacity: 0.4;
       filter: saturate(0.4);
+      transition: opacity 0.6s;
     }
     app-picture.some {
       opacity: 1;
@@ -81,6 +88,7 @@ const DRAWINGS_AT = 29;
     }
     @media (prefers-reduced-motion: reduce) {
       .got {
+        animation: none;
         transition: none;
       }
     }

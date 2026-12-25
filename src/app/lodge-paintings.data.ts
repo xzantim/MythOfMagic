@@ -590,8 +590,13 @@ export function lodgeRoom(books: number, ranks: Record<LodgeId, number>): Painti
       things(ON_TABLE),
       things(IN_FRONT),
     ],
+    // The fire moves, and so does the light of the lamps.
+    { x: 272, y: 89, size: 90, colour: '#ff9d3f', isFixed: true },
+    { x: 112, y: 24, size: 48, isFixed: true },
+    { x: 208, y: 24, size: 48, isFixed: true },
     { x: 177, y: 95, size: 11 },
     ...(books > 2 ? [{ x: 226, y: 52, size: 9 }] : []),
+    ...(ranks.glyphs > 0 ? [{ x: 160, y: 67, size: 70, colour: '#8fb4ff', isFixed: true }] : []),
   );
 }
 

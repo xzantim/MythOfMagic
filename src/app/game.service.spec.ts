@@ -143,6 +143,14 @@ describe('GameService', () => {
     expect(TestBed.inject(TotalsService).totals().bought).toBe(10);
   });
 
+  it('should say what several cost together, also if the player can’t pay for them', () => {
+    const wisp = game.upgrades[0];
+    const total = game.costOfSeveral(wisp, 10);
+    expect(game.planUpgrade(wisp, 10).count).toBe(1);
+    game.amounts.update((amounts) => ({ ...amounts, mana: total.mana! }));
+    expect(game.planUpgrade(wisp, 10)).toEqual({ count: 10, cost: total });
+  });
+
   it('should buy as many as the player can pay for, and never overspend', () => {
     const wisp = game.upgrades[0];
     expect(game.planUpgrade(wisp, Infinity)).toEqual({ count: 1, cost: { mana: 15 } });
@@ -970,6 +978,21 @@ describe('GameService', () => {
     game.addToQueue(task('gather.plant2'), 10); // needs level 5
     game.removeFromQueue(1);
     expect(game.queue().map(({ loops }) => loops)).toEqual([10, 12]);
+  });
+
+  it('should drop the active task without putting its rest back, and go on with the queue', () => {
+    game.toggleTask(task('gather.plant1'));
+    game.addToQueue(task('gather.log1'), 100);
+    game.addToQueue(task('gather.ore1'), 10);
+    vi.advanceTimersByTime(20_000);
+    expect(game.activeTask()?.id).toBe('gather.log1');
+    game.dropActive();
+    expect(game.activeTask()?.id).toBe('gather.ore1');
+    expect(game.queue().map(({ taskId }) => taskId)).toEqual(['gather.plant1']);
+    game.removeFromQueue(0);
+    game.dropActive();
+    expect(game.activeTask()).toBe(null);
+    expect(game.queue()).toEqual([]);
   });
 
   it('should pause the queue when the player stops, until they start it again', () => {

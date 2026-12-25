@@ -2244,6 +2244,17 @@ export class GameService {
     )!; // never null, because there is always a next one
   }
 
+  /** What this many more of an upgrade cost together, whether or not the player can pay for them. */
+  costOfSeveral(upgrade: Upgrade, count: number): Amounts {
+    const owned = this.owned()[upgrade.id];
+    const total: Amounts = {};
+    for (let index = 0; index < count; index++) {
+      const cost = scaleAmounts(upgrade.baseCost, upgrade.costGrowth ** (owned + index));
+      for (const { id, amount } of listAmounts(cost)) total[id] = (total[id] ?? 0) + amount;
+    }
+    return total;
+  }
+
   /** How many more the player needs before they can empower this again, or null after the last time. */
   untilEmpowerment({ id }: Upgrade): number | null {
     const owned = this.owned()[id];
@@ -3279,6 +3290,16 @@ export class GameService {
 
   removeFromQueue(index: number): void {
     this.queue.update((queue) => queue.filter((_, each) => each !== index));
+  }
+
+  /** Drops the active task, with whatever is left of it, and goes on with the queue. */
+  dropActive(): void {
+    const task = this.activeTask();
+    if (!task) return;
+    this.setActive(null);
+    this.lastHasRest = false;
+    this.addLog(`Stopped: ${task.name}.`);
+    this.startQueue();
   }
 
   /** Changes how many loops a task in the queue does. */
@@ -4492,7 +4513,7 @@ function atLeast<K extends string>(values: Record<K, number>, minimum: number): 
 }
 
 /** Describes amounts in words, such as "50 Mana, 15 Pine logs". */
-function describeAmounts(amounts: Amounts): string {
+export function describeAmounts(amounts: Amounts): string {
   return listAmounts(amounts)
     .filter(({ amount }) => amount > 0)
     .map(({ name, amount }) => `${formatAmount(amount, 'round')} ${nameFor(name, amount)}`)

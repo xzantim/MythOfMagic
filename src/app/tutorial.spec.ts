@@ -263,6 +263,28 @@ describe('New player screens', () => {
     expect(tutorial.advice()?.text).toBe('Buy a Wisp.');
   });
 
+  it('should say how far the player is with empowering, without waiting for it', async () => {
+    const { game } = await open();
+    const tutorial = TestBed.inject(TutorialService);
+    const view = TestBed.inject(ViewState);
+    tutorial.start();
+    view.tutorialStep.set('empower');
+    view.activeTab.set('Magic');
+    view.magicArea.set('upgrades');
+    expect(tutorial.isDone()).toBe(true);
+    expect(tutorial.advice()).toMatchObject({ text: '', target: 'wisp' });
+    game.owned.update((owned) => ({ ...owned, wisp: 25 }));
+    expect(tutorial.advice()?.text).toContain('25 Wisps, so you can empower them once');
+    game.amounts.update((amounts) => ({ ...amounts, mana: 1_000 }));
+    expect(tutorial.advice()).toMatchObject({
+      text: 'You have 25 Wisps, so you can empower them now.',
+      target: 'empower.wisp',
+    });
+    game.empower(game.upgrades[0]);
+    expect(tutorial.advice()).toBe(null);
+    expect(tutorial.hasDone()).toBe(true);
+  });
+
   it('should bring the first quests once there is a building', async () => {
     const { game } = await open();
     const planner = TestBed.inject(QuestPlanner);

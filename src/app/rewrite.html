@@ -86,6 +86,18 @@
     }
   </p>
   @if (confirming()) {
+    @if (nextTelling(); as telling) {
+      <h3>The next telling is Linnet’s</h3>
+      <div class="note telling">
+        <strong>{{ telling.name }}</strong>
+        <p class="aim">
+          Reach level {{ tellingLevel }} in every skill before you rewrite again, and she writes a
+          page about it.
+        </p>
+        <app-telling-rules [telling]="telling" />
+        <button type="button" (click)="dropTelling()">Choose something else</button>
+      </div>
+    }
     <div class="compare">
       <div>
         <h3>What you lose</h3>
@@ -160,18 +172,7 @@
         }
       </div>
     }
-    @if (nextTelling(); as telling) {
-      <h3>The next telling is Linnet’s</h3>
-      <div class="note telling">
-        <strong>{{ telling.name }}</strong>
-        <p class="aim">
-          Reach level {{ tellingLevel }} in every skill before you rewrite again, and she writes a
-          page about it.
-        </p>
-        <app-telling-rules [telling]="telling" />
-        <button type="button" (click)="dropTelling()">Choose something else</button>
-      </div>
-    } @else {
+    @if (!nextTelling()) {
       @if (hasTellings()) {
         <h3>Tell it Linnet’s way, if you like</h3>
         <p class="hint">Her tellings bring their own path, challenge and maker.</p>

@@ -114,6 +114,9 @@ import { ViewState } from './view-state';
       <section>
         <h2>{{ part.name }}</h2>
         <p class="about">{{ part.about }}</p>
+        @if ($first && prestige.tellingsOpen() < total) {
+          <p class="hint">Finish all three of these, and Linnet will have three more.</p>
+        }
         <div class="list">
           @for (each of part.tellings; track each.telling.id) {
             @if (each.isDone) {
@@ -147,9 +150,6 @@ import { ViewState } from './view-state';
           }
         </div>
       </section>
-    }
-    @if (prestige.tellingsOpen() < total) {
-      <p class="hint">Finish these three, and Linnet will have three more.</p>
     }
   `,
 })
@@ -188,5 +188,9 @@ export class LinnetBook {
   protected choose(id: string): void {
     this.view.nextTelling.set(id);
     this.view.storyArea.set('rewrite');
+    // On a wide screen <main> scrolls, and on a small one the page does.
+    for (const page of [document.querySelector('main'), document.documentElement]) {
+      page?.scrollTo?.({ top: 0 });
+    }
   }
 }

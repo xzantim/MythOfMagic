@@ -1,7 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { About } from './about';
 import { AmountPipe } from './amount.pipe';
-import { PictureComponent } from './picture';
+import { Portrait } from './portrait';
+import { PORTRAITS, portraitOf } from './portraits.data';
 import { QuestNeeds } from './quest-needs';
 import { FinishedQuest, QuestPlanner } from './quest-planner.service';
 import { endlessText } from './endless-texts.data';
@@ -14,7 +15,7 @@ import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
  * words that come with it are a big file, so Explore only loads this inside @defer.
  */
 @Component({
-  imports: [About, AmountPipe, PictureComponent, QuestNeeds],
+  imports: [About, AmountPipe, Portrait, QuestNeeds],
   selector: 'app-quest-board',
   styles: `
     :host {
@@ -126,7 +127,7 @@ import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
       @if (last(); as finished) {
         <article class="ready thanks" role="status">
           <div class="card-top">
-            <app-picture class="well" [of]="finished.quest.person.picture" />
+            <app-portrait [of]="faceOf(finished.quest.person.id)" />
             <div>
               <h4>{{ finished.quest.title }}</h4>
               <p class="who">Done, for {{ finished.quest.person.name }}</p>
@@ -148,7 +149,7 @@ import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
         @for (each of active(); track each.id) {
           <article [class.ready]="each.isReady">
             <div class="card-top">
-              <app-picture class="well" [of]="each.quest.person.picture" />
+              <app-portrait [of]="faceOf(each.quest.person.id)" />
               <div>
                 <h4>{{ each.quest.title }}</h4>
                 <p class="who">{{ each.quest.person.name }}, {{ each.quest.person.about }}</p>
@@ -211,7 +212,7 @@ import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
         @for (each of planner.offers(); track each.quest.id) {
           <article>
             <div class="card-top">
-              <app-picture class="well" [of]="each.quest.person.picture" />
+              <app-portrait [of]="faceOf(each.quest.person.id)" />
               <div>
                 <h4>{{ each.quest.title }}</h4>
                 <p class="who">{{ each.quest.person.name }}, {{ each.quest.person.about }}</p>
@@ -249,6 +250,8 @@ export class QuestBoard {
   protected readonly last = signal<FinishedQuest | null>(null);
   /** The quest that the player may want to give up. They have to say so twice. */
   protected readonly leaving = signal<string | null>(null);
+
+  protected readonly faceOf = (id: string) => portraitOf(PORTRAITS[id]);
 
   protected readonly active = computed(() =>
     this.quests.active().map((each) => {

@@ -92,7 +92,7 @@ const FIREFLIES = [
     svg {
       display: block;
       width: 100%;
-      height: 6.25rem;
+      height: var(--scene-height, 6.25rem);
       stroke-linecap: round;
     }
     /* The corners are a little darker, which draws the eye to the middle. */

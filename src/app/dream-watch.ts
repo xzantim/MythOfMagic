@@ -13,6 +13,7 @@ import {
 import { AmountPipe } from './amount.pipe';
 import { AidOption, Brought, DreamFighter } from './dream-fighter.service';
 import { DREAM_TEXTS } from './dream-texts.data';
+import { DreamMood, DreamStage } from './dream-stage';
 import { AIDS, DreamService, Fight, FightCast } from './dream.service';
 import {
   AID_FACTOR,
@@ -49,7 +50,7 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
 
 /** The Dreams area of the Explore tab: getting ready for a bad dream, the fight, and the keepsakes. */
 @Component({
-  imports: [About, AmountPipe, PercentPipe, PictureComponent],
+  imports: [About, AmountPipe, DreamStage, PercentPipe, PictureComponent],
   selector: 'app-dream-watch',
   styles: `
     :host {
@@ -77,20 +78,6 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
       font-family: var(--story-font);
       font-size: 1.375rem;
       line-height: 1.2;
-    }
-    .who {
-      display: flex;
-      gap: 0.875rem;
-      align-items: center;
-    }
-    .portrait {
-      box-sizing: border-box;
-      width: 5rem;
-      height: 5rem;
-      padding: 0.5rem;
-      border-radius: 50%;
-      background: var(--well);
-      box-shadow: var(--sunk);
     }
     .looks,
     .end p {
@@ -144,31 +131,11 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
       font-weight: 600;
     }
     /* The fight. */
-    .arena .portrait {
-      width: 8rem;
-      height: 8rem;
-      margin: 0 auto;
-      transition:
-        transform 0.3s,
-        box-shadow 0.3s;
-    }
     .arena {
       scroll-margin-top: 1rem;
     }
     .arena h3 {
       text-align: center;
-    }
-    .arena .warning {
-      transform: scale(1.12);
-      box-shadow:
-        var(--sunk),
-        0 0 0 3px var(--warning);
-    }
-    .arena .open {
-      transform: rotate(-9deg) translateY(0.375rem);
-      box-shadow:
-        var(--sunk),
-        0 0 0 3px var(--bonus);
     }
     .bar {
       display: grid;
@@ -268,21 +235,8 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
         gap: 0.375rem;
         padding-block: 0.5rem;
       }
-      .arena .portrait {
-        width: 4.5rem;
-        height: 4.5rem;
-      }
       .casts small {
         display: none;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .arena .portrait {
-        transition: none;
-      }
-      .arena .warning,
-      .arena .open {
-        transform: none;
       }
     }
   `,
@@ -293,11 +247,10 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
         @let isComing = fight.blow <= warning;
         <div class="panel arena" #arena>
           <h3>{{ fight.dream.name }}</h3>
-          <app-picture
-            class="portrait"
-            [class.warning]="isComing"
-            [class.open]="fight.open > 0 && !isComing"
-            [of]="texts[id]"
+          <app-dream-stage
+            [of]="fight.dream"
+            [mood]="moodOf(fight)"
+            [isShielded]="fight.shield > 0"
           />
           <div class="bar">
             <span>Its strength</span>
@@ -344,15 +297,13 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
         </div>
       } @else if (fight.outcome === 'won') {
         <div class="panel">
-          <div class="who">
-            <app-picture class="portrait" [of]="texts[id]" />
-            <div>
-              <h3>You’ve seen off {{ fight.dream.name }}</h3>
-              <p>
-                {{ fight.dream.keepsake.name }} is yours.
-                <span class="bonus">{{ gives(fight.dream) }}, permanently.</span>
-              </p>
-            </div>
+          <app-dream-stage mood="gone" [of]="fight.dream" />
+          <div>
+            <h3>You’ve seen off {{ fight.dream.name }}</h3>
+            <p>
+              {{ fight.dream.keepsake.name }} is yours.
+              <span class="bonus">{{ gives(fight.dream) }}, permanently.</span>
+            </p>
           </div>
           @if (dreams.winsOver(fight.dream) === 1) {
             <div class="end">
@@ -365,12 +316,10 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
         </div>
       } @else {
         <div class="panel">
-          <div class="who">
-            <app-picture class="portrait" [of]="texts[id]" />
-            <div>
-              <h3>{{ fight.dream.name }} got the better of you</h3>
-              <p>You wake up on the workshop floor. You haven’t lost anything.</p>
-            </div>
+          <app-dream-stage [of]="fight.dream" />
+          <div>
+            <h3>{{ fight.dream.name }} got the better of you</h3>
+            <p>You wake up on the workshop floor. You haven’t lost anything.</p>
           </div>
           <p>
             It had {{ fight.strength | percent }} of its strength left.
@@ -432,17 +381,15 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
             }
             @let brought = this.brought();
             <div class="panel">
-              <div class="who">
-                <app-picture class="portrait" [of]="texts[dream.id]" />
-                <div>
-                  <h3>{{ dream.name }}</h3>
-                  <p class="muted">
-                    Hits hard every {{ dream.every }} seconds.
-                    @if (dream.mends) {
-                      It gets some of its strength back each time it hits you.
-                    }
-                  </p>
-                </div>
+              <app-dream-stage [of]="dream" />
+              <div>
+                <h3>{{ dream.name }}</h3>
+                <p class="muted">
+                  Hits hard every {{ dream.every }} seconds.
+                  @if (dream.mends) {
+                    It gets some of its strength back each time it hits you.
+                  }
+                </p>
               </div>
               <p class="looks">{{ texts[dream.id].looks }}</p>
 
@@ -642,6 +589,11 @@ export class DreamWatch {
     const text = list.join(' and ');
     const verb = list.length === 1 ? 'helps' : 'help';
     return `${text[0].toUpperCase()}${text.slice(1)} ${verb} against it.`;
+  }
+
+  protected moodOf(fight: Fight): DreamMood {
+    if (fight.blow <= WARNING_SECONDS) return 'coming';
+    return fight.open > 0 ? 'open' : 'calm';
   }
 
   /** Whether this is the best moment for a cast. */

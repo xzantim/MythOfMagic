@@ -27,13 +27,17 @@ export interface Light {
   colour?: string;
 }
 
-/** A whole picture, on a grid of 320 by 160. */
+/** A whole picture. */
 export interface Painting {
+  /** How wide and how high its grid is: 320 by 160, if it doesn't say. */
+  size?: [number, number];
+  /** Whether what is behind it shows, such as for one figure in front of something else. */
+  isClear?: boolean;
   strokes: Stroke[];
   lights?: Light[];
 }
 
-/** The size of the grid. */
+/** The usual size of the grid. */
 export const WIDTH = 320;
 export const HEIGHT = 160;
 
@@ -52,7 +56,6 @@ let paintings = 0;
     :host {
       position: relative;
       display: block;
-      aspect-ratio: 2;
       overflow: hidden;
       background: #0b1420;
     }
@@ -60,6 +63,7 @@ let paintings = 0;
       display: block;
       width: 100%;
       height: 100%;
+      overflow: inherit;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
@@ -69,6 +73,13 @@ let paintings = 0;
       position: absolute;
       inset: 0;
       background: radial-gradient(ellipse at 50% 45%, transparent 55%, #050a12a6 115%);
+    }
+    :host(.clear) {
+      background: none;
+      overflow: visible;
+    }
+    :host(.clear)::after {
+      display: none;
     }
     .light {
       position: absolute;
@@ -99,7 +110,7 @@ let paintings = 0;
     }
   `,
   template: `
-    <svg viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg [attr.viewBox]="'0 0 ' + width() + ' ' + height()" aria-hidden="true">
       <defs>
         @for (each of paint().fades; track each.id) {
           <linearGradient [attr.id]="each.id" x2="0" y2="1">
@@ -130,19 +141,20 @@ let paintings = 0;
     @for (light of of().lights; track $index) {
       <span
         class="light"
-        [style.left.%]="(light.x / width) * 100"
-        [style.top.%]="(light.y / height) * 100"
-        [style.width.%]="(light.size / width) * 100"
+        [style.left.%]="(light.x / width()) * 100"
+        [style.top.%]="(light.y / height()) * 100"
+        [style.width.%]="(light.size / width()) * 100"
         [style.--glow]="light.colour ?? '#ffd98a'"
         [style.animation-delay.s]="$index * -1.7"
       ></span>
     }
   `,
+  host: { '[style.aspect-ratio]': 'width() / height()', '[class.clear]': 'of().isClear' },
 })
 export class PaintingComponent {
   readonly of = input.required<Painting>();
-  protected readonly width = WIDTH;
-  protected readonly height = HEIGHT;
+  protected readonly width = computed(() => this.of().size?.[0] ?? WIDTH);
+  protected readonly height = computed(() => this.of().size?.[1] ?? HEIGHT);
   private readonly name = `painting${paintings++}`;
 
   /** The strokes with their real paint, and the gradients that they share. */

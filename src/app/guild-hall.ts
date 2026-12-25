@@ -20,6 +20,8 @@ import { LostText } from './lore.data';
 import { LoreService } from './lore.service';
 import { LostTextView } from './lost-text-view';
 import { PictureComponent } from './picture';
+import { Portrait } from './portrait';
+import { GUILD_PORTRAITS, portraitOf } from './portraits.data';
 import { QuestNeeds } from './quest-needs';
 import { boonText } from './quests.data';
 import { TITLES } from './titles.data';
@@ -40,7 +42,7 @@ interface PartLine {
  * line. The words are a big file, so Explore only loads this inside @defer.
  */
 @Component({
-  imports: [GuildCrest, LostTextView, PictureComponent, QuestNeeds],
+  imports: [GuildCrest, LostTextView, PictureComponent, Portrait, QuestNeeds],
   selector: 'app-guild-hall',
   styles: `
     :host {
@@ -100,6 +102,12 @@ interface PartLine {
       font-family: var(--story-font);
       font-size: 1.0625rem;
       line-height: 1.45;
+    }
+    /* Whoever speaks for the guild, beside what they say. */
+    .says {
+      display: flex;
+      gap: 0.75rem;
+      align-items: start;
     }
     progress {
       width: 100%;
@@ -169,7 +177,10 @@ interface PartLine {
               <p class="who">Done, for {{ done.guild.speaker }}</p>
             </div>
           </div>
-          <blockquote>“{{ textsOf(done.guild).parts[done.index].thanks }}”</blockquote>
+          <div class="says">
+            <app-portrait [of]="faceOf(done.guild)" />
+            <blockquote>“{{ textsOf(done.guild).parts[done.index].thanks }}”</blockquote>
+          </div>
           <p class="bonus">{{ done.gained }}</p>
           <div>
             <p class="who">{{ done.guild.speaker }} has something to show you</p>
@@ -195,7 +206,10 @@ interface PartLine {
               </div>
             </div>
             @if (guilds.active(); as active) {
-              <blockquote>“{{ textsOf(guild).parts[guilds.part()].ask }}”</blockquote>
+              <div class="says">
+                <app-portrait [of]="faceOf(guild)" />
+                <blockquote>“{{ textsOf(guild).parts[guilds.part()].ask }}”</blockquote>
+              </div>
               @if (hasInstead()) {
                 <p class="who">
                   You couldn’t do all of that when this part opened, so the list has something else
@@ -295,7 +309,10 @@ interface PartLine {
                   <p class="who">{{ guild.speaker }}, {{ guild.about }}</p>
                 </div>
               </div>
-              <blockquote>“{{ textsOf(guild).invitation }}”</blockquote>
+              <div class="says">
+                <app-portrait [of]="faceOf(guild)" />
+                <blockquote>“{{ textsOf(guild).invitation }}”</blockquote>
+              </div>
               <p data-tour="guild-focus">{{ guild.focus }}.</p>
               <div class="gives">
                 <span class="caption">Title: {{ titleOf(guild).name }}</span>
@@ -378,6 +395,10 @@ export class GuildHall {
   /** How many of a guild's stories the player has heard. */
   protected toldBy({ id }: Guild): number {
     return this.guilds.ranks()[id].filter((times) => times > 0).length;
+  }
+
+  protected faceOf({ id }: Guild) {
+    return portraitOf(GUILD_PORTRAITS[id]);
   }
 
   protected textsOf({ id }: Guild) {

@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { FIRST_SHARE, JOBS, JobId, SHARES, Share } from './apprentice.data';
+import { DivinityService } from './divinity.service';
 import { PrestigeService } from './prestige.service';
 
 /** What a save holds about the apprentice. */
@@ -18,9 +19,15 @@ export interface ApprenticeData {
 @Injectable({ providedIn: 'root' })
 export class ApprenticeService {
   private readonly prestige = inject(PrestigeService);
+  private readonly divinity = inject(DivinityService);
 
-  /** How many jobs the apprentice can do at once: one for every open seal. */
-  readonly places = computed(() => Math.min(JOBS.length, this.prestige.seals()));
+  /**
+   * How many jobs the apprentice can do at once: one for every open seal. They stay with the book when
+   * the player passes it on, and have learned all of them by then.
+   */
+  readonly places = computed(() =>
+    this.divinity.isLater() ? JOBS.length : Math.min(JOBS.length, this.prestige.seals()),
+  );
   private readonly chosen = signal<JobId[]>([]);
   /** The jobs that the player picked, the oldest first. */
   readonly jobs = computed(() => {

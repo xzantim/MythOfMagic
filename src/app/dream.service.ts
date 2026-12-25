@@ -15,6 +15,7 @@ import {
   dreamStrength,
   keepsakeEffects,
 } from './dreams.data';
+import { DivinityService } from './divinity.service';
 import { InterludeService } from './interlude.service';
 import { FAMILIARS } from './familiars.data';
 import { FAMILIES, PotionId, WORDS } from './game.data';
@@ -65,6 +66,7 @@ export class DreamService {
   private readonly totals = inject(TotalsService).totals;
   private readonly waking = inject(WakingService);
   private readonly interludes = inject(InterludeService);
+  private readonly divinity = inject(DivinityService);
 
   readonly wins = signal<Partial<Record<DreamId, number>>>({});
   private readonly tried = signal<Partial<Record<DreamId, string[]>>>({});
@@ -80,15 +82,21 @@ export class DreamService {
     const hasMet = Object.keys(this.tried()).length > 0 || this.beaten().length > 0;
     return this.totals().dug > 0 && (this.interludes.has('bees') || hasMet);
   });
+  /** The ones that the player has ever seen off. */
   readonly beaten = computed(() => DREAMS.filter((dream) => this.winsOver(dream) > 0));
-  /** The dreams that the player can face. After the Waking, the old ones come back. */
+  /** The ones that they have seen off in this book. In the first book, those are the same. */
+  readonly beatenNow = computed(() => this.beaten().filter((dream) => this.isBeatenNow(dream)));
+  /**
+   * The dreams that the player can face. After the Waking, the old ones come back. A new book has
+   * all of them again, as weak as they were at first.
+   */
   readonly open = computed(() => {
     const found = this.archaeology.ruins().map(({ id }) => id);
     const old = DREAMS.length - 1;
     return DREAMS.filter((dream, index) => {
-      if (this.winsOver(dream) > 0) return this.waking.woken();
+      if (this.isBeatenNow(dream)) return this.waking.woken();
       if (!this.isAwake()) return false;
-      return found.includes(dream.ruin) && (index < old || this.beaten().length >= old);
+      return found.includes(dream.ruin) && (index < old || this.beatenNow().length >= old);
     });
   });
   /** Whether there's one that the player hasn't tried to face yet. */
@@ -105,8 +113,12 @@ export class DreamService {
     return this.wins()[id] ?? 0;
   }
 
+  isBeatenNow(dream: Dream): boolean {
+    return this.winsOver(dream) > (this.divinity.start().dreams[dream.id] ?? 0);
+  }
+
   strengthOf(dream: Dream): number {
-    return dreamStrength(dream, this.winsOver(dream));
+    return dreamStrength(dream, this.isBeatenNow(dream) ? this.winsOver(dream) : 0);
   }
 
   hasTried({ id }: Dream, thing: string): boolean {

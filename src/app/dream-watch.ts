@@ -441,18 +441,18 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
               </p>
               <button type="button" class="special" (click)="face(dream)">Face it</button>
             </div>
-          } @else if (dreams.beaten().length === total) {
+          } @else if (dreams.beatenNow().length === total) {
             <p>You’ve seen off all of them. They may be back once you’ve performed the Waking.</p>
           }
           @if (!dreams.isAwake()) {
             <app-quiet-place of="dreams" />
           }
-          @if (dreams.beaten().length < total) {
+          @if (dreams.beatenNow().length < total) {
             <p class="hint">
               @if (!dreams.isAwake()) {
                 The first one finds you some time after chapter 4 of the story, once you’ve been on
                 a dig.
-              } @else if (dreams.beaten().length === total - 1) {
+              } @else if (dreams.beatenNow().length === total - 1) {
                 There’s one left, and it’s in the ruin at the very bottom.
               } @else {
                 You’ll meet more of them as you find more ruins.

@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { ArchaeologyService } from './archaeology.service';
+import { DivinityService } from './divinity.service';
 import { FamiliarService } from './familiar.service';
 import { FAMILIARS } from './familiars.data';
 import { GameService } from './game.service';
@@ -117,6 +118,7 @@ import { WakingService } from './waking.service';
 export class WholeStory {
   private readonly game = inject(GameService);
   private readonly archaeology = inject(ArchaeologyService);
+  private readonly divinity = inject(DivinityService);
   private readonly familiars = inject(FamiliarService);
   private readonly guilds = inject(GuildService);
   private readonly prestige = inject(PrestigeService);
@@ -130,6 +132,7 @@ export class WholeStory {
 
   protected readonly groups = computed(() => {
     const state = this.game.bookState();
+    const books = this.divinity.past().length;
     const fact = (name: string, count: number) => ({ name, count });
     return [
       {
@@ -142,6 +145,8 @@ export class WholeStory {
           fact('Last pages for earlier makers', state.makersDone),
           fact('Pages in Linnet’s book', state.tellings),
           fact('Glyphs earned', this.prestige.glyphsEarned()),
+          // Only for those who have passed one on.
+          ...(books > 0 ? [fact('Books passed on', books)] : []),
           fact('Things in your valley', this.valley.owned().length),
           fact('Deeds', state.deeds),
           fact('Titles', state.titles),

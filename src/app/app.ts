@@ -9,6 +9,7 @@ import { Character } from './character';
 import { Equipment } from './equipment';
 import { ExamineCard } from './examine-card';
 import { Explore } from './explore';
+import { DivinityService } from './divinity.service';
 import { DreamService } from './dream.service';
 import { FamiliarService } from './familiar.service';
 import { FestivalDecorations } from './festival-decorations';
@@ -113,6 +114,7 @@ export class App {
   protected readonly tutorial = inject(TutorialService);
   protected readonly dreams = inject(DreamService);
   protected readonly waking = inject(WakingService);
+  private readonly divinity = inject(DivinityService);
   private readonly apprentice = inject(ApprenticeService);
   protected readonly festivals = inject(FestivalService);
   protected readonly waiting = inject(WaitingService);
@@ -182,7 +184,8 @@ export class App {
       const canRead = this.story.hasNew() || this.lore.hasNew() || this.secrets.hasNew();
       const hasEarned =
         this.prestige.hasNewDeeds() || this.titles.hasNew() || this.prestige.hasNewPages();
-      return canRead || hasEarned;
+      const hasLodge = this.waking.wakings() > this.divinity.seen();
+      return canRead || hasEarned || hasLodge;
     }
     if (tab === 'Explore') return this.dreams.hasNew();
     if (tab === 'Research') return this.apprentice.isNew();

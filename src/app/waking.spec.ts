@@ -80,6 +80,7 @@ describe('The Waking', () => {
       omens: 0,
       name: '',
       thirdSide: false,
+      wakings: 0,
     });
   });
 
@@ -176,6 +177,8 @@ describe('The Waking', () => {
     const fixture = TestBed.createComponent(App);
     const page = fixture.nativeElement as HTMLElement;
     TestBed.inject(ViewState).storyArea.set('waking');
+    await fixture.whenStable();
+    await vi.waitUntil(() => page.querySelector('app-waking-panel .top')); // it loads late
     await fixture.whenStable();
     expect(page.querySelector('app-waking-panel')?.textContent).toContain(
       'The other 8 are still too small to read.',

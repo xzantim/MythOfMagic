@@ -20,6 +20,8 @@ export interface WakingData {
   /** The name that the player wrote in the last circle, if they wrote one. */
   name: string;
   thirdSide: boolean;
+  /** How often the player has performed it, in all their books together. */
+  wakings: number;
 }
 
 export const LONGEST_NAME = 24;
@@ -34,8 +36,12 @@ export class WakingService {
   readonly drawn = signal(0);
   /** The ids of the gifts that the player has given. */
   readonly given = signal<string[]>([]);
-  /** Whether the player has performed the Waking. */
+  /** Whether the player has performed the Waking in this book. */
   readonly woken = signal(false);
+  /** How often they have performed it in all, with the books that they have passed on. */
+  readonly wakings = signal(0);
+  /** Whether they have ever performed it. What opens after the Waking stays open in later books. */
+  readonly hasWoken = computed(() => this.woken() || this.wakings() > 0);
   /** How many omens the player has noticed. They come in order too. */
   readonly omens = signal(0);
   /** The name that the player wrote in the middle of the last circle. */
@@ -65,6 +71,21 @@ export class WakingService {
     ...(this.woken() ? [{ name: 'The Waking', effects: AWAKE.effects }] : []),
   ]);
 
+  /** Performs the Waking, which GameService has taken the payment for. */
+  wake(): void {
+    this.woken.set(true);
+    this.wakings.update((count) => count + 1);
+    this.sceneOpen.set(true);
+  }
+
+  /**
+   * Begins the ritual again. The self that left by the third side stays, and so does the name,
+   * because it's still the same person who will write it.
+   */
+  startBook(): void {
+    this.load({ wakings: this.wakings(), thirdSide: this.thirdSide(), name: this.name() });
+  }
+
   /** Notices the omens for a level. Returns the texts of the new ones. */
   notice(lowestLevel: number): string[] {
     const before = this.omens();
@@ -82,6 +103,7 @@ export class WakingService {
       omens: this.omens(),
       name: this.name().trim(),
       thirdSide: this.thirdSide(),
+      wakings: this.wakings(),
     };
   }
 
@@ -98,13 +120,16 @@ export class WakingService {
     const canGive = drawn === CIRCLES.length;
     this.given.set(canGive ? GIFTS.map(({ id }) => id).filter((id) => ids.includes(id)) : []);
     this.woken.set(saved?.woken === true && this.giftsDone());
+    // A save from before books could be passed on can have at most one.
+    const wakings = readCount(saved?.wakings, Number.MAX_SAFE_INTEGER);
+    this.wakings.set(Math.max(wakings, this.woken() ? 1 : 0));
     this.omens.set(
       saved
         ? readCount(saved.omens, OMENS.length)
         : OMENS.filter(({ level }) => level <= sealLevel).length,
     );
     this.name.set(typeof saved?.name === 'string' ? saved.name.slice(0, LONGEST_NAME) : '');
-    this.thirdSide.set(saved?.thirdSide === true && drawn > DOORS);
+    this.thirdSide.set(saved?.thirdSide === true && (drawn > DOORS || this.hasWoken()));
     this.drawing.set(false);
     this.sceneOpen.set(false);
   }

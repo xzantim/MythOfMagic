@@ -101,7 +101,9 @@ export class Rewrite {
   protected readonly tellingLevel = TELLING_LEVEL;
   /** Whether some of those are left to tell. */
   protected readonly hasTellings = computed(
-    () => this.prestige.tellingsOpen() > this.prestige.tellingsDone().length,
+    () =>
+      this.prestige.tellingsOpen() > this.prestige.tellingsDone().length &&
+      this.prestige.canTell(this.prestige.seals() + this.game.sealsReady()),
   );
   protected readonly confirming = signal(this.nextTelling() !== null);
 

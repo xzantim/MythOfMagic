@@ -19,6 +19,7 @@ export type StoryArea =
   | 'chapters'
   | 'waking'
   | 'linnet'
+  | 'lodge'
   | 'lore'
   | 'secrets'
   | 'deeds'

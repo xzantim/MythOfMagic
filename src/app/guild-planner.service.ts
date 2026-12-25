@@ -117,9 +117,9 @@ export class GuildPlanner {
   }
 
   private knows(key: TopicKey): boolean {
-    if (key === 'woken') return this.waking.woken();
+    if (key === 'woken') return this.waking.hasWoken();
     if ('ruin' in key) return this.lore.missing(key.ruin) === 0;
-    if ('circles' in key) return this.waking.drawn() >= key.circles;
+    if ('circles' in key) return this.waking.hasWoken() || this.waking.drawn() >= key.circles;
     return CHAPTERS.slice(0, this.story.finished()).some(({ title }) => title === key.chapter);
   }
 

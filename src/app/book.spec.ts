@@ -8,10 +8,12 @@ import { FAMILIARS } from './familiars.data';
 import { ITEM_LINES, WORDS } from './game.data';
 import { GameService } from './game.service';
 import { GardenService } from './garden.service';
+import { LAST_PAGE, MARKET_PAINTING, SHELF_PAINTING } from './last-page.data';
 import { LoreService } from './lore.service';
 import { PrestigeService } from './prestige.service';
 import { SecretService } from './secret.service';
 import { MORNING } from './test-time';
+import { WaitingService } from './waiting.service';
 
 describe('The collection book', () => {
   let game: GameService;
@@ -127,7 +129,87 @@ describe('The collection book', () => {
       words: 'glow',
       legends: ['robe', 'robe', 3],
     } as never);
-    expect(book.save()).toEqual({ full: ['familiars'], words: [], legends: ['robe'] });
+    expect(book.save()).toEqual({
+      full: ['familiars'],
+      words: [],
+      legends: ['robe'],
+      ended: false,
+    });
+  });
+
+  describe('the page at the back', () => {
+    const fillAll = () => {
+      vi.spyOn(game, 'bookState').mockReturnValue(almost(0));
+      tick();
+    };
+    const waits = () =>
+      TestBed.inject(WaitingService)
+        .things()
+        .some(({ id }) => id === 'lastPage');
+
+    it('should stay closed until every page is full', () => {
+      vi.spyOn(game, 'bookState').mockReturnValue({ ...almost(0), secrets: 0 });
+      tick();
+      expect(book.full()).toHaveLength(BOOK_PAGES.length - 1);
+      expect(book.isComplete()).toBe(false);
+      book.openLastPage();
+      expect(book.sceneOpen()).toBe(false);
+      expect(waits()).toBe(false);
+      fillAll();
+      expect(book.isComplete()).toBe(true);
+      expect(waits()).toBe(true);
+      expect(game.log().some((line) => line.includes('one more page, at the back'))).toBe(true);
+    });
+
+    it('should stay open once the player has read it, also after an update', () => {
+      fillAll();
+      book.openLastPage();
+      expect(book.sceneOpen()).toBe(true);
+      expect(waits()).toBe(false);
+      game.save();
+      start();
+      expect(book.ended()).toBe(true);
+      expect(book.sceneOpen()).toBe(false);
+      book.full.set([]);
+      expect(book.isComplete()).toBe(true);
+    });
+
+    it('should tell the last part of the story, and then show the whole game', async () => {
+      fillAll();
+      // The page loads late, and that takes real time.
+      vi.useRealTimers();
+      const fixture = TestBed.createComponent(CollectionBook);
+      await fixture.whenStable();
+      const page = fixture.nativeElement as HTMLElement;
+      const press = async (text: string) => {
+        const buttons = [...page.querySelectorAll('button')];
+        buttons.find((each) => each.textContent!.includes(text))!.click();
+        await fixture.whenStable();
+      };
+      await press('Turn to the last page');
+      await vi.waitUntil(() => page.querySelector('.words'));
+      for (const text of LAST_PAGE) {
+        expect(page.querySelector('.words')!.textContent).toContain(text);
+        await press('Go on');
+      }
+      const story = page.querySelector('app-whole-story')!.textContent!;
+      expect(story).toContain('Tellings');
+      expect(story).toContain('Mana');
+      await press('Close the book');
+      expect(book.sceneOpen()).toBe(false);
+      expect(page.textContent).toContain('Read the last page again');
+    });
+
+    it('should paint both pictures with numbers that a browser understands', () => {
+      for (const { strokes, lights } of [SHELF_PAINTING, MARKET_PAINTING]) {
+        for (const { d, at } of strokes) {
+          expect(d + (at ?? '')).not.toMatch(/NaN|undefined|Infinity/);
+        }
+        for (const { x, y } of lights ?? []) {
+          expect(x >= 0 && x <= 320 && y >= 0 && y <= 160).toBe(true);
+        }
+      }
+    });
   });
 
   describe('on the screen', () => {

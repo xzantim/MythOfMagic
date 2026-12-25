@@ -52,6 +52,7 @@ import { WaitingList } from './waiting-list';
 import { WaitingService } from './waiting.service';
 import { WanderingWisp } from './wandering-wisp';
 import { WakingScene } from './waking-scene';
+import { WakingService } from './waking.service';
 import { WelcomeBack } from './welcome-back';
 
 /** How many lines of the log are at the bottom of the page. The Log screen has them all. */
@@ -111,6 +112,7 @@ export class App {
   private readonly familiars = inject(FamiliarService);
   protected readonly tutorial = inject(TutorialService);
   protected readonly dreams = inject(DreamService);
+  protected readonly waking = inject(WakingService);
   private readonly apprentice = inject(ApprenticeService);
   protected readonly festivals = inject(FestivalService);
   protected readonly waiting = inject(WaitingService);

@@ -127,7 +127,7 @@ describe('Small things that make the game nicer', () => {
 
   it(
     'should not close a circle once something else has used up what it costs',
-    () => {
+    async () => {
       const fixture = TestBed.createComponent(App);
       const waking = TestBed.inject(WakingService);
       const page = fixture.nativeElement as HTMLElement;
@@ -140,6 +140,7 @@ describe('Small things that make the game nicer', () => {
       giveEverything(1e6);
       waking.drawing.set(true);
       fixture.detectChanges();
+      await vi.waitUntil(() => drawing());
       byItself().click();
       vi.advanceTimersByTime(1_500);
       giveEverything(0);

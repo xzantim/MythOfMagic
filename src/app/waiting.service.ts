@@ -2,6 +2,7 @@ import { Injectable, computed, inject } from '@angular/core';
 import { ApprenticeService } from './apprentice.service';
 import { MOST_LEADS } from './archaeology.data';
 import { ArchaeologyService } from './archaeology.service';
+import { BookService } from './book.service';
 import { EggService } from './egg.service';
 import { FestivalPlanner } from './festival-planner.service';
 import { FestivalService } from './festival.service';
@@ -38,6 +39,7 @@ export class WaitingService {
   private readonly game = inject(GameService);
   private readonly apprentice = inject(ApprenticeService);
   private readonly archaeology = inject(ArchaeologyService);
+  private readonly book = inject(BookService);
   private readonly eggs = inject(EggService);
   private readonly festivals = inject(FestivalService);
   private readonly festivalPlanner = inject(FestivalPlanner);
@@ -78,6 +80,14 @@ export class WaitingService {
       add('circle', `You can draw the ${this.waking.nextCircle()!.name}`, 'waking');
     if (GIFTS.some((gift) => game.canGive(gift))) {
       add('gift', 'You can give a gift for the Waking', 'waking');
+    }
+    if (this.book.isComplete() && !this.book.ended()) {
+      things.push({
+        id: 'lastPage',
+        text: 'Your collection book has one more page',
+        tab: 'Character',
+        open: () => view.characterArea.set('book'),
+      });
     }
     if (this.prestige.canTurn(game.lowestLevel())) add('turn', 'Your path splits', 'rewrite');
     return things;

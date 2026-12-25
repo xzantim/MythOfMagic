@@ -202,7 +202,7 @@ describe('Shortcuts, moments and drawing', () => {
 
   it(
     'should draw a circle by itself for whoever asks, and pay only at the end',
-    () => {
+    async () => {
       const fixture = TestBed.createComponent(App);
       const waking = TestBed.inject(WakingService);
       reachLevel(15);
@@ -214,6 +214,7 @@ describe('Shortcuts, moments and drawing', () => {
         [...page.querySelectorAll<HTMLButtonElement>('app-circle-drawing button')].find((each) =>
           each.textContent?.includes(text),
         )!;
+      await vi.waitUntil(() => button('Let your hand do it'));
       button('Let your hand do it').click();
       vi.advanceTimersByTime(1_500);
       expect(waking.drawn()).toBe(0);

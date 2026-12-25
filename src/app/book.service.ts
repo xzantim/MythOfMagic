@@ -8,6 +8,8 @@ export interface BookData {
   full: BookPageId[];
   words: WordId[];
   legends: ItemLineId[];
+  /** Whether the player has turned to the page at the back. */
+  ended: boolean;
 }
 
 /**
@@ -20,6 +22,12 @@ export class BookService {
   readonly full = signal<BookPageId[]>([]);
   readonly words = signal<WordId[]>([]);
   readonly legends = signal<ItemLineId[]>([]);
+  /** Whether the player has turned to the page behind the last one, which is the second ending. */
+  readonly ended = signal(false);
+  /** Whether that page is on the screen. */
+  readonly sceneOpen = signal(false);
+  /** Every page is full, so the player can turn to the one at the back. It never closes again. */
+  readonly isComplete = computed(() => this.ended() || this.full().length === BOOK_PAGES.length);
 
   readonly effectSources = computed<{ name: string; effects: Partial<Effects> }[]>(() =>
     BOOK_PAGES.filter(({ id }) => this.full().includes(id)).map(({ name, effects }) => ({
@@ -47,8 +55,20 @@ export class BookService {
     return added;
   }
 
+  /** Turns to the page at the back. */
+  openLastPage(): void {
+    if (!this.isComplete()) return;
+    this.ended.set(true);
+    this.sceneOpen.set(true);
+  }
+
   save(): BookData {
-    return { full: this.full(), words: this.words(), legends: this.legends() };
+    return {
+      full: this.full(),
+      words: this.words(),
+      legends: this.legends(),
+      ended: this.ended(),
+    };
   }
 
   /** Reads a save. Older ones have nothing here. */
@@ -71,5 +91,7 @@ export class BookService {
       ),
     );
     this.legends.set(known(ITEM_LINES, saved?.legends));
+    this.ended.set(saved?.ended === true);
+    this.sceneOpen.set(false);
   }
 }

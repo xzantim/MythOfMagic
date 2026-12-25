@@ -1,4 +1,5 @@
 import { Component, DestroyRef, computed, effect, inject, untracked } from '@angular/core';
+import { BookService } from './book.service';
 import { DreamService, Fight } from './dream.service';
 import { WARNING_SECONDS } from './dreams.data';
 import { MomentService } from './moment.service';
@@ -35,6 +36,7 @@ export class SoundPlayer implements SoundListener {
   private readonly view = inject(ViewState);
   private readonly dreams = inject(DreamService);
   private readonly waking = inject(WakingService);
+  private readonly book = inject(BookService);
   private readonly moments = inject(MomentService);
   private readonly sounds = inject(SoundService);
 
@@ -46,7 +48,7 @@ export class SoundPlayer implements SoundListener {
   });
   private readonly mood = computed((): Mood => {
     if (!this.isOn() || this.view.music() === 'off') return 'none';
-    if (this.waking.sceneOpen()) return 'waking';
+    if (this.waking.sceneOpen() || this.book.sceneOpen()) return 'waking';
     return this.dreams.isFighting() ? 'dream' : 'calm';
   });
 

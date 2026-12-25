@@ -21,6 +21,7 @@ import { GARDEN_PLANTS } from './garden.data';
 import { GardenService } from './garden.service';
 import { RUIN_TEXTS, RUNE_TEXTS, STRAY_TEXTS } from './lore.data';
 import { GUILD_STORY_COUNT, LoreService } from './lore.service';
+import { LastPage } from './last-page';
 import { Drawing, PictureComponent } from './picture';
 import { PictureId } from './pictures.data';
 import { PrestigeService } from './prestige.service';
@@ -55,7 +56,7 @@ const entry = (has: boolean, name: string, note: string, picture?: PictureId | D
 
 /** The collection book: everything that there is to find, with gaps for what is missing. */
 @Component({
-  imports: [About, PictureComponent],
+  imports: [About, LastPage, PictureComponent],
   selector: 'app-collection-book',
   styles: `
     progress {
@@ -63,6 +64,28 @@ const entry = (has: boolean, name: string, note: string, picture?: PictureId | D
     }
     .whole {
       margin-bottom: 1rem;
+    }
+    .last {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .last p {
+      margin: 0;
+      color: var(--muted);
+    }
+    .last.ready {
+      padding: 0.75rem;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      background: linear-gradient(100deg, #f4bd5829, transparent 65%), var(--surface);
+    }
+    .ready p {
+      color: var(--text);
+      font-family: var(--story-font);
+      font-size: 1.125rem;
     }
     .pages {
       display: grid;
@@ -162,6 +185,22 @@ const entry = (has: boolean, name: string, note: string, picture?: PictureId | D
       [value]="percent()"
       max="100"
     ></progress>
+    <div class="last" [class.ready]="book.isComplete()">
+      @if (book.isComplete()) {
+        <p>Every page is full. There’s one more behind the last of them.</p>
+        <button type="button" [class.special]="!book.ended()" (click)="book.openLastPage()">
+          {{ book.ended() ? 'Read the last page again' : 'Turn to the last page' }}
+        </button>
+      } @else {
+        <p>
+          {{ fullPages() }} of {{ pages().length }} pages are full. Fill them all, and see what’s at
+          the back.
+        </p>
+      }
+    </div>
+    @defer (when book.sceneOpen()) {
+      <app-last-page />
+    }
     <div class="pages">
       @for (page of pages(); track page.id) {
         <details [class.full]="page.isFull" (toggle)="toggle($event, page.id)">
@@ -211,7 +250,7 @@ const entry = (has: boolean, name: string, note: string, picture?: PictureId | D
 })
 export class CollectionBook {
   private readonly game = inject(GameService);
-  private readonly book = inject(BookService);
+  protected readonly book = inject(BookService);
   private readonly archaeology = inject(ArchaeologyService);
   private readonly dreams = inject(DreamService);
   private readonly eggs = inject(EggService);
@@ -236,6 +275,7 @@ export class CollectionBook {
       isFull: this.book.full().includes(page.id),
     }));
   });
+  protected readonly fullPages = computed(() => this.pages().filter(({ isFull }) => isFull).length);
   /** Rounded down, so that 100% really means everything. */
   protected readonly percent = computed(() => {
     const sum = (count: 'have' | 'goal') =>

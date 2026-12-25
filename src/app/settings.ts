@@ -1,6 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { BackupService } from './backup.service';
 import { GameService } from './game.service';
+import { InstallService } from './install.service';
+import { SaveCopy, SaveService } from './save.service';
 import { Switch } from './switch';
 import { TutorialService } from './tutorial.service';
 import { CelebrationChoice, ViewState } from './view-state';
@@ -21,6 +24,15 @@ export class Settings {
     { id: 'off', name: 'None' },
   ];
   protected readonly tutorial = inject(TutorialService);
+  protected readonly backups = inject(BackupService);
+  protected readonly canSend = this.backups.canSend();
+  protected readonly install = inject(InstallService);
+  protected readonly copies = inject(SaveService).copies;
+  protected readonly reminderChoices: { id: 'week' | 'month' | 'off'; name: string }[] = [
+    { id: 'week', name: 'Every week' },
+    { id: 'month', name: 'Every month' },
+    { id: 'off', name: 'Never' },
+  ];
   protected readonly effectChoices: { id: 'on' | 'off'; name: string }[] = [
     { id: 'on', name: 'On' },
     { id: 'off', name: 'Off' },
@@ -32,17 +44,29 @@ export class Settings {
   protected readonly picked = signal<{ name: string; text: string } | null>(null);
   /** What happened to the last backup. */
   protected readonly message = signal('');
+  /** An earlier copy that the player tapped but hasn't agreed to load yet. */
+  protected readonly pickedCopy = signal<SaveCopy | null>(null);
+  protected readonly copyMessage = signal('');
 
-  /** Gives the browser a file to download, through a link that is clicked straight away. */
+  /** What the browser said to keeping the data. */
+  protected readonly keepMessage = signal('');
+
+  protected async askToKeep(): Promise<void> {
+    await this.install.keepData();
+    this.keepMessage.set(
+      this.install.isKept()
+        ? ''
+        : 'It said no. Browsers often change their mind once you’ve played for a while or installed the game.',
+    );
+  }
+
   protected download(): void {
-    const url = URL.createObjectURL(new Blob([this.game.backup()], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `myth-of-magic-${new Date().toISOString().slice(0, 10)}.json`;
-    link.click();
-    // Some phones start the download a moment later, so keep the file until then.
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    this.backups.download();
     this.message.set('Backup made. Look for it in your downloads.');
+  }
+
+  protected async send(): Promise<void> {
+    this.message.set((await this.backups.send()) ? 'Backup sent.' : '');
   }
 
   /** Reads the file that the player picked. Reading takes a moment, so this waits for it. */
@@ -59,6 +83,17 @@ export class Settings {
       restored ? 'Backup loaded.' : 'That file isn’t a Myth of Magic backup. Nothing has changed.',
     );
     this.picked.set(null);
+  }
+
+  /** Goes back to an earlier copy. The game as it is now becomes a copy itself. */
+  protected goBack({ text }: SaveCopy): void {
+    const restored = this.game.restore(text);
+    this.copyMessage.set(
+      restored
+        ? 'You’re back at the earlier copy. The game you had until now is in this list too.'
+        : 'That copy can’t be read. Nothing has changed.',
+    );
+    this.pickedCopy.set(null);
   }
 
   protected reset(): void {

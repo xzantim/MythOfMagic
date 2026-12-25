@@ -10,13 +10,56 @@
       Not saved yet.
     }
   </p>
-  <button type="button" (click)="game.save()">Save now</button>
+  @if (install.isKept()) {
+    <p>Your browser has promised not to clear it by itself.</p>
+  }
+  <div class="buttons">
+    <button type="button" (click)="game.save()">Save now</button>
+    @if (install.isKept() === false) {
+      <button type="button" (click)="askToKeep()">Ask the browser to keep it</button>
+    }
+  </div>
+  <p role="status">{{ keepMessage() }}</p>
+</section>
+<section>
+  <h2>Install the game</h2>
+  @if (install.isInstalled()) {
+    <p>The game is installed on this device. You can play it without a connection, too.</p>
+  } @else {
+    <p>
+      Installed, the game has its own icon and window. The browser is also less likely to clear your
+      save.
+    </p>
+    @if (install.isApple) {
+      <p>
+        Your iPhone or iPad gives the installed game a save of its own, which starts empty. So make
+        a backup first, and load it there afterwards.
+      </p>
+      <p>
+        To install it, open this page in Safari, tap the Share button and choose
+        <strong>Add to Home Screen</strong>.
+      </p>
+    } @else if (install.canInstall()) {
+      <button type="button" (click)="install.install()">Install the game</button>
+    } @else {
+      <p>
+        If your browser can do this, it’s in the browser’s menu, as Install or Add to Home screen.
+      </p>
+    }
+  }
 </section>
 <section>
   <h2>Backup</h2>
   <p>
-    If you clear your browser’s data, your game goes with it, so keep a backup file. You can use one
-    to move your game to another device, too.
+    If you clear your browser’s data, your game goes with it, so keep a backup file somewhere else.
+    You can use one to move your game to another device, too.
+  </p>
+  <p>
+    @if (backups.lastMade(); as time) {
+      Your last backup from this device was on {{ time | date: 'd MMMM y' }}.
+    } @else {
+      You haven’t made a backup on this device yet.
+    }
   </p>
   @if (picked(); as file) {
     <p>Load {{ file.name }}? It replaces the game you have now.</p>
@@ -26,6 +69,9 @@
     </div>
   } @else {
     <div class="buttons">
+      @if (canSend) {
+        <button type="button" (click)="send()">Send a backup</button>
+      }
       <button type="button" (click)="download()">Download a backup</button>
       <!-- The browser's own file button can't be styled, so it is hidden and this one clicks it. -->
       <button type="button" (click)="file.click()">Load a backup</button>
@@ -34,13 +80,44 @@
   <input
     #file
     type="file"
-    accept=".json,application/json"
+    accept=".json,.txt,application/json,text/plain"
     aria-label="Backup file"
     hidden
     (change)="pick(file)"
   />
   <p role="status">{{ message() }}</p>
+  <p>Remind me to make one:</p>
+  <app-switch
+    label="How often to remind you of a backup"
+    [options]="reminderChoices"
+    [(value)]="view.backupReminder"
+  />
 </section>
+@if (copies().length > 0) {
+  <section>
+    <h2>Earlier copies</h2>
+    <p>
+      On each day that you play, the game puts a copy aside first. If something has gone wrong, you
+      can go back to one. They’re in this browser too, so they don’t replace a backup.
+    </p>
+    @if (pickedCopy(); as copy) {
+      <p>Go back to {{ copy.at | date: 'EEEE d MMMM, HH:mm' }}? Your game now is kept as a copy.</p>
+      <div class="buttons">
+        <button type="button" (click)="pickedCopy.set(null)">Stay here</button>
+        <button type="button" class="danger" (click)="goBack(copy)">Go back</button>
+      </div>
+    } @else {
+      <div class="buttons">
+        @for (copy of copies(); track copy.at) {
+          <button type="button" (click)="pickedCopy.set(copy)">
+            {{ copy.at | date: 'EEEE d MMMM, HH:mm' }}
+          </button>
+        }
+      </div>
+    }
+    <p role="status">{{ copyMessage() }}</p>
+  </section>
+}
 <section>
   <h2>Tutorial</h2>
   <p>
@@ -90,7 +167,9 @@
 <section>
   <h2>Delete save</h2>
   @if (confirmingReset()) {
-    <p>This deletes all your progress and can’t be undone.</p>
+    <p>
+      This starts a new game. For a few days you can still go back to this one under Earlier copies.
+    </p>
     <div class="buttons">
       <button type="button" (click)="confirmingReset.set(false)">Keep my game</button>
       <button type="button" class="danger" (click)="reset()">Delete my progress</button>

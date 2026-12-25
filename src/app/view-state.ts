@@ -137,6 +137,13 @@ export class ViewState {
   /** Whether buttons and the inventory light up when something is used, bought or made. */
   readonly effects = this.remember<'on' | 'off'>('effects', ['on', 'off']);
 
+  /** How often the game reminds the player to make a backup. */
+  readonly backupReminder = this.remember<'week' | 'month' | 'off'>('backupReminder', [
+    'week',
+    'month',
+    'off',
+  ]);
+
   /** Whether small things happen while the player works. */
   readonly moments = this.remember<'on' | 'off'>('moments', ['on', 'off']);
 

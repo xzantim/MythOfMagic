@@ -24,6 +24,8 @@ import { LoreService } from './lore.service';
 import { Magic } from './magic';
 import { MomentumLine } from './momentum-line';
 import { MomentCard } from './moment-card';
+import { InstallService } from './install.service';
+import { Notices } from './notices';
 import { PictureComponent } from './picture';
 import { PlaceScene, placeColour } from './place-scene';
 import { PrestigeService } from './prestige.service';
@@ -44,6 +46,7 @@ import { StoryService } from './story.service';
 import { Tab, TabIcon } from './tab-icon';
 import { TitleService } from './title.service';
 import { Tutorial } from './tutorial';
+import { UpdateService } from './update.service';
 import { ViewState } from './view-state';
 import { WanderingWisp } from './wandering-wisp';
 import { WayfaringService } from './wayfaring.service';
@@ -69,6 +72,7 @@ const LINES_SHOWN = 20;
     LogView,
     Magic,
     MomentumLine,
+    Notices,
     MomentCard,
     PictureComponent,
     PlaceScene,
@@ -107,7 +111,9 @@ export class App {
   private readonly apprentice = inject(ApprenticeService);
   private readonly garden = inject(GardenService);
   protected readonly eggs = inject(EggService);
-  /** These two are only here so that they work on every tab. */
+  /** These four are only here so that they work from the start, on every tab. */
+  private readonly install = inject(InstallService);
+  private readonly updates = inject(UpdateService);
   private readonly spellCaster = inject(SpellCaster);
   private readonly apprenticeWorker = inject(ApprenticeWorker);
   private readonly titles = inject(TitleService);

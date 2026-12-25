@@ -79,6 +79,9 @@ interface PartLine {
     h3 {
       margin: 1.25rem 0 0.5rem;
     }
+    .guilds h3 {
+      margin: 0;
+    }
     h4 {
       font-family: var(--story-font);
       font-size: 1.125rem;
@@ -287,7 +290,7 @@ interface PartLine {
               <div class="card-top">
                 <app-picture class="well" [of]="guild.picture" />
                 <div>
-                  <h4>{{ guild.name }}</h4>
+                  <h3>{{ guild.name }}</h3>
                   <p class="who">{{ guild.speaker }}, {{ guild.about }}</p>
                 </div>
               </div>

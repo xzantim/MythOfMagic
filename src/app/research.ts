@@ -85,6 +85,9 @@ export class ResearchTab {
   protected readonly bonusNames = BONUS_NAMES;
   protected readonly areas = computed<{ id: ResearchArea; name: string }[]>(() => [
     { id: 'research', name: 'Research' },
-    { id: 'apprentice', name: this.apprentice.isNew() ? 'Apprentice •' : 'Apprentice' },
+    {
+      id: 'apprentice',
+      name: this.apprentice.isNew() || this.apprentice.hasTime() ? 'Apprentice •' : 'Apprentice',
+    },
   ]);
 }

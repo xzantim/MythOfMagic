@@ -339,8 +339,11 @@ describe('Alchemy and Runecrafting', () => {
     view.magicArea.set('potions');
     await fixture.whenStable();
     const cards = [...page.querySelectorAll<HTMLButtonElement>('app-potion-cards .card')];
+    // One potion, with a button for each of the two ways to use it.
+    expect(page.querySelectorAll('.potion').length).toBe(1);
     expect(cards.length).toBe(2);
-    cards.find((card) => card.textContent!.includes('Herb tonic'))!.click();
+    expect(cards[0].textContent).toMatch(/Cost\s*1 bottle/);
+    cards[0].click();
     await fixture.whenStable();
     expect(page.querySelector('.working')!.textContent).toContain('Herb tonic');
 

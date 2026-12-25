@@ -14,7 +14,7 @@
         [attr.data-tour]="'tab.' + tab"
         [class.active]="tab === activeTab()"
         [attr.aria-current]="tab === activeTab() ? 'page' : null"
-        (click)="activeTab.set(tab)"
+        (click)="openTab(tab)"
       >
         <app-tab-icon [tab]="tab" />
         <span>{{ tab }}</span>
@@ -33,7 +33,7 @@
         [attr.data-tour]="'tab.' + tab"
         [class.active]="tab === activeTab()"
         [attr.aria-current]="tab === activeTab() ? 'page' : null"
-        (click)="activeTab.set(tab)"
+        (click)="openTab(tab)"
       >
         <app-tab-icon [tab]="tab" />
         <span>{{ tab }}</span>
@@ -46,7 +46,7 @@
 
   <!-- Where there is no room for it beside the game. Up here it never scrolls away. -->
   @if (!screen.wide()) {
-    <app-inventory compact data-tour="inventory" />
+    <app-inventory compact role="region" aria-label="Inventory" data-tour="inventory" />
   }
 
   <!-- Outside the tab content, so it shows whichever tab is open. -->
@@ -130,9 +130,15 @@
       (click)="view.panelOpen.set(!view.panelOpen())"
     >
       <span>{{ panelSummary() }}</span>
-      <span aria-hidden="true">{{ view.panelOpen() ? '▴' : '▾' }}</span>
+      <span>
+        @if (waiting.things().length; as count) {
+          <span class="count">{{ count }} waiting</span>
+        }
+        <span aria-hidden="true">{{ view.panelOpen() ? '▴' : '▾' }}</span>
+      </span>
     </button>
     <div class="panel" data-tour="progress" [class.folded]="!view.panelOpen()">
+      <app-waiting-list />
       <app-story-goal />
       <app-quest-line />
       <app-momentum-line />
@@ -188,7 +194,7 @@
   <footer>
     <!-- On the left, because news pops up on the right. -->
     <button type="button" (click)="activeTab.set('Log')">Full log</button>
-    <div class="lines">
+    <div class="lines" role="region" aria-label="Latest news" tabindex="0">
       @for (entry of game.logEntries().slice(0, linesShown); track entry) {
         <p>{{ entry.text }}{{ entry.count > 1 ? ' ×' + entry.count : '' }}</p>
       }

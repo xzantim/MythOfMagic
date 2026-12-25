@@ -746,6 +746,11 @@ select {
     grid-template-columns: repeat(4, 1fr);
   }
 
+  /* Nine would leave one alone on a third line. */
+  .switch.areas:has(> button:nth-child(9)) {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
   .switch.areas:has(> button:nth-child(7)) button {
     font-size: 0.8125rem;
   }

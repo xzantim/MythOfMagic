@@ -1,8 +1,7 @@
 import { PercentPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
-import { Cost } from './cost';
-import { Amounts, FAMILIES, RESOURCE_NAMES } from './game.data';
+import { FAMILIES, RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
 import { POTIONS, POTION_USES, Potion, PotionUse, potionBonus } from './potions.data';
 import { PotionService } from './potion.service';
@@ -14,7 +13,7 @@ import { PictureComponent } from './picture';
 
 /** The Potions area of the Magic tab: what is working now, and what the player could use. */
 @Component({
-  imports: [AmountPipe, Cost, PercentPipe, PictureComponent, Switch, TimePipe],
+  imports: [AmountPipe, PercentPipe, PictureComponent, Switch, TimePipe],
   selector: 'app-potion-cards',
   styles: `
     /* A shelf with a place for each kind of potion. */
@@ -50,6 +49,53 @@ import { PictureComponent } from './picture';
     small {
       color: var(--muted);
     }
+    ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+      gap: 0.75rem;
+      max-width: 76rem;
+      margin: 0 0 1.5rem;
+      padding: 0;
+      list-style: none;
+    }
+    .potion {
+      display: grid;
+      gap: 0.5rem;
+      padding: 0.625rem 0.75rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--lift);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .top {
+      display: flex;
+      gap: 0.625rem;
+      align-items: center;
+    }
+    .top small {
+      margin-left: auto;
+    }
+    /* The two ways to use a potion. */
+    .uses {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .uses .card {
+      --pad: 0.625rem;
+    }
+    .use-name {
+      color: var(--text);
+      font-weight: 600;
+    }
+    /* The name of the potion is above both, so one line is enough here. It stays at the bottom. */
+    .cost {
+      margin-top: auto;
+      padding-top: 0.25rem;
+      border-top: 1px solid var(--line);
+    }
   `,
   template: `
     <div class="working">
@@ -70,6 +116,59 @@ import { PictureComponent } from './picture';
         </div>
       }
     </div>
+    <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
+    <ul>
+      @for (potion of inStock(); track potion.id) {
+        <li class="potion">
+          <div class="top">
+            <app-picture class="well" [of]="potion.id" />
+            <span class="card-name">{{ names[potion.id] }}</span>
+            <small>{{ floor(game.amounts()[potion.id]) | amount }} in stock</small>
+          </div>
+          <div class="uses">
+            @for (use of usesOf(potion); track use.id) {
+              @let working = game.useOf(potion, use);
+              @let isActive = potions.isActive(potion, working);
+              @let isFull = potions.room(potion, working) < 1;
+              @let bottles = game.bottlesToUse(potion, use, times());
+              <button
+                type="button"
+                class="card"
+                [attr.aria-label]="names[potion.id] + ' ' + use.name"
+                [class.active]="isActive"
+                [disabled]="isFull"
+                (click)="game.usePotion(potion, use, times())"
+              >
+                <span class="use-name">{{ capitalise(use.name) }}</span>
+                <span class="gives">
+                  <span class="caption">You get</span>
+                  <span>
+                    +{{ bonus(use, potion.tier) | percent }} {{ use.text }} for
+                    {{ (isFull ? 1 : bottles) * potions.bottleSeconds() | time }}
+                  </span>
+                </span>
+                @if (isFull) {
+                  <span>You have 12 hours’ worth in use, which is the most you can</span>
+                } @else {
+                  @if (!isActive && potions.active()[potion.family.id]; as other) {
+                    <span class="risky">Ends your {{ names[other.potion.id].toLowerCase() }}</span>
+                  }
+                  <span class="fact cost">
+                    <span class="caption">Cost</span>
+                    <span>{{ bottles }} {{ bottles === 1 ? 'bottle' : 'bottles' }}</span>
+                  </span>
+                }
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+    @if (inStock().length === 0) {
+      <p class="hint">
+        You have no potions. You can brew some under Alchemy on the Processing tab.
+      </p>
+    }
     <p class="hint">
       One tonic, one oil and one tincture can work at the same time. Each bottle lasts
       {{ potions.bottleSeconds() / 60 }} minutes, and you can stack up to 12 hours of the same one.
@@ -77,53 +176,6 @@ import { PictureComponent } from './picture';
     <p class="hint">
       On the Explore tab, an oil can light up a dig and a tonic can make a familiar’s trip shorter.
     </p>
-    <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
-    <div class="cards">
-      @for (potion of inStock(); track potion.id) {
-        @for (use of usesOf(potion); track use.id) {
-          @let working = game.useOf(potion, use);
-          @let isActive = potions.isActive(potion, working);
-          @let isFull = potions.room(potion, working) < 1;
-          @let bottles = game.bottlesToUse(potion, use, times());
-          <button
-            type="button"
-            class="card"
-            [class.active]="isActive"
-            [disabled]="isFull"
-            (click)="game.usePotion(potion, use, times())"
-          >
-            <span class="card-top">
-              <app-picture class="well" [of]="potion.id" />
-              <span class="card-name">{{ names[potion.id] }}</span>
-            </span>
-            <span>{{ use.name }}</span>
-            <span class="gives">
-              <span class="caption">You get</span>
-              <span>
-                +{{ bonus(use, potion.tier) | percent }} {{ use.text }} for
-                {{ (isFull ? 1 : bottles) * potions.bottleSeconds() | time }}
-              </span>
-            </span>
-            @if (isFull) {
-              <span>You have 12 hours’ worth in use, which is the most you can</span>
-            } @else if (!isActive && potions.active()[potion.family.id]; as other) {
-              <span class="risky">Ends your {{ names[other.potion.id].toLowerCase() }}</span>
-            }
-            <span class="fact">
-              <span>In stock</span>
-              <span>{{ floor(game.amounts()[potion.id]) | amount }}</span>
-            </span>
-            @if (!isFull) {
-              <app-cost [cost]="bottleCost(potion, bottles)" />
-            }
-          </button>
-        }
-      } @empty {
-        <p class="hint">
-          You have no potions. You can brew some under Alchemy on the Processing tab.
-        </p>
-      }
-    </div>
   `,
 })
 export class PotionCards {
@@ -153,13 +205,12 @@ export class PotionCards {
   protected readonly inStock = computed(() =>
     POTIONS.filter(({ id }) => this.game.amounts()[id] >= 1).sort((a, b) => b.tier - a.tier),
   );
-  /** A template can't build an object with a name that it works out, so this does it. */
-  protected bottleCost({ id }: Potion, bottles: number): Amounts {
-    return { [id]: bottles };
-  }
-
   protected usesOf({ family }: Potion): PotionUse[] {
     return POTION_USES.filter((use) => use.family === family.id);
+  }
+
+  protected capitalise(name: string): string {
+    return name[0].toUpperCase() + name.slice(1);
   }
 
   protected readonly floor = Math.floor;

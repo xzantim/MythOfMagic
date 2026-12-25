@@ -12,16 +12,13 @@ import { Explore } from './explore';
 import { DreamService } from './dream.service';
 import { FamiliarService } from './familiar.service';
 import { FestivalDecorations } from './festival-decorations';
-import { FestivalPlanner } from './festival-planner.service';
 import { FestivalService } from './festival.service';
 import { FloatingNotes } from './floating-notes';
 import { RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
 import { EggService } from './egg.service';
-import { GardenService } from './garden.service';
 import { Gather } from './gather';
 import { Inventory } from './inventory';
-import { GuildPlanner } from './guild-planner.service';
 import { LogView } from './log-view';
 import { LoreService } from './lore.service';
 import { Magic } from './magic';
@@ -40,7 +37,6 @@ import { SpellCaster } from './spell-caster.service';
 import { SideTask } from './side-task';
 import { Processing } from './processing';
 import { QuestLine } from './quest-line';
-import { QuestPlanner } from './quest-planner.service';
 import { ResearchTab } from './research';
 import { RitualBar } from './ritual-bar';
 import { Story } from './story';
@@ -52,8 +48,9 @@ import { Tutorial } from './tutorial';
 import { UpdateService } from './update.service';
 import { SoundPlayer } from './sound-player';
 import { ViewState } from './view-state';
+import { WaitingList } from './waiting-list';
+import { WaitingService } from './waiting.service';
 import { WanderingWisp } from './wandering-wisp';
-import { WayfaringService } from './wayfaring.service';
 import { WakingScene } from './waking-scene';
 import { WelcomeBack } from './welcome-back';
 
@@ -93,6 +90,7 @@ const LINES_SHOWN = 20;
     StoryGoal,
     TabIcon,
     Tutorial,
+    WaitingList,
     WakingScene,
     WanderingWisp,
     WelcomeBack,
@@ -110,15 +108,11 @@ export class App {
   private readonly secrets = inject(SecretService);
   private readonly prestige = inject(PrestigeService);
   protected readonly familiars = inject(FamiliarService);
-  private readonly wayfaring = inject(WayfaringService);
   protected readonly dreams = inject(DreamService);
-  private readonly planner = inject(QuestPlanner);
-  private readonly guildPlanner = inject(GuildPlanner);
   private readonly apprentice = inject(ApprenticeService);
-  private readonly garden = inject(GardenService);
   protected readonly eggs = inject(EggService);
-  private readonly festivalPlanner = inject(FestivalPlanner);
   protected readonly festivals = inject(FestivalService);
+  protected readonly waiting = inject(WaitingService);
   /** These four are only here so that they work from the start, on every tab. */
   private readonly install = inject(InstallService);
   private readonly updates = inject(UpdateService);
@@ -165,29 +159,30 @@ export class App {
     this.activeTab.set('Story');
   }
 
-  /** The tabs that have something new for the player. */
+  /** Goes to a tab, or back to the top of the one that is open. */
+  protected openTab(tab: Tab): void {
+    if (tab !== this.activeTab()) {
+      this.activeTab.set(tab);
+      return;
+    }
+    const isCalm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const top: ScrollToOptions = { top: 0, behavior: isCalm ? 'auto' : 'smooth' };
+    // On a wide screen <main> scrolls, and on a small one the page does.
+    this.main().nativeElement.scrollTo?.(top);
+    document.documentElement.scrollTo?.(top);
+  }
+
+  /** The tabs that have something new for the player, or something that waits for them. */
   protected isNew(tab: Tab): boolean {
+    if (this.waiting.isOn(tab)) return true;
     if (tab === 'Story') {
-      const canGoOn =
-        this.game.canDraw() ||
-        this.game.canWake() ||
-        this.prestige.canTurn(this.game.lowestLevel());
       const canRead = this.story.hasNew() || this.lore.hasNew() || this.secrets.hasNew();
       const hasEarned = this.prestige.hasNewDeeds() || this.titles.hasNew();
-      return canRead || hasEarned || canGoOn;
+      return canRead || hasEarned;
     }
-    if (tab === 'Explore') {
-      const isReady = this.planner.ready().length > 0 || this.guildPlanner.isReady();
-      return (
-        this.wayfaring.waiting().length > 0 ||
-        isReady ||
-        this.dreams.hasNew() ||
-        this.festivalPlanner.hasNew()
-      );
-    }
-    if (tab === 'Gather') return this.garden.hasNew();
+    if (tab === 'Explore') return this.dreams.hasNew();
     if (tab === 'Research') return this.apprentice.isNew();
-    return tab === 'Equipment' && (this.familiars.hasNew() || this.eggs.ready() > 0);
+    return tab === 'Equipment' && this.familiars.hasNew();
   }
 
   /** What the folded panel on a phone says about what is inside. */
@@ -202,8 +197,6 @@ export class App {
       const candles = Math.floor(this.prestige.candles());
       parts.push(`Candles: ${candles}/${this.prestige.maxCandles()}`);
     }
-    if (this.planner.ready().length > 0) parts.push('Quest ready');
-    if (this.guildPlanner.isReady()) parts.push('Guild quest ready');
     return parts.join(' · ') || 'Progress';
   });
 

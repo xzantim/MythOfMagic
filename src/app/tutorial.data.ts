@@ -472,17 +472,14 @@ export const TUTORIAL: TutorialStep[] = [
       `From level ${SEED_LEVEL} in Foraging, you find seeds while you forage. You plant those in your own garden on the Gather tab, and every plant gives you a small bonus once it’s fully grown.`,
       'Two plants next to an empty plot can cross into something new. The seed book there has a clue for each one, and nothing ever withers.',
     ],
-    advice: () => ({
-      text: '',
-      place: { tab: 'Gather', areas: { gatherArea: 'garden' } },
-      target: 'tab.Gather',
-    }),
+    // Only the tab, because the garden isn't there until the player has found some seeds.
+    advice: () => ({ text: '', place: { tab: 'Gather' }, target: 'tab.Gather' }),
   },
   {
     id: 'progress',
     title: 'Your progress',
     text: [
-      'This shows what you need for the next chapter of the story, and how your quests and your guild are going.',
+      'This shows what you need for the next chapter of the story, and how your quests and your guild are going. If something is ready or waits for you on another tab, it’s at the top. Tap it to go there.',
       'It also shows your momentum. Wisps, events, digs, trips and quests each make you a little faster for 15 minutes, and give you more XP. The more different things you do, the bigger the bonus.',
     ],
     advice: () => ({ text: '', target: 'progress' }),

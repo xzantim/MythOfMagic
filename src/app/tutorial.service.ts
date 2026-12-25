@@ -1,5 +1,6 @@
 import { Injectable, computed, effect, inject, untracked } from '@angular/core';
 import { GameService } from './game.service';
+import { GardenService } from './garden.service';
 import { TotalsService } from './totals.service';
 import { Advice, Place, TUTORIAL } from './tutorial.data';
 import { ViewState } from './view-state';
@@ -16,15 +17,19 @@ const AREA_NAMES: Record<string, string> = {
   crafting: 'Crafting',
   make: 'Make',
   chapters: 'Story',
+  gather: 'Gather',
   dig: 'Dig',
   site: 'Site',
   quests: 'Quests',
+  guilds: 'Guilds',
+  dreams: 'Dreams',
 };
 
 /** Leads a new player through the game. ViewState remembers how far they are. */
 @Injectable({ providedIn: 'root' })
 export class TutorialService {
   private readonly game = inject(GameService);
+  private readonly garden = inject(GardenService);
   private readonly view = inject(ViewState);
   private readonly totals = inject(TotalsService).totals;
 
@@ -97,6 +102,8 @@ export class TutorialService {
     }
     for (const [area, wanted] of Object.entries(place.areas ?? {})) {
       if (this.view[area as keyof NonNullable<Place['areas']>]() === wanted) continue;
+      // Without a garden, the Gather tab has nothing to choose.
+      if (area === 'gatherArea' && !this.garden.isOpen()) continue;
       if (area === 'tapMode') {
         return { text: 'Switch the queue off first.', target: 'queue', progress };
       }

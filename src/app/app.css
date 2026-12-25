@@ -82,12 +82,30 @@ nav {
   gap: 0.5rem;
 }
 
+/* Only a dot on the corner of the tab, so that no tab gets wider and pushes the last one down to a
+   second row. The word is still there for screen readers. */
+nav .tab {
+  position: relative;
+}
+
 .new {
-  padding: 0 0.375rem;
-  border-radius: 999px;
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 50%;
   background: var(--accent);
-  color: var(--on-accent);
-  font-size: 0.75rem;
+  box-shadow: 0 0 6px var(--accent);
+  text-indent: 1rem;
+  white-space: nowrap;
+}
+
+/* How many things wait, on the button that opens the list of them. */
+.count {
+  margin-right: 0.375rem;
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -369,7 +387,6 @@ main > * {
   }
 
   nav .tab {
-    position: relative;
     gap: 0.25rem;
     justify-content: center;
     /* Two rows of four, so that every tab has room for its name. */
@@ -395,19 +412,6 @@ main > * {
     font-weight: 600;
   }
 
-  /* Only a dot on the corner of the icon. The word is still there for screen readers. */
-  .new {
-    position: absolute;
-    top: 0.375rem;
-    right: 0.375rem;
-    width: 0.5rem;
-    height: 0.5rem;
-    padding: 0;
-    overflow: hidden;
-    text-indent: 1rem;
-    white-space: nowrap;
-  }
-
   main {
     padding: 0.75rem 0.75rem calc(0.75rem + var(--tutorial-room, 0px));
   }
@@ -417,6 +421,11 @@ main > * {
     height: 4rem;
     padding: 0.5rem 0.75rem;
     font-size: 0.875rem;
+  }
+
+  /* Two whole lines. With a little more, the tops of the next letters show. */
+  .lines {
+    height: 2.7875rem;
   }
 
   /* The picture, then the name and reward, then Stop, and the progress bar underneath. */

@@ -33,6 +33,8 @@ export class ApprenticeService {
   readonly met = signal(false);
   /** Whether the apprentice is there, and the player doesn't know yet. */
   readonly isNew = computed(() => this.places() > 0 && !this.met());
+  /** Whether they could do another job. */
+  readonly hasTime = computed(() => this.jobs().length < this.places());
 
   /** Gives the apprentice a job, or takes it away. With no place left it takes that of the oldest one. */
   toggle(id: JobId): void {

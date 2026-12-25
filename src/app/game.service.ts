@@ -1778,7 +1778,7 @@ export class GameService {
     this.logEntries.set([logEntry(START_LOG)]);
   }
 
-  /** How much of a resource the player gains each second on average, for display. */
+  /** How much of a resource the player makes each second on average, whatever their tasks use. */
   rate(id: ResourceId): number {
     const active = this.activeTask();
     let rate = this.upgradeRates()[id] ?? 0;
@@ -1789,6 +1789,25 @@ export class GameService {
       }
     });
     return rate;
+  }
+
+  /** How much of a resource the player gains or loses each second on average, after what tasks use. */
+  balance(id: ResourceId): number {
+    let balance = this.rate(id);
+    const active = this.activeTask();
+    if (active) balance -= this.taskUse(active, id);
+    this.sideTasks().forEach((side, place) => {
+      if (this.canStart(side)) balance -= this.taskUse(side, id) * this.sideSpeed(place);
+    });
+    return balance;
+  }
+
+  /** How much of a resource a task uses each second on average. */
+  private taskUse(task: Task, id: ResourceId): number {
+    const amount = task.cost?.[id] ?? 0;
+    if (amount === 0) return 0;
+    const failing = this.perks.has('nothingWasted') ? 1 - this.successChance(task) : 0;
+    return (amount * (1 - failing * WASTE_RETURNED)) / this.loopSeconds(task);
   }
 
   /** How much a task makes each second on average, without the side task's slowness. */
@@ -3705,10 +3724,16 @@ export class GameService {
     if (loops > 0) this.finishLoops(task, loops, true);
   }
 
-  /** Ends the active task, and puts it back in the queue if the queue repeats. */
+  /**
+   * Ends the active task. It goes back in the queue if the queue repeats, or if it ran out of
+   * materials before it was done.
+   */
   private endTask(task: Task, ranOut: boolean): void {
     const loops = this.activeLoops();
+    const left = this.loopsLeft();
     const untilFull = this.untilFull();
+    const isDone = untilFull ? this.isFull(task.produces) : left === 0;
+    const wasEndless = this.isActiveEndless();
     this.setActive(null);
     this.queuePaused.set(false);
     // A task that the player started by hand, while a full queue waited for materials, has no place
@@ -3716,6 +3741,11 @@ export class GameService {
     if (this.repeatQueue() && this.linedUp().length <= this.queuePlaces()) {
       // No log line here: a short task could fill the log in a minute.
       this.enqueue(queued(task.id, loops, untilFull));
+    } else if (ranOut && !isDone && !wasEndless) {
+      // The player asked for more than there was material for. The rest waits at the front of the
+      // queue, and goes on as soon as something brings more.
+      const rest = queued(task.id, left, untilFull);
+      this.queue.update((queue) => this.tidyQueue([rest, ...queue]));
     } else {
       this.addLog(
         ranOut

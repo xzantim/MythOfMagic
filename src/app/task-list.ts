@@ -9,6 +9,7 @@ import { MasteryService } from './mastery.service';
 import { PictureComponent } from './picture';
 import { Switch } from './switch';
 import { LOOP_CHOICES, readChoice } from './task-queue';
+import { TapGuard } from './tap-guard';
 import { ProcessingArea, ViewState } from './view-state';
 
 /** The skill and the task cards of one area. The Gather and Processing tabs both use this. */
@@ -124,9 +125,14 @@ export class TaskList {
     return newest.concat(later.filter(({ level }) => level === later[0].level));
   });
 
-  protected tap(task: Task): void {
+  private readonly guard = new TapGuard();
+
+  protected tap(event: Event, task: Task): void {
+    if (this.guard.isDouble(event, task.id)) return;
     if (this.aside()) {
       this.game.toggleSideTask(task);
+      // Only for one task. Players forgot that it was on, and then their main task never started.
+      this.view.tapMode.set('start');
       return;
     }
     this.game.toggleTask(task);

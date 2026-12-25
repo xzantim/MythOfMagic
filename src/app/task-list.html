@@ -88,7 +88,7 @@
         [class.active]="isChosen(task)"
         [attr.aria-pressed]="isChosen(task)"
         [disabled]="!canTap(task)"
-        (click)="tap(task)"
+        (click)="tap($event, task)"
       >
         <span class="card-top">
           <app-picture class="well" [of]="task.produces" />

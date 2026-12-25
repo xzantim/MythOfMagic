@@ -2,9 +2,10 @@ import { Component, computed, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { EggService } from './egg.service';
 import { FamiliarService } from './familiar.service';
-import { RESOURCE_NAMES } from './game.data';
+import { RESOURCE_NAMES, Task } from './game.data';
 import { GameService } from './game.service';
 import { PictureComponent } from './picture';
+import { TapGuard } from './tap-guard';
 import { ViewState } from './view-state';
 
 /** What the player is doing now, with how far it is and a button to stop. It's on every tab. */
@@ -176,7 +177,7 @@ import { ViewState } from './view-state';
           [value]="game.taskElapsed()"
           [max]="task.seconds"
         ></progress>
-        <button type="button" (click)="game.toggleTask(task)">Stop</button>
+        <button type="button" (click)="toggle($event, task)">Stop</button>
       } @else {
         @let last = game.lastTask();
         <span class="idle">
@@ -187,7 +188,7 @@ import { ViewState } from './view-state';
           }
         </span>
         @if (last && game.canStart(last)) {
-          <button type="button" (click)="game.toggleTask(last)">{{ last.name }} again</button>
+          <button type="button" (click)="toggle($event, last)">{{ last.name }} again</button>
         } @else if (view.activeTab() !== 'Gather') {
           <button type="button" (click)="goGather()">Go to Gather</button>
         }
@@ -201,6 +202,13 @@ export class ActiveTask {
   protected readonly familiars = inject(FamiliarService);
   protected readonly eggs = inject(EggService);
   protected readonly names = RESOURCE_NAMES;
+
+  private readonly guard = new TapGuard();
+
+  /** Stops the task, or starts the last one again. These two buttons are in the same place. */
+  protected toggle(event: Event, task: Task): void {
+    if (!this.guard.isDouble(event)) this.game.toggleTask(task);
+  }
 
   /** Whole seconds until the active task pays out. */
   protected readonly secondsLeft = computed(() => {

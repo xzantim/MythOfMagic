@@ -1,5 +1,5 @@
 import { Component, inject, input } from '@angular/core';
-import { AmountPipe } from './amount.pipe';
+import { AmountPipe, formatRate } from './amount.pipe';
 import { ExamineService } from './examine.service';
 import { Resource } from './game.data';
 import { GameService } from './game.service';
@@ -67,7 +67,7 @@ import { PictureComponent } from './picture';
     }
   `,
   template: `
-    @let rate = game.rate(resource().id);
+    @let rate = game.balance(resource().id);
     <button type="button" title="Examine" (click)="examine.show(resource())">
       <app-picture [of]="resource().id" />
       <span>{{ resource().name }}</span>
@@ -81,7 +81,7 @@ import { PictureComponent } from './picture';
         }
       </span>
       <span class="rate" [class.risky]="full">
-        {{ full ? 'Full' : rate > 0 ? '+' + (rate | amount) + '/s' : '' }}
+        {{ full ? 'Full' : rate === 0 ? '' : formatRate(rate) }}
       </span>
       @if (!resource().isKept) {
         <progress
@@ -101,4 +101,5 @@ export class ResourceLine {
   // Round down, so the player never sees 15 mana while a cost of 15 is out of reach.
   protected readonly floor = Math.floor;
   protected readonly nearlyFull = NEARLY_FULL;
+  protected readonly formatRate = formatRate;
 }

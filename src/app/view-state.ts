@@ -119,8 +119,8 @@ export class ViewState {
     'enchant',
     'write',
   ]);
-  /** Whether tapping a task starts it now or makes it the side task. */
-  readonly tapMode = this.remember<TapMode>('tapMode', ['start', 'side']);
+  /** Whether the next tap on a task starts it now or makes it the side task. Not remembered. */
+  readonly tapMode = signal<TapMode>('start');
   /** What a task gets when the player adds it to the queue. They can change it there. */
   readonly queueLoops = this.remember<QueueLoops>('queueLoops', ['100', '10', '1000', 'full']);
   /** Whether the whole queue is open, and not only the line that says what is next. */

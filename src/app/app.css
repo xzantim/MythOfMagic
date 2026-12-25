@@ -224,7 +224,8 @@ footer p {
     padding-inline: 0.625rem;
   }
 
-  app-side-task {
+  app-side-task,
+  app-task-queue {
     grid-column: 1 / -1;
   }
 

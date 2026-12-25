@@ -22,11 +22,12 @@ export type Batch = '1' | '10' | 'max';
 /** How many upgrades one tap buys. 'double' buys up to the next empowerment. */
 export type BuyAmount = '1' | '10' | 'double' | 'max';
 export type LevelAmount = '1' | 'max';
-export type TapMode = 'start' | 'queue' | 'side';
+export type TapMode = 'start' | 'side';
 /** 'new' means that the game hasn't asked yet. */
 export type SoundChoice = 'new' | 'off' | 'quiet' | 'medium' | 'loud';
 export type CelebrationChoice = 'all' | 'big' | 'off';
-export type QueueLoops = '10' | '100' | '1000' | 'full' | 'all';
+/** How many loops a task in the queue does, or until its store is full. */
+export type QueueLoops = '10' | '100' | '1000' | 'full';
 export type InventoryGroup = FamilyId | 'rare';
 /** 'new' means that the player hasn't said yet whether they want it. */
 export type TutorialChoice = 'new' | 'on' | 'off';
@@ -118,15 +119,12 @@ export class ViewState {
     'enchant',
     'write',
   ]);
-  /** Whether tapping a task starts it now, adds it to the queue or makes it the side task. */
-  readonly tapMode = this.remember<TapMode>('tapMode', ['start', 'queue', 'side']);
-  readonly queueLoops = this.remember<QueueLoops>('queueLoops', [
-    '100',
-    '10',
-    '1000',
-    'full',
-    'all',
-  ]);
+  /** Whether tapping a task starts it now or makes it the side task. */
+  readonly tapMode = this.remember<TapMode>('tapMode', ['start', 'side']);
+  /** What a task gets when the player adds it to the queue. They can change it there. */
+  readonly queueLoops = this.remember<QueueLoops>('queueLoops', ['100', '10', '1000', 'full']);
+  /** Whether the whole queue is open, and not only the line that says what is next. */
+  readonly queueOpen = this.remember('queueOpen', [false, true]);
   /** How many times one tap on an action card repeats it. */
   readonly batch = this.remember<Batch>('batch', ['1', '10', 'max']);
   readonly buyAmount = this.remember<BuyAmount>('buyAmount', ['1', '10', 'double', 'max']);

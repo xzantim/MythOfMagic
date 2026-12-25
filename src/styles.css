@@ -668,6 +668,13 @@ select {
   }
 }
 
+/* Here the tabs lie at the bottom too, below the card. */
+@media (max-width: 600px) {
+  [data-tour] {
+    scroll-margin-bottom: calc(var(--tabs-height) + 0.5rem + var(--tutorial-room, 0px));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-tour-now] {
     animation: none;

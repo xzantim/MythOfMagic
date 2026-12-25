@@ -163,7 +163,9 @@ const MATERIALS_SHOWN = 4;
           </ul>
           @if (rest().length > 0) {
             <details>
-              <summary>{{ rest().length }} more materials</summary>
+              <summary>
+                {{ rest().length }} more {{ rest().length === 1 ? 'material' : 'materials' }}
+              </summary>
               <ul>
                 @for (material of rest(); track material.name) {
                   <li>

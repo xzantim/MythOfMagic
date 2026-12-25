@@ -29,10 +29,10 @@ import { PictureComponent } from './picture';
             <app-picture class="well" [of]="store.id" />
             <span class="card-name">{{ store.name }} ({{ storage.levels()[store.id] }})</span>
           </span>
-          <span>Holds {{ game.space(store) | amount }} {{ store.holds }}</span>
+          <span>Holds {{ floor(game.space(store)) | amount }} {{ store.holds }}</span>
           <span class="gives">
             <span class="caption">You get</span>
-            <span>Room for {{ game.space(store, 1) | amount }}</span>
+            <span>Room for {{ floor(game.space(store, 1)) | amount }}</span>
           </span>
           <app-cost [cost]="cost" />
         </button>
@@ -80,6 +80,7 @@ export class StoreCards {
   protected readonly storage = inject(StorageService);
   protected readonly stores = STORES;
   protected readonly hours = WARD_SECONDS / 3_600;
+  protected readonly floor = Math.floor;
 
   /** The other ways to fit more in, and what they add up to now. */
   protected readonly others = computed(() => {

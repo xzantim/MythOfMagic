@@ -287,7 +287,7 @@ export class CircleDrawing {
       return 'Something else has used up what this circle needs, so it doesn’t close. You haven’t lost anything. Come back once you have enough again.';
     }
     if (this.slipped()) return 'You slipped. The line is still there, so carry on where it ends.';
-    if (this.count() === 0) return 'Follow the dotted line with your finger, all the way round.';
+    if (this.count() === 0) return 'Trace the dotted line, all the way round.';
     return this.count() > PIECES * 0.75 ? 'Nearly there.' : 'Keep going. You can stop and rest.';
   });
 

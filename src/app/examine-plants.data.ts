@@ -37,7 +37,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'Cool against the skin all summer. If you fold it away damp, it freezes and cracks along the creases.',
     'Ferns of frost grow on the inside of the bottle, even beside the fire. Look closely and the leaves have veins.',
     'It numbs the tongue and clears the head. Your breath will show for an hour afterwards, whatever the weather.',
-    'Seven strokes from a single point, like a snowflake. If you breathe on the stone, seven more appear between them.',
+    'Six strokes from a single point, like a snowflake. If you breathe on the stone, six more appear between them.',
   ),
   // Starblooms
   notes(
@@ -77,7 +77,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   ),
   // Gloamroses
   notes(
-    'The bush flowers only in the few minutes between sunset and dark. Lovers used to meet beside them, and more than one has blamed the rose for being late.',
+    'The bushes only flower in the few minutes between sunset and dark. Lovers used to meet beside them, and more than one has blamed the rose for being late.',
     'They’re the exact colour of the sky when you first notice how late it is. They taste like staying out anyway.',
     'As the light goes, the cloth turns from rose to grey, and then to a blue that has no name. Tailors charge for all three.',
     'A dim, dusky essence. It shines brightest in the moment before you put the lamp out.',

@@ -200,7 +200,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'The list is ninety pages long. The museum has written back to say thank you, and would I please stop. I’ve kept a copy of the notes for you.',
   },
   shelves9: {
-    ask: 'I’ve got a calendar with a square for each day, and I colour one in when a dig comes up clean. I’d like to colour in three. Do as many others as you need to in between, as long as it’s at least that many again. Those I’ll do in pencil.',
+    ask: 'I’ve got a calendar with a square for each day, and I colour one in when a dig comes up clean. I’d like to colour in three, and it doesn’t matter how many digs it takes you. The untidy ones I’ll do in pencil.',
     thanks:
       'I’ve framed it. These were in the sieve at the end of each day. They aren’t pots, so I’ve no use for them.',
   },
@@ -260,7 +260,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'It rained last night and I lay there and listened to it staying outside. You did everything right except the ridges. I’ve been round and done yours while you were asleep.',
   },
   well1: {
-    ask: 'Our well’s gone dry and we need stone and ore to line a new one. We want to dig in the right place, so could you do a few digs nearby and tell us what’s under there? And take the wisps with you. They keep us up.',
+    ask: 'Our well’s gone dry and we need ore to line a new one. We want to dig in the right place, so could you do a few digs nearby and tell us what’s under there? And take the wisps with you. They keep us up.',
     thanks:
       'We’ve got water, and it tastes of pennies. Your familiar helped to dig. It’s much stronger than it looks, isn’t it?',
   },
@@ -640,12 +640,12 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'They’ve started a notebook. Page one is called WHAT IT COSTS, and they’ve been through your sums. You’ve been paying for two things twice.',
   },
   harvest7: {
-    ask: 'The river’s in the church. We need planks and stone for a wall, and we need them now. Put up what you can on your own land as well, in case we’ve got to come to you. If your animals are on their way home, ask them to look for the Orrins’ goat.',
+    ask: 'The river’s in the church. We need planks for a wall and ore to weigh it down, and we need them now. Put up what you can on your own land as well, in case we’ve got to come to you. If your animals are on their way home, ask them to look for the Orrins’ goat.',
     thanks:
       'It held. We were all on it at midnight with our backs against it, and it held. The goat was on the roof. When the water went down we built the rest of the way up to you, so your lot are joined on to ours now.',
   },
   harvest8: {
-    ask: 'There’s the yearly match against Upper Senn, picking and chopping, and we’ve lost it since the war. We’d like to put you in for both. You’ll have to train for it, and you’d better have a drop of something strong beforehand, everyone does. It isn’t cheating if you live here. We’ve voted that you live here.',
+    ask: 'There’s the yearly match against Upper Senn, picking and chopping, and we’ve lost it every year since the war. We’d like to put you in for both. You’ll have to train for it, and you’d better have a drop of something strong beforehand, everyone does. It isn’t cheating if you live here. We’ve voted that you live here.',
     thanks:
       'WE WON. They’ve asked for a recount of the logs. We carried you round the green, if you remember. You don’t work like someone from outside any more.',
   },
@@ -855,7 +855,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'All of them. Every single one came through, and Mr Pask, too. We opened the last bottle in March, and it was stronger than the first. Keep them where the frost can just get at them.',
   },
   moon10: {
-    ask: 'I’ve got one more to do, and then I’ll hand over my bag. It’s my own granddaughter’s. I want a Moonwell for it. I want good cloth, and metal essence to put in the water, the way they used to. You finish that research, so that I’ve something to read while we wait. And have your animals here if they’re home. She’s fond of them.',
+    ask: 'I’ve got one more to do, and then I’ll hand over my bag. It’s my own granddaughter’s. I want a Moonwell for it. I want good cloth, and metal essence to put in the water, the way they used to. You finish that research, so that I’ve something to read while we wait. And call a couple of your animals home from their travels. She’s fond of them.',
     thanks:
       'She’s here, she’s got my nose. I sat and held her and your lot sat round us in a ring. I’ve told them everything I know. It seemed a shame to only tell one person.',
   },
@@ -955,7 +955,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'Four and a quarter. We’ve written to say sorry. It’s still coming down round your tower a bit, only there, and it isn’t really water. It’s very pretty.',
   },
   cistern10: {
-    ask: 'We’d like to retire, and we can’t till it’s signed off. It needs new bars on everything. It needs somebody down in the cistern again, digging, until there’s nothing left to report. You’d better read up on Masonry, as there’s a wall. Put up plenty of your own, and empower a lot of it, so that there’s something to take over from us.',
+    ask: 'We’d like to retire, and we can’t till it’s signed off. It needs new bars on everything. It needs somebody down in the cistern again, digging, until there’s nothing left to report. You’d better read up on Masonry, as there’s a wall. Put up plenty of your own, and empower one of them, so that there’s something to take over from us.',
     thanks:
       'We’ve been down. Both of us, and holding hands. It’s beautiful, why did nobody say? We’re not retiring. We’ve connected you to the main, though, and we don’t think anybody’s ever been connected to the main.',
   },

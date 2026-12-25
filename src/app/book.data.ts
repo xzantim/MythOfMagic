@@ -155,7 +155,7 @@ export const BOOK_PAGES: BookPage[] = [
     RITUAL_PAIRS.length,
     (state) => state.pairs,
     { candles: 1.02 },
-    'Candles come back 2% faster',
+    'Candles come 2% faster',
   ),
   page(
     'dreams',

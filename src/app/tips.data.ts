@@ -292,7 +292,9 @@ const ARCHAEOLOGY: Guide = {
           title: 'More ruins',
           text: ({ archaeology }) => [
             `There are ${NUMBERS[RUINS.length] ?? RUINS.length} ruins in all, and each has better things in it than the last.`,
-            `To look for the next one, you need Archaeology level ${archaeology.hidden()!.level} and ${archaeology.leadsToHidden()} leads. So keep a few leads once you get close to that level.`,
+            archaeology.leadsToHidden() === 0
+              ? `To look for the next one, you only need Archaeology level ${archaeology.hidden()!.level}. Your scraps of map have saved you all the leads.`
+              : `To look for the next one, you need Archaeology level ${archaeology.hidden()!.level} and ${archaeology.leadsToHidden() === 1 ? '1 lead' : `${archaeology.leadsToHidden()} leads`}. So keep a few leads once you get close to that level.`,
           ],
           target: () => 'hidden-ruin',
           when: (now) => timesDug(now) > 1 && !!now.archaeology.hidden(),

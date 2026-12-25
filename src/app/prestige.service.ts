@@ -815,8 +815,9 @@ export class PrestigeService {
 }
 
 /** Describes a price such as "1 glyph" or "3 folios". */
-function countOf(amount: number | null, name: string): string {
-  return `${formatAmount(amount ?? 0)} ${name}${amount === 1 ? '' : 's'}`;
+export function countOf(amount: number | null, name: string): string {
+  const text = formatAmount(amount ?? 0);
+  return `${text} ${name}${text === '1' ? '' : 's'}`;
 }
 
 /** Reads the times of a run from a save. Older ones have none. */

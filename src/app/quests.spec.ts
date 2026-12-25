@@ -23,7 +23,7 @@ import { GUILDS, MOST_PART_RANKS, PACES, PARTS } from './guilds.data';
 import { MomentService } from './moment.service';
 import { PictureId, partsOf, pictureOf } from './pictures.data';
 import { POTIONS, POTION_USES } from './potions.data';
-import { PrestigeService } from './prestige.service';
+import { countOf, PrestigeService } from './prestige.service';
 import { QUEST_TEXTS } from './quest-texts.data';
 import { QuestBoard } from './quest-board';
 import { QuestLine } from './quest-line';
@@ -369,7 +369,7 @@ describe('Quests', () => {
         const { ask, thanks } = endlessText(quest);
         quest.needs.forEach((need) => kinds.add(need.kind));
         // Each thing has a sentence of its own, after the reason.
-        expect(ask, id).not.toMatch(/undefined|[{}*]/);
+        expect(ask, id).not.toMatch(/undefined|[{}*#]/);
         expect(ask.split(/[.?!] /).length, id).toBeGreaterThan(quest.needs.length);
         expect(thanks.length, id).toBeGreaterThan(10);
         expect(planner.offers().find((offer) => offer.quest.id === id)!.reward).toMatch(/\d|hour/);
@@ -387,6 +387,22 @@ describe('Quests', () => {
     expect(quests.active()[0].id).toBe(first);
     quests.load({ board: ['geese~9~xp~dig.3', 'geese~1~gold~dig.3', 'geese~1~xp~dig.1e9'] });
     expect(quests.board()).toEqual([]);
+  });
+
+  it('should only leave out the s for exactly one', () => {
+    expect(countOf(1, 'folio')).toBe('1 folio');
+    expect(countOf(1.001, 'footnote')).toBe('1 footnote'); // it shows as 1
+    expect(countOf(0, 'glyph')).toBe('0 glyphs');
+    expect(countOf(2, 'glyph')).toBe('2 glyphs');
+  });
+
+  it('should ask for the number that a made-up quest counts to', () => {
+    const askOf = (needs: string) => endlessText(questOf(`geese~0~xp~${needs}`)).ask;
+    expect(askOf('wisps.1')).toContain('catch a wisp, ');
+    expect(askOf('wisps.4')).toContain('catch four wisps, ');
+    expect(askOf('craft.1')).toContain('make a new piece of equipment');
+    expect(askOf('craft.2')).toContain('make two new pieces of equipment');
+    expect(askOf('sweep.3')).toContain('dig out three whole sites');
   });
 
   it('should have a title and words of its own for every reason that people have', () => {

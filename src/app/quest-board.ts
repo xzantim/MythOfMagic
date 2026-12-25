@@ -117,11 +117,11 @@ import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
       </p>
     } @else {
       <app-about topic="quests">
-        What you do counts from when you take a quest on, and once for every quest that asks for it.
-        Research that you know already counts too. Quests have no time limit, and they stay with you
-        when you rewrite the myth. You have done {{ quests.done().length }} of the {{ all }} stories
-        from the valleys. When there are none left that you can do, people come with other jobs, and
-        those never run out.
+        What you do counts from the moment you take a quest on, and it counts for every quest that
+        asks for it. Research that you know already counts too. Quests have no time limit, and they
+        stay with you when you rewrite the myth. You have done {{ quests.done().length }} of the
+        {{ all }} stories from the valleys. When there are none left that you can do, people come
+        with other jobs, and those never run out.
       </app-about>
       @if (last(); as finished) {
         <article class="ready thanks" role="status">

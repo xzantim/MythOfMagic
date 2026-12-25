@@ -125,7 +125,7 @@ export const FESTIVALS: Festival[] = [
       find('holly', 'Sprig of holly'),
     ],
     effects: { candles: 1.02 },
-    rewardText: 'Candles come back 2% faster',
+    rewardText: 'Candles come 2% faster',
   },
 ];
 

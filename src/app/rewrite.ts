@@ -19,7 +19,7 @@ import { PathTurn } from './path-turn';
 import { RaceList } from './race-list';
 import { PATHS, PATHS_CHAPTER, PathId } from './paths.data';
 import { BOOSTS, MAX_BOOST_RANK, SEALS } from './prestige.data';
-import { PrestigeService } from './prestige.service';
+import { countOf, PrestigeService } from './prestige.service';
 import { PerkService } from './perk.service';
 import { StoryService } from './story.service';
 import { PictureComponent } from './picture';
@@ -33,6 +33,7 @@ import { Price } from './price';
   templateUrl: './rewrite.html',
 })
 export class Rewrite {
+  protected readonly countOf = countOf;
   protected readonly game = inject(GameService);
   protected readonly prestige = inject(PrestigeService);
   protected readonly story = inject(StoryService);

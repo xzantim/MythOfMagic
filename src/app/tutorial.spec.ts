@@ -17,6 +17,8 @@ describe('New player screens', () => {
   const open = async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
+    // The page loads the tutorial late, and on a busy computer that takes a moment longer.
+    await vi.waitUntil(() => fixture.nativeElement.querySelector('app-tutorial'), 10_000);
     const page = fixture.nativeElement as HTMLElement;
     const button = (name: string, within = '') =>
       [...page.querySelectorAll<HTMLButtonElement>(`${within} button`)].find((each) =>

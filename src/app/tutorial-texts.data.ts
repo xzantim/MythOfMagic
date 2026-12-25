@@ -274,7 +274,7 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
   processing: {
     title: 'Refine some essence',
     text: [
-      'Under Refine, you turn materials into essence. You need it for enchantments and runes, and you can also turn it into mana.',
+      'Under Refine, you turn materials into essence. You need it for enchantments and runes, and essence from herbs also gives you mana.',
       'It fails most of the time at first, so don’t be put off. Try it with some herbs.',
     ],
   },

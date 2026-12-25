@@ -14,7 +14,7 @@ import { BuildingArea, ViewState } from './view-state';
     /* It keeps its height while the picture loads, so that the cards don't jump. */
     .valley {
       max-width: 76rem;
-      height: 6.25rem;
+      min-height: 6.25rem;
       margin-bottom: 0.75rem;
       box-sizing: border-box;
       border: 1px solid var(--line);

@@ -201,6 +201,7 @@ import { TitleData, TitleService } from './title.service';
 import { TitleState, VISIT_TITLES } from './titles.data';
 import { BookState } from './book.data';
 import { BookData, BookService } from './book.service';
+import { ValleyData, ValleyService } from './valley.service';
 import { SecretData, SecretService } from './secret.service';
 import { SpellData, SpellService } from './spell.service';
 import { START_TOTALS, TotalId, Totals, TotalsService, totalOf } from './totals.service';
@@ -259,6 +260,7 @@ interface SaveData {
   eggs: EggData;
   secrets: SecretData;
   book: BookData;
+  valley: ValleyData;
   festivals: FestivalData;
   titles: TitleData;
   visits: VisitData;
@@ -461,6 +463,7 @@ export class GameService {
   private readonly eggs = inject(EggService);
   private readonly secrets = inject(SecretService);
   private readonly book = inject(BookService);
+  private readonly valley = inject(ValleyService);
   private readonly festivals = inject(FestivalService);
 
   /** Whether anyone has ever had the player's help, or been promised it. */
@@ -962,6 +965,7 @@ export class GameService {
       eggs: this.eggs.save(),
       secrets: this.secrets.save(),
       book: this.book.save(),
+      valley: this.valley.save(),
       festivals: this.festivals.save(),
       sides: this.chosenSideIds().map((taskId) => ({
         taskId,
@@ -1201,6 +1205,7 @@ export class GameService {
     this.eggs.load(null);
     this.secrets.load(null);
     this.book.load(null);
+    this.valley.load(null);
     this.festivals.load(null);
     this.lastHatched.set(null);
     this.unfinished = null;
@@ -3169,6 +3174,7 @@ export class GameService {
     this.eggs.load(data.eggs);
     this.secrets.load(data.secrets);
     this.book.load(data.book);
+    this.valley.load(data.valley);
     this.festivals.load(data.festivals);
     this.lastHatched.set(null);
     this.lore.load(data.lore);

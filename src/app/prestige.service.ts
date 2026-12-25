@@ -26,6 +26,8 @@ import {
   WEAVER_RITUALS,
 } from './makers.data';
 import { MomentumService } from './momentum.service';
+import { Decoration } from './valley.data';
+import { ValleyService } from './valley.service';
 import { PerkService } from './perk.service';
 import { PotionService } from './potion.service';
 import { QuestService } from './quest.service';
@@ -158,6 +160,7 @@ export class PrestigeService {
   private readonly perks = inject(PerkService);
   private readonly challenges = inject(ChallengeService);
   private readonly feedback = inject(FeedbackService);
+  private readonly valley = inject(ValleyService);
   private readonly waking = inject(WakingService);
   private readonly potions = inject(PotionService);
   private readonly archaeology = inject(ArchaeologyService);
@@ -454,8 +457,14 @@ export class PrestigeService {
     for (const { id } of BOOSTS) {
       for (let rank = 0; rank < ranks[id]; rank++) spent += boostCost(rank);
     }
-    return this.glyphsEarned() - spent;
+    return this.glyphsEarned() - spent - this.valley.spent();
   });
+  /** The valley can only have glyphs once there is no boost left to buy, so nobody misses out. */
+  readonly valleyOpen = computed(
+    () =>
+      this.valley.owned().length > 0 ||
+      BOOSTS.every(({ id }) => this.boosts()[id] >= MAX_BOOST_RANK),
+  );
   /** The glyphs that rewriting now would give. */
   readonly glyphsWaiting = computed(() =>
     Math.max(0, glyphsFor(this.totals().mana) - this.glyphsEarned()),
@@ -629,6 +638,23 @@ export class PrestigeService {
     this.feedback.usedUp(countOf(this.cost(boost), 'glyph'));
     this.feedback.gained(boost.name);
     this.boosts.update((ranks) => ({ ...ranks, [boost.id]: ranks[boost.id] + 1 }));
+  }
+
+  /** Whether the player can buy something for the picture of their valley. */
+  canDecorate({ id, cost, pages = 0 }: Decoration): boolean {
+    return (
+      this.valleyOpen() &&
+      !this.valley.owned().includes(id) &&
+      this.tellingsDone().length >= pages &&
+      cost <= this.glyphs()
+    );
+  }
+
+  decorate(decoration: Decoration, name: string): void {
+    if (!this.canDecorate(decoration)) return;
+    this.feedback.usedUp(countOf(decoration.cost, 'glyph'));
+    this.feedback.gained(name);
+    this.valley.add(decoration);
   }
 
   /** Lets some time go by. */

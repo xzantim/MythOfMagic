@@ -3,6 +3,9 @@ import { BuildingLineId, Tier } from './game.data';
 import { GameService } from './game.service';
 import { NightScene, Scene, dot } from './night-scene';
 import { pictureOf } from './pictures.data';
+import { DECORATIONS, DecorationId } from './valley.data';
+import { GROUND, MEADOW, Place, RIVER, VALLEY_DRAWINGS } from './valley-drawings';
+import { ValleyService } from './valley.service';
 
 /** The colour of a building's own material at night. The higher the share, the more light is on it. */
 const atNight = (tint: string, share: number): string =>
@@ -86,6 +89,31 @@ const RIDGES: Partial<Record<BuildingLineId, Painted>> = {
   ],
 };
 
+/** The colour of the sky, unless the player has chosen another. */
+const EVENING = '#b0694a';
+
+/** From the back to the front: what comes later is painted over what comes before. */
+const PAINTED: DecorationId[] = [
+  'aurora',
+  'dusk',
+  'dawn',
+  'stars',
+  'dome',
+  'kite',
+  'lanterns',
+  'tree',
+  'stones',
+  'mill',
+  'signpost',
+  'bridge',
+  'lamps',
+  'sheep',
+  'bench',
+  'cat',
+  'hives',
+  'scarecrow',
+];
+
 /**
  * The player's own valley above the buildings. Every kind of building that they have stands in it, in
  * the colour of its material. The newest is in the middle, because a phone only shows that part.
@@ -98,10 +126,20 @@ const RIDGES: Partial<Record<BuildingLineId, Painted>> = {
       display: block;
     }
   `,
-  template: `<app-night-scene [scene]="scene()" sky="#b0694a" />`,
+  template: `<app-night-scene [scene]="scene()" [sky]="sky()" />`,
 })
 export class ValleyView {
   private readonly game = inject(GameService);
+  private readonly valley = inject(ValleyService);
+  /** What the player has put there, in the order that it is painted in. */
+  private readonly decorations = computed(() => {
+    const shown = this.valley.shown();
+    return PAINTED.filter((id) => shown.includes(id)).map((id) => ({ id, ...VALLEY_DRAWINGS[id] }));
+  });
+  protected readonly sky = computed(() => {
+    const shown = this.valley.shown();
+    return DECORATIONS.find(({ id, sky }) => sky && shown.includes(id))?.sky ?? EVENING;
+  });
   /** The tiers that the player has of each line. As a text, it only changes with a new building. */
   private readonly built = computed(() => {
     const owned = this.game.owned();
@@ -122,8 +160,29 @@ export class ValleyView {
         const side = (index % 2 ? 1 : -1) * Math.ceil(index / 2);
         return DRAW[line](middle + side * apart, y, tier, pictureOf(`${line}${tier}`).tint);
       });
-      return ridge ? [ridge, ...buildings] : buildings;
+      const all = ridge ? [ridge, ...buildings] : buildings;
+      return line === 'tower' ? [...all, ...this.strokesIn('towers')] : all;
     });
-    return { body: '', tints };
+    const shown = this.valley.shown();
+    const hasRiver = shown.includes('bridge') || shown.includes('mill');
+    const meadow = this.strokesIn('meadow');
+    return {
+      body: '',
+      tints: [
+        ...this.strokesIn('behind'),
+        ...tints,
+        ...(meadow.length ? [...GROUND, ...(hasRiver ? RIVER : []), ...meadow] : []),
+      ],
+      light: this.decorations()
+        .map(({ light }) => light ?? '')
+        .join(''),
+      front: meadow.length ? MEADOW : 0,
+    };
   });
+
+  private strokesIn(place: Place): Painted[] {
+    return this.decorations()
+      .filter((each) => each.place === place)
+      .flatMap(({ strokes }) => strokes);
+  }
 }

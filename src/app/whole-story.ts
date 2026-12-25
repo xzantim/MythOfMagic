@@ -10,6 +10,7 @@ import { PrestigeService } from './prestige.service';
 import { StoryService } from './story.service';
 import { TitleService } from './title.service';
 import { TotalsList } from './totals-list';
+import { ValleyService } from './valley.service';
 import { WakingService } from './waking.service';
 
 /** A summary of everything that the player has done, over all their tellings. */
@@ -121,6 +122,7 @@ export class WholeStory {
   private readonly prestige = inject(PrestigeService);
   private readonly story = inject(StoryService);
   protected readonly titles = inject(TitleService);
+  private readonly valley = inject(ValleyService);
   protected readonly waking = inject(WakingService);
 
   /** The name that the player wrote in the last circle, if they wrote one. */
@@ -140,6 +142,7 @@ export class WholeStory {
           fact('Last pages for earlier makers', state.makersDone),
           fact('Pages in Linnet’s book', state.tellings),
           fact('Glyphs earned', this.prestige.glyphsEarned()),
+          fact('Things in your valley', this.valley.owned().length),
           fact('Deeds', state.deeds),
           fact('Titles', state.titles),
         ],

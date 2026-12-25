@@ -12,6 +12,7 @@ import {
   strokesFor,
   wholeFinds,
 } from './dig';
+import type { DreamService } from './dream.service';
 import type { FamiliarService } from './familiar.service';
 import {
   Amounts,
@@ -36,6 +37,7 @@ export interface TipContext {
   game: GameService;
   view: ViewState;
   archaeology: ArchaeologyService;
+  dreams: DreamService;
   familiars: FamiliarService;
   guilds: GuildService;
   guildPlanner: GuildPlanner;
@@ -339,7 +341,7 @@ const ARCHAEOLOGY: Guide = {
             'You lose nothing if it beats you.',
           ],
           target: () => 'area.dreams',
-          when: (now) => timesDug(now) > 2,
+          when: ({ dreams }) => dreams.isAwake(),
         },
       ],
     },

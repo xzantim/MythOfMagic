@@ -15,6 +15,7 @@ import {
   dreamStrength,
   keepsakeEffects,
 } from './dreams.data';
+import { InterludeService } from './interlude.service';
 import { FAMILIARS } from './familiars.data';
 import { FAMILIES, PotionId, WORDS } from './game.data';
 import { Effects } from './paths.data';
@@ -63,6 +64,7 @@ export class DreamService {
   private readonly archaeology = inject(ArchaeologyService);
   private readonly totals = inject(TotalsService).totals;
   private readonly waking = inject(WakingService);
+  private readonly interludes = inject(InterludeService);
 
   readonly wins = signal<Partial<Record<DreamId, number>>>({});
   private readonly tried = signal<Partial<Record<DreamId, string[]>>>({});
@@ -70,8 +72,14 @@ export class DreamService {
   /** Unlike fight(), this only changes when a fight starts or ends. */
   readonly isFighting = computed(() => this.fight()?.outcome === null);
 
-  /** They keep to themselves until the player has been on a dig. */
-  readonly isAwake = computed(() => this.totals().dug > 0);
+  /**
+   * They keep to themselves until the player has been on a dig, and the story has got to them. In an
+   * older save they may have come sooner.
+   */
+  readonly isAwake = computed(() => {
+    const hasMet = Object.keys(this.tried()).length > 0 || this.beaten().length > 0;
+    return this.totals().dug > 0 && (this.interludes.has('bees') || hasMet);
+  });
   readonly beaten = computed(() => DREAMS.filter((dream) => this.winsOver(dream) > 0));
   /** The dreams that the player can face. After the Waking, the old ones come back. */
   readonly open = computed(() => {

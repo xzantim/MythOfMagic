@@ -1,16 +1,23 @@
 import { CHAPTER_ART } from './chapter-art';
 import { CHAPTER_PAINTINGS } from './chapter-paintings.data';
+import { INTERLUDES } from './interludes.data';
 import { CHAPTERS } from './story.data';
 
 describe('chapter art', () => {
   // The titles are the keys, so a new title without a picture would go unnoticed.
-  const titles = ['The book in the crate', ...CHAPTERS.map(({ title }) => title)];
+  const titles = [
+    'The book in the crate',
+    ...CHAPTERS.flatMap(({ title }, index) => [
+      ...INTERLUDES.filter(({ before }) => before === index + 1).map((each) => each.title),
+      title,
+    ]),
+  ];
 
-  it('has a picture for every chapter, and none too many', () => {
+  it('has a picture for every chapter and scene, and none too many', () => {
     expect(Object.keys(CHAPTER_ART)).toEqual(titles);
   });
 
-  it('has an illustration for every chapter, and none too many', () => {
+  it('has an illustration for every chapter and scene, and none too many', () => {
     expect(Object.keys(CHAPTER_PAINTINGS)).toEqual(titles);
   });
 

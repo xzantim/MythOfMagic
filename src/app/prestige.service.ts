@@ -40,6 +40,7 @@ import {
   FOLIOS_PER_MEMORY,
   wordsFor,
 } from './index.data';
+import { InterludeService } from './interlude.service';
 import { AWAY_SHARE, Effects, PATHS, PATHS_CHAPTER, PathId, combineEffects } from './paths.data';
 import {
   BOOSTS,
@@ -156,6 +157,7 @@ export class PrestigeService {
   private readonly potions = inject(PotionService);
   private readonly archaeology = inject(ArchaeologyService);
   private readonly dreams = inject(DreamService);
+  private readonly interludes = inject(InterludeService);
   private readonly garden = inject(GardenService);
   private readonly eggs = inject(EggService);
   private readonly book = inject(BookService);
@@ -611,8 +613,11 @@ export class PrestigeService {
     this.footnotesEarned.update((earned) => earned + footnotes);
   }
 
+  /** Whether the player knows the rituals. A scene in the first telling brings them. */
+  readonly hasRituals = computed(() => this.rewrites() > 0 || this.interludes.has('candles'));
+
   canPerform(): boolean {
-    return this.rewrites() > 0 && this.candles() >= 1;
+    return this.hasRituals() && this.candles() >= 1;
   }
 
   /** How long one candle makes a ritual last. */

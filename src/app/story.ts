@@ -5,6 +5,9 @@ import { CHAPTERS, PROLOGUE } from './story.data';
 import { DeedList } from './deed-list';
 import { FolioIndex } from './folio-index';
 import { GameService } from './game.service';
+import { InterludeService } from './interlude.service';
+import { InterludeText } from './interlude-text';
+import type { InterludeId } from './interludes.data';
 import { LoreService } from './lore.service';
 import { LostTexts } from './lost-texts';
 import { PrestigeService } from './prestige.service';
@@ -21,6 +24,15 @@ import { StoryArea, ViewState } from './view-state';
 import { WakingPanel } from './waking-panel';
 import { WakingSummary } from './waking-summary';
 
+/** A chapter, or something between two chapters. */
+interface Page {
+  /** Its picture and its illustration are under this name. */
+  name: string;
+  title: string;
+  text: string[];
+  interlude?: InterludeId;
+}
+
 /** How the book came to the player, before the first chapter. */
 const PROLOGUE_NAME = 'The book in the crate';
 
@@ -34,6 +46,7 @@ const PROLOGUE_NAME = 'The book in the crate';
     ChapterPainting,
     DeedList,
     FolioIndex,
+    InterludeText,
     LostTexts,
     Rewrite,
     SecretList,
@@ -86,6 +99,10 @@ const PROLOGUE_NAME = 'The book in the crate';
       height: 2.25rem;
       margin: 0 0.625rem 0 0.25rem;
       vertical-align: middle;
+    }
+    /* About as high as the words that are on their way. */
+    .words {
+      min-height: 24rem;
     }
     summary {
       min-height: 44px;
@@ -155,6 +172,15 @@ const PROLOGUE_NAME = 'The book in the crate';
             }
           </div>
           <h2>{{ newest.title }}</h2>
+          @if (newest.interlude; as id) {
+            @defer (on immediate) {
+              <app-interlude-text [of]="id" />
+            } @placeholder {
+              <div class="words"></div>
+            } @error {
+              <p class="hint">The ink isn’t dry yet. Reload the page and try again.</p>
+            }
+          }
           @for (paragraph of newest.text; track $index) {
             <p>{{ paragraph }}</p>
           }
@@ -178,6 +204,13 @@ const PROLOGUE_NAME = 'The book in the crate';
                       <app-chapter-painting [of]="chapter.name" />
                     }
                   </div>
+                  @if (chapter.interlude; as id) {
+                    @defer (on immediate) {
+                      <app-interlude-text [of]="id" />
+                    } @error {
+                      <p class="hint">The ink isn’t dry yet. Reload the page and try again.</p>
+                    }
+                  }
                 }
                 @for (paragraph of chapter.text; track $index) {
                   <p>{{ paragraph }}</p>
@@ -197,6 +230,7 @@ const PROLOGUE_NAME = 'The book in the crate';
 export class Story {
   private readonly story = inject(StoryService);
   private readonly game = inject(GameService);
+  private readonly interludes = inject(InterludeService);
   protected readonly view = inject(ViewState);
   private readonly prestige = inject(PrestigeService);
   private readonly lore = inject(LoreService);
@@ -225,16 +259,22 @@ export class Story {
   ]);
 
   /** What the player can read, newest first. The last one is how the book came to them. */
-  protected readonly chapters = computed(() =>
+  protected readonly chapters = computed<Page[]>(() =>
     [
       { name: PROLOGUE_NAME, title: PROLOGUE_NAME, text: PROLOGUE },
-      ...CHAPTERS.slice(0, this.story.finished()).map(({ title, text }, index) => ({
-        name: title,
-        title: `Chapter ${index + 1}: ${title}`,
-        text,
-      })),
+      ...CHAPTERS.slice(0, this.story.finished()).flatMap(({ title, text }, index) => [
+        { name: title, title: `Chapter ${index + 1}: ${title}`, text },
+        ...this.interludesAfter(index + 1),
+      ]),
     ].reverse(),
   );
+
+  /** The scenes that came after a chapter. Their words load late, so they have none here. */
+  private interludesAfter(chapter: number): Page[] {
+    return this.interludes
+      .afterChapter(chapter)
+      .map(({ id, title }) => ({ name: title, title, text: [], interlude: id }));
+  }
 
   /** The older chapters that lie open. Only these get their illustration. */
   protected readonly open = signal<ReadonlySet<string>>(new Set());
@@ -255,7 +295,7 @@ export class Story {
       // An area can go away, such as Studies when the player starts the whole game again.
       const isThere = this.areas().some(({ id }) => id === this.view.storyArea());
       if (!isThere) this.view.storyArea.set('chapters');
-      if (this.view.storyArea() === 'chapters') this.story.read.set(this.story.finished());
+      if (this.view.storyArea() === 'chapters') this.story.markRead();
     });
   }
 }

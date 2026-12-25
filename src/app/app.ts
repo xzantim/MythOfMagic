@@ -194,7 +194,7 @@ export class App {
       const percent = Math.floor((100 * next.have) / next.goal.amount);
       parts.push(`Chapter ${next.number}: ${percent}%`);
     }
-    if (this.prestige.rewrites() > 0) {
+    if (this.prestige.hasRituals()) {
       const candles = Math.floor(this.prestige.candles());
       parts.push(`Candles: ${candles}/${this.prestige.maxCandles()}`);
     }

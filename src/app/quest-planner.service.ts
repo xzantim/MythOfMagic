@@ -166,8 +166,9 @@ export class QuestPlanner {
 
   /** Whether the player could do all of a quest now, and get something for it. */
   isPossible({ needs, reward }: Quest): boolean {
-    const isLate = reward === 'candles' || reward === 'footnotes' || reward === 'boon.candles';
-    if (isLate && this.prestige.rewrites() === 0) return false;
+    if (reward === 'footnotes' && this.prestige.rewrites() === 0) return false;
+    const isForRituals = reward === 'candles' || reward === 'boon.candles';
+    if (isForRituals && !this.prestige.hasRituals()) return false;
     if (reward === 'familiar' && this.familiars.found().length === 0) return false;
     return needs.every((need) => this.canDo(need));
   }
@@ -198,7 +199,7 @@ export class QuestPlanner {
         return this.familiars.found().length > 0 && this.game.canVisit(place);
       }
       case 'ritual':
-        return this.prestige.rewrites() > 0;
+        return this.prestige.hasRituals();
       case 'craft':
         // Each kind of item counts once, because making a good one can skip those below it.
         return (

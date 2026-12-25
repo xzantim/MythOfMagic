@@ -52,10 +52,7 @@ export class GuildPlanner {
   private readonly waking = inject(WakingService);
 
   /** The levels of all the player's skills together. */
-  readonly totalLevel = computed(() => {
-    const levels = this.game.levels();
-    return this.game.skills.reduce((sum, { id }) => sum + levels[id].level, 0);
-  });
+  readonly totalLevel = this.game.totalLevel;
   /** Whether the guilds have noticed the player. After the first telling they know them. */
   readonly isOpen = computed(
     () => this.prestige.rewrites() > 0 || this.totalLevel() >= GUILDS_LEVEL,

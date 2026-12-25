@@ -390,6 +390,89 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
       wisp(120, 92, 14),
     ),
 
+  'The neighbour’s bees': () =>
+    paint(
+      [
+        night(11, [46, 28]),
+        firs(236, 320, 112, 22, '#1d2a48', 5),
+        hills(122, 4, 7, '#2f4a44', '#1b2f30'),
+        // The turf house, with its door shut for the night.
+        fade('#4f7a58', '#22392f', 'M52 130C66 98 104 86 138 87s70 14 80 43z'),
+        fill(
+          '#8fc48a',
+          'M52 130C66 98 104 86 138 87c18 .5 34 4 47 10-26-8-52-8-78 0-28 8-42 19-55 33z',
+          0.3,
+        ),
+        fill('#5d6675', 'M118 130v-20q0-15 17-15t17 15v20h-6v-19q0-9-11-9t-11 9v19z'),
+        fade('#5b3b28', '#2a1a16', 'M124 130v-19q0-9 11-9t11 9v19z'),
+        // An empty hive, as big as a haystack.
+        glow('#e0a83f', 150, 52, 110, 0.5, 74),
+        put(
+          150,
+          90,
+          1,
+          fade(
+            '#e9b95a',
+            '#8a5a26',
+            'M0-74C26-74 38-62 41-48 52-40 55-26 49-15 46-4 30 3 0 3S-46-4-49-15C-55-26-52-40-41-48-38-62-26-74 0-74z',
+          ),
+          line('#6f4418', 2, 'M-40-49Q0-37 40-49M-50-29Q0-15 50-29M-45-11Q0 3 45-11', 0.75),
+          line('#ffe2a0', 1.2, 'M-33-60Q-14-69 6-69M-45-39Q-41-46-34-48M-50-21Q-50-27-47-31', 0.7),
+          fill('#1a0f12', dot(0, -21, 11)),
+          line('#6f4418', 1.6, dot(0, -21, 11)),
+        ),
+        // The hum, going round it.
+        line(
+          '#ffe2a0',
+          0.9,
+          'M84 42q-9 10-6 25M74 38q-13 14-9 34M216 42q9 10 6 25M226 38q13 14 9 34',
+          0.55,
+        ),
+        hills(138, 4, 9, '#2a4436', '#101c1c'),
+        // Hester’s lamp, a long way back, and somebody in their socks.
+        put(28, 137, 0.62, house('#3b3f58', '#232843')),
+        put(252, 150, 1.25, maker({ arms: 'up', back: true })),
+        fill('#e8dcc4', oval(248, 151, 3.6, 1.6) + oval(257, 151, 3.6, 1.6)),
+        grass(0, 320, 159, 10, '#0c1618', 7),
+      ],
+      wisp(284, 128, 22),
+    ),
+
+  'Something to sweep with': () =>
+    paint(
+      [
+        room(250),
+        glow('#ffc977', 150, 92, 170, 0.4, 70),
+        // Everything that stood on the floor is on the shelf, or out in the yard.
+        fade('#a8733f', '#6b4524', 'M62 56h118v4H62z'),
+        put(78, 56, 1, bottle('#7fbf6a')),
+        put(94, 56, 0.9, bottle('#e0776a')),
+        fade('#c98a5a', '#7a452c', 'M112 56v-11h16v11zM132 56v-7h12v7z'),
+        put(162, 53, 1, smallBook()),
+        // The clean part of the floor shines, and the dust is on its way out.
+        fill(
+          '#ffe2b0',
+          'M86 116C140 112 214 114 250 122S238 154 172 155 60 146 58 134 68 118 86 116z',
+          0.14,
+        ),
+        line('#ffe9c0', 0.8, 'M96 124h52M168 130h46M108 142h66M196 145h30', 0.4),
+        fill('#8f8378', 'M34 150q7-9 15-5 8-6 14 2 7-1 8 4z', 0.9),
+        fill('#c4b8a8', 'M38 148q6-5 11-2 7-4 11 2z', 0.6),
+        line('#c4b8a8', 0.8, 'M72 144q6-4 5-9M78 149q8-2 9-8', 0.5),
+        put(112, 148, 1.35, maker({ arms: 'out' })),
+        // His grandmother’s broom, and the man who came with it.
+        line('#a8733f', 2.8, 'M147 96L96 140'),
+        fade('#e0b45c', '#8f6528', 'M99 134l6 7-20 15-12-13z'),
+        line('#7a4f24', 1.4, 'M93 137l7 8'),
+        put(196, 144, 1.3, person(LOOKS.farmer, { arm: 'M-4-27q-7 1-11-4' })),
+        put(284, 150, 1.3, person(LOOKS.oldWoman, { arm: 'M-4-26q-5 5-11 3' })),
+        fade('#d9a566', '#8a5a30', 'M258 117h12v4h-12z'),
+      ],
+      wisp(140, 22, 18),
+      wisp(166, 26, 14),
+      wisp(112, 20, 14),
+    ),
+
   'A swept floor': () =>
     paint(
       [
@@ -541,6 +624,179 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         put(276, 158, 1.7, maker({ arms: 'both' })),
       ],
       wisp(154, 112, 34),
+    ),
+
+  'Four small candles': () =>
+    paint(
+      [
+        fade('#3a251d', '#1c1212', 'M0 0H320V160H0z'),
+        tableTop(0),
+        glow('#ffc977', 160, 78, 190, 0.5, 110),
+        // One scraped page, close by, with what has come up on it.
+        fill('#000', 'M40 20L286 14 292 152 34 156z', 0.35),
+        fade('#f6e8c6', '#d2b27c', 'M38 12L282 8 286 146 32 150z'),
+        fill('#b08d58', 'M38 12L282 8v3L38 15z', 0.35),
+        line('#c4a06a', 0.8, 'M54 28h70M150 25h112M52 136h92M176 134h88', 0.45),
+        line('#b89460', 0.6, 'M58 33l34-3M196 30l40-2M80 131l46-2M210 139l34-2', 0.5),
+        [70, 126, 184, 244].map((x, index) => [
+          glow('#ffb85a', x, 62, 26, 0.55),
+          line('#7a4a24', 1.3, `M${x - 4} 98V70h8v28zM${x - 9} 98h18M${x} 70v-4`),
+          index === 3 ? [] : fill('#c9722e', `M${x} 50c5 7 4.5 14 0 14.5-4.5-.5-5-7.5 0-14.500z`),
+        ]),
+        // An hourglass, a field, a well, and a flame with an eye.
+        line(
+          '#7a4a24',
+          1.2,
+          'M46 74h12M46 98h12M48 74c0 8 8 8 8 12s-8 4-8 12M56 74c0 8-8 8-8 12s8 4 8 12',
+        ),
+        fill('#c9722e', 'M49.5 97q2.5-5 5 0z'),
+        line(
+          '#7a4a24',
+          1,
+          'M100 98q8-3 17-1M135 97q9-2 17 1M104 97V82M110 96V78M142 96V80M148 97V84M101 86l3 3 3-3M107 82l3 3 3-3M139 84l3 3 3-3M145 88l3 3 3-3',
+        ),
+        line(
+          '#7a4a24',
+          1.2,
+          `${oval(206, 90, 9, 3)}M197 90v8q9 5 18 0v-8M198 88V74M214 88V74M195 76l11-8 11 8M206 72v11`,
+        ),
+        line('#7a4a24', 1.3, 'M244 46c9 9 8 19 0 20-8-1-9-11 0-20z'),
+        line('#7a4a24', 1, 'M238.5 58q5.5-5 11 0-5.5 5-11 0z'),
+        fill('#c9722e', dot(244, 58, 1.7)),
+        // For busy days.
+        line(
+          '#7a4a24',
+          1,
+          'M112 116q4-6 6 0t6 0 6 0M138 116q3-5 6 0t6 0 6 0 5-1M172 116q3-6 6 0t6 0 6 0 7-1',
+        ),
+        // The stub from the kitchen drawer, and a drop of essence.
+        put(292, 142, 2.2, candle()),
+        put(20, 140, 1.8, bottle('#8fd0c0')),
+        glow('#8fd0c0', 20, 130, 26, 0.5),
+      ],
+      wisp(150, 22, 20),
+    ),
+
+  'The river at a walk': () =>
+    paint(
+      [
+        sky('#6f9fc4', '#f0dcc0'),
+        glow('#ffe2b0', 236, 66, 170, 0.7, 70),
+        cloud(70, 28, 1, '#ffffff', 0.55),
+        cloud(206, 22, 0.7, '#ffffff', 0.5),
+        hills(78, 12, 4, '#7f9fb0', '#a3b8b4'),
+        hills(92, 8, 9, '#6d947f', '#86a886'),
+        put(268, 100, 0.6, house('#c9b08a', '#9c5a42', '#5a6b7a')),
+        // The river, as smooth as glass.
+        fade(
+          '#a9c9d6',
+          '#3f6f8a',
+          'M222 97C198 102 246 108 212 118 168 130 100 132 52 160H270C254 142 288 128 260 116 242 108 248 101 230 97z',
+        ),
+        fill(
+          '#f6ead0',
+          'M225 99c-14 5 22 10-6 20-18 7-44 9-62 15 30-4 72-6 84-16 9-8-20-13-10-19z',
+          0.45,
+        ),
+        line('#e6f1f2', 0.8, 'M170 134h32M196 142h46M128 146h30M226 124h26M150 154h50', 0.55),
+        // The willows.
+        put(74, 118, 1.35, fill('#4a3828', 'M-3 0q3-20-2-34h6q-2 16 3 34z')),
+        fade(
+          '#93b56a',
+          '#54803f',
+          'M34 92C28 56 52 38 79 38s51 18 45 54q-5 10-9 12-1-14-5-20-3 16-10 24 0-16-6-22-4 16-11 22 0-16-5-22-4 14-10 20-1-14-5-20-4 14-11 22 0-14-4-20-4 10-9 14-4-4-5-10z',
+        ),
+        fill('#cfe09a', 'M44 66C48 50 62 44 78 45q-20 6-28 26z', 0.45),
+        fade('#86a860', '#3f6a3c', 'M0 114C54 112 122 120 108 134S66 146 52 160H0z'),
+        fade('#86a860', '#3f6a3c', 'M320 104C288 108 268 120 276 131s-10 18-14 29h58z'),
+        grass(0, 100, 150, 8, '#33582f', 5),
+        // A page of old sums, and somebody who has to wait for it.
+        put(
+          186,
+          137,
+          1.5,
+          fill('#24485c', oval(0, 2, 17, 2.4), 0.45),
+          fade('#fffaf0', '#cfc4ac', 'M-15-6L-9 2H9L15-6 4-3 0-13-4-3z'),
+          fill('#a89a7c', 'M0-13L4-3 0 0-4-3z', 0.45),
+          line('#6d7fa0', 0.5, 'M-9-2h4M5-2h4M-7 0h3'),
+        ),
+        // Trout, hanging where they are.
+        fill(
+          '#2b5068',
+          'M222 151q8-5 16 0l5-3v6l-5-3q-8 5-16 0zM140 151q6-4 12 0l4-2v5l-4-3q-6 4-12 0z',
+          0.55,
+        ),
+        put(40, 146, 1.3, maker({ arms: 'out' })),
+      ],
+      wisp(66, 96, 20),
+    ),
+
+  'A line missing': () =>
+    paint(
+      [
+        room(250),
+        // The other stool isn’t quite where it was.
+        put(
+          282,
+          146,
+          1.2,
+          fill('#3b2518', 'M-10 0l3-22h3L-6 0zM10 0L7-22H4L6 0z'),
+          fade('#8a5b38', '#5b3a25', 'M-12-25h24v4h-24z'),
+        ),
+        tableTop(104),
+        glow('#ffc977', 82, 84, 150, 0.55, 74),
+        put(50, 126, 2.3, candle()),
+        // Your own notebook, with a gap where a line was.
+        fill('#000', oval(160, 148, 88, 9), 0.35),
+        fade(
+          '#5a6f8c',
+          '#33435c',
+          'M72 146L92 104Q126 99 160 107 194 99 228 104L248 146Q204 141 160 150 116 141 72 146z',
+        ),
+        fade('#fbf3e0', '#d8c9a8', 'M78 143L96 105Q128 101 160 109V146Q118 138 78 143z'),
+        fade('#fbf3e0', '#d8c9a8', 'M242 143L224 105Q192 101 160 109V146Q202 138 242 143z'),
+        line(
+          '#4a5f86',
+          1,
+          'M101 112q24-3 50 3M98 118q26-3 53 3M95 124q28-3 56 3M92 130q29-3 59 3M89 136q31-3 62 3',
+          0.75,
+        ),
+        line('#4a5f86', 1, 'M169 115q26-6 50-3M169 121q27-6 53-3', 0.75),
+        // Scraped thin, and written in again.
+        fill('#ffffff', 'M168 126q28-6 57-3l3 6q-30-3-60 4z', 0.9),
+        line(
+          '#b8a888',
+          0.5,
+          'M172 128l6-2M182 127l7-2M194 125l6 1M206 124l7 2M176 131l8-3M200 128l8-1M214 128l6-1',
+          0.8,
+        ),
+        line(
+          '#4a5f86',
+          1.1,
+          'M171 130q3-4 5 0t5-1 5 0M192 127q3-4 5 0t5 0 5 0M212 126q2-4 5 0t6 0',
+        ),
+        // One word that wasn’t there before.
+        line('#8a4a24', 1.3, 'M172 139q2-5 4 0t4-1 4 0 4-1 4 1q3-1 5-4'),
+        // The cup is clean. The plate is empty.
+        put(
+          284,
+          134,
+          1.4,
+          fill('#000', oval(0, 1, 15, 3), 0.3),
+          fade('#e6ebf0', '#93a2b4', 'M-9-13H9Q8 0 3 0h-6Q-8 0-9-13z'),
+          line('#c4cfd8', 1.8, 'M8.5-10q7-1 6 4-1 4-7 3'),
+          fill('#5f6d80', oval(0, -13, 9, 2)),
+        ),
+        put(
+          34,
+          152,
+          1.3,
+          fill('#b9c3cf', oval(0, 0, 18, 4)),
+          fill('#e6ebf0', oval(0, -1, 18, 4)),
+          fill('#c98f4a', dot(-5, -1, 0.9) + dot(4, 0, 0.7) + dot(1, -2, 0.6)),
+        ),
+      ],
+      wisp(120, 74, 22),
     ),
 
   Noon: () =>

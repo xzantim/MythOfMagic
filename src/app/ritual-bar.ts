@@ -4,7 +4,7 @@ import { PrestigeService } from './prestige.service';
 import { RITUALS, RITUAL_PAIRS, RitualPair } from './rituals.data';
 import { PictureComponent } from './picture';
 
-/** The rituals, on every tab once the player has rewritten the myth. Tapping one burns a candle. */
+/** The rituals, on every tab once the player knows them. Tapping one burns a candle. */
 @Component({
   imports: [PictureComponent],
   selector: 'app-ritual-bar',
@@ -60,7 +60,7 @@ import { PictureComponent } from './picture';
     }
   `,
   template: `
-    @if (prestige.rewrites() > 0) {
+    @if (prestige.hasRituals()) {
       <p>
         Rituals: {{ candles() }} of {{ prestige.maxCandles() }} candles{{
           minutesToCandle() === null ? '' : ', next in ' + minutesToCandle() + 'm'

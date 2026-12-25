@@ -38,9 +38,13 @@ export class FestivalPlanner {
   readonly hasNew = computed(
     () => this.ready().includes(true) || this.festivals.fresh().length > 0,
   );
-  /** Whether a candle can start a festival now. Candles only come after the first rewrite. */
+  /** Whether a candle can start a festival now. The player can do that after the first rewrite. */
   readonly canLight = computed(
-    () => this.isOpen() && this.prestige.canPerform() && !this.festivals.current(),
+    () =>
+      this.isOpen() &&
+      this.prestige.rewrites() > 0 &&
+      this.prestige.canPerform() &&
+      !this.festivals.current(),
   );
 
   constructor() {

@@ -205,9 +205,46 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
     ],
   },
   restCamp: {
-    title: 'Next: research and quests',
+    title: 'Next: lining up tasks',
     text: [
       'You now have wood and herbs coming in by themselves. A Copper mine does the same for metal, whenever you’re ready for it.',
+      'The next part is short. It shows you how to plan a few tasks ahead, so you don’t have to come back for each one.',
+    ],
+  },
+
+  // Lining up tasks.
+  lineUp: {
+    title: 'One task after another',
+    text: [
+      'If you tap a task’s card, that task starts straight away and takes the place of the one before.',
+      'If you tap + Queue below the card, the task waits for its turn instead. Try that now.',
+    ],
+  },
+  queueNext: {
+    title: 'What comes next',
+    text: [
+      'This line shows what comes next. You’ll see it on every tab, as long as something is waiting.',
+      'The task you started yourself finishes its loop and then lets the queue go first. When the queue is done, it carries on, so you always have something going.',
+    ],
+  },
+  queueList: {
+    title: 'Change your queue',
+    text: [
+      'Tap the line to open the list. You can choose how many times to do each task, take one out, or have the whole queue repeat.',
+      'If you choose “until full”, the task ends when its store is full. Any task also ends when you run out of materials for it.',
+    ],
+  },
+  queuePause: {
+    title: 'If you change your mind',
+    text: [
+      'You can still tap a card to start that task straight away, or tap Stop. The queue then pauses, and you don’t lose what’s in it.',
+      'When you want it to go on, tap Carry on in this line.',
+    ],
+  },
+  restQueue: {
+    title: 'Next: research and quests',
+    text: [
+      'The queue also goes on while the game is closed, so it’s a good idea to fill it before you leave.',
       'In the next part, you get better at what you do and help somebody out.',
     ],
   },
@@ -305,11 +342,11 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
       'If you miss a message, you can read it in the Log, next to it.',
     ],
   },
-  queue: {
+  away: {
     title: 'Going away for a while',
     text: [
-      'Your task carries on while the game is closed, so start one before you leave. You’ll see what you got when you come back.',
-      'With Queue, you can line up a few tasks to do one after another.',
+      'Your task and your queue carry on while the game is closed, so start something before you leave.',
+      'You’ll see what you got when you come back.',
     ],
   },
   settings: {

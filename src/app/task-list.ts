@@ -8,12 +8,12 @@ import { MAX_MASTERY, materialOf } from './mastery.data';
 import { MasteryService } from './mastery.service';
 import { PictureComponent } from './picture';
 import { Switch } from './switch';
-import { TaskQueue } from './task-queue';
-import { ProcessingArea, QueueLoops, ViewState } from './view-state';
+import { LOOP_CHOICES, readChoice } from './task-queue';
+import { ProcessingArea, ViewState } from './view-state';
 
-/** The skill, the queue and the task cards of one area. The Gather and Processing tabs both use this. */
+/** The skill and the task cards of one area. The Gather and Processing tabs both use this. */
 @Component({
-  imports: [AmountPipe, Cost, DecimalPipe, PercentPipe, PictureComponent, Switch, TaskQueue],
+  imports: [AmountPipe, Cost, DecimalPipe, PercentPipe, PictureComponent, Switch],
   selector: 'app-task-list',
   // With room to spare, the choice of material goes beside the skill.
   styles: `
@@ -36,6 +36,27 @@ import { ProcessingArea, QueueLoops, ViewState } from './view-state';
         max-width: none;
       }
     }
+
+    /* A card with the button for the queue right below it, so that they look like one thing. */
+    .task {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .task .card {
+      flex: 1;
+    }
+    .task:has(.queue) .card {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+    .queue {
+      padding: 0.25rem 0.5rem;
+      border-top: none;
+      border-start-start-radius: 0;
+      border-start-end-radius: 0;
+      font-size: 0.875rem;
+    }
   `,
   templateUrl: './task-list.html',
 })
@@ -50,8 +71,6 @@ export class TaskList {
   protected readonly names = RESOURCE_NAMES;
   protected readonly families = FAMILIES;
 
-  /** Whether tapping a task adds it to the queue. Otherwise it starts straight away. */
-  protected readonly queueing = computed(() => this.view.tapMode() === 'queue');
   /** Whether tapping a task makes it a side task. That needs the first seal. */
   protected readonly aside = computed(
     () => this.view.tapMode() === 'side' && this.game.sidePlaces() > 0,
@@ -61,13 +80,10 @@ export class TaskList {
     return this.aside() ? this.game.isAside(id) : id === this.game.activeTaskId();
   }
 
-  protected readonly loopChoices: { id: QueueLoops; name: string }[] = [
-    { id: '10', name: '×10' },
-    { id: '100', name: '×100' },
-    { id: '1000', name: '×1,000' },
-    { id: 'full', name: 'Until full' },
-    { id: 'all', name: 'No limit' },
-  ];
+  /** How many times a task is done if the player adds it to the queue, for the buttons that do that. */
+  protected readonly loopsName = computed(
+    () => LOOP_CHOICES.find(({ id }) => id === this.view.queueLoops())!.name,
+  );
 
   protected readonly family = computed(
     () => FAMILIES.find(({ id }) => id === this.view.family()) ?? FAMILIES[0],
@@ -113,13 +129,12 @@ export class TaskList {
       this.game.toggleSideTask(task);
       return;
     }
-    if (!this.queueing()) {
-      this.game.toggleTask(task);
-      return;
-    }
-    const loops = this.view.queueLoops();
-    const isNumber = loops !== 'all' && loops !== 'full';
-    this.game.addToQueue(task, isNumber ? Number(loops) : null, loops === 'full');
+    this.game.toggleTask(task);
+  }
+
+  protected addToQueue(task: Task): void {
+    const { loops, untilFull } = readChoice(this.view.queueLoops());
+    this.game.addToQueue(task, loops, untilFull);
   }
 
   /** How many more levels until a loop carves one more rune, or null at the last one or for other skills. */
@@ -134,9 +149,6 @@ export class TaskList {
     if (this.aside()) {
       return this.game.isAside(task.id) ? 'Tap to stop' : 'Tap to run on the side';
     }
-    if (this.queueing()) {
-      return this.game.canQueue(task) ? 'Tap to queue' : 'The queue is full';
-    }
     if (task.id === this.game.activeTaskId()) return 'Tap to stop';
     // Once a task is going, the player knows, and the cards are easier to read without it.
     return this.game.activeTaskId() ? '' : 'Tap to start';
@@ -145,7 +157,6 @@ export class TaskList {
   /** A task can always be stopped, but starting needs the level and the materials. */
   protected canTap(task: Task): boolean {
     if (this.aside()) return this.game.isUnlocked(task);
-    if (this.queueing()) return this.game.canQueue(task);
     return task.id === this.game.activeTaskId() || this.game.canStart(task);
   }
 

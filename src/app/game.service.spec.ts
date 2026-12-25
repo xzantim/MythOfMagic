@@ -963,6 +963,92 @@ describe('GameService', () => {
     expect(game.activeTask()?.id).toBe('gather.log1');
   });
 
+  it('should do the queue first when a task without a limit is going, and then go back to it', () => {
+    game.toggleTask(task('gather.plant1'));
+    vi.advanceTimersByTime(5_000);
+    game.addToQueue(task('gather.log1'), 10);
+    expect(game.activeTask()?.id).toBe('gather.plant1'); // it still finishes its loop
+    vi.advanceTimersByTime(6_000);
+    expect(game.amounts().plant1).toBe(1);
+    expect(game.activeTask()?.id).toBe('gather.log1');
+    expect(game.queue()).toEqual([{ taskId: 'gather.plant1', loops: null }]);
+    game.save();
+    reopenAfter(3_600_000);
+    expect(game.xp().woodcutting).toBe(100);
+    expect(game.activeTask()?.id).toBe('gather.plant1');
+    expect(game.amounts().plant1).toBeGreaterThan(300);
+    expect(game.queue()).toEqual([]);
+  });
+
+  it('should let the queue wait while the player does something else first', () => {
+    game.toggleTask(task('gather.plant1'));
+    game.addToQueue(task('gather.log1'), 10);
+    vi.advanceTimersByTime(11_000);
+    game.toggleTask(task('gather.ore1'));
+    game.addToQueue(task('gather.log1'), 100);
+    game.toggleTask(task('gather.plant1'));
+    expect(game.queuePaused()).toBe(true);
+    vi.advanceTimersByTime(60_000);
+    expect(game.activeTask()?.id).toBe('gather.plant1');
+    game.startQueue();
+    vi.advanceTimersByTime(11_000);
+    expect(game.activeTask()?.id).toBe('gather.log1');
+    // Only the last one that they started comes back.
+    expect(game.queue()).toEqual([{ taskId: 'gather.plant1', loops: null }]);
+  });
+
+  it('should go on with a paused queue when the task before it runs out of materials', () => {
+    give({ log1: 2, mana: 1_000 });
+    game.toggleTask(task('gather.plant1'));
+    game.addToQueue(task('gather.log1'), 10);
+    game.toggleTask(task('process.log1'));
+    expect(game.queuePaused()).toBe(true);
+    vi.advanceTimersByTime(20_000);
+    expect(game.activeTask()?.id).toBe('gather.log1');
+  });
+
+  it('should not let a task that waits for materials hold up the others', () => {
+    game.toggleTask(task('gather.plant1'));
+    game.addToQueue(task('process.log1'), 10); // no logs
+    vi.advanceTimersByTime(60_000);
+    expect(game.activeTask()?.id).toBe('gather.plant1');
+    expect(game.queueProblem(game.queue()[0])).toBe('materials');
+    give({ log1: 20, mana: 1_000 });
+    vi.advanceTimersByTime(11_000);
+    expect(game.activeTask()?.id).toBe('process.log1');
+  });
+
+  it('should start a waiting task as soon as the endless one has made enough, also while away', () => {
+    give({ mana: 1e6 });
+    game.toggleTask(task('gather.log1'));
+    game.addToQueue(task('process.log1'), 10);
+    game.save();
+    reopenAfter(3_600_000);
+    expect(totals().processed).toBeGreaterThan(0);
+    expect(game.xp().processing).toBeGreaterThan(0);
+    expect(game.linedUp()).toEqual([]);
+    expect(game.activeTask()?.id).toBe('gather.log1');
+  });
+
+  it('should change a task in the queue, and free the stuck queue of an older save', () => {
+    openSave({
+      version: 5,
+      activeTaskId: 'gather.plant1',
+      queue: [
+        { taskId: 'gather.log1', loops: null },
+        { taskId: 'gather.ore1', loops: 100 },
+      ],
+    });
+    expect(game.queue()).toEqual([
+      { taskId: 'gather.log1', loops: null, untilFull: true },
+      { taskId: 'gather.ore1', loops: 100 },
+    ]);
+    game.changeQueued(0, 10);
+    expect(game.queue()[0]).toEqual({ taskId: 'gather.log1', loops: 10 });
+    vi.advanceTimersByTime(11_000);
+    expect(game.activeTask()?.id).toBe('gather.log1');
+  });
+
   it('should repeat the queue for as long as the player is away', () => {
     give({ mana: 1e6 });
     game.repeatQueue.set(true);
@@ -2020,7 +2106,7 @@ describe('GameService', () => {
     game.toggleTask(task('gather.plant2'));
     while (game.canQueue(task('gather.plant3'))) game.addToQueue(task('gather.plant3'), 100);
     game.repeatQueue.set(true);
-    const waiting = game.queue().length + 1; // with the active one
+    const waiting = game.queue().length + 1; // with the active one, which has no limit
 
     game.rewrite(null, null, null); // nothing in the queue can start at level 1
     expect(game.activeTask()).toBe(null);

@@ -119,7 +119,7 @@ export class TutorialService {
       // Without a garden, the Gather tab has nothing to choose.
       if (area === 'gatherArea' && !this.garden.isOpen()) continue;
       if (area === 'tapMode') {
-        return { text: 'Switch the queue off first.', target: 'queue', progress };
+        return { text: 'Tap Side to switch it off first.', target: 'side', progress };
       }
       return { text: `Choose ${AREA_NAMES[wanted]}.`, target: `area.${wanted}`, progress };
     }

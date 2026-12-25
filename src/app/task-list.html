@@ -28,18 +28,10 @@
       ?
     </button>
   }
-  <button
-    type="button"
-    data-tour="queue"
-    [class.active]="queueing()"
-    [attr.aria-pressed]="queueing()"
-    (click)="view.tapMode.set(queueing() ? 'start' : 'queue')"
-  >
-    Queue
-  </button>
   @if (game.sidePlaces() > 0) {
     <button
       type="button"
+      data-tour="side"
       [class.active]="aside()"
       [attr.aria-pressed]="aside()"
       (click)="view.tapMode.set(aside() ? 'start' : 'side')"
@@ -86,87 +78,94 @@
     }}. It waits when it runs out of materials.
   </p>
 }
-@if (queueing()) {
-  <app-switch label="How many loops" [options]="loopChoices" [(value)]="view.queueLoops" />
-}
-@if (queueing() || game.queue().length > 0) {
-  <app-task-queue />
-}
-
 <div class="cards">
   @for (task of tasks(); track task.id) {
-    <button
-      type="button"
-      class="card"
-      [attr.data-tour]="task.id"
-      [class.active]="isChosen(task)"
-      [attr.aria-pressed]="isChosen(task)"
-      [disabled]="!canTap(task)"
-      (click)="tap(task)"
-    >
-      <span class="card-top">
-        <app-picture class="well" [of]="task.produces" />
-        <span class="card-name">{{ task.name }}</span>
-      </span>
-      @let isUnlocked = game.isUnlocked(task);
-      @if (!isUnlocked) {
-        <span class="risky">Needs level {{ task.level }}</span>
-      }
-      <span class="gives">
-        <span class="caption">You get</span>
-        <span>
-          +{{ game.taskYield(task) | amount }}
-          {{ nameFor(names[task.produces], game.taskYield(task)) }}
+    <div class="task">
+      <button
+        type="button"
+        class="card"
+        [attr.data-tour]="task.id"
+        [class.active]="isChosen(task)"
+        [attr.aria-pressed]="isChosen(task)"
+        [disabled]="!canTap(task)"
+        (click)="tap(task)"
+      >
+        <span class="card-top">
+          <app-picture class="well" [of]="task.produces" />
+          <span class="card-name">{{ task.name }}</span>
         </span>
-        <span>+{{ game.taskXp(task) | amount }} XP</span>
-        @if (task.rare; as rare) {
-          <span class="now">
-            {{ game.rareChance(task) | percent: '1.0-1' }} chance of {{ names[rare.id] }}
-          </span>
+        @let isUnlocked = game.isUnlocked(task);
+        @if (!isUnlocked) {
+          <span class="risky">Needs level {{ task.level }}</span>
         }
-      </span>
-      @if (isUnlocked) {
-        @let success = game.successChance(task);
-        <span class="fact">
-          <span>Time</span>
-          <span>{{ game.loopSeconds(task) | number: '1.0-1' }}s</span>
-        </span>
-        @if (success < 1) {
-          <span class="fact">
-            <span>Success</span>
-            <span [class.risky]="success < 0.5">{{ success | percent }}</span>
+        <span class="gives">
+          <span class="caption">You get</span>
+          <span>
+            +{{ game.taskYield(task) | amount }}
+            {{ nameFor(names[task.produces], game.taskYield(task)) }}
           </span>
-        }
-        @if (levelsToRune(task); as levels) {
-          <span class="fact">
-            <span>+1 rune</span>
-            <span>in {{ levels }} {{ levels === 1 ? 'level' : 'levels' }}</span>
-          </span>
-        }
-        @if (game.isFull(task.produces)) {
-          <span class="fact">
-            <span>Store</span>
-            <span class="risky">Full</span>
-          </span>
-        }
-        <span class="mastery">
-          @let material = materialOf(task);
-          @let level = mastery.level(material);
-          Mastery {{ level }}
-          @if (level < maxMastery) {
-            <progress
-              aria-label="Progress to the next mastery level"
-              [value]="mastery.progress(material)"
-            ></progress>
+          <span>+{{ game.taskXp(task) | amount }} XP</span>
+          @if (task.rare; as rare) {
+            <span class="now">
+              {{ game.rareChance(task) | percent: '1.0-1' }} chance of {{ names[rare.id] }}
+            </span>
           }
         </span>
-        @if (hint(task); as text) {
-          <span class="tap">{{ text }}</span>
+        @if (isUnlocked) {
+          @let success = game.successChance(task);
+          <span class="fact">
+            <span>Time</span>
+            <span>{{ game.loopSeconds(task) | number: '1.0-1' }}s</span>
+          </span>
+          @if (success < 1) {
+            <span class="fact">
+              <span>Success</span>
+              <span [class.risky]="success < 0.5">{{ success | percent }}</span>
+            </span>
+          }
+          @if (levelsToRune(task); as levels) {
+            <span class="fact">
+              <span>+1 rune</span>
+              <span>in {{ levels }} {{ levels === 1 ? 'level' : 'levels' }}</span>
+            </span>
+          }
+          @if (game.isFull(task.produces)) {
+            <span class="fact">
+              <span>Store</span>
+              <span class="risky">Full</span>
+            </span>
+          }
+          <span class="mastery">
+            @let material = materialOf(task);
+            @let level = mastery.level(material);
+            Mastery {{ level }}
+            @if (level < maxMastery) {
+              <progress
+                aria-label="Progress to the next mastery level"
+                [value]="mastery.progress(material)"
+              ></progress>
+            }
+          </span>
+          @if (hint(task); as text) {
+            <span class="tap">{{ text }}</span>
+          }
         }
+        @if (task.cost; as cost) {
+          <app-cost [cost]="cost" />
+        }
+      </button>
+      @if (game.isUnlocked(task) && !aside()) {
+        <button
+          type="button"
+          class="queue"
+          [attr.data-tour]="'queue.' + task.id"
+          [attr.aria-label]="'Add to the queue: ' + task.name + ' ' + loopsName()"
+          [disabled]="!game.canQueue(task)"
+          (click)="addToQueue(task)"
+        >
+          {{ game.canQueue(task) ? '+ Queue ' + loopsName() : 'Queue full' }}
+        </button>
       }
-      @if (task.cost; as cost) {
-        <app-cost [cost]="cost" />
-      }
-    </button>
+    </div>
   }
 </div>

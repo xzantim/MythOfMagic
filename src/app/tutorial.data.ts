@@ -167,6 +167,22 @@ function makeGoods(game: GameService, id: ResourceId, need: number): Advice {
   };
 }
 
+/** How to line up a task behind the one that is going on. */
+function lineUp(game: GameService): Advice {
+  // With nothing going on, the task would start straight away and the player would see no queue.
+  if (!game.activeTask()) return FORAGE;
+  const isChopping = game.activeTaskId() === 'gather.log1';
+  const task = isChopping ? 'gather.ore1' : 'gather.log1';
+  return {
+    text: `Tap + Queue below ${isChopping ? 'Mine copper' : 'Chop pine'}.`,
+    place: {
+      tab: 'Gather',
+      areas: { gatherArea: 'gather', family: isChopping ? 'metals' : 'wood', tapMode: 'start' },
+    },
+    target: `queue.${task}`,
+  };
+}
+
 /** How to pick enough herbs, for something that uses the herbs themselves. */
 function pickHerbs(game: GameService, need: number): Advice {
   const have = Math.floor(game.amounts().plant1);
@@ -188,7 +204,7 @@ function saveMana(game: GameService, need: number): Advice {
 }
 
 /**
- * The main tutorial: the story and the goal, then gathering, mana, the first two buildings, research
+ * The main tutorial: the story and the goal, then gathering, mana, the first two buildings, the queue, research
  * and the first quest, and at the end a short look at the rest. Testers found it too fast once, so
  * each step is about one thing, and what the player does comes between what they read. Archaeology,
  * equipment and the guilds have tips of their own, in tips.data.ts, for the first visit there. A
@@ -349,6 +365,22 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
     ],
   },
   {
+    id: 'queue',
+    name: 'Lining up tasks',
+    steps: [
+      {
+        id: 'lineUp',
+        // The first task may have started already. The one before it then waits to come back.
+        isDone: (game) => game.queue().length > 0,
+        advice: lineUp,
+      },
+      { id: 'queueNext', advice: show('queue') },
+      { id: 'queueList', advice: show('queue') },
+      { id: 'queuePause', advice: show('queue') },
+      { id: 'restQueue', isRest: true },
+    ],
+  },
+  {
     id: 'stronger',
     name: 'Research, quests and essence',
     steps: [
@@ -425,8 +457,8 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
         advice: show('tab.Character'),
       },
       {
-        id: 'queue',
-        advice: show('queue', { tab: 'Gather', areas: { gatherArea: 'gather' } }),
+        id: 'away',
+        advice: show('active-task'),
       },
       {
         id: 'settings',

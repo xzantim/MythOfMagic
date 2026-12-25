@@ -272,7 +272,7 @@ interface SaveData {
   sideElapsed?: number;
 }
 
-/** A task that waits for its turn, and how many loops to do. null means no limit. */
+/** A task that waits for its turn, and how many loops to do. See isEndless() for null. */
 export interface QueuedTask {
   taskId: TaskId;
   loops: number | null;
@@ -377,6 +377,8 @@ const SAME_NEWS_LINES = 3;
 /** Being away for less than this, such as to answer a message, is not worth a report. */
 const AWAY_SECONDS = 5 * 60;
 const QUEUE_PLACES = 3;
+/** After this many loops, a task without a limit looks whether something in the queue can start. */
+const LOOPS_TO_QUEUE = 10;
 /** The buttons that do many things at once come after this many upgrades, or the first rewrite. */
 const SHORTCUTS_BOUGHT = 60;
 /** One tap never does more than this, so that the page can't freeze. */
@@ -491,15 +493,23 @@ export class GameService {
     const loops = this.activeLoops();
     return loops === null ? null : loops - this.loopsDone();
   });
-  /** The tasks that start by themselves, one after another, when the active one ends. */
+  /**
+   * The tasks that start by themselves, one after another. A task that the player starts by hand has
+   * no limit, so it would never end. It lets the others go first instead, waits at the end of this
+   * list, and carries on when they are done.
+   */
   readonly queue = signal<QueuedTask[]>([]);
+  /** The tasks that the player has lined up, so without the one that carries on afterwards. */
+  readonly linedUp = computed(() => this.queue().filter((entry) => !isEndless(entry)));
   readonly queuePlaces = computed(
     () => QUEUE_PLACES + EXTRA_QUEUE_PLACES[this.challenges.rewardRank('wildLands')],
   );
   /** Whether a task goes back to the end of the queue when it is done. */
   readonly repeatQueue = signal(false);
-  /** True after the player presses Stop, so that the queue doesn't start again by itself. */
-  private readonly queuePaused = signal(false);
+  /** True after the player stops a task, or starts one by hand while others wait. */
+  readonly queuePaused = signal(false);
+  /** The next task to start, for the page. */
+  readonly nextInQueue = computed(() => this.findNext());
   /** How many tasks can run beside the active one. The first seal gives one, and there is a secret. */
   readonly sidePlaces = computed(
     () =>
@@ -1115,7 +1125,7 @@ export class GameService {
         if (written) this.written.set({ [item.id]: written });
       }
       if (this.perks.has('standingOrders')) {
-        this.queue.set(queue.slice(0, this.queuePlaces() + 1)); // the active task has a place too
+        this.queue.set(this.tidyQueue(queue)); // the active task has a place too
         this.repeatQueue.set(repeat);
         this.chosenSideIds.set(sideIds);
       }
@@ -2805,7 +2815,10 @@ export class GameService {
     if (!stopping && !this.canStart(task)) return;
 
     this.setActive(stopping ? null : task.id);
-    this.queuePaused.set(stopping);
+    // This is now the task that carries on after the queue, so an older one doesn't come back.
+    if (!stopping) this.queue.set(this.linedUp());
+    // The player wants this now, so the queue waits until they say so, or until this ends.
+    this.queuePaused.set(stopping || this.queue().length > 0);
     this.addLog(`${stopping ? 'Stopped' : 'Started'}: ${task.name}.`);
   }
 
@@ -2903,40 +2916,105 @@ export class GameService {
 
   /** The materials can still arrive before the task's turn, so only the level matters here. */
   canQueue(task: Task): boolean {
-    return this.isUnlocked(task) && this.queue().length < this.queuePlaces();
+    return this.isUnlocked(task) && this.linedUp().length < this.queuePlaces();
   }
 
-  /** Adds a task to the queue. If nothing else is going on, it starts straight away. */
+  /**
+   * Adds a task to the queue, and lets the queue go on if it was paused. If nothing else is going on,
+   * the task starts straight away.
+   */
   addToQueue(task: Task, loops: number | null, untilFull = false): void {
     if (!this.canQueue(task)) return;
 
-    this.queue.update((queue) => [...queue, queued(task.id, loops, untilFull)]);
-    if (!this.activeTask()) this.startQueue();
+    const isEmpty = !this.activeTask() && this.queue().length === 0;
+    this.enqueue(queued(task.id, loops, untilFull));
+    this.addLog(`Added to the queue: ${task.name}.`);
+    this.feedback.gained(isEmpty && this.canStart(task) ? 'Started' : 'Added to the queue');
+    this.startQueue();
+  }
+
+  /** Puts a task at the end of the queue, but before the endless one. */
+  private enqueue(entry: QueuedTask): void {
+    this.queue.update((queue) => this.tidyQueue([...queue, entry]));
+  }
+
+  /**
+   * Puts the endless task last and drops what there is no place for. There can only be one endless
+   * task, because a second one would never get its turn. The others end when their store is full.
+   */
+  private tidyQueue(queue: QueuedTask[]): QueuedTask[] {
+    const endless = this.isActiveEndless() ? undefined : queue.find(isEndless);
+    const others = queue
+      .filter((entry) => entry !== endless)
+      .map((entry) => (isEndless(entry) ? queued(entry.taskId, null, true) : entry))
+      // One more than the player can add: the active task waits here too when a repeating queue
+      // stands still.
+      .slice(0, this.queuePlaces() + 1);
+    return endless ? [...others, endless] : others;
   }
 
   removeFromQueue(index: number): void {
     this.queue.update((queue) => queue.filter((_, each) => each !== index));
   }
 
+  /** Changes how many loops a task in the queue does. */
+  changeQueued(index: number, loops: number | null, untilFull = false): void {
+    this.queue.update((queue) =>
+      queue.map((entry, each) => (each === index ? queued(entry.taskId, loops, untilFull) : entry)),
+    );
+  }
+
+  /** Lets the queue go on after a pause. */
   startQueue(): void {
     this.queuePaused.set(false);
-    this.startNext();
+    if (!this.activeTask()) this.startNext();
+  }
+
+  /** Why a task in the queue can't start yet, or null if it can. */
+  queueProblem({ taskId, untilFull }: QueuedTask): 'level' | 'materials' | 'full' | null {
+    const task = TASK_BY_ID.get(taskId);
+    if (!task || !this.isUnlocked(task)) return 'level';
+    if (!this.canStart(task)) return 'materials';
+    return untilFull && this.isFull(task.produces) ? 'full' : null;
+  }
+
+  /**
+   * The first task lined up that can start now, or else the endless one. The work itself has to ask
+   * this and not the computed signal, which doesn't see the amounts change: see changeAmounts().
+   */
+  private findNext(): QueuedTask | null {
+    const canStart = (entry: QueuedTask) => this.queueProblem(entry) === null;
+    return this.linedUp().find(canStart) ?? this.queue().find(canStart) ?? null;
   }
 
   /** Starts the first task in the queue that can start. Returns false if none can. */
   private startNext(): boolean {
-    const queue = this.queue();
-    const index = queue.findIndex(({ taskId, untilFull }) => {
-      const task = TASK_BY_ID.get(taskId);
-      return !!task && this.canStart(task) && !(untilFull && this.isFull(task.produces));
-    });
-    if (index === -1) return false;
+    const next = this.findNext();
+    if (!next) return false;
 
-    const { taskId, loops, untilFull } = queue[index];
     // The ones before it have no materials, or no room. They keep their places and get another chance later.
-    this.removeFromQueue(index);
-    this.setActive(taskId, loops, untilFull);
+    this.queue.update((queue) => queue.filter((entry) => entry !== next));
+    this.setActive(next.taskId, next.loops, next.untilFull);
     return true;
+  }
+
+  /** Whether the active task has no limit, so that it goes on until the player stops it. */
+  readonly isActiveEndless = computed(
+    () => !!this.activeTask() && this.loopsLeft() === null && !this.untilFull(),
+  );
+
+  /** Whether the active task should let the queue go first, as soon as its loop is done. */
+  private givesWay(): boolean {
+    if (!this.isActiveEndless() || this.queuePaused()) return false;
+    const next = this.findNext();
+    return next !== null && !isEndless(next);
+  }
+
+  /** How many loops the active task may do before it looks at the queue again. */
+  private loopsToQueue(): number {
+    if (!this.isActiveEndless()) return this.loopsLeft() ?? Infinity;
+    // It may be making what the queue waits for, also in the hours that the player was away.
+    return this.queuePaused() || this.linedUp().length === 0 ? Infinity : LOOPS_TO_QUEUE;
   }
 
   /** Loads the saved game, if there is one, then plays through the time the player was away. */
@@ -3057,14 +3135,10 @@ export class GameService {
     });
     this.chosenSideIds.set([...new Set(sides.map(({ id }) => id))].slice(0, this.sidePlaces()));
     this.sideElapsed.set(Object.fromEntries(sides.map(({ id, elapsed }) => [id, elapsed])));
-    this.queue.set(
-      (Array.isArray(data.queue) ? data.queue : [])
-        .filter((entry) => this.tasks.some(({ id }) => id === entry?.taskId))
-        .map(({ taskId, loops, untilFull }) => queued(taskId, readLoops(loops), untilFull === true))
-        // One more than the player can add: the active task waits here too when a repeating queue
-        // stands still.
-        .slice(0, this.queuePlaces() + 1),
-    );
+    const waiting = (Array.isArray(data.queue) ? data.queue : [])
+      .filter((entry) => this.tasks.some(({ id }) => id === entry?.taskId))
+      .map(({ taskId, loops, untilFull }) => queued(taskId, readLoops(loops), untilFull === true));
+    this.queue.set(this.tidyQueue(waiting));
     this.repeatQueue.set(data.repeatQueue === true);
     this.queuePaused.set(data.queuePaused === true);
 
@@ -3585,7 +3659,8 @@ export class GameService {
       const elapsed = before + left * speed;
       const affordable = this.affordableTimes(task.cost ?? {});
       const room = this.untilFull() ? this.loopsToFill(task) : Infinity;
-      const possible = Math.min(affordable, room, this.loopsLeft() ?? Infinity);
+      const givesWay = this.givesWay();
+      const possible = Math.min(affordable, room, givesWay ? 1 : this.loopsToQueue());
       const loops = Math.min(Math.floor(elapsed / task.seconds), possible);
       if (loops > 0) this.finishLoops(task, loops);
       this.loopsDone.update((done) => done + loops);
@@ -3596,6 +3671,12 @@ export class GameService {
 
       // The task is over. Whatever it didn't need of the time goes to the next one.
       left -= Math.max(0, (loops * task.seconds - before) / speed);
+      if (givesWay && loops > 0) {
+        this.setActive(null);
+        this.enqueue(queued(task.id, null));
+        this.startNext();
+        continue;
+      }
       if (loops > 0 && this.loopsLeft() !== 0 && this.canStart(task)) {
         // Failed loops gave enough back to go on, or made too little to fill the store.
         this.taskElapsed.set(0);
@@ -3629,11 +3710,12 @@ export class GameService {
     const loops = this.activeLoops();
     const untilFull = this.untilFull();
     this.setActive(null);
+    this.queuePaused.set(false);
     // A task that the player started by hand, while a full queue waited for materials, has no place
     // to go back to.
-    if (this.repeatQueue() && this.queue().length <= this.queuePlaces()) {
+    if (this.repeatQueue() && this.linedUp().length <= this.queuePlaces()) {
       // No log line here: a short task could fill the log in a minute.
-      this.queue.update((queue) => [...queue, queued(task.id, loops, untilFull)]);
+      this.enqueue(queued(task.id, loops, untilFull));
     } else {
       this.addLog(
         ranOut
@@ -3944,6 +4026,11 @@ export class GameService {
 /** Makes a place in the queue. Only a task that ends at a full store says so. */
 function queued(taskId: TaskId, loops: number | null, untilFull = false): QueuedTask {
   return untilFull ? { taskId, loops, untilFull } : { taskId, loops };
+}
+
+/** Whether a task has no limit, so that only the player or a lack of materials ends it. */
+export function isEndless({ loops, untilFull }: QueuedTask): boolean {
+  return loops === null && !untilFull;
 }
 
 /** Makes a line for the log, with the time on it. */

@@ -83,7 +83,7 @@ describe('New player screens', () => {
         view.tutorialStep.set(step.id);
         view.activeTab.set(place.tab);
         for (const [area, wanted] of Object.entries(place.areas ?? {})) {
-          if (area === 'tapMode') continue; // The queue has its own words.
+          if (area === 'tapMode') continue; // It has its own words.
           // Somewhere else on the right tab, so that the tutorial has to lead the way.
           const chosen = view[area as 'exploreArea'];
           chosen.set('elsewhere' as never);
@@ -194,9 +194,46 @@ describe('New player screens', () => {
     await fixture.whenStable();
     expect(tutorial.step().id).toBe('pine');
 
-    tutorial.start(TUTORIAL_PARTS[3]);
+    tutorial.start(TUTORIAL_PARTS[4]);
     await fixture.whenStable();
-    expect(card.textContent).toContain('Part 4 of 5, step 1 of');
+    expect(card.textContent).toContain('Part 5 of 6, step 1 of');
+  });
+
+  it('should have the player line up a task and see the queue', async () => {
+    const { fixture, page, button, game } = await open();
+    const tutorial = TestBed.inject(TutorialService);
+    const view = TestBed.inject(ViewState);
+    const line = () => page.querySelector('[data-tour="queue"]')?.textContent;
+    tutorial.start(TUTORIAL_PARTS.find(({ id }) => id === 'queue'));
+    view.activeTab.set('Gather');
+    expect(tutorial.advice()?.target).toBe('gather.plant1'); // something has to go on first
+    game.toggleTask(game.tasks[0]);
+    expect(tutorial.advice()?.target).toBe('area.wood');
+    view.family.set('wood');
+    await fixture.whenStable();
+    expect(tutorial.advice()?.text).toBe('Tap + Queue below Chop pine.');
+    expect(line()).toBeUndefined();
+    page.querySelector<HTMLButtonElement>('[data-tour="queue.gather.log1"]')!.click();
+    await fixture.whenStable();
+    expect(tutorial.step().id).toBe('queueNext');
+    expect(line()).toContain('Next: Chop pine ×100');
+
+    // The list: change how many times, and then pause the queue by starting something else.
+    button('Next: Chop pine', 'app-task-queue').click();
+    await fixture.whenStable();
+    const select = page.querySelector<HTMLSelectElement>('app-task-queue select')!;
+    expect(select.value).toBe('100');
+    select.value = 'full';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(game.queue()).toEqual([{ taskId: 'gather.log1', loops: null, untilFull: true }]);
+    expect(page.textContent).toContain('+ Queue until full');
+    game.toggleTask(game.tasks.find(({ id }) => id === 'gather.ore1')!);
+    await fixture.whenStable();
+    expect(line()).toContain('Queue paused');
+    button('Carry on', 'app-task-queue').click();
+    await fixture.whenStable();
+    expect(line()).toContain('Next: Chop pine until full');
   });
 
   it('should bring the first quests once there is a building', async () => {

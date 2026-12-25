@@ -103,6 +103,21 @@ describe('Random play', () => {
     return game;
   }
 
+  it('should not freeze when something in the queue waits the whole time', () => {
+    const game = startAt(200, 7);
+    game.toggleTask(TASKS.find(({ id }) => id === 'gather.log1')!);
+    game.amounts.update((amounts) => ({ ...amounts, ore1: 0 }));
+    game.addToQueue(
+      TASKS.find(({ id }) => id === 'process.ore1')!,
+      10,
+    );
+    const before = game.deedState().totals.gathered;
+    vi.setSystemTime(Date.now() + 8 * 3_600_000);
+    vi.advanceTimersByTime(100);
+    expect(game.linedUp().length).toBe(1);
+    expect(game.deedState().totals.gathered).toBeGreaterThan(before + 1_000);
+  });
+
   it('should not freeze after a night away with a short queue that repeats', () => {
     const game = startAt(120, 2);
     game.repeatQueue.set(true);

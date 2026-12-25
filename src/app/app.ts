@@ -40,6 +40,7 @@ import { Story } from './story';
 import { StoryGoal } from './story-goal';
 import { StoryService } from './story.service';
 import { Tab, TabIcon } from './tab-icon';
+import { TaskQueue } from './task-queue';
 import { TitleService } from './title.service';
 import { Tips } from './tips';
 import { Tutorial } from './tutorial';
@@ -87,6 +88,7 @@ const LINES_SHOWN = 20;
     Story,
     StoryGoal,
     TabIcon,
+    TaskQueue,
     Tips,
     Tutorial,
     WaitingList,

@@ -11,7 +11,7 @@ export type ExploreArea = 'dig' | 'trips' | 'quests' | 'guilds' | 'dreams';
 export type ResearchArea = 'research' | 'apprentice';
 /** The lines of buildings, and the stores beside them. */
 export type BuildingArea = BuildingLineId | 'stores';
-export type EquipmentArea = 'equipment' | 'crafting' | 'familiars';
+export type EquipmentArea = 'equipment' | 'crafting' | 'outfits' | 'familiars';
 export type CraftingArea = 'make' | 'improve' | 'enchant' | 'write';
 export type StoryArea =
   'chapters' | 'waking' | 'lore' | 'deeds' | 'titles' | 'rewrite' | 'index' | 'studies';
@@ -92,6 +92,7 @@ export class ViewState {
   readonly equipmentArea = this.remember<EquipmentArea>('equipmentArea', [
     'equipment',
     'crafting',
+    'outfits',
     'familiars',
   ]);
   readonly craftingArea = this.remember<CraftingArea>('craftingArea', [

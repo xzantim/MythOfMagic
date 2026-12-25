@@ -1,6 +1,6 @@
 <app-switch
   areas
-  label="Equipment, crafting or familiars"
+  label="Equipment, crafting, outfits or familiars"
   [options]="areas()"
   [(value)]="view.equipmentArea"
 />
@@ -9,6 +9,14 @@
   <app-crafting />
 } @else if (view.equipmentArea() === 'familiars') {
   <app-familiar-list />
+} @else if (view.equipmentArea() === 'outfits' && hasOutfits()) {
+  @defer (on immediate) {
+    <app-outfit-list />
+  } @placeholder {
+    <p class="hint">You open the wardrobe.</p>
+  } @error {
+    <p class="hint">The wardrobe door is stuck. Reload the page and try again.</p>
+  }
 } @else {
   @for (group of groups(); track $index) {
     <h2>{{ group.title }}</h2>

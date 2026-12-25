@@ -180,6 +180,7 @@ import { Trip, WayfaringData, WayfaringService } from './wayfaring.service';
 import { AWAKE, DOORS, DRAUGHT_LEVEL, Gift, OMENS, WAKING_COST, WAKING_LEVEL } from './waking.data';
 import { WakingData, WakingService } from './waking.service';
 import { BY_HAND, MILL_SIDE_SPEED, MakerId } from './makers.data';
+import { Outfit, OutfitData, OutfitService, kindOf } from './outfit.service';
 import { MomentumData, MomentumService } from './momentum.service';
 import { MOMENT_LUCK, MOMENT_SECONDS, Moment, MomentChoice, MomentReward } from './moments.data';
 import { MomentData, MomentService } from './moment.service';
@@ -237,6 +238,7 @@ interface SaveData {
   spells: SpellData;
   dreams: DreamData;
   apprentice: ApprenticeData;
+  outfits: OutfitData;
   titles: TitleData;
   visits: VisitData;
   /** From before there were quests. */
@@ -417,6 +419,7 @@ export class GameService {
   private readonly spells = inject(SpellService);
   private readonly dreams = inject(DreamService);
   private readonly apprentice = inject(ApprenticeService);
+  private readonly outfits = inject(OutfitService);
 
   /** Whether anyone has ever had the player's help, or been promised it. */
   readonly hasTakenQuest = computed(() => this.quests.active().length + this.quests.finished() > 0);
@@ -869,6 +872,7 @@ export class GameService {
       spells: this.spells.save(),
       dreams: this.dreams.save(),
       apprentice: this.apprentice.save(),
+      outfits: this.outfits.save(),
       sides: this.chosenSideIds().map((taskId) => ({
         taskId,
         elapsed: this.sideElapsed()[taskId] ?? 0,
@@ -946,6 +950,7 @@ export class GameService {
     this.quests.startTelling();
     this.guilds.startTelling();
     this.apprentice.startTelling();
+    this.outfits.startTelling();
     this.perks.canForget.set(true);
     const opened = this.prestige.seals() - sealsBefore;
     const gained = [
@@ -1075,6 +1080,7 @@ export class GameService {
     this.spells.load(null);
     this.dreams.load(null);
     this.apprentice.load(null);
+    this.outfits.load(null);
     this.waking.load(null);
     this.archaeology.load(null);
     this.lore.load(null);
@@ -2593,6 +2599,82 @@ export class GameService {
     else this.equipped.update((equipped) => ({ ...equipped, [slot]: null }));
   }
 
+  /** What the player is wearing, rings included. */
+  readonly wornIds = computed(() => this.wornItems().map(({ id }) => id));
+
+  itemOf(id: ItemId): Item {
+    return this.items.find((item) => item.id === id)!;
+  }
+
+  /** The items that each outfit means at the moment. Only works them out again if something changed. */
+  private readonly itemsByOutfit = computed(
+    () => new Map(this.outfits.outfits().map((outfit) => [outfit.id, this.findItems(outfit)])),
+  );
+
+  outfitItems({ id }: Outfit): Item[] {
+    return this.itemsByOutfit().get(id) ?? [];
+  }
+
+  /**
+   * For each item in an outfit, the strongest one of its kind that the player has made. One that is
+   * enchanted or written on is still the right one, because the player has put work into it.
+   */
+  private findItems({ items, isFresh }: Outfit): Item[] {
+    const saved = items.map((id) => this.itemOf(id));
+    const made = this.items.filter((item) => this.isCrafted(item));
+    const isKept = (item: Item) =>
+      isFresh && made.includes(item) && !!(this.enchanted()[item.id] || this.written()[item.id]);
+    const found = new Set(saved.filter(isKept));
+    for (const item of saved) {
+      if (isKept(item)) continue;
+      const best = made
+        .filter((each) => kindOf(each) === kindOf(item) && !found.has(each))
+        .reduce<Item | null>(
+          (a, b) => (a && this.itemBonus(a).amount > this.itemBonus(b).amount ? a : b),
+          null,
+        );
+      if (best) found.add(best);
+    }
+    return this.items.filter((item) => found.has(item));
+  }
+
+  /** The rings for an outfit. Fingers that it leaves free keep any ring that does no harm. */
+  private outfitRings(items: Item[]): ItemId[] {
+    const rings = items.filter(({ slot }) => slot === 'finger');
+    const others = this.wornRings().filter((ring) => !ring.drawback && !rings.includes(ring));
+    return [...rings, ...others].slice(0, RING_FINGERS).map(({ id }) => id);
+  }
+
+  isOutfitOn(outfit: Outfit): boolean {
+    const items = this.outfitItems(outfit);
+    if (items.length === 0 || !items.every((item) => this.isEquipped(item))) return false;
+    return this.outfitRings(items).length === this.rings().length;
+  }
+
+  /** Changes everything at once. A slot that the outfit has nothing for stays as it is. */
+  wearOutfit(outfit: Outfit, tell = true): void {
+    if (this.isOutfitOn(outfit)) return;
+    const items = this.outfitItems(outfit);
+    if (items.length === 0) return;
+    const rings = this.outfitRings(items);
+    const clothes = items.filter(({ slot }) => slot !== 'finger');
+    this.equipped.update((equipped) => ({
+      ...equipped,
+      ...Object.fromEntries(clothes.map(({ id, slot }) => [slot, id])),
+    }));
+    this.rings.set(rings);
+    if (tell) this.addLog(`Changed into: ${outfit.name}.`);
+  }
+
+  /** Puts on the outfit that the player linked to the active task. Returns false if there is none. */
+  private wearLinkedOutfit(): boolean {
+    const skill = this.activeTask()?.skill;
+    const outfit = skill && this.outfits.forSkill(skill);
+    if (!outfit || this.outfitItems(outfit).length === 0) return false;
+    this.wearOutfit(outfit, false);
+    return true;
+  }
+
   /** Starts a task, or stops it if it is active. Stopping loses the current loop's progress. */
   toggleTask(task: Task): void {
     const stopping = this.activeTaskId() === task.id;
@@ -2637,7 +2719,7 @@ export class GameService {
     this.loopsDone.set(0);
     this.taskElapsed.set(0);
     this.lastResult.set(null);
-    this.autoEquip();
+    if (!this.wearLinkedOutfit()) this.autoEquip();
   }
 
   /** Puts on the best items for the active task, once the player has earned that. */
@@ -2762,6 +2844,7 @@ export class GameService {
     this.spells.load(data.spells);
     this.dreams.load(data.dreams);
     this.apprentice.load(data.apprentice);
+    this.outfits.load(data.outfits);
     this.lore.load(data.lore);
     this.amounts.set(readNumbers(START_AMOUNTS, data.amounts));
     this.owned.set(readNumbers(START_OWNED, data.owned));

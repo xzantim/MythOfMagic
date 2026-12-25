@@ -7,7 +7,7 @@
       "installMode": "prefetch",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/**", "!/**/*.map", "!/icon-*.png"]
+        "files": ["/**", "!/**/*.map", "!/icon-*.png", "!/preview.jpg"]
       }
     }
   ]

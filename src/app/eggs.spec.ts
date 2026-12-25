@@ -196,7 +196,7 @@ describe('Eggs', () => {
     const fixture = TestBed.createComponent(EggNest);
     const page = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
-    expect(page.textContent).toContain('Hatches in');
+    expect(page.textContent).toContain('left');
     eggs.pass(HATCH_SECONDS);
     fixture.detectChanges();
     page.querySelector<HTMLButtonElement>('button.special')!.click();

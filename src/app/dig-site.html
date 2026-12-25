@@ -4,6 +4,14 @@
     <h2>
       Archaeology: <span class="level">level {{ archaeology.level() }}</span>
     </h2>
+    <p class="status" data-tour="leads">
+      Leads: <strong>{{ archaeology.leads() }}</strong>
+      @if (secondsToLead(); as seconds) {
+        (next in {{ seconds | time }})
+      } @else {
+        (enough for now)
+      }
+    </p>
   </div>
   @if (archaeology.level() < maxLevel) {
     <progress
@@ -15,150 +23,145 @@
 <app-switch label="Site, blueprints or finds" [options]="areas" [(value)]="view.digArea" />
 
 @if (view.digArea() === 'site') {
-  @if (!archaeology.isDigging()) {
-    <p class="status" data-tour="leads">
-      Leads: <strong>{{ archaeology.leads() }}</strong>
-      @if (secondsToLead(); as seconds) {
-        (next in {{ seconds | time }})
-      } @else {
-        (enough for now)
-      }
-    </p>
-  }
-
-  <div class="site" #site>
-    @if (game.dig(); as dig) {
-      <div class="status top">
-        <span>
-          {{ digRuin()?.name }}
-          @if (dig.rich) {
-            <span class="tag">Lead</span>
-          }
-          @for (familiar of digging(); track familiar.id) {
-            <span class="tag" [attr.aria-label]="familiar.name + ' is helping'">
-              <app-picture [of]="familiar.id" />
-            </span>
-          }
-        </span>
-        <span class="left" [class.few]="dig.strokesLeft <= fewStrokes">
-          Strokes: <strong>{{ dig.strokesLeft }}</strong>
-        </span>
-      </div>
-      <progress
-        class="strokes"
-        aria-label="Strokes left"
-        [class.few]="dig.strokesLeft <= fewStrokes"
-        [style.--strokes]="dig.strokes"
-        [value]="dig.strokesLeft"
-        [max]="dig.strokes"
-      ></progress>
-      @if (glimmer()) {
-        <p class="shining" role="status">Something down there is shining.</p>
-      }
-      <app-dig-ground data-tour="dig-ground" [dig]="dig" [tool]="tool()" />
-    }
-
-    @if (archaeology.isDigging()) {
-      <div class="switch" role="group" aria-label="Tool">
-        @for (each of tools(); track each.id) {
-          <button
-            type="button"
-            class="tool"
-            [class.active]="each.id === tool()"
-            [attr.aria-pressed]="each.id === tool()"
-            (click)="chosenTool.set(each.id)"
-          >
-            <app-tool-icon [tool]="each.id" />
-            {{ each.name }}
-          </button>
+  <div class="desk">
+    <div class="site" #site>
+      @if (game.dig(); as dig) {
+        <div class="status top">
+          <span>
+            {{ digRuin()?.name }}
+            @if (dig.rich) {
+              <span class="tag">Lead</span>
+            }
+            @for (familiar of digging(); track familiar.id) {
+              <span class="tag" [attr.aria-label]="familiar.name + ' is helping'">
+                <app-picture [of]="familiar.id" />
+              </span>
+            }
+          </span>
+          <span class="left" [class.few]="dig.strokesLeft <= fewStrokes">
+            Strokes: <strong>{{ dig.strokesLeft }}</strong>
+          </span>
+        </div>
+        <progress
+          class="strokes"
+          aria-label="Strokes left"
+          [class.few]="dig.strokesLeft <= fewStrokes"
+          [style.--strokes]="dig.strokes"
+          [value]="dig.strokesLeft"
+          [max]="dig.strokes"
+        ></progress>
+        @if (glimmer()) {
+          <p class="shining" role="status">Something down there is shining.</p>
         }
-      </div>
-      <p class="hint">
-        @if (tool() === 'pick') {
-          Opens a tile and the four beside it, slabs too, for {{ pickStrokes() }}
-          {{ pickStrokes() === 1 ? 'stroke' : 'strokes' }}. It damages what’s under the tile you
-          tap: pots and caches give half, and pages and artefacts are ruined.
-        } @else {
-          Opens one tile for 1 stroke, or 2 if there’s a slab on it. The number is how many of the
-          eight tiles around it hide something.
-        }
-      </p>
-      @if (hasMarks()) {
+        <app-dig-ground data-tour="dig-ground" [dig]="dig" [tool]="tool()" />
+      }
+
+      @if (archaeology.isDigging()) {
+        <div class="switch" role="group" aria-label="Tool">
+          @for (each of tools(); track each.id) {
+            <button
+              type="button"
+              class="tool"
+              [class.active]="each.id === tool()"
+              [attr.aria-pressed]="each.id === tool()"
+              (click)="chosenTool.set(each.id)"
+            >
+              <app-tool-icon [tool]="each.id" />
+              {{ each.name }}
+            </button>
+          }
+        </div>
         <p class="hint">
-          You can see into the tiles with a line round them. A <span class="bonus">◆</span> means
-          something is buried there. A number means the tile is empty.
+          @if (tool() === 'pick') {
+            Opens a tile and the four beside it, slabs too, for {{ pickStrokes() }}
+            {{ pickStrokes() === 1 ? 'stroke' : 'strokes' }}. It damages what’s under the tile you
+            tap: pots and caches give half, and pages and artefacts are ruined.
+          } @else {
+            Opens one tile for 1 stroke, or 2 if there’s a slab on it. The number is how many of the
+            eight tiles around it hide something.
+          }
         </p>
-      }
-    } @else {
-      @if (game.lastHaul(); as last) {
-        <app-dig-haul [last]="last" />
+        @if (hasMarks()) {
+          <p class="hint">
+            You can see into the tiles with a line round them. A <span class="bonus">◆</span> means
+            something is buried there. A number means the tile is empty.
+          </p>
+        }
       } @else {
-        <app-ruin-scene [ruin]="ruin()">
-          <strong>{{ ruin().name }}</strong>
-          <span>{{ ruin().description }}</span>
-        </app-ruin-scene>
-      }
-      @if (archaeology.ruins().length > 1) {
-        <label class="choice">
-          Ruin
-          <select [value]="ruin().id" (change)="chosenRuin.set($any($event.target).value)">
-            @for (each of archaeology.ruins(); track each.id) {
-              <option [value]="each.id" [selected]="each.id === ruin().id">{{ each.name }}</option>
+        @if (game.lastHaul(); as last) {
+          <app-dig-haul [last]="last" />
+        } @else {
+          <app-ruin-scene [ruin]="ruin()">
+            <strong>{{ ruin().name }}</strong>
+            <span>{{ ruin().description }}</span>
+          </app-ruin-scene>
+        }
+        <div class="choices">
+          @if (archaeology.ruins().length > 1) {
+            <label>
+              Ruin
+              <select [value]="ruin().id" (change)="chosenRuin.set($any($event.target).value)">
+                @for (each of archaeology.ruins(); track each.id) {
+                  <option [value]="each.id" [selected]="each.id === ruin().id">
+                    {{ each.name }}
+                  </option>
+                }
+              </select>
+            </label>
+          }
+          @if (oils().length > 0) {
+            <label>
+              Light
+              <select [value]="oil()?.id ?? 'none'" (change)="chooseOil($any($event.target).value)">
+                <option value="none" [selected]="!oil()">No oil</option>
+                @for (each of oils(); track each.id) {
+                  <option [value]="each.id" [selected]="each === oil()">
+                    {{ names[each.id] }} ({{ floor(game.amounts()[each.id]) | amount }})
+                  </option>
+                }
+              </select>
+            </label>
+          }
+          @if (helpers().length > 0) {
+            <label>
+              Helper
+              <select
+                [value]="helper()?.id ?? 'none'"
+                (change)="chooseHelper($any($event.target).value)"
+              >
+                <option value="none" [selected]="!helper()">Nobody</option>
+                @for (each of helpers(); track each.id) {
+                  <option [value]="each.id" [selected]="each === helper()">
+                    {{ each.name }}, level {{ familiars.level(each.id) }}
+                  </option>
+                }
+              </select>
+            </label>
+            @if (seconds().length > 0) {
+              <label>
+                Second helper
+                <select
+                  [value]="second()?.id ?? 'none'"
+                  (change)="chooseSecond($any($event.target).value)"
+                >
+                  <option value="none" [selected]="!second()">Nobody else</option>
+                  @for (each of seconds(); track each.id) {
+                    <option [value]="each.id" [selected]="each === second()">
+                      {{ each.name }}, level {{ familiars.level(each.id) }}
+                    </option>
+                  }
+                </select>
+              </label>
             }
-          </select>
-        </label>
-      }
-      @if (helpers().length > 0) {
-        <label class="choice">
-          Helper
-          <select
-            [value]="helper()?.id ?? 'none'"
-            (change)="chooseHelper($any($event.target).value)"
-          >
-            <option value="none" [selected]="!helper()">Nobody</option>
-            @for (each of helpers(); track each.id) {
-              <option [value]="each.id" [selected]="each === helper()">
-                {{ each.name }}, level {{ familiars.level(each.id) }}
-              </option>
-            }
-          </select>
-        </label>
+          }
+        </div>
         @if (helperKnack(); as text) {
           <p class="extra bonus">{{ text }}</p>
         }
-        @if (seconds().length > 0) {
-          <label class="choice">
-            And
-            <select
-              [value]="second()?.id ?? 'none'"
-              (change)="chooseSecond($any($event.target).value)"
-            >
-              <option value="none" [selected]="!second()">Nobody else</option>
-              @for (each of seconds(); track each.id) {
-                <option [value]="each.id" [selected]="each === second()">
-                  {{ each.name }}, level {{ familiars.level(each.id) }}
-                </option>
-              }
-            </select>
-          </label>
-          @if (secondKnack(); as text) {
-            <p class="extra bonus">{{ text }}</p>
-          }
+        @if (seconds().length > 0 && secondKnack(); as text) {
+          <p class="extra bonus">{{ text }}</p>
         }
-      }
-      @if (oils().length > 0) {
-        <label class="choice">
-          Light
-          <select [value]="oil()?.id ?? 'none'" (change)="chooseOil($any($event.target).value)">
-            <option value="none" [selected]="!oil()">No oil</option>
-            @for (each of oils(); track each.id) {
-              <option [value]="each.id" [selected]="each === oil()">
-                {{ names[each.id] }} ({{ floor(game.amounts()[each.id]) | amount }})
-              </option>
-            }
-          </select>
-        </label>
-        @if (oil(); as chosen) {
+        @if (oils().length > 0 && oil(); as chosen) {
           <div class="card light">
             <span class="gives">
               <span class="caption">You get</span>
@@ -167,112 +170,120 @@
             <app-cost [cost]="bottleCost(chosen)" />
           </div>
         }
-      }
-      @if (prestige.ritualSeconds().thirdEye > 0) {
-        <p class="extra bonus">
-          Your Third eye is open, so it marks {{ eyeTiles }} tiles with something buried in them.
-        </p>
-      }
-      @if (archaeology.trail() === 'found') {
-        <div class="card light">
-          <span>Your familiar has seen where the wisp went. The ground there is still warm.</span>
-          <span class="gives">
-            <span class="caption">You get</span>
-            <span>A dig as good as one with a lead, and luck ×{{ trailLuck }}</span>
-          </span>
-          <button type="button" class="special" (click)="start(true, true)">
-            Dig where the wisp went
+        @if (prestige.ritualSeconds().thirdEye > 0) {
+          <p class="extra bonus">
+            Your Third eye is open, so it marks {{ eyeTiles }} tiles with something buried in them.
+          </p>
+        }
+        @if (archaeology.trail() === 'found') {
+          <div class="card light">
+            <span>Your familiar has seen where the wisp went. The ground there is still warm.</span>
+            <span class="gives">
+              <span class="caption">You get</span>
+              <span>A dig as good as one with a lead, and luck ×{{ trailLuck }}</span>
+            </span>
+            <button type="button" class="special" (click)="start(true, true)">
+              Dig where the wisp went
+            </button>
+          </div>
+        } @else if (archaeology.trail() === 'lost') {
+          <p class="extra bonus">
+            A wisp got away from you and left a trail. The next familiar that comes home from a trip
+            can tell you where it goes.
+          </p>
+        }
+        <div class="buttons">
+          <button
+            type="button"
+            [class.special]="archaeology.leads() > 0"
+            [disabled]="archaeology.leads() === 0"
+            (click)="start(true)"
+          >
+            Dig with a lead
+            <small>Costs 1 lead</small>
           </button>
+          <button
+            type="button"
+            data-tour="start-dig"
+            [class.special]="archaeology.leads() === 0"
+            (click)="start(false)"
+          >
+            Dig
+            <small>Free</small>
+          </button>
+          @if (archaeology.leads() > 0) {
+            <button type="button" class="crew" (click)="game.sendCrew(ruin())">
+              Send the crew on
+              {{
+                archaeology.leads() === 1 ? 'your lead' : 'all ' + archaeology.leads() + ' leads'
+              }}
+            </button>
+          }
         </div>
-      } @else if (archaeology.trail() === 'lost') {
-        <p class="extra bonus">
-          A wisp got away from you and left a trail. The next familiar that comes home from a trip
-          can tell you where it goes.
+        <p class="hint">
+          A dig without a lead costs nothing. You get Archaeology XP and whatever you find: shards,
+          materials, blueprint pages and artefacts.
+        </p>
+        <p class="hint">
+          A lead is a clue to a better place to dig. With one there’s more in the ground, and you
+          get twice the XP and twice the luck. The crew can use your leads for you, but they find
+          less than you would, and they don’t take your helper or your oil.
         </p>
       }
-      <div class="buttons">
-        <button
-          type="button"
-          [class.special]="archaeology.leads() > 0"
-          [disabled]="archaeology.leads() === 0"
-          (click)="start(true)"
-        >
-          Dig with a lead (1 lead)
-        </button>
-        <button
-          type="button"
-          data-tour="start-dig"
-          [class.special]="archaeology.leads() === 0"
-          (click)="start(false)"
-        >
-          Dig
-        </button>
-        @if (archaeology.leads() > 0) {
-          <button type="button" (click)="game.sendCrew(ruin())">
-            Send the crew on
-            {{ archaeology.leads() === 1 ? 'your lead' : 'all ' + archaeology.leads() + ' leads' }}
-          </button>
+    </div>
+
+    @if (!archaeology.isDigging()) {
+      <div>
+        <h2>Your luck: ×{{ luck(false) | number: '1.0-2' }}</h2>
+        <p class="hint">
+          @if (hasWonder()) {
+            You already have the wonder from {{ inText(ruin().name) }}.
+          } @else {
+            The chance of a wonder here is 1 in {{ odds(false) | amount }}, or 1 in
+            {{ odds(true) | amount }} with a lead.
+          }
+          A wonder is a powerful permanent bonus. Luck helps with rare artefacts too.
+        </p>
+        <p class="hint">
+          Your luck grows with your level, and with every dig in a row where you find everything ({{
+            archaeology.sweeps()
+          }}
+          now, and up to {{ mostSweeps }} count).
+        </p>
+
+        @if (archaeology.hidden(); as next) {
+          <h2>A hidden ruin</h2>
+          <app-ruin-scene class="site" [ruin]="next" lost />
+          <p class="hint">
+            There’s another ruin out there. Finding it takes Archaeology level {{ next.level }} and
+            {{ leadsText() }}. What’s buried there gives more XP and better finds.
+            @if (archaeology.scraps() > 0) {
+              Your scraps of map have saved you
+              {{ next.leads - archaeology.leadsToHidden() }} leads.
+            } @else {
+              Familiars sometimes bring a scrap of map home from a trip, which saves you 2 leads.
+            }
+          </p>
+          <div class="site">
+            <button
+              type="button"
+              [disabled]="
+                archaeology.level() < next.level ||
+                archaeology.leads() < archaeology.leadsToHidden()
+              "
+              (click)="game.findRuin()"
+            >
+              {{
+                archaeology.level() < next.level
+                  ? 'Needs level ' + next.level
+                  : 'Search for it (' + leadsText() + ')'
+              }}
+            </button>
+          </div>
         }
       </div>
-      <p class="hint">
-        A dig without a lead costs nothing. You get Archaeology XP and whatever you find: shards,
-        materials, blueprint pages and artefacts.
-      </p>
-      <p class="hint">
-        A lead is a clue to a better place to dig. With one there’s more in the ground, and you get
-        twice the XP and twice the luck. The crew can use your leads for you, but they find less
-        than you would, and they don’t take your helper or your oil.
-      </p>
     }
   </div>
-
-  @if (!archaeology.isDigging()) {
-    <h2>Your luck: ×{{ luck(false) | number: '1.0-2' }}</h2>
-    <p class="hint">
-      @if (hasWonder()) {
-        You already have the wonder from {{ inText(ruin().name) }}.
-      } @else {
-        The chance of a wonder here is 1 in {{ odds(false) | amount }}, or 1 in
-        {{ odds(true) | amount }} with a lead.
-      }
-      A wonder is a powerful permanent bonus. Luck helps with rare artefacts too.
-    </p>
-    <p class="hint">
-      Your luck grows with your level, and with every dig in a row where you find everything ({{
-        archaeology.sweeps()
-      }}
-      now, and up to {{ mostSweeps }} count).
-    </p>
-
-    @if (archaeology.hidden(); as next) {
-      <h2>A hidden ruin</h2>
-      <app-ruin-scene class="site" [ruin]="next" lost />
-      <p class="hint">
-        There’s another ruin out there. Finding it takes Archaeology level {{ next.level }} and
-        {{ leadsText() }}. What’s buried there gives more XP and better finds.
-        @if (archaeology.scraps() > 0) {
-          Your scraps of map have saved you {{ next.leads - archaeology.leadsToHidden() }} leads.
-        } @else {
-          Familiars sometimes bring a scrap of map home from a trip, which saves you 2 leads.
-        }
-      </p>
-      <div class="site">
-        <button
-          type="button"
-          [disabled]="
-            archaeology.level() < next.level || archaeology.leads() < archaeology.leadsToHidden()
-          "
-          (click)="game.findRuin()"
-        >
-          {{
-            archaeology.level() < next.level
-              ? 'Needs level ' + next.level
-              : 'Search for it (' + leadsText() + ')'
-          }}
-        </button>
-      </div>
-    }
-  }
 } @else if (view.digArea() === 'blueprints') {
   <p class="hint">
     Each ruin hides the pages of one blueprint. What the blueprints show is made with ancient

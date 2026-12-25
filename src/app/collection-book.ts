@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { About } from './about';
 import { ANCIENT_LINES, DEVICES, RARITIES, RUINS, Ruin } from './archaeology.data';
 import { ArchaeologyService, inText } from './archaeology.service';
 import { BOOK_PAGES, BookPageId, LEGENDS_NEEDED } from './book.data';
@@ -53,19 +54,27 @@ const entry = (has: boolean, name: string, note: string, picture?: PictureId | D
 
 /** The collection book: everything that there is to find, with gaps for what is missing. */
 @Component({
-  imports: [PictureComponent],
+  imports: [About, PictureComponent],
   selector: 'app-collection-book',
   styles: `
-    .whole {
-      max-width: 38rem;
-      margin-bottom: 1.25rem;
-    }
     progress {
       width: 100%;
     }
+    .whole {
+      margin-bottom: 1rem;
+    }
+    .pages {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+      grid-auto-flow: dense;
+      gap: 0.5rem;
+      max-width: 76rem;
+    }
+    /* An open page needs the whole width for its list. */
+    details[open] {
+      grid-column: 1 / -1;
+    }
     details {
-      max-width: 64rem;
-      margin: 0.5rem 0;
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: var(--surface);
@@ -142,55 +151,61 @@ const entry = (has: boolean, name: string, note: string, picture?: PictureId | D
   `,
   template: `
     <h2>Collection book: {{ percent() }}%</h2>
-    <div class="whole">
-      <p class="hint">
-        Everything there is to find, and gaps for what you don’t have yet. A full page makes you a
-        little stronger, permanently, and you keep the book when you rewrite the myth.
-      </p>
-      <progress aria-label="How full the book is" [value]="percent()" max="100"></progress>
-    </div>
-    @for (page of pages(); track page.id) {
-      <details [class.full]="page.isFull" (toggle)="toggle($event, page.id)">
-        <summary>
-          <strong>{{ page.name }}</strong>
-          <span>{{ page.have }} of {{ page.goal }}</span>
-          <progress aria-hidden="true" [value]="page.have" [max]="page.goal"></progress>
-          @if (page.rewardText; as reward) {
-            @if (page.isFull) {
-              <span class="bonus">{{ reward }}</span>
+    <app-about topic="collection">
+      Everything there is to find, and gaps for what you don’t have yet. A full page makes you a
+      little stronger, permanently, and you keep the book when you rewrite the myth.
+    </app-about>
+    <progress
+      class="whole"
+      aria-label="How full the book is"
+      [value]="percent()"
+      max="100"
+    ></progress>
+    <div class="pages">
+      @for (page of pages(); track page.id) {
+        <details [class.full]="page.isFull" (toggle)="toggle($event, page.id)">
+          <summary>
+            <strong>{{ page.name }}</strong>
+            <span>{{ page.have }} of {{ page.goal }}</span>
+            <progress aria-hidden="true" [value]="page.have" [max]="page.goal"></progress>
+            @if (page.rewardText; as reward) {
+              @if (page.isFull) {
+                <span class="bonus">{{ reward }}</span>
+              } @else {
+                <span class="reward">For a full page: {{ reward }}</span>
+              }
             } @else {
-              <span class="reward">For a full page: {{ reward }}</span>
+              <span class="reward">Only for the stories</span>
             }
-          } @else {
-            <span class="reward">Only for the stories</span>
+          </summary>
+          <!-- Only an open page needs its list, because some of them are long. -->
+          @if (open().has(page.id)) {
+            <ul>
+              @for (each of list(page.id); track $index) {
+                <li [class.missing]="each.name === null">
+                  @if (each.name !== null && each.picture) {
+                    <app-picture class="well" [of]="each.picture" />
+                  } @else {
+                    <span class="gap" aria-hidden="true">{{
+                      each.name === null ? '?' : each.isWhole === false ? '…' : '✓'
+                    }}</span>
+                  }
+                  @if (each.name !== null) {
+                    <strong [class.alone]="!each.note">{{ each.name }}</strong>
+                  }
+                  @if (each.note || each.name === null) {
+                    <span class="about" [class.alone]="each.name === null">
+                      {{ each.note || 'Not found yet'
+                      }}{{ each.times > 1 ? ' ×' + each.times : '' }}
+                    </span>
+                  }
+                </li>
+              }
+            </ul>
           }
-        </summary>
-        <!-- Only an open page needs its list, because some of them are long. -->
-        @if (open().has(page.id)) {
-          <ul>
-            @for (each of list(page.id); track $index) {
-              <li [class.missing]="each.name === null">
-                @if (each.name !== null && each.picture) {
-                  <app-picture class="well" [of]="each.picture" />
-                } @else {
-                  <span class="gap" aria-hidden="true">{{
-                    each.name === null ? '?' : each.isWhole === false ? '…' : '✓'
-                  }}</span>
-                }
-                @if (each.name !== null) {
-                  <strong [class.alone]="!each.note">{{ each.name }}</strong>
-                }
-                @if (each.note || each.name === null) {
-                  <span class="about" [class.alone]="each.name === null">
-                    {{ each.note || 'Not found yet' }}{{ each.times > 1 ? ' ×' + each.times : '' }}
-                  </span>
-                }
-              </li>
-            }
-          </ul>
-        }
-      </details>
-    }
+        </details>
+      }
+    </div>
   `,
 })
 export class CollectionBook {

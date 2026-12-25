@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { About } from './about';
 import { SKILLS } from './game.data';
 import { GameService } from './game.service';
 import { LONGEST_OUTFIT_NAME, MOST_OUTFITS, Outfit, OutfitService } from './outfit.service';
@@ -6,20 +7,18 @@ import { PictureComponent } from './picture';
 
 /** The Outfits area of the Equipment tab: save what you wear, and put it back on with one tap. */
 @Component({
-  imports: [PictureComponent],
+  imports: [About, PictureComponent],
   selector: 'app-outfit-list',
   template: `
     <h2>Outfits: {{ outfits.outfits().length }} of {{ most }}</h2>
-    <p class="hint">
+    <app-about topic="outfits">
       Save what you’re wearing, rings included, and you can put it all back on with one tap. If
       you’ve made a better item of the same kind since then, you get that one.
-    </p>
-    @if (hasRewritten()) {
-      <p class="hint">
+      @if (hasRewritten()) {
         Outfits stay when you rewrite the myth. They go by the kinds of items, and use the best of
         those that you’ve made so far.
-      </p>
-    }
+      }
+    </app-about>
     <button
       type="button"
       class="all special"

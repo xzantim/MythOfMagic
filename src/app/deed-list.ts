@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject } from '@angular/core';
+import { About } from './about';
 import { AmountPipe } from './amount.pipe';
 import { DEEDS, Deed } from './deeds.data';
 import { GameService } from './game.service';
@@ -8,18 +9,21 @@ import { PrestigeService } from './prestige.service';
 
 /** The deeds: goals beside the story that give small bonuses or folios. The done ones fold away. */
 @Component({
-  imports: [AmountPipe, PictureComponent],
+  imports: [About, AmountPipe, PictureComponent],
   selector: 'app-deed-list',
   styles: `
     ul {
       display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
       gap: 0.5rem;
-      max-width: 38rem;
+      max-width: 76rem;
       margin: 0;
       padding: 0;
       list-style: none;
     }
     li {
+      position: relative;
+      overflow: hidden;
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
       gap: 0.125rem 0.75rem;
@@ -37,10 +41,13 @@ import { PrestigeService } from './prestige.service';
     .count {
       text-align: right;
     }
+    /* Along the bottom edge, where it takes no room. */
     progress {
+      position: absolute;
+      inset: auto 0 0;
       width: 100%;
-      height: 0.3125rem;
-      margin-top: 0.25rem;
+      height: 0.25rem;
+      border-radius: 0;
     }
     .well {
       grid-row: 1 / 4;
@@ -53,9 +60,6 @@ import { PrestigeService } from './prestige.service';
       font-family: var(--story-font);
       font-size: 1.125rem;
       line-height: 1.2;
-    }
-    progress {
-      grid-column: 1 / -1;
     }
     li .reward {
       color: var(--bonus);
@@ -76,14 +80,14 @@ import { PrestigeService } from './prestige.service';
   `,
   template: `
     <h2>Deeds: {{ prestige.deedsDone().length }} done</h2>
-    <p class="hint">
+    <app-about topic="deeds">
       Each deed pays out once, and you keep the reward through every rewrite.
       @if (prestige.rewrites() === 0) {
         Harder ones appear once you have rewritten the myth.
       } @else {
         The ones with a time limit count from your next rewrite.
       }
-    </p>
+    </app-about>
     <ul>
       @for (deed of toDo(); track deed.id) {
         <li>

@@ -1,4 +1,5 @@
 import { PercentPipe } from '@angular/common';
+import { About } from './about';
 import {
   Component,
   ElementRef,
@@ -48,15 +49,16 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
 
 /** The Dreams area of the Explore tab: getting ready for a bad dream, the fight, and the keepsakes. */
 @Component({
-  imports: [AmountPipe, PercentPipe, PictureComponent],
+  imports: [About, AmountPipe, PercentPipe, PictureComponent],
   selector: 'app-dream-watch',
   styles: `
     :host {
       display: block;
-      max-width: 34.5rem;
+      max-width: 76rem;
       margin-bottom: 1.5rem;
     }
     .panel {
+      max-width: 34.5rem;
       display: grid;
       gap: 0.75rem;
       margin-bottom: 1rem;
@@ -257,7 +259,7 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
     @media (max-width: 900px) {
       /* Below the bars that stay at the top of a phone. */
       .arena {
-        scroll-margin-top: 10.5rem;
+        scroll-margin-top: 8rem;
       }
     }
     /* All of the fight has to fit on a short phone. */
@@ -392,142 +394,149 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
           They’re stronger each time, and each time you see one off, its keepsake gets better.
         </p>
       } @else {
-        <p class="hint">
+        <app-about topic="dreams">
           Most of the ruins have a bad dream that still walks about at night. See it off, and you
           get to keep something that nobody can make. You lose nothing if it beats you.
-        </p>
+        </app-about>
       }
 
-      @if (chosen(); as dream) {
-        @if (dreams.open().length > 1) {
-          <label class="choice">
-            Which one
-            <select #which (change)="choose(which.value)">
-              @for (each of dreams.open(); track each.id) {
-                <option [value]="each.id" [selected]="each === dream">
-                  {{ each.name }} (strength {{ dreams.strengthOf(each) }})
-                </option>
-              }
-            </select>
-          </label>
-        }
-        @if (outfits.outfits().length > 0) {
-          <label class="choice">
-            What to wear in the dream
-            <select #outfit (change)="outfits.wearInDreams(+outfit.value || null)">
-              <option value="" [selected]="!outfits.forDreams()">What you’re wearing now</option>
-              @for (each of outfits.outfits(); track each.id) {
-                <option [value]="each.id" [selected]="each === outfits.forDreams()">
-                  {{ each.name }}
-                </option>
-              }
-            </select>
-          </label>
-        }
-        @let brought = this.brought();
-        <div class="panel">
-          <div class="who">
-            <app-picture class="portrait" [of]="texts[dream.id]" />
-            <div>
-              <h3>{{ dream.name }}</h3>
-              <p class="muted">
-                Hits hard every {{ dream.every }} seconds.
-                @if (dream.mends) {
-                  It gets some of its strength back each time it hits you.
-                }
-              </p>
-            </div>
-          </div>
-          <p class="looks">{{ texts[dream.id].looks }}</p>
-
-          <p>
-            Choose what to bring. Each right choice makes you {{ aidBonus | percent }} stronger.
-          </p>
-          @for (aid of aids; track aid) {
-            <div class="aid">
-              <label>
-                {{ aidNames[aid] }}
-                <select #picker (change)="bring(dream, aid, picker.value)">
-                  <option value="" [selected]="!brought[aid]">None</option>
-                  @for (option of fighter.options(aid); track option.id) {
-                    <option [value]="option.id" [selected]="option.id === brought[aid]">
-                      {{ option.name }}{{ verdict(dream, aid, option) }}
+      <div class="halves">
+        <div>
+          @if (chosen(); as dream) {
+            @if (dreams.open().length > 1) {
+              <label class="choice">
+                Which one
+                <select #which (change)="choose(which.value)">
+                  @for (each of dreams.open(); track each.id) {
+                    <option [value]="each.id" [selected]="each === dream">
+                      {{ each.name }} (strength {{ dreams.strengthOf(each) }})
                     </option>
                   }
                 </select>
               </label>
-              @if (dreams.knows(dream, aid)) {
-                <p class="bonus">You know what helps: {{ answer(dream, aid) }}.</p>
-              } @else {
-                <p>{{ texts[dream.id].hints[aid] }}</p>
-              }
-              @if (missing(aid); as text) {
-                <p>{{ text }}</p>
-              }
-            </div>
-          }
-
-          <dl>
-            @for (part of fighter.parts(brought.familiar); track part.name) {
-              <dt class="muted">{{ part.name }}</dt>
-              <dd class="muted">{{ part.amount | amount }}</dd>
             }
-            <dt class="sum">Your strength, with what you know helps</dt>
-            <dd class="sum">{{ fighter.knownStrength(dream, brought) | amount }}</dd>
-            <dt>Its strength</dt>
-            <dd>{{ dreams.strengthOf(dream) }}</dd>
-          </dl>
-          <p>{{ fighter.outlook(dream, brought) }}</p>
-          @if (brought.potion) {
-            <p class="muted">You only use up the {{ bottles }} bottles if you win.</p>
-          }
-          <p class="gives">
-            <span class="caption">You get</span>
-            <span>{{ dream.keepsake.name }} ({{ nextGift(dream) }})</span>
-          </p>
-          <button type="button" class="special" (click)="face(dream)">Face it</button>
-        </div>
-      } @else if (dreams.beaten().length === total) {
-        <p>You’ve seen off all of them. They may be back once you’ve performed the Waking.</p>
-      }
-      @if (dreams.beaten().length < total) {
-        <p class="hint">
-          @if (!dreams.isAwake()) {
-            The first one turns up after your first dig.
-          } @else if (dreams.beaten().length === total - 1) {
-            There’s one left, and it’s in the ruin at the very bottom.
-          } @else {
-            You’ll meet more of them as you find more ruins.
-          }
-        </p>
-      }
+            @if (outfits.outfits().length > 0) {
+              <label class="choice">
+                What to wear in the dream
+                <select #outfit (change)="outfits.wearInDreams(+outfit.value || null)">
+                  <option value="" [selected]="!outfits.forDreams()">
+                    What you’re wearing now
+                  </option>
+                  @for (each of outfits.outfits(); track each.id) {
+                    <option [value]="each.id" [selected]="each === outfits.forDreams()">
+                      {{ each.name }}
+                    </option>
+                  }
+                </select>
+              </label>
+            }
+            @let brought = this.brought();
+            <div class="panel">
+              <div class="who">
+                <app-picture class="portrait" [of]="texts[dream.id]" />
+                <div>
+                  <h3>{{ dream.name }}</h3>
+                  <p class="muted">
+                    Hits hard every {{ dream.every }} seconds.
+                    @if (dream.mends) {
+                      It gets some of its strength back each time it hits you.
+                    }
+                  </p>
+                </div>
+              </div>
+              <p class="looks">{{ texts[dream.id].looks }}</p>
 
-      @if (dreams.beaten().length > 0) {
-        <h2>What you’ve kept</h2>
-        <ul>
-          @for (dream of dreams.beaten(); track dream.id) {
-            <li>
-              <app-picture class="well" [of]="texts[dream.id]" />
-              <strong>{{ dream.keepsake.name }}</strong>
-              <span class="bonus">{{ gives(dream) }}</span>
-              <span class="muted">
-                From {{ dream.name }}
-                @if (dreams.winsOver(dream) > 1) {
-                  (seen off {{ dreams.winsOver(dream) }} times)
-                }
-              </span>
-              <details>
-                <summary>What happened</summary>
-                <div class="end">
-                  @for (line of texts[dream.id].end; track $index) {
-                    <p>{{ line }}</p>
+              <p>
+                Choose what to bring. Each right choice makes you {{ aidBonus | percent }} stronger.
+              </p>
+              @for (aid of aids; track aid) {
+                <div class="aid">
+                  <label>
+                    {{ aidNames[aid] }}
+                    <select #picker (change)="bring(dream, aid, picker.value)">
+                      <option value="" [selected]="!brought[aid]">None</option>
+                      @for (option of fighter.options(aid); track option.id) {
+                        <option [value]="option.id" [selected]="option.id === brought[aid]">
+                          {{ option.name }}{{ verdict(dream, aid, option) }}
+                        </option>
+                      }
+                    </select>
+                  </label>
+                  @if (dreams.knows(dream, aid)) {
+                    <p class="bonus">You know what helps: {{ answer(dream, aid) }}.</p>
+                  } @else {
+                    <p>{{ texts[dream.id].hints[aid] }}</p>
+                  }
+                  @if (missing(aid); as text) {
+                    <p>{{ text }}</p>
                   }
                 </div>
-              </details>
-            </li>
+              }
+
+              <dl>
+                @for (part of fighter.parts(brought.familiar); track part.name) {
+                  <dt class="muted">{{ part.name }}</dt>
+                  <dd class="muted">{{ part.amount | amount }}</dd>
+                }
+                <dt class="sum">Your strength, with what you know helps</dt>
+                <dd class="sum">{{ fighter.knownStrength(dream, brought) | amount }}</dd>
+                <dt>Its strength</dt>
+                <dd>{{ dreams.strengthOf(dream) }}</dd>
+              </dl>
+              <p>{{ fighter.outlook(dream, brought) }}</p>
+              @if (brought.potion) {
+                <p class="muted">You only use up the {{ bottles }} bottles if you win.</p>
+              }
+              <p class="gives">
+                <span class="caption">You get</span>
+                <span>{{ dream.keepsake.name }} ({{ nextGift(dream) }})</span>
+              </p>
+              <button type="button" class="special" (click)="face(dream)">Face it</button>
+            </div>
+          } @else if (dreams.beaten().length === total) {
+            <p>You’ve seen off all of them. They may be back once you’ve performed the Waking.</p>
           }
-        </ul>
-      }
+          @if (dreams.beaten().length < total) {
+            <p class="hint">
+              @if (!dreams.isAwake()) {
+                The first one turns up after your first dig.
+              } @else if (dreams.beaten().length === total - 1) {
+                There’s one left, and it’s in the ruin at the very bottom.
+              } @else {
+                You’ll meet more of them as you find more ruins.
+              }
+            </p>
+          }
+        </div>
+        @if (dreams.beaten().length > 0) {
+          <div>
+            <h2>What you’ve kept</h2>
+            <ul>
+              @for (dream of dreams.beaten(); track dream.id) {
+                <li>
+                  <app-picture class="well" [of]="texts[dream.id]" />
+                  <strong>{{ dream.keepsake.name }}</strong>
+                  <span class="bonus">{{ gives(dream) }}</span>
+                  <span class="muted">
+                    From {{ dream.name }}
+                    @if (dreams.winsOver(dream) > 1) {
+                      (seen off {{ dreams.winsOver(dream) }} times)
+                    }
+                  </span>
+                  <details>
+                    <summary>What happened</summary>
+                    <div class="end">
+                      @for (line of texts[dream.id].end; track $index) {
+                        <p>{{ line }}</p>
+                      }
+                    </div>
+                  </details>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
     }
   `,
 })

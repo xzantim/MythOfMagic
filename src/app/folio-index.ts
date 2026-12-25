@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { About } from './about';
 import { AmountPipe } from './amount.pipe';
 import { GameService } from './game.service';
 import { UNLOCKS } from './index.data';
@@ -8,7 +9,7 @@ import { Price } from './price';
 
 /** The Index: the unlocks that the player buys with folios, where deeds earn more. */
 @Component({
-  imports: [AmountPipe, PictureComponent, Price],
+  imports: [About, AmountPipe, PictureComponent, Price],
   selector: 'app-folio-index',
   template: `
     <h2>The Index: {{ prestige.folios() | amount }} folios</h2>
@@ -21,12 +22,12 @@ import { Price } from './price';
         }}
       </p>
     } @else {
-      <p class="hint">Folios buy permanent upgrades, which work straight away.</p>
-      <p class="hint">
-        When you rewrite, your skill XP turns into words. The first
+      <app-about topic="index">
+        Folios buy permanent upgrades, which work straight away. When you rewrite, your skill XP
+        turns into words. The first
         {{ prestige.foliosKept() }} become folios, and the rest are footnotes for your studies. Some
         deeds give folios too.
-      </p>
+      </app-about>
       <div class="cards">
         @for (unlock of unlocks; track unlock.id) {
           @let cost = prestige.unlockCost(unlock);

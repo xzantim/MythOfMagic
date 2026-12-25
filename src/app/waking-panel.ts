@@ -111,140 +111,154 @@ import { PictureComponent } from './picture';
     }
   `,
   template: `
-    <div class="top">
-      <app-waking-circles />
+    <div class="halves">
       <div>
-        <h2>The Waking</h2>
-        <p>This is the ritual in your book. You need nine circles, nine gifts and one word.</p>
-        <p class="hint">Whatever you finish here stays when you rewrite the myth.</p>
+        <div class="top">
+          <app-waking-circles />
+          <div>
+            <h2>The Waking</h2>
+            <p>This is the ritual in your book. You need nine circles, nine gifts and one word.</p>
+            <p class="hint">Whatever you finish here stays when you rewrite the myth.</p>
+          </div>
+        </div>
+
+        @if (waking.nextCircle(); as circle) {
+          <section class="note step" aria-label="The next circle">
+            <h3>Next: the {{ circle.name }}</h3>
+            <p class="quote">“{{ circle.page }}”</p>
+            <p class="fact">
+              <span>Level {{ circle.level }} in every skill</span>
+              <span [class.risky]="game.lowestLevel() < circle.level">
+                {{ lowestText() }}
+              </span>
+            </p>
+            <app-cost [cost]="circle.cost" />
+            <p class="gives">
+              <span class="caption">You get</span>
+              <span>{{ circle.rewardText }}, permanently</span>
+            </p>
+            <button
+              type="button"
+              class="special"
+              [disabled]="!game.canDraw()"
+              (click)="waking.drawing.set(true)"
+            >
+              Draw the circle
+            </button>
+          </section>
+        } @else if (!waking.giftsDone()) {
+          <h2>Nine gifts: {{ waking.given().length }} given</h2>
+          <p class="hint">
+            Give them in any order. They come from the materials of tiers {{ firstTier }} to
+            {{ lastTier }}.
+          </p>
+          <div class="cards">
+            @for (gift of gifts; track gift.id) {
+              @let given = waking.given().includes(gift.id);
+              <button
+                type="button"
+                class="card"
+                [class.active]="given"
+                [disabled]="!game.canGive(gift)"
+                (click)="game.give(gift)"
+              >
+                <span class="card-top">
+                  <app-picture class="well" [of]="giftPicture(gift)" />
+                  <span class="card-name">{{ gift.name }}</span>
+                </span>
+                @if (given) {
+                  <span>{{ gift.text }}</span>
+                  <span class="bonus">{{ giftReward }}</span>
+                } @else {
+                  <span class="gives">
+                    <span class="caption">You get</span>
+                    <span>{{ giftReward }}, permanently</span>
+                  </span>
+                  <app-cost [cost]="gift.cost" />
+                }
+              </button>
+            }
+          </div>
+        } @else if (!waking.woken()) {
+          <section class="note step" aria-label="The last word">
+            <h3>One word</h3>
+            <p class="quote">“Stand in the middle. You know what to say.”</p>
+            <p class="fact">
+              <span>Level {{ wakingLevel }} in every skill</span>
+              <span [class.risky]="game.lowestLevel() < wakingLevel">
+                {{ lowestText() }}
+              </span>
+            </p>
+            <app-cost [cost]="wakingCost" />
+            <p class="gives">
+              <span class="caption">You get</span>
+              <span>{{ awake.rewardText }}, permanently</span>
+            </p>
+            <button
+              type="button"
+              class="special"
+              [disabled]="!game.canWake()"
+              (click)="game.wake()"
+            >
+              Perform the Waking
+            </button>
+          </section>
+        } @else {
+          <section class="note step" aria-label="The Waking is done">
+            <h3>{{ name() || 'You' }} {{ name() ? 'is' : 'are' }} awake</h3>
+            <p>You hold up the world now, and it’s in good hands. You have rather a lot of them.</p>
+            <p class="bonus">{{ awake.rewardText }}</p>
+            <button type="button" (click)="waking.sceneOpen.set(true)">
+              Remember that morning
+            </button>
+          </section>
+        }
+      </div>
+      <div>
+        <h2>Circles: {{ waking.drawn() }} of {{ circles.length }}</h2>
+        <ol>
+          @for (circle of circles; track circle.name) {
+            @if ($index < waking.drawn()) {
+              <li>
+                <strong>{{ circle.name }}</strong>
+                @if ($index === doors && game.hasDraught()) {
+                  <!-- It looks like the others. Whoever has read the page closely may try it. -->
+                  <button type="button" class="sign" (click)="game.leaveByThirdSide()">
+                    {{ circle.sign }}
+                  </button>
+                } @else {
+                  {{ circle.sign }}
+                }
+                @if ($index === doors && waking.thirdSide()) {
+                  <span class="bonus"
+                    >One of you stays behind to work: you can run a third task</span
+                  >
+                }
+                <span class="bonus">{{ circle.rewardText }}</span>
+              </li>
+            }
+          }
+          @if (circlesHidden() > 0) {
+            <li class="unread">
+              {{
+                circlesHidden() === 1
+                  ? 'The last one is still too small to read.'
+                  : 'The other ' + circlesHidden() + ' are still too small to read.'
+              }}
+            </li>
+          }
+        </ol>
+
+        <h2>Things you’ve noticed</h2>
+        <ul>
+          @for (omen of omens(); track omen.level) {
+            <li>{{ omen.text }}</li>
+          } @empty {
+            <li class="unread">Nothing out of the ordinary, so far.</li>
+          }
+        </ul>
       </div>
     </div>
-
-    @if (waking.nextCircle(); as circle) {
-      <section class="note step" aria-label="The next circle">
-        <h3>Next: the {{ circle.name }}</h3>
-        <p class="quote">“{{ circle.page }}”</p>
-        <p class="fact">
-          <span>Level {{ circle.level }} in every skill</span>
-          <span [class.risky]="game.lowestLevel() < circle.level">
-            {{ lowestText() }}
-          </span>
-        </p>
-        <app-cost [cost]="circle.cost" />
-        <p class="gives">
-          <span class="caption">You get</span>
-          <span>{{ circle.rewardText }}, permanently</span>
-        </p>
-        <button
-          type="button"
-          class="special"
-          [disabled]="!game.canDraw()"
-          (click)="waking.drawing.set(true)"
-        >
-          Draw the circle
-        </button>
-      </section>
-    } @else if (!waking.giftsDone()) {
-      <h2>Nine gifts: {{ waking.given().length }} given</h2>
-      <p class="hint">
-        Give them in any order. They come from the materials of tiers {{ firstTier }} to
-        {{ lastTier }}.
-      </p>
-      <div class="cards">
-        @for (gift of gifts; track gift.id) {
-          @let given = waking.given().includes(gift.id);
-          <button
-            type="button"
-            class="card"
-            [class.active]="given"
-            [disabled]="!game.canGive(gift)"
-            (click)="game.give(gift)"
-          >
-            <span class="card-top">
-              <app-picture class="well" [of]="giftPicture(gift)" />
-              <span class="card-name">{{ gift.name }}</span>
-            </span>
-            @if (given) {
-              <span>{{ gift.text }}</span>
-              <span class="bonus">{{ giftReward }}</span>
-            } @else {
-              <span class="gives">
-                <span class="caption">You get</span>
-                <span>{{ giftReward }}, permanently</span>
-              </span>
-              <app-cost [cost]="gift.cost" />
-            }
-          </button>
-        }
-      </div>
-    } @else if (!waking.woken()) {
-      <section class="note step" aria-label="The last word">
-        <h3>One word</h3>
-        <p class="quote">“Stand in the middle. You know what to say.”</p>
-        <p class="fact">
-          <span>Level {{ wakingLevel }} in every skill</span>
-          <span [class.risky]="game.lowestLevel() < wakingLevel">
-            {{ lowestText() }}
-          </span>
-        </p>
-        <app-cost [cost]="wakingCost" />
-        <p class="gives">
-          <span class="caption">You get</span>
-          <span>{{ awake.rewardText }}, permanently</span>
-        </p>
-        <button type="button" class="special" [disabled]="!game.canWake()" (click)="game.wake()">
-          Perform the Waking
-        </button>
-      </section>
-    } @else {
-      <section class="note step" aria-label="The Waking is done">
-        <h3>{{ name() || 'You' }} {{ name() ? 'is' : 'are' }} awake</h3>
-        <p>You hold up the world now, and it’s in good hands. You have rather a lot of them.</p>
-        <p class="bonus">{{ awake.rewardText }}</p>
-        <button type="button" (click)="waking.sceneOpen.set(true)">Remember that morning</button>
-      </section>
-    }
-
-    <h2>Circles: {{ waking.drawn() }} of {{ circles.length }}</h2>
-    <ol>
-      @for (circle of circles; track circle.name) {
-        @if ($index < waking.drawn()) {
-          <li>
-            <strong>{{ circle.name }}</strong>
-            @if ($index === doors && game.hasDraught()) {
-              <!-- It looks like the others. Whoever has read the page closely may try it. -->
-              <button type="button" class="sign" (click)="game.leaveByThirdSide()">
-                {{ circle.sign }}
-              </button>
-            } @else {
-              {{ circle.sign }}
-            }
-            @if ($index === doors && waking.thirdSide()) {
-              <span class="bonus">One of you stays behind to work: you can run a third task</span>
-            }
-            <span class="bonus">{{ circle.rewardText }}</span>
-          </li>
-        }
-      }
-      @if (circlesHidden() > 0) {
-        <li class="unread">
-          {{
-            circlesHidden() === 1
-              ? 'The last one is still too small to read.'
-              : 'The other ' + circlesHidden() + ' are still too small to read.'
-          }}
-        </li>
-      }
-    </ol>
-
-    <h2>Things you’ve noticed</h2>
-    <ul>
-      @for (omen of omens(); track omen.level) {
-        <li>{{ omen.text }}</li>
-      } @empty {
-        <li class="unread">Nothing out of the ordinary, so far.</li>
-      }
-    </ul>
   `,
 })
 export class WakingPanel {

@@ -1,14 +1,21 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { About } from './about';
 import { SECRET_COUNT, SecretService } from './secret.service';
 import { SECRETS } from './secrets.data';
 
 /** The secrets that the player has found, the newest first. The others only have a clue. */
 @Component({
+  imports: [About],
   selector: 'app-secret-list',
   styles: `
+    .texts {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+      gap: 0.5rem 0.75rem;
+      align-items: start;
+      max-width: 76rem;
+    }
     details {
-      max-width: 38rem;
-      margin: 0.5rem 0;
       border: 1px solid var(--line);
       border-left: 3px solid var(--accent);
       border-radius: 4px;
@@ -59,23 +66,25 @@ import { SECRETS } from './secrets.data';
   `,
   template: `
     <h2>Secrets: {{ found().length }} of {{ total }}</h2>
-    <p class="hint">
+    <app-about topic="secrets">
       Now and then something odd happens because you did something odd. Secrets don’t give you
       anything except a story, so there’s no need to hunt for them.
-    </p>
-    @for (secret of found(); track secret.id) {
-      <details (toggle)="opened($event, secret.id)">
-        <summary>
-          {{ secret.title }}
-          @if (secrets.isNew(secret.id)) {
-            <span class="new">New</span>
+    </app-about>
+    <div class="texts">
+      @for (secret of found(); track secret.id) {
+        <details (toggle)="opened($event, secret.id)">
+          <summary>
+            {{ secret.title }}
+            @if (secrets.isNew(secret.id)) {
+              <span class="new">New</span>
+            }
+          </summary>
+          @for (paragraph of secret.text; track $index) {
+            <p>{{ paragraph }}</p>
           }
-        </summary>
-        @for (paragraph of secret.text; track $index) {
-          <p>{{ paragraph }}</p>
-        }
-      </details>
-    }
+        </details>
+      }
+    </div>
     @if (missing().length > 0) {
       <section>
         <h2>Still to find: {{ missing().length }}</h2>

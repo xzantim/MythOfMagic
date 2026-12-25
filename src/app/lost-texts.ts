@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { About } from './about';
 import { RUINS } from './archaeology.data';
 import { inText } from './archaeology.service';
 import { LostText, RUIN_TEXTS, RUNE_TEXTS, STRAY_TEXTS } from './lore.data';
@@ -10,15 +11,25 @@ import { LostTextView } from './lost-text-view';
 
 /** Everything that the player has found of those who tried the Waking before them. */
 @Component({
-  imports: [GuildStories, LostTextView],
+  imports: [About, GuildStories, LostTextView],
   selector: 'app-lost-texts',
   styles: `
     section {
       margin-bottom: 1.5rem;
-      max-width: 38rem;
+    }
+    .texts {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+      gap: 0 0.75rem;
+      align-items: start;
+      max-width: 76rem;
     }
     h2 {
       margin-bottom: 0.5rem;
+    }
+    /* Each has a margin of its own, which the grid would show twice. */
+    .texts app-lost-text {
+      margin-block: -0.25rem;
     }
     .ending {
       margin: 0.5rem 0 0;
@@ -29,16 +40,18 @@ import { LostTextView } from './lost-text-view';
   `,
   template: `
     <h2>Lost texts: {{ lore.count() }} of {{ lore.total }}</h2>
-    <p class="hint">
+    <app-about topic="lore">
       Others had the book before you. What they left behind is in the ruins, on the runes you carve
       and in a few places you wouldn’t think to look. The guilds have kept some of it too.
-    </p>
+    </app-about>
     @for (place of places(); track place.name) {
       <section>
         <h2>{{ place.name }}</h2>
-        @for (text of place.texts; track text.id) {
-          <app-lost-text [text]="text" />
-        }
+        <div class="texts">
+          @for (text of place.texts; track text.id) {
+            <app-lost-text [text]="text" />
+          }
+        </div>
         @if (place.missing > 0) {
           <p class="hint">{{ place.missing }} more to find {{ place.where }}.</p>
         } @else if (place.ending) {

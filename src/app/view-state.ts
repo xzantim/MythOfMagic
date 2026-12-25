@@ -135,6 +135,9 @@ export class ViewState {
   /** Whether Processing explains the skills that use materials up. */
   readonly showHelp = this.remember('showHelp', [true, false]);
 
+  /** The explanations that the player has seen, so that they start folded. See About. */
+  readonly seen = signal<readonly string[]>(this.savedList('seen'));
+
   /** Which good news pops up on the screen. */
   readonly celebrations = this.remember<CelebrationChoice>('celebrations', ['all', 'big', 'off']);
   /** Whether buttons and the inventory light up when something is used, bought or made. */
@@ -163,6 +166,7 @@ export class ViewState {
   readonly tutorialHidden = this.remember('tutorialHidden', [false, true]);
 
   constructor() {
+    this.remembered['seen'] = this.seen;
     // An effect runs again whenever a signal that it reads changes, so this saves every change.
     effect(() => {
       const values = Object.entries(this.remembered).map(([name, value]) => [name, value()]);
@@ -172,6 +176,15 @@ export class ViewState {
         // The browser blocks saving. Then the next visit starts from the first tab again.
       }
     });
+  }
+
+  markSeen(topic: string): void {
+    if (!this.seen().includes(topic)) this.seen.update((topics) => [...topics, topic]);
+  }
+
+  private savedList(name: string): string[] {
+    const saved = this.saved[name];
+    return Array.isArray(saved) ? saved.filter((each) => typeof each === 'string') : [];
   }
 
   /** Makes a signal that starts with the saved value, or with the first one that is allowed. */

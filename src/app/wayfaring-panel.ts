@@ -29,7 +29,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
   styles: `
     :host {
       display: block;
-      max-width: 34.5rem;
+      max-width: 76rem;
       margin-bottom: 1.5rem;
     }
     /* The bar under it is line enough. */
@@ -113,169 +113,179 @@ import { Trip, WayfaringService } from './wayfaring.service';
       ></progress>
     }
 
-    @if (game.lastTrip(); as last) {
-      <div class="trip home" role="status">
-        <p>
-          {{ last.name }} brought <strong class="bonus">{{ last.finds }}</strong>.
-        </p>
-        @if (last.extra) {
-          <p class="bonus">{{ last.extra }}</p>
+    <div class="halves">
+      <div>
+        @if (game.lastTrip(); as last) {
+          <div class="trip home" role="status">
+            <p>
+              {{ last.name }} brought <strong class="bonus">{{ last.finds }}</strong>.
+            </p>
+            @if (last.extra) {
+              <p class="bonus">{{ last.extra }}</p>
+            }
+            @if (last.note) {
+              <blockquote>{{ last.note }}</blockquote>
+            }
+          </div>
         }
-        @if (last.note) {
-          <blockquote>{{ last.note }}</blockquote>
+
+        @for (trip of wayfaring.trips(); track trip.familiar) {
+          <div class="trip" [class.home]="trip.secondsLeft === 0">
+            <div class="traveller">
+              <app-picture class="well" [of]="eggs.look(trip.familiar)" />
+              <p>
+                <strong>{{ who(trip.familiar).name }}</strong>
+                @if (trip.secondsLeft === 0) {
+                  is back from {{ inText(where(trip.place)) }}.
+                } @else {
+                  has gone to {{ inText(where(trip.place)) }}. Back in
+                  @let left = trip.secondsLeft / game.tripSpeed();
+                  {{ left | time }}.
+                }
+              </p>
+            </div>
+            @if (trip.secondsLeft === 0) {
+              <div class="buttons">
+                <button type="button" class="special" (click)="game.welcomeHome(trip)">
+                  See what it found
+                </button>
+                <!-- In Nan Aldery's telling a familiar that comes home stays there. -->
+                @if (!familiars.resting()) {
+                  <button type="button" (click)="again(trip)">Collect and resend</button>
+                }
+              </div>
+            } @else {
+              <progress
+                aria-label="How far the trip is"
+                [value]="trip.length - trip.secondsLeft"
+                [max]="trip.length"
+              ></progress>
+            }
+          </div>
+        }
+
+        @if (wayfaring.trips().length < wayfaring.most()) {
+          @if (familiars.resting()) {
+            <p class="hint">
+              Your familiars are staying at home in this telling, so nobody can go on a trip.
+            </p>
+          } @else if (wayfaring.atHome().length === 0) {
+            <p class="hint">
+              Any familiar you leave at home can go on trips for you. Find another one, or leave the
+              one travelling with you behind, under Familiars on the Equipment tab.
+            </p>
+          } @else {
+            <div class="form">
+              <label>
+                Send
+                <select
+                  [value]="familiar()?.id"
+                  (change)="chosenFamiliar.set($any($event.target).value)"
+                >
+                  @for (each of wayfaring.atHome(); track each.id) {
+                    <option [value]="each.id" [selected]="each.id === familiar()?.id">
+                      {{ each.name }}, level {{ familiars.level(each.id) }}
+                    </option>
+                  }
+                </select>
+              </label>
+              <label>
+                to
+                <select [value]="place().id" (change)="chosenPlace.set($any($event.target).value)">
+                  @for (each of open(); track each.id) {
+                    <option [value]="each.id" [selected]="each.id === place().id">
+                      {{ each.name }}{{ likes(each) ? ' ♥' : '' }}
+                    </option>
+                  }
+                </select>
+              </label>
+              <label>
+                for
+                <select [value]="hours()" (change)="hours.set(+$any($event.target).value)">
+                  @for (each of lengths; track each) {
+                    <option [value]="each" [selected]="each === hours()">
+                      {{ describeHours(each) }}
+                    </option>
+                  }
+                </select>
+              </label>
+              @if (tonics().length > 0) {
+                <label>
+                  with
+                  <select
+                    [value]="tonic()?.id ?? 'none'"
+                    (change)="chooseTonic($any($event.target).value)"
+                  >
+                    <option value="none" [selected]="!tonic()">no tonic</option>
+                    @for (each of tonics(); track each.id) {
+                      <option [value]="each.id" [selected]="each === tonic()">
+                        {{ names[each.id] }} ({{ floor(game.amounts()[each.id]) | amount }})
+                      </option>
+                    }
+                  </select>
+                </label>
+              }
+              <div class="gives">
+                <span class="caption">You get</span>
+                <span>{{ place().brings }}, now about {{ expected() }}</span>
+                <span
+                  >{{ leadChance() | percent }} chance of a lead or a scrap of map for your
+                  digs</span
+                >
+                @if (likes(place())) {
+                  <span>{{ familiar()?.name }} knows the way: +50%</span>
+                }
+                @if (tonic(); as chosen) {
+                  <span>
+                    Back {{ tonicSaves(chosen.tier) | percent }} sooner, in
+                    {{ (hours() * 3600 * (1 - tonicSaves(chosen.tier))) / game.tripSpeed() | time }}
+                  </span>
+                } @else if (game.tripSpeed() > 1) {
+                  <span>Back in {{ (hours() * 3600) / game.tripSpeed() | time }}</span>
+                }
+              </div>
+              @if (tonic(); as chosen) {
+                <app-cost [cost]="tonicCost(chosen)" />
+              } @else {
+                <p class="hint">Costs nothing.</p>
+              }
+              <button type="button" [disabled]="!canPay()" (click)="send()">Send</button>
+            </div>
+          }
         }
       </div>
-    }
-
-    @for (trip of wayfaring.trips(); track trip.familiar) {
-      <div class="trip" [class.home]="trip.secondsLeft === 0">
-        <div class="traveller">
-          <app-picture class="well" [of]="eggs.look(trip.familiar)" />
-          <p>
-            <strong>{{ who(trip.familiar).name }}</strong>
-            @if (trip.secondsLeft === 0) {
-              is back from {{ inText(where(trip.place)) }}.
+      <div>
+        @if (wayfaring.trips().length > 0 && prestige.rewrites() > 0) {
+          <p class="hint">
+            @if (prestige.ritualSeconds().moonwell > 0) {
+              <span class="bonus">
+                Your Moonwell lights the way home: trips go twice as fast.
+              </span>
             } @else {
-              has gone to {{ inText(where(trip.place)) }}. Back in
-              @let left = trip.secondsLeft / game.tripSpeed();
-              {{ left | time }}.
+              While a Moonwell ritual is on, trips go twice as fast.
             }
           </p>
-        </div>
-        @if (trip.secondsLeft === 0) {
-          <div class="buttons">
-            <button type="button" class="special" (click)="game.welcomeHome(trip)">
-              See what it found
-            </button>
-            <!-- In Nan Aldery's telling a familiar that comes home stays there. -->
-            @if (!familiars.resting()) {
-              <button type="button" (click)="again(trip)">Collect and resend</button>
+        }
+        @if (nextUp(); as text) {
+          <p class="hint">{{ text }}</p>
+        }
+        <p class="hint">
+          Familiars wait at the door until you let them in. Trips carry on when you rewrite the
+          myth.
+        </p>
+        @if (wayfaring.noteCount() > 0) {
+          <details>
+            <summary>Notes from the road: {{ wayfaring.noteCount() }} of {{ allNotes }}</summary>
+            @for (each of noted(); track each.name) {
+              <h3>{{ each.name }}</h3>
+              @for (note of each.notes; track note) {
+                <blockquote>{{ note }}</blockquote>
+              }
             }
-          </div>
-        } @else {
-          <progress
-            aria-label="How far the trip is"
-            [value]="trip.length - trip.secondsLeft"
-            [max]="trip.length"
-          ></progress>
+          </details>
         }
       </div>
-    }
-
-    @if (wayfaring.trips().length < wayfaring.most()) {
-      @if (familiars.resting()) {
-        <p class="hint">
-          Your familiars are staying at home in this telling, so nobody can go on a trip.
-        </p>
-      } @else if (wayfaring.atHome().length === 0) {
-        <p class="hint">
-          Any familiar you leave at home can go on trips for you. Find another one, or leave the one
-          travelling with you behind, under Familiars on the Equipment tab.
-        </p>
-      } @else {
-        <div class="form">
-          <label>
-            Send
-            <select
-              [value]="familiar()?.id"
-              (change)="chosenFamiliar.set($any($event.target).value)"
-            >
-              @for (each of wayfaring.atHome(); track each.id) {
-                <option [value]="each.id" [selected]="each.id === familiar()?.id">
-                  {{ each.name }}, level {{ familiars.level(each.id) }}
-                </option>
-              }
-            </select>
-          </label>
-          <label>
-            to
-            <select [value]="place().id" (change)="chosenPlace.set($any($event.target).value)">
-              @for (each of open(); track each.id) {
-                <option [value]="each.id" [selected]="each.id === place().id">
-                  {{ each.name }}{{ likes(each) ? ' ♥' : '' }}
-                </option>
-              }
-            </select>
-          </label>
-          <label>
-            for
-            <select [value]="hours()" (change)="hours.set(+$any($event.target).value)">
-              @for (each of lengths; track each) {
-                <option [value]="each" [selected]="each === hours()">
-                  {{ describeHours(each) }}
-                </option>
-              }
-            </select>
-          </label>
-          @if (tonics().length > 0) {
-            <label>
-              with
-              <select
-                [value]="tonic()?.id ?? 'none'"
-                (change)="chooseTonic($any($event.target).value)"
-              >
-                <option value="none" [selected]="!tonic()">no tonic</option>
-                @for (each of tonics(); track each.id) {
-                  <option [value]="each.id" [selected]="each === tonic()">
-                    {{ names[each.id] }} ({{ floor(game.amounts()[each.id]) | amount }})
-                  </option>
-                }
-              </select>
-            </label>
-          }
-          <div class="gives">
-            <span class="caption">You get</span>
-            <span>{{ place().brings }}, now about {{ expected() }}</span>
-            <span
-              >{{ leadChance() | percent }} chance of a lead or a scrap of map for your digs</span
-            >
-            @if (likes(place())) {
-              <span>{{ familiar()?.name }} knows the way: +50%</span>
-            }
-            @if (tonic(); as chosen) {
-              <span>
-                Back {{ tonicSaves(chosen.tier) | percent }} sooner, in
-                {{ (hours() * 3600 * (1 - tonicSaves(chosen.tier))) / game.tripSpeed() | time }}
-              </span>
-            } @else if (game.tripSpeed() > 1) {
-              <span>Back in {{ (hours() * 3600) / game.tripSpeed() | time }}</span>
-            }
-          </div>
-          @if (tonic(); as chosen) {
-            <app-cost [cost]="tonicCost(chosen)" />
-          } @else {
-            <p class="hint">Costs nothing.</p>
-          }
-          <button type="button" [disabled]="!canPay()" (click)="send()">Send</button>
-        </div>
-      }
-    }
-    @if (wayfaring.trips().length > 0 && prestige.rewrites() > 0) {
-      <p class="hint">
-        @if (prestige.ritualSeconds().moonwell > 0) {
-          <span class="bonus"> Your Moonwell lights the way home: trips go twice as fast. </span>
-        } @else {
-          While a Moonwell ritual is on, trips go twice as fast.
-        }
-      </p>
-    }
-    <p class="hint">
-      {{ nextUp() }}
-    </p>
-    <p class="hint">
-      Familiars wait at the door until you let them in. Trips carry on when you rewrite the myth.
-    </p>
-    @if (wayfaring.noteCount() > 0) {
-      <details>
-        <summary>Notes from the road: {{ wayfaring.noteCount() }} of {{ allNotes }}</summary>
-        @for (each of noted(); track each.name) {
-          <h3>{{ each.name }}</h3>
-          @for (note of each.notes; track note) {
-            <blockquote>{{ note }}</blockquote>
-          }
-        }
-      </details>
-    }
+    </div>
   `,
 })
 export class WayfaringPanel {

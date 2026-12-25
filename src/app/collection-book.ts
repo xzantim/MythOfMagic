@@ -31,6 +31,7 @@ import { SECRETS } from './secrets.data';
 import { SpellService } from './spell.service';
 import { SPELLS } from './spells.data';
 import { TitleService } from './title.service';
+import { TELLINGS } from './tellings.data';
 import { TITLES } from './titles.data';
 import { PLACES } from './wayfaring.data';
 import { WayfaringService } from './wayfaring.service';
@@ -370,6 +371,13 @@ export class CollectionBook {
           entry(this.festivals.finds().includes(id), name, festival, findDrawing(id)),
         ),
       ),
+    tellings: () => {
+      const done = this.prestige.tellingsDone();
+      const note = this.prestige.tellingsOpen() > 0 ? 'One of her tellings' : 'After the Waking';
+      return TELLINGS.map(({ id, name }) =>
+        entry(done.includes(id), name, done.includes(id) ? '' : note),
+      );
+    },
     secrets: () =>
       SECRETS.map(({ id, title }) => entry(this.secrets.found().includes(id), title, '')),
   };

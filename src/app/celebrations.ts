@@ -34,6 +34,7 @@ const PICTURES: Record<string, PictureId> = {
   egg: 'worldEgg',
   secret: 'rareFinds',
   book: 'learning',
+  telling: 'learning',
   festival: 'candles',
   festivalFind: 'candles',
 };

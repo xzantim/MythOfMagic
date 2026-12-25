@@ -16,7 +16,16 @@ export type BuildingArea = BuildingLineId | 'stores';
 export type EquipmentArea = 'equipment' | 'crafting' | 'outfits' | 'familiars';
 export type CraftingArea = 'make' | 'improve' | 'enchant' | 'write';
 export type StoryArea =
-  'chapters' | 'waking' | 'lore' | 'secrets' | 'deeds' | 'titles' | 'rewrite' | 'index' | 'studies';
+  | 'chapters'
+  | 'waking'
+  | 'linnet'
+  | 'lore'
+  | 'secrets'
+  | 'deeds'
+  | 'titles'
+  | 'rewrite'
+  | 'index'
+  | 'studies';
 export type DigArea = 'site' | 'blueprints' | 'finds';
 export type Batch = '1' | '10' | 'max';
 /** How many upgrades one tap buys. 'double' buys up to the next empowerment. */
@@ -62,6 +71,8 @@ export class ViewState {
   /** Not remembered: every visit opens on the story. */
   readonly activeTab = signal<Tab>('Story');
   readonly storyArea = signal<StoryArea>('chapters');
+  /** The one of Linnet's tellings that the player has chosen for their next run. */
+  readonly nextTelling = signal<string | null>(null);
   readonly magicArea = this.remember<MagicArea>('magicArea', [
     'actions',
     'upgrades',

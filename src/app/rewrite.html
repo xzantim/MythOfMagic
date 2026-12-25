@@ -22,6 +22,17 @@
   </div>
   <app-path-turn />
 }
+@if (prestige.currentTelling(); as telling) {
+  <div class="note">
+    <strong>Linnet’s telling: {{ telling.name }}</strong>
+    @if (prestige.tellingsDone().includes(telling.id)) {
+      <p>This page is in her book already, so this one is just for fun.</p>
+    } @else {
+      <p>To finish it, reach level {{ tellingLevel }} in every skill and then rewrite.</p>
+      <p class="bonus">Reward: a page in Linnet’s book</p>
+    }
+  </div>
+}
 @if (prestige.currentMaker(); as maker) {
   <div class="note">
     <strong>The telling of {{ maker.name }}</strong>
@@ -68,8 +79,10 @@
     <strong>{{ countOf(words.footnotes, 'footnote') }}</strong>&ngsp;
     @if (ready > 0) {
       and opens <strong>{{ ready === 1 ? 'a seal' : ready + ' seals' }}</strong>.
-    } @else {
+    } @else if (prestige.nextSeal()) {
       but won’t open a new seal yet.
+    } @else {
+      for the next telling. All the seals are open.
     }
   </p>
   @if (confirming()) {
@@ -147,42 +160,60 @@
         }
       </div>
     }
-    @if (prestige.canPickPath()) {
-      <h3>Choose a path for the next telling, if you like</h3>
-      <app-choice-cards [choices]="paths" [done]="prestige.pathsDone()" [(chosen)]="chosenPath" />
+    @if (nextTelling(); as telling) {
+      <h3>The next telling is Linnet’s</h3>
+      <div class="note telling">
+        <strong>{{ telling.name }}</strong>
+        <p class="aim">
+          Reach level {{ tellingLevel }} in every skill before you rewrite again, and she writes a
+          page about it.
+        </p>
+        <app-telling-rules [telling]="telling" />
+        <button type="button" (click)="dropTelling()">Choose something else</button>
+      </div>
     } @else {
-      <p class="hint">
-        Paths open at chapter {{ pathsChapter }}. Each one changes how a telling plays.
-      </p>
-    }
-    @if (prestige.canPickChallenge()) {
-      <h3>Take on a challenge, if you like</h3>
-      <p class="hint">
-        Reach level {{ challengeLevel }} in every skill before you rewrite again to get the reward.
-        Each rank is a little harder.
-      </p>
-      <app-choice-cards
-        [choices]="challengeChoices()"
-        [done]="challengesMastered()"
-        [chosen]="chosenChallenge()"
-        (chosenChange)="chooseChallenge($event)"
-      />
-    } @else {
-      <p class="hint">Challenges open at chapter {{ challengesChapter }}.</p>
-    }
-    @if (prestige.knownMakers().length > 0) {
-      <h3>Or tell it like an earlier maker</h3>
-      <p class="hint">
-        You’ve found what some of the earlier makers left behind. Tell the myth the way one of them
-        did, reach level {{ makerLevel }} in every skill, and you’ll find the last page of their
-        story when you rewrite. You can’t combine this with a challenge.
-      </p>
-      <app-choice-cards
-        [choices]="prestige.knownMakers()"
-        [done]="prestige.makersDone()"
-        [chosen]="chosenMaker()"
-        (chosenChange)="chooseMaker($event)"
-      />
+      @if (hasTellings()) {
+        <h3>Tell it Linnet’s way, if you like</h3>
+        <p class="hint">Her tellings bring their own path, challenge and maker.</p>
+        <button type="button" class="linnet" (click)="openLinnet()">Look in Linnet’s book</button>
+      }
+      @if (prestige.canPickPath()) {
+        <h3>Choose a path for the next telling, if you like</h3>
+        <app-choice-cards [choices]="paths" [done]="prestige.pathsDone()" [(chosen)]="chosenPath" />
+      } @else {
+        <p class="hint">
+          Paths open at chapter {{ pathsChapter }}. Each one changes how a telling plays.
+        </p>
+      }
+      @if (prestige.canPickChallenge()) {
+        <h3>Take on a challenge, if you like</h3>
+        <p class="hint">
+          Reach level {{ challengeLevel }} in every skill before you rewrite again to get the
+          reward. Each rank is a little harder.
+        </p>
+        <app-choice-cards
+          [choices]="challengeChoices()"
+          [done]="challengesMastered()"
+          [chosen]="chosenChallenge()"
+          (chosenChange)="chooseChallenge($event)"
+        />
+      } @else {
+        <p class="hint">Challenges open at chapter {{ challengesChapter }}.</p>
+      }
+      @if (prestige.knownMakers().length > 0) {
+        <h3>Or tell it like an earlier maker</h3>
+        <p class="hint">
+          You’ve found what some of the earlier makers left behind. Tell the myth the way one of
+          them did, reach level {{ makerLevel }} in every skill, and you’ll find the last page of
+          their story when you rewrite. You can’t combine this with a challenge.
+        </p>
+        <app-choice-cards
+          [choices]="prestige.knownMakers()"
+          [done]="prestige.makersDone()"
+          [chosen]="chosenMaker()"
+          (chosenChange)="chooseMaker($event)"
+        />
+      }
     }
     <div class="buttons">
       <button type="button" (click)="confirming.set(false)">Not yet</button>

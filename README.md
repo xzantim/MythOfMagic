@@ -88,8 +88,9 @@ version in the background, says so at the top, and uses it from the next start.
 
 ## Licence
 
-Copyright © 2026 xzantim. All rights reserved. You’re welcome to play the game and read the code, but
-please ask before you use any of it somewhere else. The full text is in [LICENSE](LICENSE).
+Copyright © 2026 xzantim. The game is under the [MIT licence](LICENSE): its code, text, pictures,
+sounds and music. You may use, change and share any of it, even in something you sell, as long as you
+keep the copyright line and the licence with it.
 
 Some parts were made by other people and have licences of their own:
 

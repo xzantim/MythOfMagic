@@ -740,13 +740,13 @@ select {
     margin: 0;
   }
 
-  /* Eight areas are too narrow to tap on one line, so they get two lines of four. */
-  .switch.areas:has(> button:nth-child(8)) {
+  /* Seven areas are too narrow to tap on one line, so they get two lines of four. */
+  .switch.areas:has(> button:nth-child(7)) {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
   }
 
-  .switch.areas:has(> button:nth-child(8)) button {
+  .switch.areas:has(> button:nth-child(7)) button {
     font-size: 0.8125rem;
   }
 }
@@ -772,7 +772,7 @@ select {
     font-size: 0.6563rem;
   }
 
-  .switch.areas:has(> button:nth-child(8)) button {
+  .switch.areas:has(> button:nth-child(7)) button {
     font-size: 0.75rem;
   }
 }

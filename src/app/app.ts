@@ -28,6 +28,8 @@ import { PictureComponent } from './picture';
 import { PlaceScene, placeColour } from './place-scene';
 import { PrestigeService } from './prestige.service';
 import { ScreenService } from './screen.service';
+import { SecretService } from './secret.service';
+import { SecretWatcher } from './secret-watcher';
 import { Settings } from './settings';
 import { SpellCaster } from './spell-caster.service';
 import { SideTask } from './side-task';
@@ -74,6 +76,7 @@ const LINES_SHOWN = 20;
     QuestLine,
     Settings,
     ResearchTab,
+    SecretWatcher,
     RitualBar,
     SideTask,
     Story,
@@ -94,6 +97,7 @@ export class App {
   protected readonly game = inject(GameService);
   private readonly story = inject(StoryService);
   private readonly lore = inject(LoreService);
+  private readonly secrets = inject(SecretService);
   private readonly prestige = inject(PrestigeService);
   protected readonly familiars = inject(FamiliarService);
   private readonly wayfaring = inject(WayfaringService);
@@ -153,7 +157,7 @@ export class App {
         this.game.canDraw() ||
         this.game.canWake() ||
         this.prestige.canTurn(this.game.lowestLevel());
-      const canRead = this.story.hasNew() || this.lore.hasNew();
+      const canRead = this.story.hasNew() || this.lore.hasNew() || this.secrets.hasNew();
       const hasEarned = this.prestige.hasNewDeeds() || this.titles.hasNew();
       return canRead || hasEarned || canGoOn;
     }

@@ -7,6 +7,8 @@ import { LoreService } from './lore.service';
 import { LostTexts } from './lost-texts';
 import { PrestigeService } from './prestige.service';
 import { Rewrite } from './rewrite';
+import { SecretList } from './secret-list';
+import { SecretService } from './secret.service';
 import { StoryService } from './story.service';
 import { StudyCards } from './study-cards';
 import { Switch } from './switch';
@@ -27,6 +29,7 @@ import { WakingSummary } from './waking-summary';
     FolioIndex,
     LostTexts,
     Rewrite,
+    SecretList,
     StudyCards,
     Switch,
     TitleList,
@@ -70,7 +73,7 @@ import { WakingSummary } from './waking-summary';
     <app-switch
       areas
       data-tour="story-areas"
-      label="The story, the Waking, lost texts, deeds, titles, rewriting, the Index or studies"
+      label="The story, the Waking, lost texts, secrets, deeds, titles, rewriting, the Index or studies"
       [options]="areas()"
       [(value)]="view.storyArea"
     />
@@ -78,6 +81,14 @@ import { WakingSummary } from './waking-summary';
       <app-waking-panel />
     } @else if (view.storyArea() === 'lore') {
       <app-lost-texts />
+    } @else if (view.storyArea() === 'secrets') {
+      @defer (on immediate) {
+        <app-secret-list />
+      } @placeholder {
+        <p class="hint">You look over your shoulder first.</p>
+      } @error {
+        <p class="hint">The secrets are keeping to themselves. Reload the page and try again.</p>
+      }
     } @else if (view.storyArea() === 'deeds') {
       <app-deed-list />
     } @else if (view.storyArea() === 'titles') {
@@ -122,6 +133,7 @@ export class Story {
   private readonly prestige = inject(PrestigeService);
   private readonly lore = inject(LoreService);
   private readonly titles = inject(TitleService);
+  private readonly secrets = inject(SecretService);
   /** Whether the player's path has come to its turn. */
   private readonly canTurn = computed(() => this.prestige.canTurn(this.game.lowestLevel()));
   /** A dot marks the areas that have something new, or something to do. */
@@ -130,6 +142,9 @@ export class Story {
     { id: 'waking', name: this.game.canDraw() || this.game.canWake() ? 'Waking •' : 'Waking' },
     ...(this.lore.count() > 0
       ? [{ id: 'lore' as const, name: this.lore.hasNew() ? 'Lost texts •' : 'Lost texts' }]
+      : []),
+    ...(this.secrets.found().length > 0
+      ? [{ id: 'secrets' as const, name: this.secrets.hasNew() ? 'Secrets •' : 'Secrets' }]
       : []),
     { id: 'deeds', name: this.prestige.hasNewDeeds() ? 'Deeds •' : 'Deeds' },
     { id: 'titles', name: this.titles.hasNew() ? 'Titles •' : 'Titles' },

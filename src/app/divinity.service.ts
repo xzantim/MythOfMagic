@@ -11,6 +11,7 @@ import {
 } from './divinity.data';
 import { Effects, PATHS, PathId } from './paths.data';
 import { GIFTS_TO_CHOOSE, SEAL_GIFT_IDS, SealGiftId, WIDER_TABLE } from './seal-gifts.data';
+import { LAMPS } from './waking.data';
 
 /** A book that the player has passed on. */
 export interface PastBook {
@@ -42,6 +43,7 @@ const EMPTY_LODGE: Record<LodgeId, number> = {
   helpers: 0,
   ways: 0,
   table: 0,
+  lamps: 0,
   lamp: 0,
 };
 /** Longer names than this can't come from the game. */
@@ -78,7 +80,8 @@ export class DivinityService {
   readonly left = computed(() => {
     const ranks = this.lodge();
     const spent = LODGE.flatMap(({ id, costs }) => costs.slice(0, ranks[id]));
-    return this.earned() - spent.reduce((sum, cost) => sum + cost, 0);
+    // Lamps from before the lodge sold them can be worth more than the player has earned.
+    return Math.max(0, this.earned() - spent.reduce((sum, cost) => sum + cost, 0));
   });
 
   /** How much faster the player learns, because they have done it before. */
@@ -92,6 +95,9 @@ export class DivinityService {
       { name: 'The lodge', effects: lodgeEffects(this.lodge()) },
     ];
   });
+
+  /** Whether all the lamps on the tenth circle are lit in this book. */
+  readonly isLit = computed(() => this.lodge().lamps >= LAMPS);
 
   has(id: LodgeId): boolean {
     return this.lodge()[id] > 0;
@@ -176,7 +182,7 @@ export class DivinityService {
   /** Reads a save. One from before there was divinity is still in its first book, and `before` says what is done there. */
   load(
     saved: Partial<DivinityData> | null | undefined,
-    before: { paths: PathId[]; feats: number } = { paths: [], feats: 0 },
+    before: { paths: PathId[]; feats: number; lamps: number } = { paths: [], feats: 0, lamps: 0 },
   ): void {
     const past: Partial<PastBook>[] = Array.isArray(saved?.past) ? saved.past : [];
     this.past.set(
@@ -187,6 +193,8 @@ export class DivinityService {
     );
     const lodge = { ...EMPTY_LODGE };
     for (const { id, costs } of LODGE) lodge[id] = readCount(saved?.lodge?.[id], costs.length);
+    // Every Waking used to light a lamp. Whoever had all of them keeps them for the rest of the book.
+    if (saved?.lodge?.lamps === undefined && before.lamps >= LAMPS) lodge.lamps = LAMPS;
     this.lodge.set(lodge);
     const start = saved?.start;
     this.start.set({

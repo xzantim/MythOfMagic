@@ -320,7 +320,7 @@ import { WakingService } from './waking.service';
             @if (each.thing.costs.length > 1) {
               <span class="now">Rank {{ each.rank }} of {{ each.thing.costs.length }}</span>
               <span class="ranks" aria-hidden="true">
-                @for (cost of each.thing.costs; track cost) {
+                @for (cost of each.thing.costs; track $index) {
                   <i [class.lit]="$index < each.rank"></i>
                 }
               </span>

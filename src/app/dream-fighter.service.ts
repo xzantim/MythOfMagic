@@ -23,7 +23,6 @@ import { GameService } from './game.service';
 import { OutfitService } from './outfit.service';
 import { SpellService } from './spell.service';
 import { TotalsService } from './totals.service';
-import { WakingService } from './waking.service';
 import { WayfaringService } from './wayfaring.service';
 
 /** What the player takes along to a fight. */
@@ -45,7 +44,6 @@ export class DreamFighter {
   private readonly spells = inject(SpellService);
   private readonly totals = inject(TotalsService);
   private readonly wayfaring = inject(WayfaringService);
-  private readonly waking = inject(WakingService);
   private readonly divinity = inject(DivinityService);
 
   /** The average level of the player's skills. */
@@ -118,10 +116,9 @@ export class DreamFighter {
     const parts = [...basic, { name: 'The spells you know', amount: spells }];
     if (dream !== FIRST_DREAM) return parts;
     // The lamps are up on the hill, so they only help with what is out there.
-    const wakings = this.waking.wakings();
     const lamps = {
-      name: `Your ${wakings} Wakings`,
-      amount: (sum + spells) * wakings * LAMP_STRENGTH,
+      name: 'The five lamps',
+      amount: (sum + spells) * this.divinity.lodge().lamps * LAMP_STRENGTH,
     };
     const outside = { name: 'A lamp outside', amount: (sum + spells) * OUTSIDE_LAMP };
     return [...parts, lamps, ...(this.divinity.has('lamp') ? [outside] : [])];
@@ -147,7 +144,7 @@ export class DreamFighter {
     if (ratio >= FAIR_RATIO) return 'You can win this if you cast at the right moments.';
     if (ratio >= HARD_RATIO) return 'This will be hard. It helps to bring the right things.';
     if (dream === FIRST_DREAM) {
-      return 'It’s much stronger than you are. Every Waking helps against it, and so does the lamp in the lodge.';
+      return 'It’s much stronger than you are. Better equipment helps, and so does the lamp outside that you can get in the lodge.';
     }
     return 'It’s much stronger than you are. Come back with higher skill levels or better equipment.';
   }

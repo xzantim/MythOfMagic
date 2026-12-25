@@ -238,7 +238,7 @@ export const FIRST_DREAM: Dream = {
   every: 10,
   blows: 0.5,
 };
-/** What each Waking adds to the player's strength against it, and the lamp from the lodge. */
+/** What each of the five lamps in the lodge adds to the player's strength against it, and the lamp outside. */
 export const LAMP_STRENGTH = 0.15;
 export const OUTSIDE_LAMP = 0.25;
 

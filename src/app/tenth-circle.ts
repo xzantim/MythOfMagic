@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { Cost } from './cost';
+import { DivinityService } from './divinity.service';
 import { DreamService } from './dream.service';
 import { FIRST_DREAM, LAMP_STRENGTH } from './dreams.data';
 import { GameService } from './game.service';
@@ -49,21 +50,20 @@ import { WakingService } from './waking.service';
       } @else if (missing() > 0) {
         <p>
           There’s one more circle outside the nine, so faint that you only see it when you look
-          away. It has five lamps on it, and every Waking lights one. You can draw it once all five
-          are lit.
+          away. It has five lamps on it, which you can light in the lodge. Once all five are lit,
+          you can draw it. They go out again when you pass the book on.
         </p>
       } @else {
         <p>All five lamps are lit, and now you can see what the circle is for.</p>
         <p class="quote">“{{ circle.page }}”</p>
       }
       <p class="fact">
-        <span>Lamps lit</span>
+        <span>Lamps lit in this book</span>
         <span>{{ lit() }} of {{ lamps }}</span>
       </p>
       <p class="bonus">
-        +{{ strength() }}% strength against
-        {{ missing() > 0 ? 'whatever is outside it' : 'the First Dream' }}: {{ each }}% for each of
-        your Wakings
+        +{{ each }}% strength for each lamp, against
+        {{ missing() > 0 ? 'whatever is outside the circle' : 'the First Dream' }}
       </p>
       @if (waking.tenth() && !isBeaten()) {
         <p class="gives">
@@ -92,6 +92,11 @@ import { WakingService } from './waking.service';
           Draw the Tenth Circle
         </button>
       }
+      @if (missing() > 0) {
+        <button type="button" (click)="view.storyArea.set('lodge')">
+          See the lamps in the lodge
+        </button>
+      }
       @if (dreams.isFirstBeaten()) {
         <button type="button" (click)="waking.endingOpen.set(true)">
           Read the last ending again
@@ -104,15 +109,14 @@ export class TenthCircle {
   protected readonly waking = inject(WakingService);
   protected readonly dreams = inject(DreamService);
   protected readonly game = inject(GameService);
-  private readonly view = inject(ViewState);
+  private readonly divinity = inject(DivinityService);
+  protected readonly view = inject(ViewState);
   protected readonly circle = TENTH_CIRCLE;
   protected readonly lamps = LAMPS;
   protected readonly each = Math.round(100 * LAMP_STRENGTH);
 
-  protected readonly lit = computed(() => Math.min(LAMPS, this.waking.wakings()));
+  protected readonly lit = computed(() => this.divinity.lodge().lamps);
   protected readonly missing = computed(() => LAMPS - this.lit());
-  /** Later Wakings go on making the lamps brighter. */
-  protected readonly strength = computed(() => this.each * this.waking.wakings());
   /** Whether the player has seen it off in this book. */
   protected readonly isBeaten = computed(() => this.dreams.isBeatenNow(FIRST_DREAM));
   protected readonly painting = computed(() =>

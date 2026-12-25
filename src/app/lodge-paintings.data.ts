@@ -374,6 +374,15 @@ const chair = (): Strokes => [
   line('#2a1a14', 0.8, 'M-5-34v18M0-35v19M5-34v18', 0.8),
 ];
 
+/** The posts of the fence that show through the window, one for each lamp: how far along, and the top. */
+const LAMP_POSTS = [
+  [138, 61],
+  [147, 60],
+  [155, 59],
+  [166, 59],
+  [175, 60],
+];
+
 /** What the player has chosen in the lodge, each in its own place in the room. */
 const PLACES: Record<LodgeId, (rank: number) => Strokes> = {
   // An hourglass, with more sand for every rank.
@@ -502,11 +511,14 @@ const PLACES: Record<LodgeId, (rank: number) => Strokes> = {
       fill('#fff', 'M-2-42h15l.8.8H-2zM2-31h-15l-.8.8H2z', 0.4),
       line('#4a2c1c', 0.9, 'M2-38h9M-11-27h9'),
     ),
+  // On the fence outside, as many as are lit.
+  lamps: (rank) => LAMP_POSTS.slice(0, rank).map(([x, y]) => put(x, y, 0.5, lantern('#ffd98a'))),
   // It hangs outside, so it shows through the window.
   lamp: () => put(181, 46, 0.95, lantern('#ffe6a0')),
 };
 /** What lies on the wall and outside, behind everybody. The rest stands on the table or in front. */
-const BEHIND: LodgeId[] = ['lamp', 'shelves', 'road', 'glyphs'];
+const OUTSIDE: LodgeId[] = ['lamps', 'lamp'];
+const BEHIND: LodgeId[] = ['shelves', 'road', 'glyphs'];
 const ON_TABLE: LodgeId[] = ['table', 'habits', 'hands', 'pages'];
 const IN_FRONT: LodgeId[] = ['ways', 'helpers'];
 
@@ -523,8 +535,12 @@ export function lodgeRoom(books: number, ranks: Record<LodgeId, number>): Painti
       fill('#fff', dot(138, 28, 0.7) + dot(146, 40, 0.6) + dot(141, 52, 0.6) + dot(152, 27, 0.5)),
       starless(182, 34, 17),
       fade('#35504a', '#182626', 'M132 66q28-9 56-3v15h-56z'),
-      line('#2a1f1c', 1.2, 'M134 68v-8M150 66v-8M166 65v-8M182 65v-8M132 62q28-5 56-3'),
-      ranks.lamp > 0 ? things(['lamp']) : [],
+      line(
+        '#2a1f1c',
+        1.2,
+        `M132 64q28-5 56-3M184 68v-7${LAMP_POSTS.map(([x, y]) => `M${x} ${y}v7`).join('')}`,
+      ),
+      things(OUTSIDE),
       line('#2a1a16', 3, 'M132 20h56v58h-56z'),
       line('#2a1a16', 1.6, 'M160 20v58M132 48h56'),
       fade('#8a5b42', '#4a2e24', 'M127 77h66v4h-66z'),
@@ -546,7 +562,7 @@ export function lodgeRoom(books: number, ranks: Record<LodgeId, number>): Painti
         line('#3a241c', 1.1, 'M-4-9q4-7 8 0'),
         line('#fff', 1.1, 'M12-10q3-4 0-8t2-7', 0.35),
       ),
-      things(BEHIND.filter((id) => id !== 'lamp')),
+      things(BEHIND),
       // A lamp over the table.
       line('#1a1012', 1, 'M112 8v12M208 8v12'),
       put(112, 28, 1, lantern()),

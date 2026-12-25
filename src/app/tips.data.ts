@@ -96,6 +96,8 @@ const started = (dig: Dig | null): Find | undefined =>
     (find) => !isWhole(dig, find) && find.tiles.some((tile) => dig.open.includes(tile)),
   );
 const openTileOf = (dig: Dig, find: Find) => find.tiles.find((tile) => dig.open.includes(tile));
+/** What the player has got out whole, without the pickaxe damaging it. */
+const saved = (dig: Dig | null) => (dig ? wholeFinds(dig).filter(({ chipped }) => !chipped) : []);
 const slab = (dig: Dig | null) => dig?.slabs.find((tile) => !dig.open.includes(tile));
 const used = (dig: Dig | null) => (dig ? dig.strokes - dig.strokesLeft : 0);
 const timesDug = ({ game }: TipContext) => game.deedState().totals.dug;
@@ -165,9 +167,9 @@ const ARCHAEOLOGY: Guide = {
             'The gold line means that this is yours, whatever happens next.',
             'The numbers around it still count these tiles. Take them off when you work out where to dig next.',
           ],
-          target: ({ game }) => `tile.${wholeFinds(game.dig()!)[0].tiles[0]}`,
+          target: ({ game }) => `tile.${saved(game.dig())[0].tiles[0]}`,
           beside: 'dig-ground',
-          when: ({ game }) => wholeFinds(game.dig()!).length > 0,
+          when: ({ game }) => saved(game.dig()).length > 0,
         },
         {
           id: 'archaeology.number',
@@ -280,7 +282,7 @@ const ARCHAEOLOGY: Guide = {
           id: 'archaeology.crew',
           title: 'Your crew',
           text: () => [
-            'If you don’t feel like digging, your crew can follow your leads for you. They find less than you would, but it only takes one tap.',
+            'If you don’t feel like digging, your crew can do it for you with one tap. They find less than you would, and they use up all your leads at once.',
           ],
           target: () => 'crew',
           when: (now) => timesDug(now) > 1 && now.archaeology.leads() > 0,
@@ -334,7 +336,7 @@ const ARCHAEOLOGY: Guide = {
           title: 'Blueprints',
           text: () => [
             'Every ruin hides the pages of one blueprint. When you’ve dug up all of them, you can make what’s on it.',
-            'Some blueprints are for equipment, and others for machines with a permanent bonus. You pay for those with shards, which you dig up too.',
+            'Some blueprints are for equipment, and others for machines with a permanent bonus. Both take shards, which you dig up too.',
           ],
           target: () => 'area.blueprints',
         },
@@ -519,7 +521,8 @@ const EQUIPMENT: Guide = {
           id: 'equipment.essence',
           title: 'What it takes',
           text: () => [
-            'You need essence and something rare, such as a rough gem. You get both when you refine materials, on the Processing tab.',
+            'You need essence, which you get when you refine materials on the Processing tab.',
+            'You also need something rare, such as a rough gem. Those turn up now and then while you gather or refine.',
           ],
           target: () => 'crafting-areas',
         },

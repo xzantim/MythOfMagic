@@ -30,6 +30,7 @@ import { PrestigeService } from './prestige.service';
 import { QuestPlanner } from './quest-planner.service';
 import { QuestService } from './quest.service';
 import { RITUALS } from './rituals.data';
+import { SAVE_KEY } from './save.service';
 import { STORES } from './storage.data';
 import { SCHOOLS, STUDIES } from './studies.data';
 import { ApprenticeWorker } from './apprentice-worker.service';
@@ -134,6 +135,47 @@ describe('Random play', () => {
     expect(game.deedState().totals.processed).toBeGreaterThan(before + 5_000);
     // Copying every amount for every loop is what takes so long.
     expect(publish.mock.calls.length).toBeLessThan(50);
+  });
+
+  it('should give the same for a long time away in one go and in many ticks', () => {
+    const playAway = (isSlow: boolean) => {
+      TestBed.resetTestingModule();
+      localStorage.clear();
+      vi.setSystemTime(START);
+      vi.spyOn(Math, 'random').mockImplementation(randomFrom(5));
+      const game = startAt(120, 2);
+      game.repeatQueue.set(true);
+      for (const id of ['gather.log1', 'process.log1']) {
+        game.addToQueue(
+          TASKS.find((task) => task.id === id)!,
+          10,
+        );
+      }
+      game.save();
+      const save = localStorage.getItem(SAVE_KEY);
+      // On a slow computer, every look at the clock is a while later than the last.
+      let clock = 0;
+      vi.spyOn(performance, 'now').mockImplementation(() => (clock += isSlow ? 1 : 0));
+      vi.setSystemTime(START + 72 * 3_600_000);
+      vi.advanceTimersByTime(100);
+      let ticks = 1;
+      for (; game.catchUp(); ticks++) {
+        // Closing the page now must not keep half of it.
+        expect(game.awayReport()).toBeNull();
+        game.save();
+        expect(localStorage.getItem(SAVE_KEY)).toBe(save);
+        vi.advanceTimersByTime(100);
+      }
+      // The ticks after the first belong to the time after that.
+      const { totals } = game.deedState();
+      return { ticks, processed: totals.processed, away: game.awayReport() };
+    };
+    const fast = playAway(false);
+    const slow = playAway(true);
+    expect(fast.ticks).toBe(1);
+    expect(slow.ticks).toBeGreaterThan(5);
+    expect(slow.processed).toBe(fast.processed);
+    expect(slow.away).toEqual(fast.away);
   });
 
   it.each([

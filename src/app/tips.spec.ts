@@ -14,6 +14,8 @@ describe('Tips', () => {
   const open = async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
+    // The page loads the tips late, and on a busy computer that takes a moment longer.
+    await vi.waitUntil(() => fixture.nativeElement.querySelector('app-tips'), 10_000);
     const view = TestBed.inject(ViewState);
     const tips = TestBed.inject(TipService);
     const page = fixture.nativeElement as HTMLElement;

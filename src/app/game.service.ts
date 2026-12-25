@@ -376,6 +376,11 @@ const MAX_LOG_LINES = 200;
 const SAME_NEWS_LINES = 3;
 /** Being away for less than this, such as to answer a message, is not worth a report. */
 const AWAY_SECONDS = 5 * 60;
+/**
+ * After this many milliseconds of adding up a long time away, the page gets a turn. A queue ends a
+ * task every few seconds, so days with one take so much work that the page would freeze.
+ */
+const CATCH_UP_MS = 150;
 const QUEUE_PLACES = 3;
 /** After this many loops, a task without a limit looks whether something in the queue can start. */
 const LOOPS_TO_QUEUE = 10;
@@ -832,6 +837,15 @@ export class GameService {
 
   /** What to tell the player after a while away, until they close it. */
   readonly awayReport = signal<AwayReport | null>(null);
+  /** How far the game is with adding up a long time away: the seconds in all, and those left. */
+  readonly catchUp = signal<{ seconds: number; left: number } | null>(null);
+  /** The time that the game is adding up, if that takes more than one tick. */
+  private unfinished: {
+    /** What the clock said when it started. */
+    now: number;
+    steps: Generator<number>;
+    wasForaging: boolean;
+  } | null = null;
   /** Set while the player is away. */
   private departure: Departure | null = null;
   /** How long there has been nothing to do since the active task ended. */
@@ -947,6 +961,9 @@ export class GameService {
 
   save(): void {
     if (this.followOtherTab()) return;
+    // Half of a time away is no good to anyone. If the player closes the page now, the last save is
+    // still there, and the game starts again from that.
+    if (this.unfinished) return;
     const saved = this.saves.save(this.saveData());
     this.saveFailed.set(!saved);
     if (saved) this.lastSaved.set(Date.now());
@@ -1162,6 +1179,8 @@ export class GameService {
     this.book.load(null);
     this.festivals.load(null);
     this.lastHatched.set(null);
+    this.unfinished = null;
+    this.catchUp.set(null);
     this.waking.load(null);
     this.archaeology.load(null);
     this.lore.load(null);
@@ -3458,17 +3477,29 @@ export class GameService {
   private tick(): void {
     // Use the real time passed, because browsers slow or pause timers in background tabs.
     // The clock can also be set back, and time must never run backwards.
-    const now = Date.now();
+    const now = this.unfinished?.now ?? Date.now();
     const seconds = Math.max(0, now - this.lastTick) / 1000;
     // A computer that sleeps stops the page without hiding it first.
     if (seconds >= AWAY_SECONDS) this.leave();
     // The welcome-back card tells the player about a long time away, so don't celebrate it as well.
     this.catchingUp = seconds >= AWAY_SECONDS || document.visibilityState === 'hidden';
     this.momentum.isAway.set(this.catchingUp);
-    const isForaging =
-      this.activeTask()?.skill === 'foraging' && this.levels().foraging.level >= SEED_LEVEL;
-    this.advance(seconds);
-    this.tellOfGarden(this.garden.pass(seconds, isForaging));
+    this.unfinished ??= {
+      now,
+      steps: this.advance(seconds),
+      wasForaging:
+        this.activeTask()?.skill === 'foraging' && this.levels().foraging.level >= SEED_LEVEL,
+    };
+    const left = this.goOn(this.unfinished.steps);
+    if (left !== null) {
+      // The next tick goes on with it. The rest of this one has to wait until that is done.
+      this.catchUp.set({ seconds, left });
+      return;
+    }
+    const { wasForaging } = this.unfinished;
+    this.unfinished = null;
+    this.catchUp.set(null);
+    this.tellOfGarden(this.garden.pass(seconds, wasForaging));
     if (this.eggs.pass(seconds) > 0) {
       this.addLog('An egg is ready to hatch. See Familiars on the Equipment tab.');
       this.celebrate('egg', 'An egg is ready to hatch', 'See Familiars on the Equipment tab.');
@@ -3614,19 +3645,34 @@ export class GameService {
   }
 
   /**
-   * Plays through some time, stopping whenever something ends that changes how the work goes: a
-   * ritual, a potion, the ward, or a trip that helps an Explorer.
+   * Plays through some time. This is a generator, a function that can stop halfway: each `yield`
+   * hands back how many seconds are left, and the function only goes on when something asks for the
+   * next one. So a long time away can take several ticks, and still ends up the same.
    */
-  private advance(seconds: number): void {
+  private *advance(seconds: number): Generator<number> {
     this.wisps.pass(seconds);
     this.spells.pass(seconds);
-    this.inOneGo(() => this.playThrough(seconds));
+    yield* this.playThrough(seconds);
+  }
+
+  /** Does as much of some steps as fits in a tick. Returns the seconds left, or null if it's done. */
+  private goOn(steps: Generator<number>): number | null {
+    const start = performance.now();
+    let left: number | null = null;
+    this.inOneGo(() => {
+      do {
+        const { done, value } = steps.next();
+        left = done ? null : value;
+      } while (left !== null && performance.now() - start < CATCH_UP_MS);
+    });
+    return left;
   }
 
   /** Does some seconds of the active task at once, and of the side tasks too if asked. */
   hurry(seconds: number, withSides = false): void {
     this.inOneGo(() => {
-      this.work(seconds);
+      // Asks for every step at once, because this is never more than a few hours.
+      for (const _ of this.work(seconds));
       if (!withSides) return;
       this.sideTasks().forEach((task, place) =>
         this.workAside(task, seconds, this.sideSpeed(place)),
@@ -3647,7 +3693,11 @@ export class GameService {
     }
   }
 
-  private playThrough(seconds: number): void {
+  /**
+   * Stops whenever something ends that changes how the work goes: a ritual, a potion, the ward, or a
+   * trip that helps an Explorer.
+   */
+  private *playThrough(seconds: number): Generator<number> {
     let left = seconds;
     do {
       // A potion that stands still doesn't end. Without this, one with hardly any time left would cut
@@ -3666,7 +3716,7 @@ export class GameService {
       const isCarver = this.prestige.path() === 'runecrafter' && this.isWorkingOn('runecrafting');
       this.stepSeconds = step;
       const produced = this.produce(step);
-      this.work(step);
+      for (const rest of this.work(step)) yield left - step + rest;
       this.sideTasks().forEach((task, place) => this.workAside(task, step, this.sideSpeed(place)));
       this.putAway(produced);
       // After the work, because a familiar on a trip helps an Explorer until it is home.
@@ -3707,8 +3757,8 @@ export class GameService {
     );
   }
 
-  /** Moves the active task on, and then the queue if there is time left. */
-  private work(seconds: number): void {
+  /** Moves the active task on, and then the queue if there is time left. Can stop after each task. */
+  private *work(seconds: number): Generator<number> {
     let left = seconds;
     // Each turn either uses up the time or ends a task. One that has just run out of materials
     // can't start again, so this always comes to an end.
@@ -3737,15 +3787,14 @@ export class GameService {
         this.setActive(null);
         this.enqueue(queued(task.id, null));
         this.startNext();
-        continue;
-      }
-      if (loops > 0 && this.loopsLeft() !== 0 && this.canStart(task)) {
+      } else if (loops > 0 && this.loopsLeft() !== 0 && this.canStart(task)) {
         // Failed loops gave enough back to go on, or made too little to fill the store.
         this.taskElapsed.set(0);
-        continue;
+      } else {
+        this.endTask(task, loops === affordable);
+        this.idleSeconds = 0;
       }
-      this.endTask(task, loops === affordable);
-      this.idleSeconds = 0;
+      yield left;
     }
     this.idleSeconds += left;
   }

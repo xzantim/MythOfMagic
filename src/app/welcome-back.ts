@@ -7,7 +7,10 @@ import { VisitWeek } from './visit-week';
 /** How many materials show before the player asks for all of them. */
 const MATERIALS_SHOWN = 4;
 
-/** What the player gained while they were away, in a dialog over the page. It stays until they close it. */
+/**
+ * What the player gained while they were away, in a dialog over the page. It stays until they close it.
+ * If the game needs a while to work that out, the dialog shows how far it is.
+ */
 @Component({
   imports: [AmountPipe, TimePipe, VisitWeek],
   selector: 'app-welcome-back',
@@ -69,6 +72,12 @@ const MATERIALS_SHOWN = 4;
     li span:first-child {
       color: var(--muted);
     }
+    .busy {
+      padding-bottom: 1.5rem;
+    }
+    progress {
+      width: 100%;
+    }
     summary {
       min-height: 44px;
       align-content: center;
@@ -77,8 +86,22 @@ const MATERIALS_SHOWN = 4;
   `,
   template: `
     <!-- Escape closes it too. A tap beside it doesn't, because the news would be gone. -->
-    <dialog #dialog aria-labelledby="away-title" (close)="game.awayReport.set(null)">
-      @if (game.awayReport(); as report) {
+    <dialog
+      #dialog
+      aria-labelledby="away-title"
+      (cancel)="keepOpen($event)"
+      (close)="game.awayReport.set(null)"
+    >
+      @if (game.catchUp(); as catchUp) {
+        <div class="inside framed busy">
+          <h2 id="away-title">Welcome back. You were away for {{ catchUp.seconds | time }}.</h2>
+          <p>That’s a lot of work to add up. It takes a moment.</p>
+          <progress
+            aria-label="How much is added up"
+            [value]="1 - catchUp.left / catchUp.seconds"
+          ></progress>
+        </div>
+      } @else if (game.awayReport(); as report) {
         <div class="inside framed">
           <h2 id="away-title">Welcome back. You were away for {{ report.seconds | time }}.</h2>
           @if (report.visit; as visit) {
@@ -193,9 +216,15 @@ export class WelcomeBack {
   constructor() {
     effect(() => {
       const dialog = this.dialog().nativeElement;
+      const hasNews = this.game.awayReport() !== null || this.game.catchUp() !== null;
       // The tests run without a real browser, which has no dialogs.
-      if (this.game.awayReport() && !dialog.open) dialog.showModal?.();
-      if (!this.game.awayReport() && dialog.open) dialog.close();
+      if (hasNews && !dialog.open) dialog.showModal?.();
+      if (!hasNews && dialog.open) dialog.close();
     });
+  }
+
+  /** There's nothing to go back to while the game is still adding things up. */
+  protected keepOpen(event: Event): void {
+    if (this.game.catchUp()) event.preventDefault();
   }
 }

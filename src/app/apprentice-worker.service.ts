@@ -24,6 +24,8 @@ export class ApprenticeWorker {
 
   /** Does some of the next job. */
   work(): void {
+    // The game is still adding up a time away, and what the player has isn't final yet.
+    if (this.game.catchUp()) return;
     const jobs = this.apprentice.jobs();
     if (this.apprentice.places() === 0 || jobs.length === 0) return;
     // A job with nothing to do doesn't cost a turn.

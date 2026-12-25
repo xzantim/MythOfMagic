@@ -1,5 +1,6 @@
 import { CHAPTER_ART } from './chapter-art';
 import { CHAPTER_PAINTINGS } from './chapter-paintings.data';
+import { CHAPTER_TEXTS } from './chapter-texts.data';
 import { INTERLUDES } from './interludes.data';
 import { CHAPTERS } from './story.data';
 
@@ -12,6 +13,11 @@ describe('chapter art', () => {
       title,
     ]),
   ];
+
+  it('has words for every chapter, and none too many', () => {
+    expect(Object.keys(CHAPTER_TEXTS)).toEqual(CHAPTERS.map(({ title }) => title));
+    for (const text of Object.values(CHAPTER_TEXTS)) expect(text.length).toBeGreaterThan(0);
+  });
 
   it('has a picture for every chapter and scene, and none too many', () => {
     expect(Object.keys(CHAPTER_ART)).toEqual(titles);

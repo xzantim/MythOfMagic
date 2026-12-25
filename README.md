@@ -73,7 +73,8 @@ Good places to start:
 - `game.data.ts` has the materials, tasks, upgrades and buildings.
 - `game.service.ts` is the heart of the game. It keeps the amounts and moves time forward.
 - `app.ts` and `app.html` are the frame around every screen: the title, the tabs and the log.
-- `story.data.ts` has the chapters. It gives the ending away.
+- `story.data.ts` has the chapters and what finishes them, and `chapter-texts.data.ts` has their
+  words. They give the ending away.
 - `src/styles.css` has the colours and everything that all screens share.
 
 ## Feedback from testers

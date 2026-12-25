@@ -21,7 +21,13 @@ import { MagicArea, ViewState } from './view-state';
     @if (view.magicArea() === 'upgrades') {
       <app-upgrade-cards [upgrades]="game.upgrades" />
     } @else if (view.magicArea() === 'potions') {
-      <app-potion-cards />
+      @defer (on immediate) {
+        <app-potion-cards />
+      } @placeholder {
+        <p class="hint">You rinse out the bottles.</p>
+      } @error {
+        <p class="hint">The bottles are still drying. Reload the page and try again.</p>
+      }
     } @else if (view.magicArea() === 'spells') {
       <!-- The browser fetches the spellbook the first time that the player opens it. -->
       @defer (on immediate) {

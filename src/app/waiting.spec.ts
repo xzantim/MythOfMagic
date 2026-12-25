@@ -79,6 +79,7 @@ describe('What waits for the player', () => {
     fixture.detectChanges();
     expect(view.activeTab()).toBe('Equipment');
     expect(view.equipmentArea()).toBe('familiars');
-    expect(page.querySelector('app-familiar-list')).toBeTruthy();
+    // The Equipment tab loads late.
+    await vi.waitUntil(() => page.querySelector('app-familiar-list'), 10_000);
   });
 });

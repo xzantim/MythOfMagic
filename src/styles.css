@@ -465,13 +465,15 @@ progress::-moz-progress-bar {
   text-align: center;
 }
 
-.page > p {
+/* The words of a chapter load late, in a component of their own. */
+:is(.page, app-page-text) > p {
   font-family: var(--story-font);
   font-size: 1.125rem;
   line-height: 1.55;
 }
 
-.page > h2 + p::first-letter {
+.page > h2 + p::first-letter,
+.page > h2 + app-page-text > p:first-child::first-letter {
   float: left;
   margin: 0.3125rem 0.625rem 0 0;
   padding: 0.375rem 0.5rem 0.125rem;

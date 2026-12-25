@@ -7,7 +7,16 @@
       "installMode": "prefetch",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/**", "!/**/*.map", "!/icon-*.png", "!/preview.jpg"]
+        "files": [
+          "/**",
+          "!/**/*.map",
+          "!/icon-*.png",
+          "!/preview.jpg",
+          "!/media/alegreya-cyrillic*",
+          "!/media/alegreya-greek*",
+          "!/media/alegreya-vietnamese*",
+          "!/media/*.woff"
+        ]
       }
     }
   ]

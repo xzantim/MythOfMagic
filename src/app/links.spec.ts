@@ -382,20 +382,20 @@ describe('Links between the systems', () => {
     const text = () => (fixture.detectChanges(), page.textContent!.replace(/\s+/g, ' '));
 
     view.activeTab.set('Explore');
-    expect(text()).toContain('Marks 2 tiles with something underneath');
+    // Parts of the page are in @defer blocks, so they need a moment.
+    await vi.waitFor(() => expect(text()).toContain('Marks 2 tiles with something underneath'));
     view.digOil.set('oil1');
     expect(text()).toContain('You can see into 4 tiles');
     view.digHelper.set('none');
     expect(text()).not.toContain('Marks 2 tiles');
     view.exploreArea.set('trips');
     text();
-    // The trips are in a @defer block, so they need a moment.
     await vi.waitFor(() => expect(page.querySelector('app-wayfaring-panel')).toBeTruthy());
     expect(text()).toMatch(/\d+% chance of a lead/);
     view.activeTab.set('Equipment');
     view.equipmentArea.set('crafting');
     view.craftingArea.set('enchant');
-    expect(text()).toContain('Push it past its limit');
+    await vi.waitFor(() => expect(text()).toContain('Push it past its limit'));
     view.equipmentArea.set('familiars');
     expect(text()).toContain('In a dig: Marks 2 tiles');
   });

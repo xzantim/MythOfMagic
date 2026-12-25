@@ -7,12 +7,12 @@ import { DivinityService } from './divinity.service';
 import { FolioIndex } from './folio-index';
 import { GameService } from './game.service';
 import { InterludeService } from './interlude.service';
-import { InterludeText } from './interlude-text';
 import type { InterludeId } from './interludes.data';
 import { LinnetBook } from './linnet-book';
 import { Lodge } from './lodge';
 import { LoreService } from './lore.service';
 import { LostTexts } from './lost-texts';
+import { PageText } from './page-text';
 import { PrestigeService } from './prestige.service';
 import { Rewrite } from './rewrite';
 import { SecretList } from './secret-list';
@@ -33,7 +33,8 @@ interface Page {
   /** Its picture and its illustration are under this name. */
   name: string;
   title: string;
-  text: string[];
+  /** Its words, if they are here from the start. The others load late, so that the game starts sooner. */
+  text?: string[];
   interlude?: InterludeId;
 }
 
@@ -50,10 +51,10 @@ const PROLOGUE_NAME = 'The book in the crate';
     ChapterPainting,
     DeedList,
     FolioIndex,
-    InterludeText,
     LinnetBook,
     Lodge,
     LostTexts,
+    PageText,
     Rewrite,
     SecretList,
     StudyCards,
@@ -164,7 +165,13 @@ const PROLOGUE_NAME = 'The book in the crate';
         <p class="hint">Linnet has lent her book to somebody. Reload the page and try again.</p>
       }
     } @else if (view.storyArea() === 'lore') {
-      <app-lost-texts />
+      @defer (on immediate) {
+        <app-lost-texts />
+      } @placeholder {
+        <p class="hint">You put the pages in order.</p>
+      } @error {
+        <p class="hint">The pages are out of order. Reload the page and try again.</p>
+      }
     } @else if (view.storyArea() === 'secrets') {
       @defer (on immediate) {
         <app-secret-list />
@@ -174,9 +181,21 @@ const PROLOGUE_NAME = 'The book in the crate';
         <p class="hint">The secrets are keeping to themselves. Reload the page and try again.</p>
       }
     } @else if (view.storyArea() === 'deeds') {
-      <app-deed-list />
+      @defer (on immediate) {
+        <app-deed-list />
+      } @placeholder {
+        <p class="hint">You count on your fingers.</p>
+      } @error {
+        <p class="hint">You lost count. Reload the page and try again.</p>
+      }
     } @else if (view.storyArea() === 'titles') {
-      <app-title-list />
+      @defer (on immediate) {
+        <app-title-list />
+      } @placeholder {
+        <p class="hint">You clear your throat.</p>
+      } @error {
+        <p class="hint">Nobody can read the writing. Reload the page and try again.</p>
+      }
     } @else if (view.storyArea() === 'rewrite') {
       @defer (on immediate) {
         <app-rewrite />
@@ -212,17 +231,18 @@ const PROLOGUE_NAME = 'The book in the crate';
             }
           </div>
           <h2>{{ newest.title }}</h2>
-          @if (newest.interlude; as id) {
+          @if (newest.text) {
+            @for (paragraph of newest.text; track $index) {
+              <p>{{ paragraph }}</p>
+            }
+          } @else {
             @defer (on immediate) {
-              <app-interlude-text [of]="id" />
+              <app-page-text [of]="newest.name" [interlude]="newest.interlude" />
             } @placeholder {
               <div class="words"></div>
             } @error {
               <p class="hint">The ink isn’t dry yet. Reload the page and try again.</p>
             }
-          }
-          @for (paragraph of newest.text; track $index) {
-            <p>{{ paragraph }}</p>
           }
         </article>
         <div>
@@ -244,9 +264,9 @@ const PROLOGUE_NAME = 'The book in the crate';
                       <app-chapter-painting [of]="chapter.name" />
                     }
                   </div>
-                  @if (chapter.interlude; as id) {
+                  @if (!chapter.text) {
                     @defer (on immediate) {
-                      <app-interlude-text [of]="id" />
+                      <app-page-text [of]="chapter.name" [interlude]="chapter.interlude" />
                     } @error {
                       <p class="hint">The ink isn’t dry yet. Reload the page and try again.</p>
                     }
@@ -319,18 +339,18 @@ export class Story {
   protected readonly chapters = computed<Page[]>(() =>
     [
       { name: PROLOGUE_NAME, title: PROLOGUE_NAME, text: PROLOGUE },
-      ...CHAPTERS.slice(0, this.story.finished()).flatMap(({ title, text }, index) => [
-        { name: title, title: `Chapter ${index + 1}: ${title}`, text },
+      ...CHAPTERS.slice(0, this.story.finished()).flatMap(({ title }, index) => [
+        { name: title, title: `Chapter ${index + 1}: ${title}` },
         ...this.interludesAfter(index + 1),
       ]),
     ].reverse(),
   );
 
-  /** The scenes that came after a chapter. Their words load late, so they have none here. */
+  /** The scenes that came after a chapter. */
   private interludesAfter(chapter: number): Page[] {
     return this.interludes
       .afterChapter(chapter)
-      .map(({ id, title }) => ({ name: title, title, text: [], interlude: id }));
+      .map(({ id, title }) => ({ name: title, title, interlude: id }));
   }
 
   /** The older chapters that lie open. Only these get their illustration. */

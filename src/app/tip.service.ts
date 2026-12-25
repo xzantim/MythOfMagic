@@ -44,8 +44,16 @@ export class TipService {
       );
   });
   readonly tip = signal<Tip | null>(null);
-  readonly text = computed(() => this.tip()?.text(this.now) ?? []);
-  readonly target = computed(() => this.tip()?.target(this.now) ?? null);
+  /**
+   * The tip, as long as its moment lasts. When something changes, the effect below only picks another
+   * tip a little later. Until then, the old one could ask for a find that has gone.
+   */
+  private readonly current = computed(() => {
+    const tip = this.tip();
+    return tip && this.fitting().includes(tip) ? tip : null;
+  });
+  readonly text = computed(() => this.current()?.text(this.now) ?? []);
+  readonly target = computed(() => this.current()?.target(this.now) ?? null);
 
   constructor() {
     effect(() => {

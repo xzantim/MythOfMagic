@@ -177,18 +177,20 @@ import { ViewState } from './view-state';
           [value]="game.taskElapsed()"
           [max]="task.seconds"
         ></progress>
-        <button type="button" (click)="toggle($event, task)">Stop</button>
+        <button type="button" (click)="stop($event, task)">Stop</button>
       } @else {
         @let last = game.lastTask();
         <span class="idle">
-          @if (last && game.isUnlocked(last) && !game.canStart(last)) {
-            {{ last.name }}: out of materials.
+          @if (last && game.isUnlocked(last) && game.shortOf(last)) {
+            {{ last.name }}: out of {{ shortName(last) }}.
           } @else {
             No active task.
           }
         </span>
         @if (last && game.canStart(last)) {
-          <button type="button" (click)="toggle($event, last)">{{ last.name }} again</button>
+          <button type="button" (click)="again($event)">{{ last.name }} again</button>
+        } @else if (last && game.shortOf(last) === 'mana') {
+          <button type="button" (click)="goMagic()">Make mana</button>
         } @else if (view.activeTab() !== 'Gather') {
           <button type="button" (click)="goGather()">Go to Gather</button>
         }
@@ -205,9 +207,19 @@ export class ActiveTask {
 
   private readonly guard = new TapGuard();
 
-  /** Stops the task, or starts the last one again. These two buttons are in the same place. */
-  protected toggle(event: Event, task: Task): void {
+  // These two buttons are in the same place, so a double tap would press both.
+  protected stop(event: Event, task: Task): void {
     if (!this.guard.isDouble(event)) this.game.toggleTask(task);
+  }
+
+  protected again(event: Event): void {
+    if (!this.guard.isDouble(event)) this.game.startAgain();
+  }
+
+  /** What the player has run out of. */
+  protected shortName(task: Task): string {
+    const id = this.game.shortOf(task);
+    return id ? RESOURCE_NAMES[id].toLowerCase() : '';
   }
 
   /** Whole seconds until the active task pays out. */
@@ -217,6 +229,11 @@ export class ActiveTask {
     const left = 1 - this.game.taskElapsed() / task.seconds;
     return Math.ceil(left * this.game.loopSeconds(task));
   });
+
+  protected goMagic(): void {
+    this.view.magicArea.set('actions');
+    this.view.activeTab.set('Magic');
+  }
 
   /** Shows the tasks, also when the player last looked at the garden. */
   protected goGather(): void {

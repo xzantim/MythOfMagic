@@ -237,7 +237,7 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
   queuePause: {
     title: 'If you change your mind',
     text: [
-      'You can still tap a card to start that task straight away, or tap Stop. The queue then pauses, and you don’t lose what’s in it.',
+      'You can still tap a card to start that task straight away, or tap Stop. The queue then pauses, and you don’t lose what’s in it. If the task before it wasn’t finished, the rest of it waits there too.',
       'When you want it to go on, tap Carry on in this line.',
     ],
   },

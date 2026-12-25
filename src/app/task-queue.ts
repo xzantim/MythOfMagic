@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
-import { TASKS } from './game.data';
+import { RESOURCE_NAMES, TASKS } from './game.data';
 import { GameService, QueuedTask, isEndless } from './game.service';
 import { PictureComponent } from './picture';
 import { QueueLoops, ViewState } from './view-state';
@@ -254,9 +254,10 @@ export class TaskQueue {
     const task = TASKS.find(({ id }) => id === entry.taskId)!;
     const id = entry.untilFull ? 'full' : String(entry.loops);
     const choice = LOOP_CHOICES.find((each) => each.id === id);
+    const short = this.game.shortOf(task);
     const problems = {
       level: `needs level ${task.level}`,
-      materials: 'waiting for materials',
+      materials: `waiting for ${short ? RESOURCE_NAMES[short].toLowerCase() : 'materials'}`,
       full: 'waiting for room in the store',
     };
     const problem = this.game.queueProblem(entry);

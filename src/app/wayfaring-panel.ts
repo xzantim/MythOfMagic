@@ -160,6 +160,14 @@ import { Trip, WayfaringService } from './wayfaring.service';
                 [value]="trip.length - trip.secondsLeft"
                 [max]="trip.length"
               ></progress>
+              <div class="buttons">
+                @if (leaving() === trip.familiar) {
+                  <button type="button" (click)="callBack(trip)">Come home with nothing</button>
+                  <button type="button" (click)="leaving.set(null)">Carry on</button>
+                } @else {
+                  <button type="button" (click)="leaving.set(trip.familiar)">Call back</button>
+                }
+              </div>
             }
           </div>
         }
@@ -322,6 +330,14 @@ export class WayfaringPanel {
     const familiar = this.familiar();
     return familiar ? this.game.leadChance(familiar, this.place(), this.hours()) : 0;
   });
+
+  /** The familiar that the player may want to call back. They have to say so twice. */
+  protected readonly leaving = signal<FamiliarId | null>(null);
+
+  protected callBack(trip: Trip): void {
+    this.leaving.set(null);
+    this.game.callBack(trip);
+  }
 
   constructor() {
     // The finds are old news once the player has looked at something else.

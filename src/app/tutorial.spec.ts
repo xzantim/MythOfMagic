@@ -234,6 +234,25 @@ describe('New player screens', () => {
     button('Carry on', 'app-task-queue').click();
     await fixture.whenStable();
     expect(line()).toContain('Next: Chop pine until full');
+
+    // Without a queue there is nothing to see here, so the player has to fill it again.
+    game.removeFromQueue(0);
+    game.queue.set([]);
+    expect(tutorial.advice()?.text).toContain('+ Queue');
+  });
+
+  it('should help a player who has skipped the first mana to get it', async () => {
+    const { game } = await open();
+    const tutorial = TestBed.inject(TutorialService);
+    const view = TestBed.inject(ViewState);
+    tutorial.start();
+    view.tutorialStep.set('wisp');
+    view.activeTab.set('Gather');
+    expect(tutorial.advice()?.target).toBe('gather.plant1');
+    game.amounts.update((amounts) => ({ ...amounts, mana: 15 }));
+    view.activeTab.set('Magic');
+    view.magicArea.set('upgrades');
+    expect(tutorial.advice()?.text).toBe('Buy a Wisp.');
   });
 
   it('should bring the first quests once there is a building', async () => {

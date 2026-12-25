@@ -192,6 +192,23 @@ describe('Links between the systems', () => {
     expect(wayfaring.trips()[0].length).toBe(4 * 3_600);
   });
 
+  it('should call a familiar back from a trip, but not one that is home already', () => {
+    game.sendOnTrip(familiar('hedgehog'), orchard, 8);
+    const [trip] = wayfaring.trips();
+    vi.advanceTimersByTime(60_000); // the player taps with an older copy of the trip in hand
+    const level = wayfaring.level();
+    game.callBack(trip);
+    expect(wayfaring.trips()).toEqual([]);
+    expect(wayfaring.atHome().map(({ id }) => id)).toContain('hedgehog');
+    expect(wayfaring.level()).toBe(level);
+    expect(game.log()[0]).toContain('come home with nothing');
+
+    game.sendOnTrip(familiar('hedgehog'), orchard, 1);
+    game.passTrips(3_600);
+    game.callBack(wayfaring.trips()[0]);
+    expect(wayfaring.waiting().length).toBe(1);
+  });
+
   it('should not send a familiar with a tonic that the player can’t pay for', () => {
     startWith((save) => (save.amounts.tonic1 = 3));
     game.sendOnTrip(familiar('hedgehog'), orchard, 8, tonic);

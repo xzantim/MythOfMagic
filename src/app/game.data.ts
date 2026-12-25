@@ -607,7 +607,7 @@ export const BONUS_NAMES: Record<BonusId, string> = {
   alchemy: 'potions brewed',
   runecrafting: 'runes carved',
   refineSuccess: 'refining success',
-  steadiness: 'fewer failures in mining, processing and alchemy',
+  steadiness: 'steadiness (fewer failures in mining, processing and alchemy)',
   itemDiscount: 'discount on items',
   researchDiscount: 'discount on research',
   storage: 'storage space',
@@ -1692,7 +1692,7 @@ export const ENCHANTMENTS: Enchantment[] = [
 ];
 
 /**
- * A word to write on an item with runes. It gives two bonuses, and works beside the enchantment.
+ * A word to write on an item with runes. It gives two bonuses, and works alongside the enchantment.
  * Its tier is that of the runes, so there are no levels to climb: a better item simply gets a new one.
  */
 export interface Word {

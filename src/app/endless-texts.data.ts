@@ -530,21 +530,56 @@ const PRACTICE: Record<SkillId, string> = {
   alchemy: 'practise your alchemy',
   runecrafting: 'practise your runecrafting',
 };
-const DOING: Record<CountKind, string> = {
-  sweep: 'dig out a whole site, until there’s nothing left in it',
-  wisps: 'catch a wisp or two, so there’s light to see by',
+/** Some need other words for one than for more. A # is where the number goes. */
+const DOING: Record<CountKind, string | { one: string; more: string }> = {
+  sweep: {
+    one: 'dig out a whole site, until there’s nothing left in it',
+    more: 'dig out # whole sites, until there’s nothing left in them',
+  },
+  wisps: {
+    one: 'catch a wisp, so there’s light to see by',
+    more: 'catch # wisps, so there’s light to see by',
+  },
   events: 'deal with anything odd that turns up while you work',
-  trips: 'send your familiars travelling, and tell {me} what they saw',
+  trips: {
+    one: 'send one of your familiars travelling, and tell {me} what it saw',
+    more: 'send your familiars on # trips, and tell {me} what they saw',
+  },
   improve: 'improve some of your equipment',
-  craft: 'make a new piece of equipment for yourself',
-  enchant: 'put a new enchantment on some of your equipment',
-  write: 'write a word on some of your equipment',
+  craft: {
+    one: 'make a new piece of equipment for yourself',
+    more: 'make # new pieces of equipment for yourself',
+  },
+  enchant: {
+    one: 'put an enchantment on a piece of your equipment',
+    more: 'put # enchantments on your equipment',
+  },
+  write: {
+    one: 'write a word on a piece of your equipment',
+    more: 'write # words on your equipment',
+  },
   buy: 'buy some more upgrades or buildings for your place',
-  store: 'make one of your stores bigger',
-  empower: 'empower one of your upgrades or buildings',
+  store: {
+    one: 'make one of your stores bigger',
+    more: 'make your stores bigger, by # levels in all',
+  },
+  empower: {
+    one: 'empower one of your upgrades or buildings',
+    more: 'empower your upgrades or buildings # times',
+  },
   research: 'get on with some research',
-  drink: 'drink a potion, and tell {me} what it’s like',
+  drink: {
+    one: 'drink a potion, and tell {me} what it’s like',
+    more: 'drink # potions, and tell {me} what they’re like',
+  },
 };
+const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+
+function doingText(kind: CountKind, count: number): string {
+  const text = DOING[kind];
+  if (typeof text === 'string') return text;
+  return count === 1 ? text.one : text.more.replace('#', NUMBERS[count] ?? String(count));
+}
 
 function toDo(need: Exclude<Need, { kind: 'give' }>): string {
   switch (need.kind) {
@@ -555,7 +590,7 @@ function toDo(need: Exclude<Need, { kind: 'give' }>): string {
     case 'mana':
       return 'make some mana';
     case 'learn':
-      return DOING.research;
+      return doingText('research', 1);
     case 'dig': {
       const ruin = RUINS.find(({ id }) => id === need.ruin);
       return ruin
@@ -569,7 +604,7 @@ function toDo(need: Exclude<Need, { kind: 'give' }>): string {
     case 'ritual':
       return `perform the ${RITUALS.find(({ id }) => id === need.ritual)!.name} ritual`;
     default:
-      return DOING[need.kind];
+      return doingText(need.kind, need.count);
   }
 }
 

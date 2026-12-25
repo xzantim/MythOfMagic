@@ -1,14 +1,13 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { AmountPipe } from './amount.pipe';
-import { PrestigeService } from './prestige.service';
+import { countOf, PrestigeService } from './prestige.service';
 import { MAX_STUDY_LEVEL, PACT_FACTOR, SCHOOLS, STUDIES, STUDY_STEP, Study } from './studies.data';
 import { PictureComponent } from './picture';
 import { Price } from './price';
 
 /** The Studies area: levels to buy with footnotes, and the pacts with schools. */
 @Component({
-  imports: [AmountPipe, DecimalPipe, PictureComponent, Price],
+  imports: [DecimalPipe, PictureComponent, Price],
   selector: 'app-study-cards',
   styles: `
     .buttons,
@@ -33,7 +32,7 @@ import { Price } from './price';
     }
   `,
   template: `
-    <h2>Studies: {{ prestige.footnotes() | amount }} footnotes</h2>
+    <h2>Studies: {{ countOf(prestige.footnotes(), 'footnote') }}</h2>
     @if (prestige.unlocks().studies === 0) {
       <p class="hint">
         When a telling gives more words than you can keep as folios, the rest become footnotes. Buy
@@ -44,8 +43,7 @@ import { Price } from './price';
         Study levels are permanent, but after a rewrite you recall them one at a time. You have
         recalled up to level {{ prestige.recalled() }}.
         @if (minutesToRecall(); as minutes) {
-          Level {{ prestige.recalled() + 1 }} comes back to you in
-          {{ minutes | number: '1.0-0' }} min.
+          Level {{ prestige.recalled() + 1 }} comes back to you in {{ minutes | number: '1.0-0' }}m.
         }
       </p>
       <p class="hint">
@@ -113,6 +111,7 @@ import { Price } from './price';
   `,
 })
 export class StudyCards {
+  protected readonly countOf = countOf;
   protected readonly prestige = inject(PrestigeService);
   protected readonly maxLevel = MAX_STUDY_LEVEL;
   protected readonly step = STUDY_STEP;

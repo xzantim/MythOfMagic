@@ -118,7 +118,7 @@ import {
   PICKED_MANA,
   PathId,
 } from './paths.data';
-import { PrestigeData, PrestigeService, readIds } from './prestige.service';
+import { countOf, PrestigeData, PrestigeService, readIds } from './prestige.service';
 import { PerkData, PerkService } from './perk.service';
 import {
   LEVELS_PER_WISDOM,
@@ -1048,9 +1048,9 @@ export class GameService {
     this.perks.canForget.set(true);
     const opened = this.prestige.seals() - sealsBefore;
     const gained = [
-      `${formatAmount(glyphs)} glyphs`,
-      `${folios} folios`,
-      `${formatAmount(footnotes)} footnotes`,
+      countOf(glyphs, 'glyph'),
+      countOf(folios, 'folio'),
+      countOf(footnotes, 'footnote'),
     ];
     if (opened > 0) gained.push(opened === 1 ? 'a seal' : `${opened} seals`);
     const gains = `${gained.slice(0, -1).join(', ')} and ${gained.at(-1)}`;

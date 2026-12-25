@@ -53,15 +53,19 @@
 @if (!game.canRewrite()) {
   <p class="hint">
     You can rewrite once every skill is at level {{ first.level }} and chapter
-    {{ first.chapter }} is written. Your lowest skill is at level {{ game.lowestLevel() }}, and the
-    story has reached chapter {{ story.finished() }}.
+    {{ first.chapter }} is written. Your lowest skill is at level {{ game.lowestLevel() }}, and
+    {{
+      story.finished() === 0
+        ? 'you haven’t finished a chapter yet'
+        : 'the story has reached chapter ' + story.finished()
+    }}.
   </p>
 } @else {
   <p>
     @let words = game.wordsWaiting();
-    Rewriting now earns you <strong>{{ prestige.glyphsWaiting() | amount }} glyphs</strong>,
-    <strong>{{ words.folios }} folios</strong> and
-    <strong>{{ words.footnotes | amount }} footnotes</strong>&ngsp;
+    Rewriting now earns you <strong>{{ countOf(prestige.glyphsWaiting(), 'glyph') }}</strong>,
+    <strong>{{ countOf(words.folios, 'folio') }}</strong> and
+    <strong>{{ countOf(words.footnotes, 'footnote') }}</strong>&ngsp;
     @if (ready > 0) {
       and opens <strong>{{ ready === 1 ? 'a seal' : ready + ' seals' }}</strong>.
     } @else {
@@ -237,7 +241,7 @@
 }
 
 @if (prestige.rewrites() > 0) {
-  <h2>Glyph shop: {{ prestige.glyphs() | amount }} glyphs</h2>
+  <h2>Glyph shop: {{ countOf(prestige.glyphs(), 'glyph') }}</h2>
   <p class="hint">Boosts are permanent, and they multiply all your other bonuses.</p>
   <div class="cards">
     @for (boost of boosts; track boost.id) {

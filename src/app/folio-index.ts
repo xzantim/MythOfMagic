@@ -1,18 +1,17 @@
 import { Component, inject } from '@angular/core';
 import { About } from './about';
-import { AmountPipe } from './amount.pipe';
 import { GameService } from './game.service';
 import { UNLOCKS } from './index.data';
-import { PrestigeService } from './prestige.service';
+import { countOf, PrestigeService } from './prestige.service';
 import { PictureComponent } from './picture';
 import { Price } from './price';
 
 /** The Index: the unlocks that the player buys with folios, where deeds earn more. */
 @Component({
-  imports: [About, AmountPipe, PictureComponent, Price],
+  imports: [About, PictureComponent, Price],
   selector: 'app-folio-index',
   template: `
-    <h2>The Index: {{ prestige.folios() | amount }} folios</h2>
+    <h2>The Index: {{ countOf(prestige.folios(), 'folio') }}</h2>
     @if (prestige.rewrites() === 0) {
       <p class="hint">
         {{
@@ -60,6 +59,7 @@ import { Price } from './price';
   `,
 })
 export class FolioIndex {
+  protected readonly countOf = countOf;
   protected readonly game = inject(GameService);
   protected readonly prestige = inject(PrestigeService);
   protected readonly unlocks = UNLOCKS;

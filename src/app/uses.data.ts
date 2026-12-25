@@ -8,7 +8,7 @@ const USES: Record<FamilyId, TierNotes> = {
     second:
       'You need them for tonics and plant runes, to improve hoods, masks, robes, aprons and mantles, and for some research.',
     processed:
-      'You need cloth to make robes, hoods, boots and other clothes, to build towers and for some research.',
+      'You need cloth to make robes, hoods, boots and other clothes, to build towers, to make your herb loft bigger and for some research.',
     essence: 'Channel it for mana, spend it on enchantments and research, or carve it into runes.',
     potion:
       'Drink it to gain more skill XP, or to gather more materials, for a while. Use it under Potions on the Magic tab. You can also give it to a familiar to make a trip shorter. Some research needs it too.',
@@ -19,7 +19,7 @@ const USES: Record<FamilyId, TierNotes> = {
     second:
       'You need them for oils and wood runes, to improve staffs, sandals, talismans, bands and crooks, and for some research.',
     processed:
-      'You need planks for every building, for staffs, tools, sandals and bands, and for some research.',
+      'You need planks for every building, for staffs, tools, sandals, talismans, bands and crooks, to make your timber yard bigger and for some research.',
     essence:
       'Spend it on enchantments and research, carve it into runes, or use it to ward your stores.',
     potion:
@@ -31,7 +31,7 @@ const USES: Record<FamilyId, TierNotes> = {
     second:
       'You need it for tinctures and metal runes, to improve tools, circlets, boots, amulets and rings, and for some research.',
     processed:
-      'You need bars for camps, mines and towers, for tools, jewellery and boots, and for some research.',
+      'You need bars for camps, mines and towers, for staffs, tools, jewellery, boots and greaves, to make your ore vault bigger and for some research.',
     essence: 'Spend it on enchantments and research, or carve it into runes.',
     potion:
       'Put it on the workbench to make more of everything, or on the walls to make your buildings produce more, for a while. Use it under Potions on the Magic tab. Some research needs it too.',
@@ -44,11 +44,11 @@ const OTHER_USES: Partial<Record<ResourceId, string>> = {
   shards:
     'You need them for ancient equipment and devices, which you learn to make from blueprints, and to push an enchantment past its limit. You find them by digging.',
   feyDew:
-    'You need it for circlets and for enchantments that use plant essence. You sometimes find it while foraging or refining plants.',
+    'You need it for circlets and for enchantments that use plant essence, and to make your curio cabinet bigger. You sometimes find it while foraging or refining plants.',
   amber:
-    'You need it for signets and for enchantments that use wood essence. You sometimes find it while chopping or refining wood.',
+    'You need it for signets and for enchantments that use wood essence, and to make your curio cabinet bigger. You sometimes find it while chopping or refining wood.',
   roughGems:
-    'You need them for amulets and for enchantments that use metal essence. You sometimes find them while mining or refining metal.',
+    'You need them for amulets and for enchantments that use metal essence, and to make your curio cabinet bigger. You sometimes find them while mining or refining metal.',
 };
 
 const KINDS: (keyof TierNotes)[] = ['raw', 'second', 'processed', 'essence', 'potion', 'rune'];

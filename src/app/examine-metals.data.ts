@@ -115,7 +115,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   notes(
     'It remembers everyone who has held it. There’s one large, calm hand on this piece, dusty with flour, and then a very long gap before yours.',
     'Shout at it, and it answers in eleven hundred years. Today it called “Pip! Supper!”, in the voice of a shepherd. You put down your pick for a while.',
-    'Press your thumb into it and the print stays for ever. The last few bars all have small, smudged marks on them, because the wisp wanted to help.',
+    'Press your thumb into it and the print never fades. The last few bars all have small, smudged marks on them, because the wisp wanted to help.',
     'It holds a memory of everyone who ever worked in the mine. They seem to be getting on very well.',
     'You remember where you left it, whatever it was. You also remember a red ball you lost in a hedge when you were four.',
     'It looks like your own signature, from before you’d settled on how to write it.',
@@ -243,7 +243,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'This is money you haven’t earned yet. You’ve found it surprisingly easy to give away.',
     'You poured this bar only once, but it has been here ever since the world began. A long way on from now, somebody is leaning on it and looking out at the lamps.',
     'It’s the same drop of light that fell from your very first armful of herbs. You’d know it anywhere.',
-    'It lasts for ever, and that’s all it does. You’ve given up trying to choose who should have it. You put a little on the doorstep instead, where everyone will walk on it.',
+    'It never goes off, and that’s all it does. You’ve given up trying to choose who should have it. You put a little on the doorstep instead, where everyone will walk on it.',
     'A line you begin and never finish. Nobody has ever finished it. The next carver picks up the chisel where the last one put it down.',
   ),
 ];

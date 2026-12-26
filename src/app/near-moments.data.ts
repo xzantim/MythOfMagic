@@ -266,7 +266,7 @@ export const RUIN_MOMENTS: Moment[] = [
     id: 'near.house',
     ruin: 'house',
     title: 'Smoke from the turf house',
-    text: 'There’s smoke coming from the chimney of the turf house. Nobody has lit a fire there for eleven hundred years.',
+    text: 'There’s smoke coming from the chimney of the turf house. Nobody has lit a fire there for three hundred years.',
     choices: [
       {
         name: 'Go and see',

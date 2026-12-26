@@ -16,7 +16,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   'Under the washing': [
     'There’s a grassy mound behind your kiln, and for years you’ve hung your washing over it. One windy morning the washing pole sinks straight through the turf. The mound is hollow. It’s the roof of a buried house.',
     'You dig your way in. It was a small house, with one room and one table. A circle has been burned into the table top, and it’s the same as the first circle in your book.',
-    'The wisp won’t come in. When you lift the lamp you see that someone has painted a wisp on the wall, and scratched a date underneath. You work it out on your fingers. The painting is eleven hundred years old.',
+    'The wisp won’t come in. When you lift the lamp you see that someone has painted a wisp on the wall, and scratched a date underneath. You work it out on your fingers. The painting is three hundred years old.',
     'So somebody else owned the book once, and tried to perform the Waking in this room. You don’t know who they were or what happened to them. There may be more places like this under the hills, and it would be worth digging for them.',
   ],
   'Lights on the hill': [

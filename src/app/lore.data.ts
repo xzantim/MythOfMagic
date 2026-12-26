@@ -141,7 +141,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
           'When I took it out of the kiln, it rang like a bell. The floor shook, and for a moment I felt as heavy as a hill. No other attempt has ever done that. But there are four paw prints in the glaze, so I’ve thrown it away.',
           'I’ll light the kiln again tonight and make a better one. I’m very tired. I’ll just close my eyes while it’s heating up.',
         ],
-        note: 'You go back to the last kiln and put your hand on the bricks. After eleven hundred years, they’re still slightly warm.',
+        note: 'You go back to the last kiln and put your hand on the bricks. After four hundred years, they’re still slightly warm.',
       },
     ],
     ending:
@@ -400,7 +400,7 @@ export const RUNE_TEXTS: StrayText[] = [
     title: 'Glow, in the beekeeper’s hand',
     goal: { total: 'carved', amount: 10 },
     lines: ['Glow.', 'So that Joss can find the gate in the dark.'],
-    note: 'You were carving an ordinary rune when the chisel moved by itself and carved these words instead. They look worn, as if they were a thousand years old. You know the handwriting. It’s the beekeeper’s.',
+    note: 'You were carving an ordinary rune when the chisel moved by itself and carved these words instead. They look worn, as if they were hundreds of years old. You know the handwriting. It’s the beekeeper’s.',
   },
   {
     id: 'reap',

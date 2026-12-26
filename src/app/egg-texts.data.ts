@@ -33,7 +33,7 @@ export const RARE_NOTES: Record<FamiliarId, string> = {
   bat: 'Its wings are as red as the sky after sunset. It flies out every evening while there’s still some light.',
   salamander: 'The coals burn blue wherever it has slept, and they’re twice as hot as usual.',
   spider: 'It spins threads of real gold. You find a new web in the window every morning.',
-  moth: 'Its wings are dark blue, with white specks that move during the night like the stars.',
+  moth: 'Its wings are dark blue. There’s a spot on each of them, and at night the spots shine like stars.',
   cat: 'Its fur is as red as the ink that teachers use. When it finds a spelling mistake in your notes, it sits down on it.',
   stag: 'Its coat shines like the first light of the morning, and it’s warm to the touch.',
   owl: 'Its white feathers give off a little light, just enough for you to read by.',

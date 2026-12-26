@@ -23,7 +23,7 @@ const dot = (x: number, y: number, r: number) =>
 export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
   flowers: {
     about:
-      'The first primroses are out, and the nine valleys are taking the week off. Everybody flies kites, and the children paint flat stones and skim them across the river. The one that gets furthest wins.',
+      'The first primroses are out, and the whole valley is taking the week off. Everybody flies kites, and the children paint flat stones and skim them across the river. The one that gets furthest wins.',
     quests: [
       {
         who: 'Sorrel Vance, a weaver',
@@ -41,7 +41,7 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
       },
       {
         who: 'Jory Penhallow, a roofer',
-        picture: 'tools1',
+        picture: 'tower1',
         ask: 'It’s good luck to improve something in the first week of spring, so I’ve been mending roofs since dawn. Buy a few upgrades or buildings, whichever you like, and you’ll have some of the luck too.',
         thanks:
           'That’s the way to start a year! I’ve mended your front steps while I was here. Mind the third step. The glue is still wet.',
@@ -77,7 +77,7 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
   },
   harvest: {
     about:
-      'It’s harvest time, and every cart in the nine valleys is on the road. When the last field is done there’s a supper in the biggest barn, with prizes for the best vegetables.',
+      'It’s harvest time, and every cart in the valley is on the road. When the last field is done there’s a supper in the biggest barn, with prizes for the best vegetables.',
     quests: [
       {
         who: 'Tam Orrin, at the hill farm',
@@ -124,13 +124,13 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
         picture: 'plantRune1',
         ask: 'Every year at the lantern walk, we read out the names of all the people who lived in the old houses. We’re still missing a lot of them. Would you finish a few digs, and look for names? People used to write them on cups and walls.',
         thanks:
-          'You found four new names, and we read them out last night. It’s the first time in eleven hundred years that anybody has said them aloud.',
+          'You found four new names, and we read them out last night. It’s the first time in hundreds of years that anybody has said them aloud.',
       },
     ],
   },
   midwinter: {
     about:
-      'These are the longest nights of the year, so the nine valleys stay up late together. There’s a candle in every window, the inn is full, and somebody has given the scarecrow a scarf.',
+      'These are the longest nights of the year, so the whole valley stays up late together. There’s a candle in every window, the inn is full, and somebody has given the scarecrow a scarf.',
     quests: [
       {
         who: 'Bettany Croft, the lamplighter',
@@ -217,7 +217,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   fireflies: text(
     '#9bd06a',
-    'A jar for wisps, with holes in the lid. You let them out at midnight, as everybody does, and one of them came back to it.',
+    'A jar for wisps, with holes in the lid. You let them out at midnight, as everybody does, and three of them came back to it.',
     ['steel', 'M15 8h18v5H15z'],
     ['dark', 'M13 13h22c4 3 5 7 5 12v13a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V25c0-5 1-9 5-12z'],
     ['night', 'M15 16h18c3 3 4 6 4 10v11a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4V26c0-4 1-7 4-10z'],
@@ -231,7 +231,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
     ['dark', 'M4 14h40v7a4 4 0 0 0 0 8v7H4v-7a4 4 0 0 0 0-8z'],
     ['paper', 'M6 16h36v4a6 6 0 0 0 0 10v4H6v-4a6 6 0 0 0 0-10z'],
     ['tint', 'M12 27l3-6h9l3 6zM10 29h20v2H10z'],
-    ['ink line', 'M34 20v2M34 24v2M34 28v2'],
+    ['ink line', 'M36.4 21.8a2.5 2.5 0 1 0-.2 1.9M36.5 21.5c.4 4-.9 6.8-3.6 8.2'],
   ),
   strawberry: text(
     '#d8434e',

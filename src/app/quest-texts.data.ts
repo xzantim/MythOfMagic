@@ -497,7 +497,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
   kiln8: {
     ask: 'A cat walks over all my tiles while they’re wet, and she leaves her paw prints in them. I wonder if the old potters had the same trouble. Would you go back to the kiln field and do some digs? Bring me some cloth, so that I can cover my tiles. And when one of your familiars comes home from a trip, perhaps it could talk to her.',
     thanks:
-      'There are paw prints on every single tile, and they’re eleven hundred years old! So it’s a tradition, and I’ve stopped covering mine. The cat dug these up in the kiln field this morning, and she put them in front of my door. They’re for you.',
+      'There are paw prints on every single tile, and they’re four hundred years old! So it’s a tradition, and I’ve stopped covering mine. The cat dug these up in the kiln field this morning, and she put them in front of my door. They’re for you.',
   },
   kiln9: {
     ask: 'The inn has ordered a hundred cups by the end of the month. I need metal essence for the rims. Would you keep your fire going next to mine, and refine some plants while I work? Then make one of your stores bigger, because I’ve got nowhere to put them all. And drink a couple of potions. It’s hot in here.',
@@ -507,7 +507,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
   kiln10: {
     ask: 'I know now how to make the old red glaze. The tile has to go into the fire twice. I need gems and metal essence. You’ll have to refine some more metal in a second fire, right next to mine, so read more about Distillation first.',
     thanks:
-      'Look at that red! Nobody’s been able to make it for a thousand years. I’ve written down exactly how it’s done, and the first copy’s yours.',
+      'Look at that red! Nobody’s been able to make it for four hundred years. I’ve written down exactly how it’s done, and the first copy’s yours.',
   },
   kettle1: {
     ask: 'Everybody in this valley’s got a pan with a loose handle, and they’ve all brought them to me today. I need some ore, because I’ve run out of rivets. And would you improve a few of your own things while I’m here? I’d like to see how you work.',

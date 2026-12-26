@@ -22,7 +22,7 @@ export const ARTEFACT_NOTES: Record<string, string> = {
     'You run your finger along the lines. She practised the second circle here, on the warm stone, before she drew it properly. It took her five attempts.',
 
   // The drowned mill
-  sack: 'There are forty thumbprints round the edge, one for each household at the mill. In the middle there’s another one, as wide as a saucer. It can’t belong to a human being.',
+  sack: 'There are forty thumbprints on the back, one for each household at the mill. In the middle of them there’s another one, as wide as a saucer. It can’t belong to a human being.',
   eel: 'It’s hollow, and there’s a scrap of paper inside. It says “We owe you two sacks”. Under that, somebody has written “THANK YOU” in enormous letters.',
   ledger:
     'Two sacks of grain a week, for nine years. No mouse could eat that much. The miller must have been feeding somebody very large in secret, and he told the others that it was mice.',
@@ -42,7 +42,7 @@ export const ARTEFACT_NOTES: Record<string, string> = {
   stone:
     'There’s a second distance on the side that was under the ground. It says “nine”, without a name or a unit. Perrin Holloway must have been counting circles.',
   compass:
-    'Inside the lid it says: “To P.H., so that all of you come home to the same place.” The needle always points at the spot where her front door used to be. Eleven hundred years later, your house stands there.',
+    'Inside the lid it says: “To P.H., so that all of you come home to the same place.” The needle always points at the spot where her front door used to be. Eight hundred years later, your house stands there.',
 
   // The weavers’ hall
   weight:
@@ -87,7 +87,7 @@ export const ARTEFACT_NOTES: Record<string, string> = {
 
   // The first workshop
   apron:
-    'There’s a pocket on the inside, with a stub of chalk and a piece of string in it. You have a pocket in exactly the same place in your own apron.',
+    'There’s a pocket on the front, with a stub of chalk and a piece of string in it. You have a pocket in exactly the same place in your own apron.',
   broom:
     'The handle is worn thin in two places where somebody held it. They’re low down and close together. Whoever woke the world was quite small.',
   stick:

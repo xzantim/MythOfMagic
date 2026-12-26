@@ -545,6 +545,31 @@ export const LATER_DRAWINGS = {
     ['leaf', leaf(41, 6, 8, 2.5, 60) + leaf(41, 6, 6, 2, 15)],
   ],
 
+  // The sea has washed the bark, the moss and the leaves off this log.
+  driftwood: [
+    ['dark', 'M7 26L31 8c8-3 15 7 10 13L18 40z'],
+    ['tint', 'M7 26L31 8c4-1.5 8 .5 10 4L16 33z'],
+    ['light fine', 'M13 24q9-9 20-14M18 26q10-9 20-14'],
+    ['dark fine', 'M15 27q12-9 23-14M21 34q8-7 19-13M25 29q3-3 6-3'],
+    ['dark', 'M25 13l-3-8 4.5-2 4 7z'],
+    ['light', disc(24.2, 4.2, 2.5, 1.7)],
+    ['light', disc(12, 33, 9)],
+    ['dark fine', disc(12, 33, 6.8) + disc(12.3, 33, 4.4) + disc(12.5, 32.8, 2)],
+    ['night fine', 'M12 33l5 5M11 32l-5-3'],
+    ['shine', 'M34 10q4 0 6 4-4-2-6-4z'],
+  ],
+  // Firstwood grew in the only year there had ever been, so it has one ring.
+  firstwood: [
+    ['bark', 'M7 26L31 8c8-3 15 7 10 13L18 40z'],
+    ['tint', 'M7 26L31 8c4-1.5 8 .5 10 4L16 33z'],
+    ['bark fine', 'M15 23l5-4 1 1.5 6-5M19 27l4-2.5 1 1 8-6.5 2 1 5-4M22 32l6-4 1 1 9-7'],
+    ['bark', 'M25 13l-3-8 4.5-2 4 7z'],
+    ['light', disc(24.2, 4.2, 2.5, 1.7)],
+    ['light', disc(12, 33, 9)],
+    ['bark line', disc(12, 33, 5.5)],
+    ['leaf', leaf(37, 11, 8, 2.5, 40) + leaf(37, 11, 7, 2.2, 80)],
+  ],
+
   // The loft: bunches of herbs that hang from a beam to dry.
   herbs: [
     ['wood', 'M1 3h46v5H1z'],

@@ -344,7 +344,7 @@ export const PLANT_TEXTS: Record<PlantId, PlantTexts> = {
   anvil: texts(
     'thistle',
     '#c98a55',
-    'The stem is solid iron, and it rings when you hit it. You’ve started to mend your tools on it.',
+    'Its head is as hard as an anvil, and it rings when you hit it. You’ve started to mend your tools on it.',
     'Plant an iron thistle beside a very large daisy.',
   ),
   glassmint: texts(
@@ -356,7 +356,7 @@ export const PLANT_TEXTS: Record<PlantId, PlantTexts> = {
   inkbell: texts(
     'bells',
     '#4d5fa8',
-    'A drop of black ink hangs from every bell. It’s the best ink that you’ve ever written with.',
+    'Every bell is full of black ink. It’s the best ink that you’ve ever written with.',
     'Plant a whisperglove beside something that stings.',
   ),
   stargazer: texts(

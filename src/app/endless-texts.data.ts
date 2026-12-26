@@ -71,7 +71,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
     {
       why: 'An inspector’s coming to see if the street lamps are bright enough. I’ve got to clean every one of them before then.',
       thanks:
-        'He says that they’re the brightest in the nine valleys. I couldn’t have cleaned them all without your help.',
+        'He says that they’re the brightest in the whole valley. I couldn’t have cleaned them all without your help.',
     },
     {
       why: 'It’s dark by four, so my round starts before I’ve finished my lunch. I could do with some help in the daytime.',

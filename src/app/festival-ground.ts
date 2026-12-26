@@ -141,8 +141,8 @@ import { TimePipe } from './time.pipe';
       <app-quiet-place of="festival" />
       <h2>Festival</h2>
       <p class="hint">
-        The nine valleys celebrate five times a year. You’ll be invited once people know you, so put
-        up a building, craft your first item on the Equipment tab, or finish a dig.
+        The valley celebrates five times a year. You’ll be invited once people know you, so put up a
+        building, craft your first item on the Equipment tab, or finish a dig.
       </p>
     } @else {
       @if (festivals.current(); as current) {
@@ -236,7 +236,7 @@ import { TimePipe } from './time.pipe';
       } @else {
         <h2>Festival</h2>
         <p class="hint">
-          It’s an ordinary day in the nine valleys. The next festival is {{ next().name }}, on
+          It’s an ordinary day in the valley. The next festival is {{ next().name }}, on
           {{ next().from | date: 'd MMMM' }}.
         </p>
       }

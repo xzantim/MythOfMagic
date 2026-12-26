@@ -482,7 +482,7 @@ const DRAWINGS = {
     ],
   ],
 
-  // A jar with a small flame in it.
+  // A jar of liquid with a small flame on it.
   essence: [
     ['haze', disc(24, 28, 22)],
     ['steel', 'M17 9h14v5c6 3 9 8 9 15 0 10-4 16-9 16H17c-5 0-9-6-9-16 0-7 3-12 9-15z'],
@@ -491,19 +491,17 @@ const DRAWINGS = {
       'M18.5 10h11v5c5.5 3 8.5 7.5 8.5 14 0 9-3.5 14-7.5 14h-13c-4 0-7.5-5-7.5-14 0-6.5 3-11 8.5-14z',
     ],
     ['haze', disc(24, 31, 14)],
-    [
-      'dark',
-      'M24 42c-7.5 0-11-5-10-10.5.6-3.5 3.6-5 3.6-9 3 1.2 4.3 3.5 4.3 6 2.5-2.5 3.5-5.5 2.5-10C31.5 22 35 27 34.3 33c-.6 5.5-4 9-10.3 9z',
-    ],
+    ['dark', 'M10.5 32h27q-1 11-7 11h-13q-6 0-7-11z'],
     [
       'tint',
-      'M24 41.5c-5.5 0-8-4-6.8-8.3.7-2.4 3-3.6 3-6.6 2.5 1.2 3 3 3 5.4 2.5-2.4 3-5.4 2.5-9 4 3.6 6 6.6 5.3 10.8-.6 4.8-3 7.7-7 7.7z',
+      'M24 34c-5 0-7-3-6-7 .7-2.4 2.7-3.6 2.7-6 2.3 1 3 2.7 3 4.5 2-2 2.7-4.5 2.3-7.5 3.5 3 5.2 5.5 4.6 9-.5 4.5-2.6 7-6.6 7z',
     ],
     [
       'light',
-      'M24 41c-3.5 0-5-2.5-3.6-5 .7-1.8 2.4-2.4 3-4.8 1.2 1.2 1.8 2.4 1.8 3.6 1.2-.6 1.8-1.8 1.8-3.6 1.8 1.8 2.4 3.6 1.8 5.4-.6 3-2.3 4.4-4.8 4.4z',
+      'M24 34c-3 0-4-2.5-3-4.5.7-1.5 2-2 2.5-4 1.5 1 1.8 2 1.8 3 1-.5 1.5-1.5 1.5-3 1.5 1.5 2 3 1.5 5-.5 2.5-2 3.5-4.3 3.5z',
     ],
-    ['light', disc(14, 24, 0.9) + disc(33, 21, 1) + disc(19, 18, 0.7)],
+    ['tint', 'M10.5 32q7 3 13.5 0t13.5 0q-1 9-7 9h-13q-6 0-7-9z'],
+    ['light', disc(14, 24, 1) + disc(33, 21, 1)],
     ['bark', 'M17.5 3.5h13l-1 6h-11z'],
     ['wood', 'M17.5 3.5h13v2.5h-13z'],
     ['gold', 'M16 8.5h16v3H16z'],
@@ -1185,7 +1183,20 @@ const FINISHES: [Finish, Shape[]][] = [
   ['cloth', ['cloth', 'hood', 'robe', 'apron', 'mantle', 'camp']],
   [
     'wood',
-    ['log', 'timber', 'birch', 'band', 'plank', 'staff', 'sandals', 'crook', 'talisman', 'wheel'],
+    [
+      'log',
+      'timber',
+      'birch',
+      'driftwood',
+      'firstwood',
+      'band',
+      'plank',
+      'staff',
+      'sandals',
+      'crook',
+      'talisman',
+      'wheel',
+    ],
   ],
   ['glass', ['shards', 'mana', 'feyDew', 'tonic', 'oil', 'tincture', 'inkwell', 'mirror']],
   ['glow', ['flame', 'wisp', 'runeCircle', 'secondDawn', 'morrowStar', 'phoenixNest', 'candle']],
@@ -1405,6 +1416,13 @@ const SINGLES: Record<
 
 const isFamiliar = (id: string): id is FamiliarId => id in FAMILIAR_TINTS;
 
+/** Tiers of wood that don't look like the others. */
+const OWN_SHAPES: Partial<Record<PictureId, LaterShape>> = {
+  timber1: 'birch',
+  log19: 'driftwood',
+  log24: 'firstwood',
+};
+
 /** Finds the drawing and the colour for an id. */
 export function pictureOf(id: PictureId): Picture {
   if (isFamiliar(id)) return { shape: id, tint: FAMILIAR_TINTS[id] };
@@ -1419,7 +1437,8 @@ export function pictureOf(id: PictureId): Picture {
   // A garden shows what grows in it, and every tower is another building.
   if (start === 'garden') return { shape: `${PLANT_SHAPES[place]}Garden`, tint };
   if (start === 'tower' && place) return { shape: id as LaterShape, tint };
-  if (id === 'timber1') return { shape: 'birch', tint };
+  const own = OWN_SHAPES[id];
+  if (own) return { shape: own, tint };
   if (start.endsWith('Rune')) return { shape: id as RuneId, tint };
   if (start === 'berry') return { shape: BERRY_SHAPES[place], tint };
   return { shape: SHAPES[start] ?? (start as Shape), tint };

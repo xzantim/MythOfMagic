@@ -66,8 +66,8 @@ export class FestivalPlanner {
     if (this.festivals.heard() === key || this.view.inTutorial()) return;
     this.festivals.heard.set(key);
     const text = 'See Festival on the Explore tab.';
-    this.game.addLog(`The nine valleys are celebrating: ${festival.name}. ${text}`);
-    this.game.celebrate('festival', festival.name, `The valleys are celebrating. ${text}`, true);
+    this.game.addLog(`The valley is celebrating: ${festival.name}. ${text}`);
+    this.game.celebrate('festival', festival.name, `The valley is celebrating. ${text}`, true);
   }
 
   /**

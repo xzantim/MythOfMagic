@@ -24,7 +24,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   // Silver, nickel
   notes(
     'It runs through the rock in thin bright threads. The old miners thought that it was moonlight that had soaked into the hill.',
-    'It looks like copper ore, but there’s no copper in it. Miners used to say that a goblin had swapped it to tease them.',
+    'It looks like silver ore, but there’s no silver in it. Miners used to say that a goblin had swapped it to tease them.',
     'Polished silver makes the best mirrors, and people hang it over the door to keep curses out.',
     'A bright essence that turns black when there’s dark magic nearby.',
     'Silver keeps things pure. A crucible that’s been treated with this spoils less of what you refine in it.',
@@ -179,7 +179,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'A pale purple ore from the border between this world and the next. Miners say that on some days they can hear other people digging on the far side.',
     'Glass that shows you places from the past. Through this piece you can see a room with a table laid for supper, in a house that fell down long ago.',
     'A pale purple bar with a soft ring to it. People hang small pieces over the door to remember friends who have died.',
-    'A pale essence that has a shadow, but no reflection.',
+    'A pale purple essence that has a shadow, but no reflection.',
     'On a wall it works like a window. For as long as it’s wet, you can see what used to be there.',
     'It’s carved in mirror writing, because it’s meant to be read from the other side.',
   ),
@@ -205,7 +205,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   notes(
     'A rose-gold ore that forms where the first sunlight of the year touches the ground. There are only a few minutes to dig it up.',
     'Steel that’s forged at sunrise. A sword of it can only be drawn in the early morning, so it has never been used for an ambush.',
-    'The metal changes from rose to gold and then to white while it cools, just as the sky does at dawn.',
+    'It’s white-hot when you pour it. While it cools it turns gold and then rose, the colours of the sky at dawn.',
     'A warm pink essence that gets brighter every morning at sunrise.',
     'It makes a room feel like morning. People who work there don’t get tired so quickly.',
     'A door with light coming in under it. It stands for hope, and it’s carved at the end of a hard year.',

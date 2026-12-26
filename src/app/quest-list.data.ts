@@ -166,7 +166,7 @@ export const PEOPLE: Person[] = [
     id: 'tools',
     name: 'Jory Penhallow',
     about: 'a roofer',
-    picture: 'tools1',
+    picture: 'tower1',
     quests: [
       quest('How to get an edge', 'leads', give('metals', 'raw', 4), improve(5), trip('orchard')),
       quest('Slates', 'xp', mine(12)),
@@ -396,7 +396,7 @@ export const PEOPLE: Person[] = [
     id: 'kettle',
     name: 'The tinker',
     about: 'who mends anything',
-    picture: 'tools2',
+    picture: 'steadiness',
     quests: [
       quest('Loose handles', 'boon.itemCost', give('metals', 'raw', 5), improve(4)),
       quest('A pan with a hole', 'xp', give('metals', 'made', 6), process('metals', 8)),

@@ -115,7 +115,7 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
   planks: {
     title: 'Saw some planks',
     text: [
-      'On the Processing tab, you turn what you’ve gathered into something you can build with. It takes two logs and a little mana to saw a plank.',
+      'On the Crafting tab, you turn what you’ve gathered into something you can build with. It takes two logs and a little mana to saw a plank.',
       'Sometimes it goes wrong and you lose the logs. That happens less often as your level goes up.',
     ],
   },
@@ -166,7 +166,7 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
   bar: {
     title: 'Smelt a copper bar',
     text: [
-      'Now for the bar. You mine copper on the Gather tab, and smelt it on the Processing tab.',
+      'Now for the bar. You mine copper on the Gather tab, and smelt it on the Crafting tab.',
       'Mining sometimes goes wrong too. If it does, you just try again.',
     ],
   },

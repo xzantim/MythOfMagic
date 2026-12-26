@@ -159,10 +159,13 @@ describe('New player screens', () => {
     game.amounts.update((amounts) => ({ ...amounts, plank1: 2, log1: 1, mana: 5 }));
     expect(tutorial.advice()?.progress).toEqual({ have: 1, need: 2 });
     game.amounts.update((amounts) => ({ ...amounts, log1: 2 }));
-    expect(tutorial.advice()?.target).toBe('tab.Processing');
-    view.activeTab.set('Processing');
+    expect(tutorial.advice()?.target).toBe('tab.Crafting');
+    view.activeTab.set('Crafting');
     view.family.set('wood');
+    view.craftingArea.set('alchemy');
     view.processingArea.set('refine');
+    expect(tutorial.advice()?.target).toBe('area.processing');
+    view.craftingArea.set('processing');
     expect(tutorial.advice()?.target).toBe('area.process');
   });
 

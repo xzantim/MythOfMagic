@@ -3584,7 +3584,7 @@ export class GameService {
     if (!hasNewSkills && this.lowestLevel() > 1) {
       const text =
         'There are two new skills, Alchemy and Runecrafting. You start both at the level of your weakest skill.';
-      this.addLog(`${text} See Alchemy and Runecrafting on the Processing tab.`);
+      this.addLog(`${text} See Alchemy and Runecrafting on the Crafting tab.`);
       this.celebrations.celebrate('skills', 'Two new skills', text, true);
     }
     if (!data.archaeology && this.totals.totals().bought > 0) {
@@ -3595,7 +3595,7 @@ export class GameService {
     }
     if (!data.crafting && this.totals.totals().crafted > 0) {
       const text = `You get better at making things now. For all your work so far, you start at Crafting level ${this.crafting.level()}, and you keep it when you rewrite.`;
-      this.addLog(`${text} See Crafting on the Equipment tab.`);
+      this.addLog(`${text} See Equipment on the Crafting tab.`);
       this.celebrations.celebrate('crafting', 'A new skill: Crafting', text, true);
     }
     if (!data.lore && this.lore.hasNew()) {

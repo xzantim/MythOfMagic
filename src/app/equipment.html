@@ -1,13 +1,11 @@
 <app-switch
   areas
-  label="Equipment, crafting, outfits or familiars"
+  label="Wearing, outfits or familiars"
   [options]="areas()"
   [(value)]="view.equipmentArea"
 />
 
-@if (view.equipmentArea() === 'crafting') {
-  <app-crafting />
-} @else if (view.equipmentArea() === 'familiars') {
+@if (view.equipmentArea() === 'familiars') {
   <app-familiar-list />
 } @else if (view.equipmentArea() === 'outfits' && hasOutfits()) {
   @defer (on immediate) {
@@ -22,7 +20,7 @@
     <app-quiet-place of="clothes" />
   }
   @for (group of groups(); track $index) {
-    <h2>{{ group.title }}</h2>
+    <h2 [attr.data-tour]="$first ? 'worn' : null">{{ group.title }}</h2>
     <div class="cards">
       @for (item of group.items; track item.id) {
         @let trait = game.itemBonus(item);
@@ -72,5 +70,10 @@
         <p class="hint">{{ group.hint }}</p>
       }
     </div>
+    @if (group.items.length === 0 && group.make; as make) {
+      <button type="button" class="all" data-tour="make" (click)="openBench(make.slot)">
+        {{ make.label }}
+      </button>
+    }
   }
 }

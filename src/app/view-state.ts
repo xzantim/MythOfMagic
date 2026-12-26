@@ -1,13 +1,17 @@
 import { Injectable, computed, Signal, WritableSignal, effect, signal } from '@angular/core';
 import type { DreamId } from './dreams.data';
 import { FAMILIARS, FamiliarId } from './familiars.data';
-import { BuildingLineId, FamilyId, PotionId } from './game.data';
+import { BuildingLineId, FamilyId, Item, PotionId } from './game.data';
 import { POTIONS } from './potions.data';
 import { Tab } from './tab-icon';
 import { TUTORIAL } from './tutorial.data';
 
 export type MagicArea = 'actions' | 'upgrades' | 'potions' | 'spells';
-export type ProcessingArea = 'process' | 'refine' | 'brew' | 'concentrate' | 'carve';
+export type CraftingArea = 'processing' | 'alchemy' | 'carve' | 'equipment';
+export type ProcessingArea = 'process' | 'refine';
+export type AlchemyArea = 'brew' | 'concentrate';
+/** What the player can do with equipment on the Crafting tab. */
+export type BenchArea = 'make' | 'improve' | 'enchant' | 'write';
 /** Which bottles the Potions screen shows. */
 export type PotionKind = FamilyId | 'all';
 /** How far the player wants to concentrate a potion: a step of potions.data.ts. */
@@ -18,8 +22,7 @@ export type CharacterArea = 'you' | 'book';
 export type ResearchArea = 'research' | 'apprentice';
 /** The lines of buildings, and the stores beside them. */
 export type BuildingArea = BuildingLineId | 'stores';
-export type EquipmentArea = 'equipment' | 'crafting' | 'outfits' | 'familiars';
-export type CraftingArea = 'make' | 'improve' | 'enchant' | 'write';
+export type EquipmentArea = 'wearing' | 'outfits' | 'familiars';
 export type StoryArea =
   | 'chapters'
   | 'waking'
@@ -95,12 +98,19 @@ export class ViewState {
     'potions',
     'spells',
   ]);
-  readonly processingArea = this.remember<ProcessingArea>('processingArea', [
-    'process',
-    'refine',
-    'brew',
-    'concentrate',
+  readonly craftingArea = this.remember<CraftingArea>('craftingArea', [
+    'processing',
+    'alchemy',
     'carve',
+    'equipment',
+  ]);
+  readonly processingArea = this.remember<ProcessingArea>('processingArea', ['process', 'refine']);
+  readonly alchemyArea = this.remember<AlchemyArea>('alchemyArea', ['brew', 'concentrate']);
+  readonly benchArea = this.remember<BenchArea>('benchArea', [
+    'make',
+    'improve',
+    'enchant',
+    'write',
   ]);
   readonly potionKind = this.remember<PotionKind>('potionKind', [
     'all',
@@ -147,17 +157,12 @@ export class ViewState {
   readonly characterArea = this.remember<CharacterArea>('characterArea', ['you', 'book']);
   readonly researchArea = this.remember<ResearchArea>('researchArea', ['research', 'apprentice']);
   readonly equipmentArea = this.remember<EquipmentArea>('equipmentArea', [
-    'equipment',
-    'crafting',
+    'wearing',
     'outfits',
     'familiars',
   ]);
-  readonly craftingArea = this.remember<CraftingArea>('craftingArea', [
-    'make',
-    'improve',
-    'enchant',
-    'write',
-  ]);
+  /** The slot that the player wants to make something for, so that the list scrolls there. */
+  readonly makeFor = signal<Item['slot'] | null>(null);
   /** Whether the next tap on a task starts it now or makes it the side task. Not remembered. */
   readonly tapMode = signal<TapMode>('start');
   /** What a task gets when the player adds it to the queue. They can change it there. */
@@ -179,7 +184,7 @@ export class ViewState {
   ]);
   /** Whether the goal and the rituals are open. Only small screens fold them away. */
   readonly panelOpen = this.remember('panelOpen', [false, true]);
-  /** Whether Processing explains the skills that use materials up. */
+  /** Whether the Crafting tab explains the skills that use materials up. */
   readonly showHelp = this.remember('showHelp', [true, false]);
 
   /** The explanations that the player has seen, so that they start folded. See About. */
@@ -276,11 +281,13 @@ export class ViewState {
     this.nextSteps.set('off');
     this.newAreas.set([]);
     this.magicArea.set('actions');
+    this.craftingArea.set('processing');
     this.processingArea.set('process');
+    this.alchemyArea.set('brew');
+    this.benchArea.set('make');
     this.exploreArea.set('dig');
     this.digArea.set('site');
-    this.equipmentArea.set('equipment');
-    this.craftingArea.set('make');
+    this.equipmentArea.set('wearing');
     this.seen.set([]);
     this.seenTips.set([]);
     for (const id of GUIDE_IDS) this.guides[id].set('new');
@@ -293,12 +300,13 @@ export class ViewState {
     switch (guide) {
       case 'basics':
         // Most of these wait for something to happen, but this one is always there.
+        this.craftingArea.set('processing');
         this.processingArea.set('refine');
-        this.activeTab.set('Processing');
+        this.activeTab.set('Crafting');
         break;
       case 'equipment':
-        this.equipmentArea.set('equipment');
-        this.craftingArea.set('make');
+        this.equipmentArea.set('wearing');
+        this.benchArea.set('make');
         this.activeTab.set('Equipment');
         break;
       case 'archaeology':
@@ -308,12 +316,14 @@ export class ViewState {
         this.activeTab.set('Explore');
         break;
       case 'brewing':
-        this.processingArea.set('brew');
-        this.activeTab.set('Processing');
+        this.craftingArea.set('alchemy');
+        this.alchemyArea.set('brew');
+        this.activeTab.set('Crafting');
         break;
       case 'potions':
-        this.processingArea.set('concentrate');
-        this.activeTab.set('Processing');
+        this.craftingArea.set('alchemy');
+        this.alchemyArea.set('concentrate');
+        this.activeTab.set('Crafting');
         break;
       case 'mastery':
         this.gatherArea.set('gather');

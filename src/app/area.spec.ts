@@ -29,33 +29,42 @@ describe('Areas that open later', () => {
     const { view, names } = await open();
     view.activeTab.set('Magic');
     expect(await names()).toEqual(['Make mana', 'Upgrades']);
-    view.activeTab.set('Processing');
-    expect(await names()).toEqual(['Process', 'Refine']);
+    view.activeTab.set('Crafting');
+    expect(await names()).toEqual(['Processing', 'Equipment']);
     view.activeTab.set('Explore');
     expect(await names()).toEqual([]); // with only the dig, there's nothing to choose
     view.activeTab.set('Equipment');
-    await vi.waitUntil(async () => (await names()).length > 0, 10_000);
-    expect(await names()).toEqual(['Equipment', 'Crafting']);
+    expect(await names()).toEqual([]); // the outfits and the familiars come later
   });
 
   it('should mark an area that opens until the player has been there', async () => {
     const { view, names, tab, count, game } = await open();
-    view.activeTab.set('Processing');
+    view.activeTab.set('Crafting');
     await names();
     count.count('refined');
-    expect(await names()).toEqual(['Process', 'Refine', 'Runecrafting •']);
-    expect(tab('Processing')).toContain('New');
-    expect(game.log()[0]).toBe('New on the Processing tab: Runecrafting.');
-    view.processingArea.set('carve');
+    expect(await names()).toEqual(['Processing', 'Runecrafting •', 'Equipment']);
+    expect(tab('Crafting')).toContain('New');
+    expect(game.log()[0]).toBe('New on the Crafting tab: Runecrafting.');
+    view.craftingArea.set('carve');
     await names();
-    view.processingArea.set('process');
-    expect(await names()).toEqual(['Process', 'Refine', 'Runecrafting']);
-    expect(tab('Processing')).not.toContain('New');
+    view.craftingArea.set('processing');
+    expect(await names()).toEqual(['Processing', 'Runecrafting', 'Equipment']);
+    expect(tab('Crafting')).not.toContain('New');
 
-    view.activeTab.set('Equipment');
+    // The areas inside another one have a dot there too, so that the player can follow them.
     count.count('crafted');
-    await names();
-    expect(game.log()[0]).toBe('New on the Equipment tab: Improve, Enchant and Write.');
+    expect(await names()).toEqual(['Processing', 'Runecrafting', 'Equipment •']);
+    expect(game.log()[0]).toBe(
+      'New on the Crafting tab, under Equipment: Improve, Enchant and Write.',
+    );
+    expect(tab('Crafting')).toContain('New');
+    expect(tab('Equipment')).not.toContain('New');
+    view.craftingArea.set('equipment');
+    for (const area of ['improve', 'enchant', 'write'] as const) {
+      view.benchArea.set(area);
+      await names();
+    }
+    expect(tab('Crafting')).not.toContain('New');
   });
 
   it('should show everything after a rewrite, without calling it new in a loaded game', async () => {
@@ -64,16 +73,21 @@ describe('Areas that open later', () => {
     const backup = game.backup();
     game.reset();
     view.resetTips();
-    view.activeTab.set('Processing');
-    expect(await names()).toEqual(['Process', 'Refine']);
+    view.activeTab.set('Crafting');
+    expect(await names()).toEqual(['Processing', 'Equipment']);
     expect(game.restore(backup)).toBe(true);
-    expect(await names()).toEqual(['Process', 'Refine', 'Alchemy', 'Concentrate', 'Runecrafting']);
+    expect(await names()).toEqual(['Processing', 'Alchemy', 'Runecrafting', 'Equipment']);
     expect(view.newAreas()).toEqual([]);
   });
 
   it('should keep the area that the player is at', async () => {
-    const { view, names } = await open();
+    const { fixture, view, names } = await open();
     view.showTips('potions');
-    expect(await names()).toEqual(['Process', 'Refine', 'Concentrate']);
+    await names();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('main [data-tour="area.concentrate"]')).toBeTruthy();
+    view.alchemyArea.set('brew');
+    await names();
+    expect(page.querySelector('main [data-tour="area.concentrate"]')).toBeNull();
   });
 });

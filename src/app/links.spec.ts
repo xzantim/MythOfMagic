@@ -392,11 +392,12 @@ describe('Links between the systems', () => {
     text();
     await vi.waitFor(() => expect(page.querySelector('app-wayfaring-panel')).toBeTruthy());
     expect(text()).toMatch(/\d+% chance of a lead/);
-    view.activeTab.set('Equipment');
-    view.equipmentArea.set('crafting');
-    view.craftingArea.set('enchant');
+    view.activeTab.set('Crafting');
+    view.craftingArea.set('equipment');
+    view.benchArea.set('enchant');
     await vi.waitFor(() => expect(text()).toContain('Push it past its limit'));
     view.equipmentArea.set('familiars');
-    expect(text()).toContain('In a dig: Marks 2 tiles');
+    view.activeTab.set('Equipment');
+    await vi.waitFor(() => expect(text()).toContain('In a dig: Marks 2 tiles'));
   });
 });

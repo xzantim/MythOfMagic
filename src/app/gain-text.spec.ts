@@ -67,7 +67,7 @@ describe('Seeing what something is for before you have it', () => {
   });
 
   it('should have a button on every task card, also on one that is still locked', async () => {
-    TestBed.inject(ViewState).processingArea.set('brew');
+    TestBed.inject(ViewState).craftingArea.set('alchemy');
     const fixture = TestBed.createComponent(TaskList);
     fixture.componentRef.setInput('area', 'brew');
     await fixture.whenStable();

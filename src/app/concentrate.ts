@@ -22,7 +22,7 @@ import { PrestigeService } from './prestige.service';
 import { Switch } from './switch';
 import { Batch, StepChoice, ViewState } from './view-state';
 
-/** The Concentrate area of the Processing tab: boil potions down into stronger ones. */
+/** Concentrate, under Alchemy on the Crafting tab: boil potions down into stronger ones. */
 @Component({
   imports: [
     AmountPipe,

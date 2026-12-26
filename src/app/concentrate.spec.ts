@@ -185,8 +185,9 @@ describe('Concentrating potions', () => {
     const fixture = TestBed.createComponent(App);
     const page = fixture.nativeElement as HTMLElement;
     const view = TestBed.inject(ViewState);
-    view.activeTab.set('Processing');
-    view.processingArea.set('concentrate');
+    view.activeTab.set('Crafting');
+    view.craftingArea.set('alchemy');
+    view.alchemyArea.set('concentrate');
     await vi.waitUntil(() => page.querySelector('app-concentrate'), 10_000);
     await fixture.whenStable();
     const card = () => page.querySelector<HTMLButtonElement>('[data-tour="boil.tonic1"]')!;

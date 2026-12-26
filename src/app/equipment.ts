@@ -1,7 +1,6 @@
 import { PercentPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { AreaService } from './area.service';
-import { Crafting } from './crafting';
 import { EggService } from './egg.service';
 import { FamiliarList } from './familiar-list';
 import { FamiliarService } from './familiar.service';
@@ -26,15 +25,16 @@ interface ItemGroup {
   title: string;
   items: Item[];
   hint: string;
+  /** Where the button goes that takes the player to the Crafting tab, if there's nothing here. */
+  make?: { slot: Item['slot']; label: string };
 }
 
 /**
- * The Equipment tab. It has four areas: what the player wears, the Crafting bench, the outfits and the
- * familiars.
+ * The Equipment tab. It has three areas: what the player wears, the outfits and the familiars. They
+ * make it all on the Crafting tab.
  */
 @Component({
   imports: [
-    Crafting,
     FamiliarList,
     ItemQuality,
     OutfitList,
@@ -62,8 +62,7 @@ export class Equipment {
   protected readonly areas = computed(() =>
     this.later.shown<EquipmentArea>(
       [
-        { id: 'equipment', name: 'Equipment' },
-        { id: 'crafting', name: 'Crafting' },
+        { id: 'wearing', name: 'Wearing' },
         ...(this.hasOutfits() ? [{ id: 'outfits' as const, name: 'Outfits' }] : []),
         {
           id: 'familiars',
@@ -84,7 +83,8 @@ export class Equipment {
       return {
         title: `${slot.name}: ${worn}`,
         items,
-        hint: 'Nothing for this slot yet. You can make something under Crafting.',
+        hint: 'Nothing for this slot yet.',
+        make: { slot: slot.id, label: 'Make something for this slot' },
       };
     });
     const worn = [...this.game.wornRings()].sort(byTier);
@@ -95,10 +95,8 @@ export class Equipment {
     const rings = {
       title: `Rings: ${worn.length} of ${RING_FINGERS}`,
       items: worn,
-      hint:
-        spare.length > 0
-          ? 'Your fingers are bare.'
-          : 'No rings yet. You can make some under Crafting.',
+      hint: spare.length > 0 ? 'Your fingers are bare.' : 'No rings yet.',
+      make: spare.length > 0 ? undefined : { slot: 'finger', label: 'Make a ring' },
     };
     const box = { title: 'Rings in the box', items: spare, hint: '' };
     return [...slots, rings, ...(spare.length > 0 ? [box] : [])];
@@ -110,6 +108,14 @@ export class Equipment {
   /** A ring can't go on while every finger has one. */
   protected isStuck(item: Item): boolean {
     return item.slot === 'finger' && !this.game.isEquipped(item) && !this.game.hasRoomFor(item);
+  }
+
+  /** Goes to what the player can make for a slot. */
+  protected openBench(slot: Item['slot']): void {
+    this.view.makeFor.set(slot);
+    this.view.craftingArea.set('equipment');
+    this.view.benchArea.set('make');
+    this.view.activeTab.set('Crafting');
   }
 
   protected wearText(item: Item): string {

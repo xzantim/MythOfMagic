@@ -21,12 +21,12 @@ import { PictureComponent } from './picture';
 import { Switch } from './switch';
 import { LOOP_CHOICES, readChoice } from './queue-entries';
 import { TapGuard } from './tap-guard';
-import { ProcessingArea, ViewState } from './view-state';
+import { ViewState } from './view-state';
 
 /** The areas that have tasks. Concentrating potions has its own component. */
-type TaskArea = 'gather' | Exclude<ProcessingArea, 'concentrate'>;
+export type TaskArea = 'gather' | 'process' | 'refine' | 'brew' | 'carve';
 
-/** The skill and the task cards of one area. The Gather and Processing tabs both use this. */
+/** The skill and the task cards of one area. The Gather and Crafting tabs both use this. */
 @Component({
   imports: [
     AmountPipe,

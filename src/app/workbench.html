@@ -1,8 +1,8 @@
 <app-switch
-  data-tour="crafting-areas"
+  data-tour="bench-areas"
   label="Make, improve, enchant or write"
   [options]="areas()"
-  [(value)]="view.craftingArea"
+  [(value)]="view.benchArea"
 />
 
 <div class="skill" data-tour="crafting-level">
@@ -42,7 +42,7 @@
     higher tiers. With each level, items cost a little less to make and improve, and turn out well
     more often. You keep your Crafting level when you rewrite the myth, but not your items.
   </p>
-  @if (view.craftingArea() === 'make') {
+  @if (view.benchArea() === 'make') {
     <p class="hint">
       @if (saved() > 0) {
         At your level, making and improving items costs {{ saved() | percent: '1.0-1' }} less.
@@ -58,7 +58,13 @@
   }
 }
 
-@if (view.craftingArea() === 'make') {
+@if (game.crafted().length > 0) {
+  <button type="button" class="all" data-tour="wearing" (click)="openWearing()">
+    See what you’re wearing
+  </button>
+}
+
+@if (view.benchArea() === 'make') {
   @if (game.knowsShortcuts()) {
     <button type="button" class="all" [disabled]="!canMakeAny()" (click)="game.craftAll()">
       Make all you can
@@ -106,7 +112,7 @@
       </p>
     }
   </div>
-} @else if (view.craftingArea() === 'improve') {
+} @else if (view.benchArea() === 'improve') {
   @if (game.knowsShortcuts()) {
     <button
       type="button"
@@ -172,7 +178,7 @@
       <p class="hint">Make an item first, then come back here to strengthen it.</p>
     }
   </div>
-} @else if (view.craftingArea() === 'write') {
+} @else if (view.benchArea() === 'write') {
   @if (page(); as item) {
     @let current = game.wordOn(item);
     @let tier = game.wordTier(item);

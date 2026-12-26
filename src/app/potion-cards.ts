@@ -137,9 +137,7 @@ const LONG_LIST = 6;
     </div>
     @if (inStock().length === 0) {
       <app-quiet-place of="potions" />
-      <p class="hint">
-        You have no potions. You can brew some under Alchemy on the Processing tab.
-      </p>
+      <p class="hint">You have no potions. You can brew some under Alchemy on the Crafting tab.</p>
     } @else if (shown().length === 0) {
       <p class="hint">You have no {{ kindName() }} at the moment.</p>
     }
@@ -153,7 +151,7 @@ const LONG_LIST = 6;
       of the same one.
     </p>
     <p class="hint">
-      You can make a potion stronger under Concentrate on the Processing tab. On the Explore tab, an
+      You can make a potion stronger under Alchemy on the Crafting tab. On the Explore tab, an
       ordinary oil can light up a dig and an ordinary tonic can make a familiar’s trip shorter.
     </p>
   `,

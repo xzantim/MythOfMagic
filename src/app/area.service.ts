@@ -13,13 +13,23 @@ import type { Tab } from './tab-icon';
 import { TotalsService } from './totals.service';
 import { ViewState } from './view-state';
 
+/** The areas of the Crafting tab that have areas of their own. */
+const PARENT_NAMES = { alchemy: 'Alchemy', equipment: 'Equipment' };
+
+interface Later {
+  tab: Tab;
+  name: string;
+  /** The area that it's in, if it isn't in the first row of its tab. */
+  under?: keyof typeof PARENT_NAMES;
+}
+
 /** The areas that only appear once the player can do something there, with the tab that they're on. */
 const LATER = {
   potions: { tab: 'Magic', name: 'Potions' },
   spells: { tab: 'Magic', name: 'Spells' },
-  brew: { tab: 'Processing', name: 'Alchemy' },
-  concentrate: { tab: 'Processing', name: 'Concentrate' },
-  carve: { tab: 'Processing', name: 'Runecrafting' },
+  alchemy: { tab: 'Crafting', name: 'Alchemy' },
+  concentrate: { tab: 'Crafting', under: 'alchemy', name: 'Concentrate' },
+  carve: { tab: 'Crafting', name: 'Runecrafting' },
   trips: { tab: 'Explore', name: 'Trips' },
   quests: { tab: 'Explore', name: 'Quests' },
   guilds: { tab: 'Explore', name: 'Guilds' },
@@ -28,12 +38,20 @@ const LATER = {
   blueprints: { tab: 'Explore', name: 'Blueprints' },
   finds: { tab: 'Explore', name: 'Finds' },
   familiars: { tab: 'Equipment', name: 'Familiars' },
-  improve: { tab: 'Equipment', name: 'Improve' },
-  enchant: { tab: 'Equipment', name: 'Enchant' },
-  write: { tab: 'Equipment', name: 'Write' },
-} satisfies Record<string, { tab: Tab; name: string }>;
+  improve: { tab: 'Crafting', under: 'equipment', name: 'Improve' },
+  enchant: { tab: 'Crafting', under: 'equipment', name: 'Enchant' },
+  write: { tab: 'Crafting', under: 'equipment', name: 'Write' },
+} satisfies Record<string, Later>;
 type LaterId = keyof typeof LATER;
 const LATER_IDS = Object.keys(LATER) as LaterId[];
+
+const laterOf = (id: LaterId): Later => LATER[id];
+
+/** Where to find an area, for the log: "on the Crafting tab, under Equipment". */
+const placeOf = (id: LaterId): string => {
+  const { tab, under } = laterOf(id);
+  return `on the ${tab} tab${under ? `, under ${PARENT_NAMES[under]}` : ''}`;
+};
 
 /** The Alchemy level for the first step of the easiest potion. */
 const CONCENTRATE_LEVEL = Math.min(...POTIONS.map((potion) => stepLevel(potion, 1)));
@@ -67,7 +85,7 @@ export class AreaService {
       const isOpen: Record<LaterId, boolean> = {
         potions: isBack || brewed > 0,
         spells: isBack || carved > 0,
-        brew: isBack || brewed > 0 || canGatherSecond,
+        alchemy: isBack || brewed > 0 || canGatherSecond,
         concentrate: isBack || this.potions.alchemyLevel() >= CONCENTRATE_LEVEL,
         carve: isBack || carved > 0 || refined > 0,
         trips: this.familiars.found().length > 0,
@@ -115,7 +133,8 @@ export class AreaService {
     return areas
       .filter(({ id }) => !(id in LATER) || id === current || this.isOpen(id))
       .map((area) => {
-        const hasDot = this.isNew(area.id) && area.id !== current && !area.name.endsWith(' •');
+        const isNew = this.isNew(area.id) || this.hasNewUnder(area.id);
+        const hasDot = isNew && area.id !== current && !area.name.endsWith(' •');
         return hasDot ? { ...area, name: `${area.name} •` } : area;
       });
   }
@@ -123,6 +142,15 @@ export class AreaService {
   /** Whether a tab has an area that the player hasn't looked at yet. */
   hasNewOn(tab: Tab): boolean {
     return LATER_IDS.some((id) => LATER[id].tab === tab && this.isNew(id));
+  }
+
+  /** Whether something new is inside this area of the open tab, so that the dots lead there. */
+  private hasNewUnder(area: string): boolean {
+    const tab = this.view.activeTab();
+    return LATER_IDS.some((id) => {
+      const later = laterOf(id);
+      return later.tab === tab && later.under === area && this.isNew(id);
+    });
   }
 
   private isOpen(id: string): boolean {
@@ -139,23 +167,24 @@ export class AreaService {
     switch (view.activeTab()) {
       case 'Magic':
         return view.magicArea() === id;
-      case 'Processing':
-        return view.processingArea() === id;
+      case 'Crafting':
+        return (
+          view.craftingArea() === id ||
+          (view.craftingArea() === 'alchemy' && view.alchemyArea() === id) ||
+          (view.craftingArea() === 'equipment' && view.benchArea() === id)
+        );
       case 'Explore':
         return view.exploreArea() === id || (view.exploreArea() === 'dig' && view.digArea() === id);
       default:
-        return (
-          view.equipmentArea() === id ||
-          (view.equipmentArea() === 'crafting' && view.craftingArea() === id)
-        );
+        return view.equipmentArea() === id;
     }
   }
 
   private tellOf(added: LaterId[]): void {
     this.view.newAreas.update((areas) => [...new Set([...areas, ...added])]);
-    for (const tab of new Set(added.map((id) => LATER[id].tab))) {
-      const names = added.filter((id) => LATER[id].tab === tab).map((id) => LATER[id].name);
-      this.game.addLog(`New on the ${tab} tab: ${listOf(names)}.`);
+    for (const place of new Set(added.map(placeOf))) {
+      const names = added.filter((id) => placeOf(id) === place).map((id) => LATER[id].name);
+      this.game.addLog(`New ${place}: ${listOf(names)}.`);
     }
   }
 }

@@ -3,6 +3,16 @@ import { Component, computed, input } from '@angular/core';
 /** With fewer cards than this, the last one is easy to reach without a button. */
 const CARDS_WORTH_A_JUMP = 5;
 
+/** Scrolls to a card, by its data-tour. */
+export function scrollToCard(name: string): void {
+  const card = document.querySelector<HTMLElement>(`main [data-tour="${name}"]`);
+  const isCalm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  // The tests have no real screen to scroll.
+  card?.scrollIntoView?.({ block: 'center', behavior: isCalm ? 'auto' : 'smooth' });
+  // Then the next press of Tab goes on from there.
+  card?.focus({ preventScroll: true });
+}
+
 /**
  * A button above a long list that scrolls to the card that the player most likely wants. The lists
  * start with the lowest level, so that card is near the end.
@@ -41,11 +51,6 @@ export class JumpDown {
   protected readonly isNeeded = computed(() => !!this.to() && this.count() >= CARDS_WORTH_A_JUMP);
 
   protected jump(): void {
-    const card = document.querySelector<HTMLElement>(`main [data-tour="${this.to()}"]`);
-    const isCalm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    // The tests have no real screen to scroll.
-    card?.scrollIntoView?.({ block: 'center', behavior: isCalm ? 'auto' : 'smooth' });
-    // Then the next press of Tab goes on from there.
-    card?.focus({ preventScroll: true });
+    scrollToCard(this.to()!);
   }
 }

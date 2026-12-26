@@ -10,6 +10,7 @@ export interface Place {
     Pick<
       { [K in keyof ViewState]: string },
       | 'magicArea'
+      | 'craftingArea'
       | 'processingArea'
       | 'exploreArea'
       | 'family'
@@ -160,7 +161,10 @@ function makeGoods(game: GameService, id: ResourceId, need: number): Advice {
   if (game.amounts().mana < mana) return getMana(game, mana);
   return {
     text: `Tap ${process.name}.`,
-    place: { tab: 'Processing', areas: { processingArea: 'process', ...areas } },
+    place: {
+      tab: 'Crafting',
+      areas: { craftingArea: 'processing', processingArea: 'process', ...areas },
+    },
     target: process.id,
   };
 }

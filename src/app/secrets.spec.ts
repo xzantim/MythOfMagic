@@ -223,7 +223,7 @@ describe('Secrets', () => {
     const tabs = [
       'Magic',
       'Gather',
-      'Processing',
+      'Crafting',
       'Explore',
       'Buildings',
       'Equipment',

@@ -117,8 +117,10 @@ describe('Tips', () => {
   it('should tell what the first item still needs, and when the player can make it', async () => {
     const { fixture, view, tips, game, id, readAll } = await open();
     view.activeTab.set('Equipment');
-    await readAll();
-    view.equipmentArea.set('crafting');
+    expect(await readAll()).toEqual(['equipment.worn', 'equipment.go']);
+    view.activeTab.set('Crafting');
+    view.craftingArea.set('equipment');
+    await vi.waitUntil(() => fixture.nativeElement.querySelector('app-workbench'), 10_000);
     await fixture.whenStable();
     expect(id()).toBe('equipment.first');
     tips.next();
@@ -140,7 +142,7 @@ describe('Tips', () => {
       'equipment.more',
     ]);
     for (const area of ['improve', 'enchant', 'write'] as const) {
-      view.craftingArea.set(area);
+      view.benchArea.set(area);
       expect((await readAll()).length, area).toBeGreaterThan(0);
     }
   });
@@ -170,13 +172,14 @@ describe('Tips', () => {
     await vi.waitUntil(() => fixture.nativeElement.querySelector('app-rewrite'), 10_000);
     expect(await readAll()).toEqual(['story.rewrite']);
 
-    view.processingArea.set('brew');
-    view.activeTab.set('Processing');
+    view.craftingArea.set('alchemy');
+    view.activeTab.set('Crafting');
     expect(await readAll()).toEqual(['brewing.potions']);
-    view.processingArea.set('carve');
+    view.craftingArea.set('carve');
     expect(await readAll()).toEqual(['brewing.runes']);
 
-    view.processingArea.set('concentrate');
+    view.craftingArea.set('alchemy');
+    view.alchemyArea.set('concentrate');
     await vi.waitUntil(() => fixture.nativeElement.querySelector('app-concentrate'), 10_000);
     expect(await readAll()).toEqual(['potions.concentrate', 'potions.tiers']);
     view.step.set('3');
@@ -298,7 +301,7 @@ describe('Tips', () => {
     expect(id()).toBeUndefined();
 
     view.processingArea.set('refine');
-    view.activeTab.set('Processing');
+    view.activeTab.set('Crafting');
     expect(await readAll()).toEqual(['basics.refine']);
 
     // These come from one guide, which the player can switch off anywhere.

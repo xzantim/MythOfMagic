@@ -1,5 +1,5 @@
 /** The version of the game. Raise it here for a release, and say what's new in releases.data.ts. */
-export const VERSION = '0.12.0';
+export const VERSION = '0.13.0';
 
 /**
  * Which build this is, such as 'a1b2c3d'. GitHub fills it in when it builds the game (deploy.yml),

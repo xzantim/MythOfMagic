@@ -1,10 +1,23 @@
-import { Component, computed, input } from '@angular/core';
-import { Part, PictureId, partsOf, pictureOf } from './pictures.data';
+import { Component, computed, input, signal } from '@angular/core';
+import type { LaterShape } from './later-pictures.data';
+import { Drawing, pictureUrl } from './picture-paint';
+import { Part, PictureId, finishOf, partsOf, pictureOf } from './pictures.data';
 
-/** The parts of a drawing, and the colour to paint them in. */
-export interface Drawing {
-  tint: string;
-  parts: Part[];
+export type { Drawing } from './picture-paint';
+
+/** The drawings that aren't in the first download, once the browser has them. */
+const later = signal<Record<LaterShape, Part[]> | null>(null);
+let isFetching = false;
+
+async function fetchLater(): Promise<void> {
+  if (isFetching) return;
+  isFetching = true;
+  try {
+    later.set((await import('./later-pictures.data')).LATER_DRAWINGS);
+  } catch {
+    // There was no connection. The next picture that needs them tries again.
+    isFetching = false;
+  }
 }
 
 /**
@@ -20,80 +33,39 @@ export interface Drawing {
       width: 2.25rem;
       height: 2.25rem;
     }
-    svg {
+    /* The picture has some room around the drawing for shadows (ROOM in picture-paint.ts), which
+       isn't part of the size that the parent asked for. */
+    img {
       display: block;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-    .tint {
-      --paint: var(--tint);
-    }
-    .dark {
-      --paint: color-mix(in oklab, var(--tint) 62%, #0a1220);
-    }
-    .light {
-      --paint: color-mix(in oklab, var(--tint) 45%, #fffaf0);
-    }
-    .wood {
-      --paint: var(--wood);
-    }
-    .bark {
-      --paint: var(--wood-dark);
-    }
-    .steel {
-      --paint: var(--stone);
-    }
-    .iron {
-      --paint: var(--stone-dark);
-    }
-    .leaf {
-      --paint: #5c8f63;
-    }
-    .gold {
-      --paint: #e9b64c;
-    }
-    .paper {
-      --paint: var(--paper);
-    }
-    .ink {
-      --paint: var(--ink);
-    }
-    .night {
-      --paint: #0b1420;
-    }
-    .shine {
-      --paint: #ffffffa6;
-    }
-    path {
-      fill: var(--paint);
-    }
-    .line {
-      fill: none;
-      stroke: var(--paint);
-      stroke-width: 3;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+      width: 112.5%;
+      max-width: none;
+      height: 112.5%;
+      margin: -6.25%;
+      pointer-events: none;
     }
   `,
-  template: `
-    <svg [attr.viewBox]="box()" aria-hidden="true">
-      @for (part of drawing().parts; track $index) {
-        <path [attr.class]="part[0]" [attr.d]="part[1]" />
-      }
-    </svg>
-  `,
-  host: { '[style.--tint]': 'drawing().tint' },
+  template: `<img
+    [attr.src]="url()"
+    alt=""
+    aria-hidden="true"
+    decoding="sync"
+    draggable="false"
+  />`,
 })
 export class PictureComponent {
   /** An id, or a drawing that isn't in pictures.data.ts. */
   readonly of = input.required<PictureId | Drawing>();
   /** The grid that it is drawn on. Only large drawings, such as the one in the mirror, need another. */
-  readonly box = input('0 0 48 48');
-  protected readonly drawing = computed<Drawing>(() => {
+  readonly box = input<string>();
+  protected readonly url = computed(() => {
     const of = this.of();
-    if (typeof of !== 'string') return of;
+    if (typeof of !== 'string') return pictureUrl(of, this.box());
     const { shape, tint } = pictureOf(of);
-    return { tint, parts: partsOf(shape) };
+    const parts = partsOf(shape) ?? later()?.[shape as LaterShape];
+    if (!parts) {
+      void fetchLater();
+      return null;
+    }
+    return pictureUrl({ tint, parts, finish: finishOf(shape) }, this.box());
   });
 }

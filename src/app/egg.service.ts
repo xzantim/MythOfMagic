@@ -14,6 +14,7 @@ import { FAMILIARS, FamiliarId } from './familiars.data';
 import { FamiliarService } from './familiar.service';
 import { Effects } from './paths.data';
 import type { Drawing } from './picture';
+import { finishOf } from './pictures.data';
 import { PLACES, PlaceId } from './wayfaring.data';
 
 export interface Egg {
@@ -78,7 +79,7 @@ export class EggService {
   }
 
   drawingOf({ familiar, tint }: RareColour): Drawing {
-    return { tint, parts: FAMILIAR_DRAWINGS[familiar] };
+    return { tint, parts: FAMILIAR_DRAWINGS[familiar], finish: finishOf(familiar) };
   }
 
   isShown(id: FamiliarId): boolean {

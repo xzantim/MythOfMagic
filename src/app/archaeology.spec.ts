@@ -38,6 +38,7 @@ import {
   wholeFinds,
 } from './dig';
 import { FIND_LOOKS } from './find-looks.data';
+import { FIND_PAINTS } from './find-paints.data';
 import { FindPicture } from './find-picture';
 import { ITEMS, ITEM_LINES, TIERS } from './game.data';
 import { GameService } from './game.service';
@@ -489,17 +490,25 @@ describe('Archaeology', () => {
       picture.componentRef.setInput('kind', kind);
       picture.componentRef.setInput('artefact', artefact);
       picture.detectChanges();
-      return (picture.nativeElement as HTMLElement).innerHTML;
+      return decodeURIComponent((picture.nativeElement as HTMLElement).querySelector('img')!.src);
     };
-    expect(draw('page')).toContain('class="plan"');
+    const [blue] = FIND_PAINTS.plan;
+    expect(draw('page')).toContain(blue);
     for (const { id } of FIND_KINDS.filter(({ id }) => id !== 'page')) {
       expect(draw(id)).toContain('<path');
-      expect(draw(id)).not.toContain('plan');
+      expect(draw(id)).not.toContain(blue);
     }
     const drawn = ALL_ARTEFACTS.map(({ id }) => draw('artefact', id));
-    expect(drawn.join()).not.toContain('plan');
+    expect(drawn.join()).not.toContain(blue);
+    // And no other paint is a blue of its own.
+    for (const [name, [colour]] of Object.entries(FIND_PAINTS)) {
+      const [red, green, blueness] = [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16));
+      if (!name.startsWith('plan')) {
+        expect(blueness).toBeLessThanOrEqual(Math.max(red, green));
+      }
+    }
     // The pale pots are the same drawing in another colour.
-    const shapes = new Set(drawn.map((each) => each.replace(/<svg[^>]*>/, '')));
+    const shapes = new Set(drawn.map((each) => each.match(/ d="[^"]*"/g)!.join()));
     expect(shapes.size).toBe(new Set(Object.values(FIND_LOOKS)).size);
   });
 

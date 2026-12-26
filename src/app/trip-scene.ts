@@ -1,16 +1,16 @@
 import { Component, computed, input } from '@angular/core';
-import { NightScene, Scene, dot, dots } from './night-scene';
+import { NightScene, Scene, clumps, dot, dots } from './night-scene';
 import { Place, PlaceId } from './wayfaring.data';
 
 /** The leaves of a round tree. */
 const crown = (x: number, y: number, size: number): string =>
-  dot(x, y - size * 0.35, size) +
-  dot(x - size * 0.85, y + size * 0.2, size * 0.7) +
-  dot(x + size * 0.85, y + size * 0.2, size * 0.7);
+  clumps(x, y - size * 0.35, size) +
+  clumps(x - size * 0.85, y + size * 0.2, size * 0.7) +
+  clumps(x + size * 0.85, y + size * 0.2, size * 0.7);
 /** The side of a round tree that the moon doesn't reach. */
 const crownShade = (x: number, y: number, size: number): string =>
-  dot(x + size * 0.95, y + size * 0.35, size * 0.55) +
-  dot(x + size * 0.3, y + size * 0.4, size * 0.5);
+  clumps(x + size * 0.95, y + size * 0.35, size * 0.5) +
+  clumps(x + size * 0.3, y + size * 0.4, size * 0.44);
 /** A fir tree that stands at a point. */
 const fir = (x: number, y: number, size: number): string =>
   `M${x} ${y - size}l${size * 0.22} ${size * 0.4}h-${size * 0.09}l${size * 0.2} ${size * 0.35}h-${size * 0.1}l${size * 0.14} ${size * 0.25}h-${size * 0.74}l${size * 0.14}-${size * 0.25}h-${size * 0.1}l${size * 0.2}-${size * 0.35}h-${size * 0.09}z`;
@@ -42,6 +42,7 @@ const ISLE_CANDLES: [number, number, number][] = [
 export const TRIP_SCENES: Record<PlaceId, Scene> = {
   // A long wall with a locked gate, and the apple trees that look over it.
   orchard: {
+    grain: 'leaf',
     back: 'M74 60h5v30h-5zM126 58h5v30h-5zM198 58h5v30h-5zM250 60h5v30h-5z',
     body: crown(76, 46, 17) + crown(128, 42, 19) + crown(200, 42, 19) + crown(252, 46, 17),
     shade:
@@ -64,17 +65,16 @@ export const TRIP_SCENES: Record<PlaceId, Scene> = {
   },
   // A giant that fell long ago, and hasn't stopped growing leaves.
   oak: {
+    grain: 'wood',
     back: fir(26, 86, 30) + fir(44, 86, 22) + fir(292, 86, 32) + fir(306, 86, 24),
-    body:
-      'M52 88c-4-18 2-34 14-38 40 8 92 8 136 0l34-22 5 5-22 24 40-6 1 6-42 13c-40 14-100 14-150 14z' +
-      crown(226, 28, 13) +
-      crown(262, 50, 12) +
-      crown(182, 40, 11),
+    body: 'M52 88c-4-18 2-34 14-38 40 8 92 8 136 0l34-22 5 5-22 24 40-6 1 6-42 13c-40 14-100 14-150 14z',
     shade:
       'M66 50c-12 8-14 24-10 38h20c40 0 100 0 142-14 6-8-2-8-10-6-50 12-100 12-132 6-6-8-10-16-10-24z',
     stone: dot(65, 69, 17.5),
     tints: [
-      ['#7f9a4e', crown(228, 25, 8) + crown(264, 47, 7) + crown(183, 37, 6)],
+      ['#2f4a35', crown(228, 30, 13) + crown(264, 52, 12) + crown(184, 42, 11)],
+      ['#4f7440', crown(226, 28, 11) + crown(262, 50, 10) + crown(182, 40, 9)],
+      ['#7f9a4e', crown(224, 25, 6) + crown(260, 47, 5) + crown(180, 37, 5)],
       ['#8a6a44', dot(65, 69, 14)],
     ],
     rim:
@@ -87,6 +87,7 @@ export const TRIP_SCENES: Record<PlaceId, Scene> = {
   },
   // Steep green hills, close together, with something to say.
   hills: {
+    grain: 'turf',
     back: 'M-20 86q46-66 92-62t62 62zM186 86q30-62 74-60t84 60z',
     body: 'M20 88q46-58 84-54t66 54zM150 88q34-70 72-66t74 66z',
     shade: 'M104 34q38 2 66 54h-40q6-32-26-54zM222 22q38 4 74 66h-46q8-40-28-66z',
@@ -111,6 +112,7 @@ export const TRIP_SCENES: Record<PlaceId, Scene> = {
   },
   // A ditch full of kettles, and the tinker's cart beside it.
   ditch: {
+    grain: 'wood',
     back: fir(20, 86, 28) + fir(36, 86, 20) + fir(300, 86, 26),
     body: 'M176 66V44q30-22 62 0v22zM176 66h64v8h-64zM60 88q10-26 34-20 8-14 26-8 18-4 22 12 12 4 14 16z',
     shade: 'M212 34q16 2 26 10v22h-16V44q-2-6-10-10zM126 60q14 2 16 12 12 4 14 16h-26q4-16-4-28z',
@@ -160,6 +162,7 @@ export const TRIP_SCENES: Record<PlaceId, Scene> = {
   },
   // Stalls with striped roofs that weren't there yesterday, under a string of lanterns.
   market: {
+    grain: 'wood',
     back: 'M14 86V58l20-12 20 12v28zM266 86V58l20-12 20 12v28z',
     body: 'M64 88V60h4v28zM112 88V60h4v28zM134 88V54h4v34zM190 88V54h4v34zM210 88V60h4v28zM258 88V60h4v28zM64 74h52v14H64zM134 72h60v16h-60zM210 74h52v14h-52z',
     shade: 'M64 78h52v10H64zM134 77h60v11h-60zM210 78h52v10h-52z',
@@ -184,6 +187,7 @@ export const TRIP_SCENES: Record<PlaceId, Scene> = {
   },
   // A door down into the cold, with candles all the way to the step.
   cellar: {
+    grain: 'turf',
     back: 'M-20 86q90-60 170-56t190 56z',
     body: 'M104 88q0-50 56-50t56 50z',
     shade: 'M160 38q56 0 56 50h-34q4-34-22-50z',
@@ -198,6 +202,7 @@ export const TRIP_SCENES: Record<PlaceId, Scene> = {
   },
   // A rock in the sea, with a cottage and rather a lot of candles.
   isle: {
+    grain: 'turf',
     back: 'M20 80q14-12 30 0zM274 80q12-10 26 0z',
     body: 'M82 90q12-18 40-20 40-10 76 2 28 2 42 18z',
     shade: 'M198 72q28 2 42 18h-60q24-4 18-18zM144 50h40v24h-40z',
@@ -210,13 +215,15 @@ export const TRIP_SCENES: Record<PlaceId, Scene> = {
       ['#8a5a3a', 'M250 88h36l-6 8h-24z'],
     ],
     rim: 'M88 86q12-14 34-15M140 51l22-20M20 97h30M96 98h40M200 97h34M290 98h26M150 56h6M150 66h5',
-    lines: 'M268 88V66M268 67l12 14h-12M180 26q-6-6 0-11t0-9',
+    smoke: 'M180 26q-6-6 0-11t0-9',
+    lines: 'M268 88V66M268 67l12 14h-12',
     light:
       'M154 74V62a5 5 0 0 1 10 0v12zM174 58h6v7h-6z' +
       ISLE_CANDLES.map((each) => flame(...each)).join(''),
   },
   // Still water with reeds, a heron, and more stars than there should be.
   pond: {
+    grain: 'turf',
     back: crown(36, 66, 14) + crown(286, 64, 16),
     body: 'M-10 88q30-10 60-8t40 8zM232 88q14-10 44-10t60 10z',
     pale: 'M50 88q110-9 220 0-14 10-110 10T50 88z',
@@ -237,6 +244,7 @@ export const TRIP_SCENES: Record<PlaceId, Scene> = {
   },
   // A well with the wrong stars in it, and some of them on their way up.
   well: {
+    grain: 'slate',
     back: fir(30, 86, 30) + fir(50, 86, 22) + fir(274, 86, 26) + fir(294, 86, 34),
     body: 'M126 88V66h68v22zM130 66V34h5v32zM185 66V34h5v32zM120 38l40-22 40 22v4h-80z',
     shade: 'M160 16l40 22v4h-24zM174 66h20v22h-20zM187 34h3v32h-3z',
@@ -266,6 +274,7 @@ export const TRIP_SCENES: Record<PlaceId, Scene> = {
   },
   // Twelve tall windows. Somebody has left a lamp on at the ninth desk.
   scriptorium: {
+    grain: 'slate',
     back: 'M250 86V20l12-18 12 18v66z',
     body: 'M50 88V46h200v42zM40 48l18-24h184l18 24z',
     shade: 'M58 24h184l18 24H40l3-4h200zM238 48h12v40h-12zM266 10l8 10v66h-8z',
@@ -286,6 +295,7 @@ export const TRIP_SCENES: Record<PlaceId, Scene> = {
   },
   // Built out of its own books, as far as anybody can tell.
   library: {
+    grain: 'brick',
     back: 'M40 86V50h34v36zM246 86V46h36v40z',
     body: 'M104 88V38h112v50zM96 40l64-32 64 32z',
     shade: 'M160 8l64 32h-26zM196 40h20v48h-20z',
@@ -303,6 +313,7 @@ export const TRIP_SCENES: Record<PlaceId, Scene> = {
   },
   // Beds in rows, each with a label, and a glasshouse at the end.
   garden: {
+    grain: 'turf',
     back: crown(30, 66, 14) + fir(296, 86, 30),
     body: 'M52 90l6-8h54l-4 8zM122 90l4-8h48l2 8zM190 90l-4-8h50l6 8z',
     stone: 'M180 80V44q34-34 68 0v36zM50 88h60v3H50zM120 88h58v3h-58zM188 88h56v3h-56z',

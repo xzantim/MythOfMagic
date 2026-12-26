@@ -98,7 +98,13 @@ const PLACES: Record<Tab, Place> = {
 
 /** A fir tree that stands at a point, for the woods on the hills. */
 const fir = (x: number, y: number, size: number): string =>
-  `M${x} ${y - size}l${size * 0.28} ${size}h${-size * 0.56}z`;
+  // Three layers of branches, each wider than the one above.
+  [0.1, 0.38, 0.66]
+    .map(
+      (from, layer) =>
+        `M${x} ${(y - size * (1 - from)).toFixed(1)}l${(size * (0.13 + layer * 0.06)).toFixed(1)} ${(size * 0.36).toFixed(1)}h${(-size * (0.26 + layer * 0.12)).toFixed(1)}z`,
+    )
+    .join('') + `M${x - 0.4} ${y - size}h.8l.6 ${size}h-2z`;
 
 /** Groups of firs on the hills to the left and right, which only a wide screen shows. */
 const WOODS = [-640, -470, -330, -205, -90, 20, 330, 470, 560, 690, 800, 930]
@@ -108,6 +114,14 @@ const WOODS = [-640, -470, -330, -205, -90, 20, 330, 470, 560, 690, 800, 930]
     ),
   )
   .join('');
+
+/** Blades of grass on the nearest hill, each a little different from the last. */
+const GRASS = Array.from({ length: 300 }, (_, index) => {
+  const x = -690 + index * 6 + ((index * 7) % 5);
+  const high = 4.5 + ((index * 5) % 4);
+  const lean = ((index * 3) % 7) - 3;
+  return `M${x} 58q${lean / 4}-${high / 2} ${lean}-${high} 0 ${high / 2} ${1 - lean} ${high}z`;
+}).join('');
 
 /** The colour of a tab. The whole page takes some of it. */
 export const placeColour = (tab: Tab): string => PLACES[tab].colour;
@@ -191,6 +205,18 @@ export const placeColour = (tab: Tab): string => PLACES[tab].colour;
         display: none;
       }
     }
+    /* The moon is on the upper left, so a thin edge of everything catches its light. */
+    .edge {
+      fill: color-mix(in srgb, var(--place) 55%, #fff0cc);
+      opacity: 0.7;
+    }
+    .cloud {
+      fill: color-mix(in srgb, var(--place) 40%, #e9e4f2);
+      opacity: 0.12;
+    }
+    .pool {
+      fill: url(#place-pool);
+    }
     .near {
       fill: color-mix(in srgb, var(--place) 9%, #0a131c);
     }
@@ -247,9 +273,17 @@ export const placeColour = (tab: Tab): string => PLACES[tab].colour;
           <stop offset="0" stop-color="#fff" />
           <stop offset="1" stop-color="#fff" stop-opacity="0" />
         </linearGradient>
+        <radialGradient id="place-pool">
+          <stop offset="0" stop-color="#ffc261" stop-opacity="0.5" />
+          <stop offset="1" stop-color="#ffc261" stop-opacity="0" />
+        </radialGradient>
       </defs>
       <path class="falling" d="M250 24L298 0" />
       <path class="moon" d="M290 2a13 13 0 1 0 13 20 15 15 0 0 1-13-20z" />
+      <path
+        class="cloud"
+        d="M-840 14q90-9 190-3t150 0q-70 8-170 5t-170-2zM-420 24q80-8 170-3t160-1q-90 9-170 6t-160-2zM30 12q70-8 150-3t140 1q-60 7-140 4t-150-2zM120 21q60-5 110-2t90 1q-50 5-100 3t-100-2zM470 18q100-9 190-3t160 0q-80 8-180 5t-170-2zM900 26q80-7 160-3t140 0q-70 7-150 5t-150-2z"
+      />
       <path
         class="furthest"
         d="M-900 66V34l60-14 50 12 80-22 70 24 60-10 90 16 70-22 60 14 80-20 70 26 60-12 50 10 60-22 60 16 70-24 60 22 90-14 60 18 80-24 70 20 60-14 90 20 70-18 80 14v30z"
@@ -263,6 +297,8 @@ export const placeColour = (tab: Tab): string => PLACES[tab].colour;
       <!-- A list with one place in it: a new tab makes a new group, which starts the animation. -->
       @for (each of [place()]; track each) {
         <g>
+          <ellipse class="pool" cx="214" cy="57" rx="62" ry="13" />
+          <path class="edge" transform="translate(-0.7 -0.6)" [attr.d]="each.shape" />
           <path class="near" [attr.d]="each.shape" />
           <path class="lines" [attr.d]="each.lines" />
           <path class="light" [attr.d]="each.light" />
@@ -272,12 +308,14 @@ export const placeColour = (tab: Tab): string => PLACES[tab].colour;
         class="near"
         d="M-900 70V57c120-6 240-6 360-2s220 4 340 0 240-1 400-1 240 3 360 1 240-5 360-1 240 3 380-1v17z"
       />
+      <path class="near" [attr.d]="grass" />
     </svg>
   `,
   host: { '[style.--place]': 'place().colour' },
 })
 export class PlaceScene {
   protected readonly woods = WOODS;
+  protected readonly grass = GRASS;
   readonly tab = input.required<Tab>();
   protected readonly place = computed(() => PLACES[this.tab()]);
 }

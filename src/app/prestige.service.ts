@@ -33,6 +33,7 @@ import { Decoration } from './valley.data';
 import { ValleyService } from './valley.service';
 import { PerkService } from './perk.service';
 import { PotionService } from './potion.service';
+import { MOST_PLACES, POTION_PLACES } from './potions.data';
 import { QuestService } from './quest.service';
 import { WAX_FACTOR } from './perks.data';
 import { SKILLS, xpForLevel } from './game.data';
@@ -481,10 +482,14 @@ export class PrestigeService {
       })),
     ],
   );
+  /** How many potions of each kind can work at once. */
+  readonly potionPlaces = computed(() =>
+    this.path() === 'alchemist' ? MOST_PLACES : POTION_PLACES,
+  );
   readonly effectSources = computed(() => {
     const others = this.sourcesButPotions();
     const strength = combineEffects(others.map(({ effects }) => effects)).potions;
-    return [...others, ...this.potions.effectSources(strength, this.path() === 'alchemist')];
+    return [...others, ...this.potions.effectSources(strength)];
   });
   /** All of those multiplied together. */
   readonly effects = computed(() =>

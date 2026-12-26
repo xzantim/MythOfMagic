@@ -12,6 +12,8 @@ export type PerkId =
   | 'heirloom'
   | 'oldHand'
   | 'goodCorks'
+  | 'slowSimmer'
+  | 'fineFilter'
   | 'doubleMeaning';
 
 /** Something to learn with wisdom. A perk changes a rule of the game, and stays for ever. */
@@ -47,6 +49,10 @@ export const SECOND_FAMILIAR_SHARE = 0.5;
 
 /** How much longer a potion works with Good corks. */
 export const CORK_FACTOR = 2;
+/** The share of the bottles that concentrating still takes with Slow simmer. */
+export const SIMMER_SHARE = 0.7;
+/** The share that Fine filter takes off the drawbacks of a concentrated potion. */
+export const FILTER_SOFTENING = 0.5;
 /** On how many items the same word works, without and with Double meaning. */
 export const WORD_USES = 1;
 export const MORE_WORD_USES = 2;
@@ -94,6 +100,13 @@ export const PERKS: Perk[] = [
     cost: 5,
   },
   {
+    id: 'slowSimmer',
+    name: 'Slow simmer',
+    picture: 'tincture4',
+    description: 'Concentrating a potion takes about 30% fewer bottles',
+    cost: 5,
+  },
+  {
     id: 'slowWax',
     name: 'Slow wax',
     picture: 'lantern',
@@ -105,6 +118,14 @@ export const PERKS: Perk[] = [
     name: 'Side work',
     picture: 'tools5',
     description: 'Your second task runs at full speed instead of half',
+    cost: 7,
+  },
+  {
+    id: 'fineFilter',
+    name: 'Fine filter',
+    picture: 'oil5',
+    description:
+      'The drawbacks of concentrated potions are smaller, by half of what they start at. A high Alchemy level can take away the rest',
     cost: 7,
   },
   {

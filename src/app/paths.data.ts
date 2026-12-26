@@ -213,7 +213,7 @@ export const PATHS: Path[] = [
     id: 'alchemist',
     name: 'Alchemist',
     description: 'Potions are 25% stronger. Refining makes 25% less essence.',
-    rule: 'Every potion has two uses, and one bottle gives you both at once.',
+    rule: 'Two tonics, two oils and two tinctures can work at the same time.',
     effects: { potions: 1.25, refining: 0.75 },
     turns: [
       {

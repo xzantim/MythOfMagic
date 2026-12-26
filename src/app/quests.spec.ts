@@ -23,7 +23,7 @@ import { GuildService } from './guild.service';
 import { GUILDS, MOST_PART_RANKS, PACES, PARTS } from './guilds.data';
 import { MomentService } from './moment.service';
 import { PictureId, partsOf, pictureOf } from './pictures.data';
-import { POTIONS, POTION_USES } from './potions.data';
+import { POTIONS } from './potions.data';
 import { countOf, PrestigeService } from './prestige.service';
 import { QUEST_TEXTS } from './quest-texts.data';
 import { QuestBoard } from './quest-board';
@@ -173,8 +173,7 @@ describe('Quests', () => {
       },
       drink: () => {
         const potion = POTIONS.find(({ id }) => game.amounts()[id] >= 1)!;
-        const use = POTION_USES.find(({ family }) => family === potion.family.id)!;
-        game.usePotion(potion, use);
+        game.usePotion(potion);
         // The effect wears off, so that there's room for the next.
         vi.advanceTimersByTime(1_000);
       },

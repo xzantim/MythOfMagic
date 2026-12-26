@@ -11,7 +11,7 @@ const USES: Record<FamilyId, TierNotes> = {
       'You need cloth to make robes, hoods, boots and other clothes, to build towers, to make your herb loft bigger and for some research.',
     essence: 'Channel it for mana, spend it on enchantments and research, or carve it into runes.',
     potion:
-      'Drink it to gain more skill XP, or to gather more materials, for a while. Use it under Potions on the Magic tab. You can also give it to a familiar to make a trip shorter. Some research needs it too.',
+      'Drink it for its bonuses, which last a while. Each tonic helps with different things. Use it under Potions on the Magic tab. You can concentrate it on the Processing tab to make it stronger, or give it to a familiar to make a trip shorter. Some research needs it too.',
     rune: 'Combine plant, wood and metal runes to write words on your items, which give them more bonuses. Put them in a row to cast spells on the Magic tab. You also need them to make talismans.',
   },
   wood: {
@@ -23,7 +23,7 @@ const USES: Record<FamilyId, TierNotes> = {
     essence:
       'Spend it on enchantments and research, carve it into runes, or use it to ward your stores.',
     potion:
-      'Put it on your tools to work faster, or in your lamps for more mana, for a while. Use it under Potions on the Magic tab. It can light a dig for you too, and you need it to make masks.',
+      'Put it on your tools or in your lamps for its bonuses, which last a while. Each oil helps with different things. Use it under Potions on the Magic tab. You can concentrate it on the Processing tab to make it stronger. It can light a dig for you too, and you need it to make masks.',
     rune: 'Combine plant, wood and metal runes to write words on your items, which give them more bonuses. Put them in a row to cast spells on the Magic tab. Some research needs them too.',
   },
   metals: {
@@ -34,7 +34,7 @@ const USES: Record<FamilyId, TierNotes> = {
       'You need bars for camps, mines and towers, for staffs, tools, jewellery, boots and greaves, to make your ore vault bigger and for some research.',
     essence: 'Spend it on enchantments and research, or carve it into runes.',
     potion:
-      'Put it on the workbench to make more of everything, or on the walls to make your buildings produce more, for a while. Use it under Potions on the Magic tab. Some research needs it too.',
+      'Brush it on the workbench or the walls for its bonuses, which last a while. Each tincture helps with different things. Use it under Potions on the Magic tab. You can concentrate it on the Processing tab to make it stronger. Some research needs it too.',
     rune: 'Combine plant, wood and metal runes to write words on your items, which give them more bonuses. Put them in a row to cast spells on the Magic tab. Some research needs them too.',
   },
 };

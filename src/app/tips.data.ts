@@ -28,6 +28,7 @@ import type { GuildService } from './guild.service';
 import { GUILDS_LEVEL } from './guilds.data';
 import { LEVELS_PER_WISDOM } from './perks.data';
 import type { PerkService } from './perk.service';
+import { CONCENTRATIONS, POTIONS, stepLevel } from './potions.data';
 import { SEALS, SEALS_FOR } from './prestige.data';
 import type { PrestigeService } from './prestige.service';
 import { CANDLE_SECONDS, RITUAL_SECONDS } from './rituals.data';
@@ -740,7 +741,7 @@ const BREWING: Guide = {
           id: 'brewing.potions',
           title: 'Potions',
           text: () => [
-            'Potions give you a bonus for a while. Once you’ve brewed one, you use it under Potions on the Magic tab.',
+            'Potions give you a bonus for a while, and each one helps with something different. Once you’ve brewed one, you use it under Potions on the Magic tab.',
             `You brew them from materials that you can gather from level ${levelOf('gather.berry1')} on.`,
           ],
           target: () => 'area.brew',
@@ -757,6 +758,71 @@ const BREWING: Guide = {
             'You need runes to write words on your equipment, and to cast spells on the Magic tab. Later, some of the circles take them too.',
           ],
           target: () => 'area.carve',
+        },
+      ],
+    },
+  ],
+};
+
+// --- Potions, and making them stronger ----------------------------------------------------------
+
+/** The weakest potion of the kind that the player is looking at. */
+const firstPotion = (view: ViewState) => POTIONS.find(({ family }) => family.id === view.family())!;
+/** The first step that gives a potion a drawback. */
+const RISKY = CONCENTRATIONS.find(({ drawbacks }) => drawbacks.length > 0)!;
+
+const POTION_GUIDE: Guide = {
+  id: 'potions',
+  isHere: (view) =>
+    (view.activeTab() === 'Processing' && view.processingArea() === 'concentrate') ||
+    (view.activeTab() === 'Magic' && view.magicArea() === 'potions'),
+  // Concentrating came later than potions, so even experienced players may not know it.
+  isKnown: () => false,
+  groups: [
+    {
+      isHere: ({ view }) => view.activeTab() === 'Processing',
+      tips: [
+        {
+          id: 'potions.concentrate',
+          title: 'Stronger potions',
+          text: () => [
+            'Here you boil several bottles of a potion down into one that’s stronger. These buttons choose how strong.',
+            'Every step up costs more, and needs a higher Alchemy level.',
+          ],
+          target: () => 'steps',
+        },
+        {
+          id: 'potions.tiers',
+          title: 'Low tiers stay useful',
+          text: () => [
+            'A potion of a low tier does one thing, and does it well. Higher tiers do several things at once, but each of them less strongly.',
+            'So an old recipe that’s been concentrated can be better for a job than your newest one.',
+          ],
+          target: ({ view }) => `boil.${firstPotion(view).id}`,
+        },
+        {
+          id: 'potions.drawbacks',
+          title: 'Drawbacks',
+          text: () => [
+            `From ${RISKY.name} on, a potion also makes something worse. You can see it in red on the card.`,
+            'Every Alchemy level above the one it needs makes that a little smaller. The perk Fine filter takes off a lot at once.',
+          ],
+          target: ({ view }) => `boil.${firstPotion(view).id}`,
+          when: ({ view }) => Number(view.step()) >= RISKY.step,
+        },
+      ],
+    },
+    {
+      isHere: ({ view }) => view.activeTab() === 'Magic',
+      tips: [
+        {
+          id: 'potions.use',
+          title: 'What’s working now',
+          text: () => [
+            'One tonic, one oil and one tincture can work at the same time. Each potion helps with something different, so choose the ones that fit what you’re doing.',
+            `From Alchemy level ${stepLevel(POTIONS[0], 1)} on, you can make them stronger under Concentrate on the Processing tab.`,
+          ],
+          target: () => 'potions-working',
         },
       ],
     },
@@ -869,4 +935,13 @@ const CHARACTER: Guide = {
   ],
 };
 
-export const GUIDES: Guide[] = [ARCHAEOLOGY, EQUIPMENT, GUILDS, BREWING, MASTERY, STORY, CHARACTER];
+export const GUIDES: Guide[] = [
+  ARCHAEOLOGY,
+  EQUIPMENT,
+  GUILDS,
+  BREWING,
+  POTION_GUIDE,
+  MASTERY,
+  STORY,
+  CHARACTER,
+];

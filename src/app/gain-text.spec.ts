@@ -41,11 +41,11 @@ describe('Seeing what something is for before you have it', () => {
 
   it('should say how strong a potion is, and which words a rune can write', async () => {
     const oil = await read('oil1');
-    expect(oil).toContain('+5% task speed (on your tools)');
-    expect(oil).toContain('+14% mana from Magic, herbs and essence (in your lamps)');
+    expect(oil).toContain('+5.5% task speed');
+    expect(oil).toContain('Strong at 11, Potent at 26');
     expect(oil).toContain('see into 4 tiles');
-    expect(await read('tonic1')).toContain('+6.5% skill XP');
-    expect(await read('tincture1')).toContain('+14% building output');
+    expect(await read('tonic1')).toContain('+7.5% skill XP');
+    expect(await read('tincture1')).toContain('+10% goods processed');
     expect(await read('woodRune1')).toContain('Wend: +5% task speed, +1% storage');
   });
 

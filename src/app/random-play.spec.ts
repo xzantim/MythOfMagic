@@ -25,7 +25,8 @@ import { MomentService } from './moment.service';
 import { PATHS } from './paths.data';
 import { PerkService } from './perk.service';
 import { PERKS } from './perks.data';
-import { POTIONS, POTION_USES } from './potions.data';
+import { PotionService } from './potion.service';
+import { CONCENTRATIONS, MOST_BOTTLES, POTIONS } from './potions.data';
 import { PrestigeService } from './prestige.service';
 import { QuestPlanner } from './quest-planner.service';
 import { QuestService } from './quest.service';
@@ -254,9 +255,12 @@ describe('Random play', () => {
         () => game.expand(pick(STORES)),
         () => game.wardStores(),
         () => {
-          const potion = pick(POTIONS);
-          const uses = POTION_USES.filter(({ family }) => family === potion.family.id);
-          return game.usePotion(potion, pick(uses), pick([1, Infinity]));
+          const { step } = pick(CONCENTRATIONS);
+          return game.usePotion(pick(POTIONS), step, pick([1, Infinity]));
+        },
+        () => {
+          const { step } = pick(CONCENTRATIONS);
+          game.concentrate(pick(POTIONS), step, pick([1, Infinity]));
         },
         () => game.catchWisp(),
         () => moments.waiting() && game.chooseMoment(random() < 0.5 ? 0 : 1),
@@ -362,6 +366,9 @@ describe('Random play', () => {
         const check = (isRight: boolean, what: string) => isRight || wrong.push(what);
         for (const [id, amount] of Object.entries(game.amounts())) {
           check(Number.isFinite(amount) && amount > -1e-6, `${id} is ${amount}`);
+        }
+        for (const [key, count] of Object.entries(TestBed.inject(PotionService).bottles())) {
+          check(count >= 1 && count <= MOST_BOTTLES, `${count} bottles of ${key}`);
         }
         // Nothing brings more than fits. What was over the cap already may stay, but it can't grow.
         const capsNow = game.caps();

@@ -8,7 +8,7 @@ import { SKILLS, SkillId, TaskId, xpForLevel } from './game.data';
 import { GameService } from './game.service';
 import { MomentService } from './moment.service';
 import { PerkService } from './perk.service';
-import { POTIONS, POTION_USES } from './potions.data';
+import { POTIONS } from './potions.data';
 import { PotionService } from './potion.service';
 import { SEALS, SEALS_FOR } from './prestige.data';
 import { PrestigeService } from './prestige.service';
@@ -53,9 +53,9 @@ describe('Seals and side tasks', () => {
   function brew(): void {
     const potion = POTIONS.find(({ id }) => id === 'tonic1')!;
     game.amounts.update((amounts) => ({ ...amounts, tonic1: 1 }));
-    game.usePotion(potion, POTION_USES[0]);
+    game.usePotion(potion);
   }
-  const potionLeft = () => TestBed.inject(PotionService).secondsLeft().plants!;
+  const potionLeft = () => TestBed.inject(PotionService).secondsLeft()['tonic1.0'];
 
   it('should give every seal a rule of its own', () => {
     expect(new Set(Object.values(SEALS_FOR)).size).toBe(SEALS.length);
@@ -149,7 +149,7 @@ describe('Seals and side tasks', () => {
     prestige.seals.set(5);
     prestige.rewrites.set(5);
     brew();
-    TestBed.inject(PotionService).secondsLeft.set({ plants: 0.001 });
+    TestBed.inject(PotionService).secondsLeft.set({ 'tonic1.0': 0.001 });
     prestige.perform(RITUALS[0]);
     const pass = vi.spyOn(prestige, 'pass');
     vi.setSystemTime(Date.now() + 3_600_000);

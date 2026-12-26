@@ -7,7 +7,11 @@ import { Tab } from './tab-icon';
 import { TUTORIAL } from './tutorial.data';
 
 export type MagicArea = 'actions' | 'upgrades' | 'potions' | 'spells';
-export type ProcessingArea = 'process' | 'refine' | 'brew' | 'carve';
+export type ProcessingArea = 'process' | 'refine' | 'brew' | 'concentrate' | 'carve';
+/** Which bottles the Potions screen shows. */
+export type PotionKind = FamilyId | 'all';
+/** How far the player wants to concentrate a potion: a step of potions.data.ts. */
+export type StepChoice = '1' | '2' | '3' | '4' | '5';
 export type ExploreArea = 'dig' | 'trips' | 'quests' | 'guilds' | 'dreams' | 'festival';
 export type GatherArea = 'gather' | 'garden';
 export type CharacterArea = 'you' | 'book';
@@ -50,6 +54,7 @@ export const GUIDE_NAMES = {
   archaeology: 'Archaeology',
   guilds: 'Guilds',
   brewing: 'Alchemy and runes',
+  potions: 'Potions and concentrating',
   mastery: 'Mastery',
   story: 'Story',
   character: 'Character',
@@ -93,8 +98,16 @@ export class ViewState {
     'process',
     'refine',
     'brew',
+    'concentrate',
     'carve',
   ]);
+  readonly potionKind = this.remember<PotionKind>('potionKind', [
+    'all',
+    'plants',
+    'wood',
+    'metals',
+  ]);
+  readonly step = this.remember<StepChoice>('step', ['1', '2', '3', '4', '5']);
   readonly exploreArea = this.remember<ExploreArea>('exploreArea', [
     'dig',
     'trips',
@@ -205,6 +218,7 @@ export class ViewState {
     equipment: this.remember('guide.equipment', ['new', 'on', 'off']),
     guilds: this.remember('guide.guilds', ['new', 'on', 'off']),
     brewing: this.remember('guide.brewing', ['new', 'on', 'off']),
+    potions: this.remember('guide.potions', ['new', 'on', 'off']),
     mastery: this.remember('guide.mastery', ['new', 'on', 'off']),
     story: this.remember('guide.story', ['new', 'on', 'off']),
     character: this.remember('guide.character', ['new', 'on', 'off']),
@@ -274,6 +288,10 @@ export class ViewState {
         break;
       case 'brewing':
         this.processingArea.set('brew');
+        this.activeTab.set('Processing');
+        break;
+      case 'potions':
+        this.processingArea.set('concentrate');
         this.activeTab.set('Processing');
         break;
       case 'mastery':

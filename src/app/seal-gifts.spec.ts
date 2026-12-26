@@ -12,7 +12,7 @@ import { Lodge } from './lodge';
 import { MomentumService } from './momentum.service';
 import { PATHS } from './paths.data';
 import { PotionService } from './potion.service';
-import { POTIONS, POTION_USES } from './potions.data';
+import { POTIONS } from './potions.data';
 import { SEALS } from './prestige.data';
 import { LODGE_OFFERS } from './lodge-things.data';
 import { PrestigeService } from './prestige.service';
@@ -238,21 +238,20 @@ describe('Gifts from the seals', () => {
 
     it('Tight stoppers', () => {
       const potions = TestBed.inject(PotionService);
-      const use = POTION_USES[0];
-      const potion = POTIONS.find(({ family }) => family.id === use.family)!;
+      const potion = POTIONS[0];
       const passAway = () => {
-        potions.drink(potion, use, 6);
-        const before = potions.secondsLeft()[use.family]!;
+        potions.drink(potion, 0, 6);
+        const before = potions.timeLeft(potion, 0);
         vi.setSystemTime(Date.now() + 1800_000);
         vi.advanceTimersByTime(1000);
-        return before - (potions.secondsLeft()[use.family] ?? 0);
+        return before - potions.timeLeft(potion, 0);
       };
       expect(passAway()).toBeGreaterThan(1800);
       give('stoppers');
       expect(passAway()).toBeLessThan(2);
-      const left = potions.secondsLeft()[use.family]!;
+      const left = potions.timeLeft(potion, 0);
       seconds(60);
-      expect(left - potions.secondsLeft()[use.family]!).toBeCloseTo(60, 0);
+      expect(left - potions.timeLeft(potion, 0)).toBeCloseTo(60, 0);
     });
 
     it('Plaited wicks', () => {

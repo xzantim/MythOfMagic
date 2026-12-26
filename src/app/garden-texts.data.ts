@@ -256,7 +256,7 @@ export const PLANT_TEXTS: Record<PlantId, PlantTexts> = {
   foxglove: texts(
     'spire',
     '#d275b5',
-    'A tall purple flower that bees love. It’s poisonous, though doctors make a heart medicine from it.',
+    'A tall pink flower that bees love. It’s poisonous, though doctors make a heart medicine from it.',
   ),
   thistle: texts(
     'thistle',
@@ -392,7 +392,7 @@ export const PLANT_TEXTS: Record<PlantId, PlantTexts> = {
   dreamflower: texts(
     'lily',
     '#e49be0',
-    'If you fall asleep beside it, you dream about whatever you’ve been trying to work out, and you wake up with the answer.',
+    'Anyone who falls asleep beside it dreams about whatever they’ve been trying to work out, and wakes up with the answer.',
     'Plant a sleepyhead beside a flower that watches the sky.',
   ),
   quicksilver: texts(

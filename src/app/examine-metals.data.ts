@@ -105,7 +105,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   // Banite, dreamsilver
   notes(
     'A bitter red ore that soaks up curses. Miners wear gloves for it, and never speak anybody’s name while they’re digging.',
-    'A pale silver that you can only see just before you fall asleep. The miners take turns to doze beside the seam and point.',
+    'A pale violet silver that you can only see just before you fall asleep. The miners take turns to doze beside the seam and point.',
     'Bars that swallow bad luck. People used to bury one under the doorstep of a new house.',
     'A murky essence that whispers in the night. It’s best to keep it on a shelf of its own.',
     'Brush it round a door or a window, and no curse can get past it.',
@@ -199,7 +199,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'Bars of a warm, deep gold. When you put them on a table, the whole room looks grander.',
     'It gathers all the light in the room and gives it back brighter.',
     'A workshop that’s been treated with this seems to bring out the best in everyone who works there.',
-    'An empty throne. It was carved into the seat of every new king, as a reminder that he wouldn’t sit there for ever.',
+    'An empty throne. It was carved into the seat of every new king, as a reminder that he wouldn’t always sit there.',
   ),
   // Aurorite, dawnsteel
   notes(

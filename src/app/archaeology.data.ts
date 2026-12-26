@@ -329,7 +329,7 @@ export const RUINS: Ruin[] = [
     name: 'The weavers’ hall',
     earth: '#74477c',
     description:
-      'The roof came down in one piece six hundred years ago, and everything under it is still in its place.',
+      'The roof broke in two and fell in six hundred years ago. Everything under it is still in its place.',
     level: 35,
     leads: 5,
     blueprint: 'mantle',

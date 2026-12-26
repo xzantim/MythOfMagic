@@ -520,7 +520,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'It holds water again. You’ve learned something too, I think. I talk a lot while I’m working, and you were listening.',
   },
   kettle3: {
-    ask: 'I dropped my best kettle in Tinker’s ditch, and I’m too embarrassed to go back for it. Could you send one of your familiars there? I need metal bars to mend it. And would you improve some of your own things while we wait?',
+    ask: 'I dropped my best kettle in the tinker’s ditch, and I’m too embarrassed to go back for it. Could you send one of your familiars there? I need metal bars to mend it. And would you improve some of your own things while we wait?',
     thanks:
       'That’s the one! I’ve taught your familiar how to solder. It’s very good at it, and it can reach places that I can’t.',
   },
@@ -612,7 +612,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
   harvest1: {
     ask: 'We’ve been ploughing all week, and now we’re so tired that nobody gets up in the morning. Would you go out foraging early, where we can see you from our windows? Then we’ll feel bad about it and get up.',
     thanks:
-      'It worked! We were all out in the fields by seven. Old Nan’s been watching you, and she says that you leave the best part behind, down by the roots. She’ll show you how to get it out.',
+      'It worked! We were all out in the fields by seven. Old Maud’s been watching you, and she says that you leave the best part behind, down by the roots. She’ll show you how to get it out.',
   },
   harvest2: {
     ask: 'Our scarecrow blew away in the storm, and we need a new one. Could we have some cloth for his coat, and some logs to make the body? We’ll do the face ourselves.',

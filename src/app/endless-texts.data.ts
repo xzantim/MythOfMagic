@@ -281,7 +281,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
         'That was the last cow. She was in the pantry. And now we see that you’ve done our other work as well. Thank you!',
     },
     {
-      why: 'Old Nan’s got the whole village doing exercises in the square every morning. We’re so tired afterwards that we’re getting behind with our work.',
+      why: 'Old Maud’s got the whole village doing exercises in the square every morning. We’re so tired afterwards that we’re getting behind with our work.',
       thanks:
         'We’re not tired any more. We feel ten years younger! Thank you for helping us until we got used to it.',
     },

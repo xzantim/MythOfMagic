@@ -101,7 +101,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
         'Wide stripes. Hang it at a slope, so the rain has somewhere to go.',
         'Leave a gap at the low end, and put a bowl under it. When the bowl is full, thank the rain.',
       ],
-      note: 'The pattern came from some weavers, who arrived here in a dry year with their looms on their backs. “They’d worked for a woman who ordered the rain to stop,” says Osric. “She only wanted to help the harvest. But the rain was offended, and it didn’t come back to their valley for years. So we’re always polite to it here.”',
+      note: 'The pattern came from some weavers, who arrived here in a dry year with their looms on their backs. “They’d worked for a woman who ordered the rain to stop,” says Osric. “She only wanted to help the harvest. But the rain was offended, and it never came back to their valley. So we’re always polite to it here.”',
     },
     {
       title: 'In chalk, under the bridge',
@@ -338,7 +338,7 @@ export const GUILD_ANSWERS: Record<GuildId, Record<string, string>> = {
   scholars: {
     list: '“It’s the same handwriting,” says Crewe. The list of makers is on the table, next to the labels from the jackdaw’s nest. “Whoever tied a label to a child’s hat also wrote down how far each maker got. And then they scratched out the first name on the list. I think it was their own.” Crewe puts the spoon down next to the labels. “I used to want to catch them. Now I’d just like to give this back.”',
     workshop:
-      '“Flour, lamp oil, string,” says Crewe. “It’s a shopping list. I’ve told my students for forty years that a king must have woken the world, and Pell said that it was a giant. And it was somebody ordinary, who’d run out of string.” Crewe gives you a very old broom that was in the first workshop. “It isn’t a find,” says Crewe. “They left it for the next person. That’s you.”',
+      '“Flour, lamp oil, string,” says Crewe. “It’s a shopping list. I’ve told my students for forty years that a king must have woken the world, and Pell said that it was a giant. And it was somebody ordinary, who’d run out of string.” The old broom from the first workshop is leaning against the desk. Crewe picks it up and puts it in your hands. “It isn’t a find,” says Crewe. “They left it for the next person. That’s you.”',
     names:
       '“You’re telling me,” says Crewe, “that you can hear the true names of things now, and that thyme isn’t called thyme.” Crewe looks along the shelves. “I’ve labelled four thousand objects.” So you go along the shelves together. You read out the true name of each one, and Crewe writes it on the back of the label. It takes you three days.',
     keeper:

@@ -50,7 +50,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   ),
   // Wraithvines
   notes(
-    'A grey vine that grows on ruined walls. When a wall falls down, the vine stays where it was and keeps the shape of the house.',
+    'A grey vine that climbs posts and ruined walls. When a wall falls down, the vine stays where it was and keeps the shape of the house.',
     'Grey mushrooms that grow above things that lie buried. Their rings have led you to more than one ruin.',
     'A cloth so thin and light that you hardly feel it. In fog, it makes the person who wears it difficult to see.',
     'A cold grey essence. It leans towards anyone who stands close to the bottle.',

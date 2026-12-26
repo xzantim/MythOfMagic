@@ -33,6 +33,7 @@ import { QuestService } from './quest.service';
 import { RITUALS } from './rituals.data';
 import { SAVE_KEY } from './save.service';
 import { STORES } from './storage.data';
+import { StorageService } from './storage.service';
 import { SCHOOLS, STUDIES } from './studies.data';
 import { ApprenticeWorker } from './apprentice-worker.service';
 import { JOBS, SHARES } from './apprentice.data';
@@ -358,7 +359,28 @@ describe('Random play', () => {
       let totals = game.deedState().totals;
       let chapters = story.finished();
       let amounts = game.amounts();
-      let caps = game.caps();
+      const overfull: string[] = [];
+      // Nothing brings more than fits. What was over the cap already may stay, but it can't grow.
+      const checkCaps = () => {
+        const caps = game.caps();
+        const amountsNow = game.amounts();
+        for (const { id } of RESOURCES) {
+          const most = Math.max(caps[id], amounts[id]);
+          if (amountsNow[id] > most + 1e-6 * most) {
+            overfull.push(`${amountsNow[id]} of ${id} is over the cap of ${caps[id]}`);
+          }
+        }
+        // A copy, because the game changes the amounts in place while it plays through some time.
+        amounts = { ...amountsNow };
+      };
+      // A ward can end in the middle of a step, and what it made room for stays. So this looks just
+      // before any time comes off the ward too, while the caps are still the ones that counted.
+      const storage = TestBed.inject(StorageService);
+      const passStorage = storage.pass.bind(storage);
+      vi.spyOn(storage, 'pass').mockImplementation((seconds) => {
+        checkCaps();
+        passStorage(seconds);
+      });
       for (let step = 0; step < 400; step++) {
         pick(steps)();
 
@@ -370,15 +392,8 @@ describe('Random play', () => {
         for (const [key, count] of Object.entries(TestBed.inject(PotionService).bottles())) {
           check(count >= 1 && count <= MOST_BOTTLES, `${count} bottles of ${key}`);
         }
-        // Nothing brings more than fits. What was over the cap already may stay, but it can't grow.
-        const capsNow = game.caps();
-        const amountsNow = game.amounts();
-        for (const { id } of RESOURCES) {
-          const most = Math.max(caps[id], capsNow[id], amounts[id]);
-          check(amountsNow[id] <= most + 1e-6 * most, `${id} went over its cap`);
-        }
-        caps = capsNow;
-        amounts = amountsNow;
+        checkCaps();
+        wrong.push(...overfull.splice(0));
         const totalsNow = game.deedState().totals;
         for (const id of Object.keys(totals) as (keyof typeof totals)[]) {
           check(totalsNow[id] >= totals[id], `the total of ${id} went down`);

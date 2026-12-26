@@ -128,7 +128,7 @@ export const MINE_LINES: PerTier<string> = [
 ];
 
 export const TOWER_LINES: PerTier<string> = [
-  'Four floors and a great many stairs. Mana rises, so it collects in the room at the top.',
+  'A tall tower with a great many stairs. Mana rises, so it collects in the room at the top.',
   'Every stone in this tower has a rune on it, and together they draw mana out of the air.',
   'The tower catches moonlight in a silver bowl on its roof, and turns it into mana.',
   'The roof slides open at night. You collect starlight here, and keep a record of every new star.',

@@ -52,6 +52,11 @@ const SHEEP: [number, number, 1 | -1][] = [
   [152, 149, -1],
 ];
 
+/** The arms of the signpost, from the top down. */
+const ARMS = Array.from({ length: 15 }, (_, row) => row);
+const arm = (x: number, y: number, long: number): string =>
+  `M${x} ${y}h${long}l1.6 .9-1.6 .9h-${long}z`;
+
 /** The stones of the ring: how far from the left, the foot and the height. */
 const RING: [number, number, number][] = [
   [101, 112.6, 11],
@@ -169,7 +174,7 @@ export const VALLEY_DRAWINGS: Record<DecorationId, ValleyDrawing> = {
   },
   cat: {
     name: 'Somebody’s cat',
-    text: 'It isn’t yours. It has been quite clear about that, from your chair.',
+    text: 'It isn’t yours, and nobody knows whose it is. It likes to sit where you can see it.',
     place: 'meadow',
     strokes: [
       ['#00000059', 'M207 153h15l-2 2h-11z'],
@@ -234,26 +239,16 @@ export const VALLEY_DRAWINGS: Record<DecorationId, ValleyDrawing> = {
   },
   signpost: {
     name: 'A signpost with thirty arms',
-    text: 'Every arm says “Home”, and they all point at the rangers’ hut. You did mention it.',
+    text: 'Every arm says “Home”, and they all point at the rangers’ hut.',
     place: 'meadow',
     strokes: [
       ['#00000059', 'M61 131.4h12l-2 1.8h-8z'],
-      [DARK_WOOD, 'M65.8 102h2.4v30.4h-2.4z'],
-      [
-        '#b98a57',
-        [104, 108.6, 113.2, 117.8, 122.4]
-          .map(
-            (y, index) =>
-              `M${64 - (index % 2)} ${y}h${12 + (index % 3)}l2.4 1.7-2.4 1.7h-${12 + (index % 3)}z`,
-          )
-          .join(''),
-      ],
-      [
-        '#7d5733',
-        'M66 105.4h7v.8h-7zM65 110h8v.8h-8zM66 114.6h9v.8h-9zM65 119.2h7v.8h-7zM66 123.8h8v.8h-8z',
-      ],
+      [DARK_WOOD, 'M65.8 86h2.4v46.4h-2.4z'],
+      // Fifteen arms on the back of the post and fifteen on the front, which all point the same way.
+      ['#7d5733', ARMS.map((row) => arm(66.4, 88.4 + row * 2.6, 13 + (row % 3))).join('')],
+      ['#b98a57', ARMS.map((row) => arm(63 - (row % 2), 87 + row * 2.6, 11 + (row % 4))).join('')],
     ],
-    box: '54 98 36 36',
+    box: '50 84 42 50',
   },
   tree: {
     name: 'An old apple tree',
@@ -284,7 +279,7 @@ export const VALLEY_DRAWINGS: Record<DecorationId, ValleyDrawing> = {
   },
   sheep: {
     name: 'Four sheep',
-    text: 'You did these ones yourself. Linnet says the legs are nearly right.',
+    text: 'You made these sheep yourself. Linnet says the legs are nearly right.',
     place: 'meadow',
     strokes: [
       ['#00000059', SHEEP.map(([x, y]) => `M${x - 6} ${y + 3}h12l-2 1.6h-8z`).join('')],
@@ -345,7 +340,7 @@ export const VALLEY_DRAWINGS: Record<DecorationId, ValleyDrawing> = {
   },
   bridge: {
     name: 'Osric’s fifth bridge',
-    text: 'The other four fell down at night. This one has a marble in the middle, and the marble hasn’t moved.',
+    text: 'The other four fell down at night. He put a marble in the middle of this one to see if it’s level, and the marble hasn’t moved.',
     place: 'meadow',
     strokes: [
       ['#00000059', 'M212 142h44l-4 3h-36z'],
@@ -365,7 +360,7 @@ export const VALLEY_DRAWINGS: Record<DecorationId, ValleyDrawing> = {
   },
   mill: {
     name: 'The old mill',
-    text: 'It grinds for forty households again, and the ram has been told.',
+    text: 'It grinds for forty households again. The ram that lived in the ruins has had to move out.',
     place: 'meadow',
     strokes: [
       ['#00000059', 'M272 127h34l-3 3h-28z'],
@@ -394,7 +389,7 @@ export const VALLEY_DRAWINGS: Record<DecorationId, ValleyDrawing> = {
   },
   stones: {
     name: 'A ring of stones',
-    text: 'There are nine of them, and they’re where you left them. P. Holloway has checked twice.',
+    text: 'There are nine of them, one for each circle of the Waking. The runes on them glow after dark.',
     place: 'meadow',
     strokes: [
       pool(112, 121, 24),
@@ -425,7 +420,7 @@ export const VALLEY_DRAWINGS: Record<DecorationId, ValleyDrawing> = {
   },
   dome: {
     name: 'An observatory',
-    text: 'The whole roof turns. So far it has mostly been used to see whether the pub’s open.',
+    text: 'The whole roof turns. So far it has mostly been used to see whether the inn’s open.',
     place: 'behind',
     strokes: [
       ['color-mix(in srgb, var(--sky) 42%, #232338)', 'M257 66q12-20 32-25 26 4 44 25z'],

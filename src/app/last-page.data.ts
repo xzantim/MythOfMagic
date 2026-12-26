@@ -163,6 +163,14 @@ export const SHELF_PAINTING: Painting = paint(
       tilt(-24, fill('#f0b84a', 'M-8-7h1.800V4H-8z')),
       tilt(24, fill('#f0b84a', 'M6.2-7H8V4H6.200z')),
     ),
+    // Her glasses, on top of her head.
+    put(
+      266,
+      101,
+      1,
+      fill('#dfeaf2', dot(-3.4, 0, 2.4) + dot(3.4, 0, 2.4), 0.8),
+      line('#3a4a63', 0.9, `${dot(-3.4, 0, 2.4)}${dot(3.4, 0, 2.4)}M-1-.6q1-.8 2 0`),
+    ),
   ],
   { x: 122, y: 84, size: 20 },
 );

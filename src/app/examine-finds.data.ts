@@ -19,7 +19,7 @@ export const ARTEFACT_NOTES: Record<string, string> = {
   lamp: 'There are marks scratched into the bottom, one for every night that the lamp burned until morning. At first there’s about one a week. By the end she was working every night.',
   comb: 'A few long red hairs are still caught in it. Three of the teeth have broken off, and somebody has filed the edge smooth so they could go on using it.',
   hearthstone:
-    'You run your finger along the lines. She practised the second circle here, on the warm stone, before she drew it properly. It took her five attempts.',
+    'You run your finger along the lines. She practised every circle here before she drew it properly. The last one is cut deepest, because she went over it again and again.',
 
   // The drowned mill
   sack: 'There are forty thumbprints on the back, one for each household at the mill. In the middle of them there’s another one, as wide as a saucer. It can’t belong to a human being.',

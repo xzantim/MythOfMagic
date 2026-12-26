@@ -90,48 +90,55 @@ const cup = (colour: string): Strokes =>
   fade(colour, '#46536a', 'M-3-5h6c0 4-1 5-2 5h-2c-1 0-2-1-2-5z');
 
 /** The lodge, with somebody on every chair and something small beside the stove. */
-const LODGE_PAINTING: Painting = paint(
-  [
-    room(228, '#6a4632'),
-    glow('#ffb765', 282, 118, 110, 0.6, 70),
-    // The stove.
-    fill('#15161c', 'M272 0h8v84h-8z'),
-    fade('#3b4250', '#14161d', 'M252 84h48v46h-48z'),
-    fill('#565f70', 'M249 81h54v5h-54z'),
-    fill('#ff9d3f', 'M262 98h28v18h-28z'),
-    fill('#ffe08a', 'M266 116c0-8 6-7 8-14 4 6 10 7 9 14z'),
-    line('#14161d', 1.6, 'M269 98v18M276 98v18M283 98v18'),
-    fill('#14161d', 'M255 130h5v5h-5zM292 130h5v5h-5z'),
-    // The table, with all of them round it.
-    [34, 64, 94, 124, 154].map((x, n) =>
-      put(x, 122 - (n % 2) * 2, 1.15, maker({ arms: n % 2 ? 'out' : undefined, shine: 0.35 })),
-    ),
-    glow('#ffc977', 94, 92, 100, 0.5, 40),
-    put(94, 144, 1.7, table(100)),
-    [24, 52, 112, 142, 166].map((x, n) =>
-      put(x, 100, 1.1, cup(['#7f9cd0', '#c9574a', '#8fbf6a', '#d9a04a', '#b48ad0'][n])),
-    ),
-    put(82, 100, 0.95, candle()),
-    // On the floor beside the stove.
-    glow('#ffc37a', 236, 146, 60, 0.45, 20),
-    put(232, 150, 1.25, smallDream()),
-    fill('#e9eef6', oval(212, 151, 7, 2)),
-    fill('#fff', oval(212, 150.3, 5.5, 1.2)),
-    put(196, 146, 1.15, person(OLD_ONE, { arm: 'M4-26q6 4 9 9' })),
-    // The blanket.
-    put(
-      196,
-      146,
-      1.15,
-      fade(
-        '#b5564a',
-        '#7a3440',
-        'M-6-31C-11-24-13-8-12-1l6-1C-6-12-4-22 0-27 4-24 5-20 5-16l4-3C8-26 5-30 3-31z',
+const lodgePainting = (...guest: Strokes[]): Painting =>
+  paint(
+    [
+      room(228, '#6a4632'),
+      glow('#ffb765', 282, 118, 110, 0.6, 70),
+      // The stove.
+      fill('#15161c', 'M272 0h8v84h-8z'),
+      fade('#3b4250', '#14161d', 'M252 84h48v46h-48z'),
+      fill('#565f70', 'M249 81h54v5h-54z'),
+      fill('#ff9d3f', 'M262 98h28v18h-28z'),
+      fill('#ffe08a', 'M266 116c0-8 6-7 8-14 4 6 10 7 9 14z'),
+      line('#14161d', 1.6, 'M269 98v18M276 98v18M283 98v18'),
+      fill('#14161d', 'M255 130h5v5h-5zM292 130h5v5h-5z'),
+      // The table, with all of them round it.
+      [34, 64, 94, 124, 154].map((x, n) =>
+        put(x, 122 - (n % 2) * 2, 1.15, maker({ arms: n % 2 ? 'out' : undefined, shine: 0.35 })),
       ),
-      line('#e8b48a', 0.8, 'M-10-16q3 1 5 0M-11.5-8q3 1 5 0'),
+      glow('#ffc977', 94, 92, 100, 0.5, 40),
+      put(94, 144, 1.7, table(100)),
+      [24, 52, 112, 142, 166].map((x, n) =>
+        put(x, 100, 1.1, cup(['#7f9cd0', '#c9574a', '#8fbf6a', '#d9a04a', '#b48ad0'][n])),
+      ),
+      put(82, 100, 0.95, candle()),
+      // On the floor beside the stove.
+      glow('#ffc37a', 236, 146, 60, 0.45, 20),
+      put(232, 150, 1.25, smallDream()),
+      fill('#e9eef6', oval(212, 151, 7, 2)),
+      fill('#fff', oval(212, 150.3, 5.5, 1.2)),
+      guest,
+    ],
+    { x: 82, y: 78, size: 18 },
+  );
+/** The dream has the place beside the stove. */
+const STOVE_PAINTING = lodgePainting();
+/** The old maker has come in, and sits down beside it. */
+const LODGE_PAINTING = lodgePainting(
+  put(196, 146, 1.15, person(OLD_ONE, { arm: 'M4-26q6 4 9 9' })),
+  // The blanket.
+  put(
+    196,
+    146,
+    1.15,
+    fade(
+      '#b5564a',
+      '#7a3440',
+      'M-6-31C-11-24-13-8-12-1l6-1C-6-12-4-22 0-27 4-24 5-20 5-16l4-3C8-26 5-30 3-31z',
     ),
-  ],
-  { x: 82, y: 78, size: 18 },
+    line('#e8b48a', 0.8, 'M-10-16q3 1 5 0M-11.5-8q3 1 5 0'),
+  ),
 );
 
 /** Early in the morning, past the ninth valley. */
@@ -188,7 +195,7 @@ export const LAST_ENDING: { text: string; painting: Painting }[] = [
     painting: GATE_PAINTING,
   },
   {
-    text: 'You crouch down to look at it properly. It’s the oldest dream there is. The maker who first woke the world had it on their very first night, before there were any other people. They fell asleep for a minute, and dreamed that they would be alone for ever, and that nobody would ever come.',
+    text: 'You crouch down to look at it properly. It’s the oldest dream there is. The maker who first woke the world had it on their very first night, before there were any other people. They fell asleep for a minute, and dreamed that they would always be alone, and that nobody would ever come.',
     painting: GATE_PAINTING,
   },
   {
@@ -201,7 +208,7 @@ export const LAST_ENDING: { text: string; painting: Painting }[] = [
   },
   {
     text: 'So you open the gate and let it in. It follows you up the path to the lodge and stops on the doormat, because there’s somebody on every chair and all of them are looking at it. One of you gets up and gives it the place beside the stove.',
-    painting: LODGE_PAINTING,
+    painting: STOVE_PAINTING,
   },
   {
     text: 'Then the door opens again. It’s the old maker, with your blanket still round their shoulders. They’ve been asleep since the Waking. “I must have dropped off,” they say. “I didn’t have a single bad dream.” Then they see who is sitting by the stove.',

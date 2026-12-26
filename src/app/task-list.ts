@@ -23,6 +23,9 @@ import { LOOP_CHOICES, readChoice } from './queue-entries';
 import { TapGuard } from './tap-guard';
 import { ProcessingArea, ViewState } from './view-state';
 
+/** The areas that have tasks. Concentrating potions has its own component. */
+type TaskArea = 'gather' | Exclude<ProcessingArea, 'concentrate'>;
+
 /** The skill and the task cards of one area. The Gather and Processing tabs both use this. */
 @Component({
   imports: [
@@ -94,7 +97,7 @@ import { ProcessingArea, ViewState } from './view-state';
 })
 export class TaskList {
   /** Which tasks to show. The tab that uses this component says so, with [area]. */
-  readonly area = input.required<'gather' | ProcessingArea>();
+  readonly area = input.required<TaskArea>();
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
   protected readonly mastery = inject(MasteryService);
@@ -122,7 +125,7 @@ export class TaskList {
   );
   /** The skill that the open area trains. */
   protected readonly skill = computed(() => {
-    const skills: Record<'gather' | ProcessingArea, SkillId> = {
+    const skills: Record<TaskArea, SkillId> = {
       gather: this.family().skill,
       refine: 'refining',
       process: 'processing',

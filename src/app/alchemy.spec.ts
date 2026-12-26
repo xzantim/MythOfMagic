@@ -15,7 +15,7 @@ import {
 import { GameService } from './game.service';
 import { PerkService } from './perk.service';
 import { PotionService } from './potion.service';
-import { MOST_POTION_SECONDS, POTIONS, POTION_USES } from './potions.data';
+import { MOST_POTION_SECONDS, POTIONS } from './potions.data';
 import { SEALS } from './prestige.data';
 import { SAVE_KEY } from './save.service';
 import { StoryService } from './story.service';
@@ -45,7 +45,6 @@ describe('Alchemy and Runecrafting', () => {
   const word = (id: string) => WORDS.find((each) => each.id === id)!;
   const tonic = POTIONS.find(({ id }) => id === 'tonic1')!;
   const strongTonic = POTIONS.find(({ id }) => id === 'tonic2')!;
-  const [mind, fingers] = POTION_USES;
 
   beforeEach(() => {
     localStorage.clear();
@@ -97,51 +96,48 @@ describe('Alchemy and Runecrafting', () => {
   it('should use a potion for ten minutes a bottle, and then stop helping', () => {
     giveEverything(5);
     const { xp } = game.multipliers();
-    game.usePotion(tonic, mind, 2);
+    game.usePotion(tonic, 0, 2);
     expect(game.amounts().tonic1).toBe(3);
-    expect(game.multipliers().xp).toBeCloseTo(xp * 1.065);
+    expect(game.multipliers().xp).toBeCloseTo(xp * 1.075);
     vi.advanceTimersByTime(19 * 60_000);
-    expect(game.multipliers().xp).toBeCloseTo(xp * 1.065);
+    expect(game.multipliers().xp).toBeCloseTo(xp * 1.075);
     vi.advanceTimersByTime(2 * 60_000);
     expect(game.multipliers().xp).toBeCloseTo(xp);
-    expect(potions.save()).toEqual({});
+    expect(potions.save()).toEqual({ working: [], bottles: {} });
   });
 
   it('should let one potion of each kind work, and replace the one before', () => {
     giveEverything(5);
-    game.usePotion(tonic, mind, 3);
-    game.usePotion(strongTonic, fingers);
-    expect(potions.isActive(tonic, mind)).toBe(false);
-    expect(potions.isActive(strongTonic, fingers)).toBe(true);
-    expect(potions.secondsLeft().plants).toBe(600);
+    game.usePotion(tonic, 0, 3);
+    game.usePotion(strongTonic);
+    expect(potions.isActive(tonic, 0)).toBe(false);
+    expect(potions.isActive(strongTonic, 0)).toBe(true);
+    expect(potions.timeLeft(strongTonic, 0)).toBe(600);
     const oil = POTIONS.find(({ id }) => id === 'oil1')!;
-    game.usePotion(
-      oil,
-      POTION_USES.find(({ id }) => id === 'tools')!,
-    );
-    expect(Object.keys(potions.active()).length).toBe(2);
+    game.usePotion(oil);
+    expect(potions.active().length).toBe(2);
   });
 
   it('should not waste bottles past twelve hours', () => {
     giveEverything(1_000);
-    game.usePotion(tonic, mind, Infinity);
+    game.usePotion(tonic, 0, Infinity);
     expect(game.amounts().tonic1).toBe(1_000 - 72);
-    expect(potions.secondsLeft().plants).toBe(MOST_POTION_SECONDS);
-    game.usePotion(tonic, mind);
+    expect(potions.secondsLeft()['tonic1.0']).toBe(MOST_POTION_SECONDS);
+    game.usePotion(tonic);
     expect(game.amounts().tonic1).toBe(1_000 - 72);
   });
 
   it('should end a potion at the right moment while the player is away', () => {
     giveEverything(5);
-    game.usePotion(tonic, mind, 3);
+    game.usePotion(tonic, 0, 3);
     game.save();
     vi.setSystemTime(Date.now() + 25 * 60_000);
     open();
-    expect(potions.secondsLeft().plants).toBeCloseTo(5 * 60);
+    expect(potions.secondsLeft()['tonic1.0']).toBeCloseTo(5 * 60);
     game.save();
     vi.setSystemTime(Date.now() + 60 * 60_000);
     open();
-    expect(potions.active()).toEqual({});
+    expect(potions.active()).toEqual([]);
   });
 
   it('should ignore potions in a save that make no sense', () => {
@@ -155,8 +151,12 @@ describe('Alchemy and Runecrafting', () => {
         metals: { potion: 'tincture1', use: 'walls', seconds: 1e9 },
       },
     });
-    expect(Object.keys(potions.active())).toEqual(['metals']);
-    expect(potions.secondsLeft().metals).toBeLessThanOrEqual(MOST_POTION_SECONDS);
+    // A potion from before they were concentrated keeps working. Its old use no longer matters.
+    expect(potions.active().map(({ potion, step }) => [potion.id, step])).toEqual([
+      ['oil1', 0],
+      ['tincture1', 0],
+    ]);
+    expect(potions.secondsLeft()['tincture1.0']).toBeLessThanOrEqual(MOST_POTION_SECONDS);
   });
 
   it('should write a word with runes, as strong as the item or the skill allows', () => {
@@ -199,14 +199,14 @@ describe('Alchemy and Runecrafting', () => {
     giveEverything(1_000);
     game.crafted.set(['staff1']);
     game.write(item('staff1'), word('ken'));
-    game.usePotion(tonic, mind);
+    game.usePotion(tonic);
     game.save();
     open();
     expect(game.wordOn(item('staff1'))?.word.id).toBe('ken');
-    expect(potions.isActive(tonic, mind)).toBe(true);
+    expect(potions.isActive(tonic, 0)).toBe(true);
     game.reset();
     expect(game.wordOn(item('staff1'))).toBeNull();
-    expect(potions.active()).toEqual({});
+    expect(potions.active()).toEqual([]);
   });
 
   it('should fit the price of every word in the stores', () => {
@@ -339,10 +339,8 @@ describe('Alchemy and Runecrafting', () => {
     view.magicArea.set('potions');
     await fixture.whenStable();
     const cards = [...page.querySelectorAll<HTMLButtonElement>('app-potion-cards .card')];
-    // One potion, with a button for each of the two ways to use it.
-    expect(page.querySelectorAll('.potion').length).toBe(1);
-    expect(cards.length).toBe(2);
-    expect(cards[0].textContent).toMatch(/Cost\s*1 bottle/);
+    expect(cards.length).toBe(1);
+    expect(cards[0].textContent).toMatch(/Cost\s*1 of your 5 bottles/);
     cards[0].click();
     await fixture.whenStable();
     expect(page.querySelector('.working')!.textContent).toContain('Herb tonic');

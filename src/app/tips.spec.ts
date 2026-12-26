@@ -172,6 +172,15 @@ describe('Tips', () => {
     view.processingArea.set('carve');
     expect(await readAll()).toEqual(['brewing.runes']);
 
+    view.processingArea.set('concentrate');
+    await vi.waitUntil(() => fixture.nativeElement.querySelector('app-concentrate'), 10_000);
+    expect(await readAll()).toEqual(['potions.concentrate', 'potions.tiers']);
+    view.step.set('3');
+    expect(await readAll()).toEqual(['potions.drawbacks']);
+    view.activeTab.set('Magic');
+    view.magicArea.set('potions');
+    expect(await readAll()).toEqual(['potions.use']);
+
     view.activeTab.set('Character');
     await vi.waitUntil(() => fixture.nativeElement.querySelector('app-character'), 10_000);
     expect(await readAll()).toEqual(['character.book']);

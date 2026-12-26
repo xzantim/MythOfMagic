@@ -18,7 +18,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'A thin, springy wood. If you hold a forked twig of it, the end dips when there’s water under your feet.',
     'Hard, heavy planks. An oak door will often outlast the house that it was made for.',
     'A thick brown essence that takes most of the morning to drip into the bottle.',
-    'A strong oil for heavy tools. An axe that’s been treated with it hardly ever needs a new handle.',
+    'An oil for lamps. It burns slowly and gives a clear white light, so one lamp is enough for a whole evening.',
     'A broad trunk with a deep root. The first makers carved it into their doorsteps to protect the house.',
   ),
   // Willow, ash
@@ -27,7 +27,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'The best wood for the handle of a hammer or a spade. It’s strong, but it gives a little, so it doesn’t hurt your hands.',
     'Willow bends without breaking. It’s used for baskets, cradles and small boats.',
     'A thin green essence. However tightly you close the bottle, there are drops on the outside by morning.',
-    'A soft oil that loosens stiff joints and rusty hinges.',
+    'A soft oil that loosens stiff joints and buckles, so whatever you wear or carry works as it should.',
     'Three strokes that all lean to the same side, like branches in the wind. It means “to bend and not to break”.',
   ),
   // Teak, cedar

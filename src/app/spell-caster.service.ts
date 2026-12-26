@@ -348,7 +348,7 @@ export class SpellCaster {
           work: () => game.passTrips(SPELL_TRIP_SECONDS),
         };
       case 'deepBottle':
-        if (Object.keys(this.potions.active()).length === 0) {
+        if (this.potions.active().length === 0) {
           return blocked('You need a potion that’s working');
         }
         return {

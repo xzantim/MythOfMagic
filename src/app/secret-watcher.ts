@@ -97,7 +97,7 @@ export class SecretWatcher {
     const plots = this.garden.plots();
     const party = this.familiars.party().map(({ familiar }) => familiar.id);
     const fight = this.dreams.fight();
-    const active = Object.values(this.potions.active());
+    const active = this.potions.active();
     const raws = game.resources.filter(({ id }) => totalOf(id) === 'gathered' && game.isMet(id));
     return {
       hour: now.getHours(),
@@ -128,8 +128,8 @@ export class SecretWatcher {
       // A new player with one plant and little room would have this straight away.
       isFull: raws.length >= 6 && game.isFull('mana') && raws.every(({ id }) => game.isFull(id)),
       owned: Object.values(game.owned()),
-      potions: active.map(({ potion }) => potion.family.id),
-      hasLamps: active.some(({ use }) => use.id === 'lamps'),
+      potions: [...new Set(active.map(({ potion }) => potion.family.id))],
+      hasLamps: active.some(({ potion }) => potion.family.id === 'wood'),
       tried: this.spells.tried(),
       fight: fight && !fight.outcome ? fight.ratio : null,
       garden: Array.from({ length: WIDEST }, (_, row) =>

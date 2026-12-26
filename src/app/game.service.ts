@@ -138,7 +138,7 @@ import {
   WORD_USES,
 } from './perks.data';
 import { PotionData, PotionService } from './potion.service';
-import { Potion, PotionUse, oilTiles, tonicBottles, tonicSaves } from './potions.data';
+import { Potion, Step, oilTiles, potionName, tonicBottles, tonicSaves } from './potions.data';
 import {
   LEGENDARY_NAMES,
   QUALITIES,
@@ -950,6 +950,7 @@ export class GameService {
   private catchingUp = false;
 
   constructor() {
+    this.potions.alchemyLevel = computed(() => this.levels().alchemy.level);
     this.load();
 
     const ticker = setInterval(() => this.tick(), TICK_MS);
@@ -2370,29 +2371,46 @@ export class GameService {
     );
   }
 
-  /**
-   * The way that a potion is working already, for an Alchemist who has it on: there it works in both
-   * ways, so more of it adds time whichever use they pick. For everyone else it's the use they pick.
-   */
-  useOf(potion: Potion, use: PotionUse): PotionUse {
-    const active = this.potions.active()[potion.family.id];
-    return this.prestige.path() === 'alchemist' && active?.potion === potion ? active.use : use;
+  /** How many bottles of a potion the player has, concentrated this far or as it was brewed. */
+  potionStock(potion: Potion, step: Step): number {
+    return step === 0 ? Math.floor(this.amounts()[potion.id]) : this.potions.count(potion, step);
   }
 
   /** How many bottles a tap uses: fewer than asked if the player has no more, or has enough for hours. */
-  bottlesToUse(potion: Potion, use: PotionUse, wanted: number): number {
-    const inStock = this.affordableTimes({ [potion.id]: 1 });
-    return Math.min(wanted, inStock, this.potions.room(potion, this.useOf(potion, use)));
+  bottlesToUse(potion: Potion, step: Step, wanted: number): number {
+    return Math.min(wanted, this.potionStock(potion, step), this.potions.room(potion, step));
   }
 
   /** Uses some bottles of a potion. */
-  usePotion(potion: Potion, use: PotionUse, bottles = 1): void {
-    const count = this.bottlesToUse(potion, use, bottles);
-    if (count < 1 || !this.pay({ [potion.id]: count })) return;
-    this.potions.drink(potion, this.useOf(potion, use), count);
+  usePotion(potion: Potion, step: Step = 0, bottles = 1): void {
+    const count = this.bottlesToUse(potion, step, bottles);
+    if (count < 1) return;
+    if (step > 0) this.potions.change(potion, step, -count);
+    else if (!this.pay({ [potion.id]: count })) return;
+    this.potions.drink(potion, step, count, this.prestige.potionPlaces());
     this.note({ kind: 'drink' }, count);
-    this.feedback.gained(use.text, 'potion');
-    this.addLog(`Used: ${describeAmounts({ [potion.id]: count })}, ${use.name}.`);
+    const name = potionName(potion, step);
+    this.feedback.gained(name, 'potion');
+    this.addLog(`Used: ${count} ${name}.`);
+  }
+
+  /** How many bottles a tap concentrates: fewer than asked if the player is short of something. */
+  bottlesToMake(potion: Potion, step: Step, wanted: number): number {
+    const affordable = this.affordableTimes(this.potions.cost(potion, step));
+    return Math.min(wanted, affordable, this.potions.space(potion, step));
+  }
+
+  /** Boils ordinary bottles of a potion down into stronger ones. */
+  concentrate(potion: Potion, step: Step, bottles = 1): void {
+    if (step === 0 || !this.potions.canReach(potion, step)) return;
+    const count = this.bottlesToMake(potion, step, bottles);
+    if (count < 1) return;
+    const cost = scaleAmounts(this.potions.cost(potion, step), count);
+    if (!this.pay(cost)) return;
+    this.potions.change(potion, step, count);
+    const made = `${count} ${potionName(potion, step)}`;
+    this.feedback.gained(`+${made}`);
+    this.addLog(`Concentrated: used ${describeAmounts(cost)}, made ${made}.`);
   }
 
   /** Whether the player's skill is high enough to gather this resource. */
@@ -2474,7 +2492,7 @@ export class GameService {
       const fromLevel = REFINE_SUCCESS_PER_LEVEL * (this.levels().refining.level - 1);
       const total = (chance + fromLevel) * this.multipliers().refineSuccess;
       const best = BEST_REFINE_SUCCESS[this.challenges.rewardRank('brittleGlass')];
-      return Math.min(best, total) * this.prestige.effects().refineSuccess;
+      return Math.min(1, Math.min(best, total) * this.prestige.effects().refineSuccess);
     }
     // Steadiness makes failing rarer: at +100%, half as many loops fail.
     return 1 - Math.max(0, 1 - chance) / this.multipliers().steadiness;

@@ -7,7 +7,7 @@ import { FamiliarService } from './familiar.service';
 import { ResourceId, SKILLS, SkillId, xpForLevel } from './game.data';
 import { GameService } from './game.service';
 import { PATHS, PathId } from './paths.data';
-import { POTIONS, POTION_USES } from './potions.data';
+import { POTIONS } from './potions.data';
 import { PotionService } from './potion.service';
 import { SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
@@ -122,31 +122,22 @@ describe('Paths', () => {
     expect(prestige.effects()[effect]).toBeCloseTo(before * own * (1 + perLevel / 2));
   });
 
-  it('should make a bottle work in both ways for an Alchemist', () => {
-    const tonic = POTIONS.find(({ id }) => id === 'tonic1')!;
-    const mind = POTION_USES.find(({ id }) => id === 'mind')!;
-    game.amounts.update((amounts) => ({ ...amounts, tonic1: 1 }));
-    game.usePotion(tonic, mind);
-    expect(prestige.effects()).toMatchObject({ xp: 1.065, gathering: 1 });
-    walk('alchemist');
-    expect(prestige.effects().xp).toBeCloseTo(1 + 0.065 * 1.25);
-    expect(prestige.effects().gathering).toBeCloseTo(1 + 0.065 * 1.25);
-  });
-
-  it('should add up the bottles of an Alchemist, whichever use they pick', () => {
-    const tonic = POTIONS.find(({ id }) => id === 'tonic1')!;
-    const [first, second] = POTION_USES.filter(({ family }) => family === 'plants');
+  it('should let two potions of a kind work at once for an Alchemist', () => {
     const potions = TestBed.inject(PotionService);
-    const useBoth = () => {
+    const [mind, mana, hands] = POTIONS.filter(({ family }) => family.id === 'plants');
+    const useAll = () => {
       potions.load(null);
-      game.amounts.update((amounts) => ({ ...amounts, tonic1: 2 }));
-      game.usePotion(tonic, first);
-      game.usePotion(tonic, second);
-      return potions.secondsLeft().plants;
+      game.amounts.update((amounts) => ({ ...amounts, tonic1: 2, tonic2: 1, tonic3: 1 }));
+      for (const tonic of [mind, mana, mind, hands]) game.usePotion(tonic);
+      return potions.active().map(({ potion }) => potion.id);
     };
-    expect(useBoth()).toBe(potions.bottleSeconds());
+    expect(useAll()).toEqual(['tonic3']);
     walk('alchemist');
-    expect(useBoth()).toBe(2 * potions.bottleSeconds());
+    expect(prestige.effects().gathering).toBeCloseTo(1 + 0.075 * 1.1 * 1.25);
+    // The one that started first makes room, and the second bottle of it only added time.
+    expect(useAll()).toEqual(['tonic2', 'tonic3']);
+    expect(prestige.effects().xp).toBe(1);
+    expect(prestige.effects().herbalism).toBeGreaterThan(1.15);
   });
 
   it('should say how long a trip really takes for an Explorer', () => {

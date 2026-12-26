@@ -18,6 +18,18 @@ export interface Release {
 export const RELEASES: Release[] = [
   {
     version: VERSION,
+    date: '2026-12-26',
+    about: 'This version is about potions. Each one now does something of its own.',
+    changes: [
+      'No two tonics, oils or tinctures help with the same things any more. Low tiers do one thing well, and higher tiers do up to five at once.',
+      'You can concentrate potions on the Processing tab. It takes several bottles to make one that’s stronger, and there are five steps, from Strong to Primal.',
+      'The strongest potions also have drawbacks. A higher Alchemy level and a new perk make those smaller, and another new perk saves you bottles.',
+      'You no longer choose a use for each potion. One that’s working in your saved game carries on with its new effects.',
+      'On the Alchemist’s path, two tonics, two oils and two tinctures can work at the same time.',
+    ],
+  },
+  {
+    version: '0.9.0',
     date: '2026-12-25',
     about:
       'This is the first version with a number. The whole story is in it, and testers are playing it before the real release. These are the biggest changes from the days before it.',

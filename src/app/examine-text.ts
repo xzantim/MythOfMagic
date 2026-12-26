@@ -2,7 +2,16 @@ import { Component, computed, inject, input } from '@angular/core';
 import { EXAMINE_NOTES } from './examine.data';
 import { BONUS_NAMES, FAMILIES, FamilyId, TIERS, Tier, WORDS, runeId } from './game.data';
 import { GameService } from './game.service';
-import { POTIONS, POTION_USES, Potion, oilTiles, potionBonus, tonicSaves } from './potions.data';
+import {
+  POTIONS,
+  Potion,
+  STEPS_UP,
+  oilTiles,
+  potionGains,
+  potionText,
+  stepLevel,
+  tonicSaves,
+} from './potions.data';
 import { PotionService } from './potion.service';
 import { PrestigeService } from './prestige.service';
 import { formatTime } from './time.pipe';
@@ -11,6 +20,8 @@ import { useOf } from './uses.data';
 interface Details {
   intro: string;
   lines: string[];
+  /** What comes below the lines, if anything. */
+  after?: string;
 }
 
 /** A share as a percentage with at most one decimal: 0.065 is 6.5%. */
@@ -33,6 +44,9 @@ const percent = (share: number): string => `${Math.round(share * 1_000) / 10}%`;
           <li>{{ line }}</li>
         }
       </ul>
+      @if (details.after; as after) {
+        <p class="use">{{ after }}</p>
+      }
     }
   `,
   styles: `
@@ -74,11 +88,10 @@ export class ExamineText {
     return null;
   });
 
-  private potionDetails({ tier, family }: Potion): Details {
+  private potionDetails(potion: Potion): Details {
+    const { tier, family } = potion;
     const strength = this.prestige.effects().potions;
-    const lines = POTION_USES.filter((use) => use.family === family.id).map(
-      (use) => `+${percent(potionBonus(use, tier) * strength)} ${use.text} (${use.name})`,
-    );
+    const lines = potionGains(potion, 0, strength).map(potionText);
     if (family.id === 'wood') {
       lines.push(`Or light a dig, to see into ${oilTiles(tier)} tiles from the start`);
     }
@@ -87,8 +100,12 @@ export class ExamineText {
         `Or give it to a familiar, to make a trip ${percent(tonicSaves(tier))} shorter (one bottle for each hour of the trip)`,
       );
     }
-    const time = formatTime(this.potions.bottleSeconds());
-    return { intro: `A bottle works for ${time}. You choose how to use it:`, lines };
+    const steps = STEPS_UP.map(({ step, name }) => `${name} at ${stepLevel(potion, step)}`);
+    return {
+      intro: `A bottle works for ${formatTime(this.potions.bottleSeconds())} and gives you:`,
+      lines,
+      after: `Alchemy levels to concentrate it: ${steps.join(', ')}.`,
+    };
   }
 
   private runeDetails(family: FamilyId, tier: Tier): Details {

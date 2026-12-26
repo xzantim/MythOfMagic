@@ -21,9 +21,9 @@ import { GatherArea, ViewState } from './view-state';
       @defer (on immediate) {
         <app-garden-bed />
       } @placeholder {
-        <p class="hint">You fetch the watering can.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">The garden gate is stuck. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else {
       <app-task-list area="gather" />

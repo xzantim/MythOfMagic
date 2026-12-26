@@ -25,12 +25,12 @@ export interface Chapter {
 
 /** What a new player reads before the first chapter. */
 export const PROLOGUE = [
-  'You found the book in a crate of unsold almanacs. Every page was blank except for two in the middle, and a wisp of light was asleep in the fold between them.',
-  'Those two pages hold a ritual. On the left are nine circles, one inside another, each drawn finer than the last. On the right is a list of everything it needs, in writing so small it hurts your eyes. The only part you can read is the title: the Waking.',
-  'You only meant to glance at it. When you looked up, the candle had burned out, it was light outside, and you’d drawn the first circle on the kitchen table in flour.',
-  'Since then you’ve put the book in a drawer, on top of the wardrobe, and once in a neighbour’s shed. Each time you went back for it within the hour.',
-  'You aren’t nearly strong enough for a thing like that, and you can’t even read what it needs. You’re going to do it anyway. It seems to have been decided, though you can’t remember deciding it.',
-  'The wisp has woken up and is tugging at your sleeve. It wants you to go out and pick herbs.',
+  'You found the book at the bottom of a crate of unsold almanacs. Every page was blank except for two in the middle. A wisp, a small living light, was asleep between them.',
+  'Those two pages describe a ritual. The left one shows nine circles, one inside another. The right one is a list of everything the ritual needs, but the writing is too faint to read. Only the title is clear: the Waking.',
+  'You meant to have a quick look and go to bed. When you looked up again it was morning, and you had drawn the first circle on the kitchen table in flour. You couldn’t remember doing it.',
+  'That frightened you, so you tried to get rid of the book. You shut it in a drawer, then put it on top of the wardrobe, and once you left it in a neighbour’s shed. Each time you went back for it within the hour.',
+  'So you’ve stopped fighting it. You’re going to perform the Waking and find out what it does. It will take far more magic than you have now, and you’ll have to learn that from the beginning.',
+  'The wisp is awake, and it’s tugging at your sleeve. Magic starts with mana, and mana comes from herbs. It wants you to go out and pick some.',
 ];
 
 /**

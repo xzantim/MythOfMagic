@@ -99,9 +99,9 @@ export const PLACES: Place[] = [
     level: 1,
     likedBy: ['hedgehog', 'stag'],
     notes: [
-      'The gate was locked, so I went underneath. Nobody has picked here in a hundred years. The wasps are furious about me.',
-      'There’s a bench with two names cut into it. One of them has been crossed out, very neatly.',
-      'The trees lean in if you talk to them. I told them about you. They think you work too hard.',
+      'The gate was locked, so I dug a tunnel underneath. Nobody has picked any fruit here for a hundred years.',
+      'There’s an old bench with two names carved into it. I hope they were happy.',
+      'The apples at the top are the best ones. I had to wait for the wind to bring them down.',
     ],
   },
   {
@@ -112,9 +112,9 @@ export const PLACES: Place[] = [
     level: 3,
     likedBy: ['hedgehog', 'bat'],
     notes: [
-      'It came down before I was born and it’s still in leaf. Nobody has told it. I didn’t like to.',
-      'I counted forty-one kinds of beetle under the bark. Forty now. I was hungry.',
-      'Somebody has measured every branch and chalked the length on it. At the very top they’ve chalked “why”.',
+      'This oak fell over before I was born, and it still has green leaves. Some of its roots must be in the ground.',
+      'I counted forty-one kinds of beetle under the bark. I’ve eaten one, so now there are forty.',
+      'Somebody has measured every branch and written the length on it in chalk. I think they wanted to build a ship.',
     ],
   },
   {
@@ -125,9 +125,9 @@ export const PLACES: Place[] = [
     level: 5,
     likedBy: ['squirrel', 'owl'],
     notes: [
-      'The hills do whisper. It’s mostly about the weather.',
-      'I found an axe stuck in a stump. The stump has grown a little door round it, and I think it means to keep it.',
-      'One tree has pages instead of leaves. They’re all blank. I checked every one, which is why I’m late.',
+      'The hills really do whisper. I listened for an hour. They were talking about the weather.',
+      'There’s an axe stuck in a tree stump here. It has been there for so long that the wood has grown round it.',
+      'There’s a tree here that has sheets of paper instead of leaves. I looked at every one, and they’re all blank. That’s why I’m late.',
     ],
   },
   {
@@ -138,9 +138,9 @@ export const PLACES: Place[] = [
     level: 8,
     likedBy: ['salamander', 'spider'],
     notes: [
-      'Eleven kettles and no lids. Half a mile on, there was a heap of lids.',
-      'The tinker came back for his ladle while I was in there. We agreed we hadn’t seen each other.',
-      'There’s a sign that says NO TIPPING. It’s solid silver. Somebody had thrown it away.',
+      'I found eleven kettles in the ditch, all without lids. The lids were in a heap half a mile further on.',
+      'The tinker came back for his ladle while I was there. He gave me half of his cheese.',
+      'There’s a sign here that says NO RUBBISH. Somebody had thrown it into the ditch with the rest.',
     ],
   },
   {
@@ -151,9 +151,9 @@ export const PLACES: Place[] = [
     level: 10,
     likedBy: ['bat', 'dragon', 'badger'],
     notes: [
-      'The water’s so clear I walked straight into it.',
-      'There’s a lamp at the bottom, and it’s still lit. I waved. It seemed only polite.',
-      'The echo answers before you ask. It says yes, by the way, and to bring a coat.',
+      'The water in the quarry is so clear that I didn’t see it, and I walked straight in.',
+      'There’s a lamp at the bottom of the lake, and it’s still burning. The miners must have left it behind when the water came.',
+      'There’s a very good echo here. I shouted your name, and it came back six times.',
     ],
   },
   {
@@ -164,9 +164,9 @@ export const PLACES: Place[] = [
     level: 12,
     likedBy: ['cat', 'squirrel'],
     notes: [
-      'The signpost has five arms, but there are only four roads. The pedlar says most of the trade comes up the fifth.',
-      'He weighed me against a bag of amber and told me I was a bargain.',
-      'I swapped a button for three gems. He looked so pleased, I’ve been worrying about that button ever since.',
+      'Four roads meet here, but there are five arms on the signpost. The pedlar says that the fifth road is only there on some days.',
+      'The pedlar offered to buy me for a bag of amber. I said no.',
+      'I swapped a button for three gems. The pedlar looked so pleased that I’m worried about that button now.',
     ],
   },
   {
@@ -177,9 +177,9 @@ export const PLACES: Place[] = [
     level: 15,
     likedBy: ['salamander', 'snake'],
     notes: [
-      'They sell shadows by the yard. I said I was only looking.',
-      'One of the traders knew your name and wouldn’t say how. She did give me a fair price.',
-      'By dawn every stall had gone. The only footprints in the field were mine.',
+      'You can buy shadows here, by the yard. I said that I was happy with my own.',
+      'One of the traders knew your name. She says that everyone at the market has heard of you.',
+      'When it got light, the whole market had disappeared. The only footprints in the field were mine.',
     ],
   },
   {
@@ -191,9 +191,9 @@ export const PLACES: Place[] = [
     needsRewrite: true,
     likedBy: ['moth'],
     notes: [
-      'It’s kept cold so that nothing melts. I wore a sock.',
-      'The candles are shelved by how long they’ll burn. Somebody has filed one under “we’ll see”.',
-      'There’s a ledger of every candle ever lent out. You owe them four.',
+      'The cellar is cold, so the candles don’t melt. I had to borrow a sock.',
+      'The candles are sorted by how long they burn. The one at the very end has been lit since before the house was built.',
+      'There’s a book here with a list of every candle that was ever borrowed. You still owe them four.',
     ],
   },
   {
@@ -205,9 +205,9 @@ export const PLACES: Place[] = [
     needsRewrite: true,
     likedBy: ['bee', 'spider', 'toad'],
     notes: [
-      'The candlemaker is very old. She says she only sells the ones she has already burned. I was home before I thought to ask how.',
-      'She keeps a candle for every story anybody has ever finished. Yours is on the shelf, and nobody has lit it yet.',
-      'She wanted to know how the book was coming along. I said slowly. She said good.',
+      'The candlemaker is very old. She remembers when these hills were an island.',
+      'She has a candle for every story that anybody has ever finished telling. Yours is on the shelf, and it isn’t lit yet.',
+      'She asked me how you were getting on with the book. I told her that it takes time. She said that it always does.',
     ],
   },
   {
@@ -218,9 +218,9 @@ export const PLACES: Place[] = [
     level: 30,
     likedBy: ['snake', 'stag'],
     notes: [
-      'It fills itself overnight, and nobody’s sure what with. It fizzes a bit.',
-      'A heron has been standing in it since Tuesday. It says it’s reading.',
-      'I had a drink. For about an hour I could tell what the grass was thinking. It was thinking about grass.',
+      'The pond fills itself up overnight, with dew and a little mana. It tickles your nose when you drink it.',
+      'There was a heron standing in the water. It was there when I came and it hadn’t moved when I left.',
+      'I had a drink from it, and for an hour I could understand what the frogs were saying.',
     ],
   },
   {
@@ -231,9 +231,9 @@ export const PLACES: Place[] = [
     level: 35,
     likedBy: ['moth'],
     notes: [
-      'You can see stars in it at noon. I checked them against your chart, and they aren’t ours.',
-      'I dropped a pebble in and waited for the splash. I’m home now, and I’m still listening.',
-      'Someone made a wish here once and got it. They’ve kept the lid on ever since.',
+      'You can see stars at the bottom of the well, even at noon. I compared them with your chart, and they aren’t the same as ours.',
+      'I dropped a pebble in and waited for the splash. I waited until supper time, and I never heard one.',
+      'Somebody once made a wish here and it came true. After that they put a lid on the well, to be safe.',
     ],
   },
   {
@@ -245,9 +245,9 @@ export const PLACES: Place[] = [
     needsRewrite: true,
     likedBy: ['owl'],
     notes: [
-      'There are twelve desks with a cushion on each. I tried them all. The ninth is the best.',
-      'The last scribe left halfway through a word. It starts with “marm”. I haven’t slept.',
-      'There’s a list on the wall of things not to do to the manuscripts. Number six is about soup.',
+      'There are twelve desks here, with a cushion on each of them. I tried them all, and the ninth is the most comfortable.',
+      'The last scribe stopped in the middle of a word. It starts with “marm”. I think that they went to have breakfast.',
+      'There’s a list of rules on the wall. Number six says that you mustn’t eat soup while you’re copying.',
     ],
   },
   {
@@ -259,9 +259,9 @@ export const PLACES: Place[] = [
     needsRewrite: true,
     likedBy: ['cat'],
     notes: [
-      'None of the books here get past the middle of a sentence. I slept on several. They’re quite comfortable.',
-      'I found an early version of you. You were taller, and worse at gardening.',
-      'There’s one gap on the last shelf. I measured it, and it’s exactly as wide as your book.',
+      'Every book here stops in the middle of a sentence. The librarian says that their authors are still thinking.',
+      'I found the first draft of your story. You’re much taller in it.',
+      'There’s one gap on the last shelf. I measured it, and your book would fit exactly.',
     ],
   },
   {
@@ -272,9 +272,9 @@ export const PLACES: Place[] = [
     level: 52,
     likedBy: ['bee', 'dragon'],
     notes: [
-      'Every bed has a label with the plant’s name and what it’s good for. One of them just says “Don’t”.',
-      'The gardener grows moonpetals in full sun, to prove a point. The moonpetals aren’t speaking to her.',
-      'I was stung by something with a very long name. I’ve written it on the back for you.',
+      'There’s a label beside every plant, with its name and what it’s good for. One of them only says “Don’t touch”.',
+      'The gardener has taught her moonpetals to open by day. It took her thirty years.',
+      'Something with a very long name stung me. I’ve written it down for you, in case the swelling doesn’t go away.',
     ],
   },
 ];

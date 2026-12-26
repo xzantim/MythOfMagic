@@ -17,27 +17,29 @@ interface Reason {
 const REASONS: Record<Person['id'], Reason[]> = {
   geese: [
     {
-      why: 'It’s all mud out here, and the geese think it’s marvellous. I’ve only got two hands, and I need both of them for the geese.',
-      thanks: 'That’s a whole day I’ve got back. I spent it scrubbing geese, but still.',
+      why: 'There’s mud everywhere after the rain, and I’m washing all my geese today. I won’t have time for anything else.',
+      thanks: 'You’ve saved me a whole day’s work, and the geese are clean. Thank you.',
     },
     {
-      why: 'There’s a gosling that follows me everywhere, and I can’t get a thing done without treading on it.',
-      thanks: 'It follows you now, I notice. Bring it back when it gets tired.',
-    },
-    {
-      why: 'The gander’s turning twelve, and I’m making a fuss of him. There’s a lot to get ready.',
-      thanks: 'He bit the cake, and then he bit my sister. He’s had a lovely day.',
-    },
-    {
-      why: 'There’s a goose up my chimney, and it’ll take me all day to coax her down. The rest of my list will have to be yours.',
+      why: 'One of my goslings has decided that I’m its mother. It follows me everywhere, and I have to carry it while I work, so I’m very slow.',
       thanks:
-        'She’s out. She’s black from beak to tail, and very proud of it. You got more done today than I did.',
+        'It’s old enough to swim with the others now, so I’ve got both hands free again. Thank you for helping out.',
+    },
+    {
+      why: 'My old gander is twelve today, and I’m giving a party for him. There’s a lot to get ready.',
+      thanks: 'He ate most of his cake, and then he bit my sister. It was a lovely party.',
+    },
+    {
+      why: 'One of my geese has fallen down the chimney, and it’ll take me all day to coax her out. Could you do my other jobs?',
+      thanks:
+        'She’s out. She’s black with soot from beak to tail, but she isn’t hurt. And you’ve done everything else on my list!',
     },
   ],
   fence: [
     {
-      why: 'The goat’s eaten my list of jobs, so this is what I can remember of it.',
-      thanks: 'That’s everything, I think. If it wasn’t, the goat’s not saying.',
+      why: 'The goat’s eaten my list of jobs, but I can remember some of what was on it.',
+      thanks:
+        'That’s everything I could remember. If there was more, only the goat knows about it.',
     },
     {
       why: 'The lambs are three weeks early, and I haven’t slept since Sunday. I’m behind with all the rest.',
@@ -52,89 +54,93 @@ const REASONS: Record<Person['id'], Reason[]> = {
     {
       why: 'I’m taking the ewes to market, and I never get back before dark. I’d like to come home to fewer jobs than I left.',
       thanks:
-        'I sold the lot, apart from the goat. Nobody wants the goat. But the work’s done, and I’m grateful.',
+        'I sold all of them for a good price, and I came home to find the work done. I’m very grateful.',
     },
   ],
   lamps: [
     {
-      why: 'They’ve given me the streets by the river as well as my own. It’s forty more lamps, and I’ve still got the same pair of legs.',
+      why: 'They’ve given me the streets by the river as well as my own. That’s forty more lamps to light every evening, and I can’t keep up with my other work.',
       thanks:
-        'I got round them all before midnight. The river ones have never had anybody say good night to them before, so I did.',
+        'I got round all of them before midnight. The people by the river came out to say thank you, and I told them about you.',
     },
     {
-      why: 'The moths have found my lamps, all of them at once, and I spend half the night shooing. I’m behind with everything.',
+      why: 'Hundreds of moths have found my lamps, and I spend half the night shooing them away from the flames. I’m behind with everything.',
       thanks:
-        'They’ve gone to look at the moon instead. Thanks to you I’d nothing else to do, so I watched them go.',
+        'They’ve gone. There’s a full moon now, so my lamps don’t look so bright to them. Thank you for helping me through it.',
     },
     {
-      why: 'There’s an inspector coming to see if the lamps are bright enough. I’d like to look as if I’m ready.',
-      thanks: 'He needed to borrow a lamp to write his report. It says we’re satisfactory.',
+      why: 'An inspector’s coming to see if the street lamps are bright enough. I’ve got to clean every one of them before then.',
+      thanks:
+        'He says that they’re the brightest in the nine valleys. I couldn’t have cleaned them all without your help.',
     },
     {
       why: 'It’s dark by four, so my round starts before I’ve finished my lunch. I could do with some help in the daytime.',
-      thanks: 'I had a pudding today. I sat down for it. I’d forgotten that you could.',
+      thanks:
+        'I had time to sit down and eat a proper lunch today. I haven’t done that since the autumn. Thank you.',
     },
   ],
   shelves: [
     {
-      why: 'I take every pot down once a year and dust behind it. That’s this week, so please don’t slam anything, and please help.',
-      thanks:
-        'All of them are back up, and I only had to apologise to one. You’ve a very light step.',
+      why: 'Once a year I take all my pots down from the shelves and dust them. There are nine hundred, so I won’t have time for anything else this week.',
+      thanks: 'They’re all back up, and not one of them is broken. You’ve been a great help.',
     },
     {
       why: 'A lady from the museum’s coming to look at my collection. I’m so nervous that I’ve stopped getting anything done.',
       thanks:
-        'She stayed for six hours and cried at the teapots. I’ve been invited to give a talk. I shan’t, of course.',
+        'She stayed for six hours, and she wants to show some of them in the museum. I’ve never been so proud.',
     },
     {
-      why: 'I’ve found that I own the same pot twice. I need to sit with that for a while, so could you see to these?',
+      why: 'I’ve found out that I’ve got the same pot twice, and I’ve never written down what I own. I’m making a list of all of them now. Could you do these jobs for me?',
       thanks:
-        'I’ve looked again and the handles are different. What a relief. And everything’s done, too!',
+        'The list is finished, and the two pots aren’t the same after all. They’ve got different handles. Thank you for giving me the time.',
     },
     {
-      why: 'I’ve cracked a lid. It was me, there’s nobody else to blame. My hands won’t stop shaking, so I’m asking for yours.',
-      thanks: 'I’ve turned the crack to the back. You were kind about it, and I’ll remember that.',
+      why: 'I’ve cracked the lid of my oldest pot. I’m going to mend it, but it’ll take me days, and my hands need to be steady.',
+      thanks:
+        'You can hardly see the crack now. Thank you for doing the heavy work, or my hands would still be shaking.',
     },
   ],
   tools: [
     {
-      why: 'It’s been blowing since Monday. Every roof that I’ve ever done wants looking at, and I can’t be on the ground as well.',
-      thanks: 'They all held. Someone else’s didn’t, and I’m trying hard to be sorry about it.',
+      why: 'There’s been a storm since Monday, and I’ve got to check every roof that I’ve ever built. I won’t be down on the ground much.',
+      thanks:
+        'They all held, every one of them. And thanks to you, my other work got done as well.',
     },
     {
       why: 'I’ve twisted my knee, and I’m not allowed up a ladder till it’s mended. I’ve told everyone you’re as good as me.',
       thanks:
-        'The knee’s better. I hear you were quicker than me, and I’d like you to keep that quiet.',
+        'The knee’s better. Everybody tells me that you were quicker than I am, so I’d better get back to work.',
     },
     {
-      why: 'The school’s got a hole in its roof, and they’ve asked me to be done before the holidays end. I’ve got one weekend.',
-      thanks: 'I finished with an hour to spare. The children wanted to keep the hole.',
+      why: 'The school’s got a hole in its roof, and it has to be mended before the holidays end. I’ve only got one weekend.',
+      thanks: 'I finished with an hour to spare. The children were hoping that I wouldn’t.',
     },
     {
-      why: 'There are swallows nesting in the roof I’m meant to be mending, so I’ve got to wait. I might as well catch up on everything else.',
+      why: 'There are swallows nesting in the roof that I’m meant to be mending. I won’t disturb them, so I’m catching up on everything else until they leave.',
       thanks:
-        'They’ve flown! You did more than I’d have done in the time. I kept stopping to look at the nest.',
+        'They’ve flown, all five of them! I can start on the roof now, and everything else is done.',
     },
   ],
   well: [
     {
-      why: 'It’s wash day for the whole street, and it’s our well, so we’re the ones in charge. We can’t leave the queue.',
-      thanks: 'That’s everybody clean. Somebody’s left a sock, and nobody will admit to it.',
+      why: 'It’s wash day for the whole street, and everybody uses our well. We’ve got to stay here and help them, so we can’t do our own work.',
+      thanks:
+        'Everybody’s washing is on the line. Thank you for doing ours. Somebody’s left a sock here, if it’s yours.',
     },
     {
-      why: 'The well’s frozen, and we’ve been taking turns to shout at it. Would you get on with the rest while we do that?',
+      why: 'The well’s frozen, and we’re taking turns to chip at the ice. Would you get on with our other jobs while we do that?',
       thanks:
-        'It cracked at noon with a noise like a cannon. Dot says it was her shouting that did it.',
+        'It cracked at noon with a noise like a cannon, and we’ve got water again. Thank you for helping.',
     },
     {
-      why: 'We bought a bigger bucket, and now none of us can lift it. We’re behind with everything until our arms recover.',
+      why: 'We bought a bigger bucket, and it’s so heavy that we’ve all hurt our backs. We can’t do much until they’re better.',
       thanks:
-        'We’ve sold it to Tam Orrin. He’s using it as a bath. Thank you for keeping us going.',
+        'We’ve sold it to Tam Orrin, who’s using it as a bath. Our backs are better, and we aren’t behind with anything. Thank you.',
     },
     {
-      why: 'Two of us aren’t speaking, and the third’s worn out from carrying messages. It’d be good if somebody else did the work today.',
+      why: 'Two of us have had a quarrel, and we won’t work in the same room. That makes everything twice as slow.',
       thanks:
-        'We’ve made up. Nobody can remember what it was about, though we’ve each written down who won.',
+        'We’ve made up again. None of us can remember what the quarrel was about. Thank you for helping us out.',
     },
   ],
   cough: [
@@ -144,333 +150,323 @@ const REASONS: Record<Person['id'], Reason[]> = {
         'I saw the last of them at midnight. Two of them only came for the company. You’ve saved my week.',
     },
     {
-      why: 'The village has had a dance, so I’ve got eight sprained ankles to bandage. You’ll have to be my legs as well.',
+      why: 'There was a dance in the village last night, so I’ve got eight sprained ankles to bandage. I won’t get round to anything else.',
       thanks:
-        'They’re all hopping about already, and they’re planning another dance. I’ve hidden everybody’s good shoes.',
+        'They’re all on their feet again, and they’re already planning the next dance. Thank you for your help.',
     },
     {
       why: 'The horse is resting, so I’m doing my round on foot. It takes twice as long, and I’ve got a list at home.',
       thanks:
-        'I came in soaked and found it all done. I sat down and laughed. The horse is much better.',
+        'I came home soaked and found it all done. I could have hugged you. The horse is much better, too.',
     },
     {
-      why: 'I’ve got to count every bandage and bottle by the end of the week, and people won’t stop being ill in the meantime.',
+      why: 'Once a year I have to count every bandage and every bottle that I own. It’s got to be finished by the end of the week, and I’ve still got patients to see.',
       thanks:
-        'It all adds up, apart from one jar of leeches. If you see them, don’t run. They like that.',
+        'It’s all counted, and there’s only one jar of leeches missing. If you find it, please don’t open it.',
     },
   ],
   wheel: [
     {
-      why: 'A sack’s burst, and I can’t find the floor. Until I’ve swept, I’m no use to anyone.',
+      why: 'A sack has burst, and there’s flour all over the mill. I’ll be sweeping until tonight.',
       thanks:
-        'I’ve found the floor. I’d forgotten that it was green. Everything else was finished before I was!',
+        'I can see the floor again! And when I’d finished, everything else had been done as well. Thank you.',
     },
     {
-      why: 'Somebody’s ordered two hundred loaves’ worth of flour. I said yes before I’d thought about it, and now I’ve thought about it.',
+      why: 'Somebody’s ordered enough flour for two hundred loaves, and I said yes without thinking about it. I’ll be grinding day and night.',
       thanks:
-        'It went out on time. They’ve ordered again, and this time I thought first and then said yes.',
+        'It went out on time, and they were so pleased that they’ve ordered again. Thank you for your help.',
     },
     {
       why: 'There’s hardly any water in the river, so I’m turning the wheel by hand. I can’t do anything else at the same time.',
-      thanks: 'It’s rained at last. I’ve got arms like a blacksmith, and nothing left on my list.',
+      thanks:
+        'It’s rained at last, and the river’s turning the wheel again. My arms have never been so tired. Thank you for doing the rest.',
     },
     {
-      why: 'It’s mice. The cat’s made friends with them, so I’m dealing with it myself, and it takes all day.',
+      why: 'There are mice in the mill, and the cat won’t chase them. I’m catching them myself and carrying them outside, and it takes all day.',
       thanks:
         'They’ve moved out to the hedge, and the cat visits. I’d never have managed without you.',
     },
   ],
   wedding: [
     {
-      why: 'We’re going to see their mother. She’s got opinions about me, and I’d like to turn up having done something useful.',
-      thanks: 'She said I was better than she’d expected! I’ve asked for that in writing.',
-    },
-    {
-      why: 'We’re painting the kitchen, and we’ve each bought a different yellow. It’s going to take longer than we thought.',
+      why: 'We’re going to visit my mother-in-law tomorrow, and there’s a lot to do before we can leave.',
       thanks:
-        'We’ve used both. It looks like an egg. We love it, and we’d never have finished if you hadn’t helped.',
+        'She was so pleased to see us that she wants us to come every month. Thank you for looking after things here.',
     },
     {
-      why: 'It’s nearly our anniversary, and I’ve got a surprise planned. I need somebody else to look busy, so that I don’t look guilty.',
+      why: 'We’re painting the kitchen. We each bought a different yellow, so now we have to paint it twice. It’s going to take longer than we thought.',
       thanks:
-        'They’d planned one too, for the same hour. We both jumped out from behind the same door.',
+        'We’ve used both yellows, and we love it. We’d never have finished if you hadn’t helped.',
     },
     {
-      why: 'I’m learning to cook, and it needs all of my attention. Last time I looked away I lost a saucepan.',
-      thanks: 'It was soup, in the end. It was meant to be a cake, but it was very good soup.',
+      why: 'It’s nearly our anniversary, and I’m planning a surprise. Please don’t tell anybody. I need some help with my other work, or I’ll never be ready.',
+      thanks:
+        'It turned out that we’d both planned a surprise, for the same hour! It was a wonderful day. Thank you.',
+    },
+    {
+      why: 'I’m learning to cook, and I can’t take my eyes off the pan. Last time I looked away, I burned a hole in it.',
+      thanks:
+        'The soup was very good, and the pan is still in one piece. Thank you for doing everything else.',
     },
   ],
   kiln: [
     {
-      why: 'The kiln’s lit, and I can’t take my eyes off it until tomorrow night. Everything outside this shed is yours.',
-      thanks: 'Not one cracked! I came out and the whole list was done. I thought I’d dreamed it.',
+      why: 'The kiln’s lit, and I have to watch it until tomorrow night. I can’t leave this shed, so I need help with everything else.',
+      thanks: 'Not one pot has cracked! And when I came out, the whole list was done. Thank you.',
     },
     {
-      why: 'I’ve got an order for a hundred plates, and they want them all the same size. I’ve never made two things the same size.',
+      why: 'I’ve got an order for a hundred plates, and they all have to be the same size. I’ve never done that before, so it’s taking me a long time.',
       thanks:
-        'They’re a hundred different sizes, so I’ve told them it’s a set. They were delighted.',
+        'They’re finished, and you can stack them. I couldn’t have done it without the extra time you gave me.',
     },
     {
-      why: 'I’ve been digging clay all week, and it’s got into my bed, my bread and my beard. I’m going to spend today washing.',
-      thanks: 'I found a spoon in there, in the beard. Thank you for giving me the day.',
+      why: 'I’ve been digging clay all week, and now it’s in my bed, my bread and my beard. I’m going to spend today cleaning up.',
+      thanks: 'I’m clean again, and so is the house. Thank you for giving me the day.',
     },
     {
-      why: 'A pipe’s burst and the clay store’s a pond. I’ll be bailing until it’s dry, and I’m expecting to be cross.',
-      thanks:
-        'It’s dry, and I was cross. You had the sense to stay out of the way and get on with things.',
+      why: 'A pipe’s burst, and there’s water all over my clay store. I’ll be bailing it out until tonight.',
+      thanks: 'It’s dry, and I’ve saved most of the clay. Thank you for doing the rest of my work.',
     },
   ],
   kettle: [
     {
-      why: 'Everyone’s got family coming, and everyone’s just found out that their big pot leaks. I’m working day and night.',
+      why: 'Everybody’s got family coming to stay, and they’ve all found out that their big pot leaks. I’m mending pots day and night.',
       thanks:
-        'That was the last one, and nobody went without soup. I’ve got burns in places I can’t explain.',
+        'That was the last one. Everybody will have hot soup for their guests, and I can go to bed. Thank you.',
     },
     {
       why: 'I’ve bent the axle on my cart, so I’m stuck here until I’ve beaten it straight. The people down the road are still waiting for me.',
       thanks:
-        'It’s straight. The horse can’t tell the difference. They’ve been told who really did the work.',
+        'It’s straight again, and I’m back on the road. I’ve told everybody who did the rest of the work.',
     },
     {
-      why: 'I’ve taken on an apprentice. He’s keen, and he’s dropped everything I own. I need a hand from somebody who doesn’t.',
+      why: 'I’ve taken on an apprentice. He’s keen, but he drops everything, and I can’t leave him alone in the workshop yet.',
       thanks:
-        'He soldered his own sleeve to a teapot, and it was the neatest join I’ve ever seen. He’ll do.',
+        'He’s getting better. Yesterday he mended a teapot all by himself, and it doesn’t leak. Thank you for giving me the time to teach him.',
     },
     {
-      why: 'I’ve lost my good hammer. I can’t think about anything else until I’ve found it, so would you do some thinking for me?',
+      why: 'I’ve lost my good hammer, and I can’t work without it. While I’m looking for it, could you help me with these?',
       thanks:
-        'I was using it as a doorstop. Don’t tell anyone. You’ve done lovely work, and I can see that now.',
+        'I found it. I’d been using it as a doorstop. Thank you for doing the work in the meantime.',
     },
   ],
   signpost: [
     {
-      why: 'Every room’s taken, and there’s a man asleep in the bath. I can’t leave the kitchen, and I’ve got a list as long as your arm.',
+      why: 'Every room’s taken, and I’ve got forty people to cook for. I can’t leave the kitchen.',
       thanks:
-        'They’ve all gone, and they’ve left the place spotless. The one from the bath left a tip.',
+        'They’ve all gone home, and they said that they’d never eaten so well. Thank you for helping.',
     },
     {
-      why: 'We’ve got a quiz on tonight, and last time there was a fight over the capital of Upper Senn. I need to be ready.',
-      thanks:
-        'There wasn’t a fight. The answer was a draw, for the first time in history. Have a drink, you’ve earned it.',
+      why: 'There’s a quiz here tonight, and the whole village is coming. I’ve got to write fifty questions by then.',
+      thanks: 'It was a great success, and it ended in a draw. Have a drink, you’ve earned it.',
     },
     {
-      why: 'The cook’s run off with a man who sells umbrellas. I’m doing her work and mine, so I’m asking you to do some of it.',
+      why: 'My cook has gone away with a man who sells umbrellas. I’m doing her work as well as mine, so I need some help.',
       thanks:
-        'She’s back. She says it never rained. I’ve put her wages up, and I’d put yours up if I paid you.',
+        'She’s come back. She missed the kitchen, and I’ve put her wages up. Thank you for helping me until then.',
     },
     {
-      why: 'I’m having the sign repainted, and the painter can’t do faces, so I’ve got to stand here and be looked at all day.',
-      thanks:
-        'It looks like my uncle, but it’s a good likeness of him. Thank you for keeping the place running.',
+      why: 'I’m having a new sign painted for the inn, with my face on it. I have to sit still for the painter all day.',
+      thanks: 'Everybody says it looks just like me. Thank you for keeping the place running.',
     },
   ],
   harvest: [
     {
-      why: 'It’s the fête on Saturday, and all of us are on the committee. Nobody’s doing anything apart from voting.',
-      thanks:
-        'It went very well. The marrow won, by eleven votes to nine, and we’d like you to join the committee.',
+      why: 'The village fête is on Saturday. We’re all on the committee, and so far we’ve only had meetings. There’s a lot left to do.',
+      thanks: 'It went very well, thanks to you. Would you like to join the committee next year?',
     },
     {
-      why: 'Somebody left a gate open, and there are cows in every kitchen in Lower Senn. We’ll be a while.',
+      why: 'Somebody left a gate open, and there are cows in every kitchen in Lower Senn. It’ll take us all day to get them out.',
       thanks:
-        'The last one’s gone. She’d shut herself in the pantry. We came out and found that you’d done our work as well.',
+        'That was the last cow. She was in the pantry. And now we see that you’ve done our other work as well. Thank you!',
     },
     {
-      why: 'Old Nan’s got us all doing exercises in the square, and by the time we’ve lain down for a bit it’s the afternoon. We’re getting behind.',
+      why: 'Old Nan’s got the whole village doing exercises in the square every morning. We’re so tired afterwards that we’re getting behind with our work.',
       thanks:
-        'We can all touch our knees now. Old Nan can touch the floor. We did them outside your house today, and we hope it was you who waved.',
+        'We’re not tired any more. We feel ten years younger! Thank you for helping us until we got used to it.',
     },
     {
-      why: 'The bridge is down, so half of us are on the wrong side of the river. This half can’t do it all.',
+      why: 'The bridge is down, and half the village is on the other side of the river. The rest of us can’t do all the work by ourselves.',
       thanks:
-        'It’s up again. The other half had a very nice time, it seems. We’ve told them how hard you worked.',
+        'The bridge is mended, and everybody’s home again. We’ve told them how hard you worked.',
     },
   ],
   clock: [
     {
-      why: 'I’ve wound the wrong clock, and now it’s Tuesday in my workshop and Wednesday outside. I’m rather behind.',
-      thanks: 'I’ve caught up, thank you. I had two lunches on the way. I may do it again.',
+      why: 'I’m mending the clocks for the whole village, and I’ve wound mine wrongly. It’s a whole day behind, and so am I.',
+      thanks: 'I’ve caught up, thank you, and all the clocks are right again.',
     },
     {
-      why: 'I’m repairing a cuckoo clock, and the cuckoo won’t come out. I shall have to be patient with it, which takes time.',
-      thanks:
-        'It came out at noon and it won’t go back. I’ve given it a little scarf. You’ve been most helpful.',
+      why: 'I’m repairing a cuckoo clock, and the cuckoo won’t come out. It’s very small work, and I can’t hurry it.',
+      thanks: 'It came out at noon today, exactly on time. You’ve been most helpful.',
     },
     {
-      why: 'I’ve mislaid my spectacles. I can see your outline, and I believe it’s nodding. Would you help me until I’ve found them?',
-      thanks:
-        'They were on my head. Everybody knew. It’s been a very productive day, from what I can see of it.',
+      why: 'I’ve mislaid my spectacles, and I can’t read my own list without them. Would you help me until I’ve found them?',
+      thanks: 'They were on my head. Thank you for your help, and please don’t tell anybody.',
     },
     {
-      why: 'The big clock at Upper Senn has stopped, and I’m going to be inside it until it starts. I’ve left some things undone.',
-      thanks: 'It’s going. I’m told that you can hear me sneeze on the hour. I’m obliged to you.',
+      why: 'The big clock at Upper Senn has stopped. I have to climb inside it to mend it, and I’ve left some things undone here.',
+      thanks: 'It’s going again, and you can hear it across the whole valley. I’m obliged to you.',
     },
   ],
   loom: [
     {
-      why: 'The cat’s been in the wool. I’ve found one end, and I’m following it. I may be some time.',
+      why: 'The cat’s been playing with my wool, and now it’s all in one enormous knot. It’ll take me all day to undo it.',
       thanks:
-        'I found the other end. It was in the cat’s bed, under the cat. All that work got done while I was gone!',
+        'The knot’s undone, and the cat’s been sent outside. And all that work got done in the meantime! Thank you.',
     },
     {
       why: 'The hill farms want blankets before the frost, all of them, all at once. I haven’t left my loom since Tuesday.',
       thanks:
-        'The last one went out this morning. I stood up and my knees clicked like shuttles. Bless you.',
+        'The last one went out this morning, and the frost came tonight. Everybody up there will be warm. Bless you.',
     },
     {
-      why: 'There’s a mistake in my pattern, and I’ll have to stare at it until it shows itself. I can’t do that and be useful.',
+      why: 'There’s a mistake somewhere in my new pattern, and I have to go through it thread by thread. I can’t do anything else until I’ve found it.',
       thanks:
-        'It was upside down, and so was I, nearly. You’ve done such a lot. Come and sit by the stove.',
+        'I’d been holding the pattern upside down. Now it’s right. You’ve done such a lot, so come and sit by the stove.',
     },
     {
-      why: 'I’m dyeing today, so everything I touch goes blue. It’d be better if somebody else touched things.',
-      thanks:
-        'I’m still blue up to the elbows. The postwoman waved, and I waved back, and she screamed.',
+      why: 'I’m dyeing cloth today, and my hands are blue up to the elbows. Everything that I touch turns blue as well, so could you do these for me?',
+      thanks: 'My hands are nearly clean again, and nothing else has turned blue. Thank you.',
     },
   ],
   pedlar: [
     {
-      why: 'I’ve bought eleven hundred left-handed gloves. It’s a long story, and I need to be somewhere else while I sort it out.',
-      thanks: 'I’ve sold them as pairs. Nobody’s noticed. If they ask, you’ve never met me.',
-    },
-    {
-      why: 'I can’t stay, I never can. But I’ve got a little job for somebody quick, and I heard your name at the last three inns.',
-      thanks: 'That was quick! I’ll mention you at the next three. I’ll make you sound taller.',
-    },
-    {
-      why: 'I’ve got something you’d like, and I’m short of a few things myself. I don’t do money. It’s heavy, and it’s got faces on it.',
-      thanks: 'A fair swap, I’d say, and I’d say it wherever I happened to be. Mind how you go.',
-    },
-    {
-      why: 'The donkey’s sat down outside your gate, and she won’t move till she’s ready. We might as well make ourselves useful.',
+      why: 'I’ve bought eleven hundred gloves, and they’re all left-handed. I’ve got to find somebody who’ll take them, so I need some help here.',
       thanks:
-        'She’s up. It wasn’t anything we did. She looked at the hill, and sighed, and off she went.',
+        'The market in Upper Senn took all of them, to put on scarecrows. You’ve been a real help.',
+    },
+    {
+      why: 'I’m only here for the day, and I’ve got a job for somebody quick. People told me about you at the last three inns.',
+      thanks: 'That was quick! I’ll tell them about you at the next three inns.',
+    },
+    {
+      why: 'I’ve got something that you’d like, and I’m short of a few things myself. Shall we swap? I don’t use money, because it’s too heavy to carry.',
+      thanks: 'That was a fair swap. I’ll be back this way soon.',
+    },
+    {
+      why: 'My donkey has sat down outside your gate, and she won’t go on until she’s had a rest. I might as well do some work while we wait.',
+      thanks: 'She’s on her feet again, and we’ve done more today than we do in a week. Thank you.',
     },
   ],
   moon: [
     {
-      why: 'I’ve got seven babies due, and they’ve all chosen the same week. I shan’t be home to do anything for myself.',
-      thanks:
-        'Seven, all well, and one’s been named after you. I did tell them it was a funny name for a baby.',
+      why: 'I’ve got seven babies due, and all in the same week. I won’t be home to do anything for myself.',
+      thanks: 'All seven are here, and they’re all healthy. One’s been named after you.',
     },
     {
       why: 'It’s twins at the Croft house, and I’ll be there all night, I should think. I’ve left everything else half done.',
       thanks:
-        'A girl at five to midnight, and a boy at five past, so they’ll have different birthdays. Thank you for finishing up.',
+        'A girl at five to midnight and a boy at five past, so they’ve got different birthdays. Thank you for finishing my work.',
     },
     {
-      why: 'I’m teaching a class for new fathers, and it isn’t going well. I need all my patience, so I’m giving my jobs away.',
-      thanks:
-        'They’ve all learned to fold a nappy, though one’s folded his hat. You’ve a gift for being useful quietly.',
+      why: 'I’m teaching a class for new fathers, and they’ve got a lot to learn. It’s taking up all my time.',
+      thanks: 'They can all fold a nappy now, and hold a baby properly. Thank you for helping me.',
     },
     {
       why: 'There’s a farm so far up the valley that I’ll be two days walking there. Will you mind things until I’m back?',
       thanks:
-        'I got there just in time, and they’d already put the kettle on. Everything here was better than I’d left it.',
+        'I got there just in time, and it’s a healthy little boy. Everything here was in better order than when I left it.',
     },
   ],
   market: [
     {
-      why: 'We open at midnight, or shortly before it, and I’ve nobody to help me set up. The last one’s now stock.',
-      thanks: 'A good night. You needn’t worry about your shadow, I put it back where I found it.',
+      why: 'We open at midnight, and I’ve got nobody to help me set up the stalls. The last helper touched something that they shouldn’t have.',
+      thanks:
+        'It was a good night, and we sold nearly everything. You did well not to touch the goods.',
     },
     {
-      why: 'I’ve a customer who wants something that he can’t describe. I’ve got to be polite to him, and it’s taking all of me.',
-      thanks:
-        'He wanted a sandwich. After all that! I must say that you’ve been a pleasure to deal with.',
+      why: 'I have a customer who can’t tell me what they want. I have to show them everything on the stall, one thing after another.',
+      thanks: 'They bought a very small lamp, in the end. It’s been a pleasure to deal with you.',
     },
     {
-      why: 'I’m closing down. I do it every year, it’s very good for trade. I could use somebody who does what they’re asked.',
+      why: 'I’m having my yearly sale, and everything on the stall has to go. I could use somebody reliable.',
       thanks:
-        'I’ve closed, and I open again tomorrow. Here’s what we agreed. I’ve written it down, so it’s true.',
+        'Everything’s sold, and tomorrow I’ll start again with new goods. Here’s what we agreed.',
     },
     {
-      why: 'One of my boxes was open this morning. It’s fine. Don’t look behind you. Could you keep busy, and look normal?',
+      why: 'Something has escaped from one of my boxes. It isn’t dangerous, but I have to catch it before morning. Could you do some work for me until then?',
       thanks:
-        'It’s back in its box, and it says that it likes you. I shouldn’t answer, if I were you.',
+        'It’s back in its box. It had been hiding under your chair. Thank you for staying so calm.',
     },
   ],
   cistern: [
     {
-      why: 'We’ve found a form that we’ve never filled in. It’s about everything we haven’t done, so we’d like to do some of it first.',
-      thanks: 'We’ve written ‘none’ all the way down. It’s the best form we’ve ever sent.',
+      why: 'We’ve found a form that we should have filled in years ago. It’s got four hundred questions, so we need help with our other work.',
+      thanks: 'We’ve answered all four hundred. It’s the best form that we’ve ever sent.',
     },
     {
-      why: 'There’s a drip in the office. We’ve formed a committee, and we take turns with the bucket, so we can’t go out.',
-      thanks: 'We found it, and it was the tea urn. The committee’s been thanked and dissolved.',
-    },
-    {
-      why: 'We’ve got to write down what we did this year. It’s a short report at the moment. Could you do something, so we can put it in?',
+      why: 'There’s a leak in the roof of our office, and one of us always has to stand there with a bucket. We can’t go out and do our work.',
       thanks:
-        'It’s four pages now! We’ve called you ‘our department of works’. We hope that’s all right.',
+        'The roof’s been mended, and the papers are nearly dry. Thank you for doing our work.',
+    },
+    {
+      why: 'We have to write a report about everything we did this year, and it’s still very short. Could you help us get some things done?',
+      thanks: 'Our report has four pages now, and you’re mentioned on every one of them.',
     },
     {
       why: 'We’re having our staff outing, and both of us are going, so there’ll be nobody here. Would you be the water board till five?',
       thanks:
-        'We went to see the river. It was very well run. The office was tidier than when we’d left it.',
+        'We went to see the river, and it was a lovely day. When we came back, the office was tidier than we’d left it. Thank you.',
     },
   ],
   stars: [
     {
-      why: 'I’ve got homework, and it’s to help somebody, but I’m helping you to help me, so that’s two people. It’s due tomorrow.',
-      thanks: 'I got a gold star!!! I’m not giving you it, but you can look at it.',
+      why: 'For my homework I’ve got to help somebody. I want to help you, but I’m only little, so you’ve got to do most of it. It’s due tomorrow.',
+      thanks: 'I got a gold star!!! You can come and look at it.',
     },
     {
-      why: 'I’m going to space on Saturday. Mum says that I’ve got to be back for tea. There’s lots to do first and I’m the only one who’s in charge.',
-      thanks:
-        'I went really high up. It was the tree, but I was higher than my brother’s ever been.',
+      why: 'I’m going to climb the tallest tree in the valley on Saturday. I need lots of things done first, and I can’t do them all by myself.',
+      thanks: 'I got really high up! I went higher than my brother’s ever been.',
     },
     {
-      why: 'I’ve started a club, and you’re in it. There’s me and you and a worm. This is what you’ve got to do to stay in.',
-      thanks: 'You’re the deputy now. The worm was the deputy, but it left.',
+      why: 'I’ve started a club, and you’re in it. We help people. These are the first things we’ve got to do.',
+      thanks: 'We did it! You’re the deputy now, and I’m the boss.',
     },
     {
-      why: 'It’s raining, so there aren’t any stars, and I’m bored of being nine. Can you do this and tell me about it?',
-      thanks:
-        'That was a good story! It’s stopped raining now. There’s one star, and I saw it first.',
+      why: 'It’s raining, so I can’t look at the stars and I’m bored. Can you do this and tell me about it?',
+      thanks: 'That was a good story! It’s stopped raining now, and I can see one star already.',
     },
   ],
   post: [
     {
-      why: 'I’ve got a letter that only says ‘You know who’. I’ve tried half the valley already, and my own jobs aren’t getting done.',
+      why: 'I’ve got a letter without a name on it, and I’m asking at every house in the valley. My own jobs aren’t getting done.',
       thanks:
-        'It was for the goat. I don’t know how I knew. It ate the letter, and it seemed pleased with the news.',
+        'It was for the very last house, of course. They’d been waiting for it for a month. Thank you for helping me.',
     },
     {
-      why: 'I’ve got new boots, and they hurt so much that I’m doing my round at half speed. Would you make up the difference?',
-      thanks: 'They’ve softened up at last. I did the whole round today and skipped the last bit.',
+      why: 'I’ve got new boots, and they hurt so much that I’m doing my round at half speed. Would you help me with the rest?',
+      thanks: 'The boots have softened up at last, and I’m as fast as I ever was. Thank you.',
     },
     {
-      why: 'It’s Valentine’s week, and my bag weighs as much as I do. Everyone in this valley’s in love, and nobody’s helping me.',
+      why: 'It’s Valentine’s week, and I’ve got three times as many letters as usual. I don’t have time for anything else.',
       thanks:
-        'All delivered. There was one for me at the bottom. It isn’t signed, but it smells of lamp oil.',
+        'They’re all delivered, and there was one for me at the bottom of the bag! It isn’t signed, but I think I know the writing.',
     },
     {
-      why: 'There’s a new dog at number six, and I’ve got to win him over. I’ve set the day aside for it.',
+      why: 'There’s a new dog at number six, and he won’t let me through the gate. I’ve set today aside to make friends with him.',
       thanks:
-        'He carries the bag for me now. It took a sausage and a long talk. I couldn’t have done it without the time.',
+        'It took a sausage and a long talk, and now he walks the whole round with me. I couldn’t have done it without the time.',
     },
   ],
   books: [
     {
-      why: 'It’s our week of silence, so I’m writing this down. I can’t ask anybody for anything until Sunday. You don’t count, if you’re reading.',
-      thanks:
-        'I can talk again. I’d saved up something good to say, and I’ve forgotten it. Thank you will have to do.',
+      why: 'It’s our week of silence, so I’m writing this down. I’m not allowed to ask anybody for help out loud until Sunday.',
+      thanks: 'I can talk again, so I can say it properly now. Thank you!',
     },
     {
-      why: 'I’m up the tall ladder, sorting the top shelf. I won’t be down until I’ve got to Z, and I’m only on D.',
+      why: 'I’m sorting the top shelf of the library, and it’s a very tall ladder. I’m not coming down until I’ve got to Z, and I’m only on D.',
       thanks:
-        'Z was one book about zinc. I came down to find that you’d been busy, and that it was autumn.',
+        'I’ve got to Z, and I can find everything again. And I see that you’ve been busy while I was up there. Thank you.',
     },
     {
-      why: 'Somebody’s drawn a beard on every saint in the big psalter. I’ve got to rub them all out, and there are a lot of saints.',
-      thanks:
-        'I left one beard. It suited him. You’ve been a great help, and nobody would draw a beard on you.',
+      why: 'Somebody’s drawn a beard on every saint in our oldest book. I’ve got to rub all of them out, and I have to be very careful.',
+      thanks: 'The saints are clean, and the pages are as good as new. You’ve been a great help.',
     },
     {
-      why: 'The reading group meets tonight, and none of us has read the book. It’s nine hundred pages long, so I’ll be busy until then.',
+      why: 'The reading group meets tonight, and I haven’t read the book yet. It’s nine hundred pages long, so I’ll be busy until then.',
       thanks:
-        'Nobody else had finished it either. We talked about soup. It was our best meeting yet.',
+        'Nobody else had finished it either, so we talked about soup. It was our best meeting yet. Thank you.',
     },
   ],
 };

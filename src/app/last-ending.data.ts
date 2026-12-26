@@ -185,39 +185,39 @@ const VALLEY_PAINTING: Painting = paint(
 /** What the player reads, with the painting that belongs to it. */
 export const LAST_ENDING: { text: string; painting: Painting }[] = [
   {
-    text: 'It’s standing in the grass on the other side of the gate, and it’s shivering. “Is that all it was?” says another you, holding up a lamp. There are a good many of you out here by now. One of you has brought a broom.',
+    text: 'The First Dream is standing in the grass outside the gate, and it’s shivering. It’s quite small now. “Is that all it was?” asks another you, holding up a lamp. All the earlier versions of you have come out of the lodge to help, one for every book you’ve passed on.',
     painting: GATE_PAINTING,
   },
   {
-    text: 'You crouch down to have a proper look. It’s a dream, and a very old one. The one who woke the world had it on the first night of all, when there was nobody else yet. They’d sat down for a minute, and nodded off, and dreamed that nobody ever came.',
+    text: 'You crouch down to look at it properly. It’s the oldest dream there is. The maker who first woke the world had it on their very first night, before there were any other people. They fell asleep for a minute, and dreamed that they would be alone for ever, and that nobody would ever come.',
     painting: GATE_PAINTING,
   },
   {
-    text: 'They never told anyone. They shut it out, drew nine circles in front of it, and kept their back against them until you turned up. No wonder they were tired.',
+    text: 'They were ashamed of it and never told anyone. They drew nine circles to shut it out, and kept their back against the last one until you took over. That’s part of what made them so tired.',
     painting: GATE_PAINTING,
   },
   {
-    text: 'You ask it why it kept leaning. It takes a while to answer, because it isn’t used to talking. It could hear people in here, it says. It was trying to make out what they were saying.',
+    text: 'You ask the dream why it kept pushing against the circle. It hasn’t talked to anybody for a very long time, and it takes a while to find the words. It could hear voices in here, it says. It didn’t want to break anything. It was lonely, and it wanted to know who was inside.',
     painting: GATE_PAINTING,
   },
   {
-    text: 'So you open the gate. It follows you up the path and into the lodge, and stops dead on the mat. There’s somebody on every chair. All of them are you, and one has already put a saucer of milk down by the stove, in case that’s what it eats.',
+    text: 'So you open the gate and let it in. It follows you up the path to the lodge and stops on the doormat, because there’s somebody on every chair and all of them are looking at it. One of you gets up and gives it the place beside the stove.',
     painting: LODGE_PAINTING,
   },
   {
-    text: 'Then the door opens again. It’s the old one, with a blanket round their shoulders and their hair flat on one side. “I must have dropped off,” they say. “I didn’t dream a thing.” And then they see who’s sitting by the stove.',
+    text: 'Then the door opens again. It’s the old maker, with your blanket still round their shoulders. They’ve been asleep since the Waking. “I must have dropped off,” they say. “I didn’t have a single bad dream.” Then they see who is sitting by the stove.',
     painting: LODGE_PAINTING,
   },
   {
-    text: 'Nobody says anything for a bit. The old one gets down on the floor, which takes some time, and puts half of the blanket round it. “Look,” they tell it, and they point at each of you in turn, and then out of the window at the lamps in the valleys. “They came. It took them ages, but they came.”',
+    text: 'Nobody speaks. The old maker sits down on the floor beside the dream, which takes them some time, and puts half of the blanket round it. “Look,” they say. They point at each of you in turn, and then through the window, at the lamps in all the valleys. “You were wrong. They came. It took a long time, but they came.”',
     painting: LODGE_PAINTING,
   },
   {
-    text: 'In the morning the two of them are asleep on the doorstep. You step over them and go down to see to the lamps. The patch of sky has stars in it now, as many as anywhere else. Below them there’s a tenth valley, with a river in it, and nobody has ever set foot there.',
+    text: 'In the morning the two of them are asleep side by side on the doorstep. Outside the gate, the empty patch of sky is full of stars. And under those stars there’s a tenth valley, with a river running through it. It’s so new that nobody has ever set foot there.',
     painting: VALLEY_PAINTING,
   },
   {
-    text: 'You stand at the gate for a while and look at it. There’s a good smell of thyme. You’ve got a kettle on, and a world to hold up, and somebody ought to be doing something about the hinges. But nobody has picked any of those herbs yet.',
+    text: 'You stand at the gate and look at it for a while. You can smell thyme. There’s plenty for you to do at home, with a whole world to look after. But the grass out there is full of herbs, and nobody has ever picked one. You remember exactly how that begins.',
     painting: VALLEY_PAINTING,
   },
 ];

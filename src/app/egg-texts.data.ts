@@ -4,51 +4,45 @@ import type { Drawing } from './picture';
 /** What the player reads when an ordinary young familiar climbs out of an egg. */
 export const YOUNG_NOTES: Record<FamiliarId, string> = {
   hedgehog:
-    'Its prickles are still soft. Yours shows it how to roll through a leaf pile, and then does it nine more times to be sure.',
-  squirrel:
-    'It buries the eggshell straight away. Yours is so proud that it nearly tells you where its own nuts are.',
-  bat: 'It hangs from your sleeve and squeaks at the wall. Yours squeaks back until it finds the door.',
+    'Its prickles are still soft. Your own hedgehog shows it how to roll itself up into a ball.',
+  squirrel: 'It buries the eggshell straight away, to eat later. Your squirrel is very proud.',
+  bat: 'It hangs from your sleeve and squeaks. Your bat squeaks back, and teaches it to find its way by the echo.',
   salamander:
-    'It goes to sleep in the ashes. Yours gives up the warm side of the crucible for the night, which you’ve never seen before.',
+    'It crawls into the warm ashes and falls asleep. Your salamander lets it have the best place beside the crucible.',
   spider:
-    'Its first web has four corners. Yours unpicks it, waits, and lets it have another go. The third one is good.',
-  moth: 'It flies into the lamp, the window and you. Yours leads it round the room until it can hover.',
-  cat: 'It leaves four small inky paw prints on your notes. Yours adds four large ones, to show how it’s done.',
-  stag: 'It’s all legs. Yours walks it round the yard at half speed and pretends to be interested in the fence.',
-  owl: 'It holds the book upside down. Yours turns it over without a word.',
+    'Its first web is crooked and has a hole in it. Your spider helps it to mend it, and the third one is good.',
+  moth: 'It flies into the lamp, the window and your forehead. Your moth leads it round the room until it can steer.',
+  cat: 'It walks across your notes and leaves small inky paw prints behind. Your cat walks next to it and leaves big ones.',
+  stag: 'Its legs are far too long for it. Your stag walks beside it, very slowly, until it can stand on its own.',
+  owl: 'It wants to read straight away, but it’s holding the book upside down. Your owl turns it round.',
   dragon:
-    'It breathes out a very small smoke ring. Yours, who is still growing, tells it that this will come with age.',
+    'It breathes out a very small ring of smoke. Your dragon breathes out a slightly bigger one.',
   snake:
-    'You can’t see it at all until it yawns. Yours can, and they spend an hour winding round the banister.',
-  bee: 'You find a tiny brass key in the shell. Yours winds the young one up and listens to its wings with great care.',
-  toad: 'It tastes the shell, the nest and your thumb. Yours gives it a list of things not to lick.',
+    'You can’t see it at all until it yawns. Your snake can, and winds itself round it to keep it warm.',
+  bee: 'There’s a tiny brass key in the shell. Your bee winds up the young one for its first flight.',
+  toad: 'It licks the shell, the nest and your thumb. Your toad stops it before it can get to the bottles.',
   badger:
-    'It has dug a hole in the nest before you’ve put the lid down. Yours inspects the hole and makes it a little deeper.',
+    'It has started to dig a hole before it’s completely out of the shell. Your badger helps it.',
 };
 
 /** What the player reads when a familiar in a rare colour climbs out. */
 export const RARE_NOTES: Record<FamiliarId, string> = {
   hedgehog:
-    'Every prickle shines like a polished pin. It rolls into the hedge, comes out silver from end to end, and moves in with yours.',
-  squirrel:
-    'It’s as white as the hills in January. When it sits still on the windowsill you keep trying to brush it off.',
-  bat: 'Its wings are the colour of the sky just after the sun has gone. It comes out ten minutes early every evening, to match.',
-  salamander:
-    'The coals burn blue wherever it has slept. The kettle boils in half the time, and the tea tastes the same.',
-  spider:
-    'It spins gold thread. You’ve asked whether it does this for a living, and it has pretended not to hear.',
-  moth: 'It’s dark blue with a few white specks. They move over its wings in the course of the night, just as the stars do.',
-  cat: 'It must have walked through the other inkwell. It corrects your spelling by sitting on the mistake.',
-  stag: 'It walks into the yard at dawn, and you can’t tell where the sunlight stops and the stag begins.',
-  owl: 'It’s so white that you can read by it. It has noticed, and it turns towards your page before you ask.',
-  dragon:
-    'It’s red all over and very pleased about it. The other one has stopped saying that it’s still growing, and stands up straighter.',
-  snake:
-    'You can see it, for once. It’s the purple of a good gemstone, and it lies along the shelf where the light comes in.',
-  bee: 'Somebody used copper this time. It hums a little lower than yours, and it flies a little faster.',
-  toad: 'Yours has gone blue twice. This one came out that way, and it has no plans to change.',
+    'A hedgehog with silver spines. Everything that it brushes against has a little silver dust on it afterwards.',
+  squirrel: 'It’s as white as fresh snow, and its nose is always cold.',
+  bat: 'Its wings are red and gold, like the sky after sunset. It flies out every evening while there’s still some light.',
+  salamander: 'The coals burn blue wherever it has slept, and they’re twice as hot as usual.',
+  spider: 'It spins threads of real gold. You find a new web in the window every morning.',
+  moth: 'Its wings are dark blue, with white specks that move during the night like the stars.',
+  cat: 'Its fur is as red as the ink that teachers use. When it finds a spelling mistake in your notes, it sits down on it.',
+  stag: 'Its coat shines like the first light of the morning, and it’s warm to the touch.',
+  owl: 'Its white feathers give off a little light, just enough for you to read by.',
+  dragon: 'It’s bright red from its nose to its tail, and it knows how beautiful it is.',
+  snake: 'It’s made of clear purple glass, so for once you can see where it is.',
+  bee: 'It’s made of copper instead of brass. It hums on a lower note than yours, and it’s a little faster.',
+  toad: 'Your own toad turns blue when it tastes the wrong thing. This one is always blue, and it’s perfectly healthy.',
   badger:
-    'It’s the colour of honey, and it has already been into yours. There’s a paw print on the jar and another on the ceiling.',
+    'Its fur is the colour of honey. It’s very fond of honey too, and you’ve had to put a lock on the cupboard.',
 };
 
 export const EGG_DRAWING: Drawing = {

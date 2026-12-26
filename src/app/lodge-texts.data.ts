@@ -11,10 +11,10 @@ export interface LodgeText {
 export const LODGE_OPENS: LodgeText = {
   title: 'The lodge on the hill',
   text: [
-    'There’s a lodge at the top of the hill that wasn’t there before the Waking. It has a long table, a stove and a great many chairs. You try a few of them. They all fit you.',
-    'Your oldest wisp is waiting on the table with a book. It’s yours, but every page is blank again except for the two in the middle. You found it in a crate of unsold almanacs, years ago, and you never did find out who had left it there. The wisp gives you a look. It has been waiting quite a while for you to work this out.',
-    'So you could go back to that morning, put the book in the crate, and let yourself find it. That version of you can’t even draw a circle yet. But you could help them along from up here, and one day they’d come up the hill and take a chair.',
-    'You’d be glad of the company, to be honest. On quiet nights you can feel something leaning on the outside of the ninth circle, the way a cow leans on a gate. The gate is holding.',
+    'Since the Waking, there’s been a lodge at the top of the hill. Nobody built it. There’s a long table inside, a stove and a great many chairs. You try some of them, and every one is exactly your size.',
+    'Your oldest wisp is waiting for you on the table, next to your book. All its pages are blank again, except for the two in the middle, just as they were when you found it in a crate of unsold almanacs. You never discovered who had put it there. Now you understand that it was you.',
+    'You can go back to that day, leave the book in the crate, and let your younger self find it. They won’t know any magic at all. But you can help them from up here. When they’ve performed the Waking, they’ll climb the hill and take one of the chairs, and then there will be two of you.',
+    'You’d be glad of the help. On quiet nights you can feel something pushing against the ninth circle from the outside. It hasn’t got in yet, but it’s heavy, and it never stops.',
   ],
 };
 
@@ -23,41 +23,41 @@ export const TIMES: LodgeText[] = [
   {
     title: 'The second time',
     text: [
-      'You found the book in a crate of unsold almanacs. All of its pages were blank except for two in the middle, and there was a wisp asleep in the fold. It opened one eye, saw that it was you, and sighed like someone who has only just sat down and has to get up again.',
-      'You’ve never picked herbs in your life, but your hands seem to know where to break the stem. Now and then you hear a voice just behind your ear. It says things like “mind the step”. It sounds a lot like you, only less worried.',
-      'You say thank you to the lamp, to be on the safe side. It gets a little brighter.',
+      'You found the book at the bottom of a crate of unsold almanacs. Every page was blank, except for two in the middle, and a wisp was asleep between them. It opened one eye and looked at you as if it had been expecting you.',
+      'You’ve never done any magic before, but some of it comes easily. Your hands know where to break the stem of a herb. Now and then you hear a voice behind you, telling you to mind the step, or to turn the fire down. It sounds just like your own voice.',
+      'There’s never anybody there. You say thank you all the same, and the lamp on the table burns a little brighter.',
     ],
   },
   {
     title: 'The third time',
     text: [
-      'There are notes in the margins, and they’re in your handwriting. You don’t remember writing any of them. The oldest ones are mostly about herbs. A later one corrects those in four places, and adds a recipe for glue. You try the glue, and it’s very good.',
-      'Under the recipe you write “Who is this?” In the morning there’s an answer. “You know perfectly well,” it says.',
-      'One of the notes isn’t about herbs. “Leaning again tonight,” it says, with a date that’s still years away. Below it you’ve added: “Held. Took both of us.”',
+      'There are notes in the margins of the book, and they’re in your own handwriting. You don’t remember writing them. The oldest ones explain which herbs to pick first. Later ones correct the mistakes in the first ones.',
+      'Under the last note you write: “Who are you?” In the morning there’s an answer. “I’m you,” it says. “You’ve done all this twice before. Keep going. It works.”',
+      'One of the notes is different. “Something was pushing against the circle again tonight,” it says, and the date on it is still years away. Below that you’ve added: “We held it. It took both of us.”',
     ],
   },
   {
     title: 'The fourth time',
     text: [
-      '“You again,” said the woman at the market when you held up the book. Then she looked puzzled, because she’d never seen you before, and she let you have it for nothing.',
-      'Past the ninth valley there’s a patch of sky without any stars. According to the margins, you’ve measured it three times: once with a broom, once with a length of washing line and once with a very patient owl. You use your own two hands. It’s a thumb wider than it was last time.',
-      'That evening the flames of all three lamps on your table lean over to one side, as if there were a draught. Then they straighten up, one after the other.',
+      '“You again,” said the woman at the market when you showed her the book you’d found. Then she looked puzzled, because she was sure that she’d never seen you before. She let you have it for nothing.',
+      'There’s a patch of sky beyond the ninth valley without any stars in it. The notes in the margins say that you’ve measured it three times already, by holding your hands up against the sky. You do the same. It’s wider than it was the last time.',
+      'That evening there’s no wind at all, but the flames of all three lamps on your table lean over to one side, as if something had pushed against the house. After a moment they stand up straight again.',
     ],
   },
   {
     title: 'The fifth time',
     text: [
-      'The wisp was already awake when you opened the book. It was tugging at your sleeve before you’d even paid.',
-      'If the wind is right at dusk, you can hear yourselves up on the hill. It sounds like a family moving a wardrobe. “Towards me,” you say. “No, the other me.” There’s a long creak, and something very large goes back a step. Then one of you fills a kettle.',
-      'You find that you’ve been holding your breath, and pushing.',
+      'The wisp was already awake when you opened the book. It started to tug at your sleeve before you’d even paid for it.',
+      'At dusk, when the wind is right, you can hear voices from the top of the hill, and all of them are yours. “Push!” one of them shouts. “All together!” Something very large moves back a step. Then it’s quiet, and somebody up there fills a kettle.',
+      'You notice that you’ve been pushing too, with both hands flat against the kitchen wall.',
     ],
   },
   {
     title: 'One more time',
     text: [
-      'You didn’t bother with the drawer this time, or the top of the wardrobe, or the neighbour’s shed. You put the book on the kitchen table, got the flour out, and asked the wisp where the two of you had got to.',
-      'By now the margins are so full that the notes have notes. The oldest one is about herbs, and it’s still right.',
-      'You look up at the hill before you start. There’s a light in every window. One of you has seen you looking, and gives you a small wave, down by the hip.',
+      'This time you didn’t try to hide the book, or to give it away. You put it on the kitchen table, fetched the flour, and asked the wisp where the two of you should start.',
+      'There’s hardly any room left in the margins. You’ve written notes on your notes. But the oldest one is still there, the one about which herbs to pick first, and it’s still good advice.',
+      'Before you begin, you look up at the hill. There’s a light in every window of the lodge. Somebody up there has seen you looking, and lifts one hand in a small wave. You wave back.',
     ],
   },
 ];

@@ -23,136 +23,135 @@ const dot = (x: number, y: number, r: number) =>
 export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
   flowers: {
     about:
-      'The first primroses are out, so nobody in the nine valleys is getting any work done. There’s a kite in every tree, and the children roll painted eggs down the hill until somebody finds one in a boot.',
+      'The first primroses are out, and the nine valleys are taking the week off. Everybody flies kites, and the children roll painted eggs down the hill. The one that gets furthest wins.',
     quests: [
       {
         who: 'Sorrel Vance, a weaver',
         picture: 'cloth2',
-        ask: 'Everybody wants a green ribbon this week, and green takes more plants than you’d think. Could you go out picking for a while, before the rain washes the colour out of them?',
+        ask: 'Everybody wants a green ribbon for the festival, and I make the dye out of leaves. I’ve run out. Could you go out picking plants for a while, before the rain comes?',
         thanks:
-          'Eleven different greens! I’ll never match any of them again. I’ve tied one to your gate so people know who to blame.',
+          'You’ve brought eleven different greens, and I’ve used them all. I’ve tied one of the ribbons to your gate, to say thank you.',
       },
       {
         who: 'Mrs Ketteridge, who keeps geese',
         picture: 'plant1',
-        ask: 'They came home on Tuesday and they’ve found my beds already. Do some foraging along the bank, would you, so they think it’s taken? And catch a couple of wisps, because I’m not going out there at dusk without a light.',
+        ask: 'My geese came home on Tuesday, and now they’re eating my vegetables. Do some foraging along the bank, would you? They don’t like people, so they’ll stay away from it. And catch a couple of wisps for my lantern, because I have to bring them in after dark.',
         thanks:
-          'They’ve moved to the neighbour’s side. I’ve sent her a cake, and I haven’t said why.',
+          'They’ve moved to my neighbour’s side of the stream. I’ve sent her a cake to say sorry.',
       },
       {
         who: 'Jory Penhallow, a roofer',
         picture: 'tools1',
-        ask: 'It’s good luck to improve something in the first week of spring. I’ve been up a ladder since dawn. Buy a few upgrades or buildings, whichever you like, so I’m not the only one hammering.',
+        ask: 'It’s good luck to improve something in the first week of spring, so I’ve been mending roofs since dawn. Buy a few upgrades or buildings, whichever you like, and you’ll have some of the luck too.',
         thanks:
-          'I could hear you from two valleys off. That’s how it should be. Mind the third step, it’s new and it doesn’t know its place yet.',
+          'That’s the way to start a year! I’ve mended your front steps while I was here. Mind the third step, the glue is still wet.',
       },
     ],
   },
   midsummer: {
     about:
-      'It hardly gets dark at all. The long table stands in the middle of the road from the bridge to the inn, there’s a raft race that nobody has ever finished dry, and on the last evening they light the fire on the hill.',
+      'It’s the longest day of the year, and it hardly gets dark at all. A long table stands in the road from the bridge to the inn, there’s a raft race on the river, and on the last evening a big fire is lit on the hill.',
     quests: [
       {
         who: 'Hob Tarrant, a potter',
         picture: 'bar1',
-        ask: 'I’m in charge of the bonfire, on account of having the biggest kiln. The wood’s wet through. If you could make some mana and let a bit of it drift up the hill, I think it’d catch.',
+        ask: 'I’m in charge of the big bonfire this year, and the wood is wet through. Could you make some mana for me? If I pour it over the logs, they should burn whether they’re wet or not.',
         thanks:
-          'It caught. You could see it from the coast, they tell me. I’ll need a hand with my eyebrows, but not today.',
+          'It lit straight away, and people could see it from the coast. I stood a bit too close and burnt my eyebrows, but they’ll grow back.',
       },
       {
         who: 'The pedlar, who never stays long',
         picture: 'oil2',
-        ask: 'I sell lamps, and this is the one week when nobody wants a lamp. Catch me a few wisps. I’ll put them in jars and call them something else.',
+        ask: 'I sell lamps, and nobody needs one in the week when it doesn’t get dark. Could you catch me a few wisps? I’ll sell them in jars, for people to let go at midnight. That’s the custom here.',
         thanks:
-          '“Bottled evening.” I sold out by lunch. They all let them go at midnight, which is what you’re supposed to do, so I’ll be back next year.',
+          'I sold every jar by lunchtime. At midnight they all opened them together, and the wisps flew up over the river. I’ll be back next year.',
       },
       {
         who: 'Old Mr Pask, who collects pots',
         picture: 'plank1',
-        ask: 'We’re two hundred at the long table and I’ve got ninety plates. Finish a couple of digs for me, and find everything in one of them. People don’t mind eating off something old if you don’t tell them how old.',
+        ask: 'There are two hundred of us at the long table, and I’ve only got ninety plates. Finish a couple of digs for me, and find everything in one of them. Old plates are as good as new ones, once they’ve been washed.',
         thanks:
-          'The doctor had her soup out of a king’s shaving bowl. She said it was the best of the lot.',
+          'We had enough for everybody. The doctor ate her soup out of a king’s shaving bowl, and I didn’t tell her until afterwards.',
       },
     ],
   },
   harvest: {
     about:
-      'Every cart in the nine valleys is on the road, and all of them are behind the same slow one. When the last field is done there’s a supper in the biggest barn, with prizes for vegetables and an argument about the prizes.',
+      'It’s harvest time, and every cart in the nine valleys is on the road. When the last field is done there’s a supper in the biggest barn, with prizes for the best vegetables.',
     quests: [
       {
         who: 'Tam Orrin, at the hill farm',
         picture: 'log1',
-        ask: 'It’s going to rain on Thursday and I’ve two fields standing. I don’t need you in mine, you’d only fold the corn. But if you pick everything along the lanes, my own lot can stay with me.',
+        ask: 'It’s going to rain on Thursday, and I’ve still got two fields of corn to bring in. My family should be out picking plants for our winter stores, but I need them here. Could you gather some plants for us?',
         thanks:
-          'The last cart came in and the first drop fell on my nose. I’ve told everyone I planned it.',
+          'The last cart came in just as the first drops fell. We’ve got all our corn and a full larder as well. Thank you.',
       },
       {
         who: 'The new miller, who hadn’t been told',
         picture: 'log2',
-        ask: 'Nobody said it would all come at once! The wheel needs a push that the river hasn’t got. Could you make some mana for it? And buy a few upgrades or buildings while you’re at it. If your place runs better, you can lend me the hours.',
+        ask: 'Nobody told me that all the corn arrives in the same week! The river’s too low to turn the wheel fast enough. Could you make some mana for it? And buy a few upgrades or buildings, so you’ve got time to spare and can come and help me.',
         thanks:
-          'I’ve slept in the flour for three nights and I’ve never been so happy. There’s a loaf for you. It’s the one that isn’t on the floor.',
+          'It’s all ground. I’ve slept in the mill for three nights, and I’ve never been so happy. Here’s a loaf from the first sack.',
       },
       {
         who: 'The village of Lower Senn, all of them',
         picture: 'plant2',
-        ask: 'We’re doing the supper this year, and we’ve all promised to bring the salad. Do some foraging and tell us what else grows round here. We’d like there to be a second thing on the table.',
-        thanks:
-          'There were nine salads and your basket. Your basket went first. We’ve decided to be proud of it.',
+        ask: 'It’s our turn to give the harvest supper, and it turns out that everybody is bringing the same salad. Could you do some foraging, and find out what else grows round here? We’d like to have a second dish on the table.',
+        thanks: 'There were nine salads and your basket on the table. Your basket was empty first.',
       },
     ],
   },
   lanterns: {
     about:
-      'For ten nights people put a light outside for whoever used to live there. They say the makers of the old houses walk round to see who has kept the place up. You’ve swept the step, just in case.',
+      'For ten nights, people put a light outside the door to remember the dead. The oldest story says that the makers who built these houses walk past, to see who’s looking after them now. You’ve swept your step for them.',
     quests: [
       {
         who: 'Bettany Croft, the lamplighter',
         picture: 'oil1',
-        ask: 'It’s my big week. Everyone hangs a lantern and nobody remembers to fill it. If you make enough mana, I can go round with a jug and do the whole street in one evening.',
+        ask: 'This is my busiest week. Everybody hangs out a lantern, and they all need filling. If you make enough mana, I can go round with a jug and do the whole street in one evening.',
         thanks:
-          'A hundred and four, and not one went out. The hundred and fourth is outside your door. I thought somebody should do yours.',
+          'I lit a hundred and four lanterns, and not one of them went out. The last one is outside your door. You were busy with everybody else’s, so I did yours.',
       },
       {
         who: 'Nessa Thorne, who brings the post',
         picture: 'leads',
-        ask: 'People write to their dead this week, and somebody has to deliver it. I just leave the letters by the stones. Could you catch a few wisps to light the path? I don’t mind the dark. I mind the roots.',
+        ask: 'People write letters to their dead this week, and I put them by the gravestones. It’s a dark path with a lot of roots in it. Could you catch a few wisps to light it for me?',
         thanks:
-          'I went back in the morning to tidy up, and the letters had been opened. I’m not going to think about that. Thank you for the light.',
+          'I delivered every letter, and I didn’t trip once. A lot of people stopped to look at the wisps. I think we should do it like that every year.',
       },
       {
         who: 'Brother Corwin, who looks after the library',
         picture: 'plantRune1',
-        ask: 'We read out the names of everyone who ever lived in the old houses, and each year we find that we’ve missed some. Would you finish a few digs and look out for names? On a cup, on a wall, anywhere.',
+        ask: 'Every year at the lantern walk, we read out the names of all the people who lived in the old houses. We’re still missing a lot of them. Would you finish a few digs, and look for names? People used to write them on cups and walls.',
         thanks:
-          'Four new ones. We read them last, so that they’d have the longest quiet afterwards. One of them was on the bottom of a jelly mould.',
+          'You found four new names, and we read them out last night. It’s the first time in eleven hundred years that anybody has said them aloud.',
       },
     ],
   },
   midwinter: {
     about:
-      'It’s dark by four, so the nine valleys have agreed to stay up late. There’s a candle in every window, the inn has run out of chairs, and somebody has put a scarf on the scarecrow.',
+      'It’s dark by four in the afternoon, so the nine valleys stay up late together. There’s a candle in every window, the inn is full, and somebody has given the scarecrow a scarf.',
     quests: [
       {
         who: 'Bettany Croft, the lamplighter',
         picture: 'oil1',
-        ask: 'There should be a light in every window tonight, and I’ve only one pair of legs. Make me some mana for the lamps. And if you can catch a couple of wisps, I’ve two windows that nobody can reach.',
+        ask: 'There should be a light in every window tonight, and I’m the only lamplighter. Make me some mana for the lamps, please. And could you catch a couple of wisps? There are two windows so high up that my ladder doesn’t reach them.',
         thanks:
-          'Every window, and the henhouse. You can stand on the bridge and see all of it twice, once in the water.',
+          'Every single window is lit, and the henhouse too. Go and stand on the bridge. You can see all the lights again in the water.',
       },
       {
         who: 'Widow Garrick, at the inn',
         picture: 'berry1',
-        ask: 'I’ve a full house, and it looks like the inside of a bucket. Go out picking for a while, would you? Anything with leaves on it. I’ll tell them it’s traditional.',
+        ask: 'The inn is full tonight, and I haven’t had time to decorate it. Go out picking for a while, would you? I’d like anything with leaves on it, to hang over the doors.',
         thanks:
-          'Two of them got engaged under a bundle of nettles. I’ve told them that’s traditional as well.',
+          'It looks lovely. Two of my guests got engaged under your leaves last night, so I’m going to leave them up until spring.',
       },
       {
         who: 'Edda Quill, who is nine',
         picture: 'metalRune1',
-        ask: 'I need a present for my grandad. He likes old things because he is one. If you finish two digs I bet there’s something he hasn’t got. I have four buttons and I can owe you.',
+        ask: 'I need a present for my grandad. He likes really old things. If you finish two digs, I bet there’s something he hasn’t got. I have four buttons, and I can pay you the rest later.',
         thanks:
-          'He cried, but the good kind. He’s put it on the shelf in front of the clock so now we don’t know what time it is. Here are the buttons.',
+          'He cried, but he said it was because he was happy. He’s put it on the shelf where everybody can see it. Here are the buttons.',
       },
     ],
   },
@@ -168,7 +167,7 @@ const text = (tint: string, note: string, ...parts: Part[]): FindText => ({ tint
 export const FIND_TEXTS: Record<string, FindText> = {
   egg: text(
     '#6fb7c9',
-    'It’s blown, and painted with a very small map of the lane. Your house is on it, with smoke.',
+    'A blown egg, painted with a very small map of the lane. Your house is on it, with smoke coming out of the chimney.',
     ['dark', 'M24 5c9 0 15 13 15 22a15 15 0 0 1-30 0C9 18 15 5 24 5z'],
     ['tint', 'M23 6c8 0 13 12 13 20a13 13 0 0 1-26 0C10 18 15 6 23 6z'],
     ['light line', 'M11 22l5-4 5 4 5-4 5 4 4-3M12 31l5-4 5 4 5-4 5 4 3-2'],
@@ -176,7 +175,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   crown: text(
     '#f3e07a',
-    'You were supposed to throw it in the river. It fitted, so you wore it home, and you’ve had two compliments from geese.',
+    'A crown of fresh leaves and primroses. You’re meant to throw it in the river for luck, but it fitted so well that you wore it home.',
     ['leaf line', 'M8 28a16 9 0 1 0 32 0 16 9 0 1 0-32 0z'],
     [
       'tint',
@@ -189,7 +188,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   kite: text(
     '#e0705f',
-    'It came down in the yard with nobody on the other end. You’ve hung it up by the door in case they come looking.',
+    'It came down in your yard with a broken string. You’ve hung it up by the door, in case somebody comes looking for it.',
     ['dark', 'M30 3l13 17-19 15L15 14z'],
     ['tint', 'M30 3l-6 32-9-21z'],
     ['light', 'M30 3l-3 14-12-3z'],
@@ -198,7 +197,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   seeds: text(
     '#c9b48a',
-    'The packet says “surprise” in pencil. You’ve planted one, and so far that’s accurate.',
+    'The packet has “surprise” written on it in pencil. You’ve planted one of the seeds, and you still don’t know what it’s going to be.',
     ['dark', 'M10 6h28v38H10z'],
     ['tint', 'M12 12h24v30H12z'],
     ['paper', 'M10 6h28v7H10z'],
@@ -207,7 +206,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   sun: text(
     '#e8c25a',
-    'It’s woven out of last year’s straw, and it goes over the door. The harder you look at it, the later it seems to get dark.',
+    'Woven from last year’s straw, to hang over the door in midsummer. It’s meant to keep the sun in the sky for as long as possible.',
     ['bark line', 'M24 3v8M24 37v8M3 24h8M37 24h8M9 9l6 6M33 33l6 6M39 9l-6 6M15 33l-6 6'],
     ['dark', dot(24, 24, 13)],
     ['tint', dot(24, 24, 11)],
@@ -216,7 +215,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   fireflies: text(
     '#9bd06a',
-    'There’s a hole in the lid, and they’re all home by breakfast. You read by them until the first one yawns.',
+    'A jar for wisps, with holes in the lid. You let them out at midnight, as everybody does, and one of them came back to it.',
     ['steel', 'M15 8h18v5H15z'],
     ['dark', 'M13 13h22c4 3 5 7 5 12v13a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V25c0-5 1-9 5-12z'],
     ['night', 'M15 16h18c3 3 4 6 4 10v11a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4V26c0-4 1-7 4-10z'],
@@ -226,7 +225,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   ticket: text(
     '#e79a4b',
-    'Number 9, and still damp. Your raft came fourth of three, because somebody’s door overtook you.',
+    'The number from your raft, which was number nine. You came last, because one of the other rafts got stuck on yours.',
     ['dark', 'M4 14h40v7a4 4 0 0 0 0 8v7H4v-7a4 4 0 0 0 0-8z'],
     ['paper', 'M6 16h36v4a6 6 0 0 0 0 10v4H6v-4a6 6 0 0 0 0-10z'],
     ['tint', 'M12 27l3-6h9l3 6zM10 29h20v2H10z'],
@@ -234,7 +233,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   strawberry: text(
     '#d8434e',
-    'It won, so you weren’t allowed to eat it. It’s been varnished, which the ants found out before you did.',
+    'A vegetable marrow that won first prize. It’s been varnished, so it will last for years.',
     ['dark', 'M24 45C12 40 5 28 8 18c4-6 11-6 16-3 5-3 12-3 16 3 3 10-4 22-16 27z'],
     ['tint', 'M23 42C13 37 8 27 10 19c4-5 9-4 14-1 4-3 8-3 11 0 1 9-3 19-12 24z'],
     [
@@ -248,7 +247,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   doll: text(
     '#d9b356',
-    'She’s made from the last stalks of the last field. She lives on the mantelpiece until spring, and you’ve been told not to move her chair.',
+    'A doll made from the last stalks of the last field. She stays on the mantelpiece until spring, and then you plough her in for a good harvest.',
     ['bark line', 'M24 8V2M20 9l-3-6M28 9l3-6'],
     ['dark', 'M24 20l14 24H10z'],
     ['tint', dot(24, 14, 7)],
@@ -258,7 +257,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   rosette: text(
     '#5b8fd6',
-    'For your marrow. The first prize went to Tam Orrin’s, which was carried in by four people and asked to say a few words.',
+    'The second prize, for your marrow. The first prize went to Tam Orrin, whose marrow had to be carried in by four people.',
     ['dark', 'M17 26l-6 19 7-3 4 5 4-18zM31 26l6 19-7-3-4 5-4-18z'],
     [
       'dark',
@@ -270,7 +269,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   cider: text(
     '#c98a4b',
-    'Everyone brings their own cup to the barn and goes home with somebody else’s. This one has a dent the shape of a tooth.',
+    'Everybody brings a cup to the harvest supper and goes home with somebody else’s. You’ve got a good one, with only one small dent.',
     ['dark', 'M34 17c10-2 11 15 0 16v-4c5-1 5-9 0-8z'],
     ['dark', 'M9 11h27l-3 32H12z'],
     ['tint', 'M12 14h21l-2 27H14z'],
@@ -280,7 +279,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   loaf: text(
     '#d6a05c',
-    'Baked by the new miller, and it’s mostly crust. You’ve given it a name, so now nobody will cut it.',
+    'Baked by the new miller from the first flour of the year, in the shape of a wheatsheaf. It’s much too pretty to cut.',
     ['bark', 'M15 33h4v11h-4zM30 33h4v11h-4z'],
     ['dark', 'M8 25c0-9 8-13 17-13s17 4 17 13-8 12-17 12S8 34 8 25z'],
     [
@@ -293,7 +292,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   lantern: text(
     '#f08a4b',
-    'It’s made from an old letter. When it’s lit you can read some of it, and it sounds as if they made up in the end.',
+    'A lantern made from an old letter. When it’s lit, you can read a few lines of it. Two sisters are making up after a quarrel.',
     ['bark line', 'M24 2v6M24 39v6'],
     ['dark', 'M16 7h16v4H16zM16 36h16v4H16z'],
     ['tint', 'M16 11h16c7 6 7 19 0 25H16c-7-6-7-19 0-25z'],
@@ -302,7 +301,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   turnip: text(
     '#b78ac9',
-    'You tried to give it a frightening face. It came out worried, and people keep patting it.',
+    'You tried to carve a frightening face, but it came out looking worried. Everybody likes it.',
     ['leaf', 'M23 12C15 11 13 6 14 2c6 1 9 4 9 10zM25 12c0-7 4-10 10-10 0 6-4 10-10 10z'],
     ['dark', 'M24 11c12 0 18 6 18 14S34 41 24 46C14 41 6 33 6 25s6-14 18-14z'],
     ['tint', 'M24 13c9 0 15 5 15 11s-7 13-15 17C16 37 9 30 9 24s6-11 15-11z'],
@@ -310,7 +309,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   mask: text(
     '#9c8fd0',
-    'You wore it to the lantern walk and nobody knew who you were. Six moths followed you home and were quite put out.',
+    'A mask with moth’s wings, for the lantern walk. Six real moths followed you home.',
     [
       'dark',
       'M24 17C16 6 5 6 2 11c0 10 3 17 9 20 5 2 10 0 13-6 3 6 8 8 13 6 6-3 9-10 9-20-3-5-14-5-22 6z',
@@ -325,7 +324,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   boat: text(
     '#e9d9b0',
-    'You’re meant to let it float away. It went round the bend, thought about it, and was back on your side by morning.',
+    'A little boat for a candle, made to float down the river. Yours got caught in the reeds, and you fetched it out again in the morning.',
     ['gold', 'M24 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z'],
     ['shine', 'M24 10c2 2 2 3 2 5a2 2 0 0 1-4 0c0-2 0-3 2-5z'],
     ['paper', 'M20 19h8v13h-8z'],
@@ -335,7 +334,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   star: text(
     '#f2d27a',
-    'Folded from a page of your own notes. You can still make out half a formula on one of the points.',
+    'Folded from a page of your own notes. You can still read half a formula on one of the points.',
     ['dark', 'M24 2l6 15 16 1-12 10 4 16-14-9-14 9 4-16L2 18l16-1z'],
     ['tint', 'M24 6l4 13 14 1-11 8z'],
     ['light', 'M24 6v18l-6-5z'],
@@ -345,7 +344,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   mitten: text(
     '#cf4f58',
-    'It’s a left one. There’s a right one on the scarecrow, in blue, and neither of them will talk about it.',
+    'A left mitten, found on the road. You’ve put it on the fence, but nobody has come to fetch it yet.',
     ['dark', 'M13 34V17C13 6 32 6 32 17v5c3-5 10-3 9 2-1 5-4 7-7 10z'],
     ['tint', 'M15 33V18c0-9 14-9 14 0v10c4 0 5-6 9-5 1 4-3 6-6 10z'],
     ['paper', 'M11 33h25v9H11z'],
@@ -354,7 +353,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   gingerbread: text(
     '#b9753f',
-    'It smells of cloves. It’s meant to be an owl, and your owl has turned its perch round so as not to see it.',
+    'An orange stuck with cloves, in the shape of an owl. The whole room smells of it.',
     ['dark', 'M10 6l7 4h14l7-4v24c0 9-6 15-14 15s-14-6-14-15z'],
     ['tint', 'M13 11l5 2h12l5-2v19c0 7-5 12-11 12s-11-5-11-12z'],
     ['light line', 'M13 28c3 3 5 3 7 0 3 3 5 3 8 0 2 3 4 3 7 0M17 35c2 2 4 2 7 0 3 2 5 2 7 0'],
@@ -364,7 +363,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   holly: text(
     '#c8323c',
-    'Taken from over the inn’s door, with permission. It has pricked you, the cat and the postman, in that order.',
+    'A sprig of holly from over the door of the inn. The landlady gave it to you when everybody had gone home.',
     [
       'leaf',
       'M23 25C19 24 17 28 12 26c0-3-4-3-7-6 3-1 3-5 5-8 3 2 6 0 9 1 0 4 5 6 4 12zM25 25c4-1 6 3 11 1 0-3 4-3 7-6-3-1-3-5-5-8-3 2-6 0-9 1 0 4-5 6-4 12z',

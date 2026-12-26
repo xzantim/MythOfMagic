@@ -144,81 +144,81 @@ const PROLOGUE_NAME = 'The book in the crate';
       @defer (on immediate) {
         <app-waking-panel />
       } @placeholder {
-        <p class="hint">You sweep the floor first.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">The chalk has gone missing. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else if (view.storyArea() === 'lodge') {
       @defer (on immediate) {
         <app-lodge />
       } @placeholder {
-        <p class="hint">You wipe your boots.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">Nobody comes to the door. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else if (view.storyArea() === 'linnet') {
       @defer (on immediate) {
         <app-linnet-book />
       } @placeholder {
-        <p class="hint">Linnet is looking for her pencil.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">Linnet has lent her book to somebody. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else if (view.storyArea() === 'lore') {
       @defer (on immediate) {
         <app-lost-texts />
       } @placeholder {
-        <p class="hint">You put the pages in order.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">The pages are out of order. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else if (view.storyArea() === 'secrets') {
       @defer (on immediate) {
         <app-secret-list />
       } @placeholder {
-        <p class="hint">You look over your shoulder first.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">The secrets are keeping to themselves. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else if (view.storyArea() === 'deeds') {
       @defer (on immediate) {
         <app-deed-list />
       } @placeholder {
-        <p class="hint">You count on your fingers.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">You lost count. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else if (view.storyArea() === 'titles') {
       @defer (on immediate) {
         <app-title-list />
       } @placeholder {
-        <p class="hint">You clear your throat.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">Nobody can read the writing. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else if (view.storyArea() === 'rewrite') {
       @defer (on immediate) {
         <app-rewrite />
       } @placeholder {
-        <p class="hint">You sharpen the pen.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">The ink has dried up. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else if (view.storyArea() === 'index') {
       @defer (on immediate) {
         <app-folio-index />
       } @placeholder {
-        <p class="hint">You run a finger down the list.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">The Index has lost its place. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else if (view.storyArea() === 'studies') {
       @defer (on immediate) {
         <app-study-cards />
       } @placeholder {
-        <p class="hint">You clear a space on the desk.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">Your notes are out of order. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else {
       <div class="halves">
@@ -241,7 +241,7 @@ const PROLOGUE_NAME = 'The book in the crate';
             } @placeholder {
               <div class="words"></div>
             } @error {
-              <p class="hint">The ink isn’t dry yet. Reload the page and try again.</p>
+              <p class="hint">This part didn’t load. Reload the page and try again.</p>
             }
           }
         </article>
@@ -268,7 +268,7 @@ const PROLOGUE_NAME = 'The book in the crate';
                     @defer (on immediate) {
                       <app-page-text [of]="chapter.name" [interlude]="chapter.interlude" />
                     } @error {
-                      <p class="hint">The ink isn’t dry yet. Reload the page and try again.</p>
+                      <p class="hint">This part didn’t load. Reload the page and try again.</p>
                     }
                   }
                 }

@@ -67,11 +67,9 @@ import { LostTextView } from './lost-text-view';
       @defer (on immediate) {
         <app-guild-stories />
       } @placeholder {
-        <p class="hint">You ask round the guilds.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">
-          The stories from the guilds didn’t arrive. Reload the page and try again.
-        </p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     }
   `,

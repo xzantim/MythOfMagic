@@ -11,60 +11,60 @@ export interface LodgeOffer extends LodgeThing {
 const WORDS: Record<LodgeId, Omit<LodgeOffer, keyof LodgeThing>> = {
   hands: {
     name: 'Steady hands',
-    text: 'Now and then another you, who has done all this before, gives your elbow a nudge.',
+    text: 'Your older self stands beside you while you work, and steadies your hands.',
     gives: '+20% task speed, mana, building output and materials of every kind',
   },
   road: {
     name: 'Short cuts',
-    text: 'A map of the nine valleys, with the good stiles marked and one bull underlined twice.',
+    text: 'A map of the nine valleys, with all the quickest ways marked on it.',
     gives: 'Familiars travel twice as fast, and leads come twice as fast',
   },
   shelves: {
     name: 'Deep shelves',
-    text: 'They go back a good deal further than the wall does. Mind the step.',
+    text: 'Shelves that go back much further than the wall behind them.',
     gives: 'Every store holds three times as much',
   },
   pages: {
     name: 'Marked pages',
-    text: 'You’ve turned down the corners for yourself. Arden would be furious.',
+    text: 'In every book, you’ve marked the pages that were worth reading.',
     gives: 'Every rewrite gives twice as many folios and footnotes',
   },
   table: {
     name: 'A wider table',
-    text: 'There was a leaf folded away underneath it the whole time. It only pinched your fingers once.',
+    text: 'A bigger table in the lodge, so there’s room for more parcels from the seals.',
     gives: 'You choose from four gifts at each seal instead of three',
   },
   glyphs: {
     name: 'Borrowed glyphs',
-    text: 'They’re your own from last time, and still warm. You needn’t bring them back.',
+    text: 'Glyphs from your last book, which still work in this one.',
     gives: 'Every glyph boost is at least rank 3',
   },
   habits: {
     name: 'Old habits',
-    text: 'Your hands know a few things that nobody has taught you yet.',
+    text: 'Your hands remember the rules that you worked with last time.',
     gives:
       'The extra rule of each seal works before you open the seal, such as potions that don’t run down during a ritual',
   },
   helpers: {
     name: 'Extra hands',
-    text: 'You’ve sent yourself down the hill for the afternoon. You’d forgotten how slowly you used to saw.',
+    text: 'One of your older selves comes down the hill every day to share the work.',
     gives:
       'Your second and third tasks run at full speed instead of half, or at 150% if they were at full speed already',
   },
   ways: {
     name: 'Both ways',
-    text: 'You know where the left turning goes by now. This time you can look down the right one too.',
+    text: 'You’ve been down both paths before, so this time you can follow the two of them together.',
     gives: 'When your path splits, you get both ways instead of choosing one',
   },
   lamps: {
     name: 'The five lamps',
-    text: 'They’re on the fence outside the ninth circle, and somebody has to go round with a taper. Take a flask, because it’s cold up there.',
+    text: 'Five lamps in the grass outside the ninth circle. They show you what’s out there in the dark, and they give you courage.',
     gives:
       'One lamp on the tenth circle, which you can draw once all five are lit, and 15% more strength against what’s outside it',
   },
   lamp: {
     name: 'A lamp outside',
-    text: 'It hangs on the far side of the gate, so that you can see what you’re dealing with.',
+    text: 'One big lamp on the far side of the gate, so that you can see what you’re fighting.',
     gives:
       '25% more strength against the First Dream, which you can only meet once all five lamps are lit',
   },

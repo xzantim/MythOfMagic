@@ -25,11 +25,11 @@ interface Line {
 
 /** For a dig that left something in the ground. They never say what it was. */
 const MISSED = [
-  'You can’t shake the feeling that you missed something.',
-  'Your arms give out before the ground does. There was more down there.',
-  'You look back twice on the way home. Something is still down there.',
-  'You’d swear the trowel touched something, just before you stopped.',
-  'One corner of the dig bothers you for the rest of the day.',
+  'You’re sure that you missed something.',
+  'You’re too tired to dig any more, but there’s still something down there.',
+  'You had to stop, and there’s still something in the ground.',
+  'Your trowel touched something just before you had to stop.',
+  'There’s one corner that you didn’t get to.',
 ];
 
 const count = (amount: number, one: string, more: string) =>

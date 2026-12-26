@@ -34,15 +34,15 @@ import {
 
 /** The words, one part at a time. */
 export const LAST_PAGE: string[] = [
-  'Your collection book is full. You’ve run a finger down every page, twice, and there isn’t a gap anywhere. It’s an odd feeling. You’ve only finished one other thing in your life, and that time there was a world to see to afterwards.',
-  'Then you find there’s a page behind the last one. You don’t remember it, and you remember every blade of grass in nine valleys. It’s blank. You hold it up to the lamp and look for the marks of a knife, and there aren’t any. Nobody has ever written on this one.',
-  '“You could leave it,” says Arden, reading over your shoulder, exactly as they did the first time. They’ve brought their own cup. “You don’t have to fill everything in.”',
-  '“It isn’t for you, that’s why,” says Linnet. She has lost her glasses, and there’s a pencil behind each of her ears. “Honestly. The pair of you.”',
-  'So you cut the page out, which makes Arden wince, and you sew it into a cover with a good many other blank ones. You don’t put a ritual in the middle this time. The world is awake, and somebody’s looking after it. Whoever gets this one can do what they like with it.',
-  'Your oldest wisp comes over to see what you’re making. It’s the one that tugged at your sleeve. It goes over every page, the way you’d check a sum. Then it settles down in the fold, and it’s asleep before you’ve put the needle away.',
-  'The crate is still under the stairs, with the almanacs in it. You carry it down to the market yourself, on your own two feet, and you push it under a table where hardly anybody looks.',
-  'It’s a slow morning. You help a man choose a marrow. You see to a tide. Then you hear the lid of the crate, and somebody blowing the dust off something, and all over the world you keep very still.',
-  '“There’s nothing in it,” they say, turning the pages. And the wisp opens one eye.',
+  'Your collection book is full. You’ve been through it twice to make sure, and there isn’t a gap left on any page. You’ve found everything that there is to find in nine valleys.',
+  'Then you notice one more page, behind the last. It’s blank. You hold it up to the lamp to look for knife marks, as you’ve learned to do, and there aren’t any. Nothing has been scraped out here. Nobody has ever written on it.',
+  '“You could leave it empty,” says Arden, who is reading over your shoulder, just as they did on the night you met. “You don’t have to fill in everything.”',
+  '“It isn’t meant for you two at all,” says Linnet. She’s looking for her glasses, which are on top of her head. “You’ve had your story. It’s for whoever comes next.”',
+  'She’s right. You cut the page out of the book and sew it into a new cover, together with a good many other blank ones. You don’t write a ritual in this one. The world is awake, and somebody is looking after it. Whoever finds this book can use it for a story of their own.',
+  'Your oldest wisp comes over to see what you’re making. It’s the one that was asleep in your own book, and tugged at your sleeve on the first morning. It looks at all the pages. Then it settles down between the two in the middle, and by the time you’ve put your needle away, it’s asleep.',
+  'The crate that you found your book in is still under the stairs, with the old almanacs in it. You put the new book at the bottom. Then you carry the crate down to the market, and leave it under a table at the end of the second-hand stall.',
+  'You wait all morning. You help a man to choose a marrow. Then you hear somebody lift the lid of the crate and move the almanacs aside. They blow the dust off a cover, and everywhere in the world, you hold your breath.',
+  '“There’s nothing in it,” they say, turning the pages. Then they get to the middle, and the wisp opens one eye.',
 ];
 /** The first part that happens at the market, counted from 0. */
 export const MARKET_PART = 6;

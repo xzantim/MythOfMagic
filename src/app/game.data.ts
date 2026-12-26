@@ -1074,7 +1074,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'herbLore',
     name: 'Herb lore',
-    text: 'Pick before noon, and bruise the leaf before you steep it.',
+    text: 'You learn when to pick them, and how to get all of the mana out.',
     bonus: { id: 'herbalism', amount: 0.5 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(150, 6, tier),
@@ -1084,7 +1084,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'steadyHands',
     name: 'Steady hands',
-    text: 'It’s mostly a matter of putting your cup down first.',
+    text: 'You learn to work calmly, and to spill less.',
     bonus: { id: 'taskSpeed', amount: 0.1 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(500, 6, tier),
@@ -1094,7 +1094,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'attunement',
     name: 'Attunement',
-    text: 'Learning to feel which way the mana already wants to go.',
+    text: 'You learn to feel where mana gathers, and to guide it.',
     bonus: { id: 'magic', amount: 0.25 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(1_000, 6, tier),
@@ -1104,7 +1104,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'masonry',
     name: 'Masonry',
-    text: 'The big stones go at the bottom. There’s a bit more to it than that.',
+    text: 'You learn how to build walls that last.',
     bonus: { id: 'buildings', amount: 0.5 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(1_500, 6, tier),
@@ -1115,7 +1115,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'deepStudy',
     name: 'Deep study',
-    text: 'How to read a page, and still have it by Thursday.',
+    text: 'You learn how to read difficult books, and remember what’s in them.',
     bonus: { id: 'xp', amount: 0.15 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(2_000, 6, tier),
@@ -1125,7 +1125,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'treasureSense',
     name: 'Treasure sense',
-    text: 'If something glints, look underneath it as well.',
+    text: 'You learn where rare things are found, and how to spot them.',
     bonus: { id: 'rareFinds', amount: 0.15 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(2_500, 6, tier),
@@ -1135,7 +1135,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'greenThumb',
     name: 'Green thumb',
-    text: 'What grows where, and when to leave it alone.',
+    text: 'You learn what grows where, and how to pick it without harming it.',
     bonus: { id: 'foraging', amount: 0.05 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(300, 6, tier),
@@ -1145,7 +1145,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'forestry',
     name: 'Forestry',
-    text: 'Look up before you swing.',
+    text: 'You learn how to read a tree before you start to cut it.',
     bonus: { id: 'woodcutting', amount: 0.05 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(300, 6, tier),
@@ -1155,7 +1155,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'geology',
     name: 'Geology',
-    text: 'The hill is stacked in layers. Learn the order, and you know where to dig.',
+    text: 'You learn how the hill is made up, and where the ore must be.',
     bonus: { id: 'mining', amount: 0.05 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(300, 6, tier),
@@ -1165,7 +1165,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'baskets',
     name: 'Full baskets',
-    text: 'Put the big things in first, then shake it down.',
+    text: 'You learn how to pack a basket so that more goes in.',
     bonus: { id: 'gathering', amount: 0.1 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(600, 6, tier),
@@ -1177,7 +1177,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'distillation',
     name: 'Distillation',
-    text: 'A low flame, a clean glass and no visitors.',
+    text: 'You learn to keep the flame low and the glass clean.',
     bonus: { id: 'refineSuccess', amount: 0.03 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(800, 6, tier),
@@ -1188,7 +1188,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'craftsmanship',
     name: 'Craftsmanship',
-    text: 'Measure it twice, and mark which side of the line to cut.',
+    text: 'You learn to measure twice, and cut once.',
     bonus: { id: 'processing', amount: 0.04 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(800, 6, tier),
@@ -1199,7 +1199,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'storekeeping',
     name: 'Storekeeping',
-    text: 'A place for everything, and a list of the places.',
+    text: 'You learn to give everything a place, and to keep a list.',
     bonus: { id: 'storage', amount: 0.1 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(700, 6, tier),
@@ -1210,7 +1210,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'cellaring',
     name: 'Cellaring',
-    text: 'Keep it cool, keep it dark, and put a label on it.',
+    text: 'You learn to store things cool, dark and with a label.',
     bonus: { id: 'alchemy', amount: 0.05 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(900, 6, tier),
@@ -1221,7 +1221,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'runeLore',
     name: 'Rune lore',
-    text: 'Which stroke comes first, and what happens if it doesn’t.',
+    text: 'You learn in which order to carve the strokes, and why it matters.',
     bonus: { id: 'runecrafting', amount: 0.05 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(900, 6, tier),
@@ -1232,7 +1232,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'thrift',
     name: 'Thrift',
-    text: 'Offcuts, short ends, and asking the smith nicely.',
+    text: 'You learn to waste nothing, and to ask for a fair price.',
     bonus: { id: 'itemDiscount', amount: 0.03 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(1_200, 6, tier),
@@ -1694,34 +1694,38 @@ export const PUSH_SHARDS = 50;
 
 // There is at least one for each skill and each kind of thing to do.
 export const ENCHANTMENTS: Enchantment[] = [
-  enchantment('power', 'Power', 'Sparks jump off it in the dark.', { id: 'magic', amount: 0.3 }, [
-    METALS,
-  ]),
+  enchantment(
+    'power',
+    'Power',
+    'Small sparks jump from it when it’s dark.',
+    { id: 'magic', amount: 0.3 },
+    [METALS],
+  ),
   enchantment(
     'alchemy',
     'Herbcraft',
-    'It smells of whatever you picked last.',
+    'It smells of fresh herbs.',
     { id: 'herbalism', amount: 0.25 },
     [PLANTS],
   ),
   enchantment(
     'industry',
     'Industry',
-    'Hold it to your ear and you can hear hammering.',
+    'If you hold it to your ear, you can hear a hammer on an anvil.',
     { id: 'buildings', amount: 0.2 },
     [WOOD],
   ),
   enchantment(
     'verdance',
     'Verdance',
-    'Put it down on the lawn, and you’ll need to mow round it.',
+    'Grass grows faster wherever you put it down.',
     { id: 'foraging', amount: 0.08 },
     [PLANTS],
   ),
   enchantment(
     'timber',
     'Timber',
-    'It leans very slightly towards the nearest tree.',
+    'It points towards the nearest tree.',
     { id: 'woodcutting', amount: 0.08 },
     [WOOD],
   ),
@@ -1735,84 +1739,84 @@ export const ENCHANTMENTS: Enchantment[] = [
   enchantment(
     'purity',
     'Purity',
-    'Nothing sticks to it, not even jam.',
+    'It’s so smooth that nothing sticks to it.',
     { id: 'refineSuccess', amount: 0.05 },
     [PLANTS],
   ),
   enchantment(
     'abundance',
     'Abundance',
-    'Leave it in an empty drawer, and the drawer won’t be empty.',
+    'Put it in an empty drawer, and there’s something else in there the next day.',
     { id: 'refining', amount: 0.08 },
     [PLANTS, METALS],
   ),
   enchantment(
     'artisan',
     'Artisan',
-    'It nudges your hand when you’re about to cut crooked.',
+    'It guides your hand while you work.',
     { id: 'processing', amount: 0.06 },
     [WOOD],
   ),
   enchantment(
     'steadiness',
     'Steadiness',
-    'Stand it on its edge, and it stays there.',
+    'It always stays upright, even on its edge.',
     { id: 'steadiness', amount: 0.25 },
     [METALS],
   ),
   enchantment(
     'swiftness',
     'Swiftness',
-    'It’s always at the door before you are.',
+    'You move a little faster when you wear it.',
     { id: 'taskSpeed', amount: 0.08 },
     [WOOD],
   ),
   enchantment(
     'insight',
     'Insight',
-    'It points out the bit of the page you skipped.',
+    'It gets warm when you’ve missed something on the page.',
     { id: 'xp', amount: 0.12 },
     [PLANTS],
   ),
   enchantment(
     'fortune',
     'Fortune',
-    'Toss it, and it lands the way you called.',
+    'If you toss it like a coin, it lands the way you called.',
     { id: 'rareFinds', amount: 0.25 },
     [PLANTS, WOOD, METALS],
   ),
   enchantment(
     'thrift',
     'Thrift',
-    'It won’t let you throw away string.',
+    'It reminds you to keep your offcuts.',
     { id: 'itemDiscount', amount: 0.03 },
     [WOOD, METALS],
   ),
   enchantment(
     'scholar',
     'Scholar',
-    'It knows which shelf the book is on.',
+    'It knows which shelf the right book is on.',
     { id: 'researchDiscount', amount: 0.04 },
     [PLANTS, WOOD],
   ),
   enchantment(
     'holding',
     'Holding',
-    'There’s more room in your pockets when you wear it.',
+    'Your pockets hold more than they should while you wear it.',
     { id: 'storage', amount: 0.1 },
     [METALS],
   ),
   enchantment(
     'ferment',
     'Ferment',
-    'It’s always warm, and jam jars pop open near it.',
+    'It’s always a little warm, and its magic never runs low.',
     { id: 'alchemy', amount: 0.08 },
     [PLANTS],
   ),
   enchantment(
     'lettering',
     'Lettering',
-    'Your handwriting is better when you wear it.',
+    'Your handwriting is much neater when you wear it.',
     { id: 'runecrafting', amount: 0.08 },
     [WOOD],
   ),

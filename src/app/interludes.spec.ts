@@ -90,7 +90,7 @@ describe('The scenes between the chapters', () => {
     TestBed.inject(StoryService).load(6);
     // The words load late, and the chapter's own words are there until then.
     const article = page.querySelector('article')!;
-    await vi.waitUntil(() => article.textContent.includes('a wasp in a jar'), 10_000);
+    await vi.waitUntil(() => article.textContent.includes('Each of them shows a candle'), 10_000);
     expect(article.querySelector('h2')!.textContent).toBe('Four small candles');
   });
 

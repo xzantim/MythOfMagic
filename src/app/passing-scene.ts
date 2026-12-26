@@ -125,8 +125,8 @@ export interface PassedBook {
           </div>
           <div class="words">
             <p>
-              You put the book in with the almanacs, and walk back up the hill. You only look round
-              once.
+              You put the book in the crate of old almanacs, where your younger self will find it.
+              Then you walk back up the hill.
             </p>
             <p class="sum">
               You have <strong>{{ book.earned }} divinity</strong> to spend in the lodge.

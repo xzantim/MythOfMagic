@@ -31,7 +31,7 @@ export const CIRCLES: Circle[] = [
   {
     name: 'Circle of Breath',
     page: 'Draw it on a floor you have swept yourself. Breathe out until it closes.',
-    sign: 'The air in a room waits for you to breathe in first.',
+    sign: 'When you breathe in, the air in the whole room moves towards you.',
     level: 15,
     cost: { mana: 20_000, plant3: 100, berry3: 40 },
     effects: { taskSpeed: 1.02 },
@@ -40,7 +40,7 @@ export const CIRCLES: Circle[] = [
   {
     name: 'Circle of Shadow',
     page: 'Stand in it at noon. Leave when your shadow does.',
-    sign: 'Your shadow gets up a little before you do.',
+    sign: 'Your shadow can walk about without you, and sometimes gets up before you do.',
     level: 35,
     cost: { mana: 1e6, log5: 250, oil5: 30 },
     effects: mana(1.05),
@@ -49,7 +49,7 @@ export const CIRCLES: Circle[] = [
   {
     name: 'Circle of Names',
     page: 'Write down the name of everything inside it. Do not leave out the ants.',
-    sign: 'Plants tell you what they’re called, and some of them are touchy about it.',
+    sign: 'Plants, trees and stones can tell you their real names.',
     level: 60,
     cost: { mana: 1e9, plantRune7: 80, cloth7: 120 },
     effects: { xp: 1.03 },
@@ -58,7 +58,7 @@ export const CIRCLES: Circle[] = [
   {
     name: 'Circle of the Hearth',
     page: 'Light nothing. Wait for it to be warm.',
-    sign: 'Lamps come on when you walk in. You haven’t been cold since Tuesday.',
+    sign: 'You give off warmth, and lamps light up when you walk into a room.',
     level: 80,
     cost: { mana: 5e9, bar8: 250, oil8: 120 },
     effects: { gathering: 1.03 },
@@ -67,7 +67,7 @@ export const CIRCLES: Circle[] = [
   {
     name: 'Circle of Weather',
     page: 'Draw it in the open. It will rain. Ask it to stop, and mean it.',
-    sign: 'The rain asks first.',
+    sign: 'The weather listens to you. If you ask the rain to stop, it does.',
     level: 105,
     cost: { mana: 1e12, stone11: 600, tincture11: 250 },
     effects: mana(1.1),
@@ -76,7 +76,7 @@ export const CIRCLES: Circle[] = [
   {
     name: 'Circle of Bones',
     page: 'Lie down in it. You will be heavier when you get up, so mind the floorboards.',
-    sign: 'Where you stand for long enough, things grow.',
+    sign: 'You’re as heavy as a hill, and if you stand still for long enough, plants grow round your feet.',
     level: 125,
     cost: { mana: 1e14, metalEssence12: 400, plank13: 1_000 },
     effects: { taskSpeed: 1.03 },
@@ -85,7 +85,7 @@ export const CIRCLES: Circle[] = [
   {
     name: 'Circle of Doors',
     page: 'Leave it by the side you did not come in by. There are more than two.',
-    sign: 'You were seen in three valleys at the same hour. You were good company in all of them.',
+    sign: 'You can be in three places at the same time.',
     level: 140,
     cost: { mana: 2e15, timber15: 3_000, bar15: 1_500, woodRune15: 800 },
     effects: { xp: 1.05 },
@@ -94,7 +94,7 @@ export const CIRCLES: Circle[] = [
   {
     name: 'Circle of Sleep',
     page: 'Give it a night of yours. It will not give it back.',
-    sign: 'You don’t sleep any more. Everyone else has started sleeping very well.',
+    sign: 'You never sleep any more, but everybody near you sleeps well.',
     level: 155,
     cost: { mana: 2e16, cloth18: 3_000, tonic18: 1_500, feyDew: 500 },
     effects: { gathering: 1.05 },
@@ -103,7 +103,7 @@ export const CIRCLES: Circle[] = [
   {
     name: 'Circle of the Name',
     page: 'Write your own in the middle. This is the last time it will only be yours.',
-    sign: 'When people say your name, they feel you turn round to listen. You do.',
+    sign: 'Whenever somebody says your name, wherever they are, you can hear them.',
     level: 170,
     cost: { mana: 2e17, berry21: 8_000, plank21: 4_000, metalRune21: 2_500 },
     effects: { xp: 1.05, taskSpeed: 1.03 },
@@ -117,7 +117,7 @@ export const LAMPS = 5;
 export const TENTH_CIRCLE: Circle = {
   name: 'Tenth Circle',
   page: 'Draw it round the other nine, and leave room for a gate. Count everybody first.',
-  sign: 'There’s a gate on the hill. Whatever was leaning on the other side has stopped, and seems to be waiting.',
+  sign: 'There’s a gate on the hill now, in the tenth circle. The thing that was pushing against it has stopped, and it’s waiting for you.',
   level: 0,
   cost: { oil21: 500 },
   effects: {},
@@ -142,55 +142,55 @@ export const GIFTS: Gift[] = [
   {
     id: 'cloth',
     name: 'Something to kneel on',
-    text: 'It covers the hill, and there’s some left over for the next hill.',
+    text: 'A cloth so wide that it covers the whole hill, for you to kneel on.',
     cost: { cloth24: 40_000 },
   },
   {
     id: 'plank',
     name: 'A door with no house',
-    text: 'You hang it in the middle of the field. There’s a draught under it already.',
+    text: 'You set it up in the middle of the field. There’s nothing behind it, but you can feel a wind blowing through the keyhole.',
     cost: { plank24: 40_000 },
   },
   {
     id: 'bar',
     name: 'A lamp with no wick',
-    text: 'It takes sixty people to raise. By evening it’s giving light anyway.',
+    text: 'It takes sixty people to raise it. By evening it’s shining, although there’s nothing in it that could burn.',
     cost: { bar24: 40_000 },
   },
   {
     id: 'berry',
     name: 'A meal for a stranger',
-    text: 'You set a place, with a glass of something. In the morning somebody has done the washing-up.',
+    text: 'You lay a place on the hill and pour a glass of something good. In the morning the plate is empty and the glass has been washed.',
     cost: { berry25: 50_000, tonic25: 10_000, feyDew: 4_000 },
   },
   {
     id: 'timber',
     name: 'A fire that isn’t lit',
-    text: 'You stack it as high as a barn. The birds won’t land on it, out of politeness.',
+    text: 'You stack the wood as high as a barn. It will light by itself when the Waking begins.',
     cost: { timber25: 50_000, oil25: 10_000, amber: 4_000 },
   },
   {
     id: 'stone',
     name: 'A step up',
-    text: 'One stair, on its own, in the grass, with a word cut into it. It’s very hard not to step on it.',
+    text: 'A single stone step in the grass, with a word of power cut into it. You’ll stand on it to say the word.',
     cost: { stone26: 50_000, metalRune26: 10_000, roughGems: 4_000 },
   },
   {
     id: 'plantEssence',
     name: 'All that ever grew',
-    text: 'The ground drinks it and lets out a breath.',
+    text: 'All the essence of everything that grows. The ground drinks it in, and the grass on the hill turns green.',
     cost: { plantEssence26: 8_000 },
   },
   {
     id: 'woodEssence',
     name: 'All that ever stood',
-    text: 'Every tree in nine valleys turns its leaves over at once.',
+    text: 'All the essence of every tree. When you pour it out, the leaves move in all nine valleys, and there isn’t any wind.',
     cost: { woodEssence27: 8_000 },
   },
   {
     id: 'metalEssence',
     name: 'All that ever lay still',
-    text: 'The hill shuffles over to make room, as you would on a bench.',
+    text: 'All the essence of metal and stone. You feel the hill settle and become firm under your feet.',
     cost: { metalEssence27: 8_000 },
   },
 ];
@@ -207,15 +207,15 @@ export const AWAKE: { effects: Partial<Effects>; rewardText: string } = {
 /** What the player is, by the number of circles that they have drawn. The Character screen shows it. */
 export const STANDINGS: string[] = [
   'A person with a book',
-  'A person the air makes room for',
-  'A person with an early shadow',
-  'On speaking terms with the plants',
-  'Warm to stand beside',
-  'Consulted by the weather',
-  'A bit more solid than the hill',
-  'In several places, on a good day',
-  'Always awake',
-  'Very nearly not a person',
+  'Someone the air moves for',
+  'Someone with a restless shadow',
+  'A friend of the plants',
+  'A source of warmth',
+  'Someone the weather listens to',
+  'As heavy as a hill',
+  'Someone who can be in three places',
+  'Someone who never sleeps',
+  'Almost more than a person',
 ];
 export const AWAKE_STANDING = 'Awake, and holding up the world';
 
@@ -231,59 +231,89 @@ export const DRAUGHT_LEVEL = 165;
 export const DOORS = CIRCLES.findIndex(({ name }) => name === 'Circle of Doors');
 
 export const OMENS: Omen[] = [
-  { level: 6, text: 'You catch yourself drawing the first circle in spilt salt.' },
-  { level: 10, text: 'The wisps settle wherever you’re about to look.' },
+  {
+    level: 6,
+    text: 'You were laying the table, and without thinking you drew the first circle in spilt salt.',
+  },
+  { level: 10, text: 'The wisps have started to follow you from room to room.' },
   {
     level: 22,
-    text: 'You blew out a candle from across the room. You were only thinking about bed.',
+    text: 'You blew out a candle on the other side of the room, and you hadn’t even stood up.',
   },
-  { level: 28, text: 'The dog next door used to bark at you. It sits down now.' },
+  {
+    level: 28,
+    text: 'The dog next door used to bark at you. Now it sits down when you walk past.',
+  },
   {
     level: 45,
-    text: 'You woke up reciting a list of nine gifts. You couldn’t say what any of them were.',
+    text: 'You woke up in the night, saying a list of nine gifts out loud. You couldn’t remember any of them in the morning.',
   },
-  { level: 52, text: 'A cut on your hand let out a little light before it closed.' },
-  { level: 70, text: 'Two people have thanked you for things you’d only been meaning to do.' },
-  { level: 86, text: 'Milk doesn’t go off in your house. It hasn’t for some time.' },
-  { level: 95, text: 'A moth flew past three lamps to get to you.' },
+  {
+    level: 52,
+    text: 'You cut your hand on a chisel. Before the cut closed, a little light came out of it.',
+  },
+  {
+    level: 70,
+    text: 'Two people have thanked you for favours you’d only been thinking about doing.',
+  },
+  { level: 86, text: 'You’ve noticed that milk never goes sour in your house any more.' },
+  { level: 95, text: 'A moth flew past three burning lamps so that it could sit on your sleeve.' },
   {
     level: 100,
-    text: 'Someone asked how old you are, and you had to look at the hill to work it out.',
+    text: 'Someone asked how old you are, and it took you a moment to remember.',
   },
-  { level: 112, text: 'Your reflection was looking at something behind you. It seemed pleased.' },
+  { level: 112, text: 'You looked in the mirror, and there was a soft light all round you.' },
   {
     level: 118,
-    text: 'There’s a bowl of apples on your step. A child says it’s “for the lamp person”.',
+    text: 'Someone has left a bowl of apples on your doorstep. The note says “For the lamp person”, in a child’s handwriting.',
   },
-  { level: 130, text: 'You put your hand through the table by mistake, and apologised to it.' },
-  { level: 135, text: 'When you laugh, it’s windy in the next valley.' },
+  {
+    level: 130,
+    text: 'You leaned on the table, and your hand went straight through the wood. It didn’t hurt, and the table is fine.',
+  },
+  { level: 135, text: 'When you laughed out loud today, a wind got up in the next valley.' },
   {
     level: 145,
-    text: 'A cobbler forty miles away was thinking about you, and you heard. It was about boots.',
+    text: 'A cobbler forty miles away was wondering whether to write to you, and you heard him think it.',
   },
-  { level: 150, text: 'You’ve counted the stars twice now and got the same number.' },
-  { level: 158, text: 'You left the house without opening the door. You went back and opened it.' },
+  {
+    level: 150,
+    text: 'You counted all the stars last night. You counted them again to be sure, and got the same number.',
+  },
+  {
+    level: 158,
+    text: 'You went out this morning and noticed on the path that you’d never opened the door.',
+  },
   {
     level: 163,
-    text: 'In the market they lower their voices as you pass. You can hear them anyway.',
+    text: 'People in the market lower their voices when you come near. You can hear every word all the same.',
   },
   {
     level: DRAUGHT_LEVEL,
-    text: 'There’s a draught in the book. It’s coming from one of your circles.',
+    text: 'Your book was lying open on the table, and a cold wind was blowing out of the drawing of the seventh circle.',
   },
-  { level: 167, text: 'You no longer cast a shadow. It’s about somewhere, and seems happy.' },
-  { level: 174, text: 'You tried to remember being small. You remembered the sea instead.' },
-  { level: 178, text: 'A stranger prayed for rain. You’d done it before you’d thought about it.' },
+  {
+    level: 167,
+    text: 'The sun was shining today, and you had no shadow at all. It came back at supper time.',
+  },
+  {
+    level: 174,
+    text: 'You tried to remember your childhood, and you remembered the hills being made instead.',
+  },
+  {
+    level: 178,
+    text: 'A stranger in the next valley prayed for rain. You’d sent it before you had time to think about it.',
+  },
   {
     level: 183,
-    text: 'The world breathes out at night. You’ve started breathing along.',
+    text: 'You’ve noticed that you breathe in time with the ground under your feet.',
   },
   {
     level: 187,
-    text: 'You can feel its whole weight now, just out of reach. Whoever’s holding it is losing their grip.',
+    text: 'You can feel the weight of the whole world now, and you can feel that whoever is holding it is close to letting go.',
   },
   {
     level: 194,
-    text: 'You know what everyone in nine valleys is having for supper. You’re trying not to have opinions.',
+    text: 'You know what every family in the nine valleys is having for supper, without having to ask.',
   },
 ];

@@ -74,7 +74,7 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'hedgehog',
     name: 'Hedgehog',
-    description: 'Comes home with half the hedge stuck to it.',
+    description: 'Always comes home with half a hedge stuck to its spines.',
     clue: 'Something rustles nearby when you go foraging.',
     home: near('foraging'),
     traits: [
@@ -85,8 +85,8 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'squirrel',
     name: 'Squirrel',
-    description: 'Has never lost a nut, and won’t tell you where they are.',
-    clue: 'Somebody has been at the pine cones where you chop wood.',
+    description: 'Hides everything that it finds, and remembers where.',
+    clue: 'Something has been nibbling the pine cones where you chop wood.',
     home: near('woodcutting'),
     traits: [
       { effect: 'processing', perLevel: 0.01, text: 'goods processed' },
@@ -96,7 +96,7 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'bat',
     name: 'Bat',
-    description: 'Can hear where the rock is hollow.',
+    description: 'Can hear where there’s a hollow space in the rock.',
     clue: 'You keep hearing wings while you’re mining.',
     home: near('mining'),
     traits: [
@@ -107,8 +107,8 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'salamander',
     name: 'Salamander',
-    description: 'Sleeps in the crucible and keeps it warm for you.',
-    clue: 'The coals stay hot far too long after you refine.',
+    description: 'Sleeps in the crucible and keeps the fire hot for you.',
+    clue: 'The coals stay hot for much too long after you refine.',
     home: near('refining'),
     traits: [
       { effect: 'refining', perLevel: 0.01, text: 'essence refined' },
@@ -118,8 +118,8 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'spider',
     name: 'Spider',
-    description: 'Mends anything you leave out overnight.',
-    clue: 'There’s a thread on the bench that you didn’t spin.',
+    description: 'Mends torn cloth and broken tools overnight.',
+    clue: 'There’s a thread on your workbench that you didn’t spin.',
     home: near('processing'),
     traits: [
       { effect: 'itemCost', perLevel: 0.01, text: 'item costs' },
@@ -129,7 +129,7 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'moth',
     name: 'Lantern moth',
-    description: 'Came here after the wisps, and stayed for you.',
+    description: 'Followed your wisps here, and has stayed with you ever since.',
     clue: 'Comes to anyone who catches 10 wandering wisps.',
     comes: ({ totals }) => totals.caught >= 10,
     traits: [
@@ -140,8 +140,8 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'cat',
     name: 'Inkwell cat',
-    description: 'Walked across a wet page, and has been in the myth ever since.',
-    clue: 'Turns up on the first page of a new telling.',
+    description: 'Climbed out of an inkwell. Leaves paw prints on everything you write.',
+    clue: 'Comes to you when you begin a new telling.',
     comes: ({ rewrites }) => rewrites >= 1,
     traits: [
       { effect: 'equipment', perLevel: 0.01, text: 'equipment strength' },
@@ -151,7 +151,7 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'stag',
     name: 'Moonlit stag',
-    description: 'Stops at every fork and waits for you to catch up.',
+    description: 'Knows every path in the nine valleys, and waits when you can’t keep up.',
     clue: 'Silver hoofprints, out where you forage for the rarest plants.',
     home: far('foraging'),
     traits: [
@@ -162,7 +162,7 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'owl',
     name: 'Reading owl',
-    description: 'Reads over your shoulder and turns the page too soon.',
+    description: 'Reads over your shoulder and hoots when you make a mistake.',
     clue: 'A long feather, dropped from one of the tallest trees you chop.',
     home: far('woodcutting'),
     traits: [
@@ -173,7 +173,7 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'dragon',
     name: 'Small dragon',
-    description: 'Insists it’s still growing.',
+    description: 'Still very small, but growing. Collects anything that shines.',
     clue: 'Warm air is coming up from the deepest of your mines.',
     home: far('mining'),
     traits: [
@@ -184,7 +184,8 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'snake',
     name: 'Glass snake',
-    description: 'So clear, you can read runes through it.',
+    description:
+      'So clear that you can see right through it, and it makes small things look bigger.',
     clue: 'Something you can’t quite see is moving in your finest essence.',
     home: far('refining'),
     traits: [
@@ -195,7 +196,7 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'bee',
     name: 'Brass bee',
-    description: 'You made the wings. You’ve no idea who made the rest.',
+    description: 'A clockwork bee that never gets tired, as long as you wind it up.',
     clue: 'Something buzzes round the bench when you process your best materials.',
     home: far('processing'),
     traits: [
@@ -206,7 +207,8 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'toad',
     name: 'Cellar toad',
-    description: 'Tastes everything first. Has gone blue twice.',
+    description:
+      'Tastes everything that you brew, and changes colour if there’s something wrong with it.',
     clue: 'Something under the shelf hiccups while you brew.',
     home: near('alchemy'),
     traits: [
@@ -217,7 +219,7 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'badger',
     name: 'Barrow badger',
-    description: 'Digs up old letters and arranges them by size.',
+    description: 'Digs up old letters and sorts them by age.',
     clue: 'Fresh earth by the door, and a rune on it that you didn’t carve.',
     home: near('runecrafting'),
     traits: [

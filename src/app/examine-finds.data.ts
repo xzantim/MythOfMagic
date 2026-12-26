@@ -1,96 +1,96 @@
 /** What the player sees in the resources that have no tier. */
 export const OTHER_NOTES: Record<'mana' | 'shards' | 'feyDew' | 'amber' | 'roughGems', string> = {
-  mana: 'Light you can pour. It drips from herbs and wisps and old stones, and it’s always faintly warm, like a bed somebody has just got out of. Everyone has a theory about where it comes from, and most of them involve the well. It seems to run a little slower every year.',
+  mana: 'Magic in the form of light. You can pour it like water, and it’s always a little warm. It’s in herbs, wisps and old stones, and there seems to be less of it every year. Nobody knows where it comes from.',
   shards:
-    'Broken pieces from the buried valleys: rims, handles, the corner of a tile. None of them fit together, because they come from eight different kitchens. If you leave the box alone overnight, though, they all turn to face the same way.',
+    'Broken pieces of cups, tiles and tools from the buried valleys. Some of the old makers’ magic is still in them, and you can use it to repair the things that they invented.',
   feyDew:
-    'Three bright drops, and none of them is wet. They say the fair folk weep it when they hear the end of a good story. You once told a story to an empty field, to find out, and went home with a thimbleful.',
+    'Bright drops that you sometimes find on plants at dawn. People say that they’re the tears of the fair folk. They’re full of magic, and they never dry up.',
   amber:
-    'There’s something caught in every piece: a gnat, a seed or a spark. In this one a wisp is curled up, fast asleep. Most evenings you put it near the fire, in case it’s cold.',
+    'Golden resin that turned to stone long ago. There’s something caught in almost every piece: a seed, a gnat or a spark of old magic.',
   roughGems:
-    'They look like gravel until they’re wet. An old miner told you they’re the eyes of the hill, and it can spare a few. You put the first one back, because it was looking at you.',
+    'They look like ordinary gravel until you wash them. Cut and polished, they hold an enchantment better than anything else.',
 };
 
 /** What a closer look at each artefact shows, on top of what the player saw when they dug it up. */
 export const ARTEFACT_NOTES: Record<string, string> = {
   // The turf house
   spoon:
-    'There’s garden soil deep in the grain of the handle, and it’s much older than the house. So the woman who lived here didn’t make the spoon. She dug it up too, and thought it was too good to waste.',
-  lamp: 'There’s a tally scratched underneath, with one mark for each night the lamp burned until morning. The first few are a week apart. By the end there isn’t room for a fingernail between them.',
-  comb: 'Three of the teeth are missing at one end, and the gap has been filed smooth so it won’t pull. The hair is long, and it was cut with a knife. She had nobody to plait it for her.',
+    'The bowl is worn down on the left, so its owner was left-handed. It’s much older than the house that you found it in. The woman who lived there must have dug it up herself, and kept it.',
+  lamp: 'There are marks scratched into the bottom, one for every night that the lamp burned until morning. At first there’s about one a week. By the end she was working every night.',
+  comb: 'A few long red hairs are still caught in it. Three of the teeth have broken off, and somebody has filed the edge smooth so they could go on using it.',
   hearthstone:
-    'You follow the grooves with your finger. The first four tries at the second circle all stop in the same place. That must be where her nerve ran out. The fifth goes all the way round.',
+    'You run your finger along the lines. She practised the second circle here, on the warm stone, before she drew it properly. It took her five attempts.',
 
   // The drowned mill
-  sack: 'Turn it over and there are forty thumbprints round the edge, one for each household. In the middle there’s one more. It’s the size of a saucer, and it bent the whole seal.',
-  eel: 'It’s hollow. There’s a scrap of paper rolled up inside that says “We owe you two sacks”. Under that, in enormous, careful letters, it says “THANK YOU”.',
+  sack: 'There are forty thumbprints round the edge, one for each household at the mill. In the middle there’s another one, as wide as a saucer. It can’t belong to a human being.',
+  eel: 'It’s hollow, and there’s a scrap of paper inside. It says “We owe you two sacks”. Under that, somebody has written “THANK YOU” in enormous letters.',
   ledger:
-    'You work out how much grain two sacks a week comes to, over nine years. You look at the size of the wheel pit, and at the size of the hollow in the straw. It would have to be a very big mouse.',
-  pin: 'It’s stamped with a crest: a hand holding up a mill wheel. You’d taken it for a decoration, but under it there are measurements. The hand is drawn to scale.',
+    'Two sacks of grain a week, for nine years. No mouse could eat that much. The miller must have been feeding somebody very large in secret, and he told the others that it was mice.',
+  pin: 'It’s stamped with a picture of a hand holding up a mill wheel, with measurements beside it. If they’re right, the hand was as big as a cart.',
 
   // The kiln field
-  tile: 'There’s a number on the back, 188, and the word “No”.',
+  tile: 'There’s a number on the back, 188, and the word “No”. The potter numbered every tile, and wrote down what they thought of it.',
   thumb:
-    'On the base it says “second”, for a pot that isn’t good enough to sell. That’s been crossed out, and under it is written “not even a second”. You think it’s the nicest pot you’ve ever held.',
-  cat: 'You tap the tile, and it rings, and goes on ringing. All the dust on the floor draws itself into a circle. Then it stops, and you’re holding a tile somebody threw away.',
+    'On the bottom it says “second”, which is what potters call a pot with a fault. Somebody has crossed that out and written “not even a second”. You can’t find anything wrong with it.',
+  cat: 'When you tap the tile, it rings like a bell, and the dust on the floor moves into the shape of a circle. This was part of a finished sixth circle. The potter threw it away because of the paw prints.',
   crucible:
-    'You turn it round for an hour, looking for a flaw, and there isn’t one. On the bottom, where only the potter would ever have looked, it says “Still not right.”',
+    'You look for a fault for an hour, and there isn’t one. But on the bottom, where nobody else would ever have looked, the potter has written: “Still not right.”',
 
   // The buried crossroads
-  nail: 'About thirty of these came from a single pair of boots. You can tell by the wear. They were lying on all four roads at once, and every trail leads back to the middle.',
-  toll: 'Under the line about the geese there’s another one, cut in later: “P. Holloway pays once a day, however many of her there are.”',
+  nail: 'You’ve found about thirty that came from the same pair of boots, on all four roads at the same time. The surveyor who wore them must have been in many places at once.',
+  toll: 'Somebody has added a line at the bottom: “P. Holloway pays once a day, however many of her there are.”',
   stone:
-    'On the side that was underground there’s a second distance, with no name beside it. It doesn’t say miles. It only says “nine”.',
+    'There’s a second distance on the side that was under the ground. It says “nine”, without a name or a unit. Perrin Holloway must have been counting circles.',
   compass:
-    'Inside the lid it says “To P.H., so that all of you come home to the same place.” The needle was set by hand to point at her front door. Eleven hundred years later, yours stands on the same spot.',
+    'Inside the lid it says: “To P.H., so that all of you come home to the same place.” The needle always points at the spot where her front door used to be. Eleven hundred years later, your house stands there.',
 
   // The weavers’ hall
   weight:
-    'There’s a name scratched on it, Wyn, and a drawing of somebody with a very large nose and a very straight back. It’s cracked. Wyn must have dropped it, hiding it in a hurry.',
+    'The name Wyn is scratched into it, and a drawing of a woman with a big nose. Wyn was an apprentice here, and this is probably what Wyn thought of Mistress Teasel.',
   shears:
-    'You can see from the blades that they’ve cut wool, silk, hair, and once a slice of cheese. There’s a small dip worn in the handle, and a bigger one worn over it, where the same hand grew up.',
-  dye: 'It has dried into cracks, like the bed of a river. When you breathe on it, the smell comes back: wet stone, wet wool, and rain on a hot road.',
+    'There are two worn places in the handle, a small one and a bigger one. The same person must have used these shears as a child and as an adult.',
+  dye: 'It has dried and cracked like the bed of a river. When the rain stopped, the dyers had no water left to mix it with.',
   cloth:
-    'You look at the last row through a lens. One window is still lit, in the weavers’ hall itself. There’s a girl in it, four stitches high, with a needle in her hand.',
+    'You look at the last row through a lens. There’s one window left with a light in it, in the weavers’ hall itself, and a girl is sitting at it with a needle in her hand.',
 
   // The black cistern
-  cup: 'No two links of the chain are the same. Whenever the water dropped, the weavers added a few more so the cup could still reach. The last yard is made of bent hairpins.',
-  coin: 'One side has been rubbed smooth by a thumb. Somebody stood here holding it for a very long time before they let it go.',
+  cup: 'The weavers kept adding to the chain as the water sank, so that the cup would still reach it. They had run out of proper links by the end, and the last yard is made of bent hairpins.',
+  coin: 'One side has been rubbed smooth. Somebody held this coin for a very long time before they threw it in and wished for rain.',
   float:
-    'It used to show how deep the water was. There’s a line for full and a line for low. Far below them both is a third, scratched with a nail, and next to it “hello, floor”.',
-  drop: 'When you look closely, there’s a ring of faces reflected in it, looking down. None of them is yours. It’s the last of the water, and every one of them is waiting for somebody else to drink it.',
+    'It showed the villagers how deep the water was. There’s a line for full and a line for low. A long way below both of them, somebody has scratched a third line with a nail, and the word “empty”.',
+  drop: 'If you look closely, you can see faces reflected in it, looking down. They’re the people of the village. This was their last cup of water, and none of them wanted to be the one who drank it.',
 
   // The long barrow
-  bead: 'It hung on a string round a child’s neck. There are toothmarks in the amber. They’re very small, and there are only four of them.',
-  jug: 'The honey still has the mark of a spoon in it. Beside that is the mark of a smaller spoon, and beside that, of a finger.',
+  bead: 'There are tiny toothmarks in the amber. It hung round a baby’s neck, and the baby has chewed on it.',
+  jug: 'There are three marks in the honey: one from a spoon, one from a smaller spoon, and one from a finger. It was a shepherd’s house, and he and his son shared it.',
   horse:
-    'There’s a name scratched under its belly: “Gallop”. The leg had been broken before, in the same place, and mended with pine gum. He’d made a neater job of it than you did.',
-  mask: 'You hold it to your cheek, and feel warm breath coming out through the mouth. It was never meant for the dead. It’s for keeping the light out of somebody’s eyes until they’ve slept enough.',
+    'The name “Gallop” is scratched under its belly. One leg was broken long ago, and somebody mended it with pine resin. It’s the horse from the bedtime story, and it belonged to the shepherd’s son.',
+  mask: 'It wasn’t made for the dead. It’s padded on the inside, and it keeps the light out of your eyes. The people in the barrow wore masks like this because they were only sleeping.',
 
   // The sunken observatory
   chart:
-    'You find the extra star. There’s a note beside it in green pencil: “This one’s me. I.” It’s the only star on the whole chart he’s given a face.',
-  lens: 'You hold it up to your eye, and the far end of the valley jumps close enough to touch. It’s slightly brown. There’s gravy on it.',
+    'There’s a note beside the extra star, in green pencil: “This one’s me. I.” Ilse, the astronomer’s wife, has added herself to his chart. He liked it, because he never rubbed it out.',
+  lens: 'Through this lens you can see the far end of the valley as if it were next door. There’s a brown stain at the edge. He must have used it at dinner.',
   stool:
-    'Underneath there’s a tally, in green, of every supper that was carried down here and went cold. She gave up counting at nine thousand, and drew a small pie.',
+    'There are thousands of small green marks on the underside. His wife made one every time she carried his supper down here and he let it go cold.',
   orrery:
-    'Eight of the worlds have stopped, and the same side of each is in shadow. You blow the dust off the ninth, and it speeds up a little. There’s a lamp painted on it, no bigger than a pinhead.',
+    'Eight of the worlds have stopped, and the ninth is still turning. There’s a tiny lamp painted on it. You think that the model shows the nine valleys, and that yours is the one that’s still awake.',
 
   // The scraped archive
   stylus:
-    'You try it out in the dust, and your hand writes “Is somebody there?” It’s in a neat, sloping script that isn’t yours.',
+    'When you try it out in the dust, your hand moves by itself and writes “Is anybody there?” in a neat handwriting that isn’t yours. It’s the librarian’s. They must have written it on the last day, when everyone else was asleep.',
   ticket:
-    'There’s a list of loans on the back. It’s the same book again and again, and beside each date the librarian has written “returned (lighter)”.',
+    'The same reader borrowed the same book again and again. Beside each date the librarian has written “returned”, and later on, “returned, but there are words missing”.',
   blade:
-    'It broke off in the binding of a book that didn’t want to be opened. The edge has been sharpened night after night, for longer than any knife could need. Somebody was putting off using it.',
-  page: 'On the back is a list of everything the librarian managed to hide: one page, one pencil and a biscuit. The biscuit has been crossed out.',
+    'The tip of the Unwriter’s knife. It broke off in the cover of a book that was protected by magic, so that one at least has survived.',
+  page: 'The librarian has made a list on the back of everything they managed to hide from the reader with the knife. There’s only one thing on it, and you’re holding it.',
 
   // The first workshop
   apron:
-    'It has a pocket on the inside, exactly where you’ve always wanted one. In the pocket are a stub of chalk, a bit of string and a crust of bread. The crust is still soft.',
+    'There’s a pocket on the inside, with a stub of chalk and a piece of string in it. You have a pocket in exactly the same place in your own apron.',
   broom:
-    'The handle has worn thin in two places, where somebody’s hands went. They’re close together and low down. Whoever swept this floor first was quite small, and swept towards the door, as you do.',
+    'The handle is worn thin in two places where somebody held it. They’re low down and close together. Whoever woke the world was quite small.',
   stick:
-    'You burned the end of this yourself, on your own stove, for the first circle. You remember the knot in the wood. But it was buried here before there was a hill.',
-  book: 'Inside the cover there’s a space for a name. A great many have been written there, one on top of another, and the ink of the last one is still wet.',
+    'You recognise the knot in the wood. This is the stick that you burned on your own stove to draw your first circle. You have no idea how it can have been buried here since before the hill was made.',
+  book: 'There’s a space for the owner’s name on the inside. Many names have been written there, one on top of another, and the last one is still wet. It’s yours.',
 };

@@ -6,7 +6,7 @@ import { FeedbackService } from './feedback.service';
 import { Notices } from './notices';
 import { Settings } from './settings';
 import { SoundPlayer, soundsOfFight } from './sound-player';
-import { DREAM_MUSIC, PIECES, THEME, WAKING_MUSIC } from './music.data';
+import { DREAM_MUSIC, PIECES, Piece, THEME, WAKING_MUSIC } from './music.data';
 import { notesOf, secondsOf } from './music-player';
 import { loudnessOf, makeHeld, makeSound, randomFrom } from './sound-maker';
 import { SoundId, SoundService } from './sound.service';
@@ -208,22 +208,41 @@ describe('Sound', () => {
     expect(context.started.length).toBeGreaterThan(10);
   });
 
-  it('should play a piece, and then be quiet for a while', async () => {
+  it('should play pieces with a short rest between them', async () => {
     view.sound.set('quiet');
     player();
     tap();
     const [context] = FakeContext.made;
-    await wait(110); // the longest piece takes 75 seconds
-    const { length } = context.started;
-    expect(length).toBeGreaterThan(30);
+    await wait(2);
+    expect(context.started.length).toBeGreaterThan(0); // the first piece comes at once
+    // The slowest piece has a note every 5 seconds, so 6 without one are a rest.
     let quiet = 0;
-    for (let seconds = 0; seconds < 170; seconds++) {
+    let longest = 0;
+    let rests = 0;
+    for (let seconds = 0; seconds < 400; seconds++) {
       const before = context.started.length;
       await wait(1);
-      if (context.started.length === before) quiet++;
+      quiet = context.started.length === before ? quiet + 1 : 0;
+      if (quiet === 6) rests++;
+      longest = Math.max(longest, quiet);
     }
-    expect(quiet).toBeGreaterThan(20);
-    expect(context.started.length).toBeGreaterThan(length);
+    expect(rests).toBeGreaterThanOrEqual(3);
+    // The longest pause, and the last note before it, which can be a long one.
+    expect(longest).toBeLessThan(14 + 10);
+  });
+
+  it('should play a stretch of a piece twice, with everything after it later', () => {
+    const piece: Piece = {
+      id: 'short',
+      step: 0.5,
+      bar: 2,
+      loud: 1,
+      suits: [],
+      again: [2, 2],
+      parts: [{ by: ['harp'], loud: 1, notes: 'C4 D4 | E4 F4 | G4*2' }],
+    };
+    const heard = notesOf(piece).map(({ name, at }) => `${name} ${at}`);
+    expect(heard).toEqual(['C4 0', 'D4 0.5', 'E4 1', 'F4 1.5', 'E4 2', 'F4 2.5', 'G4 3']);
   });
 
   it('should make a small sound for a button that has none of its own', async () => {
@@ -390,6 +409,8 @@ describe('Sound', () => {
     expect(pitchOf('C4')).toBeCloseTo(261.63, 1);
     expect(THEME).toHaveLength(CIRCLES.length);
     for (const piece of [...PIECES, DREAM_MUSIC, WAKING_MUSIC]) {
+      const [first, last] = piece.again ?? [1, 0];
+      const edges = [(first - 1) * piece.bar, last * piece.bar];
       const lengths = piece.parts.map(({ notes }) => {
         let steps = 0;
         for (const word of notes.trim().split(/\s+/)) {
@@ -398,7 +419,12 @@ describe('Sound', () => {
             continue;
           }
           expect(word).toMatch(/^(\.|[A-G][2-6](\+[A-G][2-6])*)(\*\d+)?$/);
+          const start = steps;
           steps += Number(word.split('*')[1] ?? 1);
+          // What comes twice has to start and end between two notes.
+          for (const edge of edges) {
+            expect(start < edge && steps > edge, `${piece.id}, step ${start}`).toBe(false);
+          }
         }
         return steps;
       });
@@ -406,7 +432,7 @@ describe('Sound', () => {
 
       const notes = notesOf(piece, () => 0);
       expect(notes[0].at).toBe(0);
-      expect(secondsOf(notes)).toBeCloseTo(lengths[0] * piece.step);
+      expect(secondsOf(notes)).toBeCloseTo((lengths[0] + edges[1] - edges[0]) * piece.step);
       // Two notes right beside each other sound wrong if they start together.
       for (const note of notes) {
         const together = notes.filter(({ at }) => at === note.at);

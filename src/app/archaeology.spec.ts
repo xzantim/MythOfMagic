@@ -496,4 +496,45 @@ describe('Archaeology', () => {
     const shapes = new Set(drawn.map((each) => each.replace(/<svg[^>]*>/, '')));
     expect(shapes.size).toBe(new Set(Object.values(FIND_LOOKS)).size);
   });
+
+  it('should say what the pickaxe ruined, and which pages the player has already', async () => {
+    vi.useRealTimers();
+    open();
+    const page = TestBed.createComponent(App);
+    const view = TestBed.inject(ViewState);
+    view.activeTab.set('Explore');
+    view.exploreArea.set('dig');
+    const text = async (finds: Dig['finds']) => {
+      game.startDig(RUINS[0], false);
+      archaeology.dig.update((dig) => ({
+        ...dig!,
+        finds,
+        slabs: [],
+        open: [],
+        strokes: 40,
+        strokesLeft: 40,
+        helper: null,
+        second: null,
+      }));
+      digItAllUp();
+      await page.whenStable();
+      return (page.nativeElement as HTMLElement).querySelector('app-dig-haul')!.textContent!;
+    };
+    const blueprint = { kind: 'page' as const, tiles: [0, 1, 6, 7], chipped: false };
+    const spoon = { kind: 'artefact' as const, tiles: [20, 26, 27], chipped: true };
+    const broken = await text([{ ...blueprint, chipped: true }, spoon]);
+    expect(broken).toContain('You uncovered everything');
+    expect(broken).toContain('1 blueprint page ruined by your pickaxe');
+    expect(broken).toContain('1 artefact ruined by your pickaxe');
+    expect(archaeology.pages()[RUINS[0].blueprint] ?? 0).toBe(0);
+
+    const whole = await text([blueprint]);
+    expect(whole).toContain('You found everything');
+    expect(whole).toContain('1 blueprint page');
+    expect(whole).not.toContain('ruined');
+    expect(archaeology.pages()[RUINS[0].blueprint]).toBe(1);
+
+    archaeology.pages.set({ [RUINS[0].blueprint]: RUINS[0].pages });
+    expect(await text([blueprint])).toContain('1 blueprint page you already have');
+  });
 });

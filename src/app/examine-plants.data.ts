@@ -8,7 +8,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'A handful of common green herbs, mostly dandelion and nettle. They grow right up to the kitchen door, and every one of them has a little mana in it.',
     'Small brown mushrooms that come up overnight in rings. Shepherds say that the fair folk dance there.',
     'Rough cloth that’s good enough for sacks, aprons and patches.',
-    'A single green drop that smells of cut grass. It takes a whole armful of herbs to make one.',
+    'A small green flame that smells of cut grass. It takes a whole armful of herbs to make one.',
     'A simple tonic. It tastes of grass, and it clears your head, so you learn more from your work.',
     'One upright and two short strokes, for a stem with leaves. It’s the first rune that most people learn.',
   ),
@@ -23,7 +23,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   ),
   // Emberroot
   notes(
-    'A red root that stays warm for a week after you’ve pulled it up. Snow never settles where it grows.',
+    'An orange root that stays warm for a week after you’ve pulled it up. Snow never settles where it grows.',
     'Green mushrooms that glow in the dark. From a distance they look like lanterns, and travellers sometimes follow them by mistake.',
     'Cloth that never gets quite cold. A blanket of it will keep a shepherd warm through a night in the snow.',
     'A deep orange essence that hisses when you shake it. You keep it on a tile, well away from the curtains.',
@@ -60,7 +60,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   // Dragonthorns
   notes(
     'A red thistle that grows in rings, with all its spines on the outside. There was once a dragon’s nest in the middle of each ring.',
-    'Red berries full of juice that burns like pepper. A single one is enough for a whole pot of stew.',
+    'Orange berries full of juice that burns like pepper. A single one is enough for a whole pot of stew.',
     'A cloth so tough that no knife can cut it. Tailors need special scissors.',
     'Thick and dark red, and always warm. It’s the closest thing to dragon’s blood that anyone has made.',
     'It gives you courage and plenty of energy, which is what you need for heavy work in the woods or down a trench.',
@@ -125,7 +125,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'A vine that grows towards trouble. For years its shoots pointed in every direction. Lately they’ve all been pointing down, at the ground.',
     'Mushrooms that come up the night before something happens. Nine of them grew in front of the mill on the day that the wheel stopped.',
     'The pattern on the hem changes every evening, and shows tomorrow’s weather.',
-    'A clear essence that turns dark shortly before bad news arrives.',
+    'A clear blue essence that turns dark shortly before bad news arrives.',
     'After you’ve drunk it, you know what’s going to happen a few seconds before it does.',
     'An arrow with a point at both ends. It’s a warning that something is on its way.',
   ),
@@ -170,7 +170,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'Pale bells that float at the height of your knee. They have no roots, and they drift across the fields with the morning mist.',
     'Light, round mushrooms that let go of the ground when they’re ripe. On still autumn days you can see them floating over the hedges.',
     'A cloth that’s lighter than air. You have to sew lead into the hem to keep it on the table.',
-    'The drop hangs in the middle of the bottle and doesn’t touch the glass.',
+    'The essence hangs in the middle of the bottle and doesn’t touch the glass.',
     'It makes you as light as a feather for a while, and you can reach the plants that nobody else gets to.',
     'This rune floats a little way above the stone. If you put your hand between the two, you can feel a draught.',
   ),
@@ -187,7 +187,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   notes(
     'When you cut through this root, you see nine glowing rings, one inside another. They look exactly like the drawing in your book.',
     'Golden berries that are sweeter than any other fruit. The old books call it the food of the gods.',
-    'A white cloth with a soft light round the edges. Priests used to wear it on feast days.',
+    'A cream-coloured cloth with a soft light round the edges. Priests used to wear it on feast days.',
     'It lights up the whole workshop, and nothing in the room casts a shadow.',
     'It makes you calm and patient, however difficult the work is.',
     'A plain ring. It’s one of the oldest runes, and it’s the same shape as the circles of the Waking.',
@@ -206,7 +206,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'Pink flowers that open a moment before sunrise. Farmers use them as a clock.',
     'Orange mushrooms that come up at first light. The baker starts to light her ovens when she sees them.',
     'A pink cloth that gets brighter as you put it on.',
-    'A warm red essence, like sunlight through closed eyelids.',
+    'A warm pink essence, like sunlight through closed eyelids.',
     'It makes you feel as fresh as you did when you got up, and you can start the day again.',
     'A line with something rising over it. It stands for the first hour of the day.',
   ),

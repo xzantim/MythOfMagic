@@ -1,11 +1,20 @@
-import { away, disc, hairs, leaf, petals, shag } from './picture-shapes';
-import type { Part } from './pictures.data';
+import { GARDEN_DRAWINGS } from './garden-drawings.data';
+import type { Drawing } from './picture-paint';
+import { away, disc, hairs, leaf, petals, shag, veins } from './picture-shapes';
+import { PLANT_DRAWINGS } from './plant-drawings.data';
+import { RUNE_DRAWINGS } from './rune-signs.data';
+import { TOWER_DRAWINGS } from './tower-drawings.data';
 
 /**
  * The drawings of the magic that a player builds in the later books, on the same grid as the others.
  * A new player doesn't need them for hours, so picture.ts fetches them the first time one is shown.
  */
 export const LATER_DRAWINGS = {
+  ...RUNE_DRAWINGS,
+  ...TOWER_DRAWINGS,
+  ...PLANT_DRAWINGS,
+  ...GARDEN_DRAWINGS,
+
   runeCircle: [
     ['haze', disc(24, 24, 23)],
     ['iron', 'M24 2a22 22 0 1 0 .1 0zM24 7a17 17 0 1 1-.1 0z'],
@@ -406,7 +415,12 @@ export const LATER_DRAWINGS = {
     ['tint', 'M24 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'],
     [
       'light',
-      'M24 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM44 27a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM24 47a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 27a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+      Array.from({ length: 8 }, (_, n) => {
+        const [x, y] = away(24, 24, n * 45, 20)
+          .split(' ')
+          .map(Number);
+        return petals(x, y, 5, 4.4, 1.3);
+      }).join(''),
     ],
   ],
   worldEgg: [
@@ -447,6 +461,220 @@ export const LATER_DRAWINGS = {
     ['bark', 'M37 39h6v4h-6zM36 39l4-3 4 3z'],
     ['gold', 'M39 40h2v2h-2z'],
   ],
-} satisfies Record<string, Part[]>;
+  wheel: [
+    ['bark', 'M20 24h8l5 22H15z'],
+    ['dark', 'M24 2a21 21 0 1 0 .1 0zM24 7a16 16 0 1 1-.1 0z'],
+    ['tint', 'M24 1a21 21 0 1 0 .1 0zM24 5a17 17 0 1 1-.1 0z'],
+    ['wood line', 'M24 4v36M6 22h36M11 9l26 26M37 9L11 35'],
+    ['light fine', disc(24, 22, 11)],
+    [
+      'iron',
+      Array.from({ length: 8 }, (_, n) => {
+        const [x, y] = away(24, 22, n * 45 + 22, 19)
+          .split(' ')
+          .map(Number);
+        return disc(x, y, 1.3);
+      }).join(''),
+    ],
+    ['gold', disc(24, 22, 5)],
+    ['light', petals(24, 22, 6, 4, 1.2)],
+  ],
+  dial: [
+    ['dark', 'M24 1l5 4a21 21 0 1 1-10 0z'],
+    ['gold', disc(24, 25, 20)],
+    ['bark', disc(24, 25, 17.5)],
+    ['paper', disc(24, 25, 16.5)],
+    [
+      'ink fine',
+      Array.from(
+        { length: 12 },
+        (_, n) => `M${away(24, 25, n * 30, n % 3 ? 13.5 : 11.8)}L${away(24, 25, n * 30, 15)}`,
+      ).join(''),
+    ],
+    ['tint fine', petals(24, 25, 6, 9, 2)],
+    ['ink', leaf(24, 27, 14, 1.7, 0) + leaf(23, 24, 11, 1.7, 122)],
+    ['tint', disc(24, 25, 2.3)],
+    ['gold', disc(24, 3, 2.5)],
+  ],
+  mirror: [
+    ['haze', disc(24, 19, 21)],
+    ['wood', 'M21 33h6l1 13h-8z'],
+    ['gold', 'M20.5 36h7v2h-7zM20 43h8v3h-8z' + petals(24, 19, 12, 20.5, 4)],
+    ['gold', disc(24, 19, 17)],
+    ['night', disc(24, 19, 14)],
+    ['tint', disc(24, 19, 13)],
+    ['light fine', 'M13 24c4-5 7-3 9-6s5-2 6 1 4 2 8-1M15 28q9-2 18 0M19 31q5-1 10 0'],
+    ['gold', petals(29, 13, 8, 5.5, 1.2)],
+    ['light', disc(29, 13, 2.6) + disc(17, 14, 1) + disc(20, 10, 0.8) + disc(34, 19, 0.9)],
+    ['shine', 'M12 21C12 13 17 8 23 7c-4 3-8 8-9 16z'],
+    ['light', disc(24, 2, 1.5)],
+  ],
+  stones: [
+    ['haze', disc(24, 20, 15)],
+    ['iron', 'M3 44l1-31 6-8 9 6 3 33z'],
+    ['steel', 'M3 44l1-31 6-8 4 3 1 36z'],
+    ['iron', 'M26 44l2-27 8-9 8 4 2 32z'],
+    ['steel', 'M26 44l2-27 8-9 1.5 5-1 31z'],
+    ['tint line', 'M13 15v17M13 21l4-4M13 27l4 4M32 18v17M32 23l-3-3M32 29l5 4'],
+    ['light fine', 'M22 17q2 3 0 6M25 15q-2 3 0 6M21.5 9q3-3 6 0M20 5.5q4.5-4 9 0'],
+    ['shine', 'M6 14l4-6 .8 1.2-3.8 6zM30 19l5.5-7.5.7 1.5-5 7z'],
+    ['leaf', 'M1 43q23-5 46 0v4H1zM8 43l-2-5 4 4 1-4 1 5zM36 42l1-5 2 4 3-4-1 6z'],
+  ],
+
+  // Birch logs, the only ones with white bark.
+  birch: [
+    ['paper', 'M24 9l14-7c6 0 10 6 7 12l-14 9z'],
+    ['paper', 'M14 33l15-10c6 0 8 6 6 11L21 45zM32 33l11-9c5 1 6 8 3 12L38 45z'],
+    [
+      'night fine',
+      'M30 7l3-1.5M35 11l4-2M33 16l3-1.5M39 5l2-1M22 30l3-2M27 34l4-3M24 39l3-2M31 27l2-1M40 33l3-2M42 38l2-2M38 30l2-1.5',
+    ],
+    ['light', disc(11, 37, 9) + disc(30, 38, 8) + disc(22, 17, 9)],
+    ['tint', disc(11, 37, 7.6) + disc(30, 38, 6.7) + disc(22, 17, 7.6)],
+    [
+      'bark fine',
+      disc(11, 37, 5.5) +
+        disc(11.4, 37, 3) +
+        disc(30, 38, 4.7) +
+        disc(30.3, 38, 2.4) +
+        disc(22, 17, 5.5) +
+        disc(22.4, 17, 3) +
+        'M12 37l6 3M22 17l-6-4M30 38l-5 3',
+    ],
+    ['paper', 'M36 2q-1-3 3-3.5t4 2q-2 1-1 3z'],
+    ['leaf', leaf(41, 6, 8, 2.5, 60) + leaf(41, 6, 6, 2, 15)],
+  ],
+
+  // The loft: bunches of herbs that hang from a beam to dry.
+  herbs: [
+    ['wood', 'M1 3h46v5H1z'],
+    ['bark fine', 'M2 5.5q10 1.5 20 0t24 0'],
+    ['paper line', 'M12 7v8M36 7v8M24 7v5', 1.4],
+    [
+      'dark',
+      leaf(12, 16, 22, 4, 160) +
+        leaf(12, 16, 22, 4, 200) +
+        leaf(36, 16, 22, 4, 160) +
+        leaf(36, 16, 22, 4, 200),
+    ],
+    [
+      'tint',
+      leaf(12, 16, 25, 4.5, 180) +
+        leaf(36, 16, 25, 4.5, 180) +
+        leaf(24, 14, 27, 4.5, 158) +
+        leaf(24, 14, 27, 4.5, 202),
+    ],
+    [
+      'light fine',
+      veins(12, 16, 25, 4.5, 180) +
+        veins(36, 16, 25, 4.5, 180) +
+        veins(24, 14, 27, 4.5, 158) +
+        veins(24, 14, 27, 4.5, 202),
+    ],
+    ['tint', leaf(24, 14, 31, 5, 180)],
+    ['light fine', veins(24, 14, 31, 5, 180)],
+    ['paper', 'M9.5 14h5v4h-5zM33.5 14h5v4h-5zM21 11.5h6v4.5h-6z'],
+    ['light', disc(15, 37, 1.3) + disc(9, 34, 1.1) + disc(39, 36, 1.3) + disc(33, 38, 1.1)],
+  ],
+
+  // A cabinet with glass doors, for the rare things.
+  cabinet: [
+    ['bark', 'M7 44h5v3H7zM36 44h5v3h-5z'],
+    ['wood', 'M5 7h38v38H5zM3 4h42v4H3zM12 4q12-6 24 0z'],
+    ['night', 'M9 11h14v20H9zM25 11h14v20H25z'],
+    ['bark', 'M9 20.5h14v1.5H9zM25 20.5h14v1.5H25z'],
+    ['tint', 'M12 20.5l4-7 4 7z' + disc(32, 17, 3.3) + 'M27.5 31l2-6 3 6z'],
+    ['light', 'M14 20.5l2-7 1 7z' + disc(31, 16, 1)],
+    ['gold', disc(13, 28, 2.5) + 'M17 31c0-3 1-6 2.5-6s2.5 3 2.5 6zM34 31v-6h3v6z'],
+    ['shine', 'M10 12h3l-3 9zM26 12h3l-3 9zM10 23h2l-2 6zM26 23h2l-2 6z'],
+    ['tint', 'M9 34h14v8H9zM25 34h14v8H25z'],
+    ['gold', disc(16, 38, 1.3) + disc(32, 38, 1.3) + 'M22.8 18h1v5h-1zM24.3 18h1v5h-1z'],
+    ['bark fine', 'M4 6h40M5.5 32.5h37'],
+  ],
+
+  // Water runs from one vessel to the next, and a float shows the time.
+  clock: [
+    ['wood', 'M4 21h15v3H4zM6 24h3v22H6zM14 24h3v22h-3z'],
+    ['gold', 'M3 5h17l-3 16H6z'],
+    ['tint', 'M4.5 8h14l-.5 3H5z'],
+    ['ink', disc(11.5, 5, 8.5, 1.8)],
+    ['light', disc(11.5, 5.3, 6.5, 1)],
+    ['gold', 'M17 16h7v2.5h-4.5z'],
+    [
+      'light',
+      'M24.5 20c1.3 2 2 3 2 4a2 2 0 0 1-4 0c0-1 .7-2 2-4zM24.5 28c1 1.5 1.5 2 1.5 3a1.5 1.5 0 0 1-3 0c0-1 .5-1.5 1.5-3z',
+    ],
+    ['bark line', 'M35 34V6'],
+    ['gold', 'M32 3l3-3 3 3-3 3zM29 10l5-1.5v3z'],
+    ['paper', 'M37 6h7v24h-7z'],
+    ['ink fine', 'M37.5 9h5M37.5 12h3M37.5 15h5M37.5 18h3M37.5 21h5M37.5 24h3M37.5 27h5'],
+    ['gold', 'M20 30h26l-3 16H23z'],
+    ['ink', disc(33, 30.5, 13, 2.6)],
+    ['light', disc(33, 31, 10.5, 1.6)],
+    ['bark', disc(35, 30.5, 3, 1.2)],
+    ['tint', 'M22 36h22l-.6 3H22.6z'],
+    ['shine', 'M24 34h2.5l1 9h-2zM6 9h2l1.5 9H7.5z'],
+  ],
+
+  // The moon in the water of a well.
+  moonwell: [
+    ['haze', disc(24, 20, 23)],
+    ['light', 'M27 1a7 7 0 1 0 6 10.5A7 7 0 0 1 27 1z'],
+    ['iron', 'M3 27c0-6 42-6 42 0v13c0 7-42 7-42 0z'],
+    [
+      'steel',
+      'M4 30l9 3v5l-9-3zM15 33.5l9 .8v5l-9-.8zM26 34.3l9-1v5l-9 1zM37 32.8l7-3v5l-7 3zM9 38.5l8 2v4l-8-2zM19 41h10v4H19zM31 40.5l8-2v4l-8 2z',
+    ],
+    ['steel', disc(24, 27, 21, 6)],
+    ['night', disc(24, 27, 17.5, 4.4)],
+    ['tint', disc(24, 27.4, 16.5, 3.8)],
+    ['light', disc(24, 27.4, 6, 2)],
+    ['light fine', disc(24, 27.4, 10, 2.9) + 'M10 27q2-1 4 0M34 28q2-1 4 0'],
+    ['light', disc(8, 14, 1.1) + disc(40, 17, 1.3) + disc(14, 6, 0.9) + disc(17, 19, 0.9)],
+    ['leaf', leaf(5, 45, 11, 2.5, 8) + leaf(5, 45, 9, 2, -22) + leaf(44, 45, 10, 2.5, -8)],
+  ],
+
+  // An old map with a cross on it.
+  map: [
+    ['bark', 'M3 9l13-4 16 4 13-4v34l-13 4-16-4-13 4z'],
+    ['paper', 'M4.5 10L16 6.5v31L4.5 41z'],
+    ['tint', 'M16 6.5L32 10.5v31l-16-4z'],
+    ['paper', 'M32 10.5L43.5 7v31L32 41.5z'],
+    ['leaf', 'M5 30q5-5 11-1v8L5 40.5zM32 13q5 3 11-2v7q-6 4-11 1z'],
+    ['ink fine', 'M16 12q6 8 9 5t7 3 11 3M19 9l2 3 2-2.5 2 3.5M7 14l2-3 2 3M10 16l2-3 2 3'],
+    ['bark line', 'M8 36l2-3M12 30l3-2M19 28l3 .8M25 30l2.5 1', 1.6],
+    ['gold line', 'M33 27l6 6M39 26.5l-5.5 7'],
+    ['bark hair', 'M16 6.5v31M32 10.5v31'],
+  ],
+
+  // A glazed pot, for the people who make or collect them.
+  pot: [
+    ['bark', disc(24, 45, 13, 2)],
+    ['bark', 'M12 12c-9 0-11 14-2 16M36 12c9 0 11 14 2 16', 4],
+    ['bark', 'M17 5h14l-1 6c8 4 12 10 12 18 0 9-7 16-18 16S6 38 6 29c0-8 4-14 12-18z'],
+    [
+      'tint',
+      'M8 22c4-3 6 2 10 0s6-2 9 0 7 2 13-1c1.5 2 2 5 2 8 0 2-.5 4.5-1.5 6.5-11 4-22 4-33 0C6.5 33 6 31 6 29c0-2.500.8-5 2-7z',
+    ],
+    ['gold line', 'M7.5 33.5q16.5 6 33 0'],
+    ['light fine', 'M12 28q3-4 6 0t6 0 6 0 6 0'],
+    ['bark', 'M14 3q10-3 20 0v4q-10 3-20 0z'],
+    ['night', disc(24, 4, 8, 1.5)],
+    ['shine', 'M12 19c1-2 3-4 5-5.5-1.5 5-2 11-1 18-4-3-5-8-4-12.5z'],
+  ],
+
+  goose: [
+    ['light', 'M20 34C10 34 6 29 3 24c6 3 10 0 16-2 7-2 14-1 19 3 2 6-2 13-9 14-4 .5-7-1-9-5z'],
+    ['paper', 'M27 28c4-6 1-11 2-17C30 3 40 2 42 9c.5 3-1 5-3.5 6-1 5 2 9 0 16-1 4-5 6-9 5z'],
+    ['light', 'M29 26c4-5 1-10 2-15 1-6 7-7 9-3-5-1-6 3-6 7s1 7 0 12-4 6-6 4z'],
+    ['tint', 'M41.5 8l6 3-6.5 2.5z'],
+    ['night', disc(37.5, 8.5, 1.1)],
+    ['paper', 'M7 25c7 4 12-1 18 1 1 5-3 8-8 7.5C12 33 9 29 7 25z'],
+    ['bark hair', 'M11 28q5 2 11 0M13 30.5q4 1.5 8 0'],
+    ['tint line', 'M23 38v6M30 38v6', 2],
+    ['tint', 'M19 45l4-2.5 3 2.5zM26 45l4-2.5 3 2.5z'],
+    ['leaf', 'M1 45q23-3 46 0v2H1zM8 45l-1-5 3 4 1-4 1 5zM39 45l1-5 2 4 2-3-1 4z'],
+  ],
+} satisfies Record<string, Drawing['parts']>;
 
 export type LaterShape = keyof typeof LATER_DRAWINGS;

@@ -1,4 +1,4 @@
-import { smallDream } from './hill-props';
+import { lodge, smallDream } from './hill-props';
 import { Painting } from './painting';
 import {
   Strokes,
@@ -10,7 +10,6 @@ import {
   glow,
   grass,
   hills,
-  house,
   lantern,
   line,
   maker,
@@ -62,7 +61,7 @@ const GATE_PAINTING: Painting = paint(
     glow('#05060f', 286, 66, 90, 1, 80),
     hills(112, 8, 3, '#2b3a4c', '#1a2636'),
     glow('#ffcf80', 70, 104, 110, 0.5, 46),
-    put(38, 108, 1.5, house('#6a5140', '#3a2b33', '#ffd98a')),
+    put(46, 112, 0.72, lodge()),
     fade('#3d5648', '#131f20', 'M0 122C70 112 190 114 320 124V160H0z'),
     // The fence, and the gate in it.
     line('#2a1f1c', 2.4, 'M172 150V116M206 150V114M254 152V116M290 154V120M318 156V122'),
@@ -153,7 +152,7 @@ const VALLEY_PAINTING: Painting = paint(
     // The hill with the lodge, and the open gate.
     fade('#34503f', '#101c1b', 'M0 108C40 100 90 112 124 140l14 20H0z'),
     glow('#ffcf80', 26, 96, 50, 0.6),
-    put(26, 107, 1.2, house('#7a5a44', '#43303a', '#ffd98a', true)),
+    put(40, 108, 0.62, lodge()),
     line('#2a1f1c', 2, 'M98 150v-26M70 134v-24'),
     line('#6b4e36', 1.8, 'M98 130l22 8M98 144l22 8M98 144l22-6M120 156v-22'),
     put(98, 124, 0.8, lantern()),

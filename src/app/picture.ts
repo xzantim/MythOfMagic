@@ -1,12 +1,12 @@
 import { Component, computed, input, signal } from '@angular/core';
 import type { LaterShape } from './later-pictures.data';
 import { Drawing, pictureUrl } from './picture-paint';
-import { Part, PictureId, finishOf, partsOf, pictureOf } from './pictures.data';
+import { PictureId, finishOf, partsOf, pictureOf } from './pictures.data';
 
 export type { Drawing } from './picture-paint';
 
 /** The drawings that aren't in the first download, once the browser has them. */
-const later = signal<Record<LaterShape, Part[]> | null>(null);
+const later = signal<Record<LaterShape, Drawing['parts']> | null>(null);
 let isFetching = false;
 
 async function fetchLater(): Promise<void> {

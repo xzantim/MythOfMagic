@@ -32,10 +32,10 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   ),
   // Teak, cedar
   notes(
-    'A heavy golden wood. The first teak trees here grew from the timbers of a ship that was wrecked up the river long ago.',
+    'A heavy golden-brown wood. The first teak trees here grew from the timbers of a ship that was wrecked up the river long ago.',
     'Its smell keeps moths away. You found a cedar chest in a buried house, and the wedding dress inside it was still perfect.',
     'Water runs straight off these planks, so shipbuilders use them for decks and hulls.',
-    'A golden essence that moves gently from side to side, as if the bottle were on a ship.',
+    'A golden-brown essence that moves gently from side to side, as if the bottle were on a ship.',
     'Lamps that are filled with it burn even in the rain, so you can go out and follow a clue in any weather.',
     'A hull with a mast. Sailors have it tattooed on their arms to bring them home safely.',
   ),
@@ -125,7 +125,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'A hawthorn that stands alone in a field is a door to the land of the fair folk. Farmers always plough round it.',
     'A low, prickly tree with a clean, bitter smell. People burn the wood in a house after a death, to clear the air.',
     'Good, straight planks. By an old custom they’re never used for a coffin.',
-    'White at the top and red at the bottom, like the blossom and the berries of the tree.',
+    'A deep pink essence. In spring it smells of the blossom, and in autumn of the berries.',
     'It opens anything that’s stuck, from jam jars to rusty locks.',
     'Two posts with a gap between them. It’s the rune for a doorway, and it’s used in spells for travelling.',
   ),
@@ -195,7 +195,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   // Crownoak, goldbough
   notes(
     'The king of the forest. Rulers used to be crowned under trees like this one, and they had to promise to look after the woods.',
-    'A branch with golden leaves. In the old poems, it allows a living person to visit the land of the dead and come home again.',
+    'Logs from a tree with golden leaves. In the old poems, a branch of it allows a living person to visit the land of the dead and come home again.',
     'Broad, golden planks. The council table in every one of the nine valleys was made of this wood.',
     'A clear gold essence that stands a little higher in the middle than at the edges, like a crown.',
     'It gives an old tool back its dignity. The handle shines, and the blade cuts as it did on its first day.',
@@ -206,7 +206,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'The trunk is grey and cold at night. When the first sunlight touches it, the whole tree starts to glow from the inside.',
     'A wood that burns all the time and never burns down. Pick it up by the end that isn’t on fire.',
     'Light, warm planks. A floor that’s made of them turns pink for a few minutes at sunrise.',
-    'A pink essence that’s brightest early in the morning.',
+    'An orange essence that’s brightest early in the morning.',
     'It gives you new strength when you’re tired. Woodcutters put it on their axes for the last hour of the day.',
     'A tree stump with a new shoot growing out of it. It stands for a second beginning.',
   ),

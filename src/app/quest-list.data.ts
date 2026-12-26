@@ -43,7 +43,7 @@ export const PEOPLE: Person[] = [
     id: 'geese',
     name: 'Mrs Ketteridge',
     about: 'who keeps geese',
-    picture: 'plant1',
+    picture: 'goose',
     quests: [
       quest('Wheezing geese', 'leads', give('plants', 'raw', 4), dig(2, 'house')),
       quest('Something for the straw', 'boon.gathering', forage(12)),
@@ -67,7 +67,7 @@ export const PEOPLE: Person[] = [
     id: 'fence',
     name: 'Tam Orrin',
     about: 'at the hill farm',
-    picture: 'log1',
+    picture: 'gathering',
     quests: [
       quest('The wind and the gate', 'familiar', give('wood', 'raw', 4), trip('orchard')),
       quest('Firewood before frost', 'boon.gathering', chop(12)),
@@ -104,7 +104,7 @@ export const PEOPLE: Person[] = [
     id: 'lamps',
     name: 'Bettany Croft',
     about: 'the lamplighter',
-    picture: 'oil1',
+    picture: 'lantern',
     quests: [
       quest('Admiring themselves', 'leads', give('metals', 'made', 5), wisps(3)),
       quest('Oil for the north road', 'boon.magic', give('wood', 'potion', 8)),
@@ -141,7 +141,7 @@ export const PEOPLE: Person[] = [
     id: 'shelves',
     name: 'Old Mr Pask',
     about: 'who collects pots',
-    picture: 'plank1',
+    picture: 'pot',
     quests: [
       quest('Shelves for four hundred pots', 'familiar', give('wood', 'made', 6), sweep(1)),
       quest('Pot number 401', 'boon.digLuck', dig(3)),
@@ -204,7 +204,7 @@ export const PEOPLE: Person[] = [
     id: 'well',
     name: 'The Marlow sisters',
     about: 'who share a well',
-    picture: 'ore1',
+    picture: 'nameWell',
     quests: [
       quest('Pennies', 'familiar', give('metals', 'raw', 4), dig(3), wisps(2)),
       quest('A bucket each', 'boon.gathering', give('wood', 'made', 7)),
@@ -288,7 +288,7 @@ export const PEOPLE: Person[] = [
     id: 'wheel',
     name: 'The new miller',
     about: 'who hadn’t been told',
-    picture: 'log2',
+    picture: 'wheel',
     quests: [
       quest('Under water', 'leads', give('wood', 'made', 5), dig(2, 'mill')),
       quest('Damp', 'xp', chop(10), refine('wood', 6)),
@@ -326,7 +326,7 @@ export const PEOPLE: Person[] = [
     id: 'wedding',
     name: 'Ansel Reed',
     about: 'who is getting married',
-    picture: 'cloth1',
+    picture: 'ring4',
     quests: [
       quest('The first plan', 'xp', craft(1), forage(8)),
       quest('A ring, probably', 'boon.enchanting', give('metals', 'rare', 8), enchant(2)),
@@ -364,7 +364,7 @@ export const PEOPLE: Person[] = [
     id: 'kiln',
     name: 'Hob Tarrant',
     about: 'a potter',
-    picture: 'bar1',
+    picture: 'shards',
     quests: [
       quest('Clay and horsehair', 'leads', give('wood', 'potion', 6), dig(2, 'kilns')),
       quest('A steady heat', 'boon.refining', refine('wood', 12)),
@@ -383,7 +383,7 @@ export const PEOPLE: Person[] = [
         drink(2),
       ),
       quest(
-        'The Tarrant blue',
+        'The Tarrant red',
         'boon.refining',
         give('metals', 'essence', 14),
         give('metals', 'rare', 10),
@@ -396,7 +396,7 @@ export const PEOPLE: Person[] = [
     id: 'kettle',
     name: 'The tinker',
     about: 'who mends anything',
-    picture: 'bar2',
+    picture: 'tools2',
     quests: [
       quest('Loose handles', 'boon.itemCost', give('metals', 'raw', 5), improve(4)),
       quest('A pan with a hole', 'xp', give('metals', 'made', 6), process('metals', 8)),
@@ -508,7 +508,7 @@ export const PEOPLE: Person[] = [
     id: 'clock',
     name: 'Piers Lambourne',
     about: 'who mends clocks',
-    picture: 'bar3',
+    picture: 'dial',
     quests: [
       quest('A missing cog', 'boon.itemCost', give('metals', 'made', 5), craft(1)),
       quest('Tuesday', 'xp', train('mining', 12), wisps(1)),
@@ -591,7 +591,7 @@ export const PEOPLE: Person[] = [
     id: 'pedlar',
     name: 'The pedlar',
     about: 'who never stays long',
-    picture: 'oil2',
+    picture: 'itemCost',
     quests: [
       quest('One careful owner', 'xp', give('wood', 'made', 5), improve(3)),
       quest(
@@ -737,7 +737,7 @@ export const PEOPLE: Person[] = [
     id: 'cistern',
     name: 'The water board',
     about: 'both of them',
-    picture: 'metalEssence1',
+    picture: 'manaSpring',
     quests: [
       quest('Form 9', 'xp', mine(8), give('metals', 'raw', 4)),
       quest('A drip', 'boon.processing', give('metals', 'made', 6), process('metals', 6)),
@@ -877,7 +877,7 @@ export const PEOPLE: Person[] = [
     id: 'books',
     name: 'Brother Corwin',
     about: 'who looks after the library',
-    picture: 'plantRune1',
+    picture: 'researchCost',
     quests: [
       quest('Overdue', 'boon.researchCost', research(1)),
       quest('Bookworm', 'xp', give('plants', 'potion', 5), wisps(1)),

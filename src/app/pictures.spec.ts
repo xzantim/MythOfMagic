@@ -4,11 +4,13 @@ import { FAMILIARS } from './familiars.data';
 import { UNLOCKS } from './index.data';
 import { LATER_DRAWINGS, LaterShape } from './later-pictures.data';
 import { PERKS } from './perks.data';
-import { PictureId, partsOf, pictureOf } from './pictures.data';
+import { PictureId, Shape, partsOf, pictureOf } from './pictures.data';
 import { BOOSTS } from './prestige.data';
 import { RITUALS } from './rituals.data';
 import { STORES } from './storage.data';
 import { STUDIES } from './studies.data';
+
+const drawingOf = (shape: Shape) => partsOf(shape) ?? LATER_DRAWINGS[shape as LaterShape];
 
 describe('pictures', () => {
   // The ids are put together from names and tiers, so TypeScript can't check that they all work.
@@ -24,9 +26,7 @@ describe('pictures', () => {
     ];
     for (const id of ids) {
       const { shape, tint } = pictureOf(id);
-      expect((partsOf(shape) ?? LATER_DRAWINGS[shape as LaterShape])?.length, id).toBeGreaterThan(
-        0,
-      );
+      expect(drawingOf(shape)?.length, id).toBeGreaterThan(0);
       expect(tint, id).toMatch(/^#[0-9a-f]{6}$/);
     }
   });
@@ -37,6 +37,17 @@ describe('pictures', () => {
         ({ id }) => pictureOf(id).tint,
       );
       expect(new Set(tints).size, start).toBe(TIERS.length);
+    }
+  });
+
+  // Their notes say what is carved on each rune and what each tower looks like.
+  it('draws every rune and every tower differently', () => {
+    for (const start of ['plantRune', 'woodRune', 'metalRune', 'tower']) {
+      const drawings = [...RESOURCES, ...UPGRADES]
+        .filter(({ id }) => new RegExp(`^${start}\\d`).test(id))
+        .map(({ id }) => JSON.stringify(drawingOf(pictureOf(id as PictureId).shape)));
+      expect(drawings.length, start).toBe(TIERS.length);
+      expect(new Set(drawings).size, start).toBe(TIERS.length);
     }
   });
 });

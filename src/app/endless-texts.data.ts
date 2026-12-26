@@ -301,8 +301,8 @@ const REASONS: Record<Person['id'], Reason[]> = {
       thanks: 'It came out at noon today, exactly on time. You’ve been most helpful.',
     },
     {
-      why: 'I’ve mislaid my spectacles, and I can’t read my own list without them. Would you help me until I’ve found them?',
-      thanks: 'They were on my head. Thank you for your help, and please don’t tell anybody.',
+      why: 'I’ve mislaid my eyeglass, and I can’t read my own list without it. Would you help me until I’ve found it?',
+      thanks: 'It was on my head. Thank you for your help, and please don’t tell anybody.',
     },
     {
       why: 'The big clock at Upper Senn has stopped. I have to climb inside it to mend it, and I’ve left some things undone here.',

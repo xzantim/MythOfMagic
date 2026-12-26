@@ -1,15 +1,8 @@
 import { Component, computed, input } from '@angular/core';
+import { ARTEFACT_DRAWINGS } from './artefact-drawings.data';
 import { FIND_KINDS, FindKind } from './dig';
 import { FIND_DRAWINGS } from './find-drawings.data';
-import { FIND_LOOKS, PALE_FINDS } from './find-looks.data';
-import type { FindPart } from './find-paints.data';
 import { ROOM, pictureUrl } from './picture-paint';
-
-/** The same shape in pale stone instead of clay. */
-const paler = ([paint, ...rest]: FindPart): FindPart => [
-  paint === 'clay' ? 'stone-light' : paint === 'clay-dark' ? 'stone' : paint,
-  ...rest,
-];
 
 /**
  * A drawing of something from the ground. A tile of the dig can show its own part of it, and together
@@ -64,20 +57,20 @@ const paler = ([paint, ...rest]: FindPart): FindPart => [
       <img [src]="url()" alt="" aria-hidden="true" decoding="sync" />
     }
   `,
-  host: { '[class.whole]': 'part() === null', '[attr.data-look]': 'look()' },
+  host: { '[class.whole]': 'part() === null' },
 })
 export class FindPicture {
   readonly kind = input.required<FindKind>();
-  /** The id of the artefact that it is, if that's known. Without one, it's a stone lion. */
+  /** The id of the artefact that it is, if that's known. Without one, it's the pewter lion. */
   readonly artefact = input<string | null>(null);
   /** Which tile of its shape to show, or null for the whole thing. */
   readonly part = input<number | null>(null);
   /** How many quarter turns to the right it lies at. */
   readonly turns = input(0);
 
-  protected readonly look = computed(() => {
+  private readonly parts = computed(() => {
     const kind = this.kind();
-    return kind === 'artefact' ? (FIND_LOOKS[this.artefact() ?? ''] ?? 'figure') : kind;
+    return kind === 'artefact' ? ARTEFACT_DRAWINGS[this.artefact() ?? 'eel'] : FIND_DRAWINGS[kind];
   });
   /** How many tiles wide and high it is. */
   private readonly size = computed(() => {
@@ -87,12 +80,7 @@ export class FindPicture {
   });
   protected readonly url = computed(() => {
     const { wide, high } = this.size();
-    const isPale = PALE_FINDS.includes(this.artefact() ?? '');
-    const parts = FIND_DRAWINGS[this.look()];
-    return pictureUrl(
-      { tint: '#f4bd58', parts: isPale ? parts.map(paler) : parts },
-      `0 0 ${wide * 100} ${high * 100}`,
-    );
+    return pictureUrl({ tint: '#f4bd58', parts: this.parts() }, `0 0 ${wide * 100} ${high * 100}`);
   });
   /** Where the whole picture lies around the tile that shows a part of it, in percent of the tile. */
   protected readonly place = computed(() => {

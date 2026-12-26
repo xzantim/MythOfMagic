@@ -56,7 +56,7 @@ export const UNLOCKS: Unlock[] = [
   {
     id: 'keptNotes',
     name: 'Kept notes',
-    picture: 'staff5',
+    picture: 'researchCost',
     description: 'Start every telling with one more rank in all research',
     costs: [4, 6, 8],
   },

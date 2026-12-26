@@ -22,6 +22,7 @@ import { GUILD_TEXTS } from './guild-texts.data';
 import { GuildService } from './guild.service';
 import { GUILDS, MOST_PART_RANKS, PACES, PARTS } from './guilds.data';
 import { MomentService } from './moment.service';
+import { LATER_DRAWINGS, LaterShape } from './later-pictures.data';
 import { PictureId, partsOf, pictureOf } from './pictures.data';
 import { POTIONS } from './potions.data';
 import { countOf, PrestigeService } from './prestige.service';
@@ -243,7 +244,9 @@ describe('Quests', () => {
       expect(QUESTS.filter((quest) => sizeOf(quest) === size).length).toBeGreaterThan(40);
     }
     for (const { picture, name } of PEOPLE) {
-      expect(partsOf(pictureOf(picture as PictureId).shape)?.length, name).toBeGreaterThan(0);
+      const { shape } = pictureOf(picture as PictureId);
+      const parts = partsOf(shape) ?? LATER_DRAWINGS[shape as LaterShape];
+      expect(parts?.length, name).toBeGreaterThan(0);
     }
   });
 

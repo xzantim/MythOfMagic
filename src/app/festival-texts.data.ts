@@ -34,7 +34,7 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
       },
       {
         who: 'Mrs Ketteridge, who keeps geese',
-        picture: 'plant1',
+        picture: 'goose',
         ask: 'My geese came home on Tuesday, and now they’re eating my vegetables. Do some foraging along the bank, would you? They don’t like people, so they’ll stay away from it. And catch a couple of wisps for my lantern, because I have to bring them in after dark.',
         thanks:
           'They’ve moved to my neighbour’s side of the stream. I’ve sent her a cake to say sorry.',
@@ -54,7 +54,7 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
     quests: [
       {
         who: 'Hob Tarrant, a potter',
-        picture: 'bar1',
+        picture: 'shards',
         ask: 'I’m in charge of the big bonfire this year, and the wood is wet through. Could you make some mana for me? If I pour it over the logs, they should burn whether they’re wet or not.',
         thanks:
           'It lit straight away, and people could see it three valleys away. I stood a bit too close and burnt my eyebrows, but they’ll grow back.',
@@ -68,7 +68,7 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
       },
       {
         who: 'Old Mr Pask, who collects pots',
-        picture: 'plank1',
+        picture: 'pot',
         ask: 'There are two hundred of us at the long table, and I’ve only got ninety plates. Finish a couple of digs for me, and find everything in one of them. Old plates are as good as new ones, once they’ve been washed.',
         thanks:
           'We had enough for everybody. The doctor ate her soup out of a king’s shaving bowl, and I didn’t tell her until afterwards.',
@@ -81,14 +81,14 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
     quests: [
       {
         who: 'Tam Orrin, at the hill farm',
-        picture: 'log1',
+        picture: 'gathering',
         ask: 'It’s going to rain on Thursday, and I’ve still got two fields of corn to bring in. My family should be out picking plants for our winter stores, but I need them here. Could you gather some plants for us?',
         thanks:
           'The last cart came in just as the first drops fell. We’ve got all our corn and a full larder as well. Thank you.',
       },
       {
         who: 'The new miller, who hadn’t been told',
-        picture: 'log2',
+        picture: 'wheel',
         ask: 'Nobody told me that all the corn arrives in the same week! The river’s too low to turn the wheel fast enough. Could you make some mana for it? And buy a few upgrades or buildings, so you’ve got time to spare and can come and help me.',
         thanks:
           'It’s all ground. I’ve slept in the mill for three nights, and I’ve never been so happy. Here’s a loaf from the first sack.',
@@ -107,7 +107,7 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
     quests: [
       {
         who: 'Bettany Croft, the lamplighter',
-        picture: 'oil1',
+        picture: 'lantern',
         ask: 'This is my busiest week. Everybody hangs out a lantern, and they all need filling. If you make enough mana, I can go round with a jug and do the whole street in one evening.',
         thanks:
           'I lit a hundred and four lanterns, and not one of them went out. The last one is outside your door. You were busy with everybody else’s, so I did yours.',
@@ -134,7 +134,7 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
     quests: [
       {
         who: 'Bettany Croft, the lamplighter',
-        picture: 'oil1',
+        picture: 'lantern',
         ask: 'There should be a light in every window tonight, and I’m the only lamplighter. Make me some mana for the lamps, please. And could you catch a couple of wisps? There are two windows so high up that my ladder doesn’t reach them.',
         thanks:
           'Every single window is lit, and the henhouse too. Go and stand on the bridge. You can see all the lights again in the water.',

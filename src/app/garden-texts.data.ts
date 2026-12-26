@@ -36,6 +36,24 @@ const FLORETS = Array.from({ length: 13 }, (_, index) => {
   return { x: 24 + side * (7.5 - up * 5), y: 33 - up * 28, r: 4.6 - up * 2.9 };
 });
 
+/** The long leaves of a fern: how far each one leans, and how long it is. */
+const FRONDS = [
+  { lean: -58, long: 27 },
+  { lean: 58, long: 27 },
+  { lean: -27, long: 38 },
+  { lean: 27, long: 36 },
+];
+const frond = ({ lean, long }: { lean: number; long: number }): string =>
+  Array.from({ length: 9 }, (_, index) => {
+    const up = 0.22 + index * 0.095;
+    // The stem bends outwards, along the same curve that is drawn for it.
+    const [x, y] = away(24, 46, lean, long).split(' ').map(Number);
+    const at = 2 * up * (1 - up) * 24 + (1 - up) ** 2 * 24 + up ** 2 * x;
+    const down = (1 - up) ** 2 * 46 + 2 * up * (1 - up) * (46 - long / 2) + up ** 2 * y;
+    const size = 9.5 - index * 0.8;
+    return leaf(at, down, size, 1.6, lean - 62) + leaf(at, down, size, 1.6, lean + 62);
+  }).join('');
+
 /** What the flowers look like. Plants with the same one have different colours. */
 const SHAPES = {
   daisy: [
@@ -59,6 +77,24 @@ const SHAPES = {
     ['bark', disc(24, 17, 8)],
     ['gold', ring(16, 6.5, 0.75) + ring(11, 4.3, 0.7, 17, 9) + ring(6, 2.1, 0.6)],
     ['night', disc(24, 17, 1.2)],
+  ],
+  // A sunflower that stands in a ring of twelve small leaves, with its shadow on one of them.
+  sundial: [
+    [
+      'leaf',
+      Array.from({ length: 12 }, (_, n) => {
+        const angle = (n * Math.PI) / 6;
+        return disc(24 + Math.sin(angle) * 20, 41 - Math.cos(angle) * 4.8, 2.6, 1.3);
+      }).join(''),
+    ],
+    ['wood-dark faint', 'M24 41L36 36.5l1.5 2z'],
+    ['leaf line', 'M24 41V22'],
+    ['leaf', leaf(24, 38, 12, 3.6, -58, -2) + leaf(24, 35, 12, 3.4, 58, 2)],
+    ['dark', petals(24, 15, 17, 14.5, 2.3, 10)],
+    ['tint', petals(24, 15, 17, 13, 2.2)],
+    ['bark', disc(24, 15, 7)],
+    ['gold', ring(14, 5.6, 0.7, 15) + ring(8, 3.2, 0.65, 15, 9)],
+    ['night', disc(24, 15, 1.1)],
   ],
   poppy: [
     ...STEM,
@@ -113,6 +149,19 @@ const SHAPES = {
       veins(24, 14, 13, 3.2, 0) + veins(24, 17, 12, 3.6, -36, -1) + veins(24, 17, 12, 3.6, 36, 1),
     ],
   ],
+  // Four long fronds, and one that is still curled up.
+  fern: [
+    [
+      'dark line',
+      FRONDS.map(({ lean, long }) => `M24 46Q24 ${46 - long / 2} ${away(24, 46, lean, long)}`).join(
+        '',
+      ),
+    ],
+    ['dark', FRONDS.slice(0, 2).map(frond).join('')],
+    ['tint', FRONDS.slice(2).map(frond).join('')],
+    ['tint line', 'M25 46c0-14-1-24 1-31 1-5 8-5 8 0s-6 4-5 1'],
+    ['light hair', 'M24.5 44c0-14-1-22 1-29'],
+  ],
   thistle: [
     ['leaf line', 'M24 47V28'],
     [
@@ -154,7 +203,7 @@ const SHAPES = {
     ['gold fine', 'M22 14q-1-3-2.5-4M26 14q1-3 2.5-4'],
     ['gold', disc(19.3, 9.5, 0.9) + disc(28.7, 9.5, 0.9)],
   ],
-} satisfies Record<string, Part[]>;
+} satisfies Record<string, Drawing['parts']>;
 
 export interface PlantTexts {
   /** What the player sees when they look at one. */
@@ -162,7 +211,7 @@ export interface PlantTexts {
   /** How to get one, for a player who knows its first parent. Seeds have none. */
   clue?: string;
   tint: string;
-  parts: Part[];
+  parts: Drawing['parts'];
 }
 
 const texts = (
@@ -317,7 +366,7 @@ export const PLANT_TEXTS: Record<PlantId, PlantTexts> = {
     'Plant a clockbell beside a herb with ice on its leaves.',
   ),
   sundial: texts(
-    'sun',
+    'sundial',
     '#f5e07a',
     'Its shadow falls on a ring of twelve small leaves. You can read the time from it, as you would from a sundial.',
     'Plant a clockbell beside a very large daisy.',
@@ -347,7 +396,7 @@ export const PLANT_TEXTS: Record<PlantId, PlantTexts> = {
     'Plant a sleepyhead beside a flower that watches the sky.',
   ),
   quicksilver: texts(
-    'leaves',
+    'fern',
     '#dfe6ee',
     'The leaves flow like liquid metal and set again in a new shape. It looks different every time you come into the garden.',
     'Plant a dragonsnap beside a flower that tells the time with its shadow.',

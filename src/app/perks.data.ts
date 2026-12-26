@@ -125,7 +125,7 @@ export const PERKS: Perk[] = [
     name: 'Fine filter',
     picture: 'oil5',
     description:
-      'The drawbacks of concentrated potions are smaller, by half of what they start at. A high Alchemy level can take away the rest',
+      'Halves the drawbacks of concentrated potions. With a high enough Alchemy level, they disappear completely',
     cost: 7,
   },
   {

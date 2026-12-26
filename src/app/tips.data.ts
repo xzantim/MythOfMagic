@@ -239,7 +239,7 @@ const ARCHAEOLOGY: Guide = {
           title: 'The pickaxe',
           text: ({ game }) => [
             `You can switch to the pickaxe here. For ${NUMBERS[pickStrokes(game.dig()!)]} strokes, it opens a tile and the four beside it, slabs too.`,
-            'Be careful: a blueprint page or an artefact under the tile you tap is ruined, and you only get a few shards for it. If you tap a tile that’s open already, nothing gets broken.',
+            'Be careful with the tile you tap: a blueprint page or an artefact under it is ruined, and you only get half of a pot or a cache. If the tile is open already, nothing gets broken.',
           ],
           target: () => 'dig-tools',
           when: ({ game }) => used(game.dig()) >= 5,
@@ -434,7 +434,7 @@ const EQUIPMENT: Guide = {
           id: 'equipment.swap',
           title: 'Changing',
           text: () => [
-            'Tap something to take it off or put it on. When you make something better, you put it on by yourself.',
+            'Tap something to take it off or put it on. When you make something better, it goes on by itself.',
           ],
           target: () => 'area.equipment',
           when: hasMade,
@@ -796,7 +796,7 @@ const POTION_GUIDE: Guide = {
           title: 'Low tiers stay useful',
           text: () => [
             'A potion of a low tier does one thing, and does it well. Higher tiers do several things at once, but each of them less strongly.',
-            'So an old recipe that’s been concentrated can be better for a job than your newest one.',
+            'So for one job, a concentrated potion of a low tier can be better than the newest one you can brew.',
           ],
           target: ({ view }) => `boil.${firstPotion(view).id}`,
         },
@@ -818,8 +818,8 @@ const POTION_GUIDE: Guide = {
         {
           id: 'potions.use',
           title: 'What’s working now',
-          text: () => [
-            'One tonic, one oil and one tincture can work at the same time. Each potion helps with something different, so choose the ones that fit what you’re doing.',
+          text: ({ prestige }) => [
+            `${prestige.potionPlaces() > 1 ? 'Two tonics, two oils and two tinctures' : 'One tonic, one oil and one tincture'} can work at the same time. Each potion helps with something different, so choose the ones that fit what you’re doing.`,
             `From Alchemy level ${stepLevel(POTIONS[0], 1)} on, you can make them stronger under Concentrate on the Processing tab.`,
           ],
           target: () => 'potions-working',

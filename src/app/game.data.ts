@@ -1074,7 +1074,7 @@ export const RESEARCH: Research[] = [
   {
     id: 'herbLore',
     name: 'Herb lore',
-    text: 'You learn when to pick them, and how to get all of the mana out.',
+    text: 'You learn when to pick herbs, and how to get all of the mana out.',
     bonus: { id: 'herbalism', amount: 0.5 },
     costs: TIERS.map((tier) => ({
       mana: manaPrice(150, 6, tier),

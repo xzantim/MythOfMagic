@@ -9,7 +9,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'A pale, light metal that you find beside the copper. It makes a creaking sound when you bend it, and the miners call that the cry of tin.',
     'Copper bars are easy to work, even with simple tools. Nearly every pan and kettle in the valley began as one.',
     'A thin red essence that leaves a green ring wherever you put the bottle down.',
-    'Brush it on a workbench or a wall. It sinks in and leaves the surface harder than it was before.',
+    'Brush it on a workbench. It sinks in and leaves the surface hard and smooth, so it’s easier to work on.',
     'Two crossed strokes and an upright. It’s the first metal rune that a smith learns.',
   ),
   // Iron, zinc
@@ -27,7 +27,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'It looks like copper ore, but there’s no copper in it. Miners used to say that a goblin had swapped it to tease them.',
     'Polished silver makes the best mirrors, and people hang it over the door to keep curses out.',
     'A bright essence that turns black when there’s dark magic nearby.',
-    'Silver keeps things pure. A bench that’s been treated with this never spoils what you make on it.',
+    'Silver keeps things pure. A crucible that’s been treated with this spoils less of what you refine in it.',
     'A crescent moon with a line through it. Hunters carve it into their arrows when they go out at night.',
   ),
   // Gold, cobalt
@@ -81,7 +81,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'Black volcanic glass with an edge sharper than any steel. It breaks easily, so you wrap each piece in cloth.',
     'A soft violet metal. Bells that are made of it have a deep, quiet sound, and they’re rung to call people home in the evening.',
     'A dim blue essence that only shines in the half-light, just before dark.',
-    'A violet tincture. At dusk, whatever you’ve treated with it glows for a few minutes.',
+    'A violet tincture for the kettles that you brew in. At dusk, a kettle that’s been treated with it glows.',
     'A low sun with a long shadow. It stands for the end of the day, and for work that’s been finished.',
   ),
   // Necrite, starmetal
@@ -90,7 +90,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'Metal from a star that fell on the valley eleven hundred years ago. It’s full of tiny crystals that grew in the cold between the worlds.',
     'Dark bars that never get warm, even if you hold them for an hour. They’re used for the gates of tombs.',
     'A perfectly black essence. It doesn’t reflect anything, not even the lamp beside it.',
-    'It stops decay. Wood that’s been treated with it won’t rot, and iron won’t rust.',
+    'It stops decay. Materials don’t spoil on a bench that’s been treated with it, so you can use more of them.',
     'A gate with a bone laid across it. It marks the border between the living and the dead, and it has to be carved with care.',
   ),
   // Umbrite, eclipsite
@@ -144,7 +144,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'Ground up with water, it makes an ink that no knife can scrape off. The librarian at the archive discovered it too late.',
     'Printers cast their letters from this metal. Words that have been printed with it never fade.',
     'A black essence that runs into the shape of letters when you tip the bottle.',
-    'It makes anything permanent. A mark that you cover with this can’t be rubbed out again.',
+    'A black tincture for crucibles. Nothing sticks to it, so you get every drop of essence out.',
     'A full stop. It ends a line of runes, and makes sure that nothing can be added to it.',
   ),
   // Lorium, lorestone
@@ -225,7 +225,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'A round stone with a map of the whole world on it, down to the smallest stream. You can find your own hill, if you have a good lens.',
     'It takes nine people to lift one of these bars. You can carry one by yourself now, but you try not to do it when people are watching.',
     'It’s so heavy that small things roll towards the bottle across the shelf.',
-    'A building that’s been treated with this will never sink or lean. It stands as firmly as a mountain.',
+    'It makes the ground under a building as solid as rock, so the building stands as firmly as a mountain.',
     'A figure with both arms raised, holding up a square. It stands for the one who carries the world.',
   ),
   // Verithium, oathsilver
@@ -243,7 +243,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'Gold from the future. The coins that are made of it carry dates that haven’t come yet.',
     'Bars that will still be here when the hills have worn away. You’ve put a small mark on yours, for whoever finds them.',
     'A steady golden light. It’s the same light that you saw in your very first drop of mana.',
-    'Whatever you treat with this will never wear out.',
+    'The strongest tincture there is. Walls and benches that have been treated with it feel as if they were made this morning.',
     'A line that runs off the edge of the stone. Nobody has ever finished it. Each carver leaves the end open for the next one.',
   ),
 ];

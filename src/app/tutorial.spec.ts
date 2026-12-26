@@ -103,6 +103,20 @@ describe('New player screens', () => {
     }
   });
 
+  it('should name a material that the player can see on the Gather tab', async () => {
+    const { fixture, page } = await open();
+    const view = TestBed.inject(ViewState);
+    view.activeTab.set('Gather');
+    view.family.set('plants');
+    await fixture.whenStable();
+    const [, level, name] = TUTORIAL_TEXTS['levels'].text[1].match(
+      /At level (\d+).* forage (\w+)/,
+    )!;
+    const card = page.querySelector('[data-tour="gather.berry1"]')?.textContent;
+    expect(card).toContain(`Forage ${name}`);
+    expect(card).toContain(`Needs level ${level}`);
+  });
+
   it('should lead to the button that turns herbs into mana', async () => {
     const { game } = await open();
     const tutorial = TestBed.inject(TutorialService);

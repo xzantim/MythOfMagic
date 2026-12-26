@@ -119,7 +119,7 @@ const LONG_LIST = 6;
             <span>for {{ (isFull ? 1 : count) * potions.bottleSeconds() | time }}</span>
           </span>
           @if (isFull) {
-            <span>You have 12 hours’ worth in use, which is the most you can</span>
+            <span>You have 12 hours’ worth in use, and it can’t be more</span>
           } @else if (potions.replacedBy(potion, step, prestige.potionPlaces()); as other) {
             <span class="risky"
               >Ends your {{ potionName(other.potion, other.step).toLowerCase() }}</span

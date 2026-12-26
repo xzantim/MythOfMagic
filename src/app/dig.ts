@@ -20,6 +20,8 @@ export interface Find {
   tiles: number[];
   /** Whether the point of the pickaxe hit it. */
   chipped: boolean;
+  /** Which artefact it is, so that the ground can show it. Older digs don't have this. */
+  artefact?: string;
 }
 
 /** A familiar in a dig, with the level that it had at the start. */

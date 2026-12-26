@@ -22,6 +22,7 @@ import { ArchaeologyService } from './archaeology.service';
 import { CharacterService } from './character.service';
 import {
   Dig,
+  FIND_KINDS,
   canStrike,
   createDig,
   digByCrew,
@@ -36,6 +37,8 @@ import {
   turnsOf,
   wholeFinds,
 } from './dig';
+import { FIND_LOOKS } from './find-looks.data';
+import { FindPicture } from './find-picture';
 import { ITEMS, ITEM_LINES, TIERS } from './game.data';
 import { GameService } from './game.service';
 import { SAVE_KEY } from './save.service';
@@ -451,5 +454,46 @@ describe('Archaeology', () => {
     expect(shown).toBe([...buried].filter((tile) => opened.includes(tile)).length);
     expect(shown).toBeLessThan(buried.size);
     expect(ground.querySelector('app-dig-haul .missed')!.textContent!.trim()).not.toBe('');
+  });
+
+  it('should have a picture for every artefact, and show the one that comes home', () => {
+    expect(Object.keys(FIND_LOOKS).sort()).toEqual(ALL_ARTEFACTS.map(({ id }) => id).sort());
+    vi.spyOn(Math, 'random').mockImplementation(seeded(5));
+    let seen = 0;
+    for (let each = 0; each < 30; each++) {
+      game.startDig(RUINS[0], false);
+      const buried = game.dig()!.finds.flatMap(({ artefact }) => artefact ?? []);
+      expect(buried.length).toBe(
+        game.dig()!.finds.filter(({ kind }) => kind === 'artefact').length,
+      );
+      const count = (id: string) => archaeology.copies()[id] ?? 0;
+      const before = Object.fromEntries(buried.map((id) => [id, count(id)]));
+      digItAllUp();
+      for (const id of new Set(buried)) {
+        expect(count(id) - before[id]).toBe(buried.filter((other) => other === id).length);
+      }
+      seen += buried.length;
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it('should use the blue of a blueprint for nothing else in the ground', () => {
+    const draw = (kind: (typeof FIND_KINDS)[number]['id'], artefact: string | null = null) => {
+      const picture = TestBed.createComponent(FindPicture);
+      picture.componentRef.setInput('kind', kind);
+      picture.componentRef.setInput('artefact', artefact);
+      picture.detectChanges();
+      return (picture.nativeElement as HTMLElement).innerHTML;
+    };
+    expect(draw('page')).toContain('class="plan"');
+    for (const { id } of FIND_KINDS.filter(({ id }) => id !== 'page')) {
+      expect(draw(id)).toContain('<path');
+      expect(draw(id)).not.toContain('plan');
+    }
+    const drawn = ALL_ARTEFACTS.map(({ id }) => draw('artefact', id));
+    expect(drawn.join()).not.toContain('plan');
+    // The pale pots are the same drawing in another colour.
+    const shapes = new Set(drawn.map((each) => each.replace(/<svg[^>]*>/, '')));
+    expect(shapes.size).toBe(new Set(Object.values(FIND_LOOKS)).size);
   });
 });

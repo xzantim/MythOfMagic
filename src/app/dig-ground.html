@@ -23,7 +23,12 @@
       (click)="strike(tile.index)"
     >
       @if (tile.find; as find) {
-        <app-find-picture [kind]="find.kind" [part]="find.part" [turns]="find.turns" />
+        <app-find-picture
+          [kind]="find.kind"
+          [artefact]="find.artefact"
+          [part]="find.part"
+          [turns]="find.turns"
+        />
       } @else if (tile.open && tile.hint > 0) {
         <span class="number">{{ tile.hint }}</span>
       } @else if (tile.known) {

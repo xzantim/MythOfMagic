@@ -2,6 +2,7 @@ import { Component, booleanAttribute, computed, inject, input } from '@angular/c
 import { AmountPipe } from './amount.pipe';
 import { RUINS } from './archaeology.data';
 import { inText } from './archaeology.service';
+import { GainText } from './gain-text';
 import { RESOURCE_NAMES, SKILLS, SkillId, RESEARCH } from './game.data';
 import { QuestPlanner } from './quest-planner.service';
 import { Goal } from './quest.service';
@@ -21,7 +22,7 @@ const VERBS: Record<SkillId, string> = {
 
 /** What a quest asks for, one line each. For a quest that the player is on, it shows how far they are. */
 @Component({
-  imports: [AmountPipe],
+  imports: [AmountPipe, GainText],
   selector: 'app-quest-needs',
   styles: `
     ul {
@@ -62,7 +63,7 @@ const VERBS: Record<SkillId, string> = {
     <ul>
       @for (line of lines(); track $index) {
         <li [class.bonus]="line.isDone">
-          <span>{{ line.text }}</span>
+          <app-gain-text [text]="line.text" />
           @if (line.isDone && !active()) {
             <span>Done already</span>
           } @else if (line.goal.amount === 0) {

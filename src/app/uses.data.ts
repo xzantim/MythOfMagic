@@ -51,12 +51,40 @@ const OTHER_USES: Partial<Record<ResourceId, string>> = {
     'You need them for amulets and for enchantments that use metal essence, and to make your curio cabinet bigger. You sometimes find them while mining or refining metal.',
 };
 
+/** What a quest or a trip can bring that isn't a resource, and how a text about it can call it. */
+export const REWARDS = [
+  {
+    id: 'leads',
+    name: 'Lead',
+    names: ['leads', 'lead'],
+    use: 'It’s a clue to a better place to dig. When you dig with one, there’s more in the ground, and you get twice the XP and twice the luck. You also need leads to find hidden ruins. Use them under Dig on the Explore tab.',
+  },
+  {
+    id: 'candles',
+    name: 'Candle',
+    names: ['candles', 'candle'],
+    use: 'You burn one to perform a ritual, which gives you a strong bonus for a few minutes. One candle can also start a festival, once you’ve rewritten the myth.',
+  },
+  {
+    id: 'footnotes',
+    name: 'Footnote',
+    names: ['footnotes', 'footnote'],
+    use: 'Spend footnotes on studies, which give you permanent bonuses. You find Studies on the Story tab.',
+  },
+  {
+    id: 'page',
+    name: 'Blueprint page',
+    names: ['blueprint pages', 'blueprint page'],
+    use: 'Collect every page from a ruin to complete its blueprint. Then you can make what it shows with ancient shards. See Blueprints under Dig on the Explore tab.',
+  },
+];
+
 const KINDS: (keyof TierNotes)[] = ['raw', 'second', 'processed', 'essence', 'potion', 'rune'];
 
-/** What a resource is for, or null for something that isn't a resource, such as an artefact. */
+/** What a resource or a reward is for, or null for something else, such as an artefact. */
 export function useOf(id: string): string | null {
   const resource = RESOURCES.find((each) => each.id === id);
-  if (!resource) return null;
+  if (!resource) return REWARDS.find((each) => each.id === id)?.use ?? null;
   const family = FAMILIES.find((each) => each.id === resource.group);
   // An id is the word for its kind and then the tier: 'cloth3' is the 'processed' of the plants.
   const kind = family && KINDS.find((each) => id === `${family[each]}${resource.tier}`);

@@ -4,6 +4,7 @@ import { EGG_DRAWING, RARE_NOTES, YOUNG_NOTES } from './egg-texts.data';
 import { Egg, EggService } from './egg.service';
 import { HATCH_SECONDS, NEST_SIZE, RARE_COLOURS } from './eggs.data';
 import { FamiliarId } from './familiars.data';
+import { GainText } from './gain-text';
 import { GameService } from './game.service';
 import { PictureComponent } from './picture';
 import { TimePipe } from './time.pipe';
@@ -11,7 +12,7 @@ import { PLACES } from './wayfaring.data';
 
 /** The nest above the familiars: the eggs that wait there, and the rare colours from them. */
 @Component({
-  imports: [About, PictureComponent, TimePipe],
+  imports: [About, GainText, PictureComponent, TimePipe],
   selector: 'app-egg-nest',
   styles: `
     ul {
@@ -112,7 +113,7 @@ import { PLACES } from './wayfaring.data';
         <div>
           <strong>{{ last.title }}</strong>
           <p>{{ last.rare ? rareNotes[last.familiar] : youngNotes[last.familiar] }}</p>
-          <p class="bonus">{{ last.reward }}</p>
+          <p class="bonus"><app-gain-text [text]="last.reward" /></p>
         </div>
       </div>
     }

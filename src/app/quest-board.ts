@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { About } from './about';
 import { AmountPipe } from './amount.pipe';
+import { GainText } from './gain-text';
 import { Portrait } from './portrait';
 import { PORTRAITS, portraitOf } from './portraits.data';
 import { QuestNeeds } from './quest-needs';
@@ -16,7 +17,7 @@ import { QuietPlaceComponent } from './quiet-place';
  * words that come with it are a big file, so Explore only loads this inside @defer.
  */
 @Component({
-  imports: [About, AmountPipe, Portrait, QuestNeeds, QuietPlaceComponent],
+  imports: [About, AmountPipe, GainText, Portrait, QuestNeeds, QuietPlaceComponent],
   selector: 'app-quest-board',
   styles: `
     :host {
@@ -136,7 +137,7 @@ import { QuietPlaceComponent } from './quiet-place';
             </div>
           </div>
           <blockquote>“{{ textOf(finished.quest).thanks }}”</blockquote>
-          <p class="bonus">{{ finished.gained }}</p>
+          <p class="bonus"><app-gain-text [text]="finished.gained" /></p>
           <div class="buttons">
             <button type="button" (click)="last.set(null)">You’re welcome</button>
           </div>
@@ -161,7 +162,7 @@ import { QuietPlaceComponent } from './quiet-place';
             <app-quest-needs active [quest]="each.quest" [goals]="each.goals" />
             <div class="gives">
               <span class="caption">You get</span>
-              <span>{{ each.reward }}</span>
+              <app-gain-text [text]="each.reward" />
             </div>
             <div class="buttons">
               @if (leaving() === each.id) {
@@ -224,7 +225,7 @@ import { QuietPlaceComponent } from './quiet-place';
             <app-quest-needs [quest]="each.quest" [goals]="each.goals" />
             <div class="gives">
               <span class="caption">You get</span>
-              <span>{{ each.reward }}</span>
+              <app-gain-text [text]="each.reward" />
             </div>
             <div class="buttons">
               <button

@@ -1,5 +1,6 @@
 import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
+import { GainText } from './gain-text';
 import { GameService } from './game.service';
 import { TimePipe } from './time.pipe';
 import { VisitWeek } from './visit-week';
@@ -12,7 +13,7 @@ const MATERIALS_SHOWN = 4;
  * If the game needs a while to work that out, the dialog shows how far it is.
  */
 @Component({
-  imports: [AmountPipe, TimePipe, VisitWeek],
+  imports: [AmountPipe, GainText, TimePipe, VisitWeek],
   selector: 'app-welcome-back',
   styles: `
     dialog {
@@ -107,7 +108,7 @@ const MATERIALS_SHOWN = 4;
           @if (report.visit; as visit) {
             <app-visit-week />
             @if (visit.gift) {
-              <p class="bonus">Your gift: {{ visit.gift }}.</p>
+              <p class="bonus">Your gift: <app-gain-text [text]="visit.gift" />.</p>
             }
             @if (visit.title; as title) {
               <p class="bonus">
@@ -156,7 +157,10 @@ const MATERIALS_SHOWN = 4;
             }
             @for (material of best(); track material.name) {
               <li>
-                <span>{{ material.name }}{{ material.full ? ' (full)' : '' }}</span
+                <span
+                  ><app-gain-text [text]="material.name" />{{
+                    material.full ? ' (full)' : ''
+                  }}</span
                 ><span>+{{ material.gained | amount }}</span>
               </li>
             }
@@ -169,7 +173,10 @@ const MATERIALS_SHOWN = 4;
               <ul>
                 @for (material of rest(); track material.name) {
                   <li>
-                    <span>{{ material.name }}{{ material.full ? ' (full)' : '' }}</span
+                    <span
+                      ><app-gain-text [text]="material.name" />{{
+                        material.full ? ' (full)' : ''
+                      }}</span
                     ><span>+{{ material.gained | amount }}</span>
                   </li>
                 }

@@ -1,3 +1,4 @@
+import { GainText } from './gain-text';
 import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { GameService } from './game.service';
 import { MomentService } from './moment.service';
@@ -7,7 +8,7 @@ import { TabIcon } from './tab-icon';
 
 /** A small button that says that something has happened, and the dialog that it opens. */
 @Component({
-  imports: [TabIcon],
+  imports: [GainText, TabIcon],
   selector: 'app-moment-card',
   styles: `
     .call {
@@ -130,7 +131,9 @@ import { TabIcon } from './tab-icon';
           <h2 id="moment-title">{{ moment.title }}</h2>
           @if (outcome(); as result) {
             <p role="status">{{ result.text }}</p>
-            <p [class]="result.gained ? 'bonus' : 'risky'">{{ result.gained ?? 'Nothing' }}</p>
+            <p [class]="result.gained ? 'bonus' : 'risky'">
+              <app-gain-text [text]="result.gained ?? 'Nothing'" />
+            </p>
             <button type="button" (click)="shown.set(null)">Back to work</button>
           } @else {
             <p>{{ moment.text }}</p>

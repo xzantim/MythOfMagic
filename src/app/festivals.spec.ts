@@ -197,7 +197,7 @@ describe('Festivals', () => {
       expect(festivals.pass(10 * FIND_SECONDS)).toEqual([]);
       expect(festivals.hasAll(festivalOf('midsummer'))).toBe(true);
       expect(prestige.effectSources().map(({ name }) => name)).toContain(
-        'Midsummer, everything collected',
+        'The long light, everything collected',
       );
     });
 

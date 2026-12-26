@@ -176,7 +176,7 @@ export const PEOPLE: Person[] = [
       quest('Rain by Friday', 'mana', store(1), buy(12), process('metals', 10)),
       quest('Working at height', 'boon.enchanting', enchant(4), craft(1), improve(6)),
       quest(
-        'The church roof',
+        'The bell tower roof',
         'leads',
         give('wood', 'made', 14),
         give('metals', 'made', 12),
@@ -513,7 +513,7 @@ export const PEOPLE: Person[] = [
       quest('A missing cog', 'boon.itemCost', give('metals', 'made', 5), craft(1)),
       quest('Tuesday', 'xp', train('mining', 12), wisps(1)),
       quest(
-        'The church clock',
+        'The bell tower clock',
         'familiar',
         ritual('hourglass'),
         trip('quarry'),
@@ -841,7 +841,7 @@ export const PEOPLE: Person[] = [
         forage(8),
       ),
       quest(
-        'The Christmas rush',
+        'Eleven hundred parcels',
         'xp',
         give('plants', 'made', 10),
         give('wood', 'made', 10),

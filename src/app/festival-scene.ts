@@ -19,6 +19,9 @@ const person = (x: number, y: number, size: number): string =>
 /** A paper lantern that hangs from a point, or floats there. */
 const paperLantern = (x: number, y: number, size: number): string =>
   `M${x - size * 0.4} ${y}h${size * 0.8}q${size * 0.5} ${size * 0.6} 0 ${size * 1.2}h-${size * 0.8}q-${size * 0.5}-${size * 0.6} 0-${size * 1.2}z`;
+/** A kite, by the middle of its cross. */
+const kite = (x: number, y: number, size: number): string =>
+  `M${x} ${y - size * 0.85}l${size * 0.8} ${size * 0.85}-${size * 0.8} ${size * 1.25}-${size * 0.8}-${size * 1.25}z`;
 const flags = (points: [number, number][]): string =>
   points.map(([x, y]) => `M${x - 4} ${y}h8l-4 8z`).join('');
 
@@ -31,7 +34,7 @@ const COTTAGES: [number, number, number, number][] = [
 
 /** What the valleys look like while each festival is on. */
 export const FESTIVAL_SCENES: Record<FestivalId, Scene> = {
-  // Ribbons round a pole, and trees in blossom.
+  // Kites over the hill, and trees in blossom.
   flowers: {
     back: 'M58 88V56h5v32zM252 88V58h5v30z',
     body: person(118, 87, 22) + person(140, 88, 18) + person(186, 88, 20) + person(208, 87, 23),
@@ -56,13 +59,15 @@ export const FESTIVAL_SCENES: Record<FestivalId, Scene> = {
           clumps(252, 52, 3.5) +
           clumps(265, 53, 4),
       ],
-      ['#e6d6b0', 'M160 88V14h4v74z'],
-      ['#e8705a', 'M162 16q-34 14-43 54l2 1q12-38 41-52zM162 16q18 22 23 56h2q-4-36-23-57z'],
-      ['#6fc2a5', 'M162 16q-18 22-22 57h2q5-34 21-55zM162 16q34 14 45 52l2-1q-10-38-45-53z'],
-      ['#f7ef9d', dot(162, 13, 5) + dots(2, [100, 92], [152, 94], [226, 92], [284, 93])],
+      ['#e8705a', kite(128, 16, 13)],
+      ['#6fc2a5', kite(166, 30, 11)],
+      ['#f4bd58', kite(204, 12, 12)],
+      ['#f7ef9d', dots(2, [100, 92], [152, 94], [226, 92], [284, 93])],
       ['#f3a6c4', dots(2, [86, 95], [128, 95], [174, 92], [246, 95], [30, 94])],
     ],
     rim: 'M112 84q0-12 5-13M180 85q0-11 5-12',
+    lines:
+      'M128 32q-10 20-10 38M166 44q8 12 20 28M204 27q10 20 4 41M128 5v27M118 16h20M166 21v23M157 30h18M204 2v25M194 12h20',
     light: dots(1.4, [96, 40], [218, 34], [146, 50], [184, 56]),
   },
   // A fire on the hill that you can see from nine valleys.
@@ -160,7 +165,7 @@ export const FESTIVAL_SCENES: Record<FestivalId, Scene> = {
         [227, 88],
       ) + 'M8 72h5v7H8zM290 73h5v7h-5z',
   },
-  // A candle in every window, a tree in the square, and snow on the roofs.
+  // A candle in every window, right up the bell tower, and snow on the roofs.
   midwinter: {
     grain: 'wood',
     back: 'M-10 88V70h24l8-9 8 9h14v18zM306 88V70h24v18z',
@@ -168,19 +173,11 @@ export const FESTIVAL_SCENES: Record<FestivalId, Scene> = {
     shade: COTTAGES.map((each) => roof(...each)).join(''),
     pale: COTTAGES.map((each) => snow(...each)).join('') + 'M-400 88q200-6 560-2t600-1v14h-1160z',
     tints: [
-      ['#25523c', 'M186 18l11 18h-5l11 18h-6l13 22h-48l13-22h-6l11-18h-5z'],
-      [
-        '#4f9068',
-        'M185 20l-10 16q6 2 11-1 5 3 9 0zM182 38l-10 17q7 3 13-1 7 4 13 0l-6-12zM178 58l-13 17q10 3 19-1 9 4 18 0l-7-13z',
-      ],
-      ['#dfeaf0', 'M186 17l-6 10q5 1 7-1 3 1 4-1zM174 48q4 3 8 0l-3-6zM162 72q6 4 11 0l-4-8z'],
-      ['#6b4524', 'M182 76h8v11h-8z'],
-      ['#e86a6a', dots(2, [180, 42], [194, 50], [176, 62], [200, 68])],
-      [
-        '#ffe08a',
-        dots(2, [190, 34], [182, 53], [190, 64], [172, 72]) +
-          'M186 8l2.4 5 5.5.6-4.1 3.7 1.2 5.4-5-2.8-5 2.8 1.2-5.4-4.1-3.7 5.5-.6z',
-      ],
+      ['#34465c', 'M172 88V34h28v54z'],
+      ['#47607a', 'M172 88V34h9v54z'],
+      ['#22303f', 'M168 35l18-25 18 25z'],
+      ['#dfeaf0', 'M166 36l20-29 20 29q-3 4-6 0-4 3-7-1l-7-14-7 13q-3 5-7 1-3 3-6 0z'],
+      ['#ffe08a', 'M177 42h6v9h-6zM189 42h6v9h-6zM177 57h6v9h-6zM189 57h6v9h-6zM182 73h8v15h-8z'],
       [
         '#ffffffcc',
         dots(

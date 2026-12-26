@@ -212,12 +212,12 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
   tools1: {
     ask: 'Your tools are much sharper than mine, and I’d like to know how you do it. Improve a few of your things while I watch, and bring me some ore to practise on. And could one of your familiars go to the walled orchard? I left my good ladder there.',
     thanks:
-      'So that’s how you do it! In return, I’ve drawn you what I can see from the church roof. One of those hills is much too round. I think there’s something under it.',
+      'So that’s how you do it! In return, I’ve drawn you what I can see from the roof of the bell tower. One of those hills is much too round. I think there’s something under it.',
   },
   tools2: {
     ask: 'I’ve run out of slates, and the quarry’s shut until Thursday. Would you do some mining, and leave the flat pieces of rock by my gate? You can keep everything else that you find.',
     thanks:
-      'That’s enough for half a chapel. You’re much better with a pickaxe than when you started, too. You were using your shoulders, and now you’re using your whole back.',
+      'That’s enough for half a barn. You’re much better with a pickaxe than when you started, too. You were using your shoulders, and now you’re using your whole back.',
   },
   tools3: {
     ask: 'I need two thousand nails for my next roof, and the smith can’t make them in time. If you bring me some metal bars, I’ll cut them myself.',
@@ -240,12 +240,12 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'It hailed all night, and every roof held. The rain came through your workshop, and it was full of mana when it ran out of the gutters. I caught it in a tub for you.',
   },
   tools7: {
-    ask: 'I fell off the chapel roof last week. I wasn’t hurt, but I’d like something magical that stops me from falling. Could you enchant a few of your things, so I can choose one? Make one new item too, and improve the others, so I can see which kind of magic lasts best.',
+    ask: 'I fell off the school roof last week. I wasn’t hurt, but I’d like something magical that stops me from falling. Could you enchant a few of your things, so I can choose one? Make one new item too, and improve the others, so I can see which kind of magic lasts best.',
     thanks:
       'I jumped off the shed to try it out, and I came down as lightly as a leaf. I found something out, too. If you warm a thing up first, the magic goes in deeper.',
   },
   tools8: {
-    ask: 'I’m going to mend the church roof, and it’s the biggest one in the valley. I need a lot of planks, and metal bars to hold them. The scaffolding has to stand on firm ground, so do some digs for me and find out what’s down there.',
+    ask: 'I’m going to mend the roof of the bell tower, and it’s the highest one in the valley. I need a lot of planks, and metal bars to hold them. The scaffolding has to stand on firm ground, so do some digs for me and find out what’s down there.',
     thanks:
       'It’s finished, and it’ll last for a hundred years. You can see three valleys from up there. I’ve drawn you a map of all the places that look as if there were once a building on them.',
   },
@@ -652,7 +652,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
   harvest9: {
     ask: 'We’d like to have one long table, right through the whole village, with everybody sitting at it. We need planks to build it, a lot of greens for the food, and enough tonic to go round.',
     thanks:
-      'It went from the church to the pond, and everybody had a seat. All of us wrote down the most useful thing that we know, and we’ve made a book of it for you.',
+      'It went from the bell tower to the pond, and everybody had a seat. All of us wrote down the most useful thing that we know, and we’ve made a book of it for you.',
   },
   harvest10: {
     ask: 'It’s the best harvest we’ve ever had, and there aren’t enough of us to bring it in. We need you out there foraging with us, and some of your own crops for the first cart. Read more about Full baskets, so you can carry more at once. And could you make one of your stores bigger, for what won’t fit into ours?',
@@ -670,9 +670,9 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'You were right, it was one day behind, and I’ve told them how to set it. You’ve become a very good miner, by the way. You were hardly out of breath.',
   },
   clock3: {
-    ask: 'The church clock is an hour slow, and I want to mend it in a single night. I need metal bars for the works. Would you perform the Hourglass ritual, to give me more time? And please send a familiar to the drowned quarry. The old weights of the clock are lying there.',
+    ask: 'The clock on the bell tower is an hour slow, and I want to mend it in a single night. I need metal bars for the works. Would you perform the Hourglass ritual, to give me more time? And please send a familiar to the drowned quarry. The old weights of the clock are lying there.',
     thanks:
-      'It’s right to the second, and everybody came to church on time. I’ve taught your familiar to read a clock while we were waiting.',
+      'It’s right to the second, and everybody came to market on time. I’ve taught your familiar to read a clock while we were waiting.',
   },
   clock4: {
     ask: 'Ordinary oil gums up a watch within a year, and I need something better. Could you bring me the finest that you can brew? And would you refine some wood too? I want to try the pure essence on a very small wheel.',
@@ -732,7 +732,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
   loom5: {
     ask: 'I want to make a cloth that weighs nothing at all. I’m going to spin it out of plant essence, so I need some of yours. Please catch a couple of wisps for me as well, to hold it up while I work. I can’t look away once I’ve started, so if anything happens, would you deal with it?',
     thanks:
-      'It’s so light that it flew away over the church. Everybody saw it, and now I’ve got eleven orders. Most of them have paid me in plants, and I’d like you to have some.',
+      'It’s so light that it flew away over the bell tower. Everybody saw it, and now I’ve got eleven orders. Most of them have paid me in plants, and I’d like you to have some.',
   },
   loom6: {
     ask: 'The guild’s sending an inspector on Friday, and she looks at every single thread. I need the best cloth that you can make. Would you make something in my workshop too, and improve your own things until they’re perfect? She looks at everything.',
@@ -1040,7 +1040,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'You’ve got it! By the end you were already thinking about the next job while you did the first. You’ll be faster at everything now.',
   },
   post7: {
-    ask: 'It’s nearly Christmas, and I’ve got eleven hundred parcels to deliver. I need planks for a sledge and cloth to wrap the parcels. Please make one of your stores bigger, so that I can keep them there. And when your familiars come home from their trips, can three of them help me? I’ve made them little hats.',
+    ask: 'The longest night of the year is nearly here. Everybody sends presents for it, and I’ve got eleven hundred parcels to deliver. I need planks for a sledge and cloth to wrap the parcels. Please make one of your stores bigger, so that I can keep them there. And when your familiars come home from their trips, can three of them help me? I’ve made them little hats.',
     thanks:
       'We delivered every one of them before midnight, and your familiars wore their hats all day. You sorted four hundred parcels by hand. You must know everybody in the valley by now.',
   },

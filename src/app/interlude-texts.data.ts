@@ -3,7 +3,7 @@ import type { InterludeId } from './interludes.data';
 /** The scenes between the chapters, one paragraph each. The browser only fetches them to read. */
 export const INTERLUDE_TEXTS: Record<InterludeId, string[]> = {
   bees: [
-    'Hester asks you to sit with her neighbour Wilf for a night, so that she can get some sleep. He went to bed at Easter, and nobody has been able to wake him since. He looks peaceful enough, and he snores.',
+    'Hester asks you to sit with her neighbour Wilf for a night, so that she can get some sleep. He went to bed on the first day of spring, and nobody has been able to wake him since. He looks peaceful enough, and he snores.',
     'At about two in the morning he starts to toss and turn. “Bees,” he mutters. “Where are all the bees?” You hear a deep humming, and it’s coming from him. Then a dark shape rises out of his blankets like smoke. It drifts across the room and out through the wall, and the humming goes with it.',
     'You run after it through the lanes in your socks. It stops above the buried house behind your kiln, where you can see what it is: a beehive as big as a haystack, dark and completely empty. Wilf’s nightmare has escaped from his sleep and become real.',
     'Hester has never heard of such a thing, but she isn’t surprised. “If nobody wakes up any more, their bad dreams have to go somewhere,” she says. It can’t be left to hang over the valley. Somebody will have to go out there and drive it away, and it will have to be you.',

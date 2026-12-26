@@ -46,7 +46,7 @@ const DECORATIONS: Record<FestivalId, Decoration> = {
     goesUp: true,
   },
   midwinter: {
-    hang: hang(STAR, '#ffe08a', '#e86a6a', '#8fd6a0'),
+    hang: hang(STAR, '#ffe08a', '#9cc8f0', '#d3b8f2'),
     air: { colour: '#ffffff', shape: DOT },
   },
 };

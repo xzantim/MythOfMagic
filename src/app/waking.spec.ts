@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
-import { RESOURCES, xpForLevel } from './game.data';
+import { RESOURCES, SKILLS, xpForLevel } from './game.data';
 import { GameService } from './game.service';
-import { SEALS } from './prestige.data';
+import { FIRST_MAX_TIER, SEALS, sealsForLevel } from './prestige.data';
 import { PrestigeService } from './prestige.service';
 import { SAVE_KEY } from './save.service';
 import { CHAPTERS } from './story.data';
@@ -11,6 +11,7 @@ import { StoryService } from './story.service';
 import { MORNING } from './test-time';
 import { ViewState } from './view-state';
 import { CIRCLES, GIFTS, OMENS, STANDINGS, WAKING_LEVEL } from './waking.data';
+import { WakingPanel } from './waking-panel';
 import { WAKING_SCENE } from './waking-scene.data';
 import { WakingService } from './waking.service';
 
@@ -49,6 +50,37 @@ describe('The Waking', () => {
     open();
   });
   afterEach(() => vi.useRealTimers());
+
+  it('should list every skill that a circle needs, and the seals when the level is out of reach', () => {
+    const fixture = TestBed.createComponent(WakingPanel);
+    const lines = () => {
+      fixture.detectChanges();
+      const items: Element[] = [...fixture.nativeElement.querySelectorAll('app-needs li')];
+      return items.map((item) => item.textContent!.replace(/\s+/g, ' ').trim());
+    };
+    reachLevel(15);
+    game.xp.update((xp) => ({ ...xp, mining: xpForLevel(12) }));
+    expect(lines()).toHaveLength(SKILLS.length);
+    expect(lines()).toContain('Foraging ✓ Level 15');
+    expect(lines()).toContain('Mining Level 12 / 15');
+
+    waking.drawn.set(4);
+    TestBed.inject(PrestigeService).seals.set(1);
+    expect(lines()).toHaveLength(SKILLS.length + 1);
+    expect(lines().at(-1)).toMatch(/^Seals open 1 \/ 2 Your skills can’t go past level 99/);
+    TestBed.inject(PrestigeService).seals.set(2);
+    expect(lines().at(-1)).toBe('Seals open ✓ 2');
+  });
+
+  it('should need no more seals for the materials of a circle than for its level', () => {
+    for (const { level, cost } of CIRCLES) {
+      const tiers = Object.keys(cost).map((id) => Number(/\d+$/.exec(id)?.[0] ?? 0));
+      const seals = sealsForLevel(level);
+      const maxTier = seals > 0 ? SEALS[seals - 1].maxTier : FIRST_MAX_TIER;
+      expect(Math.max(...tiers)).toBeLessThanOrEqual(maxTier);
+    }
+    expect(sealsForLevel(WAKING_LEVEL)).toBe(SEALS.length);
+  });
 
   it('should draw a circle only with the level and the materials, and keep its bonus', () => {
     reachLevel(14);

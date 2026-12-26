@@ -13,6 +13,9 @@ import {
   WAKING_COST,
   WAKING_LEVEL,
 } from './waking.data';
+import { Need, Needs } from './needs';
+import { sealsForLevel } from './prestige.data';
+import { PrestigeService } from './prestige.service';
 import { TenthCircle } from './tenth-circle';
 import { ViewState } from './view-state';
 import { WakingCircles } from './waking-circles';
@@ -21,7 +24,7 @@ import { PictureComponent } from './picture';
 
 /** The Waking area of the Story tab: the great ritual, step by step. */
 @Component({
-  imports: [Cost, PictureComponent, TenthCircle, WakingCircles],
+  imports: [Cost, Needs, PictureComponent, TenthCircle, WakingCircles],
   selector: 'app-waking-panel',
   styles: `
     .top {
@@ -47,6 +50,10 @@ import { PictureComponent } from './picture';
     .step app-cost {
       border-radius: 8px;
       overflow: hidden;
+    }
+    .step small {
+      color: var(--muted);
+      font-size: 0.8125rem;
     }
     .step p {
       margin: 0;
@@ -128,12 +135,9 @@ import { PictureComponent } from './picture';
           <section class="note step" aria-label="The next circle">
             <h3>Next: the {{ circle.name }}</h3>
             <p class="quote">“{{ circle.page }}”</p>
-            <p class="fact">
-              <span>Level {{ circle.level }} in every skill</span>
-              <span [class.risky]="game.lowestLevel() < circle.level">
-                {{ lowestText() }}
-              </span>
-            </p>
+            <app-needs [needs]="needs()">
+              <small>Your Crafting and Archaeology levels don’t count here.</small>
+            </app-needs>
             <app-cost [cost]="circle.cost" />
             <p class="gives">
               <span class="caption">You get</span>
@@ -185,12 +189,9 @@ import { PictureComponent } from './picture';
           <section class="note step" aria-label="The last word">
             <h3>One word</h3>
             <p class="quote">“Stand in the middle. You know what to say.”</p>
-            <p class="fact">
-              <span>Level {{ wakingLevel }} in every skill</span>
-              <span [class.risky]="game.lowestLevel() < wakingLevel">
-                {{ lowestText() }}
-              </span>
-            </p>
+            <app-needs [needs]="needs()">
+              <small>Your Crafting and Archaeology levels don’t count here.</small>
+            </app-needs>
             <app-cost [cost]="wakingCost" />
             <p class="gives">
               <span class="caption">You get</span>
@@ -271,6 +272,7 @@ export class WakingPanel {
   protected readonly game = inject(GameService);
   protected readonly waking = inject(WakingService);
   protected readonly view = inject(ViewState);
+  private readonly prestige = inject(PrestigeService);
   /** The name in the last circle, without spaces around it. */
   protected readonly name = computed(() => this.waking.name().trim());
   protected readonly circles = CIRCLES;
@@ -281,7 +283,6 @@ export class WakingPanel {
   /** The gifts come from the last four tiers. */
   protected readonly firstTier = TIERS.length - 3;
   protected readonly lastTier = TIERS.length;
-  protected readonly wakingLevel = WAKING_LEVEL;
   protected readonly wakingCost = WAKING_COST;
 
   /** What a gift is mostly made of. */
@@ -289,11 +290,27 @@ export class WakingPanel {
     return Object.keys(cost)[0] as ResourceId;
   }
 
-  /** The skill that holds the player back, such as "Mining is 12". */
-  protected readonly lowestText = computed(() => {
-    const lowest = this.game.lowestLevel();
-    const skill = this.game.skills.find(({ id }) => this.game.levels()[id].level === lowest);
-    return `${skill?.name} is ${lowest}`;
+  /** What the next circle asks for besides its price, or the last word once the circles are drawn. */
+  protected readonly needs = computed<Need[]>(() => {
+    const level = this.waking.nextCircle()?.level ?? WAKING_LEVEL;
+    const needs: Need[] = this.game.skills.map(({ id, name }) => ({
+      name,
+      picture: id,
+      unit: 'Level',
+      have: this.game.levels()[id].level,
+      need: level,
+    }));
+    const seals = sealsForLevel(level);
+    if (seals > 0) {
+      needs.push({
+        name: 'Seals open',
+        picture: 'researchDiscount',
+        have: this.prestige.seals(),
+        need: seals,
+        help: `Your skills can’t go past level ${this.prestige.levelCap()} until you open the next seal. You open seals by rewriting the myth.`,
+      });
+    }
+    return needs;
   });
   /** The circles after the next one. */
   protected readonly circlesHidden = computed(() =>

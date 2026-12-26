@@ -25,7 +25,7 @@ export const ENDLESS_TITLES: Record<Person['id'], string[]> = {
     'Learning to cook',
   ],
   kiln: ['Firing day', 'An order for plates', 'Clay in everything', 'The burst pipe'],
-  kettle: ['The holiday rush', 'A bent axle', 'An apprentice', 'A lost hammer'],
+  kettle: ['A house full of guests', 'A bent axle', 'An apprentice', 'A lost hammer'],
   signpost: ['A full house', 'The quiz', 'The cook’s left', 'A new sign'],
   harvest: ['The village fête', 'A visit from the cows', 'Morning exercises', 'The bridge is out'],
   clock: ['An hour too many', 'The cuckoo', 'Spectacles', 'The station clock'],
@@ -40,6 +40,6 @@ export const ENDLESS_TITLES: Record<Person['id'], string[]> = {
   ],
   cistern: ['Form nine', 'A leak', 'The annual report', 'Staff outing'],
   stars: ['My homework', 'Space expedition', 'My club', 'Rain at the weekend'],
-  post: ['A letter with no address', 'New boots', 'Valentine’s post', 'The dog at number six'],
+  post: ['A letter with no address', 'New boots', 'Letters for the dance', 'The dog at number six'],
   books: ['Silence week', 'A borrowed ladder', 'Someone’s drawn in it', 'The reading group'],
 };

@@ -1,6 +1,7 @@
 import { Effects } from './paths.data';
 import { QuestIdea, buy, dig, forage, mana, quest, sweep, train, wisps } from './quests.data';
 
+/** Saves hold these ids and those of the finds, so they stay the same when a name changes. */
 export type FestivalId = 'midwinter' | 'flowers' | 'midsummer' | 'harvest' | 'lanterns';
 
 /** One of the times of the year when the nine valleys celebrate. */
@@ -39,7 +40,7 @@ export const FESTIVALS: Festival[] = [
       quest('Spring repairs', 'xp', buy(6)),
     ],
     finds: [
-      find('egg', 'Painted egg'),
+      find('egg', 'Painted stone'),
       find('crown', 'Primrose crown'),
       find('kite', 'Paper kite'),
       find('seeds', 'Unlabelled seeds'),
@@ -49,7 +50,7 @@ export const FESTIVALS: Festival[] = [
   },
   {
     id: 'midsummer',
-    name: 'Midsummer',
+    name: 'The long light',
     month: 6,
     day: 19,
     days: 10,
@@ -100,7 +101,7 @@ export const FESTIVALS: Festival[] = [
     ],
     finds: [
       find('lantern', 'Paper lantern'),
-      find('turnip', 'Carved turnip'),
+      find('turnip', 'Gourd lantern'),
       find('mask', 'Moth mask'),
       find('boat', 'Candle boat'),
     ],
@@ -109,7 +110,7 @@ export const FESTIVALS: Festival[] = [
   },
   {
     id: 'midwinter',
-    name: 'Midwinter',
+    name: 'Window lights',
     month: 12,
     day: 21,
     days: 12,
@@ -121,8 +122,8 @@ export const FESTIVALS: Festival[] = [
     finds: [
       find('star', 'Paper star'),
       find('mitten', 'Odd mitten'),
-      find('gingerbread', 'Gingerbread owl'),
-      find('holly', 'Sprig of holly'),
+      find('gingerbread', 'Honey cake owl'),
+      find('holly', 'Sprig of frostberries'),
     ],
     effects: { candles: 1.02 },
     rewardText: 'Candles come 2% faster',
@@ -143,7 +144,7 @@ export function datesOf({ month, day, days }: Festival, year: number): { from: D
   return { from: new Date(year, month - 1, day), to: new Date(year, month - 1, day + days) };
 }
 
-/** The festival that the calendar says is on at a time, or null. Midwinter runs into the new year. */
+/** The festival that the calendar says is on at a time, or null. Window lights runs into the new year. */
 export function onCalendar(time: number): { festival: Festival; from: Date; to: Date } | null {
   const year = new Date(time).getFullYear();
   for (const festival of FESTIVALS) {

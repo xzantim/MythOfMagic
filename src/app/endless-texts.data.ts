@@ -112,7 +112,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
         'The knee’s better. Everybody tells me that you were quicker than I am, so I’d better get back to work.',
     },
     {
-      why: 'The school’s got a hole in its roof, and it has to be mended before the holidays end. I’ve only got one weekend.',
+      why: 'The school’s got a hole in its roof, and it has to be mended before lessons start again. I’ve only got one weekend.',
       thanks: 'I finished with an hour to spare. The children were hoping that I wouldn’t.',
     },
     {
@@ -439,7 +439,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
       thanks: 'The boots have softened up at last, and I’m as fast as I ever was. Thank you.',
     },
     {
-      why: 'It’s Valentine’s week, and I’ve got three times as many letters as usual. I don’t have time for anything else.',
+      why: 'The spring dance is on Saturday, and everybody’s writing to the person they’d like to go with. I’ve got three times as many letters as usual.',
       thanks:
         'They’re all delivered, and there was one for me at the bottom of the bag! It isn’t signed, but I think I know the writing.',
     },
@@ -460,8 +460,8 @@ const REASONS: Record<Person['id'], Reason[]> = {
         'I’ve got to Z, and I can find everything again. And I see that you’ve been busy while I was up there. Thank you.',
     },
     {
-      why: 'Somebody’s drawn a beard on every saint in our oldest book. I’ve got to rub all of them out, and I have to be very careful.',
-      thanks: 'The saints are clean, and the pages are as good as new. You’ve been a great help.',
+      why: 'Somebody’s drawn a beard on every queen in our oldest book. I’ve got to rub all of them out, and I have to be very careful.',
+      thanks: 'The queens are clean, and the pages are as good as new. You’ve been a great help.',
     },
     {
       why: 'The reading group meets tonight, and I haven’t read the book yet. It’s nine hundred pages long, so I’ll be busy until then.',

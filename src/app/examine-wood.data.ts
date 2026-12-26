@@ -59,7 +59,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   ),
   // Yew, ironwood
   notes(
-    'Yews live for thousands of years. They usually stand in graveyards, and many of them are older than the church.',
+    'Yews live for thousands of years. They usually stand in graveyards, and many of them are older than the graves.',
     'The hardest living wood in the valley. You broke two axes on this tree before you got through it.',
     'The best wood there is for bows. You can bend it as far as you like, and it always springs back.',
     'A strong poison, though a very small drop of it can heal. You keep it on the top shelf, with a skull on the label.',

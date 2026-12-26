@@ -23,7 +23,7 @@ const dot = (x: number, y: number, r: number) =>
 export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
   flowers: {
     about:
-      'The first primroses are out, and the nine valleys are taking the week off. Everybody flies kites, and the children roll painted eggs down the hill. The one that gets furthest wins.',
+      'The first primroses are out, and the nine valleys are taking the week off. Everybody flies kites, and the children paint flat stones and skim them across the river. The one that gets furthest wins.',
     quests: [
       {
         who: 'Sorrel Vance, a weaver',
@@ -130,7 +130,7 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
   },
   midwinter: {
     about:
-      'It’s dark by four in the afternoon, so the nine valleys stay up late together. There’s a candle in every window, the inn is full, and somebody has given the scarecrow a scarf.',
+      'These are the longest nights of the year, so the nine valleys stay up late together. There’s a candle in every window, the inn is full, and somebody has given the scarecrow a scarf.',
     quests: [
       {
         who: 'Bettany Croft, the lamplighter',
@@ -144,7 +144,7 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
         picture: 'berry1',
         ask: 'The inn is full tonight, and I haven’t had time to decorate it. Go out picking for a while, would you? I’d like anything with leaves on it, to hang over the doors.',
         thanks:
-          'It looks lovely. Two of my guests got engaged under your leaves last night, so I’m going to leave them up until spring.',
+          'It looks lovely, and the whole inn smells of the woods. I’m going to leave it all up until spring.',
       },
       {
         who: 'Edda Quill, who is nine',
@@ -167,11 +167,13 @@ const text = (tint: string, note: string, ...parts: Part[]): FindText => ({ tint
 export const FIND_TEXTS: Record<string, FindText> = {
   egg: text(
     '#6fb7c9',
-    'A blown egg, painted with a very small map of the lane. Your house is on it, with smoke coming out of the chimney.',
-    ['dark', 'M24 5c9 0 15 13 15 22a15 15 0 0 1-30 0C9 18 15 5 24 5z'],
-    ['tint', 'M23 6c8 0 13 12 13 20a13 13 0 0 1-26 0C10 18 15 6 23 6z'],
-    ['light line', 'M11 22l5-4 5 4 5-4 5 4 4-3M12 31l5-4 5 4 5-4 5 4 3-2'],
-    ['gold', `${dot(17, 13, 1.5)}${dot(24, 11, 1.5)}${dot(30, 14, 1.5)}`],
+    'A flat stone from the river, painted with a very small map of the lane. Your house is on it, with smoke coming out of the chimney.',
+    ['dark', 'M5 27c0-10 9-17 21-16 11 0 18 7 17 16-1 8-10 12-20 12S5 35 5 27z'],
+    ['tint', 'M7 26c0-8 8-14 19-13 9 0 15 6 14 13-1 7-9 10-17 10S7 33 7 26z'],
+    ['light line', 'M10 30c6-5 10 2 16-2s6-6 12-5'],
+    ['paper', 'M17 19h9v6h-9z'],
+    ['bark', 'M15 20l6.5-5 6.5 5z'],
+    ['light line', 'M27 15c1-1 0-2 2-2'],
   ),
   crown: text(
     '#f3e07a',
@@ -300,12 +302,13 @@ export const FIND_TEXTS: Record<string, FindText> = {
     ['dark line', 'M12 19h24M12 28h24'],
   ),
   turnip: text(
-    '#b78ac9',
-    'You tried to carve a frightening face, but it came out looking worried. Everybody likes it.',
-    ['leaf', 'M23 12C15 11 13 6 14 2c6 1 9 4 9 10zM25 12c0-7 4-10 10-10 0 6-4 10-10 10z'],
-    ['dark', 'M24 11c12 0 18 6 18 14S34 41 24 46C14 41 6 33 6 25s6-14 18-14z'],
-    ['tint', 'M24 13c9 0 15 5 15 11s-7 13-15 17C16 37 9 30 9 24s6-11 15-11z'],
-    ['gold', 'M14 22l7 3-5 4zM34 22l-7 3 5 4zM18 35c3-3 9-3 12 0-4 1-8 1-12 0z'],
+    '#9db365',
+    'A dried gourd with stars cut into its side. When there’s a candle inside, the stars shine on the wall behind it.',
+    ['bark', 'M21 13c0-5-2-7-5-9l3-2c5 2 7 6 7 11z'],
+    ['dark', 'M24 10c6 0 8 4 9 8 6 3 9 8 9 13 0 9-8 14-18 14S6 40 6 31c0-5 3-10 9-13 1-4 3-8 9-8z'],
+    ['tint', 'M23 12c5 0 7 3 8 8 5 2 8 6 8 11 0 7-7 12-16 12S9 38 9 31c0-5 3-9 7-11 1-5 3-8 7-8z'],
+    ['gold', 'M24 21l2 5.2 5.5.3-4.3 3.5 1.5 5.4L24 32.4l-4.7 3 1.5-5.4-4.3-3.5 5.5-.3z'],
+    ['gold', `${dot(13, 30, 1.6)}${dot(35, 30, 1.6)}${dot(16, 38, 1.4)}${dot(32, 38, 1.4)}`],
   ),
   mask: text(
     '#9c8fd0',
@@ -353,7 +356,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   gingerbread: text(
     '#b9753f',
-    'An orange stuck with cloves, in the shape of an owl. The whole room smells of it.',
+    'A honey cake in the shape of an owl, with white icing for its eyes. The inn bakes one for everybody who helps with the candles.',
     ['dark', 'M10 6l7 4h14l7-4v24c0 9-6 15-14 15s-14-6-14-15z'],
     ['tint', 'M13 11l5 2h12l5-2v19c0 7-5 12-11 12s-11-5-11-12z'],
     ['light line', 'M13 28c3 3 5 3 7 0 3 3 5 3 8 0 2 3 4 3 7 0M17 35c2 2 4 2 7 0 3 2 5 2 7 0'],
@@ -362,16 +365,20 @@ export const FIND_TEXTS: Record<string, FindText> = {
     ['gold', 'M22 23h4l-2 4z'],
   ),
   holly: text(
-    '#c8323c',
-    'A sprig of holly from over the door of the inn. The landlady gave it to you when everybody had gone home.',
+    '#6f8fe0',
+    'A sprig of frostberries from over the door of the inn. They only ripen in the snow. Widow Garrick gave it to you when everybody had gone home.',
+    ['leaf', 'M23 26C14 27 7 22 5 11c10 0 17 5 18 15zM25 26c9 1 16-4 18-15-10 0-17 5-18 15z'],
+    ['leaf line', 'M24 27C18 24 13 19 9 14M24 27c6-3 11-8 15-13'],
+    ['bark line', 'M24 27V13'],
     [
-      'leaf',
-      'M23 25C19 24 17 28 12 26c0-3-4-3-7-6 3-1 3-5 5-8 3 2 6 0 9 1 0 4 5 6 4 12zM25 25c4-1 6 3 11 1 0-3 4-3 7-6-3-1-3-5-5-8-3 2-6 0-9 1 0 4-5 6-4 12z',
+      'dark',
+      `${dot(17, 31, 5)}${dot(31, 31, 5)}${dot(24, 28, 5)}${dot(20, 38, 5)}${dot(28, 38, 5)}`,
     ],
-    ['leaf line', 'M24 27c-8-5-12-8-17-8M24 27c8-5 12-8 17-8'],
-    ['dark', `${dot(20, 31, 5.5)}${dot(29, 31, 5.5)}${dot(24, 38, 5.5)}`],
-    ['tint', `${dot(20, 30, 4.5)}${dot(29, 30, 4.5)}${dot(24, 37, 4.5)}`],
-    ['shine', `${dot(18.5, 28.5, 1.3)}${dot(27.5, 28.5, 1.3)}${dot(22.5, 35.5, 1.3)}`],
+    [
+      'tint',
+      `${dot(17, 30, 4)}${dot(31, 30, 4)}${dot(24, 27, 4)}${dot(20, 37, 4)}${dot(28, 37, 4)}`,
+    ],
+    ['shine', `${dot(15.5, 28.5, 1.2)}${dot(29.5, 28.5, 1.2)}${dot(22.5, 25.5, 1.2)}`],
   ),
 };
 

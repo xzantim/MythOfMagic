@@ -22,7 +22,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   'Lights on the hill': [
     'From the ridge you can see all the lanterns you’ve lit. They reach right across the valley. It has been getting darker here since before your grandmother was born, and this is the brightest it has been in your lifetime.',
     'People have noticed, and they’ve started to walk up the hill to visit you. You ask them about the Myth of Magic. Every one of them remembers that there was such a story, and not one of them can tell you how it goes.',
-    'An old woman called Hester stays longest, warming her hands at your lamps. She has brought you a loaf, and it’s completely flat. “Bread won’t rise any more,” she says. “The river’s getting slower. And my neighbour Wilf went to bed at Easter and hasn’t woken up since. I think the whole valley is falling asleep.”',
+    'An old woman called Hester stays longest, warming her hands at your lamps. She has brought you a loaf, and it’s completely flat. “Bread won’t rise any more,” she says. “The river’s getting slower. And my neighbour Wilf went to bed on the first day of spring and hasn’t woken up since. I think the whole valley is falling asleep.”',
     'You show her the ritual in the book. “The Waking,” she reads, and she looks at you for a long time. “Then you’d better learn how to do it,” she says. “I’ll help you if I can. I’ll start by bringing you some proper food.”',
   ],
   'A swept floor': [
@@ -101,7 +101,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
     'The fifth circle has to be drawn out in the open. “It will rain,” says the book. “Ask it to stop, and mean it.” It does rain, so hard that it washes the lines off the hill as fast as you can draw them. You ask it to stop, and nothing changes.',
     '“You have to mean it,” says the Unwriter, who is sheltering under a tree.',
     'So you think about why you’re here. You think of the bread that won’t rise, the river that has nearly stopped, and all the people who haven’t woken up since spring. You ask again. The rain stops at once. Every drop hangs still in the air, shining, until you’ve closed the circle. Then you thank it and let it fall.',
-    'Word gets round. Farmers have started to leave cheese on your doorstep, with notes to ask for a dry week or a bit of rain. The notes are very polite. You realise that they’re written the way people used to write to saints, and you aren’t sure that you like it.',
+    'Word gets round. Farmers have started to leave cheese on your doorstep, with notes to ask for a dry week or a bit of rain. The notes are very polite. You realise that they’re written the way people used to write to the gods, and you aren’t sure that you like it.',
   ],
   'The workshop at the end': [
     'The Unwriter spends most days in your workshop now. For three days it only watches you work. On the fourth it picks up a plane and tries to smooth a plank. It’s eleven hundred years out of practice, and it ruins the wood.',
@@ -206,7 +206,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   ],
   'The Waking': [
     'The old maker lets go of the world, and you take hold of it. For a moment you feel the whole weight of it on your shoulders. Then you find your balance. Deep under the hill, the maker lies down with your blanket round them, and goes to sleep at last.',
-    'It’s morning in all nine valleys. The river is running fast again. In every kitchen the bread is rising. Hester’s neighbour Wilf walks out into the lane in his nightshirt and asks if it’s still Easter. Nell sits up on the wall, looks round at everybody, and says that she isn’t tired any more. Arden can’t speak.',
+    'It’s morning in all nine valleys. The river is running fast again. In every kitchen the bread is rising. Hester’s neighbour Wilf walks out into the lane in his nightshirt and asks if it’s still spring. Nell sits up on the wall, looks round at everybody, and says that she isn’t tired any more. Arden can’t speak.',
     'Then they start to look for you, and Linnet is the first to find you. You’re in the lamps, and in the grass, and in the light that’s coming over the ridge. But you’re also sitting on the workshop step with your boots off. You can still be one person whenever you want to.',
     '“Did it hurt?” she asks, as she did when you’d drawn your second circle.',
     'You think about it. All over the nine valleys you can feel people waking up. “No,” you say, and this time you’re sure of the answer. “Put the kettle on, and I’ll tell you all about it. Once there was a maker…”',

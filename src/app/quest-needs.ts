@@ -3,7 +3,7 @@ import { AmountPipe } from './amount.pipe';
 import { RUINS } from './archaeology.data';
 import { inText } from './archaeology.service';
 import { GainText } from './gain-text';
-import { RESOURCE_NAMES, SKILLS, SkillId, RESEARCH } from './game.data';
+import { RESOURCES, SKILLS, SkillId, RESEARCH } from './game.data';
 import { QuestPlanner } from './quest-planner.service';
 import { Goal } from './quest.service';
 import { Need, Quest } from './quests.data';
@@ -109,9 +109,11 @@ export class QuestNeeds {
 function describe(need: Need, { resource }: Goal): string {
   switch (need.kind) {
     case 'give':
-      return `Hand over ${RESOURCE_NAMES[resource!]}`;
-    case 'work':
-      return `${VERBS[need.skill]} ${RESOURCE_NAMES[resource!]} or better`;
+      return `Hand over ${RESOURCES.find(({ id }) => id === resource)!.name}`;
+    case 'work': {
+      const { name, tier } = RESOURCES.find(({ id }) => id === resource)!;
+      return `${VERBS[need.skill]} ${name} or better (tier ${tier} and up)`;
+    }
     case 'train':
       return `Earn ${SKILLS.find(({ id }) => id === need.skill)!.name} XP`;
     case 'mana':

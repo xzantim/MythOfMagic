@@ -43,6 +43,7 @@ import {
   MOST_QUESTS,
   Need,
   OFFERS,
+  isAtLeast,
   sizeOf,
 } from './quests.data';
 import { RITUALS } from './rituals.data';
@@ -471,18 +472,34 @@ describe('Quests', () => {
     ]);
   });
 
-  it('should count better materials too, but not worse ones or others', () => {
+  it('should count better materials too, but not worse ones', () => {
     reach(30, 1);
     take('geese2');
     const { resource } = answer('geese2').goals[0];
     expect(resource).toBe('plant5');
-    const gather = (id: 'plant4' | 'plant6' | 'berry6') =>
+    const gather = (id: 'plant4' | 'berry4' | 'berry5' | 'plant6' | 'cloth6') =>
       quests.count({ kind: 'work', skill: 'foraging', resource: id });
     gather('plant4');
-    gather('berry6');
+    gather('berry4');
+    gather('cloth6');
     expect(answer('geese2').goals[0].done).toBe(0);
     gather('plant6');
     expect(answer('geese2').goals[0].done).toBe(1);
+    // The second material of the same tier takes a higher level, so it counts as well.
+    gather('berry5');
+    expect(answer('geese2').goals[0].done).toBe(2);
+  });
+
+  it('should count every gathering task from the wanted one up', () => {
+    const gathering = game.tasks.filter(({ id }) => id.startsWith('gather.'));
+    for (const wanted of gathering.filter(({ produces }) => /^(plant|log|ore)/.test(produces))) {
+      for (const { skill, level, produces } of gathering) {
+        const counts = skill === wanted.skill && level >= wanted.level;
+        expect(isAtLeast(produces, wanted.produces), `${produces} for ${wanted.produces}`).toBe(
+          counts,
+        );
+      }
+    }
   });
 
   it('should take the goods once, and give the reward once', () => {

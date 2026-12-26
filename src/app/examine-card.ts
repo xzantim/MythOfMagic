@@ -72,6 +72,9 @@ import { PictureComponent } from './picture';
             <div>
               <h2 id="examine-title">{{ shown.name }}</h2>
               @if (resource(); as resource) {
+                @if (resource.tier; as tier) {
+                  <p class="have">Tier {{ tier }}</p>
+                }
                 <p class="have">You have {{ floor(game.amounts()[resource.id]) | amount }}</p>
               }
             </div>

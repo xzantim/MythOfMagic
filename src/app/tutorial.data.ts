@@ -17,8 +17,6 @@ export interface Place {
       | 'gatherArea'
       | 'tapMode'
       | 'storyArea'
-      | 'equipmentArea'
-      | 'craftingArea'
     >
   >;
 }
@@ -39,8 +37,6 @@ export interface TutorialStep {
   id: string;
   /** Whether the player has done it. A step without this only explains something. */
   isDone?: (game: GameService) => boolean;
-  /** Whether the player can leave it for later. It then never waits for them. */
-  isOptional?: boolean;
   advice?: (game: GameService) => Advice;
   /** Whether this is the end of a part, where the player can take a break. */
   isRest?: boolean;
@@ -88,8 +84,6 @@ const hasQuests = (game: GameService) => {
   const { crafted, dug, rewritten } = game.deedState().totals;
   return hasGarden(game) || hasCamp(game) || crafted + dug + rewritten > 0;
 };
-const hasRefined = (game: GameService) =>
-  !!game.activeTaskId()?.startsWith('refine.') || game.deedState().totals.refined > 0;
 
 /** Whether the player has all of something that a cost asks for. */
 const has = (game: GameService, cost: Amounts, id: ResourceId) =>
@@ -133,21 +127,6 @@ function getFirstMana(game: GameService): Advice {
     text: `Wait until you have ${need} herbs. You have ${have}.`,
     target: 'active-task',
     progress,
-  };
-}
-
-/** Says when the player has enough Wisps to empower them. Until then it only points at them. */
-function empowerWisps(game: GameService): Advice {
-  const place: Place = { tab: 'Magic', areas: { magicArea: 'upgrades' } };
-  const wisp = game.upgrades[0];
-  if (!game.canEmpower(wisp)) return { text: '', place, target: 'wisp' };
-  const need = game.nextEmpowerment(wisp)!.cost.mana ?? 0;
-  const have = Math.floor(game.amounts().mana);
-  const text = `You have ${wisps(game)} Wisps, so you can empower them`;
-  return {
-    text: have < need ? `${text} once you have ${need} mana.` : `${text} now.`,
-    place,
-    target: 'empower.wisp',
   };
 }
 
@@ -228,11 +207,10 @@ function saveMana(game: GameService, need: number): Advice {
 
 /**
  * The main tutorial: the story and the goal, then gathering, mana, the first two buildings, the
- * queue, research, the first quest, the first essence and a look at crafting. Testers found it too fast once, so each
- * step is about one thing, and what the player does comes between what they read. It only shows what
- * they can use straight away. Everything that comes later has tips of its own, in tips.data.ts, for
- * the first visit there. A new feature that the player has to know about needs a place in one of
- * the two.
+ * queue, research and the first quest. Testers found it too fast once, so each step is about one
+ * thing, and what the player does comes between what they read. It only shows what they can use
+ * straight away. Everything that comes later has tips of its own, in tips.data.ts, for when it first
+ * matters. A new feature that the player has to know about needs a place in one of the two.
  */
 export const TUTORIAL_PARTS: TutorialPart[] = [
   {
@@ -317,12 +295,6 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
         }),
       },
       {
-        id: 'empower',
-        isOptional: true,
-        isDone: (game) => game.empowered().wisp > 0,
-        advice: empowerWisps,
-      },
-      {
         id: 'planks',
         isDone: (game) => hasGarden(game) || has(game, game.cost(garden(game)), 'plank1'),
         advice: (game) => makeGoods(game, 'plank1', game.cost(garden(game)).plank1!),
@@ -350,10 +322,6 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
           has(game, game.cost(camp(game)), 'plank1'),
         advice: () => CHOP,
       },
-      {
-        id: 'stores',
-        advice: show('area.stores', { tab: 'Buildings', areas: { buildingLine: 'stores' } }),
-      },
       { id: 'restBuilding', isRest: true },
     ],
   },
@@ -366,7 +334,6 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
         advice: show('camp1', { tab: 'Buildings', areas: { buildingLine: 'camp' } }),
       },
       { id: 'progress', advice: show('progress') },
-      { id: 'visitors' },
       {
         id: 'morePlanks',
         isDone: (game) => hasCamp(game) || has(game, game.cost(camp(game)), 'plank1'),
@@ -406,14 +373,12 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
         advice: lineUp,
       },
       { id: 'queueNext', advice: showQueue },
-      { id: 'queueList', advice: showQueue },
-      { id: 'queuePause', advice: showQueue },
       { id: 'restQueue', isRest: true },
     ],
   },
   {
     id: 'stronger',
-    name: 'Research, quests and crafting',
+    name: 'Research and quests',
     steps: [
       {
         id: 'research',
@@ -428,40 +393,26 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
       {
         id: 'quests',
         isDone: (game) => game.hasTakenQuest(),
-        advice: (game) => ({
-          text: hasQuests(game)
-            ? 'Pick a quest and tap Take it on.'
-            : 'The first quests come once you have a building.',
-          place: { tab: 'Explore', areas: { exploreArea: 'quests' } },
-          target: 'quest-offers',
-        }),
+        // Without a building, nobody comes, and the Explore tab doesn't show the area yet.
+        advice: (game) =>
+          hasQuests(game)
+            ? {
+                text: 'Pick a quest and tap Take it on.',
+                place: { tab: 'Explore', areas: { exploreArea: 'quests' } },
+                target: 'quest-offers',
+              }
+            : { text: 'The first quests come once you have a building.' },
       },
       {
         id: 'questGoing',
-        advice: show('your-quests', { tab: 'Explore', areas: { exploreArea: 'quests' } }),
-      },
-      {
-        id: 'processing',
-        isDone: hasRefined,
-        advice: (game) => {
-          const need = TASKS.find(({ id }) => id === 'refine.plant1')!.cost!.plant1!;
-          if (game.amounts().plant1 < need) return pickHerbs(game, need);
-          return {
-            text: 'Tap Refine herbs.',
-            place: {
-              tab: 'Processing',
-              areas: { processingArea: 'refine', family: 'plants', tapMode: 'start' },
-            },
-            target: 'refine.plant1',
-          };
-        },
-      },
-      {
-        id: 'crafting',
-        advice: show('staff1', {
-          tab: 'Equipment',
-          areas: { equipmentArea: 'crafting', craftingArea: 'make' },
-        }),
+        advice: (game) =>
+          hasQuests(game)
+            ? {
+                text: '',
+                place: { tab: 'Explore', areas: { exploreArea: 'quests' } },
+                target: 'your-quests',
+              }
+            : { text: '' },
       },
       { id: 'ready', advice: show('progress') },
     ],

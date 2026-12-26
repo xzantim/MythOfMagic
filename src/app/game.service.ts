@@ -948,6 +948,8 @@ export class GameService {
   private draft: Record<ResourceId, number> | null = null;
   /** True while the game catches up on time that the player didn't see. */
   private catchingUp = false;
+  /** How many times another game has taken the place of this one, such as from a backup. */
+  readonly loads = signal(0);
 
   constructor() {
     this.potions.alchemyLevel = computed(() => this.levels().alchemy.level);
@@ -1345,6 +1347,7 @@ export class GameService {
 
   /** Sets everything back to how a new game starts, for ever. */
   private clear(): void {
+    this.loads.update((loads) => loads + 1);
     this.divinity.load(null);
     this.prestige.load(null); // before the run, because it decides what that starts with
     this.mastery.load(null);

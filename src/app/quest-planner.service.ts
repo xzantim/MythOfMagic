@@ -25,6 +25,8 @@ import { PLACES } from './wayfaring.data';
 import { PrestigeService } from './prestige.service';
 import { ActiveQuest, Goal, QuestService, questOf } from './quest.service';
 import {
+  FIRST_MINUTES,
+  FIRST_QUESTS,
   GIFT_EVERY,
   Gift,
   GoodsForm,
@@ -107,11 +109,14 @@ export class QuestPlanner {
     return crafted > 0 || dug > 0 || rewritten > 0;
   });
 
+  /** Whether the player hasn't finished a quest yet. */
+  readonly isFirst = computed(() => this.quests.finished() === 0);
+
   /** The quests on the board, with what they ask for and give now. */
   readonly offers = computed(() =>
     this.quests.board().map((id) => {
       const quest = questOf(id);
-      return { quest, goals: this.goalsOf(quest), reward: this.rewardFor(quest).text };
+      return { quest, goals: this.startGoals(quest), reward: this.rewardFor(quest).text };
     }),
   );
 
@@ -137,16 +142,22 @@ export class QuestPlanner {
   }
 
   private fillBoard(): void {
-    const isFirst = this.quests.board().length + this.quests.done().length === 0;
+    const isOpening = this.quests.board().length + this.quests.done().length === 0;
     // Something can get in the way while a quest waits, such as a familiar that goes to rest.
     for (const id of this.quests.board()) {
       if (!this.isPossible(questOf(id))) this.quests.turnAway(id);
     }
+    if (this.isFirst()) {
+      this.quests.fill((quest) => FIRST_QUESTS.includes(quest.id) && this.isPossible(quest));
+    }
+    // If the player has turned those away, everybody else can come.
     this.quests.fill((quest) => this.isPossible(quest));
-    if (!isFirst || this.quests.board().length === 0) return;
+    if (!isOpening || this.quests.board().length === 0) return;
     const text = 'See Quests on the Explore tab.';
     this.game.addLog(`People from the valleys have heard about you, and they need help. ${text}`);
-    this.game.celebrate('quest', 'The valleys need your help', text, true);
+    // The tutorial goes to the quests itself.
+    if (!this.view.inTutorial())
+      this.game.celebrate('quest', 'The valleys need your help', text, true);
   }
 
   private tellOfReady(): void {
@@ -346,6 +357,18 @@ export class QuestPlanner {
 
   // --- What a quest asks for ---------------------------------------------------------------------
 
+  /** What a quest from the board asks for. The first one is small, so that it doesn't take long. */
+  private startGoals({ needs }: Quest): Goal[] {
+    if (!this.isFirst()) return this.goalsOf({ needs });
+    const minutes = needs.reduce((sum, need) => sum + ('minutes' in need ? need.minutes : 0), 0);
+    const share = Math.min(1, FIRST_MINUTES / minutes);
+    return this.goalsOf({
+      needs: needs.map((need) =>
+        'minutes' in need ? { ...need, minutes: need.minutes * share } : need,
+      ),
+    });
+  }
+
   /** What a quest asks of the player now. */
   goalsOf({ needs }: Pick<Quest, 'needs'>): Goal[] {
     return needs.map((need) => this.goalFor(need));
@@ -469,7 +492,7 @@ export class QuestPlanner {
   accept(id: string): void {
     const quest = questOf(id);
     if (this.quests.isFull() || !this.isPossible(quest)) return;
-    this.quests.accept(id, this.goalsOf(quest));
+    this.quests.accept(id, this.startGoals(quest));
     this.game.addLog(`Quest taken on: ${quest.title}, for ${inText(quest.person.name)}.`);
     this.update();
     this.game.save();

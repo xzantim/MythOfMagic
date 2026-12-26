@@ -8,6 +8,7 @@ import { PrestigeService } from './prestige.service';
 import { QuestPlanner } from './quest-planner.service';
 import { Goal } from './quest.service';
 import { QuestIdea } from './quests.data';
+import { ViewState } from './view-state';
 
 /** How often to look whether a festival has started, in milliseconds. */
 const UPDATE_MS = 1_000;
@@ -21,6 +22,7 @@ export class FestivalPlanner {
   private readonly prestige = inject(PrestigeService);
   private readonly momentum = inject(MomentumService);
   private readonly feedback = inject(FeedbackService);
+  private readonly view = inject(ViewState);
 
   /** The valleys only invite somebody whom they have heard of. */
   readonly isOpen = this.planner.isOpen;
@@ -60,7 +62,8 @@ export class FestivalPlanner {
     const { festival, key } = current;
     const round = this.festivals.round();
     if (!round || round.isStale) this.open(festival, key);
-    if (this.festivals.heard() === key) return;
+    // The tutorial goes first. After that the player still hears about it.
+    if (this.festivals.heard() === key || this.view.inTutorial()) return;
     this.festivals.heard.set(key);
     const text = 'See Festival on the Explore tab.';
     this.game.addLog(`The nine valleys are celebrating: ${festival.name}. ${text}`);

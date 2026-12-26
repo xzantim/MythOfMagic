@@ -1,15 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
+import { CelebrationService } from './celebration.service';
 import { CharacterService, percentText } from './character.service';
 import { FeedbackService } from './feedback.service';
 import { GameService } from './game.service';
 import { GardenService } from './garden.service';
+import { MomentService } from './moment.service';
 import { PrestigeService } from './prestige.service';
 import { QuestPlanner } from './quest-planner.service';
+import { QuestService } from './quest.service';
+import { FIRST_QUESTS } from './quests.data';
+import { TotalsService } from './totals.service';
 import { TUTORIAL, TUTORIAL_PARTS } from './tutorial.data';
 import { TUTORIAL_TEXTS } from './tutorial-texts.data';
 import { TutorialService } from './tutorial.service';
 import { VIEW_KEY, ViewState } from './view-state';
+import { WispService } from './wisp.service';
 
 describe('New player screens', () => {
   beforeEach(() => localStorage.clear());
@@ -80,6 +86,9 @@ describe('New player screens', () => {
     for (const known of [[], ['daisy' as const]]) {
       TestBed.inject(GardenService).load({ known });
       for (const step of TUTORIAL) {
+        // Nobody has a quest for somebody without a building.
+        const garden1 = step.id.startsWith('quest') ? 1 : 0;
+        game.owned.update((owned) => ({ ...owned, garden1 }));
         const place = step.advice?.(game).place;
         if (!place) continue;
         view.tutorialStep.set(step.id);
@@ -166,13 +175,13 @@ describe('New player screens', () => {
     view.tutorialStep.set('quests');
     view.activeTab.set('Explore');
     view.exploreArea.set('dig');
-    expect(tutorial.advice()?.target).toBe('area.quests');
-    view.exploreArea.set('quests');
-    expect(tutorial.advice()?.text).toContain('The first quests come once');
+    expect(tutorial.advice()).toEqual({ text: 'The first quests come once you have a building.' });
 
     game.amounts.update((amounts) => ({ ...amounts, mana: 1_000, plank1: 100, bar1: 100 }));
     game.craft(game.items.find(({ id }) => id === 'staff1')!);
     planner.update();
+    expect(tutorial.advice()?.target).toBe('area.quests');
+    view.exploreArea.set('quests');
     expect(tutorial.advice()?.text).toBe('Pick a quest and tap Take it on.');
     await fixture.whenStable();
     planner.accept(planner.offers()[0].quest.id);
@@ -277,28 +286,6 @@ describe('New player screens', () => {
     expect(tutorial.advice()?.text).toBe('Buy a Wisp.');
   });
 
-  it('should say how far the player is with empowering, without waiting for it', async () => {
-    const { game } = await open();
-    const tutorial = TestBed.inject(TutorialService);
-    const view = TestBed.inject(ViewState);
-    tutorial.start();
-    view.tutorialStep.set('empower');
-    view.activeTab.set('Magic');
-    view.magicArea.set('upgrades');
-    expect(tutorial.isDone()).toBe(true);
-    expect(tutorial.advice()).toMatchObject({ text: '', target: 'wisp' });
-    game.owned.update((owned) => ({ ...owned, wisp: 25 }));
-    expect(tutorial.advice()?.text).toContain('25 Wisps, so you can empower them once');
-    game.amounts.update((amounts) => ({ ...amounts, mana: 1_000 }));
-    expect(tutorial.advice()).toMatchObject({
-      text: 'You have 25 Wisps, so you can empower them now.',
-      target: 'empower.wisp',
-    });
-    game.empower(game.upgrades[0]);
-    expect(tutorial.advice()).toBe(null);
-    expect(tutorial.hasDone()).toBe(true);
-  });
-
   it('should bring the first quests once there is a building', async () => {
     const { game } = await open();
     const planner = TestBed.inject(QuestPlanner);
@@ -319,6 +306,108 @@ describe('New player screens', () => {
       tutorial.next();
     }
     expect(tutorial.isOn()).toBe(false);
+  });
+
+  it('should end with a list of things to do, which ticks itself off', async () => {
+    const { fixture, page, button, game } = await open();
+    const tutorial = TestBed.inject(TutorialService);
+    const view = TestBed.inject(ViewState);
+    const list = () => page.querySelector('app-next-steps')?.textContent;
+    tutorial.start();
+    view.tutorialStep.set('ready');
+    await fixture.whenStable();
+    expect(list()).toBeUndefined();
+    button('Finish', 'app-tutorial').click();
+    await vi.waitUntil(async () => {
+      await fixture.whenStable();
+      return list();
+    }, 10_000);
+    expect(list()).toContain('0 of 5 done');
+    expect(view.panelOpen()).toBe(true);
+
+    game.owned.update((owned) => ({ ...owned, wisp: 4, mine1: 1 }));
+    await fixture.whenStable();
+    expect(list()).toContain('1 of 5 done');
+    expect(list()).toContain('4 / 10');
+    button('Finish your first dig', 'app-next-steps').click();
+    expect([view.activeTab(), view.exploreArea()]).toEqual(['Explore', 'dig']);
+    button('Hide this list', 'app-next-steps').click();
+    await fixture.whenStable();
+    expect(list()).toBeUndefined();
+  });
+
+  it('should not leave that list for a player who skips the tutorial or knows the game', async () => {
+    await open();
+    const tutorial = TestBed.inject(TutorialService);
+    const view = TestBed.inject(ViewState);
+    tutorial.start();
+    tutorial.stop();
+    expect(view.nextSteps()).toBe('off');
+    TestBed.inject(TotalsService).count('rewritten');
+    tutorial.start();
+    view.tutorialStep.set('ready');
+    tutorial.next();
+    expect(tutorial.isOn()).toBe(false);
+    expect(view.nextSteps()).toBe('off');
+  });
+
+  it('should keep other news back while the tutorial is open', async () => {
+    const { fixture } = await open();
+    const tutorial = TestBed.inject(TutorialService);
+    const view = TestBed.inject(ViewState);
+    const celebrations = TestBed.inject(CelebrationService);
+    const wisps = TestBed.inject(WispService);
+    const moments = TestBed.inject(MomentService);
+    const shown = () => celebrations.shown().map(({ key }) => key);
+    tutorial.start();
+    await fixture.whenStable();
+    celebrations.clear();
+    celebrations.celebrate('chapter', 'A new chapter', '', true);
+    celebrations.celebrate('level.mining', 'Mining level 2');
+    expect(shown()).toEqual(['level.mining']); // small news is about what the player does
+    wisps.pass(1_000);
+    moments.pass(1_000, 'foraging');
+    expect(wisps.waiting()).toBe(0);
+    expect(moments.waiting()).toBe(null);
+
+    view.tutorialHidden.set(true);
+    await fixture.whenStable();
+    expect(shown()).toEqual(['level.mining', 'chapter']);
+    wisps.pass(15);
+    moments.pass(65, 'foraging');
+    expect(wisps.waiting()).toBe(1);
+    expect(moments.waiting()).not.toBe(null);
+  });
+
+  it('should make the first quest short, and the ones after it as long as usual', async () => {
+    const { game } = await open();
+    const quests = TestBed.inject(QuestService);
+    const planner = TestBed.inject(QuestPlanner);
+    game.owned.update((owned) => ({ ...owned, garden1: 1 }));
+    planner.update();
+    const board = quests.board();
+    expect(board.length).toBe(4);
+    for (const id of board) expect(FIRST_QUESTS).toContain(id);
+    for (const { quest, goals } of planner.offers()) {
+      const usual = planner.goalsOf(quest);
+      goals.forEach(({ amount }, index) => {
+        expect(amount, quest.id).toBeGreaterThan(0);
+        expect(amount, quest.id).toBeLessThan(usual[index].amount / 2);
+      });
+    }
+    const [first] = planner.offers();
+    planner.accept(first.quest.id);
+    expect(quests.active()[0].goals).toEqual(first.goals);
+    // Somebody always comes, even if the player sends the first ones away.
+    for (let turn = 0; turn < 12; turn++) {
+      planner.turnAway(quests.board()[0]);
+      planner.update();
+      expect(quests.board().length).toBe(4);
+    }
+
+    TestBed.inject(TotalsService).count('helped');
+    const [next] = planner.offers();
+    expect(next.goals).toEqual(planner.goalsOf(next.quest));
   });
 
   it('should show what a tap used and gave, unless that is off', async () => {

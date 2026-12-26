@@ -1,5 +1,6 @@
 import { PercentPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
+import { AreaService } from './area.service';
 import { Crafting } from './crafting';
 import { EggService } from './egg.service';
 import { FamiliarList } from './familiar-list';
@@ -52,20 +53,26 @@ export class Equipment {
   private readonly familiars = inject(FamiliarService);
   private readonly outfits = inject(OutfitService);
   private readonly eggs = inject(EggService);
+  private readonly later = inject(AreaService);
   /** With only a few items there is nothing to choose between yet. */
   protected readonly hasOutfits = computed(
     () => this.game.crafted().length >= ITEMS_FOR_OUTFITS || this.outfits.outfits().length > 0,
   );
   /** A dot marks the familiars when there is a new one, or an egg to open. */
-  protected readonly areas = computed<{ id: EquipmentArea; name: string }[]>(() => [
-    { id: 'equipment', name: 'Equipment' },
-    { id: 'crafting', name: 'Crafting' },
-    ...(this.hasOutfits() ? [{ id: 'outfits' as const, name: 'Outfits' }] : []),
-    {
-      id: 'familiars',
-      name: this.familiars.hasNew() || this.eggs.ready() > 0 ? 'Familiars •' : 'Familiars',
-    },
-  ]);
+  protected readonly areas = computed(() =>
+    this.later.shown<EquipmentArea>(
+      [
+        { id: 'equipment', name: 'Equipment' },
+        { id: 'crafting', name: 'Crafting' },
+        ...(this.hasOutfits() ? [{ id: 'outfits' as const, name: 'Outfits' }] : []),
+        {
+          id: 'familiars',
+          name: this.familiars.hasNew() || this.eggs.ready() > 0 ? 'Familiars •' : 'Familiars',
+        },
+      ],
+      this.view.equipmentArea(),
+    ),
+  );
 
   /** One group for each slot, and then the rings: the ones on the player's fingers, and the rest. */
   protected readonly groups = computed<ItemGroup[]>(() => {

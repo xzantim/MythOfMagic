@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { SoundService } from './sound.service';
 import { ViewState } from './view-state';
 
@@ -24,10 +24,20 @@ export class CelebrationService {
   private readonly sounds = inject(SoundService);
   /** The oldest first. */
   readonly shown = signal<Celebration[]>([]);
+  /** Big news that came while the tutorial was open. It would have covered what a step points at. */
+  private held: Celebration[] = [];
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.clear());
+    effect(() => {
+      if (this.view.inTutorial()) return;
+      const held = this.held;
+      this.held = [];
+      untracked(() => {
+        for (const { key, title, text, big } of held) this.celebrate(key, title, text, big);
+      });
+    });
   }
 
   celebrate(key: string, title: string, text = '', big = false): void {
@@ -35,6 +45,12 @@ export class CelebrationService {
     if (key === 'circle') this.sounds.news(key, big);
     const wanted = this.view.celebrations();
     if (wanted === 'off' || (wanted === 'big' && !big)) return;
+
+    // The player draws a circle on purpose, so that doesn't wait.
+    if (big && key !== 'circle' && this.view.inTutorial()) {
+      this.held = [...this.held.filter((each) => each.key !== key), { key, title, text, big }];
+      return;
+    }
 
     if (key !== 'circle') this.sounds.news(key, big);
     this.remove(key);
@@ -51,6 +67,7 @@ export class CelebrationService {
   }
 
   clear(): void {
+    this.held = [];
     for (const { key } of this.shown()) this.remove(key);
   }
 

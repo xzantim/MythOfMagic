@@ -15,14 +15,10 @@ const AREA_NAMES: Record<string, string> = {
   metals: 'Metals',
   garden: 'Gardens',
   camp: 'Camps',
-  stores: 'Stores',
-  refine: 'Refine',
   chapters: 'Story',
   rewrite: 'Rewrite',
   gather: 'Gather',
   quests: 'Quests',
-  crafting: 'Crafting',
-  make: 'Make',
 };
 
 /** Leads a new player through the game. ViewState remembers how far they are. */
@@ -57,7 +53,7 @@ export class TutorialService {
   /** Whether the player has done what the step asks, or null if it only explains something. */
   readonly hasDone = computed(() => this.step().isDone?.(this.game) ?? null);
   /** Whether the player can go on. */
-  readonly isDone = computed(() => this.step().isOptional || (this.hasDone() ?? true));
+  readonly isDone = computed(() => this.hasDone() ?? true);
 
   /** How far the player got, in a few words for a tester's note. */
   readonly progress = computed(() => {
@@ -111,7 +107,16 @@ export class TutorialService {
   next(): void {
     const next = TUTORIAL.at(this.index() + 1);
     if (next) this.view.tutorialStep.set(next.id);
-    else this.stop();
+    else this.finish();
+  }
+
+  /** Leaves the player with a list of things to do next. Whoever has rewritten the myth knows them. */
+  private finish(): void {
+    this.stop();
+    if (this.totals().rewritten > 0) return;
+    this.view.nextSteps.set('on');
+    // On a phone, the list is in the part that folds away.
+    this.view.panelOpen.set(true);
   }
 
   /** Folds the card away at the end of a part. It opens again at the start of the next one. */

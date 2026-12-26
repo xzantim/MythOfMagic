@@ -19,6 +19,18 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-26',
+    about: 'This version makes the first hour easier for new players.',
+    changes: [
+      'The tutorial has 30 steps instead of 37. The other things that it explained now have tips, which appear when you first need them.',
+      'Other news waits while a step of the tutorial is open, so that it doesn’t cover what you’re reading.',
+      'When you finish the tutorial, you get a list of things to do next. It ticks them off as you do them.',
+      'Your first quest is a short one.',
+      'Areas that you can’t use yet are hidden. Each one appears on its tab, with a dot, once there’s something you can do there. After your first rewrite you always see nearly all of them.',
+    ],
+  },
+  {
+    version: '0.10.0',
+    date: '2026-12-26',
     about: 'This version is about potions. Each one now does something of its own.',
     changes: [
       'No two tonics, oils or tinctures help with the same things any more. Low tiers do one thing well, and higher tiers do up to five at once.',

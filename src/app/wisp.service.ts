@@ -4,6 +4,8 @@ import { ResourceId } from './game.data';
 import { PerkService } from './perk.service';
 import { LURE_FACTOR, LURE_WISPS } from './perks.data';
 import { WISPS_TOGETHER } from './seal-gifts.data';
+import { TotalsService } from './totals.service';
+import { ViewState } from './view-state';
 
 /** What a save holds about the wandering wisps. */
 export interface WispData {
@@ -19,6 +21,8 @@ export type WispGift =
 
 /** A new player meets the first one early. */
 const FIRST_WISP_SECONDS = 90;
+/** How soon it comes after the tutorial, if its time was up before. */
+const AFTER_TUTORIAL_SECONDS = 10;
 /** The next one comes after a time between these two, so nobody can tell quite when. */
 const SHORTEST_GAP = 5 * 60;
 const LONGEST_GAP = 15 * 60;
@@ -36,6 +40,8 @@ export const WISP_CANDLE = 0.25;
 /** Keeps the time of the wandering wisps. They wait until the player taps them. */
 @Injectable({ providedIn: 'root' })
 export class WispService {
+  private readonly view = inject(ViewState);
+  private readonly totals = inject(TotalsService).totals;
   private readonly perks = inject(PerkService);
   private readonly divinity = inject(DivinityService);
   private readonly brighter = computed(() => this.perks.has('brighterLure'));
@@ -50,6 +56,11 @@ export class WispService {
   /** Lets some time go by, also while the game was closed. */
   pass(seconds: number): void {
     if (this.waiting() >= this.most()) return;
+    // The first one waits for the tutorial, because a tip explains it.
+    if (this.view.inTutorial() && this.totals().caught === 0) {
+      this.secondsToNext = Math.max(AFTER_TUTORIAL_SECONDS, this.secondsToNext - seconds);
+      return;
+    }
     this.secondsToNext -= seconds;
     const together = this.divinity.hasGift('wispPairs') ? WISPS_TOGETHER : 1;
     while (this.secondsToNext <= 0 && this.waiting() < this.most()) {

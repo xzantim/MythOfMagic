@@ -132,7 +132,7 @@
     @if (tutorial.isOn()) {
       The tutorial is open. You can stop it here, or start again from the first step.
     } @else {
-      The tutorial introduces the story and shows you how everything works. It takes about 15
+      The tutorial introduces the story and shows you how everything works. It takes about 10 to 15
       minutes, and you keep your progress.
     }
   </p>
@@ -150,7 +150,11 @@
       <button type="button" (click)="tutorial.start(part)">{{ part.name }}</button>
     }
   </div>
-  <p>These screens have tips of their own, which appear while you use them. See them again:</p>
+  <p>
+    Tips appear when you first need them. To see them again, choose what they’re about. The basics
+    are wandering wisps, events, stores, empowering, the queue and refining, and each tip waits for
+    its moment.
+  </p>
   <div class="buttons">
     @for (guide of guides; track guide.id) {
       <button type="button" (click)="showTips(guide.id)">{{ guide.name }}</button>

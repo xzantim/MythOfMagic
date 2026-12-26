@@ -27,6 +27,7 @@ import {
   artefactRank,
   deviceCost,
 } from './archaeology.data';
+import { AreaService } from './area.service';
 import { ArchaeologyService, inText } from './archaeology.service';
 import { Cost } from './cost';
 import { Helper, PICK_STROKES, Tool, glimmerAt, pickStrokes } from './dig';
@@ -83,11 +84,17 @@ export class DigSite {
   private readonly injector = inject(Injector);
   private readonly site = viewChild<ElementRef<HTMLElement>>('site');
 
-  protected readonly areas: { id: DigArea; name: string }[] = [
-    { id: 'site', name: 'Site' },
-    { id: 'blueprints', name: 'Blueprints' },
-    { id: 'finds', name: 'Finds' },
-  ];
+  private readonly later = inject(AreaService);
+  protected readonly areas = computed(() =>
+    this.later.shown<DigArea>(
+      [
+        { id: 'site', name: 'Site' },
+        { id: 'blueprints', name: 'Blueprints' },
+        { id: 'finds', name: 'Finds' },
+      ],
+      this.view.digArea(),
+    ),
+  );
   /** The strokes that the pickaxe takes now. The dragon makes it lighter for a while. */
   protected readonly pickStrokes = computed(() => {
     const dig = this.game.dig();

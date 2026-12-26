@@ -57,9 +57,6 @@ import { FIND_LOOKS, FindLook, PALE_FINDS } from './find-looks.data';
     .plan {
       fill: var(--plan);
     }
-    .plan-dark {
-      fill: var(--plan-dark);
-    }
     .plan-line-fill {
       fill: var(--plan-line);
     }
@@ -429,27 +426,24 @@ import { FIND_LOOKS, FindLook, PALE_FINDS } from './find-looks.data';
           }
         }
         @case ('page') {
-          <!-- A torn piece of a blueprint: white lines on blue. Nothing else in the ground is blue, so that the player knows at once what it is. -->
+          <!-- A piece torn from a blueprint: white lines on blue. The plan goes on past the torn edges, so that the player sees there is more of it. Nothing else in the ground is blue. -->
           <path
-            class="plan-dark"
-            d="M14 18l170-6 6 176-22-8-16 10-22-8-20 8-24-10-20 10-22-8-28 8z"
+            class="plan-line-fill"
+            d="M14 14L172 12L183 34L169 54L184 78L173 100L190 124L174 144L180 164L160 168L150 186L128 172L108 189L86 176L64 190L42 176L14 189z"
           />
-          <path class="plan" d="M14 14l170-4 4 172-22-8-16 10-22-8-20 8-24-10-20 10-22-8-26 6z" />
+          <path
+            class="plan"
+            d="M14 14L170 12L177 30L163 50L178 74L167 96L184 120L168 140L174 160L154 164L144 182L122 168L102 185L80 172L58 186L36 172L14 183z"
+          />
           <path
             class="line plan-line thin faint"
-            d="M14 40h170M14 70h170M14 100h172M14 130h172M14 160h172M40 14v164M70 14v164M100 14v162M130 12v164M160 12v162"
+            d="M17 40L167 40M17 70L172 70M17 100L167 100M17 130L172 130M17 160L161 160M40 16L40 171M70 16L70 175M100 16L100 181M130 15L130 170M160 15L160 160"
           />
-          <circle class="line plan-line" cx="100" cy="94" r="44" />
-          <circle class="line plan-line" cx="100" cy="94" r="16" />
           <path
             class="line plan-line"
-            d="M100 50V34M100 138v16M56 94H40M144 94h16M69 63L58 52M131 63l11-11M69 125l-11 11M131 125l11 11M100 50v28M100 110v28M56 94h28M116 94h28"
+            d="M63 180A88 88 0 0 1 161 53M108 176A50 50 0 0 1 165 94M124 138a16 16 0 1 1 32 0a16 16 0 1 1 -32 0M155 144L168 150M146 153L151 164M134 153L127 168M125 144L59 172M125 132L59 104M134 123L106 57M146 123L170 66M155 132L179 122"
           />
-          <path
-            class="line plan-line thin"
-            d="M30 26v44M24 26h12M24 70h12M136 162h36M136 156v12M172 156v12M28 160h40M28 150h24M150 26h22M150 34h22"
-          />
-          <path class="plan-line-fill" d="M184 10l-24 1 25 24z" />
+          <path class="line plan-line thin" d="M22 176V22h144M32 34h40M32 44h26M32 54h32" />
         }
         @case ('map') {
           <!-- A strip of leather with a trail burnt into it. It isn't paper, so that nobody takes it for a piece of a blueprint. -->

@@ -1,5 +1,7 @@
 import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
+import { PercentPipe } from '@angular/common';
 import { AmountPipe } from './amount.pipe';
+import { AWAY_SPEED, MOST_AWAY_SECONDS } from './away.data';
 import { GainText } from './gain-text';
 import { GameService } from './game.service';
 import { TimePipe } from './time.pipe';
@@ -13,7 +15,7 @@ const MATERIALS_SHOWN = 4;
  * If the game needs a while to work that out, the dialog shows how far it is.
  */
 @Component({
-  imports: [AmountPipe, GainText, TimePipe, VisitWeek],
+  imports: [AmountPipe, GainText, PercentPipe, TimePipe, VisitWeek],
   selector: 'app-welcome-back',
   styles: `
     dialog {
@@ -105,6 +107,15 @@ const MATERIALS_SHOWN = 4;
       } @else if (game.awayReport(); as report) {
         <div class="inside framed">
           <h2 id="away-title">Welcome back. You were away for {{ report.seconds | time }}.</h2>
+          <p class="hint">
+            @if (report.hasStopped) {
+              Your work stopped after {{ mostHours }} hours. While the game is closed, tasks, Magic
+              and buildings work at {{ speed | percent }} speed, and only for that long.
+            } @else {
+              While the game is closed, tasks, Magic and buildings work at
+              {{ speed | percent }} speed, for up to {{ mostHours }} hours.
+            }
+          </p>
           @if (report.visit; as visit) {
             <app-visit-week />
             @if (visit.gift) {
@@ -214,6 +225,8 @@ const MATERIALS_SHOWN = 4;
 })
 export class WelcomeBack {
   protected readonly game = inject(GameService);
+  protected readonly speed = AWAY_SPEED;
+  protected readonly mostHours = MOST_AWAY_SECONDS / 3_600;
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly materials = computed(() => this.game.awayReport()?.materials ?? []);
   protected readonly anyFull = computed(

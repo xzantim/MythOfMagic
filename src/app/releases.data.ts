@@ -19,11 +19,12 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-26',
-    about: 'This version gives you more freedom in how you get ready for a rewrite.',
+    about: 'This version changes what a rewrite needs, and how much you make while you’re away.',
     changes: [
       'Seals look at the average level of your skills now, so a strong skill can make up for a weaker one. Each seal also has a minimum that every skill needs.',
       'The Rewrite screen shows your average, and every skill that is still below the minimum.',
       'From the second seal on, levels can go 4 higher than before until you open the next one.',
+      'While the game is closed, tasks, Magic and buildings now work at 70% speed and stop after 12 hours. Trips, eggs, leads and your garden go on as before.',
     ],
   },
   {

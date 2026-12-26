@@ -235,7 +235,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   strawberry: text(
     '#d8434e',
-    'A vegetable marrow that won first prize. It’s been varnished, so it will last for years.',
+    'The strawberry that won first prize at the fair. It’s as big as your fist, and it’s been varnished, so it will last for years.',
     ['dark', 'M24 45C12 40 5 28 8 18c4-6 11-6 16-3 5-3 12-3 16 3 3 10-4 22-16 27z'],
     ['tint', 'M23 42C13 37 8 27 10 19c4-5 9-4 14-1 4-3 8-3 11 0 1 9-3 19-12 24z'],
     [
@@ -281,7 +281,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   loaf: text(
     '#d6a05c',
-    'Baked by the new miller from the first flour of the year, in the shape of a wheatsheaf. It’s much too pretty to cut.',
+    'Baked by the new miller from the first flour of the year, in the shape of a sheep. It’s much too pretty to cut.',
     ['bark', 'M15 33h4v11h-4zM30 33h4v11h-4z'],
     ['dark', 'M8 25c0-9 8-13 17-13s17 4 17 13-8 12-17 12S8 34 8 25z'],
     [

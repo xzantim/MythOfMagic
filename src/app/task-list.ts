@@ -14,6 +14,7 @@ import {
 } from './game.data';
 import { GameService } from './game.service';
 import { InfoButton } from './info-button';
+import { JumpDown } from './jump-down';
 import { MAX_MASTERY, materialOf } from './mastery.data';
 import { MasteryService } from './mastery.service';
 import { PictureComponent } from './picture';
@@ -24,7 +25,16 @@ import { ProcessingArea, ViewState } from './view-state';
 
 /** The skill and the task cards of one area. The Gather and Processing tabs both use this. */
 @Component({
-  imports: [AmountPipe, Cost, DecimalPipe, InfoButton, PercentPipe, PictureComponent, Switch],
+  imports: [
+    AmountPipe,
+    Cost,
+    DecimalPipe,
+    InfoButton,
+    JumpDown,
+    PercentPipe,
+    PictureComponent,
+    Switch,
+  ],
   selector: 'app-task-list',
   // With room to spare, the choice of material goes beside the skill.
   styles: `
@@ -136,15 +146,15 @@ export class TaskList {
         .filter(({ family }) => this.isPooled() || family === this.family().id)
         .sort((a, b) => a.level - b.level), // each tier's second material comes after its first
   );
-  private readonly reached = computed(() =>
+  protected readonly reached = computed(() =>
     this.allTasks().filter((task) => this.game.isUnlocked(task)),
   );
-  /** The next tier to reach comes last. Before it are the ones that the player has, newest first. */
+  /** The tasks that the player has, the lowest level first, and then the next tier to reach. */
   protected readonly tasks = computed(() => {
-    const newest = [...this.reached()].sort((a, b) => b.level - a.level);
     const later = this.allTasks().slice(this.reached().length);
-    return newest.concat(later.filter(({ level }) => level === later[0].level));
+    return this.reached().concat(later.filter(({ level }) => level === later[0].level));
   });
+  protected readonly newest = computed(() => this.reached().at(-1));
 
   private readonly guard = new TapGuard();
 

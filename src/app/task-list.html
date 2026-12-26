@@ -79,6 +79,7 @@
     }}. It waits when it runs out of materials.
   </p>
 }
+<app-jump-down [to]="newest()?.id" [name]="newest()?.name" [count]="reached().length" />
 <div class="cards">
   @for (task of tasks(); track task.id) {
     <div class="task">

@@ -3,19 +3,22 @@ import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
 import { Action, RESOURCE_NAMES, ResourceId } from './game.data';
 import { GameService } from './game.service';
+import { JumpDown } from './jump-down';
 import { Switch } from './switch';
 import { Batch, ViewState } from './view-state';
 import { PictureComponent } from './picture';
 
 /** A card for each action in a list. The Magic tab uses it. */
 @Component({
-  imports: [AmountPipe, Cost, PictureComponent, Switch],
+  imports: [AmountPipe, Cost, JumpDown, PictureComponent, Switch],
   selector: 'app-action-cards',
   template: `
     <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
     @for (group of groups(); track group.name) {
       <h2>{{ group.name }}</h2>
       <p class="hint">{{ group.hint }}</p>
+      @let newest = group.actions.at(-1);
+      <app-jump-down [to]="newest?.id" [name]="newest?.name" [count]="group.actions.length" />
       <div class="cards">
         @for (action of group.actions; track action.id) {
           @let plan = game.planAction(action, times());
@@ -70,19 +73,19 @@ export class ActionCards {
   protected readonly unlocked = computed(() =>
     this.actions().filter((action) => this.game.isMet(action.raw)),
   );
-  /** Plants to eat, and then essence. In each group the newest come first, because those give the most. */
+  /** Plants to eat, and then essence. In each group the lowest tier comes first. */
   protected readonly groups = computed(() => {
-    const newest = [...this.unlocked()].reverse();
+    const unlocked = this.unlocked();
     return [
       {
         name: 'Consume plants',
         hint: 'Eat the plants you’ve foraged. This is the quickest way to get mana.',
-        actions: newest.filter(({ id }) => id.startsWith('consume.')),
+        actions: unlocked.filter(({ id }) => id.startsWith('consume.')),
       },
       {
         name: 'Channel essence',
         hint: 'Essence gives far more mana than the plants it came from. You make it under Refine on the Processing tab.',
-        actions: newest.filter(({ id }) => id.startsWith('channel.')),
+        actions: unlocked.filter(({ id }) => id.startsWith('channel.')),
       },
     ];
   });

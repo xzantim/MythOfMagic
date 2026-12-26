@@ -216,7 +216,7 @@ describe('Gifts from the seals', () => {
 
     it('A spare key', () => {
       const levels = TestBed.inject(StorageService).levels;
-      game.receive({ mana: 1e6 });
+      game.amounts.update((amounts) => ({ ...amounts, mana: 1e6 }));
       const store = STORES.find(({ id }) => id === 'mana')!;
       game.expand(store);
       expect(levels().mana).toBe(1);

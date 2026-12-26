@@ -190,7 +190,7 @@ import { TimePipe } from './time.pipe';
                 <app-quest-needs active [quest]="quest" [goals]="state.goals" />
                 <div class="gives">
                   <span class="caption">You get</span>
-                  <app-gain-text [text]="planner.rewardText(quest)" />
+                  <app-gain-text [text]="planner.rewardText(quest, isReady)" />
                 </div>
                 <button
                   type="button"

@@ -22,6 +22,7 @@ import {
 } from './spells.data';
 import { MORNING } from './test-time';
 import { TitleService } from './title.service';
+import { StorageService } from './storage.service';
 import { TITLES } from './titles.data';
 import { WispService } from './wisp.service';
 
@@ -44,6 +45,9 @@ describe('Spells', () => {
         number
       >,
     );
+  /** Makes room for all of that and more, because a spell never brings more than fits. */
+  const buildStores = () =>
+    TestBed.inject(StorageService).raiseTo({ mana: 7, plants: 20, wood: 20, metals: 20, rare: 16 });
   const reachLevel = (level: number) =>
     game.xp.set(
       Object.fromEntries(SKILLS.map(({ id }) => [id, xpForLevel(level)])) as ReturnType<
@@ -59,6 +63,7 @@ describe('Spells', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     start();
     reachLevel(20);
+    buildStores();
     giveEverything();
   });
   afterEach(() => {

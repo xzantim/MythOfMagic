@@ -864,7 +864,10 @@ export class GameService {
       (this.perks.has('fullShelves') ? SHELF_SPACE : 1) *
       (this.divinity.has('shelves') ? DEEP_SHELVES : 1),
   );
-  /** The most of each resource that fits. The player can have more, but can't make more. */
+  /**
+   * The most of each resource that fits. Nothing that the player makes, finds or is given goes over
+   * this. They only have more after it has gone down, such as when a ward ends, and they keep that.
+   */
   readonly caps = computed(() => {
     const spaces = Object.fromEntries(
       STORES.map((store) => [store.id, this.space(store)]),
@@ -1472,6 +1475,7 @@ export class GameService {
     this.totals.count('caught');
     this.note({ kind: 'wisps' });
     const gifts = this.pickGifts();
+    // One after another, because the first can take the last of the room.
     const text = gifts.map((gift) => this.takeGift(gift)).join(', ');
     this.addLog(`A wandering wisp brings you ${text}.`);
     this.momentum.add('wisp');
@@ -1505,14 +1509,16 @@ export class GameService {
       return CANDLE_SHARES[gift.amount * factor] ?? 'some of a candle';
     }
     const id = gift.kind === 'mana' ? 'mana' : gift.produces;
-    const amount = gift.amount * factor;
-    this.receive({ [id]: amount });
-    return `+${describeAmounts({ [id]: amount })}`;
+    const made = { [id]: gift.amount * factor };
+    const text = `+${describeAmounts(made)}${this.roomNote(made)}`;
+    this.receive(made);
+    return text;
   }
 
   /**
    * Chooses what a wisp brings: one thing, or all of them with the last seal. It grows with what the
-   * player makes, so it stays worth a tap.
+   * player makes, so it stays worth a tap. If there is no room for the mana that it would bring, it
+   * brings materials, and the other way round.
    */
   private pickGifts(): WispGift[] {
     const gifts: WispGift[] = [
@@ -1536,7 +1542,15 @@ export class GameService {
       gifts.push({ kind: 'candle', amount: WISP_CANDLE });
     }
     if (this.prestige.hasRule('fullWisps')) return gifts;
-    return [gifts[Math.floor(Math.random() * gifts.length)]];
+    const gift = gifts[Math.floor(Math.random() * gifts.length)];
+    if (gift.kind === 'candle' || !this.isGiftFull(gift)) return [gift];
+    // Never a candle instead, or full stores would be a way to get more of those.
+    const other = gifts.find((each) => each.kind !== 'candle' && !this.isGiftFull(each));
+    return [other ?? gift];
+  }
+
+  private isGiftFull(gift: WispGift): boolean {
+    return gift.kind !== 'candle' && this.isFull(gift.kind === 'mana' ? 'mana' : gift.produces);
   }
 
   /** The work that a moment is about: the active task, or else the best one for the same skill. */
@@ -1587,7 +1601,10 @@ export class GameService {
     const { made, xp } = this.momentGains(moment, choice);
     if (xp > 0) return `+${formatAmount(xp)} ${this.skillName(this.momentTask(moment).skill)} XP`;
     const goods = describeAmounts(made);
-    return choice.reward === 'luck' ? `50/50 chance: ${goods}, or nothing` : `+${goods}`;
+    const note = this.roomNote(made);
+    return choice.reward === 'luck'
+      ? `50/50 chance: ${goods}${note}, or nothing`
+      : `+${goods}${note}`;
   }
 
   /**
@@ -1626,8 +1643,9 @@ export class GameService {
     if (reward === 'lead') this.archaeology.bringLead();
     if (reward === 'learn') this.familiars.learn(moment.familiar!, MOMENT_SECONDS.learn);
     if (xp > 0) this.addXp(skill, xp);
+    const text =
+      choice.reward === 'luck' ? `+${describeAmounts(made)}${this.roomNote(made)}` : gained;
     this.receive(made);
-    const text = choice.reward === 'luck' ? `+${describeAmounts(made)}` : gained;
     this.addLog(`${moment.title}. ${text}.`);
     return { text: choice.text, gained: text };
   }
@@ -1908,8 +1926,9 @@ export class GameService {
     const { kind } = place.goal;
     if (kind === 'candles') this.prestige.bringCandles(hours * CANDLES_PER_HOUR);
     if (kind === 'footnotes') this.prestige.bringFootnotes(hours * FOOTNOTES_PER_HOUR);
-    const text = this.describeFinds(place, hours);
-    this.receive(this.findsOf(place, hours));
+    const finds = this.findsOf(place, hours);
+    const text = this.describeFinds(place, hours) + this.roomNote(finds);
+    this.receive(finds);
     return text;
   }
 
@@ -2343,7 +2362,7 @@ export class GameService {
     const cost = scaleAmounts(action.cost, count);
     this.pay(cost);
     const produced = this.actionOutput(action) * count;
-    this.make({ [action.produces]: produced });
+    this.receive({ [action.produces]: produced });
     this.feedback.made({ [action.produces]: produced });
     this.feedback.gained(`+${describeAmounts({ [action.produces]: produced })}`);
     this.addLog(
@@ -3695,15 +3714,16 @@ export class GameService {
       ...this.findsOf({ goal: { kind: 'rares' } }, GIFT_HOURS),
       shards: GIFT_POTS * potShards(newest),
     };
-    this.receive(goods);
+    const text = describeAmounts(goods) + this.roomNote(goods);
+    const kept = this.receive(goods);
     // The away dialog names the gift, so it shouldn't count it again as something the player made.
     if (this.departure) {
       const amounts = { ...this.departure.amounts };
-      for (const { id, amount } of listAmounts(goods)) amounts[id] += amount;
+      for (const { id, amount } of listAmounts(kept)) amounts[id] += amount;
       this.departure.amounts = amounts;
     }
     for (let count = 0; count < GIFT_LEADS; count++) this.archaeology.bringLead();
-    return `${describeAmounts(goods)} and ${GIFT_LEADS} leads`;
+    return `${text} and ${GIFT_LEADS} leads`;
   }
 
   /**
@@ -4201,11 +4221,11 @@ export class GameService {
     const rares = roll(worked * this.rareChance(task)) * this.rareAmount();
     const made: Amounts = { [task.produces]: roll(worked * this.taskYield(task)) };
     if (task.rare) made[task.rare.id] = rares;
-    this.make(made);
+    this.receive(made);
     this.note({ kind: 'work', skill: task.skill, resource: task.produces }, made[task.produces]);
     if (!this.catchingUp) this.feedback.made(made);
     if (task.skill === 'foraging' && this.prestige.path() === 'herbalist') {
-      this.make({ mana: this.pickedMana(task.produces) * (made[task.produces] ?? 0) });
+      this.receive({ mana: this.pickedMana(task.produces) * (made[task.produces] ?? 0) });
     }
 
     const xp = task.xp * (worked + (loops - worked) * FAILED_XP);
@@ -4340,7 +4360,8 @@ export class GameService {
   private produce(seconds: number): Amounts {
     const made: Amounts = {};
     for (const { id, amount } of listAmounts(this.upgradeRates())) made[id] = amount * seconds;
-    this.receive(made);
+    this.add(made);
+    this.countMade(made);
     return made;
   }
 
@@ -4350,7 +4371,8 @@ export class GameService {
     const caps = this.caps();
     this.changeAmounts((amounts) => {
       for (const { id, amount } of listAmounts(produced)) {
-        // An older save can hold more than fits. That stays, so only the new part can go.
+        // The player can have more than fits, such as after a ward. That stays, so only the new part
+        // can go.
         const before = Math.max(0, amounts[id] - amount);
         amounts[id] = Math.max(before, Math.min(caps[id], amounts[id]));
       }
@@ -4399,23 +4421,41 @@ export class GameService {
   }
 
   /**
-   * Adds resources that the player has just made, as far as they fit. The totals count all of them,
-   * so a full store never holds up the story or the glyphs.
+   * Adds resources that the player has made, found or been given, as far as they fit, and returns
+   * what did. The totals count all of them, so a full store never holds up the story or the glyphs.
    */
-  private make(made: Amounts): void {
-    const caps = this.caps();
-    const fitting: Amounts = {};
-    for (const { id, amount } of listAmounts(made)) {
-      fitting[id] = Math.min(amount, Math.max(0, caps[id] - this.amounts()[id]));
-    }
-    this.add(fitting);
-    this.countMade(made);
+  receive(given: Amounts): Amounts {
+    const kept = this.fitting(given);
+    this.add(kept);
+    this.countMade(given);
+    return kept;
   }
 
-  /** Adds resources and counts them, even if they don't fit. Gifts and finds are never lost. */
-  receive(given: Amounts): void {
-    this.add(given);
-    this.countMade(given);
+  /** The part of some resources that there is room for now. */
+  private fitting(given: Amounts): Amounts {
+    const caps = this.caps();
+    const amounts = this.amounts();
+    const kept: Amounts = {};
+    for (const { id, amount } of listAmounts(given)) {
+      kept[id] = Math.min(amount, Math.max(0, caps[id] - amounts[id]));
+    }
+    return kept;
+  }
+
+  /** Whether there is room for at least some of these resources. */
+  hasStoreRoom(given: Amounts): boolean {
+    return listAmounts(given).some(({ id }) => !this.isFull(id));
+  }
+
+  /** What to add to a text about a gift that doesn't all fit, or nothing if it does. */
+  roomNote(given: Amounts): string {
+    const kept = this.fitting(given);
+    const lost: Amounts = {};
+    for (const { id, amount } of listAmounts(given)) lost[id] = amount - kept[id]!;
+    // Mana comes in parts, and nobody misses less than one.
+    if (listAmounts(lost).every(({ amount }) => amount < 1)) return '';
+    const hasNone = listAmounts(kept).every(({ amount }) => amount < 1);
+    return ` (no room for ${hasNone ? 'any of it' : describeAmounts(lost)})`;
   }
 
   /** Tells the player what has turned up at a festival. */

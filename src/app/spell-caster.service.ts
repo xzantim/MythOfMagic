@@ -224,13 +224,20 @@ export class SpellCaster {
   }
 
   private gift(made: Amounts): Deed {
+    if (!this.game.hasStoreRoom(made)) return blocked('You have no room for what this brings');
     const names = listAmounts(made).map(
       ({ name, amount }) => `+${formatAmount(amount)} ${nameFor(name, amount)}`,
     );
-    return { text: names.join(', '), work: () => this.game.receive(made) };
+    return {
+      text: names.join(', ') + this.game.roomNote(made),
+      work: () => this.game.receive(made),
+    };
   }
 
-  /** Turns up to half of the materials from the tier before into better ones, two for one. */
+  /**
+   * Turns up to half of the materials from the tier before into better ones, two for one. It never
+   * makes more than fits.
+   */
   private exchange(seconds: number): Deed {
     const used: Amounts = {};
     const made: Amounts = {};
@@ -239,13 +246,17 @@ export class SpellCaster {
       if (tier === 1) continue;
       const old = rawId(family, (tier - 1) as Tier);
       const most = this.yieldOf(this.raw(family), seconds);
-      const count = Math.min(most, Math.floor(this.game.amounts()[old] / 4));
+      const better = rawId(family, tier);
+      const room = Math.floor(this.game.caps()[better] - this.game.amounts()[better]);
+      const count = Math.min(most, room, Math.floor(this.game.amounts()[old] / 4));
       if (count < 1) continue;
       used[old] = count * 2;
-      made[rawId(family, tier)] = count;
+      made[better] = count;
     }
     if (listAmounts(made).length === 0) {
-      return blocked('You need some plants, logs or ore from the tier below your best');
+      return blocked(
+        'You need some plants, logs or ore from the tier below your best, and room for better ones',
+      );
     }
     const describe = (amounts: Amounts) =>
       listAmounts(amounts)

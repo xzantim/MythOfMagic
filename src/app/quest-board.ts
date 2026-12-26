@@ -260,7 +260,10 @@ export class QuestBoard {
     this.quests.active().map((each) => {
       const quest = questOf(each.id);
       const isReady = this.planner.ready().includes(each.id);
-      return { ...each, quest, isReady, reward: this.planner.rewardFor(quest).text };
+      const reward = this.planner.rewardFor(quest);
+      // Only once the player can take it, because there may be room by then.
+      const text = isReady ? this.planner.textNow(reward) : reward.text;
+      return { ...each, quest, isReady, reward: text };
     }),
   );
 

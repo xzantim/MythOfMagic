@@ -16,14 +16,17 @@ import {
   hills,
   house,
   lantern,
+  lay,
   line,
   maker,
   mist,
   moon,
+  onPage,
   openBook,
   oval,
   put,
   room,
+  script,
   sky,
   smallBook,
   stars,
@@ -163,14 +166,28 @@ function market(): Painting {
 
 /** Notes in the margin, and an answer to one of them. */
 function margins(): Painting {
-  const page = (side: 1 | -1) =>
-    put(
-      160,
-      118,
-      1.9 * side,
-      [0, 1, 2, 3, 4].map((n) =>
-        line('#6a4a30', 0.75, `M12 ${-6.5 - n * 0.2 + n * 3}q16-6 32-3.500`, 0.55),
-      ),
+  const ink = (side: 1 | -1, colour: string, notes: [number, number][]) =>
+    line(
+      colour,
+      0.5,
+      notes
+        .flatMap(([y, seed]) =>
+          [0, 6].map((down) =>
+            script(side < 0 ? 4 : 80, y + down, 15 - down / 2, 3.2, seed + down, onPage(side)),
+          ),
+        )
+        .join(''),
+      0.8,
+    );
+  const text = (side: 1 | -1, from: number) =>
+    line(
+      '#6a4a30',
+      0.32,
+      Array.from({ length: 9 }, (_, n) => 13 + n * 9)
+        .filter((y) => y >= from)
+        .map((y) => script(side < 0 ? 25 : 14, y, 58, 3, y, onPage(side)))
+        .join(''),
+      0.55,
     );
   return paint(
     [
@@ -179,21 +196,44 @@ function margins(): Painting {
       fade('#7d5236', '#33211a', 'M0 92H320V160H0z'),
       fill('#ffe2b0', 'M0 92H320v1H0z', 0.4),
       line('#2a1a14', 0.9, 'M0 108H320M0 128H320M0 146H320', 0.35),
-      put(160, 122, 1.9, openBook()),
-      page(-1),
-      page(1),
-      // The notes, each in another ink.
-      line(
-        '#3f5fa8',
-        1.1,
-        'M46 104q5-3 10-1M45 109q5-3 9-1M46 114q4-2 8-1M264 100q5-1 10 2M265 105q5-1 9 2',
+      put(
+        160,
+        124,
+        1.9,
+        openBook(),
+        text(-1, 58),
+        text(1, 0),
+        // The notes, each in another ink.
+        ink(-1, '#3f5fa8', [
+          [18, 4],
+          [52, 9],
+        ]),
+        ink(-1, '#a8433f', [
+          [36, 6],
+          [78, 12],
+        ]),
+        ink(1, '#3f5fa8', [[20, 15]]),
+        ink(1, '#a8433f', [[44, 21]]),
+        ink(1, '#3f7a56', [[68, 27]]),
+        // A drawing of a herb, corrected in four places.
+        line(
+          '#4f7a4a',
+          0.6,
+          lay(
+            'M52 50L50 12M51 38C44 36 40 30 38 22C46 24 50 30 51 38M51 32C57 30 62 24 64 16C56 18 52 24 51 32M50 20C46 18 45 12 46 7C50 10 51 14 50 20',
+            onPage(-1),
+          ),
+        ),
+        line(
+          '#a8433f',
+          0.5,
+          lay(
+            'M33 18L39 28M39 18L33 28M66 12L72 21M72 12L66 21M54 46C60 44 64 47 68 44',
+            onPage(-1),
+          ),
+          0.85,
+        ),
       ),
-      line('#a8433f', 1.1, 'M44 121q5-3 11-1M43 126q5-3 9-1M264 112q5-1 11 2M66 100l9-3'),
-      line('#3f7a56', 1.1, 'M264 119q5-1 11 2M265 124q4-1 8 2M263 129q3-1 7 1'),
-      // A drawing of a herb, corrected in four places.
-      line('#4f7a4a', 1.1, 'M104 122V98M104 112q-7-1-9-7 8 0 9 7M104 107q7-1 9-7-8 0-9 7'),
-      line('#a8433f', 1, 'M88 99l5 5M93 99l-5 5M116 95l4 4M120 95l-4 4M108 118q6-1 9 3', 0.9),
-      line('#3f5fa8', 1.2, 'M196 99q12-5 26-4M196 105q10-4 20-3'),
       // The pot of glue, a candle, and a pen that is still wet.
       put(290, 104, 1.6, bottle('#e0b45a')),
       line('#c9a05a', 1.6, 'M292 80l8-22'),

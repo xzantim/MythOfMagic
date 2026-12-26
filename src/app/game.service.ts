@@ -454,7 +454,7 @@ const CANDLE_SHARES: Record<number, string> = {
 const TASK_BY_ID = new Map(TASKS.map((task) => [task.id, task]));
 /** The materials of one kind have the same id but for the tier: plant1, plant2 and so on. */
 const KIND_OF = new Map(MATERIALS.map((id) => [id, id.replace(/\d+$/, '')]));
-const START_LOG = 'A wisp drifts in from the dark...';
+const START_LOG = 'A wisp drifts in from the dark…';
 
 /** Holds all the game's state. Components read the signals and call methods such as buy(). */
 @Injectable({ providedIn: 'root' })

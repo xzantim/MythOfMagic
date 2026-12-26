@@ -15,7 +15,7 @@ export interface DreamText extends Drawing {
 export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   hive: {
     looks:
-      'Wilf’s nightmare: a dark beehive as big as a haystack, without a single bee in it. It hangs over the turf house, because the woman who lived there lost her bees as well.',
+      'Wilf’s nightmare: a beehive as big as a haystack, without a single bee in it. It hangs over the turf house, because the woman who lived there lost her bees as well.',
     hints: {
       potion:
         'Nan Aldery lived in that house. When she was frightened, she took a drink made from plants.',

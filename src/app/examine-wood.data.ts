@@ -78,7 +78,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   // Ironbark, alder
   notes(
     'The bark is as hard as iron, and it grows in plates like armour. Soldiers used to cut their shields from it.',
-    'The wood is white when you cut it, and it slowly turns red in the air. People used to think that the tree was bleeding.',
+    'A tree that grows with its roots in the river. The wood doesn’t rot under water, so old bridges stand on posts of it.',
     'One of these planks will blunt a new saw. A door made of them can hold out against a battering ram.',
     'A grey essence, as thick as melted lead.',
     'It gives a tool a hard skin, so it doesn’t chip or dent.',
@@ -115,7 +115,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   notes(
     'A small tree with bright red berries. If you plant one beside your door, nothing evil can cross the doorstep.',
     'The undersides of its leaves are white. They turn over just before it rains, and then the whole hillside changes colour.',
-    'A tough, pale wood that’s used for cradles and front doors, because it protects the people inside.',
+    'A tough, reddish wood that’s used for cradles and front doors, because it protects the people inside.',
     'There’s a red spark in the middle of it. It moves towards anybody who comes into the room.',
     'Burn it in your lamps, and the words on your equipment start to shine in the light.',
     'A branch with a line across it. Mothers draw it in flour on their children’s coats, to bring them home safely.',
@@ -134,7 +134,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'It has a ring for every time that somebody has told the Myth of Magic from the beginning. Some of these trees have thousands.',
     'The grain grows in the shape of letters. Joiners search through the logs for pieces with a word on them.',
     'It’s warm to the touch, and it’s easier to work if you tell it a story while you’re planing it.',
-    'A golden essence. When you hold it up to a lamp, you can see a tiny forest inside it.',
+    'A purple essence. When you hold it up to a lamp, you can see a tiny forest inside it.',
     'Everything that you make with these tools looks as if it came out of an old legend.',
     'A tree with its roots drawn as carefully as its branches. You can turn it upside down, and it’s still the same tree.',
   ),
@@ -143,7 +143,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'Black sap runs from the cut and drips onto the ground, where it dries in the shape of words.',
     'Every twig ends in a point like the nib of a pen. When the wind blows, they scratch faint lines on the air.',
     'Dark, smooth boards that bookbinders use for covers.',
-    'A black essence that always flows towards the nearest sheet of blank paper.',
+    'A blue-black essence that always flows towards the nearest sheet of blank paper.',
     'Oil a pen with it, and the pen never blots. It works just as well on saws.',
     'A pen. It’s used in words for writing and remembering.',
   ),
@@ -161,7 +161,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'In the fifth valley all the elms died in a single summer. These trees grew from their seeds.',
     'A pale tree that you can only find in thick fog. When the weather clears, the whole wood is gone.',
     'Elm doesn’t rot under water. The weavers used it for the pipes of their cistern, and the pipes are still sound today.',
-    'A dull brown essence that looks as if it had gone bad. After a day in the sun it’s perfectly clear.',
+    'A dull green essence that looks as if it had gone bad. After a day in the sun it’s perfectly clear.',
     'It’s good for mending things. The join is stronger afterwards than the wood on either side.',
     'Two strokes that nearly touch. It’s carved in memory of somebody who has died.',
   ),
@@ -178,7 +178,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   notes(
     'A pale tree that stands with its roots in this world and its branches in the next. The leaves move even when there’s no wind.',
     'A quiet, heavy wood that was grown near the old barrows to make coffins.',
-    'Thin grey boards. If you put your ear to a wall of them, you can hear voices from long ago.',
+    'Thin, pale purple boards. If you put your ear to a wall of them, you can hear voices from long ago.',
     'A pale mist that never quite settles in the bottle.',
     'Rub it on a window pane, and for a moment you can see the street as it was a hundred years ago.',
     'It has to be carved on both sides of the stone, and the two halves have to match exactly.',
@@ -215,7 +215,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'The very first tree, or a cutting from it. It has a single ring, because it grew in the first year that there ever was.',
     'There are names in the bark. If you search for long enough, you can find the name of everyone you know, and your own.',
     'Every other kind of plank looks like a poor copy of this one.',
-    'An essence that’s perfectly clear. It takes on the colour of whatever you hold behind it.',
+    'A golden essence that’s perfectly clear. You can read small print through the bottle.',
     'It makes an old tool work as well as it did on the day it was made.',
     'One short straight stroke. It’s the first mark that anybody ever carved.',
   ),
@@ -240,7 +240,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   // Morrowelm, starwood
   notes(
     'A tree from next year. There’s only a seedling here today, but at night you can see and fell the tree that it’s going to be.',
-    'Wood that fell from the night sky. It’s black and very light, and it’s full of small silver points.',
+    'Wood that fell from the night sky. It’s pale pink and very light, and it’s full of small silver points.',
     'Fresh planks that already have the marks of nails in them, from things that nobody has built yet.',
     'The bottle looks empty until you hold it. Then it gets warm, and a faint light appears.',
     'A pale oil that smells of early morning. It makes your tools feel quick and light, and your lamps burn very brightly.',

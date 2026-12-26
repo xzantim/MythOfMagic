@@ -11,7 +11,7 @@
   <p>The game saves itself in this browser every few seconds, and again when you leave the page.</p>
   <p role="status">
     @if (game.saveFailed()) {
-      This browser is blocking saves, so you will lose your progress when you close the page.
+      This browser is blocking saves, so you’ll lose your progress when you close the page.
     } @else if (game.lastSaved(); as time) {
       Last saved at {{ time | date: 'HH:mm:ss' }}.
     } @else {

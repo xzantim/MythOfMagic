@@ -521,7 +521,7 @@ export const PEOPLE: Person[] = [
       ),
       quest('Oil, very thin', 'boon.taskSpeed', give('wood', 'potion', 8), refine('wood', 8)),
       quest(
-        'A clock for the hen-house',
+        'A clock for the goose house',
         'goods.wood',
         give('wood', 'made', 8),
         give('metals', 'made', 6),
@@ -884,7 +884,7 @@ export const PEOPLE: Person[] = [
       quest('More shelves', 'boon.itemCost', give('wood', 'made', 7), craft(1), buy(5)),
       quest('Candle wax', 'candles', dig(2), give('wood', 'potion', 6), ritual('hourglass')),
       quest('A page torn out', 'leads', dig(3), sweep(1), research(1)),
-      quest('Damp in the crypt', 'boon.magic', give('metals', 'made', 8), mana(15), chop(10)),
+      quest('Damp in the cellar', 'boon.magic', give('metals', 'made', 8), mana(15), chop(10)),
       quest('The copyist', 'boon.runecrafting', give('metals', 'rune', 9), carve('wood', 14)),
       quest(
         'The banned shelf',

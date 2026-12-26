@@ -43,7 +43,7 @@ export const FESTIVALS: Festival[] = [
       find('egg', 'Painted stone'),
       find('crown', 'Primrose crown'),
       find('kite', 'Paper kite'),
-      find('seeds', 'Unlabelled seeds'),
+      find('seeds', 'Surprise seeds'),
     ],
     effects: { gathering: 1.01 },
     rewardText: '+1% materials gathered',
@@ -61,7 +61,7 @@ export const FESTIVALS: Festival[] = [
     ],
     finds: [
       find('sun', 'Straw sun'),
-      find('fireflies', 'Jar of fireflies'),
+      find('fireflies', 'Wisp jar'),
       find('ticket', 'Raft race ticket'),
       find('strawberry', 'Prize strawberry'),
     ],

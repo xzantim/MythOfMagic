@@ -28,7 +28,7 @@ export const ENDLESS_TITLES: Record<Person['id'], string[]> = {
   kettle: ['A house full of guests', 'A bent axle', 'An apprentice', 'A lost hammer'],
   signpost: ['A full house', 'The quiz', 'The cook’s left', 'A new sign'],
   harvest: ['The village fête', 'A visit from the cows', 'Morning exercises', 'The bridge is out'],
-  clock: ['An hour too many', 'The cuckoo', 'Spectacles', 'The station clock'],
+  clock: ['A day behind', 'The cuckoo', 'Spectacles', 'The station clock'],
   loom: ['A tangle', 'The big order', 'A pattern I can’t see', 'Dyeing day'],
   pedlar: ['Too much stock', 'Just passing through', 'A swap', 'The donkey’s idea'],
   moon: ['A busy month', 'Twins again', 'Teaching a class', 'The long walk'],

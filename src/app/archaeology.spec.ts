@@ -417,6 +417,12 @@ describe('Archaeology', () => {
     ).toBe(true);
     expect([...tiles].every((tile) => tile.textContent!.trim() === '')).toBe(true);
     expect(page.querySelector('.tile app-find-picture')).toBeNull();
+    expect(text()).not.toContain('ruins a blueprint page');
+    button('Pickaxe').click();
+    await fixture.whenStable();
+    expect(text()).toContain('ruins a blueprint page');
+    button('Trowel').click();
+    await fixture.whenStable();
     const buried = TestBed.inject(GameService).dig()!.finds[0].tiles[0];
     tiles[buried].click();
     await fixture.whenStable();

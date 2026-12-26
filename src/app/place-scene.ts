@@ -48,13 +48,14 @@ const PLACES: Record<Tab, Place> = {
     lines: 'M220 58V38h7v4',
     light: 'M225 42h4v6h-4z',
   },
-  // A mill with its wheel, and a kiln that is lit.
-  Processing: {
+  // A smithy, with its fire going.
+  Crafting: {
     colour: '#9468c4',
-    shape: 'M166 58V40h-4l22-16 22 16h-4v18zM210 58c0-20 4-28 9-31V14h8v13c5 3 9 11 9 31z',
-    lines:
-      'M223 10q-4-3 0-6t0-5M240 46a10 10 0 1 0 20 0 10 10 0 1 0-20 0M250 36v20M240 46h20M243 39l14 14M257 39l-14 14',
-    light: 'M218 58v-8a5 5 0 0 1 10 0v8zM180 40h8v7h-8z',
+    shape:
+      'M176 58V38l-6 0 26-18 26 18h-6v20zM202 12h8v16h-8zM228 48h22c-1 4-4 5-7 5l1 5h-10l1-5c-4 0-6-2-7-5z',
+    lines: 'M206 8q-4-3 0-6M240 46l8-12M244 31l8 5',
+    light:
+      'M188 58V46a8 8 0 0 1 16 0v12zM206 12a1.5 1.5 0 1 0 3 0zM234 42l2 2-2 2-2-2zM229 37l1.5 1.5-1.5 1.5-1.5-1.5z',
   },
   // What is left of a temple, with a lantern in the arch and a spade in the ground.
   Explore: {
@@ -73,14 +74,13 @@ const PLACES: Record<Tab, Place> = {
     light:
       'M171 44h5v5h-5zM189 32h4v6h-4zM208 46h5v6h-5zM228 26h4v7h-4zM228 40h4v5h-4zM245 47h5v5h-5z',
   },
-  // A smithy, with its fire going.
+  // A tent with its lamp lit, and a suit of armour and a spear beside it.
   Equipment: {
     colour: '#b5567a',
     shape:
-      'M176 58V38l-6 0 26-18 26 18h-6v20zM202 12h8v16h-8zM228 48h22c-1 4-4 5-7 5l1 5h-10l1-5c-4 0-6-2-7-5z',
-    lines: 'M206 8q-4-3 0-6M240 46l8-12M244 31l8 5',
-    light:
-      'M188 58V46a8 8 0 0 1 16 0v12zM206 12a1.5 1.5 0 1 0 3 0zM234 42l2 2-2 2-2-2zM229 37l1.5 1.5-1.5 1.5-1.5-1.5z',
+      'M168 58l5-23-5-2 27-21 27 21-5 2 5 23zM235 24c0-10 14-10 14 0v5h-14zM230 31h24l-3 9-3 12h-12l-3-12zM240 52h4v6h-4zM259 6l3 7h-6z',
+    lines: 'M195 12V2l10 3-10 3M259 58V12M242 33v16',
+    light: 'M195 32l8 26h-16zM237 23h10v2h-10z',
   },
   // An observatory, for looking things up.
   Research: {

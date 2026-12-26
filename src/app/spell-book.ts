@@ -91,7 +91,7 @@ import { TotalsService } from './totals.service';
           }
           @if (totals.totals().carved < 1) {
             <p class="hint">
-              You need runes for this. You can carve some under Runecrafting on the Processing tab.
+              You need runes for this. You can carve some under Runecrafting on the Crafting tab.
             </p>
           }
           @if (spells.longest() > 3) {

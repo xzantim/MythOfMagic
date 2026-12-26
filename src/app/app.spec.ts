@@ -62,7 +62,7 @@ describe('App', () => {
     }
   });
 
-  it('should craft an item in Crafting and equip it in Equipment', async () => {
+  it('should craft an item on the Crafting tab and equip it on the Equipment tab', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0); // an ordinary staff, not a fine one
     const fixture = TestBed.createComponent(App);
     const game = TestBed.inject(GameService);
@@ -78,13 +78,14 @@ describe('App', () => {
     await click('Equipment', 'nav');
     expect(text()).toContain('Hand: empty');
 
-    await click('Crafting');
+    await click('Make something for this slot');
+    await vi.waitUntil(() => text()?.includes('Pine staff'), 10_000);
     await click('Pine staff');
     await click('Magic', 'nav');
-    await click('Equipment', 'nav');
-    expect(text()).toContain('Improve'); // still on Crafting after leaving the tab
+    await click('Crafting', 'nav');
+    expect(text()).toContain('Improve'); // still at Equipment after leaving the tab
 
-    await click('Equipment');
+    await click('See what you’re wearing');
     expect(text()).toContain('Hand: Pine staff');
     await click('Pine staff');
     expect(text()).toContain('Hand: empty');
@@ -174,7 +175,7 @@ describe('App', () => {
     let fixture = TestBed.createComponent(App);
     const main = () => (fixture.nativeElement as HTMLElement).querySelector('main')?.textContent;
     const view = TestBed.inject(ViewState);
-    view.activeTab.set('Processing');
+    view.activeTab.set('Crafting');
     view.processingArea.set('refine');
     await fixture.whenStable();
     expect(main()).toContain('Refining: level 1');
@@ -183,7 +184,7 @@ describe('App', () => {
     fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     expect(main()).toContain('The Waking: 0 of 9 circles drawn');
-    TestBed.inject(ViewState).activeTab.set('Processing');
+    TestBed.inject(ViewState).activeTab.set('Crafting');
     await fixture.whenStable();
     expect(main()).toContain('Refining: level 1');
   });

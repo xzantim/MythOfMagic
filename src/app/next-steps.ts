@@ -132,10 +132,10 @@ export class NextSteps {
       {
         text: 'Make your first item, such as a Pine staff',
         isDone: crafted > 0,
-        tab: 'Equipment',
+        tab: 'Crafting',
         open: () => {
-          view.equipmentArea.set('crafting');
-          view.craftingArea.set('make');
+          view.craftingArea.set('equipment');
+          view.benchArea.set('make');
         },
       },
       {

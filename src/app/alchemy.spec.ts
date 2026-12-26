@@ -315,8 +315,8 @@ describe('Alchemy and Runecrafting', () => {
     const view = TestBed.inject(ViewState);
     const text = () => page.querySelector('main')!.textContent!;
 
-    view.activeTab.set('Processing');
-    view.processingArea.set('brew');
+    view.activeTab.set('Crafting');
+    view.craftingArea.set('alchemy');
     await fixture.whenStable();
     expect(text()).toContain('Alchemy: level 1');
     // Plants, wood and metals share one list, so there is nothing to switch.
@@ -329,7 +329,7 @@ describe('Alchemy and Runecrafting', () => {
     expect(brewCard).toMatch(/\+1\s+Herb tonic/);
     expect(brewCard).toMatch(/\+[\d.]+ XP/);
     expect(brewCard).toContain('Cost');
-    view.processingArea.set('carve');
+    view.craftingArea.set('carve');
     await fixture.whenStable();
     expect(text()).toContain('Carve herb runes');
     expect(text()).toContain('Carve copper runes');
@@ -345,10 +345,10 @@ describe('Alchemy and Runecrafting', () => {
     await fixture.whenStable();
     expect(page.querySelector('.working')!.textContent).toContain('Herb tonic');
 
-    view.activeTab.set('Equipment');
-    view.equipmentArea.set('crafting');
-    view.craftingArea.set('write');
+    view.activeTab.set('Crafting');
+    view.craftingArea.set('equipment');
+    view.benchArea.set('write');
     await fixture.whenStable();
-    expect(page.querySelectorAll('app-crafting .card').length).toBe(WORDS.length);
+    expect(page.querySelectorAll('app-workbench .card').length).toBe(WORDS.length);
   });
 });

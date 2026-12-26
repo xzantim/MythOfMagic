@@ -21,13 +21,14 @@ describe('The order of the lists', () => {
 
   for (const [tab, area] of [
     ['Gather', null],
-    ['Processing', 'refine'],
-    ['Processing', 'brew'],
+    ['Crafting', 'refine'],
+    ['Crafting', 'brew'],
   ] as const) {
     it(`should go up in level, with the locked tasks last: ${area ?? 'gather'}`, async () => {
       const { game, view, cards, settle } = await open(20_000);
       view.activeTab.set(tab);
-      if (area) view.processingArea.set(area);
+      if (area === 'refine') view.processingArea.set(area);
+      if (area === 'brew') view.craftingArea.set('alchemy');
       await settle();
       const tasks = cards('app-task-list').map(({ dataset }) =>
         game.tasks.find(({ id }) => id === dataset['tour'])!,

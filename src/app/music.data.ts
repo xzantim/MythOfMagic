@@ -139,7 +139,7 @@ const MORNING: Piece = {
   bar: 8,
   loud: 1.35,
   again: [9, 16],
-  suits: ['Gather', 'Processing'],
+  suits: ['Gather', 'Crafting'],
   parts: [
     {
       by: ['tine', 'harp'],
@@ -230,7 +230,7 @@ const RAIN: Piece = {
   bar: 4,
   loud: 1.1,
   again: [8, 15],
-  suits: ['Research', 'Buildings', 'Processing'],
+  suits: ['Research', 'Buildings', 'Crafting'],
   parts: [
     {
       by: ['glass', 'tine'],

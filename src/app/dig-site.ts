@@ -270,8 +270,8 @@ export class DigSite {
   }
 
   protected openCrafting(): void {
-    this.view.equipmentArea.set('crafting');
-    this.view.craftingArea.set('make');
-    this.view.activeTab.set('Equipment');
+    this.view.craftingArea.set('equipment');
+    this.view.benchArea.set('make');
+    this.view.activeTab.set('Crafting');
   }
 }

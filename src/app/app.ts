@@ -7,6 +7,7 @@ import { Buildings } from './buildings';
 import { Celebrations } from './celebrations';
 import { CircleDrawing } from './circle-drawing';
 import { Character } from './character';
+import { Crafting } from './crafting';
 import { Equipment } from './equipment';
 import { ExamineCard } from './examine-card';
 import { Explore } from './explore';
@@ -35,7 +36,6 @@ import { SecretWatcher } from './secret-watcher';
 import { Settings } from './settings';
 import { SpellCaster } from './spell-caster.service';
 import { SideTask } from './side-task';
-import { Processing } from './processing';
 import { QuestLine } from './quest-line';
 import { ResearchTab } from './research';
 import { RitualBar } from './ritual-bar';
@@ -70,6 +70,7 @@ const LINES_SHOWN = 20;
     Celebrations,
     Character,
     CircleDrawing,
+    Crafting,
     Equipment,
     ExamineCard,
     Explore,
@@ -84,7 +85,6 @@ const LINES_SHOWN = 20;
     Notices,
     MomentCard,
     PlaceScene,
-    Processing,
     QuestLine,
     Settings,
     ResearchTab,
@@ -142,7 +142,7 @@ export class App {
     'Story',
     'Magic',
     'Gather',
-    'Processing',
+    'Crafting',
     'Explore',
     'Buildings',
     'Equipment',

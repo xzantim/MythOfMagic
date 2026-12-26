@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Equipment } from './equipment';
+import { Workbench } from './workbench';
 import { Item, ItemId, ITEM_LINES, ResourceId } from './game.data';
 import { GameService } from './game.service';
 import { PerkService } from './perk.service';
@@ -19,7 +20,7 @@ describe('Qualities', () => {
 
   const start = () => {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ imports: [Equipment] });
+    TestBed.configureTestingModule({ imports: [Equipment, Workbench] });
     game = TestBed.inject(GameService);
   };
   const item = (id: ItemId): Item => game.items.find((each) => each.id === id)!;
@@ -133,14 +134,14 @@ describe('Qualities', () => {
   it('should show the odds on the bench and the quality on the card', () => {
     make('staff1', LEGENDARY);
     const view = TestBed.inject(ViewState);
-    view.equipmentArea.set('equipment');
+    view.equipmentArea.set('wearing');
     const fixture = TestBed.createComponent(Equipment);
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
     expect(page.textContent).toContain('Legendary pine staff, twice as strong as usual');
-    view.equipmentArea.set('crafting');
-    view.craftingArea.set('make');
-    fixture.detectChanges();
-    expect(page.textContent).toContain('legendary (1 in 2,000, +100%)');
+    view.benchArea.set('make');
+    const bench = TestBed.createComponent(Workbench);
+    bench.detectChanges();
+    expect(bench.nativeElement.textContent).toContain('legendary (1 in 2,000, +100%)');
   });
 });

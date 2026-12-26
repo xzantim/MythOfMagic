@@ -200,7 +200,10 @@ const BASICS: Guide = {
       ],
     },
     {
-      isHere: ({ view }) => view.activeTab() === 'Processing' && view.processingArea() === 'refine',
+      isHere: ({ view }) =>
+        view.activeTab() === 'Crafting' &&
+        view.craftingArea() === 'processing' &&
+        view.processingArea() === 'refine',
       tips: [
         {
           id: 'basics.refine',
@@ -534,16 +537,18 @@ function missing(game: GameService, cost: Amounts): string {
 
 const isAtEquipment = ({ view }: TipContext, area: string) =>
   view.activeTab() === 'Equipment' && view.equipmentArea() === area;
-const isAtCrafting = (now: TipContext, area: string) =>
-  isAtEquipment(now, 'crafting') && now.view.craftingArea() === area;
+const isAtBench = (view: ViewState) =>
+  view.activeTab() === 'Crafting' && view.craftingArea() === 'equipment';
+const isAtCrafting = ({ view }: TipContext, area: string) =>
+  isAtBench(view) && view.benchArea() === area;
 
 const EQUIPMENT: Guide = {
   id: 'equipment',
-  isHere: (view) => view.activeTab() === 'Equipment',
+  isHere: (view) => view.activeTab() === 'Equipment' || isAtBench(view),
   isKnown: ({ game }) => game.deedState().totals.crafted >= 4,
   groups: [
     {
-      isHere: (now) => isAtEquipment(now, 'equipment'),
+      isHere: (now) => isAtEquipment(now, 'wearing'),
       tips: [
         {
           id: 'equipment.worn',
@@ -552,15 +557,17 @@ const EQUIPMENT: Guide = {
             `You can wear one thing in your hand, on your head, on your body, on your feet and round your neck, and ${RING_FINGERS} rings.`,
             'Everything you wear helps you all the time, whatever you’re doing.',
           ],
-          target: () => 'area.equipment',
+          target: () => 'worn',
         },
         {
           id: 'equipment.go',
           title: 'Nothing to wear yet',
-          text: () => ['You make your equipment yourself. Tap Crafting to see what you can make.'],
-          target: () => 'area.crafting',
+          text: () => [
+            'You make your equipment yourself. This button takes you to the Crafting tab, where you can see what there is to make.',
+          ],
+          target: () => 'make',
           when: (now) => !hasMade(now),
-          isDone: ({ view }) => view.equipmentArea() === 'crafting',
+          isDone: ({ view }) => isAtBench(view),
         },
         {
           id: 'equipment.swap',
@@ -568,7 +575,7 @@ const EQUIPMENT: Guide = {
           text: () => [
             'Tap something to take it off or put it on. When you make something better, it goes on by itself.',
           ],
-          target: () => 'area.equipment',
+          target: () => 'worn',
           when: hasMade,
         },
         {
@@ -577,7 +584,7 @@ const EQUIPMENT: Guide = {
           text: () => [
             `You have ${RING_FINGERS} fingers, and the bonuses of all your rings add up. Bands and signets go on your fingers as well, but a signet also makes you worse at something.`,
           ],
-          target: () => 'area.equipment',
+          target: () => 'worn',
           when: hasRing,
         },
       ],
@@ -600,7 +607,7 @@ const EQUIPMENT: Guide = {
           title: 'What you still need',
           text: ({ game }) => [
             `You’re still short of ${missing(game, game.craftCost(staff(game)))}.`,
-            'You make planks and bars on the Processing tab, from pine and copper. Come back when you have it all.',
+            'You make planks and bars under Processing, from pine and copper. Come back when you have it all.',
           ],
           target: () => 'staff1',
           when: (now) => !hasMade(now) && !canMakeStaff(now),
@@ -617,10 +624,10 @@ const EQUIPMENT: Guide = {
           id: 'equipment.made',
           title: 'You’re using it already',
           text: () => [
-            'You put on what you make straight away, unless you have something better.',
+            'You put on what you make straight away, unless you have something better. The Equipment tab shows what you’re wearing.',
             'Now and then, something turns out finer than usual, and then its bonus is bigger too.',
           ],
-          target: () => 'area.equipment',
+          target: () => 'tab.Equipment',
           when: hasMade,
         },
         {
@@ -650,9 +657,9 @@ const EQUIPMENT: Guide = {
             'You can improve an item, enchant it, and write a word on it. All three work at the same time.',
             'Have a look at Improve first. It’s the easiest.',
           ],
-          target: () => 'crafting-areas',
+          target: () => 'bench-areas',
           when: hasMade,
-          isDone: ({ view }) => view.craftingArea() !== 'make',
+          isDone: ({ view }) => view.benchArea() !== 'make',
         },
       ],
     },
@@ -674,7 +681,7 @@ const EQUIPMENT: Guide = {
             'Improving takes something extra. For a Pine staff that’s birch, which you can chop from level 3 in Woodcutting.',
             'Other items need fieldcaps or tin. You can get those from level 3 as well.',
           ],
-          target: () => 'crafting-areas',
+          target: () => 'bench-areas',
         },
       ],
     },
@@ -694,10 +701,10 @@ const EQUIPMENT: Guide = {
           id: 'equipment.essence',
           title: 'What it takes',
           text: () => [
-            'You need essence, which you get when you refine materials on the Processing tab.',
+            'You need essence, which you get when you refine materials under Processing.',
             'You also need something rare, such as a rough gem. Those turn up now and then while you gather or refine.',
           ],
-          target: () => 'crafting-areas',
+          target: () => 'bench-areas',
         },
       ],
     },
@@ -708,7 +715,7 @@ const EQUIPMENT: Guide = {
           id: 'equipment.write',
           title: 'Write a word',
           text: () => [
-            'A magic word gives an item two more bonuses. You write it with runes, which you carve on the Processing tab.',
+            'A magic word gives an item two more bonuses. You write it with runes, which you carve under Runecrafting.',
             'The same word only works on one item at a time, so give each item a different one.',
           ],
           target: () => 'area.write',
@@ -857,17 +864,21 @@ const GUILDS: Guide = {
 
 const levelOf = (task: string) => TASKS.find(({ id }) => id === task)!.level;
 
+const isAtAlchemy = (view: ViewState) =>
+  view.activeTab() === 'Crafting' && view.craftingArea() === 'alchemy';
+const isAtRunes = (view: ViewState) =>
+  view.activeTab() === 'Crafting' && view.craftingArea() === 'carve';
+
 const BREWING: Guide = {
   id: 'brewing',
-  isHere: (view) =>
-    view.activeTab() === 'Processing' && ['brew', 'carve'].includes(view.processingArea()),
+  isHere: (view) => (isAtAlchemy(view) && view.alchemyArea() === 'brew') || isAtRunes(view),
   isKnown: ({ game }) => {
     const { brewed, carved, rewritten } = game.deedState().totals;
     return (brewed > 0 && carved > 0) || rewritten > 0;
   },
   groups: [
     {
-      isHere: ({ view }) => view.processingArea() === 'brew',
+      isHere: ({ view }) => isAtAlchemy(view),
       tips: [
         {
           id: 'brewing.potions',
@@ -876,12 +887,12 @@ const BREWING: Guide = {
             'Potions give you a bonus for a while, and each one helps with something different. Once you’ve brewed one, you use it under Potions on the Magic tab.',
             `You brew them from materials that you can gather from level ${levelOf('gather.berry1')} on.`,
           ],
-          target: () => 'area.brew',
+          target: () => 'area.alchemy',
         },
       ],
     },
     {
-      isHere: ({ view }) => view.processingArea() === 'carve',
+      isHere: ({ view }) => isAtRunes(view),
       tips: [
         {
           id: 'brewing.runes',
@@ -906,13 +917,13 @@ const RISKY = CONCENTRATIONS.find(({ drawbacks }) => drawbacks.length > 0)!;
 const POTION_GUIDE: Guide = {
   id: 'potions',
   isHere: (view) =>
-    (view.activeTab() === 'Processing' && view.processingArea() === 'concentrate') ||
+    (isAtAlchemy(view) && view.alchemyArea() === 'concentrate') ||
     (view.activeTab() === 'Magic' && view.magicArea() === 'potions'),
   // Concentrating came later than potions, so even experienced players may not know it.
   isKnown: () => false,
   groups: [
     {
-      isHere: ({ view }) => view.activeTab() === 'Processing',
+      isHere: ({ view }) => view.activeTab() === 'Crafting',
       tips: [
         {
           id: 'potions.concentrate',
@@ -952,7 +963,7 @@ const POTION_GUIDE: Guide = {
           title: 'What’s working now',
           text: ({ prestige }) => [
             `${prestige.potionPlaces() > 1 ? 'Two tonics, two oils and two tinctures' : 'One tonic, one oil and one tincture'} can work at the same time. Each potion helps with something different, so choose the ones that fit what you’re doing.`,
-            `From Alchemy level ${stepLevel(POTIONS[0], 1)} on, you can make them stronger under Concentrate on the Processing tab.`,
+            `From Alchemy level ${stepLevel(POTIONS[0], 1)} on, you can make them stronger under Alchemy on the Crafting tab.`,
           ],
           target: () => 'potions-working',
         },

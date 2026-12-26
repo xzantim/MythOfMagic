@@ -9,6 +9,7 @@ import { ViewState } from './view-state';
 const AREA_NAMES: Record<string, string> = {
   actions: 'Make mana',
   upgrades: 'Upgrades',
+  processing: 'Processing',
   process: 'Process',
   plants: 'Plants',
   wood: 'Wood',

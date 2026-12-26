@@ -19,6 +19,17 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-26',
+    about: 'This version puts everything that you make on one tab.',
+    changes: [
+      'The Processing tab is now called Crafting. It has four areas: Processing, Alchemy, Runecrafting and Equipment.',
+      'You find Process and Refine under Processing, and Brew and Concentrate under Alchemy.',
+      'You make, improve and enchant items under Equipment on the Crafting tab, and write words on them there too. The Equipment tab still has what you’re wearing, your outfits and your familiars.',
+      'An empty slot on the Equipment tab has a button that takes you to what you can make for it.',
+    ],
+  },
+  {
+    version: '0.12.0',
+    date: '2026-12-26',
     about: 'This version is about how the game looks. Nearly every picture has been painted again.',
     changes: [
       'Materials, potions, runes, equipment and buildings look like what they’re made of: metal shines, wood has grain, and cloth is woven.',

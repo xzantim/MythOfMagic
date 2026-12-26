@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CharacterService } from './character.service';
-import { Crafting } from './crafting';
+import { Workbench } from './workbench';
 import {
   MAX_CRAFTING,
   craftingLevel,
@@ -24,7 +24,7 @@ describe('Crafting', () => {
 
   const start = () => {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ imports: [Crafting] });
+    TestBed.configureTestingModule({ imports: [Workbench] });
     game = TestBed.inject(GameService);
     crafting = TestBed.inject(CraftingService);
   };
@@ -36,7 +36,7 @@ describe('Crafting', () => {
     );
   const xp = () => crafting.save().xp;
   const show = () => {
-    const fixture = TestBed.createComponent(Crafting);
+    const fixture = TestBed.createComponent(Workbench);
     fixture.detectChanges();
     return (fixture.nativeElement as HTMLElement).textContent!.replace(/\s+/g, ' ');
   };

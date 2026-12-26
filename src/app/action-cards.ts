@@ -84,7 +84,7 @@ export class ActionCards {
       },
       {
         name: 'Channel essence',
-        hint: 'Essence gives far more mana than the plants it came from. You make it under Refine on the Processing tab.',
+        hint: 'Essence gives far more mana than the plants it came from. You make it under Processing on the Crafting tab.',
         actions: unlocked.filter(({ id }) => id.startsWith('channel.')),
       },
     ];

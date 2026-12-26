@@ -105,7 +105,8 @@ const LOOK_MS = 200;
           enough, you’ll gather materials, make magic, build, craft and explore old ruins.
         </p>
         <p>
-          The tutorial shows you how everything works while you play. It has
+          The tutorial shows you the basics while you play, and tips explain the rest when you get
+          to it. It has
           {{ tutorial.parts.length }} short parts, about 10 to 15 minutes in all, and you can take a
           break after each one.
         </p>

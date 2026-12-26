@@ -6,7 +6,7 @@ almanacs, and it wants to be finished.
 **[Play it in your browser](https://xzantim.github.io/MythOfMagic/)**. It’s free, there’s nothing to
 sign up for, and it works on a phone as well as on a computer.
 
-![The story screen, with a painting of lanterns spreading across a dark valley](docs/story.jpg)
+![The story screen, with a painting of an old house under a grassy mound at night](docs/story.jpg)
 
 ## The game
 
@@ -14,14 +14,14 @@ Myth of Magic is an incremental game. You start by picking herbs, one at a time,
 mana. Mana pays for upgrades and buildings that do some of the work for you, and those pay for
 better ones. All the while you’re getting ready for the Waking, the ritual in the middle of the book.
 
-- **Skills:** forage, chop and mine, then turn what you find into planks, bars, potions and runes.
+- **Skills:** forage, chop and mine, then turn what you find into planks, bars, potions, runes
+  and equipment.
 - **Exploring:** dig up old ruins, send familiars on trips, take on quests and join a guild.
 - **Story:** a new chapter opens as you go, each with its own painting.
 - **Rewriting:** start the story again with permanent bonuses, and get further each time.
 - **Passing the book on:** after the Waking, leave the book for yourself on the day you found it, and
   begin again with divinity to spend on help.
-- **Time away:** while the game is closed, your work goes on at 70% speed, for up to 12
-  hours.
+- **Time away:** while the game is closed, your work goes on at 70% speed, for up to 12 hours.
 
 <p>
   <img src="docs/gather.jpg" width="32%" alt="The Gather screen on a phone, with plants to forage">

@@ -855,7 +855,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'Everybody in the valley lived through the winter, even the oldest. We opened the last bottle in March, and it was stronger than the first one. It’s the cold that does it, so keep yours outside from now on.',
   },
   moon10: {
-    ask: 'I’ve helped two hundred babies into the world, and the next one will be my last. It’s my own great-grandchild. I need good cloth, and metal essence for the water. Would you perform the Moonwell ritual for us? I’d like you to be there, so bring your research with you. And call a couple of your familiars home from their trips, because the family’s so fond of them.',
+    ask: 'I’ve helped two thousand babies into the world, and the next one will be my last. It’s my own great-grandchild. I need good cloth, and metal essence for the water. Would you perform the Moonwell ritual for us? I’d like you to be there, so bring your research with you. And call a couple of your familiars home from their trips, because the family’s so fond of them.',
     thanks:
       'She’s here, and she’s got my nose. While we were waiting, I told you everything that I’ve learned in sixty years. I’m glad that somebody knows it now.',
   },

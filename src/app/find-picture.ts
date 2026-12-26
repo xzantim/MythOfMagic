@@ -121,23 +121,21 @@ import { FIND_LOOKS, FindLook, PALE_FINDS } from './find-looks.data';
     >
       @switch (kind()) {
         @case ('shards') {
-          <!-- A pot on its side, with what was in it. -->
-          <path class="clay-dark" d="M120 26c-14 0-14-12-34-12v14c14 0 16 8 30 8z" />
-          <path
-            class="clay"
-            d="M14 50C14 24 40 14 72 14c34 0 44 22 66 24v24c-22 2-32 24-66 24-32 0-58-10-58-36z"
-          />
-          <path
-            class="clay-dark"
-            d="M14 50c0 26 26 36 58 36 34 0 44-22 66-24v-8c-24 2-40 18-66 18-30 0-50-8-58-22z"
-          />
-          <path class="clay-dark" d="M134 30h12v40h-12z" />
-          <path class="line gold-line" d="M52 16c-8 22-8 46 0 68M70 14c-8 22-8 50 0 72" />
-          <path class="light faint" d="M26 40c4-10 14-16 24-18-8 6-14 12-16 20z" />
-          <path
-            class="shard"
-            d="M154 62l14-10 8 16-12 10zM176 40l12 6-4 14-12-6zM160 34l10-4 2 10-10 2zM178 74l12-2-4 12z"
-          />
+          <!-- A pot that broke into pieces. The mint glaze and the gold line run on from one to the next. -->
+          <path class="clay" d="M8 52C8 26 28 10 56 6l12 22-12 18 14 20-10 28C28 94 8 78 8 52z" />
+          <path class="clay-dark" d="M8 52c0 26 20 42 52 42l5-14C36 80 16 72 8 52z" />
+          <path class="shard" d="M30 15l15-7 12 22-11 16 13 20-10 28-15-4 9-24-12-20 11-15z" />
+          <path class="clay" d="M78 6l44 4 6 24-22 14-34-12z" />
+          <path class="shard" d="M76 15l49 7 3 12-54-8z" />
+          <path class="clay" d="M78 58l30-6 22 16-10 26-42-2-10-18z" />
+          <path class="clay-dark" d="M68 74l10 18 42 2 4-11-42-2z" />
+          <path class="line gold-line" d="M80 66l38 6" />
+          <path class="clay" d="M140 12l24 6 4 28-26 8-10-20z" />
+          <path class="line gold-line" d="M142 28l20 5" />
+          <path class="clay-dark" d="M174 14l18-8 2 56-22-6 6-20z" />
+          <path class="clay" d="M174 14l9-4 1 44-12-4 6-18z" />
+          <path class="clay" d="M142 66l24-4 14 18-22 14-18-8z" />
+          <path class="shard" d="M150 64l10-1 8 26-9 5z" />
         }
         @case ('cache') {
           <!-- A long chest with a bow in the lid. -->
@@ -167,20 +165,20 @@ import { FIND_LOOKS, FindLook, PALE_FINDS } from './find-looks.data';
               <path class="line gold-line" d="M120 146l-4 20M132 149l-4 20" />
             }
             @case ('comb') {
-              <!-- A bone comb, and the pin that went with it. -->
-              <path class="paper-dark" d="M12 128h176v14H12z" />
-              <path class="paper" d="M12 138c0-22 30-32 88-32s88 10 88 32z" />
+              <!-- A bone comb that broke in two. -->
+              <path class="paper" d="M12 14c26-6 34 24 34 50 0 22-2 38-6 56l-14 10-12-10z" />
               <path
                 class="paper"
-                d="M12 136h14v54H12zM32 136h10v50H32zM48 136h10v50H48zM64 136h10v50H64zM80 136h10v30H80zM96 136h10v50H96zM112 136h10v50h-10zM128 136h10v50h-10zM144 136h10v24h-10zM160 136h10v50h-10zM176 136h12v54h-12z"
+                d="M40 26h48v10H42zM44 44h46v10H45zM45 62h30v10H45zM44 80h46v10H44zM42 98h40v10H42z"
               />
+              <path class="line clay-line" d="M24 30c10 8 10 16 0 24s-10 16 0 24 10 16 2 26" />
+              <path class="paper" d="M64 142l14-12c40-16 104-10 110 14v4H70z" />
               <path
-                class="line clay-line"
-                d="M40 126c10-10 20-10 30 0s20 10 30 0 20-10 30 0 20 10 30 0"
+                class="paper"
+                d="M74 146h10v42H74zM92 146h10v44H92zM110 146h10v26h-10zM128 146h10v44h-10zM146 146h10v44h-10zM164 146h10v34h-10zM180 146h8v44h-8z"
               />
-              <path class="line bone-line" stroke-width="7" d="M34 38l46 54" />
-              <circle class="gold" cx="30" cy="32" r="17" />
-              <circle class="light faint" cx="25" cy="27" r="6" />
+              <path class="paper-dark" d="M68 144h120v7H72z" />
+              <path class="line clay-line" d="M90 138c10-8 20-8 30 0s20 8 30 0 16-6 24-2" />
             }
             @case ('lamp') {
               <!-- A clay lamp with a ring to carry it by. -->
@@ -227,55 +225,74 @@ import { FIND_LOOKS, FindLook, PALE_FINDS } from './find-looks.data';
               <circle class="gold" cx="72" cy="134" r="7" />
               <path class="line dark-line" d="M36 42h36M36 58h24M142 134h24M142 150h16" />
             }
-            @case ('coins') {
-              <!-- Old coins and tokens. One has a hole for a string. -->
-              <path class="line wood-line" d="M50 50c-20 40 10 50 0 78" />
-              <circle class="gold-dark" cx="52" cy="54" r="40" />
-              <circle class="gold" cx="50" cy="50" r="38" />
-              <circle class="line wood-line" cx="50" cy="50" r="28" />
-              <circle class="wood-dark" cx="50" cy="50" r="9" />
-              <circle class="stone-dark" cx="144" cy="150" r="40" />
-              <circle class="stone-light" cx="142" cy="146" r="38" />
-              <circle class="line dark-line" cx="142" cy="146" r="28" />
+            @case ('coin') {
+              <!-- An old coin with a quarter broken off. -->
               <path
-                class="line dark-line"
-                d="M142 164v-34M142 144l-12-10M142 144l12-10M142 156l-10-8M142 156l10-8"
+                class="gold-dark"
+                d="M92 14a88 88 0 1 0 98 98l-22-2-12 8-20-10-22 8-20-6-10-20 8-20-12-20 10-18z"
               />
-              <circle class="clay-dark" cx="58" cy="154" r="36" />
-              <circle class="clay" cx="56" cy="150" r="34" />
-              <path class="line clay-line" d="M42 138l28 26M70 138l-28 26" />
-              <path class="light faint" d="M20 42c4-14 14-22 28-22-10 6-16 12-18 24z" />
+              <path
+                class="gold"
+                d="M86 11a86 86 0 1 0 98 98l-20-3-12 8-20-10-20 8-20-6-10-20 8-20-12-20 10-18z"
+              />
+              <path class="line wood-line" d="M72 36a66 66 0 1 0 86 92" />
+              <path
+                class="line wood-line"
+                d="M50 92l8 16 18 2-14 13 5 19-17-10-17 10 5-19-14-13 18-2z"
+              />
+              <path class="line wood-line" d="M96 148h36M100 162h20" />
+              <path class="light faint" d="M22 84c6-28 22-44 42-50-16 14-26 30-32 56z" />
             }
-            @case ('beads') {
-              <!-- Beads of amber and glass on what is left of their string. -->
-              <path class="line bone-line" d="M30 14c40 30-20 70 10 110s80 40 146 26" />
-              <circle class="gold-dark" cx="44" cy="40" r="24" />
-              <circle class="gold" cx="42" cy="37" r="20" />
-              <circle class="shard" cx="30" cy="84" r="17" />
-              <circle class="gold-dark" cx="46" cy="130" r="30" />
-              <circle class="gold" cx="44" cy="126" r="26" />
-              <circle class="stone-light" cx="92" cy="154" r="17" />
-              <circle class="shard" cx="130" cy="156" r="23" />
-              <circle class="gold" cx="170" cy="150" r="17" />
-              <path class="line wood-line thin" d="M36 126h16M40 118l8 16M48 118l-8 16" />
-              <circle class="light" cx="35" cy="29" r="5" />
-              <circle class="light" cx="25" cy="78" r="4" />
-              <circle class="light" cx="34" cy="114" r="6" />
-              <circle class="light" cx="122" cy="148" r="6" />
-              <circle class="light" cx="164" cy="144" r="4" />
+            @case ('pendant') {
+              <!-- A drop of glass in a gold ring, on a long cord. -->
+              <path
+                class="line wood-line"
+                stroke-width="7"
+                d="M92 122C50 130 14 110 14 66c0-30 14-50 36-50s36 18 36 42c0 26-22 40-36 58-8 14 0 40 46 40"
+              />
+              <circle class="gold-dark" cx="140" cy="148" r="43" />
+              <circle class="gold" cx="138" cy="145" r="41" />
+              <circle class="clay-dark" cx="138" cy="145" r="31" />
+              <circle class="gold-dark" cx="138" cy="145" r="28" />
+              <path class="clay" d="M112 154c10 26 48 24 54-6-12 16-36 20-54 6z" />
+              <path class="light faint" d="M116 142c2-14 12-20 24-20-10 6-14 12-16 22z" />
+              <circle class="light" cx="150" cy="134" r="5" />
+              <path class="gold-dark" d="M86 112l18 4 4 14-18 6-10-10z" />
             }
-            @case ('nails') {
-              <!-- Two nails and a broken blade. -->
-              <path class="stone-dark" d="M20 14h48v14H20z" />
-              <path class="stone" d="M34 26h20l-4 100-6 22-6-22z" />
-              <path class="stone-light" d="M34 26h7l1 112-4-14z" />
-              <path class="stone-dark" d="M172 128l14 4-10 48-14-4z" />
-              <path class="stone" d="M166 144l-4 18-108-14-24-12 26-4z" />
-              <path class="stone-light" d="M166 144l-1 7-135-15 26-4z" />
-              <path class="wood" d="M14 164l44-2 2 26-42 4z" />
-              <path class="stone-light" d="M58 164l70 4 12 8-8 4 6 6-80 2z" />
-              <circle class="gold" cx="28" cy="177" r="4" />
-              <circle class="gold" cx="46" cy="176" r="4" />
+            @case ('nail') {
+              <!-- A long iron nail, bent. -->
+              <path class="stone-dark" d="M12 20l12-10h52l10 10v14H12z" />
+              <path class="stone-light" d="M12 20l12-10h52l10 10z" />
+              <path
+                class="stone"
+                d="M36 34h28v66c0 28 14 36 40 38l84 16-84 12c-46 0-68-22-68-60z"
+              />
+              <path
+                class="stone-light"
+                d="M36 34h9v70c0 32 20 50 60 54l83-4-84 12c-46 0-68-22-68-60z"
+              />
+              <path class="line clay-line faint" d="M54 60v12M60 116l8 12M116 148l16 4" />
+            }
+            @case ('stick') {
+              <!-- A thin stick that broke in two. -->
+              <path class="clay-dark" d="M22 14l20-6 26 112-10-4-6 12-8-6z" />
+              <path class="clay" d="M22 14l10-3 24 107-4 10-8-6z" />
+              <path class="clay-dark" d="M82 138l12 2 2-12 88 34 4 18-14 2-96-32z" />
+              <path class="clay" d="M82 138l12 2 2-12 88 34 2 9-108-26z" />
+              <path class="line gold-line" d="M30 46l18-5M33 58l18-5" />
+              <path class="light faint" d="M26 18l5-1 8 36-5 1z" />
+            }
+            @case ('knife') {
+              <!-- A knife that snapped. The tip lies apart from the rest. -->
+              <path class="wood-dark" d="M20 14l30-4 18 74-30 8z" />
+              <path class="wood" d="M20 14l20-3 18 76-20 5z" />
+              <circle class="gold" cx="36" cy="34" r="5" />
+              <circle class="gold" cx="46" cy="70" r="5" />
+              <path class="gold-dark" d="M28 92l48-12 4 13-48 12z" />
+              <path class="stone" d="M38 104l34-9 14 48-14 4 2 14-18 10z" />
+              <path class="stone-light" d="M62 98l10-3 14 48-10 3z" />
+              <path class="stone" d="M104 142l12 8 4 12 14 12c24 4 42 0 56-10-20-20-50-30-82-34z" />
+              <path class="stone-light" d="M108 130c32 4 62 14 82 34-24-12-54-20-86-22z" />
             }
             @case ('shears') {
               <!-- Bronze shears, wide open. The spring that joins the blades is in the corner. -->
@@ -309,22 +326,18 @@ import { FIND_LOOKS, FindLook, PALE_FINDS } from './find-looks.data';
               <path class="line bone-line" d="M30 88l8-8 8 8-8 8zM58 88l8-8 8 8-8 8z" />
             }
             @case ('book') {
-              <!-- A worn book, and the wax seal on a ribbon that kept it shut. No loose paper, because a player could take that for a piece of a blueprint. -->
-              <path class="weave-dark" d="M38 70l-16 44 18-4 10 12 6-48z" />
-              <path class="weave" d="M58 72l22 36-18 2-6 14-16-48z" />
-              <circle class="clay-dark" cx="50" cy="50" r="36" />
-              <circle class="clay" cx="48" cy="46" r="33" />
-              <circle class="line clay-line" cx="48" cy="46" r="22" />
-              <path class="clay-dark" d="M48 32l5 9 10 5-10 5-5 9-5-9-10-5 10-5z" />
-              <path class="clay-dark" d="M14 110h172v12H26v52h160v14H22c-14 0-14-78-8-78z" />
-              <path class="paper" d="M28 122h152v52H28z" />
+              <!-- The cover of an old book, lying face down. The top of one side is torn off. -->
               <path
-                class="line clay-line thin faint"
-                d="M34 134h146M34 144h146M34 154h146M34 164h146"
+                class="clay-dark"
+                d="M14 14l70-2 14 6 8 90 16-4 14 10 18-10 16 8 18-6 2 82-72 2-20-4-84 4z"
               />
-              <path class="clay" d="M14 104h172v14H20z" />
-              <path class="gold" d="M168 104h18v14h-18zM168 174h18v14h-18z" />
-              <path class="line gold-line" d="M112 118v78l-8-6" />
+              <path class="clay" d="M14 14l70-2 2 172-72 4z" />
+              <path class="clay" d="M108 112l14-4 14 10 18-10 16 8 16-5 2 71-78 3z" />
+              <path class="line gold-line" d="M26 28l46-2 2 146-48 2zM120 130v44l56-2" />
+              <path class="gold" d="M50 72l16 26-16 28-16-28z" />
+              <path class="line gold-line" d="M90 40l8 1M90 70l10 1M91 122l12 1M91 156l12 1" />
+              <path class="gold" d="M174 168h14v14h-14zM14 174h14v14H14zM14 14h14v14H14z" />
+              <path class="light faint" d="M34 40l28-2v6l-28 2z" />
             }
             @case ('compass') {
               <!-- A compass with its lid open. -->

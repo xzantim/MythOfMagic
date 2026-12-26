@@ -6,9 +6,11 @@ export type FindLook =
   | 'lamp'
   | 'jug'
   | 'slab'
-  | 'coins'
-  | 'beads'
-  | 'nails'
+  | 'coin'
+  | 'pendant'
+  | 'nail'
+  | 'knife'
+  | 'stick'
   | 'shears'
   | 'cloth'
   | 'book'
@@ -27,43 +29,43 @@ export const FIND_LOOKS: Record<string, FindLook> = {
   lamp: 'lamp',
   comb: 'comb',
   hearthstone: 'slab',
-  sack: 'coins',
+  sack: 'coin',
   eel: 'figure',
   ledger: 'slab',
-  pin: 'nails',
+  pin: 'nail',
   tile: 'slab',
   thumb: 'jug',
   cat: 'slab',
   crucible: 'jug',
-  nail: 'nails',
-  toll: 'coins',
+  nail: 'nail',
+  toll: 'coin',
   stone: 'slab',
   compass: 'compass',
-  weight: 'coins',
+  weight: 'coin',
   shears: 'shears',
-  dye: 'coins',
+  dye: 'coin',
   cloth: 'cloth',
   cup: 'jug',
-  coin: 'coins',
+  coin: 'coin',
   float: 'boat',
-  drop: 'beads',
-  bead: 'beads',
+  drop: 'pendant',
+  bead: 'pendant',
   jug: 'jug',
   horse: 'figure',
   mask: 'mask',
   chart: 'book',
-  lens: 'beads',
+  lens: 'pendant',
   stool: 'stool',
   orrery: 'compass',
-  stylus: 'nails',
+  stylus: 'stick',
   ticket: 'book',
-  blade: 'nails',
+  blade: 'knife',
   page: 'book',
   apron: 'cloth',
   broom: 'broom',
-  stick: 'nails',
+  stick: 'stick',
   book: 'book',
 };
 
-/** The pots that aren't made of red clay: one is white, and the cup is tin. */
-export const PALE_FINDS = ['crucible', 'cup'];
+/** These have the pale colour of bone, tin or white clay, where their drawing is red clay or wood. */
+export const PALE_FINDS = ['crucible', 'cup', 'stylus'];

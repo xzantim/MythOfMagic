@@ -69,6 +69,21 @@ let paintings = 0;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
+    /* The paint lies on the canvas in strokes, which show a little. They only mix with the picture,
+       not with the lights over it, so the browser doesn't have to do it again when those move. */
+    .canvas {
+      isolation: isolate;
+      width: 100%;
+      height: 100%;
+    }
+    :host(:not(.clear)) .canvas::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('./brush-strokes.webp') 0 0 / 10rem;
+      mix-blend-mode: soft-light;
+      opacity: 0.55;
+    }
     /* The corners are a little darker, which draws the eye to the middle. */
     :host::after {
       content: '';
@@ -137,34 +152,36 @@ let paintings = 0;
     }
   `,
   template: `
-    <svg [attr.viewBox]="'0 0 ' + width() + ' ' + height()" aria-hidden="true">
-      <defs>
-        @for (each of paint().fades; track each.id) {
-          <linearGradient [attr.id]="each.id" x2="0" y2="1">
-            <stop offset="0" [attr.stop-color]="each.from" />
-            <stop offset="1" [attr.stop-color]="each.to" />
-          </linearGradient>
+    <div class="canvas">
+      <svg [attr.viewBox]="'0 0 ' + width() + ' ' + height()" aria-hidden="true">
+        <defs>
+          @for (each of paint().fades; track each.id) {
+            <linearGradient [attr.id]="each.id" x2="0" y2="1">
+              <stop offset="0" [attr.stop-color]="each.from" />
+              <stop offset="1" [attr.stop-color]="each.to" />
+            </linearGradient>
+          }
+          @for (each of paint().glows; track each.id) {
+            <radialGradient [attr.id]="each.id">
+              <stop offset="0" [attr.stop-color]="each.from" />
+              <stop offset="0.35" [attr.stop-color]="each.from" stop-opacity="0.5" />
+              <stop offset="0.7" [attr.stop-color]="each.from" stop-opacity="0.13" />
+              <stop offset="1" [attr.stop-color]="each.from" stop-opacity="0" />
+            </radialGradient>
+          }
+        </defs>
+        @for (each of paint().strokes; track $index) {
+          <path
+            [attr.d]="each.d"
+            [attr.fill]="each.fill"
+            [attr.stroke]="each.edge"
+            [attr.stroke-width]="each.line"
+            [attr.opacity]="each.opacity"
+            [attr.transform]="each.at"
+          />
         }
-        @for (each of paint().glows; track each.id) {
-          <radialGradient [attr.id]="each.id">
-            <stop offset="0" [attr.stop-color]="each.from" />
-            <stop offset="0.35" [attr.stop-color]="each.from" stop-opacity="0.5" />
-            <stop offset="0.7" [attr.stop-color]="each.from" stop-opacity="0.13" />
-            <stop offset="1" [attr.stop-color]="each.from" stop-opacity="0" />
-          </radialGradient>
-        }
-      </defs>
-      @for (each of paint().strokes; track $index) {
-        <path
-          [attr.d]="each.d"
-          [attr.fill]="each.fill"
-          [attr.stroke]="each.edge"
-          [attr.stroke-width]="each.line"
-          [attr.opacity]="each.opacity"
-          [attr.transform]="each.at"
-        />
-      }
-    </svg>
+      </svg>
+    </div>
     @for (light of of().lights; track $index) {
       <span
         class="light"

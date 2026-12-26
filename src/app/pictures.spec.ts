@@ -2,6 +2,7 @@ import { ANCIENT_LINES, DEVICES } from './archaeology.data';
 import { BONUS_NAMES, BonusId, ITEMS, RESOURCES, TIERS, UPGRADES } from './game.data';
 import { FAMILIARS } from './familiars.data';
 import { UNLOCKS } from './index.data';
+import { LATER_DRAWINGS, LaterShape } from './later-pictures.data';
 import { PERKS } from './perks.data';
 import { PictureId, partsOf, pictureOf } from './pictures.data';
 import { BOOSTS } from './prestige.data';
@@ -23,7 +24,9 @@ describe('pictures', () => {
     ];
     for (const id of ids) {
       const { shape, tint } = pictureOf(id);
-      expect(partsOf(shape)?.length, id).toBeGreaterThan(0);
+      expect((partsOf(shape) ?? LATER_DRAWINGS[shape as LaterShape])?.length, id).toBeGreaterThan(
+        0,
+      );
       expect(tint, id).toMatch(/^#[0-9a-f]{6}$/);
     }
   });

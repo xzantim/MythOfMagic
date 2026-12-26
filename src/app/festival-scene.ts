@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import type { FestivalId } from './festivals.data';
-import { NightScene, Scene, dot, dots } from './night-scene';
+import { NightScene, Scene, clumps, dot, dots } from './night-scene';
 
 /** A cottage that stands at 86. */
 const house = (x: number, width: number, height: number): string =>
@@ -36,10 +36,26 @@ export const FESTIVAL_SCENES: Record<FestivalId, Scene> = {
     back: 'M58 88V56h5v32zM252 88V58h5v30z',
     body: person(118, 87, 22) + person(140, 88, 18) + person(186, 88, 20) + person(208, 87, 23),
     tints: [
-      ['#d98cae', dot(60, 44, 17) + dot(44, 54, 12) + dot(76, 54, 12)],
-      ['#f3b6cc', dots(4, [52, 36], [64, 34], [46, 50], [60, 48], [74, 50])],
-      ['#d98cae', dot(254, 48, 16) + dot(239, 57, 11) + dot(269, 57, 11)],
-      ['#f3b6cc', dots(4, [248, 40], [260, 40], [242, 55], [256, 52], [268, 56])],
+      ['#a85f86', clumps(60, 44, 17) + clumps(44, 54, 12) + clumps(76, 54, 12)],
+      ['#d98cae', clumps(57, 41, 12) + clumps(42, 52, 8) + clumps(73, 52, 8)],
+      [
+        '#f6c3d6',
+        clumps(53, 37, 5) +
+          clumps(63, 35, 3.5) +
+          clumps(40, 49, 4) +
+          clumps(57, 48, 3.5) +
+          clumps(72, 49, 4),
+      ],
+      ['#a85f86', clumps(254, 48, 16) + clumps(239, 57, 11) + clumps(269, 57, 11)],
+      ['#d98cae', clumps(251, 45, 11) + clumps(237, 55, 8) + clumps(266, 55, 8)],
+      [
+        '#f6c3d6',
+        clumps(247, 41, 5) +
+          clumps(257, 39, 3.5) +
+          clumps(235, 53, 4) +
+          clumps(252, 52, 3.5) +
+          clumps(265, 53, 4),
+      ],
       ['#e6d6b0', 'M160 88V14h4v74z'],
       ['#e8705a', 'M162 16q-34 14-43 54l2 1q12-38 41-52zM162 16q18 22 23 56h2q-4-36-23-57z'],
       ['#6fc2a5', 'M162 16q-18 22-22 57h2q5-34 21-55zM162 16q34 14 45 52l2-1q-10-38-45-53z'],
@@ -55,8 +71,18 @@ export const FESTIVAL_SCENES: Record<FestivalId, Scene> = {
     body: person(84, 87, 24) + person(106, 86, 20) + person(214, 86, 22) + person(238, 87, 25),
     shade: 'M82 87q0-16 2-18 6 2 6 18zM212 86q0-14 2-16 6 2 6 16z',
     tints: [
-      ['#e8602f', 'M160 14q6 18 18 30 14 18 4 42h-44q-10-18 2-34 4 6 6 8 0-26 14-46z'],
-      ['#f59a3c', 'M161 34q3 14 12 23 8 14 2 29h-30q-6-14 4-25 3 5 5 6 0-20 7-33z'],
+      [
+        '#b83a24',
+        'M157 8q2 20 14 30 5-6 4-14 14 16 13 30 5-3 6-9 8 22-6 42h-52q-14-18-4-38 2 6 7 8-3-14 4-24 2 6 5 8-3-18 9-33z',
+      ],
+      [
+        '#e8602f',
+        'M159 18q4 18 15 28 4-4 4-9 9 14 7 26 3-2 4-6 5 16-5 30h-46q-10-14-3-30 3 6 6 7-2-14 4-21 2 5 4 6 0-18 10-31z',
+      ],
+      [
+        '#f59a3c',
+        'M160 36q3 13 11 20 3-3 3-6 6 10 4 19l3-3q2 11-5 21h-32q-7-10-1-21l4 4q0-10 5-15l3 4q0-12 5-23z',
+      ],
       ['#ffe08a', 'M160 56q8 14 8 22 0 8-8 8t-8-8q0-6 3-10 2 3 3 3-1-8 2-15z'],
       ['#6b4524', 'M130 90l56-9 1 5-56 8zM190 90l-56-9-1 5 56 8z'],
       [
@@ -106,6 +132,7 @@ export const FESTIVAL_SCENES: Record<FestivalId, Scene> = {
   },
   // Hundreds of lights let go from the bridge.
   lanterns: {
+    grain: 'wood',
     back: 'M-10 88V66h30l8-10 8 10h20v22zM264 88V68h20l8-10 8 10h30v20z',
     body: 'M66 88q94-52 188 0h-26q-68-36-136 0z',
     stone: 'M66 86q94-54 188 0l-4 1q-90-48-180 0z',
@@ -135,12 +162,18 @@ export const FESTIVAL_SCENES: Record<FestivalId, Scene> = {
   },
   // A candle in every window, a tree in the square, and snow on the roofs.
   midwinter: {
+    grain: 'wood',
     back: 'M-10 88V70h24l8-9 8 9h14v18zM306 88V70h24v18z',
     body: COTTAGES.map(([x, width, height]) => house(x, width, height)).join(''),
     shade: COTTAGES.map((each) => roof(...each)).join(''),
     pale: COTTAGES.map((each) => snow(...each)).join('') + 'M-400 88q200-6 560-2t600-1v14h-1160z',
     tints: [
-      ['#3f7a58', 'M186 18l11 18h-5l11 18h-6l13 22h-48l13-22h-6l11-18h-5z'],
+      ['#25523c', 'M186 18l11 18h-5l11 18h-6l13 22h-48l13-22h-6l11-18h-5z'],
+      [
+        '#4f9068',
+        'M185 20l-10 16q6 2 11-1 5 3 9 0zM182 38l-10 17q7 3 13-1 7 4 13 0l-6-12zM178 58l-13 17q10 3 19-1 9 4 18 0l-7-13z',
+      ],
+      ['#dfeaf0', 'M186 17l-6 10q5 1 7-1 3 1 4-1zM174 48q4 3 8 0l-3-6zM162 72q6 4 11 0l-4-8z'],
       ['#6b4524', 'M182 76h8v11h-8z'],
       ['#e86a6a', dots(2, [180, 42], [194, 50], [176, 62], [200, 68])],
       [

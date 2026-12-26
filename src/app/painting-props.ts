@@ -70,26 +70,126 @@ const PAGE = `M0 0H${WIDTH}V${HEIGHT}H0z`;
 
 // The sky.
 
-export const sky = (top: string, bottom: string): Stroke => fade(top, bottom, PAGE);
+/** One touch of the brush: pointed at both ends, and a little bent. */
+function dab(x: number, y: number, long: number, wide: number, degrees = 0, bend = 0): string {
+  const angle = (degrees * Math.PI) / 180;
+  const at = (along: number, side: number) =>
+    `${round(x + Math.cos(angle) * along - Math.sin(angle) * side)} ${round(y + Math.sin(angle) * along + Math.cos(angle) * side)}`;
+  return `M${at(-long / 2, 0)}Q${at(0, bend - wide)} ${at(long / 2, 0)}Q${at(0, bend + wide)} ${at(-long / 2, 0)}z`;
+}
+
+/** Many touches of the brush in one colour. `place` says where each one goes, from two dice. */
+export function dabs(
+  colour: string,
+  opacity: number,
+  count: number,
+  seed: number,
+  place: (
+    a: number,
+    b: number,
+  ) => [x: number, y: number, long: number, wide: number, degrees?: number, bend?: number],
+): Stroke {
+  const roll = dice(seed);
+  return fill(colour, many(count, () => dab(...place(roll(), roll()))).join(''), opacity);
+}
+
+/** The sky, painted with a wide brush, so that it isn't the same everywhere. */
+export const sky = (top: string, bottom: string): Stroke[] => [
+  fade(top, bottom, PAGE),
+  ...[1, 2, 3].flatMap((n) => [
+    dabs('#ffffff', 0.022, 14, n * 5, (a, b) => [
+      a * WIDTH,
+      20 + b * 110,
+      70 + a * 90,
+      3 + b * 6,
+      (b - 0.5) * 9,
+      (a - 0.5) * 9,
+    ]),
+    dabs('#050a20', 0.045, 12, n * 7, (a, b) => [
+      b * WIDTH,
+      a * 90,
+      80 + b * 90,
+      4 + a * 7,
+      (a - 0.6) * 9,
+      (b - 0.5) * 9,
+    ]),
+  ]),
+  dabs('#ffe3c2', 0.05, 16, 11, (a, b) => [
+    a * WIDTH,
+    74 + b * 34,
+    50 + b * 70,
+    2 + a * 3,
+    (a - 0.5) * 5,
+  ]),
+];
 
 export function stars(count: number, seed: number, low = 80): Stroke[] {
   const roll = dice(seed);
   const at = (size: number) => dot(round(roll() * WIDTH), round(roll() * low), size);
+  const bright = many(Math.ceil(count / 9), () => [roll() * WIDTH, roll() * low * 0.85]);
+  const lean = seed % 2 ? 1 : -1;
+  // The river of stars, from one side of the sky to the other.
+  const river = (a: number) => [a * WIDTH, low * 0.5 + lean * (a - 0.5) * low * 0.75];
   return [
-    fill('#fff', many(count, () => at(0.45)).join(''), 0.55),
-    fill('#fff', many(Math.ceil(count / 4), () => at(0.8)).join(''), 0.9),
+    ...many(6, (n) => {
+      const [x, y] = river((n + 0.5) / 6);
+      return {
+        ...glow(n % 2 ? '#a9b8ff' : '#e2b9f0', 0, 0, 52, 0.13, 13),
+        at: `translate(${round(x)} ${round(y)}) rotate(${lean * 14})`,
+      };
+    }),
+    fill(
+      '#fff',
+      many(count * 3, () => {
+        const [x, y] = river(roll());
+        return dot(round(x), round(y + (roll() + roll() - 1) * low * 0.24), 0.25);
+      }).join(''),
+      0.5,
+    ),
+    fill('#cfdcff', many(count, () => at(0.4)).join(''), 0.6),
+    fill('#fff2d6', many(Math.ceil(count / 4), () => at(0.7)).join(''), 0.85),
+    // The brightest ones have rays.
+    ...bright.map(([x, y]) => glow('#cfe0ff', round(x), round(y), 4.5, 0.5)),
+    fill(
+      '#fff',
+      bright
+        .map(
+          ([x, y]) => dab(x, y, 5.5, 0.4) + dab(x, y, 5.5, 0.4, 90) + dot(round(x), round(y), 0.6),
+        )
+        .join(''),
+      0.9,
+    ),
   ];
 }
 
 export const moon = (x: number, y: number, r: number): Stroke[] => [
-  glow('#ffe9bd', x, y, r * 5, 0.5),
-  fade('#fffaf0', '#f3dcae', dot(x, y, r)),
-  fill(
-    '#d9bf90',
-    dot(x - r * 0.35, y - r * 0.2, r * 0.2) +
-      dot(x + r * 0.3, y + r * 0.35, r * 0.26) +
-      dot(x + r * 0.25, y - r * 0.45, r * 0.12),
-    0.35,
+  glow('#ffe9bd', x, y, r * 6.5, 0.35),
+  glow('#ffe9bd', x, y, r * 3, 0.55),
+  line('#ffe9bd', 0.7, dot(x, y, r * 2.6), 0.08),
+  fade('#fffdf4', '#efd3a0', dot(x, y, r)),
+  // The seas on it, and the craters, with light on the edge of each.
+  ...put(
+    x,
+    y,
+    r / 10,
+    fill(
+      '#c9a878',
+      'M-6-3C-5-7-1-8 1-6S0-3-1-1-5 1-6-3zM2 1c2-2 6-1 6 1s-3 5-5 4-3-3-1-5zM-5 3c2-1 4 0 4 2S-2 8-4 7-7 4-5 3z',
+      0.42,
+    ),
+    fill(
+      '#b8925f',
+      dot(-3, -4, 1.3) + dot(4.5, 3, 1.1) + dot(5, -4, 1.2) + dot(-3, 5, 0.8) + dot(0.5, 7.5, 0.7),
+      0.35,
+    ),
+    line(
+      '#fff',
+      0.35,
+      'M4-5a1.300 1.300 0 0 1 1.800-.3M-4-5.200a1.500 1.500 0 0 1 2-.3M3.700 2a1.300 1.300 0 0 1 1.500-.3',
+      0.8,
+    ),
+    // The side that turns away.
+    fill('#8a6a8c', 'M5-8.600A10 10 0 1 1-6.500 7.600 11.500 11.500 0 0 0 5-8.600z', 0.22),
   ),
 ];
 
@@ -109,38 +209,86 @@ export const cloud = (
     x,
     y,
     size,
+    glow(colour, 0, 3, 52, opacity * 0.45, 13),
     fade(
       colour,
       gone(colour),
-      'M-40 9C-42 2-32-2-25-1-25-8-16-11-11-8-7-16 6-17 10-9 17-13 25-9 25-3 33-4 41 2 40 9z',
+      'M-46 9C-48 3-39-1-32 0-33-7-25-10-19-7-16-14-7-15-2-10 3-17 13-15 15-8 21-12 29-8 29-2 37-4 47 2 46 9z',
       opacity,
     ),
     fade(
+      colour,
+      gone(colour),
+      'M-28 10c-1-6 6-10 12-7 2-6 11-8 16-3 5-4 12-2 13 3 6-2 11 2 10 7z',
+      opacity * 0.6,
+    ),
+    // Light on every curl, and wisps that trail behind.
+    fade(
       '#ffffff',
       '#ffffff00',
-      'M-25-1C-25-8-16-11-11-8-7-16 6-17 10-9 17-13 25-9 25-3 18-7 12-6 9-2 3-11-6-9-10-3-15-6-21-5-25-1z',
-      opacity * 0.35,
+      'M-32 0C-33-7-25-10-19-7-16-14-7-15-2-10 3-17 13-15 15-8 21-12 29-8 29-2 22-6 17-4 14-1 10-9 3-10-1-4-6-10-13-9-16-2-21-5-28-5-32 0z',
+      opacity * 0.42,
+    ),
+    line(
+      '#ffffff',
+      0.7,
+      'M-19-7q4-1 6 2M-2-10q5-1 7 3M15-8q5 0 6 4M-32 0q5-2 8 1M-12 2q4-4 9-1M8 1q4-3 8 0',
+      opacity * 0.2,
+    ),
+    fill(
+      colour,
+      dab(-44, 11, 40, 1.3) + dab(38, 12, 46, 1.2) + dab(4, 14, 56, 1.1) + dab(-20, -13, 22, 0.7),
+      opacity * 0.4,
     ),
   );
 
 // The land.
 
 /** A row of hills across the picture. They are lighter at the foot, where the mist lies. */
-export function hills(y: number, height: number, seed: number, top: string, foot = top): Stroke {
-  const height1 = (x: number) =>
+export function hills(y: number, height: number, seed: number, top: string, foot = top): Stroke[] {
+  const heightAt = (x: number) =>
     y -
     height *
       (0.5 * Math.sin(x / 47 + seed * 1.7) +
         0.32 * Math.sin(x / 23 + seed * 3.1) +
         0.18 * Math.sin(x / 11 + seed));
-  const tops = many(33, (index) => `${index * 10} ${round(height1(index * 10))}`);
-  return fade(top, foot, `M0 ${HEIGHT}L${tops.join(' ')}V${HEIGHT}z`);
+  const tops = many(33, (index) => `${index * 10} ${round(heightAt(index * 10))}`);
+  // Touches of the brush that follow the slope: the further down, the wider.
+  const slope = (light: boolean, n: number) =>
+    dabs(
+      light ? '#ffffff' : '#040818',
+      light ? 0.035 : 0.075,
+      26,
+      seed * 3 + n + (light ? 40 : 0),
+      (a, b) => {
+        const x = a * WIDTH;
+        const lean = (Math.atan2(heightAt(x + 6) - heightAt(x - 6), 12) * 180) / Math.PI;
+        const down = 2 + b * b * 44;
+        return [
+          x,
+          heightAt(x) + down,
+          14 + b * 34,
+          1 + b * 2.5,
+          lean * (1 - b * 0.7) + (light ? 6 : -6),
+          1.5,
+        ];
+      },
+    );
+  return [
+    fade(top, foot, `M0 ${HEIGHT}L${tops.join(' ')}V${HEIGHT}z`),
+    slope(false, 1),
+    slope(true, 1),
+    slope(false, 2),
+    slope(true, 2),
+    // The last light on the ridge.
+    line('#fff3d6', 0.9, `M${tops.join('L')}`, 0.13),
+  ];
 }
 
 export const mist = (y: number, colour = '#ffe9c9', opacity = 0.3): Stroke =>
   glow(colour, WIDTH / 2, y, 260, opacity, 22);
 
-/** Firs in a row, each a little different. */
+/** Firs in a row, each a little different, with ragged branches and the light on one side. */
 export function firs(
   from: number,
   to: number,
@@ -148,33 +296,43 @@ export function firs(
   height: number,
   colour: string,
   seed = 1,
-): Stroke {
+): Stroke[] {
   const roll = dice(seed);
-  let d = '';
+  let all = '';
+  let lit = '';
   for (let x = from; x < to; x += height * (0.3 + roll() * 0.4)) {
-    const h = height * (0.6 + roll() * 0.5);
+    const h = height * (0.6 + roll() * 0.55);
     const foot = y + roll() * 2;
-    const w = h * 0.25;
     const tip = foot - h;
-    // Three skirts of branches, each wider than the one above it.
-    d += `M${round(x)} ${round(tip)}`;
-    for (const [out, down, back] of [
-      [0.5, 0.4, 0.24],
-      [0.78, 0.7, 0.42],
-      [1, 1, 0],
-    ]) {
-      d += `L${round(x + w * out)} ${round(tip + h * down)}L${round(x + w * back)} ${round(tip + h * (down - 0.04))}`;
-    }
-    for (const [out, down, back] of [
-      [1, 1, 0.42],
-      [0.78, 0.7, 0.24],
-      [0.5, 0.4, 0],
-    ]) {
-      d += `L${round(x - w * out)} ${round(tip + h * down)}L${round(x - w * back)} ${round(tip + h * (down === 0.4 ? 0 : down - 0.34))}`;
-    }
-    d += 'z';
+    const rows = 5;
+    const side = (way: number, wide: number) =>
+      many(rows, (n) => {
+        const at = (n + 1) / rows;
+        const out = h * wide * at * (0.85 + roll() * 0.3);
+        return `${round(x + way * out)} ${round(tip + h * at * 0.94 + h * 0.04)}L${round(x + way * out * 0.45)} ${round(tip + h * at * 0.9)}`;
+      });
+    const right = side(1, 0.27);
+    const left = side(-1, 0.27);
+    all +=
+      `M${round(x)} ${round(tip)}L${right.join('L')}L${round(x)} ${round(foot)}L` +
+      left
+        .reverse()
+        .map((pair) => pair.split('L').reverse().join('L'))
+        .join('L') +
+      'z' +
+      `M${round(x - h * 0.02)} ${round(foot - 1)}h${round(h * 0.04)}V${round(foot + h * 0.06)}h${round(-h * 0.04)}z`;
+    lit += many(4, (n) => {
+      const at = (n + 1) / rows;
+      return dab(
+        x - h * 0.11 * at,
+        tip + h * (at * 0.92 - 0.03),
+        h * 0.2 * at + 0.5,
+        h * 0.018,
+        -32,
+      );
+    }).join('');
   }
-  return fill(colour, d);
+  return [fill(colour, all), fill('#cfe0ff', lit, 0.13)];
 }
 
 /** Grass along a line, which hides where things meet the ground. It grows in tufts. */
@@ -185,73 +343,164 @@ export function grass(
   height: number,
   colour: string,
   seed = 1,
-): Stroke {
+): Stroke[] {
   const roll = dice(seed);
   let d = '';
-  for (let x = from; x < to; x += 1.2 + roll() * 2.6) {
+  let lit = '';
+  for (let x = from; x < to; x += 1 + roll() * 2.2) {
     const tuft = 0.55 + 0.45 * Math.sin(x / 7 + seed) * Math.sin(x / 17 + seed * 2);
-    const tall = height * tuft * (0.6 + roll() * 0.6);
+    const tall = height * tuft * (0.6 + roll() * 0.7);
     const lean = (roll() - 0.42) * height * 0.9;
-    const wide = 0.5 + height * 0.05;
-    d +=
+    const wide = 0.45 + height * 0.045;
+    const blade =
       `M${round(x - wide)} ${y}Q${round(x + lean * 0.1)} ${round(y - tall * 0.6)} ${round(x + lean)} ${round(y - tall)}` +
       `Q${round(x + lean * 0.3 + wide)} ${round(y - tall * 0.5)} ${round(x + wide)} ${y}z`;
+    d += blade;
+    if (roll() < 0.3) lit += blade;
   }
-  return fill(colour, d);
+  return [fill(colour, d), fill('#d8efc0', lit, 0.1)];
 }
 
-/** A leafy tree: a trunk, and clouds of leaves that are brighter where the light comes from. */
-export const tree = (leaves: string, light: string, bark = '#2a1f1c'): Stroke[] => [
-  glow('#000', 0, 0, 20, 0.4, 4),
+/** Leaves around a point, each turned its own way. */
+const leaves = (
+  colour: string,
+  opacity: number,
+  count: number,
+  seed: number,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  size = 3.2,
+): Stroke =>
+  dabs(colour, opacity, count, seed, (a, b) => {
+    const angle = a * Math.PI * 2;
+    const out = Math.sqrt(b);
+    return [
+      x + Math.cos(angle) * rx * out,
+      y + Math.sin(angle) * ry * out,
+      size * (0.7 + b * 0.6),
+      size * 0.36,
+      a * 1700,
+    ];
+  });
+
+/** A leafy tree: a trunk with bark, and leaves that are brighter where the light comes from. */
+export const tree = (colour: string, light: string, bark = '#2a1f1c'): Stroke[] => [
+  glow('#000', 0, 0, 22, 0.45, 4),
   fill(
     bark,
-    'M-6 1C-2-2-2.5-14-3-26L3-26C2.5-14 3-3 7 1 3-.5-2-.5-6 1zM-1-18l-10-11 1.500-1L0-23zM1-17l10-12 1 1.500L2-12z',
+    'M-8 1.500C-3-1-2.700-13-3.200-26L3.200-26C2.700-14 3.500-3 9 1.500 5 .4 3.500.6 2 1.600.500.300-1 .3-2 1.500-4 .3-6 .5-8 1.500zM-1-18l-11-12 1.500-1L0-23zM1-17l11-13 1 1.500L2-12zM-.6-22L-4-37l1.500-.3L1-24z',
   ),
-  fill('#fff', 'M-2.600-26h1.200c.2 10 .2 20-1 25-1 .3-2 .6-2 .6 2-6 2-16 1.800-25.600z', 0.12),
+  line(
+    '#000',
+    0.5,
+    'M-1.500-24c.5 9 0 18-3 24M1.300-24c-.4 8 .3 17 3.700 23M0-15q1.200 2 0 4.500',
+    0.35,
+  ),
+  line('#fff', 0.5, 'M-2.500-25c.4 9 .2 18-2.500 24M-1.500-19l-9-10', 0.16),
   fill(
-    leaves,
+    colour,
     [
-      [0, -42, 15],
-      [-13, -33, 10.5],
-      [13, -32, 11.5],
-      [-19, -38, 6.5],
-      [19, -39, 7],
-      [-8, -52, 8],
-      [8, -52, 8.5],
-      [1, -29, 9],
+      [0, -42, 14],
+      [-13, -33, 9.5],
+      [13, -32, 10.5],
+      [-18, -38, 6],
+      [18, -39, 6.5],
+      [-8, -51, 7.5],
+      [8, -51, 8],
+      [1, -29, 8],
     ]
       .map(([x, y, r]) => dot(x, y, r))
       .join(''),
   ),
-  fill('#000', dot(6, -28, 7) + dot(17, -29, 6.5) + dot(-9, -26, 5), 0.16),
-  fill(light, dot(-3, -46, 10) + dot(-15, -37, 6.5) + dot(9, -42, 6.5), 0.4),
-  fill(light, dot(-7, -51, 5.5) + dot(-18, -40, 3.5) + dot(6, -47, 3.5), 0.55),
+  // The edge of the crown is all leaves.
+  leaves(colour, 1, 90, 3, 0, -39, 26, 21, 5),
+  leaves('#04100c', 0.3, 60, 5, 6, -30, 18, 9, 4.5),
+  leaves(light, 0.35, 60, 7, -3, -43, 19, 13, 4),
+  leaves(light, 0.6, 46, 9, -8, -47, 14, 10, 3.4),
+  leaves('#fff6cf', 0.3, 20, 11, -10, -51, 10, 7, 2.6),
+  leaves(light, 0.3, 14, 13, 13, -38, 9, 6, 3),
 ];
 
-export const house = (wall: string, roof: string, light = '#ffd98a', open = false): Stroke[] => [
-  glow('#000', 0, 0, 21, 0.4, 3.5),
-  fill(wall, 'M-13 0v-14h26V0z'),
-  fill('#000', 'M4 0v-14h9V0zM-13-14h26v2.200h-26zM-13-1.800h26V0h-26z', 0.2),
-  line('#000', 0.35, 'M-13-9h4M-1-7h4M-13-5h3M0-10h3M10-7h3M9.500-4h3.500', 0.25),
-  fill(roof, 'M6-31h4v9H6z'),
-  fill('#000', 'M8.400-31H10v9H8.400zM5.500-31.500h5v1.300h-5z', 0.25),
-  fill(roof, 'M-16-13L-8-25H9l7 12z'),
-  // Rows of shingles.
-  line(
-    '#000',
-    0.4,
-    'M-10-22h20.700M-12-19h24.500M-14-16h28.200M-6-25v3M0-22v3M6-25v3M-8-19v3M4-19v3M9-22v3',
-    0.22,
-  ),
-  fill('#fff', 'M-16-13L-8-25H9l.6 1H-7l-7.400 11z', 0.24),
-  glow(light, -5, -8, 12, 0.55),
-  fill('#1b1412', 'M-8.700-11.700h7.400v7.400h-7.400z', 0.55),
-  fade('#fff', light, 'M-8-11h6v6h-6z'),
-  fill(light, 'M-8-11h6v6h-6z', 0.55),
-  line('#2a1b14', 0.6, 'M-5-11v6M-8-8h6'),
-  fill(open ? light : '#1b1412', 'M4 0v-8q0-1.500 2.500-1.500T9-8v8z'),
-  line('#fff', 0.35, 'M4 0v-8q0-1.500 2.500-1.500T9-8v8', 0.25),
-];
+export const house = (wall: string, roof: string, light = '#ffd98a', open = false): Stroke[] => {
+  const roll = dice(wall.length + parseInt(roof.slice(1, 5), 16));
+  const slates = many(5, (row) => {
+    const y = -25 + row * 2.4;
+    const left = -8 - (row + 1) * 1.6;
+    const right = 9 + (row + 1) * 1.4;
+    const wide = 2.2;
+    return many(Math.floor((right - left) / wide), (n) => ({
+      d: `M${round(left + n * wide + (row % 2) * 0.8)} ${round(y)}h${wide - 0.2}v${round(2.3 + roll() * 0.5)}h-${wide - 0.2}z`,
+      kind: roll(),
+    }));
+  }).flat();
+  const some = (from: number, to: number) =>
+    slates
+      .filter(({ kind }) => kind >= from && kind < to)
+      .map(({ d }) => d)
+      .join('');
+  return [
+    glow('#000', 0, 0, 22, 0.5, 3.8),
+    // Smoke from the chimney.
+    line('#c9d3ea', 2.4, 'M8-33c-2-4 3-6 1-10s2-5 1-8', 0.07),
+    line('#c9d3ea', 1.2, 'M8-33c-2-4 3-6 1-10s2-5 1-8', 0.1),
+    fill(wall, 'M-13 0v-14h26V0z'),
+    // Rough plaster, timber, and stones at the foot.
+    dabs('#fff', 0.09, 16, 3, (a, b) => [-12 + a * 23, -12 + b * 9, 3.5, 0.5, (b - 0.5) * 30]),
+    dabs('#000', 0.13, 16, 5, (a, b) => [-12 + a * 23, -12 + b * 9, 3, 0.5, (a - 0.5) * 30]),
+    fill(
+      '#2a1b14',
+      'M-13-14h1.400V0H-13zM11.600-14H13V0h-1.400zM-13-13.800h26v1.200h-26zM2-13h1V0H2z',
+      0.65,
+    ),
+    line(
+      '#2a1b14',
+      0.8,
+      'M11.500-8.500L9.500-12.500M-11.500-2.500l2.500-3M-11.500-8l2-4.500',
+      0.55,
+    ),
+    fill(
+      '#8b8f9c',
+      'M-12-2.200h2.800V0H-12zM-8.800-1.900h3.300V0h-3.300zM-5-2.300h2.600V0H-5zM-2-1.900H1.400V0H-2zM9.700-2.200H12V0H9.700z',
+      0.45,
+    ),
+    fill('#000', 'M4 0v-14h9V0zM-13-14h26v2.600h-26z', 0.2),
+    // The chimney.
+    fill(roof, 'M6-31h4v9H6z'),
+    line('#000', 0.35, 'M6-29h4M6-27h4M6-25h4M8-31v2M7-29v2M9-27v2', 0.4),
+    fill('#000', 'M8.400-31H10v9H8.400zM5.500-31.700h5v1.500h-5z', 0.3),
+    fill(roof, 'M-16-13L-8-25H9l7 12z'),
+    fill('#fff', some(0, 0.22), 0.1),
+    fill('#000', some(0.6, 1), 0.13),
+    fill('#000', some(0.85, 1), 0.12),
+    line('#000', 0.35, slates.map(({ d }) => d.replace(/v.*/, '')).join(''), 0.3),
+    leaves('#6f9a58', 0.4, 9, 4, -9, -15.5, 5, 1.5, 1.6),
+    line('#fff', 0.6, 'M-15.800-13.200L-7.900-25H9', 0.3),
+    fill('#000', 'M-16-13.400h32v.9h-32z', 0.35),
+    // The window, and its light on everything near it.
+    glow(light, -5, -8, 14, 0.6),
+    glow(light, -5, 0.5, 11, 0.4, 2),
+    fill('#1b1412', 'M-8.900-11.900h7.800v7.900h-7.800z', 0.75),
+    fade('#fff', light, 'M-8-11h6v6h-6z'),
+    fill(light, 'M-8-11h6v6h-6z', 0.55),
+    fill('#fff', 'M-8-11h2.200q.3 3-2.200 4.500zM-2-11h-2q0 3 2 4.500z', 0.35),
+    line('#2a1b14', 0.6, 'M-5-11v6M-8-8h6'),
+    fill('#6b4a30', 'M-9.200-4.500h8.400v1.300h-8.400z'),
+    fill('#d9695a', dot(-7.5, -4.9, 0.7) + dot(-5.2, -5, 0.7) + dot(-3, -4.9, 0.7), 0.8),
+    fill('#6f9a58', dot(-6.4, -4.7, 0.6) + dot(-4.1, -4.7, 0.6) + dot(-2, -4.7, 0.5), 0.8),
+    // The door.
+    fill('#0d0908', 'M3.400 0v-8q0-2.100 3.100-2.100T9.600-8v8z', 0.6),
+    fill(open ? light : '#3b2418', 'M4 0v-8q0-1.500 2.500-1.500T9-8v8z'),
+    line(open ? '#fff' : '#120a08', 0.35, 'M5.700-9v9M7.400-9v9', 0.5),
+    fill('#e9b64c', dot(8.2, -4, 0.35)),
+    line('#fff', 0.35, 'M4 0v-8q0-1.500 2.500-1.500T9-8v8', 0.25),
+    fill('#8b8f9c', 'M3 0h7v.9H3z', 0.8),
+    // Something climbs up the corner.
+    leaves('#4f7a45', 0.85, 26, 6, -12.3, -6, 1.7, 7, 1.7),
+    leaves('#8fbf72', 0.5, 10, 8, -12.6, -8, 1.3, 5, 1.3),
+  ];
+};
 
 export const lantern = (colour = '#ffd98a'): Stroke[] => [
   glow(colour, 0, -4, 20, 0.75),
@@ -303,6 +552,41 @@ export const room = (windowAt: number | null = 250, wall = '#5a3d2e'): Stroke[] 
       'M60 29q20-2 34 0t26-1M108 47q18 2 40-.500M62 66q24-3 46 0M136 84q24 2 50-1M212 47q20-2 34 0M214 103q24 2 40-1M8 66q14 2 26 0M6 103q12-2 28 0M124 66q3-2 6 0t-6 0M224 84q3-1.800 6 0t-6 0',
     0.3,
   ),
+  // No two boards are the same colour, and every one has its grain.
+  ...[0, 1, 2, 3, 4, 5].flatMap((row) => {
+    const top = [0, 21, 38, 56, 75, 94][row];
+    const high = [21, 17, 18, 19, 19, 18][row];
+    return [
+      fill(
+        row % 2 ? '#fff' : '#000',
+        `M${(row * 97) % 200} ${top}h${70 + ((row * 41) % 60)}v${high}h-${70 + ((row * 41) % 60)}z`,
+        row % 2 ? 0.025 : 0.09,
+      ),
+      dabs('#140c0d', 0.16, 14, row + 3, (a, b) => [
+        a * WIDTH,
+        top + 2 + b * (high - 4),
+        24 + b * 40,
+        0.5,
+        (a - 0.5) * 1.5,
+        0.6,
+      ]),
+      dabs('#ffd9a0', 0.055, 9, row + 20, (a, b) => [
+        b * WIDTH,
+        top + 2 + a * (high - 4),
+        20 + a * 40,
+        0.5,
+        (b - 0.5) * 1.5,
+        0.5,
+      ]),
+    ];
+  }),
+  // Dust on a spider's work, up in the corner.
+  line(
+    '#e8eeff',
+    0.3,
+    'M0 30Q12 22 14 10M0 22Q9 18 10 10M0 40Q18 30 22 10M0 10L16 26M0 10L8 32M0 10l24 8',
+    0.16,
+  ),
   // Posts, and the beam that they hold up.
   fade('#1b1213', '#2f201d', 'M42 9h9v103h-9zM196 9h9v103h-9z'),
   fill('#1b1213', 'M51 24l14-15h-14zM42 24L28 9h14zM205 24l14-15h-14zM196 24L182 9h14z'),
@@ -346,6 +630,25 @@ export const room = (windowAt: number | null = 250, wall = '#5a3d2e'): Stroke[] 
     'M0 119H320M0 128.500H320M0 141H320M0 155H320M40 112l-6 7M130 112l-2 7M222 112l3 7M290 112l6 7M80 119l-7 9.500M178 119v9.500M262 119l7 9.500M30 128.500l-11 12.500M128 128.500l-5 12.500M222 128.500l5 12.500M306 128.500l9 12.500M84 141l-10 14M176 141v14M268 141l9 14',
     0.55,
   ),
+  dabs('#150b0c', 0.2, 34, 8, (a, b) => [
+    a * WIDTH,
+    114 + b * 44,
+    18 + b * 34,
+    0.5 + b * 0.3,
+    (a - 0.5) * 2,
+  ]),
+  dabs('#ffd9a0', 0.07, 26, 9, (a, b) => [
+    b * WIDTH,
+    114 + a * 44,
+    18 + a * 34,
+    0.5 + a * 0.4,
+    (b - 0.5) * 2,
+  ]),
+  fill(
+    '#0d0708',
+    many(26, (n) => dot((n * 53) % 320, [116, 126, 138, 152][n % 4], 0.5)).join(''),
+    0.6,
+  ),
   line('#ffe2b0', 0.5, 'M0 119.900H320M0 129.400H320M0 141.900H320', 0.09),
   fade('#00000066', '#00000000', 'M0 112H320v9H0z'),
   fill('#ffe2b0', 'M0 111.400H320v.7H0z', 0.22),
@@ -366,7 +669,21 @@ export const table = (width: number, colour = '#8a5b38'): Stroke[] => [
     `M${-width / 2 + 3}-23.400q${width * 0.2} 1 ${width * 0.42} 0t${width * 0.4} .3`,
     0.5,
   ),
+  dabs('#2a1912', 0.28, Math.round(width / 6), 5, (a, b) => [
+    (a - 0.5) * (width - 14),
+    -24.3 + b * 2.6,
+    9 + b * 8,
+    0.3,
+  ]),
+  dabs('#ffe2b0', 0.16, Math.round(width / 9), 6, (a, b) => [
+    (a - 0.5) * (width - 14),
+    -24.3 + b * 2.6,
+    8 + b * 8,
+    0.3,
+  ]),
   fill('#ffe2b0', `M${-width / 2}-26h${width}v1h${-width}z`, 0.5),
+  // Where somebody once put down something hot.
+  line('#2a1912', 0.4, oval(width * 0.22, -25.3, 3.4, 0.5), 0.35),
 ];
 
 export const candle = (): Stroke[] => [
@@ -647,7 +964,9 @@ export function maker({ pose = 'stand', back, arms, shine = 0 }: MakerPose = {})
       ];
   const sleeve = (d: string, fold: string) => [
     fade('#8391a7', '#55637a', d),
-    line('#2b3548', 0.6, fold, 0.45),
+    line('#2b3548', 1.4, fold, 0.18),
+    line('#2b3548', 0.5, fold, 0.45),
+    line('#e6eefb', 0.45, d.slice(0, d.indexOf('l')), 0.4),
   ];
   return [
     SHADOW,
@@ -659,8 +978,23 @@ export function maker({ pose = 'stand', back, arms, shine = 0 }: MakerPose = {})
         )
       : []),
     fade('#9aa9be', '#455268', body),
-    line('#2b3548', 0.8, folds, 0.32),
+    line('#2b3548', 0.8, folds, 0.12),
+    ...(isUp ? drape(-27, 0.6, 4.2, 12, 7, 3) : drape(-17, 0.4, 5, 15, 8, 5)),
     fill('#1f2a40', shade, 0.42),
+    // A worn hem with a line of stitches, and a patch that somebody sewed on with care.
+    ...(isUp
+      ? [
+          line('#e8d3a0', 0.45, 'M-11.900-3.200Q-6-.8 0-1T11.900-3.200', 0.55),
+          line('#1f2a40', 0.5, 'M-12.100-1.800Q-6 .6 0 .4T12.100-1.800', 0.4),
+          fill('#6a5a86', 'M4.3-9.6L7.6-10.3 8.4-6.7 5-6z', 0.6),
+          line(
+            '#e8d3a0',
+            0.3,
+            'M4.7-9L4.9-8M5.1-7.300L5.200-6.500M5.600-6.500L6.600-6.700M7.300-6.900L7.900-7M7.700-8L7.500-9M7.300-9.800L6.300-9.600M5.600-9.500L4.800-9.300',
+            0.75,
+          ),
+        ]
+      : [line('#e8d3a0', 0.45, 'M-15-2.600Q-8 0 0-.4T15-2.600', 0.5)]),
     // The edge that the light catches, and a cord round the middle.
     line(
       '#e6eefb',
@@ -673,7 +1007,25 @@ export function maker({ pose = 'stand', back, arms, shine = 0 }: MakerPose = {})
     ...(isUp
       ? [
           line('#2b3548', 1.3, 'M-8.600-16.500Q0-13.800 8.600-16.500', 0.5),
-          line('#c9ab74', 0.8, 'M-8.700-17Q0-14.300 8.700-17M-2-15.200l-.8 6M-1-15l.6 5'),
+          line(
+            '#8a6a3c',
+            1.1,
+            'M-8.700-16.800Q0-14.100 8.700-16.800M-2-15l-.8 6.300M-1-14.800l.6 5.300',
+          ),
+          line(
+            '#e6cd94',
+            0.55,
+            'M-8.700-17.200Q0-14.500 8.700-17.200M-2.100-15.300l-.8 6M-1.100-15.100l.6 5',
+          ),
+          fill('#c9ab74', dot(-1.6, -15.2, 1) + dot(-2.9, -8.6, 0.7) + dot(-0.4, -9.3, 0.7)),
+          // A pouch on the cord, with a sprig in it.
+          fade(
+            '#8a5f38',
+            '#4a2f1f',
+            'M4.600-15.800h3.600q1.200 3.400-1.200 4.300-2.800.3-2.800-2z',
+          ),
+          line('#e6cd94', 0.3, 'M4.700-14.500h3.700', 0.6),
+          line('#7fb069', 0.5, 'M6-15.800l-.8-2.600M6.600-15.800l.6-2.400'),
         ]
       : []),
     ...(arms === 'up' || arms === 'both'
@@ -697,6 +1049,14 @@ export function maker({ pose = 'stand', back, arms, shine = 0 }: MakerPose = {})
         'M-8.200-27.500C-3-23.500 3-23.500 8.200-27.500L8.600-25C3-21-3-21-8.600-25z',
         0.35,
       ),
+      ...many(3, (n) =>
+        line(
+          '#1f2a40',
+          0.35,
+          `M${-8.6 + n * 0.3} ${-25.3 - n * 0.9}C-3 ${-21.6 - n * 0.9} 3 ${-21.6 - n * 0.9} ${8.6 - n * 0.3} ${-25.3 - n * 0.9}`,
+          0.14,
+        ),
+      ),
       fade(
         '#adbacd',
         '#5a6880',
@@ -706,6 +1066,17 @@ export function maker({ pose = 'stand', back, arms, shine = 0 }: MakerPose = {})
         '#1f2a40',
         'M1-43.500c6 1.500 8.200 8.300 7.300 16.100-1 .7-2 1.200-3.300 1.600C7.500-32 6.500-39 1-43.500z',
         0.45,
+      ),
+      // Soft creases in the hood, and the seam round the edge.
+      fill(
+        '#0c1428',
+        'M-7-40C-9-35-8.500-31-7.500-27.500-7.200-31-7.300-36-7-40zM-4-42.500C-7-39-7.500-33-6.700-27-6-33-6-38-4-42.500zM5-41C7.500-37 7.500-31 6.500-26.500 8-30 8.300-37 5-41z',
+        0.16,
+      ),
+      fill(
+        '#fff',
+        'M-2-43C-6-41-8-36-8-31-6.800-36-5-40-2-43zM-7.700-28.500C-3-25.500 1-25.300 4-26 0-24.700-4-25-7.700-28.500z',
+        0.2,
       ),
       ...(back
         ? [
@@ -727,11 +1098,53 @@ export function maker({ pose = 'stand', back, arms, shine = 0 }: MakerPose = {})
               '#101a2a',
               'M-.4-39c-3.900.4-5.300 5-4.300 9.300 2.600 2 6 2 8.600 0C4.900-34 3.500-38.600-.4-39z',
             ),
+            line(
+              '#e8d3a0',
+              0.35,
+              'M-6-28.500C-7.300-35-5.300-40.700-.4-41 4.500-40.700 6.200-35 5.500-28.700',
+              0.5,
+            ),
             line('#e6eefb', 0.6, 'M-5.700-29.500C-6.900-35-5-40-.4-40.300', 0.5),
             glow('#ffe2a0', -0.3, -33.5, 5, 0.45, 3),
             fill('#ffedc4', dot(-2, -33.5, 0.75) + dot(1.4, -33.5, 0.75)),
           ]),
     ),
+  ];
+}
+
+/**
+ * The folds of a long piece of cloth that hangs from `top` to `foot`, deep ones and the light
+ * between them. It is as wide as it says at both ends, to each side of the middle.
+ */
+function drape(
+  top: number,
+  foot: number,
+  wideTop: number,
+  wideFoot: number,
+  count = 7,
+  seed = 1,
+): Stroke[] {
+  const roll = dice(seed);
+  const fold = (along: number, from: number, wide: number) => {
+    const y = top + (foot - top) * from;
+    const start = along * (wideTop + (wideFoot - wideTop) * from);
+    const end = along * wideFoot;
+    const bend = along * (wideFoot - wideTop) * 0.12;
+    return (
+      `M${round(start)} ${round(y)}Q${round((start + end) / 2 - bend - wide * 0.3)} ${round((y + foot) / 2)} ${round(end - wide)} ${round(foot)}` +
+      `H${round(end + wide)}Q${round((start + end) / 2 - bend + wide * 0.3)} ${round((y + foot) / 2)} ${round(start)} ${round(y)}z`
+    );
+  };
+  const all = many(count, (n) => ((n + 0.5) / count) * 1.8 - 0.9 + (roll() - 0.5) * 0.08);
+  const wide = wideFoot / count;
+  return [
+    fill('#0c1428', all.map((at) => fold(at, roll() * 0.35, wide * 0.5)).join(''), 0.2),
+    fill(
+      '#0c1428',
+      all.map((at) => fold(at + 0.02, 0.2 + roll() * 0.4, wide * 0.22)).join(''),
+      0.28,
+    ),
+    fill('#fff', all.map((at) => fold(at - 0.13, 0.1 + roll() * 0.4, wide * 0.2)).join(''), 0.15),
   ];
 }
 
@@ -853,8 +1266,45 @@ export function person(look: Look, { back, arm, sit }: PersonPose = {}): Stroke[
         )
       : []),
     fade(coat, dark, body),
-    line('#000', 0.6, folds, 0.17),
+    line('#000', 0.6, folds, 0.08),
+    ...(sit
+      ? drape(-17, -0.4, 4, 8.5, 5, 4)
+      : long
+        ? drape(-29, -0.6, 4, 9.8, 6, 6)
+        : drape(-29, -10.6, 4, 7.8, 5, 8)),
     fill('#000', shade, 0.15),
+    // Buttons, a scarf, and a stitched hem.
+    ...(back || style === 'hat' || style === 'bun'
+      ? []
+      : [fill('#ffe2b0', dot(0, -26, 0.45) + dot(0, -23, 0.45) + dot(0, -20, 0.45), 0.75)]),
+    ...(long && !sit
+      ? [
+          line('#ffe2b0', 0.4, 'M-9.900-3.300Q0-.900 9.900-3.300', 0.4),
+          line(
+            '#ffe2b0',
+            0.35,
+            'M-9.600-4.600l1.300 1.700 1.300-1.500 1.400 1.800 1.400-1.700 1.400 1.800 1.400-1.700 1.400 1.800 1.400-1.700 1.400 1.800 1.400-1.900 1.400 1.600 1.300-1.700 1.200 1.300',
+            0.22,
+          ),
+        ]
+      : []),
+    // An apron for the ones who came straight from the kitchen.
+    ...(style === 'bun' && !back && !sit
+      ? [
+          fade(
+            '#f4ead2',
+            '#b8a582',
+            'M-3.600-17.300Q0-16.300 3.600-17.300L6-4.500Q0-3-6-4.500z',
+            0.85,
+          ),
+          line(
+            '#8a7448',
+            0.35,
+            'M-1.500-16.500C-2-12-2.500-8-3-4.200M1.500-16.500C2-12 2.500-8 3-4.200',
+            0.4,
+          ),
+        ]
+      : []),
     line('#fff', 0.5, rim, 0.28),
     ...(sit
       ? []
@@ -887,14 +1337,38 @@ export function person(look: Look, { back, arm, sit }: PersonPose = {}): Stroke[
             fill('#d9543f', dot(-2.7, -33.3, 1.1) + dot(2.5, -33.3, 1.1), 0.24),
             fill('#1d1516', oval(-1.7, -35, 0.5, 0.65) + oval(1.6, -35, 0.5, 0.65)),
             line(hair, 0.4, 'M-2.500-36.500q.8-.5 1.500-.1M1-36.600q.8-.4 1.500.1', 0.8),
+            fill('#fff', dot(-1.9, -35.25, 0.17) + dot(1.4, -35.25, 0.17)),
+            line('#5a2a22', 0.35, 'M-.2-34.700q-.6 1.100.3 1.200', 0.5),
             line('#5a2a22', 0.4, 'M-1.100-32.500q1.100.8 2.100 0', 0.75),
+            fill('#fff', 'M-3.700-37.500q-.8 2.400 0 4.400.4-2.300 1.300-4.600z', 0.18),
           ]),
       fill(hair, HAIR[style]),
+      ...(style === 'hat'
+        ? [
+            line('#d8b06a', 0.9, 'M-5.300-38.300Q0-36.600 5.300-38.300', 0.8),
+            line(
+              '#fff',
+              0.35,
+              'M-9.500-36.700q9.500 2.700 19 0M-3-42.500l-1 4M0-43.800v5M3-42.500l1 4',
+              0.16,
+            ),
+          ]
+        : style === 'cap'
+          ? [line('#fff', 0.35, 'M0-41.500v5M-3-40.500q-1 2-1 4M3-40.500q1 2 1 4', 0.2)]
+          : [
+              line(
+                '#fff',
+                0.35,
+                'M-4.500-37q.5-3 3-4M-2.500-37.500q.6-2.400 2.500-3.500M4.500-37q-.5-3-3-4M2.500-37.500q-.6-2.400-2-3.300',
+                0.28,
+              ),
+            ]),
       fill('#fff', 'M-3.900-38.300q1.200-2.500 3.700-2.700-2 1.200-2.700 3.300z', 0.25),
       ...(arm
         ? [
             line('#000', 3.7, arm, 0.16),
             line(coat, 3.3, arm),
+            { ...line(dark, 1.3, arm, 0.35), at: 'translate(.3 .9)' },
             line('#fff', 0.7, arm, 0.16),
             fill(skin, hands.join('')),
           ]
@@ -914,6 +1388,10 @@ export const unwriter = (knife = false): Stroke[] => [
     '#03060b',
     'M-5-39C-10-30-10.500-11-13 0-11 1.500-10-.6-8 1.200-6 2.600-5 .6-3 1.900-1 2.900 1 .9 3 2 5 2.700 6 .4 8 1.300 10 1.700 11 .4 13 0 10.500-11 10-30 5-39z',
   ),
+  ...drape(-36, 1, 4.5, 12.5, 8, 9),
+  // It frays at the edge, where it isn't quite there.
+  dabs('#03060b', 0.8, 26, 4, (a, b) => [-13 + a * 26, 0.5 + b * 2, 3 + b * 3, 0.5, 60 + a * 60]),
+  dabs('#5f7bb5', 0.16, 12, 6, (a, b) => [-12 + a * 24, -4 - b * 30, 5 + b * 5, 0.3, 80 + a * 20]),
   line('#5f7bb5', 0.6, 'M-3-33C-5-22-6-11-7-1M1-31C1-20 0-10 .3 0M4.500-32C6-22 6.500-11 7-1', 0.2),
   fade(
     '#26324a',

@@ -19,6 +19,18 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-26',
+    about: 'This version is about how the game looks. Nearly every picture has been painted again.',
+    changes: [
+      'Materials, potions, runes, equipment and buildings look like what they’re made of: metal shines, wood has grain, and cloth is woven.',
+      'All the familiars have fur, feathers or scales, and eyes that look back at you.',
+      'The chapter paintings and the portraits have more detail, and you can see the brush strokes.',
+      'Trips, ruins and festivals have new skies, mountains and woods.',
+      'Everything that you can dig up has been painted again, and so have the bad dreams, the flowers in the garden, the guild crests and you in the mirror.',
+    ],
+  },
+  {
+    version: '0.11.0',
+    date: '2026-12-26',
     about: 'This version makes the first hour easier for new players.',
     changes: [
       'The tutorial has 30 steps instead of 37. The other things that it explained now have tips, which appear when you first need them.',

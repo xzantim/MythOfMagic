@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { BONUS_NAMES } from './game.data';
 import { GameService } from './game.service';
 import { NO_EFFECTS } from './paths.data';
+import { LATER_DRAWINGS, LaterShape } from './later-pictures.data';
 import { partsOf, pictureOf, PictureId } from './pictures.data';
 import { PrestigeService } from './prestige.service';
 import { TitleList } from './title-list';
@@ -29,7 +30,8 @@ describe('Titles', () => {
     for (const { id, effects, have, goal } of TITLES) {
       const [first] = Object.keys(effects) as PictureId[];
       expect(first in NO_EFFECTS || first in BONUS_NAMES, id).toBe(true);
-      expect(partsOf(pictureOf(first).shape)?.length, id).toBeGreaterThan(0);
+      const { shape } = pictureOf(first);
+      expect(partsOf(shape) ?? LATER_DRAWINGS[shape as LaterShape], id).toBeTruthy();
       expect(have(game.titleState()), id).toBeLessThan(goal);
     }
   });

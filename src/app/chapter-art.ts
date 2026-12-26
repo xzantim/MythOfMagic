@@ -128,9 +128,13 @@ export const CHAPTER_ART: Record<string, PictureId | Drawing> = {
   'A thistle that dreams': 'plant12',
   'A word with the rain': drawing(
     '#9db6cc',
-    ['dark', dot(15, 18, 9) + dot(26, 13, 11) + dot(36, 19, 8) + 'M14 16v11h24V16z'],
-    ['tint', dot(15, 17, 7) + dot(25, 12, 9) + dot(35, 18, 6) + 'M14 14v9h20v-9z'],
-    ['light', 'M12 33q4 6 0 8-4-2 0-8zM24 35q4 6 0 8-4-2 0-8zM36 33q4 6 0 8-4-2 0-8z'],
+    ['dark', 'M12 28c-9 0-11-11-2-13C10 6 20 1 26 5c5-2 11 1 11 7 9 1 9 15 0 16z'],
+    ['tint', 'M12 24c-7 0-8-8-1-9 0-8 9-12 14-7 5-2 10 1 9 7 7 1 6 9 0 9z'],
+    ['light hair', 'M13 15q3-6 9-5M28 9q4 0 5 4M10 21q-2-2 0-4'],
+    [
+      'light',
+      'M12 32q4 6 0 8-4-2 0-8zM24 34q4 6 0 8-4-2 0-8zM36 32q4 6 0 8-4-2 0-8zM18 40q3 4.5 0 6-3-1.5 0-6zM30 40q3 4.5 0 6-3-1.5 0-6z',
+    ],
   ),
   'The workshop at the end': drawing(
     '#c9803f',

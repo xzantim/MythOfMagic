@@ -6,16 +6,19 @@ import { NightScene, Scene } from './night-scene';
 export const RUIN_SCENES: Record<RuinId, Scene> = {
   // A green hump with a chimney, and the washing.
   house: {
+    grain: 'turf',
     body: 'M66 86c22-50 132-58 176 0zM178 32h15v30h-15zM175 29h21v5h-21z',
     shade:
       'M154 45c44 0 74 20 88 41h-52c0-20-12-34-36-41zM186 34h7v26h-7zM132 86V73a18 18 0 0 1 36 0v13z',
     pale: 'M256 53h12v16h-12zM273 54h8v11h-8zM286 53h12v18l-6-3-6 3z',
     rim: 'M70 82c20-34 52-42 84-42M84 66l-3-5M97 56l-2-6M112 48l-1-6M130 43v-6M150 41l2-6M134 80h-4M134 72l-4-1M138 64l-3-3M146 58l-2-4M154 58l2-4M162 64l3-3M166 72l4-1M166 80h4M179 41h6M181 48h5',
-    lines: 'M250 86V48M304 86V48M250 50q27 7 54 0M186 27q-7-7 0-13t1-12',
+    smoke: 'M186 27q-7-7 0-13t1-12',
+    lines: 'M250 86V48M304 86V48M250 50q27 7 54 0',
     light: 'M139 86V74a11 11 0 0 1 22 0v12zM205 66h9v8h-9z',
   },
   // The mill, its wheel, and the pond that it stood in.
   mill: {
+    grain: 'brick',
     body: 'M94 86V46l38-26 38 26v40zM146 14h11v24h-11z',
     shade:
       'M86 49l46-33 46 33-4 6-42-30-42 30zM152 14h5v17l-5-4zM148 56h22v30h-22zM168 55h12v6h-12zM108 86V70h14v16z',
@@ -27,16 +30,18 @@ export const RUIN_SCENES: Record<RuinId, Scene> = {
   },
   // Two rows of kilns. The last one is still warm.
   kilns: {
+    grain: 'brick',
     back: 'M2 86c0-28 6-32 12-36h8c6 4 12 8 12 36zM58 86c0-28 6-32 12-36h8c6 4 12 8 12 36zM114 86c0-28 6-32 12-36h8c6 4 12 8 12 36zM170 86c0-28 6-32 12-36h8c6 4 12 8 12 36zM226 86c0-28 6-32 12-36h8c6 4 12 8 12 36zM284 86c0-28 6-32 12-36h8c6 4 12 8 12 36z',
     body: 'M28 86c0-40 8-46 18-52h8c10 6 18 12 18 52zM84 86c0-40 8-46 18-52h8c10 6 18 12 18 52zM140 86c0-34 6-38 12-42l6 6 10-4 4 10 12 8v22zM196 86c0-40 8-46 18-52h8c10 6 18 12 18 52zM252 86c0-40 8-46 18-52h8c10 6 18 12 18 52z',
     shade:
       'M52 34h2c10 6 18 12 18 52H60c2-26-2-42-8-52zM108 34h2c10 6 18 12 18 52h-12c2-26-2-42-8-52zM170 50l2 6 12 8v22h-12c1-16 0-26-2-36zM220 34h2c10 6 18 12 18 52h-12c2-26-2-42-8-52zM276 34h2c10 6 18 12 18 52h-12c2-26-2-42-8-52zM40 86V74a9 9 0 0 1 18 0v12zM96 86V74a9 9 0 0 1 18 0v12zM152 86V76a9 9 0 0 1 18 0v10zM208 86V74a9 9 0 0 1 18 0v12z',
     rim: 'M30 74c1-20 6-32 16-38M86 74c1-20 6-32 16-38M142 74c1-14 4-22 10-27M198 74c1-20 6-32 16-38M254 74c1-20 6-32 16-38M36 60h6M40 52h7M92 60h6M97 52h7M148 64h6M204 60h6M209 52h7M260 60h6M265 52h7M184 84h6M188 81h5',
-    lines: 'M274 28q-7-7 0-13t0-12',
+    smoke: 'M274 28q-7-7 0-13t0-12',
     light: 'M264 86V75a10 10 0 0 1 20 0v11z',
   },
   // A milestone and a signpost, where the roads meet in a field of turnips.
   milestone: {
+    grain: 'stone',
     body: 'M128 86V42a19 19 0 0 1 38 0v44zM206 16h6v70h-6zM212 24h42l8 7-8 7h-42zM206 44h-34l-8 7 8 7h34z',
     shade:
       'M152 24a19 19 0 0 1 14 18v44h-10V44c0-10-1-16-4-20zM209 16h3v70h-3zM212 34h46l-4 4h-42zM168 54h38v4h-34z',
@@ -47,6 +52,7 @@ export const RUIN_SCENES: Record<RuinId, Scene> = {
   },
   // A long hall whose roof came down on the looms.
   hall: {
+    grain: 'wood',
     back: 'M66 86V48h8v38zM246 86V48h8v38z',
     body: 'M46 86V40h13v46zM88 86V34h13v52zM219 86V34h13v52zM259 86V46h13v40zM40 40l62-23 40 22 16 27-26-10-30-22zM280 46l-48-29-36 10-20 35 28-14 28-14zM112 86l48-24 54 24z',
     shade:
@@ -58,6 +64,7 @@ export const RUIN_SCENES: Record<RuinId, Scene> = {
   },
   // Arches, and the steps down.
   cistern: {
+    grain: 'brick',
     back: 'M-20 86C40 6 280 6 340 86z',
     body: 'M40 86V26h240v60h-16V60a18 18 0 0 0-36 0v26h-14V60a18 18 0 0 0-36 0v26h-14V60a18 18 0 0 0-36 0v26h-14V60a18 18 0 0 0-36 0v26zM52 18h30v8H52zM210 14h44v12h-44z',
     shade:
@@ -68,6 +75,7 @@ export const RUIN_SCENES: Record<RuinId, Scene> = {
   },
   // A long mound with a stone door, that stands open.
   barrow: {
+    grain: 'turf',
     body: 'M14 86c62-56 222-62 292 0z',
     shade: 'M170 42c60 2 108 20 136 44h-90c4-20-14-36-46-44zM118 86V52h62v34z',
     stone:
@@ -78,6 +86,7 @@ export const RUIN_SCENES: Record<RuinId, Scene> = {
   },
   // A dome with a gap in it, for the stars.
   observatory: {
+    grain: 'slate',
     body: 'M112 86V58h96v28zM115 55a45 41 0 0 1 37-39l5 26 14-27a45 41 0 0 1 34 40zM84 86l14-17h124l14 17zM106 54h108v5H106z',
     shade:
       'M171 15a45 41 0 0 1 34 40h-22c2-16-3-30-12-40zM184 59h24v27h-24zM214 69h8l14 17h-16zM122 86V70h12v16zM186 86V70h12v16z',
@@ -89,6 +98,7 @@ export const RUIN_SCENES: Record<RuinId, Scene> = {
   },
   // Columns with the shelves between them, full of scrolls.
   archive: {
+    grain: 'stone',
     back: 'M82 80V40h140v40z',
     body: 'M66 34l94-30 62 20-10 10zM74 38h15v44H74zM114 38h15v44h-15zM154 38h15v44h-15zM194 38h15v44h-15zM234 58h15v24h-15zM70 34h142v5H70zM58 80h206v6H58zM256 86l4-12 12 3 2 9z',
     shade:
@@ -101,12 +111,14 @@ export const RUIN_SCENES: Record<RuinId, Scene> = {
   },
   // A small house under a big hill, with a light in the window.
   workshop: {
+    grain: 'wood',
     back: 'M-20 86C60 4 250-10 340 86z',
     body: 'M116 86V56l44-28 44 28v30zM184 42V24h10v24z',
     shade: 'M106 59l54-36 54 36-4 7-50-33-50 33zM189 24h5v14l-5-3zM178 60h26v26h-26z',
     pale: 'M150 46a5 5 0 1 0 10 0 5 5 0 1 0-10 0z',
     rim: 'M109 58l51-34M119 62h8M119 70h6M119 78h8M160 62h8M160 74h6M60 46l-3-8M64 44l1-9M69 42l5-7M262 40l-3-8M266 41l2-8M96 28l-2-7M100 27l3-7M127 80h32',
-    lines: 'M190 22q-6-6 0-11t0-11M131 67h24M143 57v20',
+    smoke: 'M190 22q-6-6 0-11t0-11',
+    lines: 'M131 67h24M143 57v20',
     light: 'M131 57h24v20h-24zM172 86V63h17v23z',
   },
 };

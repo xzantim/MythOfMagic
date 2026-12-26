@@ -1,80 +1,158 @@
 import { PlantId } from './garden.data';
 import type { Drawing } from './picture';
+import { away, disc, leaf, petals, shag, veins } from './picture-shapes';
 import type { Part } from './pictures.data';
 
-/** A circle as a path, because every part of a drawing is one. */
-const dot = (x: number, y: number, r: number) =>
-  `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0 ${r} ${r} 0 1 0-${2 * r} 0z`;
-/** Dots in a ring. */
-const ring = (count: number, distance: number, r: number, y = 17) =>
+/** A round shape at every point of a ring. */
+const ring = (count: number, distance: number, r: number, y = 17, from = 0) =>
   Array.from({ length: count }, (_, index) => {
-    const angle = (index / count) * 2 * Math.PI - Math.PI / 2;
-    const place = (middle: number, way: number) => Math.round((middle + distance * way) * 10) / 10;
-    return dot(place(24, Math.cos(angle)), place(y, Math.sin(angle)), r);
+    const [x, at] = away(24, y, from + (index / count) * 360, distance)
+      .split(' ')
+      .map(Number);
+    return disc(x, at, r);
   }).join('');
 
+/** A stem with a leaf on each side. */
 const STEM: Part[] = [
-  ['leaf line', 'M24 46V22'],
-  ['leaf', 'M24 44c-8 1-13-3-14-10 8 0 13 3 14 10zM24 40c1-7 6-10 13-10-1 7-5 11-13 10z'],
+  ['leaf line', 'M24.5 47q-1.5-12 0-25'],
+  ['leaf', leaf(24, 45, 16, 4.2, -62, -2) + leaf(24, 41, 15, 4, 58, 2)],
+  ['stem hair', veins(24, 45, 16, 4.2, -62, -2) + veins(24, 41, 15, 4, 58, 2)],
 ];
+/** One bell that hangs from a point, with its clapper. */
+const bell = (x: number, y: number): Part[] => [
+  ['light', disc(x, y + 13.5, 1.7)],
+  [
+    'dark',
+    `M${x} ${y}c4 0 4.5 3 5 7l2.2 5.5-3.4-1.2L${x} ${y + 14}l-3.8-2.7-3.4 1.2L${x - 5} ${y + 7}c.5-4 1-7 5-7z`,
+  ],
+  ['tint', `M${x} ${y}q-1.5 6 0 14l-3.8-2.7-3.4 1.2L${x - 5} ${y + 7}c.5-4 1-7 5-7z`],
+  ['light hair', `M${x - 2} ${y + 2}q-1.8 4-2 8.5M${x + 2.2} ${y + 2}q1.6 4 2 8.5`],
+  ['leaf', `M${x - 3.5} ${y + 1.5}q3.5-4 7 0l-1.5 2.5-2-1.3-2 1.3z`],
+];
+/** The small flowers of a spire: larger at the bottom, and only buds at the top. */
+const FLORETS = Array.from({ length: 13 }, (_, index) => {
+  const up = index / 12;
+  const side = index === 12 ? 0 : index % 3 === 0 ? 0 : index % 3 === 1 ? -1 : 1;
+  return { x: 24 + side * (7.5 - up * 5), y: 33 - up * 28, r: 4.6 - up * 2.9 };
+});
 
 /** What the flowers look like. Plants with the same one have different colours. */
 const SHAPES = {
-  daisy: [...STEM, ['tint', ring(9, 10, 4.6)], ['gold', dot(24, 17, 5.5)]],
+  daisy: [
+    ...STEM,
+    ['dark', petals(24, 17, 13, 15.5, 2.9, 14)],
+    ['tint', petals(24, 17, 13, 14.5, 2.7)],
+    [
+      'light hair',
+      Array.from(
+        { length: 13 },
+        (_, n) => `M${away(24, 17, n * 27.7, 6)}L${away(24, 17, n * 27.7, 12)}`,
+      ).join(''),
+    ],
+    ['gold', disc(24, 17, 5.2)],
+    ['bark hair', ring(12, 3.8, 0.3) + ring(7, 2, 0.3)],
+  ],
   sun: [
     ...STEM,
-    ['dark', ring(12, 12, 4)],
-    ['tint', ring(12, 10.5, 3.8)],
-    ['bark', dot(24, 17, 7.5)],
-    ['gold', ring(6, 4, 1)],
+    ['dark', petals(24, 17, 17, 16.5, 2.5, 10)],
+    ['tint', petals(24, 17, 17, 14.8, 2.4)],
+    ['bark', disc(24, 17, 8)],
+    ['gold', ring(16, 6.5, 0.75) + ring(11, 4.3, 0.7, 17, 9) + ring(6, 2.1, 0.6)],
+    ['night', disc(24, 17, 1.2)],
   ],
   poppy: [
     ...STEM,
-    ['dark', 'M24 32C11 32 6 21 9 8c6 0 9 1 15 5 6-4 9-5 15-5 3 13-2 24-15 24z'],
-    ['tint', 'M24 30c-9 0-14-8-12-18 5-1 8 1 12 5 4-4 7-6 12-5 2 10-3 18-12 18z'],
-    ['night', dot(24, 21, 3.5)],
-  ],
-  bells: [
-    ['leaf line', 'M16 46C14 26 18 10 36 7'],
-    ['leaf', 'M16 44C8 42 5 36 6 28c7 3 10 8 10 16z'],
-    ['dark', 'M31 6h9l3 14-4-2-4 3-3-3-5 2zM17 16h9l3 14-4-2-4 3-3-3-5 2z'],
-    ['tint', 'M32 7h7l2 9H29zM18 17h7l2 9H15z'],
-    ['light', `${dot(35.5, 20, 1.6)}${dot(21, 30, 1.6)}`],
-  ],
-  spire: [
-    ['leaf line', 'M24 46V8'],
-    ['leaf', 'M24 45c-8 1-13-3-14-9 8-1 13 2 14 9zM24 45c8 1 13-3 14-9-8-1-13 2-14 9z'],
     [
       'dark',
-      `${dot(24, 7, 3.5)}${dot(18, 14, 4)}${dot(30, 14, 4)}${dot(16, 23, 5)}${dot(32, 23, 5)}`,
+      'M24 31C12 33 4 24 6 13c2-6 6-8 9-7 2-3 6-4 9-1 3-3 7-2 9 1 3-1 7 1 9 7 2 11-6 20-18 18z',
     ],
-    ['tint', `${dot(24, 12, 4)}${dot(24, 20, 5)}${dot(20, 29, 5)}${dot(28, 29, 5)}`],
-    ['light', `${dot(24, 20, 1.8)}${dot(20, 29, 1.8)}${dot(28, 29, 1.8)}`],
+    ['tint', 'M24 30C13 31 6 22 8 13q7-1 12 5 2 5 4 12zM24 30c11 1 18-8 16-17q-7-1-12 5-2 5-4 12z'],
+    ['light', 'M24 30c-7-2-10-8-9-14q4-2 9 0 5-2 9 0c1 6-2 12-9 14z'],
+    [
+      'dark hair',
+      'M10 15q7 3 13 14M8.5 20q6 3 14 10M38 15q-7 3-13 14M39.5 20q-6 3-14 10M17 8q3 4 4 8M31 8q-3 4-4 8',
+    ],
+    ['night', disc(24, 22, 4)],
+    ['leaf', disc(24, 22, 2.2)],
+    ['gold', ring(11, 4.8, 0.55, 22)],
+  ],
+  bells: [
+    ['leaf line', 'M16 47C12 26 18 8 37 5'],
+    ['leaf', leaf(16, 46, 20, 4.5, -28, -3) + leaf(17, 46, 15, 3.6, 40, 2)],
+    ['stem hair', veins(16, 46, 20, 4.5, -28, -3) + veins(17, 46, 15, 3.6, 40, 2)],
+    ['leaf fine', 'M27 8q2 1 1 4M19 17q3 0 3.5 3'],
+    ...bell(37, 6),
+    ...bell(24.5, 17),
+  ],
+  spire: [
+    ['leaf line', 'M24 47V8'],
+    ['leaf', leaf(24, 46, 17, 4.6, -58, -2) + leaf(24, 46, 17, 4.6, 58, 2)],
+    ['stem hair', veins(24, 46, 17, 4.6, -58, -2) + veins(24, 46, 17, 4.6, 58, 2)],
+    ...FLORETS.flatMap(({ x, y, r }, index): Part[] => [
+      [index % 2 ? 'tint' : 'dark', petals(x, y, 5, r * 1.25, r * 0.55, index * 31)],
+      ['light', disc(x, y, r * 0.32)],
+    ]),
   ],
   leaves: [
-    ['leaf line', 'M24 46V10'],
-    ['dark', 'M24 38C13 40 5 35 3 26c11-2 19 3 21 12zM24 38c11 2 19-3 21-12-11-2-19 3-21 12z'],
-    ['tint', 'M24 25c-9 1-15-3-17-11 9-1 15 3 17 11zM24 25c9 1 15-3 17-11-9-1-15 3-17 11z'],
-    ['light', 'M24 16c-5-3-6-8 0-14 6 6 5 11 0 14z'],
+    ['leaf line', 'M24 47V10'],
+    ['dark', leaf(24, 41, 23, 6.5, -62, -2) + leaf(24, 41, 23, 6.5, 62, 2)],
+    ['tint', leaf(24, 28, 19, 5.6, -52, -2) + leaf(24, 28, 19, 5.6, 52, 2)],
+    [
+      'light',
+      leaf(24, 17, 12, 3.6, -36, -1) + leaf(24, 17, 12, 3.6, 36, 1) + leaf(24, 14, 13, 3.2, 0),
+    ],
+    [
+      'light hair',
+      veins(24, 41, 23, 6.5, -62, -2) +
+        veins(24, 41, 23, 6.5, 62, 2) +
+        veins(24, 28, 19, 5.6, -52, -2) +
+        veins(24, 28, 19, 5.6, 52, 2),
+    ],
+    [
+      'dark hair',
+      veins(24, 14, 13, 3.2, 0) + veins(24, 17, 12, 3.6, -36, -1) + veins(24, 17, 12, 3.6, 36, 1),
+    ],
   ],
   thistle: [
-    ['leaf line', 'M24 46V28'],
-    ['leaf', 'M24 45l-14-4 5-6zM24 41l14-5-6-5z'],
-    ['tint', 'M10 4l7 6 1-9 6 8 6-8 1 9 7-6-4 17H14z'],
-    ['light', 'M18 9l3 11h6l3-11-6 7z'],
-    ['dark', 'M13 19h22c0 8-5 13-11 13s-11-5-11-13z'],
+    ['leaf line', 'M24 47V28'],
+    [
+      'leaf',
+      'M24 46l-4-3-6 1 2-3.5-7-1.5 6-2-3-4 7 2.5 5 6zM24 43l4-3 6 1-2-3.5 7-1.5-6-2 3-4-7 2.5-5 6z',
+    ],
+    ['dark', Array.from({ length: 8 }, (_, n) => leaf(24, 22, 18, 2, (n - 3.5) * 17)).join('')],
+    [
+      'tint',
+      Array.from({ length: 9 }, (_, n) =>
+        leaf(24, 22, 21 - Math.abs(n - 4) * 1.3, 1.7, (n - 4) * 13),
+      ).join(''),
+    ],
+    [
+      'light hair',
+      Array.from(
+        { length: 12 },
+        (_, n) => `M24 21L${away(24, 22, (n - 5.5) * 9.5, 18 - Math.abs(n - 5.5))}`,
+      ).join(''),
+    ],
+    ['leaf', shag(24, 26, 8.5, 6.5, 22, 1.5, 4)],
+    ['stem hair', 'M17 23l3 3-3 3M22 22l3 3-3 3 3 3M28 22l3 3-3 3M31 26l-2 3'],
   ],
   star: [
     ...STEM,
-    ['dark', 'M24 0l5 11 12-1-8 9 6 11-12-3-3 8-3-8-12 3 6-11-8-9 12 1z'],
-    ['tint', 'M24 5l4 9 8-1-6 6 4 7-8-2-2 6-2-6-8 2 4-7-6-6 8 1z'],
-    ['light', dot(24, 18, 3)],
+    ['dark', petals(24, 18, 6, 17.5, 4.2, 30)],
+    ['tint', petals(24, 18, 6, 17.5, 3.8)],
+    ['light hair', Array.from({ length: 6 }, (_, n) => veins(24, 18, 16.5, 3.8, n * 60)).join('')],
+    ['light', petals(24, 18, 6, 6.5, 1.7, 30)],
+    ['gold', disc(24, 18, 2.3) + ring(6, 5, 0.6, 18)],
   ],
   lily: [
     ...STEM,
-    ['dark', 'M24 32C10 30 5 20 5 8c10 2 17 10 19 24zM24 32C38 30 43 20 43 8c-10 2-17 10-19 24z'],
-    ['tint', 'M24 32c-9-9-9-20 0-31 9 11 9 22 0 31z'],
-    ['light', 'M24 28c-3-6-3-12 0-18 3 6 3 12 0 18z'],
+    ['dark', leaf(24, 33, 26, 5.5, -44, -4) + leaf(24, 33, 26, 5.5, 44, 4)],
+    ['tint', leaf(24, 33, 29, 5.6, -21, -2) + leaf(24, 33, 29, 5.6, 21, 2)],
+    ['light', leaf(24, 33, 31, 5.6, 0)],
+    ['dark hair', veins(24, 33, 31, 5.6, 0)],
+    ['light hair', veins(24, 33, 26, 5.5, -44, -4) + veins(24, 33, 26, 5.5, 44, 4)],
+    ['gold fine', 'M22 14q-1-3-2.5-4M26 14q1-3 2.5-4'],
+    ['gold', disc(19.3, 9.5, 0.9) + disc(28.7, 9.5, 0.9)],
   ],
 } satisfies Record<string, Part[]>;
 
@@ -287,9 +365,11 @@ export const plantDrawing = (id: PlantId): Drawing => PLANT_TEXTS[id];
 export const SPROUT: Drawing = {
   tint: '#7fbf6a',
   parts: [
-    ['bark', 'M8 42c4-6 28-6 32 0z'],
-    ['leaf line', 'M24 40V24'],
-    ['dark', 'M24 28C12 29 7 22 8 12c10 1 16 6 16 16z'],
-    ['tint', 'M24 25c0-9 6-14 15-14 1 9-5 15-15 14z'],
+    ['bark', 'M6 44q4-7 18-7t18 7q-18 4-36 0z'],
+    ['wood', 'M13 41l2-1.5 1.5 1.5zM30 42l2-1.5 1.5 1.5zM22 43.5l1.5-1 1 1z'],
+    ['leaf line', 'M24 41q-1-8 0-16'],
+    ['dark', leaf(24, 27, 19, 6, -56, -2)],
+    ['tint', leaf(24, 26, 19, 6, 50, 2)],
+    ['light hair', veins(24, 27, 19, 6, -56, -2) + veins(24, 26, 19, 6, 50, 2)],
   ],
 };

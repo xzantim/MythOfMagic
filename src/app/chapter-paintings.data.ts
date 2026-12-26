@@ -6,6 +6,7 @@ import {
   bottle,
   candle,
   cloud,
+  dabs,
   dice,
   fade,
   fill,
@@ -70,10 +71,54 @@ const night = (seed: number, moonAt: [number, number] | null = [62, 34]): Stroke
   hills(102, 11, seed + 3, '#2c3a62', '#42507c'),
 ];
 
+/** Grass on a round roof of turf, by the middle of its foot, with a few flowers in it. */
+const turf = (x: number, y: number, wide: number, high: number, seed: number): Strokes[] => {
+  const at = (a: number, b: number): [number, number, number] => {
+    const angle = Math.PI * a;
+    const out = 0.25 + 0.7 * Math.sqrt(b);
+    return [
+      x - Math.cos(angle) * wide * out,
+      y - Math.sin(angle) * high * out,
+      -90 + (a - 0.5) * 120,
+    ];
+  };
+  const blades = (colour: string, opacity: number, count: number, n: number) =>
+    dabs(colour, opacity, count, seed + n, (a, b) => {
+      const [atX, atY, lean] = at(a, b);
+      return [atX, atY, 5 + b * 4, 0.7, lean, 0.6];
+    });
+  return [
+    blades('#12281e', 0.4, 170, 1),
+    blades('#a8d88c', 0.3, 130, 2),
+    blades('#dcf0b0', 0.28, 60, 3),
+    dabs('#fff3d6', 0.8, 14, seed + 4, (a, b) => [at(a, b)[0], at(a, b)[1], 1.5, 0.8]),
+  ];
+};
+
 /** A table top close by, for pictures of what lies on it. */
 const tableTop = (y = 112): Strokes[] => [
   fade('#8a5b38', '#3e2519', `M0 ${y}H320V160H0z`),
   fill('#ffe2b0', `M0 ${y}H320v1.4H0z`, 0.5),
+  dabs('#2a1610', 0.2, 40, 3, (a, b) => [
+    a * 320,
+    y + 3 + b * (156 - y),
+    40 + b * 60,
+    0.7 + b * 0.6,
+    (a - 0.5) * 2,
+  ]),
+  dabs('#ffd9a0', 0.08, 30, 5, (a, b) => [
+    b * 320,
+    y + 3 + a * (156 - y),
+    30 + a * 60,
+    0.6 + a * 0.6,
+    (b - 0.5) * 2,
+  ]),
+  line(
+    '#2a1610',
+    0.5,
+    `M58 ${y + 22}q5-3 10 0t-10 0M226 ${y + 35}q6-3 12 0t-12 0M50 ${y + 22}q13-8 26 0t-26 0`,
+    0.45,
+  ),
   line(
     '#3b2317',
     0.9,
@@ -124,9 +169,37 @@ const thistle = (lean: number): Strokes[] =>
     line('#4a7a5a', 2, 'M0 0C-1-10 1-18 0-26'),
     fill('#5a9068', 'M0-4l-13-5 4-1-6-6 9 3-2-5zM0-8l13-6-4-1 6-6-9 3 2-5z'),
     glow('#ff8fd0', 0, -34, 17, 0.6),
-    fill('#e06ab8', 'M-9-46l5 5 1-9 3 7 3-7 1 9 5-5-3 14H-6z'),
-    fill('#ffc4ea', 'M-4-44l2 10h4l2-10-4 6z'),
-    fade('#8a5a9c', '#4a3a68', 'M-7-33H7q0 9-7 9t-7-9z'),
+    fill(
+      '#a83f8c',
+      [-9, -7, -5, -3, -1, 1, 3, 5, 7, 9]
+        .map(
+          (x) =>
+            `M${round(x * 0.4 - 1.2)}-32Q${round(x * 0.9 - 1.4)}-42 ${round(x * 1.25)} ${round(-52 + x * x * 0.1)}Q${round(x * 0.9 + 1.4)}-42 ${round(x * 0.4 + 1.2)}-32z`,
+        )
+        .join(''),
+    ),
+    fill(
+      '#e878c4',
+      [-8, -6, -4, -2, 0, 2, 4, 6, 8]
+        .map(
+          (x) =>
+            `M${round(x * 0.4 - 1)}-32Q${round(x * 0.9 - 1.1)}-41 ${round(x * 1.15)} ${round(-50 + x * x * 0.1)}Q${round(x * 0.9 + 1)}-41 ${round(x * 0.4 + 1)}-32z`,
+        )
+        .join(''),
+    ),
+    line(
+      '#ffd4f0',
+      0.5,
+      'M-7-44Q-4-38-2.500-33M-4.500-47Q-3-39-1.500-33M-1.500-49Q-1-40-.5-33M1.500-49Q1-40 .5-33M4.500-47Q3-39 1.500-33M7-44Q4-38 2.500-33',
+      0.75,
+    ),
+    fade('#7a9c6a', '#3a4a48', 'M-7-33H7q0 9-7 9t-7-9z'),
+    line(
+      '#c4e0a8',
+      0.45,
+      'M-6.500-32l2.700 3 2.600-3 2.400 3 2.600-3 2.500 3M-5-28.500l2.400 2.500 2.600-2.700 2.600 2.700 2.200-2.300',
+      0.5,
+    ),
   );
 
 /** A flower from before the first morning, which turns to watch who goes by. */
@@ -423,12 +496,13 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           fill('#241820', 'M-6 0v-8a6 6 0 0 1 12 0v8z'),
           line('#3a262c', 0.8, 'M-16-10h32M-13-22h26', 0.6),
         ),
-        fade('#4f7a58', '#22392f', 'M66 126C82 74 130 58 168 60s82 22 92 66z'),
+        fade('#5f8a5c', '#22392f', 'M66 126C82 74 130 58 168 60s82 22 92 66z'),
         fill(
           '#8fc48a',
           'M66 126C82 74 130 58 168 60c26 1.5 48 8 65 22-28-16-62-19-92-10-38 11-60 32-75 54z',
           0.35,
         ),
+        turf(163, 126, 88, 62, 3),
         glow('#ffc261', 166, 108, 70, 0.75, 48),
         fill('#5d6675', 'M142 126V98q0-20 24-20t24 20v28h-9V99q0-12-15-12t-15 12v27z'),
         fade('#ffd98a', '#b06a34', 'M151 126V99q0-12 15-12t15 12v27z'),
@@ -499,6 +573,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           'M52 130C66 98 104 86 138 87c18 .5 34 4 47 10-26-8-52-8-78 0-28 8-42 19-55 33z',
           0.3,
         ),
+        turf(136, 130, 78, 40, 5),
         fill('#5d6675', 'M118 130v-20q0-15 17-15t17 15v20h-6v-19q0-9-11-9t-11 9v19z'),
         fade('#5b3b28', '#2a1a16', 'M124 130v-19q0-9 11-9t11 9v19z'),
         // An empty hive, as big as a haystack.
@@ -1793,7 +1868,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
             line(
               '#c4d6ff',
               0.7,
-              hills(y, 5, n * 2.3 + 1, cold)
+              hills(y, 5, n * 2.3 + 1, cold)[0]
                 .d.replace(/^M0 160L/, 'M')
                 .replace(/V160z$/, ''),
               0.55 - n * 0.04,
@@ -1901,6 +1976,44 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
             ),
           );
         })(),
+        ...['#6f5a20', '#ffd56a', '#fff0b0'].map((colour, n) =>
+          dabs(colour, [0.45, 0.6, 0.6][n], [130, 120, 60][n], 31 + n, (a, b) => {
+            const [x, y, r] = (
+              [
+                [108, 38, 26],
+                [142, 20, 28],
+                [184, 16, 29],
+                [216, 38, 24],
+                [164, 34, 24],
+                [84, 52, 14],
+                [238, 54, 13],
+              ] as const
+            )[Math.floor(a * 6.99)];
+            const angle = a * 900;
+            const out = r * Math.sqrt(b);
+            return [
+              x + Math.cos(angle) * out - n * 2,
+              y + Math.sin(angle) * out + 4 - n * 5,
+              5.5 - n,
+              1.8 - n * 0.3,
+              a * 2300,
+            ];
+          }),
+        ),
+        dabs('#1f120c', 0.35, 40, 9, (a, b) => [
+          149 + a * 24,
+          66 + b * 66,
+          10 + b * 12,
+          0.5,
+          86 + a * 8,
+        ]),
+        dabs('#ffd9a0', 0.2, 20, 10, (a, b) => [
+          149 + a * 14,
+          66 + b * 66,
+          8 + b * 12,
+          0.4,
+          88 + a * 6,
+        ]),
         fill(
           '#ffe9a8',
           dot(96, 78, 1.3) +
@@ -2279,6 +2392,14 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         fade('#f0dfc0', '#c9ac80', 'M-8 0v-14H8V0z'),
         line('#7a3230', 1, 'M-8 0L8-14M8 0L-8-14M0-14V0M-8-14H8V0H-8z'),
         fill('#3a2420', 'M-3.5-24h7v5h-7z'),
+        dabs('#3a1418', 0.25, 34, 4, (a, b) => [-25 + a * 50, -3 - b * 15, 4 + b * 6, 0.35, 90]),
+        dabs('#ffb0a0', 0.16, 24, 5, (a, b) => [-25 + a * 50, -3 - b * 15, 4 + b * 6, 0.3, 90]),
+        line(
+          '#2a1512',
+          0.35,
+          'M-27-15.500L-14.500-30H14.500L27-15.500M-25.500-17l1.500 1M-22.500-20.500l1.500 1M-19.500-24l1.500 1M-16.500-27.500l1.500 1M25.500-17l-1.500 1M22.500-20.500l-1.500 1M19.500-24l-1.500 1M16.500-27.500l-1.500 1',
+          0.5,
+        ),
         line('#8f3c34', 0.6, 'M-22 0v-20M-16 0v-24M-12 0v-20M12 0v-20M16 0v-24M22 0v-20', 0.8),
       ),
       fill('#8a6a45', 'M76 84h116l-5 5-7-1-8 5-9-5-12 4-10-4-13 5-10-5-9 4-9-4-8 3-9-3z'),

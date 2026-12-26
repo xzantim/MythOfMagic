@@ -9,9 +9,12 @@ import { GUIDES } from './tips.data';
 import { MasteryService } from './mastery.service';
 import { LEVELS_PER_WISDOM } from './perks.data';
 import { PrestigeService } from './prestige.service';
+import { MomentService } from './moment.service';
+import { MOMENTS } from './moments.data';
 import { TotalsService } from './totals.service';
 import { TutorialService } from './tutorial.service';
 import { GUIDE_IDS, ViewState } from './view-state';
+import { WispService } from './wisp.service';
 
 describe('Tips', () => {
   beforeEach(() => localStorage.clear());
@@ -205,7 +208,7 @@ describe('Tips', () => {
       view.guides[guide].set('off');
       view.showTips(guide);
       await fixture.whenStable();
-      expect(tips.guide()?.id).toBe(guide);
+      expect(tips.guides().map(({ id }) => id)).toContain(guide);
       expect(view.guides[guide]()).toBe('on');
     }
   });
@@ -232,5 +235,78 @@ describe('Tips', () => {
     await fixture.whenStable();
     expect(id()).toBeUndefined();
     expect(view.guides.equipment()).toBe('off');
+  });
+
+  it('should explain wisps, events, the queue and stores when they first matter', async () => {
+    const { fixture, page, view, tips, game, id } = await open();
+    const wisps = TestBed.inject(WispService);
+    view.activeTab.set('Gather');
+    await fixture.whenStable();
+    expect(id()).toBeUndefined();
+    wisps.call();
+    await fixture.whenStable();
+    expect(id()).toBe('basics.wisp');
+    expect(page.querySelector('[data-tour="wandering-wisp"]')).toBeTruthy();
+    game.catchWisp();
+    await fixture.whenStable();
+    expect(view.seenTips()).toContain('basics.wisp');
+    wisps.call();
+    await fixture.whenStable();
+    expect(id()).toBeUndefined(); // one time is enough
+
+    TestBed.inject(MomentService).load({ waiting: MOMENTS[0].id });
+    await fixture.whenStable();
+    expect(id()).toBe('basics.event');
+    expect(page.querySelector('[data-tour="moment"]')).toBeTruthy();
+    game.chooseMoment(0);
+    await fixture.whenStable();
+    expect(id()).toBeUndefined();
+
+    game.toggleTask(game.tasks[0]);
+    game.queue.set([{ taskId: 'gather.log1', loops: 10, untilFull: false }]);
+    view.queueOpen.set(true);
+    await fixture.whenStable();
+    expect(id()).toBe('basics.queue');
+    tips.next();
+    game.toggleTask(game.tasks.find(({ id: task }) => task === 'gather.ore1')!);
+    await fixture.whenStable();
+    expect(id()).toBe('basics.pause');
+    expect(page.querySelector('[data-tour="queue"]')!.textContent).toContain('Carry on');
+    game.startQueue();
+    await fixture.whenStable();
+
+    game.amounts.update((amounts) => ({ ...amounts, log1: game.caps().log1 }));
+    await fixture.whenStable();
+    expect(id()).toBe('basics.stores');
+    expect(tips.text().join()).toContain('any more pine logs. ');
+    expect(tips.text().join()).toContain('make your Timber yard bigger');
+  });
+
+  it('should explain empowering and refining where the player does them', async () => {
+    const { fixture, page, view, tips, game, id, readAll } = await open();
+    view.magicArea.set('upgrades');
+    view.activeTab.set('Magic');
+    game.owned.update((owned) => ({ ...owned, wisp: 9 }));
+    expect(await readAll()).toEqual([]);
+    game.owned.update((owned) => ({ ...owned, wisp: 10 }));
+    await fixture.whenStable();
+    expect(id()).toBe('basics.empower');
+    expect(tips.text()[0]).toContain('You have 10 Wisps');
+    game.amounts.update((amounts) => ({ ...amounts, mana: 900 }));
+    game.empower(game.upgrades[0]);
+    await fixture.whenStable();
+    expect(id()).toBeUndefined();
+
+    view.processingArea.set('refine');
+    view.activeTab.set('Processing');
+    expect(await readAll()).toEqual(['basics.refine']);
+
+    // These come from one guide, which the player can switch off anywhere.
+    TestBed.inject(WispService).call();
+    await fixture.whenStable();
+    [...page.querySelectorAll<HTMLButtonElement>('app-tips button')]
+      .find((each) => each.textContent!.includes('No more of these tips'))!
+      .click();
+    expect(view.guides.basics()).toBe('off');
   });
 });

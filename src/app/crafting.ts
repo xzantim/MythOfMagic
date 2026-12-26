@@ -1,6 +1,7 @@
 import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
+import { AreaService } from './area.service';
 import { Cost } from './cost';
 import { craftingXp, enchantingXp } from './crafting.data';
 import { CraftingService } from './crafting.service';
@@ -30,12 +31,18 @@ export class Crafting {
   /** How often each quality turns up at the player's level: 80 is once in 80 items. */
   protected readonly oneIn = (quality: Quality): number => quality.oneIn / this.crafting.luck();
   protected readonly qualities = QUALITIES;
-  protected readonly areas: { id: CraftingArea; name: string }[] = [
-    { id: 'make', name: 'Make' },
-    { id: 'improve', name: 'Improve' },
-    { id: 'enchant', name: 'Enchant' },
-    { id: 'write', name: 'Write' },
-  ];
+  private readonly later = inject(AreaService);
+  protected readonly areas = computed(() =>
+    this.later.shown<CraftingArea>(
+      [
+        { id: 'make', name: 'Make' },
+        { id: 'improve', name: 'Improve' },
+        { id: 'enchant', name: 'Enchant' },
+        { id: 'write', name: 'Write' },
+      ],
+      this.view.craftingArea(),
+    ),
+  );
 
   protected readonly levelAmounts: { id: LevelAmount; name: string }[] = [
     { id: '1', name: '×1' },

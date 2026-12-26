@@ -1,5 +1,6 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { ActiveTask } from './active-task';
+import { AreaService } from './area.service';
 import { ApprenticeWorker } from './apprentice-worker.service';
 import { ApprenticeService } from './apprentice.service';
 import { Buildings } from './buildings';
@@ -24,6 +25,7 @@ import { Magic } from './magic';
 import { MomentumLine } from './momentum-line';
 import { MomentCard } from './moment-card';
 import { InstallService } from './install.service';
+import { NextSteps } from './next-steps';
 import { Notices } from './notices';
 import { PlaceScene, placeColour } from './place-scene';
 import { PrestigeService } from './prestige.service';
@@ -78,6 +80,7 @@ const LINES_SHOWN = 20;
     LogView,
     Magic,
     MomentumLine,
+    NextSteps,
     Notices,
     MomentCard,
     PlaceScene,
@@ -120,6 +123,7 @@ export class App {
   protected readonly waking = inject(WakingService);
   private readonly divinity = inject(DivinityService);
   private readonly apprentice = inject(ApprenticeService);
+  private readonly areas = inject(AreaService);
   protected readonly festivals = inject(FestivalService);
   protected readonly waiting = inject(WaitingService);
   /** These four are only here so that they work from the start, on every tab. */
@@ -183,7 +187,7 @@ export class App {
 
   /** The tabs that have something new for the player, or something that waits for them. */
   protected isNew(tab: Tab): boolean {
-    if (this.waiting.isOn(tab)) return true;
+    if (this.waiting.isOn(tab) || this.areas.hasNewOn(tab)) return true;
     if (tab === 'Story') {
       const canRead = this.story.hasNew() || this.lore.hasNew() || this.secrets.hasNew();
       const hasEarned =

@@ -50,6 +50,7 @@ export type InventoryGroup = FamilyId | 'rare';
 export type TutorialChoice = 'new' | 'on' | 'off';
 /** The screens that have tips of their own, in tips.data.ts. */
 export const GUIDE_NAMES = {
+  basics: 'The basics',
   equipment: 'Equipment',
   archaeology: 'Archaeology',
   guilds: 'Guilds',
@@ -183,6 +184,8 @@ export class ViewState {
 
   /** The explanations that the player has seen, so that they start folded. See About. */
   readonly seen = this.rememberList('seen');
+  /** The areas that have opened since the player last looked. See AreaService. */
+  readonly newAreas = this.rememberList('newAreas');
 
   /** Which good news pops up on the screen. */
   readonly celebrations = this.remember<CelebrationChoice>('celebrations', ['all', 'big', 'off']);
@@ -211,9 +214,14 @@ export class ViewState {
   );
   /** Whether the tutorial is folded into a small button. */
   readonly tutorialHidden = this.remember('tutorialHidden', [false, true]);
+  /** Whether the tutorial's card is open. Other news waits for that, so that it covers nothing. */
+  readonly inTutorial = computed(() => this.tutorial() === 'on' && !this.tutorialHidden());
+  /** Whether to show the list of what to do after the tutorial. */
+  readonly nextSteps = this.remember<'off' | 'on'>('nextSteps', ['off', 'on']);
 
   /** Whether each screen still shows its tips. */
   readonly guides: Record<GuideId, WritableSignal<GuideChoice>> = {
+    basics: this.remember('guide.basics', ['new', 'on', 'off']),
     archaeology: this.remember('guide.archaeology', ['new', 'on', 'off']),
     equipment: this.remember('guide.equipment', ['new', 'on', 'off']),
     guilds: this.remember('guide.guilds', ['new', 'on', 'off']),
@@ -263,8 +271,16 @@ export class ViewState {
     return value;
   }
 
-  /** Forgets all tips and explanations, for a new game. */
+  /** Forgets all tips and explanations, and goes back to the first area of each tab, for a new game. */
   resetTips(): void {
+    this.nextSteps.set('off');
+    this.newAreas.set([]);
+    this.magicArea.set('actions');
+    this.processingArea.set('process');
+    this.exploreArea.set('dig');
+    this.digArea.set('site');
+    this.equipmentArea.set('equipment');
+    this.craftingArea.set('make');
     this.seen.set([]);
     this.seenTips.set([]);
     for (const id of GUIDE_IDS) this.guides[id].set('new');
@@ -275,6 +291,11 @@ export class ViewState {
     this.seenTips.update((seen) => seen.filter((id) => !id.startsWith(`${guide}.`)));
     this.guides[guide].set('on');
     switch (guide) {
+      case 'basics':
+        // Most of these wait for something to happen, but this one is always there.
+        this.processingArea.set('refine');
+        this.activeTab.set('Processing');
+        break;
       case 'equipment':
         this.equipmentArea.set('equipment');
         this.craftingArea.set('make');

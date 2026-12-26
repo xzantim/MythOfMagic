@@ -63,7 +63,7 @@ import { ViewState } from './view-state';
   `,
   template: `
     @if (isShown()) {
-      <section aria-label="Queue">
+      <section aria-label="Queue" data-tour="queue-open">
         <div class="line" data-tour="queue">
           <button
             type="button"

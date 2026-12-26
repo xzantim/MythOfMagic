@@ -20,7 +20,7 @@
     ></progress>
   }
 </div>
-<app-switch label="Site, blueprints or finds" [options]="areas" [(value)]="view.digArea" />
+<app-switch label="Site, blueprints or finds" [options]="areas()" [(value)]="view.digArea" />
 
 @if (view.digArea() === 'site') {
   <div class="desk">

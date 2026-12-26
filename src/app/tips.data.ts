@@ -18,6 +18,7 @@ import {
   Amounts,
   MAX_IMPROVEMENTS,
   RESOURCE_NAMES,
+  ResourceId,
   RING_FINGERS,
   TASKS,
   listAmounts,
@@ -33,7 +34,11 @@ import { SEALS, SEALS_FOR } from './prestige.data';
 import type { PrestigeService } from './prestige.service';
 import { CANDLE_SECONDS, RITUAL_SECONDS } from './rituals.data';
 import type { StoryService } from './story.service';
+import { STORES, Store, storeOf } from './storage.data';
+import type { StorageService } from './storage.service';
 import type { GuideId, ViewState } from './view-state';
+import type { MomentService } from './moment.service';
+import type { WispService } from './wisp.service';
 
 /** What a tip can look at to decide whether its moment has come, and what it says. */
 export interface TipContext {
@@ -44,9 +49,12 @@ export interface TipContext {
   familiars: FamiliarService;
   guilds: GuildService;
   guildPlanner: GuildPlanner;
+  moments: MomentService;
   perks: PerkService;
   prestige: PrestigeService;
+  storage: StorageService;
   story: StoryService;
+  wisps: WispService;
 }
 
 /**
@@ -84,6 +92,129 @@ export interface Guide {
   isKnown: (now: TipContext) => boolean;
   groups: TipGroup[];
 }
+
+// --- The basics ----------------------------------------------------------------------------------
+
+/** A store counts as nearly full from this share on. */
+const NEARLY_FULL = 0.9;
+
+/** The first store that has hardly any room left for something, and what that is. */
+function fullStore({ game }: TipContext): { store: Store; id: ResourceId } | undefined {
+  const caps = game.caps();
+  for (const resource of game.resources) {
+    const { id } = resource;
+    if (game.amounts()[id] < caps[id] * NEARLY_FULL) continue;
+    return { store: STORES.find((store) => store.id === storeOf(resource))!, id };
+  }
+  return undefined;
+}
+const isQueuePaused = ({ game }: TipContext) => game.queuePaused() && game.queue().length > 0;
+const hasEmpowered = ({ game }: TipContext) => game.deedState().totals.empowered > 0;
+
+/** What matters on every tab, or comes too early for a guide of its own. Each has its own moment. */
+const BASICS: Guide = {
+  id: 'basics',
+  isHere: () => true,
+  isKnown: ({ game }) => {
+    const { caught, empowered, rewritten } = game.deedState().totals;
+    return rewritten > 0 || (empowered > 0 && caught >= 3);
+  },
+  groups: [
+    {
+      isHere: () => true,
+      tips: [
+        {
+          id: 'basics.wisp',
+          title: 'A wandering wisp',
+          text: () => [
+            'Tap this light, and it gives you mana or materials.',
+            'Another one comes every so often. They wait for you, so you don’t have to hurry.',
+          ],
+          target: () => 'wandering-wisp',
+          when: ({ wisps }) => wisps.waiting() > 0,
+          isDone: ({ wisps }) => wisps.waiting() === 0,
+        },
+        {
+          id: 'basics.event',
+          title: 'Something’s happened',
+          text: () => [
+            'Small things happen while you work. Tap here to see what it is, and choose what to do.',
+            'Each choice says what you could get. There’s no hurry: it waits until you have time.',
+          ],
+          target: () => 'moment',
+          when: ({ moments }) => !!moments.waiting(),
+          isDone: ({ moments }) => !moments.waiting(),
+        },
+        {
+          id: 'basics.pause',
+          title: 'Your queue is paused',
+          text: () => [
+            'If you start a task yourself, or tap Stop, the queue pauses. You don’t lose what’s in it. If the task before it wasn’t finished, the rest of it waits there too.',
+            'When you want it to go on, tap Carry on.',
+          ],
+          target: () => 'queue',
+          when: isQueuePaused,
+          isDone: (now) => !isQueuePaused(now),
+        },
+        {
+          id: 'basics.queue',
+          title: 'Change your queue',
+          text: () => [
+            'You can choose how many times to do each task, take one out, or have the whole queue repeat.',
+            'If you choose “until full”, the task ends when its store is full.',
+          ],
+          target: () => 'queue',
+          beside: 'queue-open',
+          when: ({ game, view }) => view.queueOpen() && game.queue().length > 0,
+        },
+        {
+          id: 'basics.stores',
+          title: 'Nearly full',
+          text: (now) => {
+            const { store, id } = fullStore(now)!;
+            return [
+              `You can hardly store any more ${RESOURCE_NAMES[id].toLowerCase()}. Once a store is full, anything more of that is lost.`,
+              `Use some up, or make your ${store.name} bigger under Stores on the Buildings tab.`,
+            ];
+          },
+          target: () => 'inventory',
+          when: (now) => !!fullStore(now),
+          isDone: ({ storage }) => STORES.some(({ id }) => storage.levels()[id] > 0),
+        },
+      ],
+    },
+    {
+      isHere: ({ view }) => view.activeTab() === 'Magic' && view.magicArea() === 'upgrades',
+      tips: [
+        {
+          id: 'basics.empower',
+          title: 'Empower your Wisps',
+          text: ({ game }) => [
+            `You have ${game.owned().wisp} Wisps, so you can pay to empower them. After that, all of them make twice as much.`,
+            'It works for your other upgrades and your buildings too, once you have enough of them.',
+          ],
+          target: () => 'empower.wisp',
+          when: ({ game }) => game.canEmpower(game.upgrades[0]),
+          isDone: hasEmpowered,
+        },
+      ],
+    },
+    {
+      isHere: ({ view }) => view.activeTab() === 'Processing' && view.processingArea() === 'refine',
+      tips: [
+        {
+          id: 'basics.refine',
+          title: 'Refining',
+          text: () => [
+            'Here you turn materials into essence. You need it for enchantments and runes, and you can turn essence from herbs into mana.',
+            'It fails most of the time at first, so don’t be put off. It gets better as your level goes up.',
+          ],
+          target: () => 'area.refine',
+        },
+      ],
+    },
+  ],
+};
 
 // --- Archaeology ---------------------------------------------------------------------------------
 
@@ -936,6 +1067,7 @@ const CHARACTER: Guide = {
 };
 
 export const GUIDES: Guide[] = [
+  BASICS,
   ARCHAEOLOGY,
   EQUIPMENT,
   GUILDS,

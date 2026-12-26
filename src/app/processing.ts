@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { AreaService } from './area.service';
 import { Concentrate } from './concentrate';
 import { Switch } from './switch';
 import { TaskList } from './task-list';
@@ -13,7 +14,7 @@ import { ProcessingArea, ViewState } from './view-state';
       areas
       data-tour="processing-areas"
       label="Process, refine, alchemy, concentrate or runecrafting"
-      [options]="areas"
+      [options]="areas()"
       [(value)]="view.processingArea"
     />
     @if (taskArea(); as area) {
@@ -36,11 +37,17 @@ export class Processing {
     const area = this.view.processingArea();
     return area === 'concentrate' ? null : area;
   });
-  protected readonly areas: { id: ProcessingArea; name: string }[] = [
-    { id: 'process', name: 'Process' },
-    { id: 'refine', name: 'Refine' },
-    { id: 'brew', name: 'Alchemy' },
-    { id: 'concentrate', name: 'Concentrate' },
-    { id: 'carve', name: 'Runecrafting' },
-  ];
+  private readonly later = inject(AreaService);
+  protected readonly areas = computed(() =>
+    this.later.shown<ProcessingArea>(
+      [
+        { id: 'process', name: 'Process' },
+        { id: 'refine', name: 'Refine' },
+        { id: 'brew', name: 'Alchemy' },
+        { id: 'concentrate', name: 'Concentrate' },
+        { id: 'carve', name: 'Runecrafting' },
+      ],
+      this.view.processingArea(),
+    ),
+  );
 }

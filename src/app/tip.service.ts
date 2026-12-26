@@ -5,12 +5,15 @@ import { FamiliarService } from './familiar.service';
 import { GameService } from './game.service';
 import { GuildPlanner } from './guild-planner.service';
 import { GuildService } from './guild.service';
+import { MomentService } from './moment.service';
 import { GUIDES, Guide, Tip, TipContext } from './tips.data';
 import { PerkService } from './perk.service';
 import { PrestigeService } from './prestige.service';
+import { StorageService } from './storage.service';
 import { StoryService } from './story.service';
 import { TutorialService } from './tutorial.service';
 import { ViewState } from './view-state';
+import { WispService } from './wisp.service';
 
 /**
  * Decides which tip the player sees now. A guide starts on the first visit to its screen, and then
@@ -28,20 +31,24 @@ export class TipService {
     familiars: inject(FamiliarService),
     guilds: inject(GuildService),
     guildPlanner: inject(GuildPlanner),
+    moments: inject(MomentService),
     perks: inject(PerkService),
     prestige: inject(PrestigeService),
+    storage: inject(StorageService),
     story: inject(StoryService),
+    wisps: inject(WispService),
   };
 
-  /** The guide of the screen that the player is on. */
-  readonly guide = computed<Guide | null>(
-    () => GUIDES.find(({ isHere }) => isHere(this.view)) ?? null,
-  );
+  /** The guides that have something to say here: the basics, and the one of this screen. */
+  readonly guides = computed<Guide[]>(() => GUIDES.filter(({ isHere }) => isHere(this.view)), {
+    equal: (a, b) => a.length === b.length && a.every((guide, index) => guide === b[index]),
+  });
   /** The tips whose moment is now, the most important first. */
   private readonly fitting = computed<Tip[]>(() => {
-    const guide = this.guide();
-    if (!guide || this.isBusy() || this.view.guides[guide.id]() !== 'on') return [];
-    return guide.groups
+    if (this.isBusy()) return [];
+    return this.guides()
+      .filter(({ id }) => this.view.guides[id]() === 'on')
+      .flatMap(({ groups }) => groups)
       .filter(({ isHere }) => isHere(this.now))
       .flatMap(({ tips }) => tips)
       .filter(
@@ -61,13 +68,17 @@ export class TipService {
     return tip && this.fitting().includes(tip) ? tip : null;
   });
   readonly text = computed(() => this.current()?.text(this.now) ?? []);
+  /** Whether it's about something on every tab, and not about this screen. */
+  readonly isBasic = computed(() => !!this.tip()?.id.startsWith('basics.'));
   readonly target = computed(() => this.current()?.target(this.now) ?? null);
 
   constructor() {
     effect(() => {
-      const guide = this.guide();
-      if (!guide || this.isBusy() || this.view.guides[guide.id]() !== 'new') return;
-      untracked(() => this.view.guides[guide.id].set(guide.isKnown(this.now) ? 'off' : 'on'));
+      if (this.isBusy()) return;
+      for (const { id, isKnown } of this.guides()) {
+        const choice = this.view.guides[id];
+        if (choice() === 'new') untracked(() => choice.set(isKnown(this.now) ? 'off' : 'on'));
+      }
     });
     // A tip stays for as long as it fits, even if a more important one comes up, so that it never
     // changes while somebody is reading it.
@@ -87,9 +98,9 @@ export class TipService {
     if (tip) this.see(tip);
   }
 
-  /** The player doesn't want any more tips on this screen. */
+  /** The player doesn't want any more tips from the guide of this one. */
   stop(): void {
-    const guide = this.guide();
+    const guide = GUIDES.find(({ id }) => this.tip()?.id.startsWith(`${id}.`));
     if (guide) this.view.guides[guide.id].set('off');
   }
 

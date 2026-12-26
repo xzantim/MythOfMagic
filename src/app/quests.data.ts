@@ -77,6 +77,13 @@ export interface Quest extends QuestIdea {
 
 /** How many quests the player can take on at once. */
 export const MOST_QUESTS = 3;
+/** The player's first quest takes about this many minutes, whatever it asks for later. */
+export const FIRST_MINUTES = 2;
+/**
+ * What the board has until the player has finished a quest. These only ask for things that the
+ * tutorial shows, and each is the first story of its person.
+ */
+export const FIRST_QUESTS = ['signpost1', 'harvest1', 'loom1', 'moon1', 'cistern1', 'post1'];
 /** How many wait on the board for the player to choose from. */
 export const OFFERS = 4;
 /** Nobody asks for more than this share of what a store can hold, so that it always fits. */

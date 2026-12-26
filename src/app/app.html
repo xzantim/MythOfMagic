@@ -91,6 +91,11 @@
     </button>
     <div class="panel" data-tour="progress" [class.folded]="!view.panelOpen()">
       <app-waiting-list />
+      @defer (when view.nextSteps() === 'on') {
+        @if (view.nextSteps() === 'on') {
+          <app-next-steps />
+        }
+      }
       <app-story-goal />
       <app-quest-line />
       <app-momentum-line />

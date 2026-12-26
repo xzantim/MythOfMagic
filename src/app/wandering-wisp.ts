@@ -76,6 +76,11 @@ const boxesOf = (selector: string) =>
         transform: translate(2px, -24px) scale(0.96);
       }
     }
+    /* It holds still while a tip points at it. */
+    button[data-tour-now] {
+      border-radius: 50%;
+      animation: none;
+    }
     /* Some people get dizzy from movement and tell their device so. */
     @media (prefers-reduced-motion: reduce) {
       button {
@@ -96,6 +101,7 @@ const boxesOf = (selector: string) =>
     @if (wisps.waiting(); as waiting) {
       <button
         type="button"
+        data-tour="wandering-wisp"
         [style.left.px]="spot().x"
         [style.top.px]="spot().y"
         [attr.aria-label]="'Catch a wandering wisp. Waiting: ' + waiting"

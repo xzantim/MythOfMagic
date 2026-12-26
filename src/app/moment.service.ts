@@ -3,6 +3,7 @@ import { ArchaeologyService } from './archaeology.service';
 import { FamiliarService } from './familiar.service';
 import { SkillId } from './game.data';
 import {
+  AFTER_TUTORIAL_SECONDS,
   FIRST_MOMENT_SECONDS,
   LONGEST_CALM,
   MOMENTS,
@@ -48,6 +49,10 @@ export class MomentService {
   /** Lets some time go by while the player works at a skill with the game open. */
   pass(seconds: number, skill: SkillId): void {
     if (!this.hasRoom()) return;
+    if (this.view.inTutorial()) {
+      this.secondsToNext = Math.max(AFTER_TUTORIAL_SECONDS, this.secondsToNext - seconds);
+      return;
+    }
     this.secondsToNext -= seconds;
     if (this.secondsToNext > 0) return;
     const isOther = ({ id }: Moment) => id !== this.lastId;

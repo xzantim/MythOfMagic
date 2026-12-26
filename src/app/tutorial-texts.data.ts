@@ -1,4 +1,4 @@
-import { EMPOWERMENTS, TASKS } from './game.data';
+import { TASKS } from './game.data';
 import { GIFT_EVERY, MOST_QUESTS } from './quests.data';
 import { FIRST_MANA, MANA_PER_HERB, WISPS } from './tutorial.data';
 import { CIRCLES, GIFTS } from './waking.data';
@@ -7,8 +7,6 @@ export interface TutorialText {
   title: string;
   /** One paragraph each. Short, because the card covers a part of a phone. */
   text: string[];
-  /** Some ideas for what to do next, as a list under the text. */
-  ideas?: string[];
 }
 
 /** Small numbers in words, for the middle of a sentence. */
@@ -114,13 +112,6 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
       'If you don’t have enough mana yet, wait a moment. It comes in faster with every Wisp you buy.',
     ],
   },
-  empower: {
-    title: 'Something to aim for',
-    text: [
-      `Once you have ${EMPOWERMENTS[0].owned} Wisps, you can pay to empower them, and then all of them make twice as much.`,
-      'You don’t have to do that now. It works for your other upgrades and your buildings too, so keep it in mind.',
-    ],
-  },
   planks: {
     title: 'Saw some planks',
     text: [
@@ -140,13 +131,6 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
     text: [
       'The next building needs planks too, so go and chop some more pine.',
       'That takes a minute or two. You can read on while you chop.',
-    ],
-  },
-  stores: {
-    title: 'Room for your materials',
-    text: [
-      'You can only store so much of each thing. Once a store is full, anything more is lost.',
-      'You can make your stores bigger here. There’s no need yet, but come back when your inventory says that something is full.',
     ],
   },
   restBuilding: {
@@ -170,13 +154,6 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
     text: [
       'If you’re not sure what to do, look here. It shows what you need for the next chapter of the story.',
       'Later you’ll also see your quests here, and anything on another tab that’s ready for you. Tap it to go there.',
-    ],
-  },
-  visitors: {
-    title: 'Wandering wisps and small events',
-    text: [
-      'Now and then, a wandering wisp appears somewhere on the screen. Tap it, and it gives you mana or materials.',
-      'There are small events too, where you choose what to do. Wisps and events both wait for you, so you don’t have to hurry.',
     ],
   },
   morePlanks: {
@@ -222,20 +199,6 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
       'The task you started yourself finishes its loop and then lets the queue go first. When the queue is done, it carries on, so you always have something going.',
     ],
   },
-  queueList: {
-    title: 'Change your queue',
-    text: [
-      'Tap the line to open the list. You can choose how many times to do each task, take one out, or have the whole queue repeat.',
-      'If you choose “until full”, the task ends when its store is full. If you run out of materials for a task, the rest of it waits in the queue until you have more.',
-    ],
-  },
-  queuePause: {
-    title: 'If you change your mind',
-    text: [
-      'You can still tap a card to start that task straight away, or tap Stop. The queue then pauses, and you don’t lose what’s in it. If the task before it wasn’t finished, the rest of it waits there too.',
-      'When you want it to go on, tap Carry on in this line.',
-    ],
-  },
   restQueue: {
     title: 'Next: research and quests',
     text: [
@@ -244,7 +207,7 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
     ],
   },
 
-  // Research, quests and crafting.
+  // Research and quests.
   research: {
     title: 'Research',
     text: [
@@ -266,32 +229,11 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
       `For every ${COUNTS[GIFT_EVERY]} quests you finish, you also get a permanent bonus.`,
     ],
   },
-  processing: {
-    title: 'Refine some essence',
-    text: [
-      'Under Refine, you turn materials into essence. You need it for enchantments and runes, and essence from herbs also gives you mana.',
-      'It fails most of the time at first, so don’t be put off. Try it with some herbs.',
-    ],
-  },
-  crafting: {
-    title: 'Make your own equipment',
-    text: [
-      'Everything you wear gives you a bonus, and you make it all yourself. A Pine staff is a good first choice, once you have what it costs.',
-      'Each item you make or enchant also gives you XP in Crafting. With a higher level, items cost less and turn out well more often.',
-    ],
-  },
   ready: {
     title: 'You’re ready',
     text: [
-      'That’s all you need to know for now. Other parts of the game have tips, which appear when you first go there.',
-      'If you’d like some ideas for what to do next:',
-    ],
-    ideas: [
-      `Buy Wisps until you have ${EMPOWERMENTS[0].owned}, and empower them.`,
-      'Build a Copper mine.',
-      'Make a Pine staff on the Equipment tab, for more mana.',
-      'Go on your first dig, on the Explore tab.',
-      `Get your skills to level ${levelOf('gather.log2')}, for better materials.`,
+      'That’s all you need to know for now. The rest has tips, which appear when you first need them. New areas appear on the tabs as you get further, with a dot to show you where.',
+      'When you tap Finish, you get a list here of things to do next.',
     ],
   },
 };

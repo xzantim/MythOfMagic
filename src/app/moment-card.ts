@@ -121,7 +121,7 @@ import { TabIcon } from './tab-icon';
   `,
   template: `
     @if (moments.waiting(); as moment) {
-      <button type="button" class="call" (click)="open(moment)">
+      <button type="button" class="call" data-tour="moment" (click)="open(moment)">
         <app-tab-icon tab="Magic" /> <span class="title">{{ moment.title }}</span>
       </button>
     }

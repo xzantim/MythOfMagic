@@ -115,7 +115,9 @@ type Side = 'above' | 'below' | 'right';
           }
         </div>
         <div class="buttons">
-          <button type="button" class="stop" (click)="tips.stop()">No more tips here</button>
+          <button type="button" class="stop" (click)="tips.stop()">
+            {{ tips.isBasic() ? 'No more of these tips' : 'No more tips here' }}
+          </button>
           <button type="button" class="special" (click)="tips.next()">Got it</button>
         </div>
       </section>

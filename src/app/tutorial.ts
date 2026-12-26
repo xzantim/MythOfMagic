@@ -40,12 +40,6 @@ const LOOK_MS = 200;
       display: grid;
       gap: 0.375rem;
     }
-    ul {
-      display: grid;
-      gap: 0.25rem;
-      margin: 0;
-      padding-left: 1.25rem;
-    }
     .top,
     .buttons {
       display: flex;
@@ -112,8 +106,8 @@ const LOOK_MS = 200;
         </p>
         <p>
           The tutorial shows you how everything works while you play. It has
-          {{ tutorial.parts.length }} short parts, about 15 minutes in all, and you can take a break
-          after each one.
+          {{ tutorial.parts.length }} short parts, about 10 to 15 minutes in all, and you can take a
+          break after each one.
         </p>
         <p>You can also skip it, and start it later from Settings.</p>
         <div class="buttons">
@@ -143,13 +137,6 @@ const LOOK_MS = 200;
           <h2>{{ text().title }}</h2>
           @for (paragraph of text().text; track paragraph) {
             <p>{{ paragraph }}</p>
-          }
-          @if (text().ideas; as ideas) {
-            <ul>
-              @for (idea of ideas; track idea) {
-                <li>{{ idea }}</li>
-              }
-            </ul>
           }
         </div>
         @if (advice?.text) {

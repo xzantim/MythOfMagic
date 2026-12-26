@@ -211,6 +211,11 @@ import { QuietPlaceComponent } from './quiet-place';
       </section>
 
       <h3>People who need help</h3>
+      @if (planner.isFirst()) {
+        <p class="hint">
+          Your first quest is a short one. Once you’ve finished it, people ask for more.
+        </p>
+      }
       <div class="quests" data-tour="quest-offers">
         @for (each of planner.offers(); track each.quest.id) {
           <article>

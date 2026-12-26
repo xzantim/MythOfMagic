@@ -1,5 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { ActionCards } from './action-cards';
+import { AreaService } from './area.service';
 import { GameService } from './game.service';
 import { PotionCards } from './potion-cards';
 import { SpellBook } from './spell-book';
@@ -15,7 +16,7 @@ import { MagicArea, ViewState } from './view-state';
     <app-switch
       areas
       label="Make mana, upgrades, potions or spells"
-      [options]="areas"
+      [options]="areas()"
       [(value)]="view.magicArea"
     />
     @if (view.magicArea() === 'upgrades') {
@@ -45,10 +46,16 @@ import { MagicArea, ViewState } from './view-state';
 export class Magic {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
-  protected readonly areas: { id: MagicArea; name: string }[] = [
-    { id: 'actions', name: 'Make mana' },
-    { id: 'upgrades', name: 'Upgrades' },
-    { id: 'potions', name: 'Potions' },
-    { id: 'spells', name: 'Spells' },
-  ];
+  private readonly later = inject(AreaService);
+  protected readonly areas = computed(() =>
+    this.later.shown<MagicArea>(
+      [
+        { id: 'actions', name: 'Make mana' },
+        { id: 'upgrades', name: 'Upgrades' },
+        { id: 'potions', name: 'Potions' },
+        { id: 'spells', name: 'Spells' },
+      ],
+      this.view.magicArea(),
+    ),
+  );
 }

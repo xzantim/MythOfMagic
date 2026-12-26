@@ -33,6 +33,8 @@ export interface Moment {
 
 /** The first one comes soon, so that a new player knows about them. */
 export const FIRST_MOMENT_SECONDS = 3 * 60;
+/** While the tutorial is open, nothing happens. The next thing comes at least this long after it. */
+export const AFTER_TUTORIAL_SECONDS = 60;
 /** The next one comes after a time between these two. Only time with the game open counts. */
 export const SHORTEST_CALM = 4 * 60;
 export const LONGEST_CALM = 8 * 60;

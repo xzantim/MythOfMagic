@@ -208,13 +208,13 @@ const wakeflower = (): Strokes[] => [
   fill('#7fae94', 'M0-5q-10 0-12-7 9-1 12 7zM0-9q9 0 11-7-8-1-11 7z'),
   glow('#fff3d0', 0, -29, 16, 0.7),
   fill(
-    '#fff6e6',
+    '#ffc09a',
     [0, 1, 2, 3, 4, 5]
       .map((n) => dot(round(7 * Math.cos(n * 1.047)), round(-29 + 7 * Math.sin(n * 1.047)), 4))
       .join(''),
   ),
-  fill('#ffc4a8', dot(0, -29, 4.6)),
-  fill('#7a3f4a', dot(0, -29, 2)),
+  fill('#ffe6c8', dot(0, -29, 4.6)),
+  fill('#c9683a', dot(0, -29, 2)),
 ];
 
 const hen = (): Strokes[] => [
@@ -778,7 +778,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
       [
         room(null),
         glow('#ffc977', 150, 84, 170, 0.5, 90),
-        // Two hundred bottles, and the plates that had to move.
+        // Two hundred bottles, where the plates used to be.
         [44, 78, 112].flatMap((y, row) => {
           const roll = dice(row + 31);
           const colours = [
@@ -814,17 +814,6 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         put(96, 148, 1.8, bottle('#7a9cf0')),
         fill('#fff0cc', 'M91 138h10v6H91z'),
         line('#8a5a30', 0.6, 'M93 140h6M93 142h4'),
-        // The plates.
-        put(
-          38,
-          148,
-          1,
-          [0, 1, 2, 3, 4].map((n) => [
-            fill('#b9c3cf', oval(0, -n * 3.2, 22, 4)),
-            fill('#e6ebf0', oval(0, -n * 3.2 - 1, 22, 4)),
-            line('#7fa0c9', 0.6, oval(0, -n * 3.2 - 1, 15, 2.5)),
-          ]),
-        ),
         glow('#ffd98a', 146, 128, 44, 0.8),
         put(
           154,
@@ -1092,21 +1081,21 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
   'The Unwriter': () =>
     paint(
       [
-        sky('#05070f', '#141c33'),
-        ...[...stars(22, 3, 60)],
-        hills(108, 9, 4, '#0c1322', '#121b2e'),
-        firs(170, 320, 122, 44, '#080d18', 12),
-        firs(0, 60, 118, 30, '#0a101d', 5),
-        fade('#28261f', '#0b0d12', 'M0 124Q160 116 320 126V160H0z'),
-        // The light only goes so far.
-        glow('#ffc261', 108, 104, 108, 0.75, 72),
-        glow('#ffd98a', 108, 140, 100, 0.35, 16),
-        put(74, 140, 1.25, lampPost()),
-        put(128, 142, 1.35, maker({ arms: 'out' })),
-        put(156, 112, 1.2, smallBook()),
-        glow('#04070d', 222, 90, 74, 0.8, 74),
-        put(216, 146, 1.85, unwriter(true)),
-        grass(0, 320, 159, 9, '#06090f', 7),
+        room(null, '#33262a'),
+        // The lamps burn low, so the light only goes so far.
+        glow('#04070d', 160, 60, 260, 0.75, 110),
+        glow('#ffc261', 96, 112, 108, 0.7, 72),
+        put(60, 132, 2.1, table(40)),
+        put(44, 80, 1.5, lantern('#e0903c')),
+        put(120, 21, 1, line('#171d27', 1, 'M0 0v18')),
+        put(120, 50, 1.2, lantern('#e0903c')),
+        put(270, 21, 1, line('#171d27', 1, 'M0 0v12')),
+        put(270, 44, 1.2, lantern('#c9742c')),
+        put(128, 148, 1.35, maker({ arms: 'out' })),
+        put(156, 118, 1.2, smallBook()),
+        glow('#04070d', 214, 94, 74, 0.7, 74),
+        // Someone is standing close behind, with a knife.
+        put(206, 152, 1.85, unwriter(true)),
       ],
       wisp(100, 78, 16),
     ),
@@ -1129,8 +1118,6 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         put(92, 113, 0.92, fire()),
         // The two circles are in the floor already.
         rings(206, 142, 60, 2, '#ffb95c'),
-        put(60, 26, 1, bottle('#7fbf6a')),
-        put(120, 26, 1.1, lantern()),
         // Somebody moves up to make room.
         put(
           44,
@@ -1452,14 +1439,14 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         fade('#6b4930', '#2b1b16', 'M0 108H320V160H0z'),
         line('#1c1010', 0.9, 'M0 122H320M0 140H320', 0.5),
         glow('#ffc977', 150, 134, 150, 0.6, 40),
-        // Spoons, lamps, seals, and the comb with a red hair.
+        // Horn spoons, lamps, seals, and the comb with a red hair.
         [52, 66, 80].map((x) =>
           put(
             x,
             142,
             1.15,
-            fill('#c4cfd8', oval(0, -14, 3.5, 5)),
-            fill('#8d9aa6', 'M-1-9h2V6h-2z'),
+            fill('#d9a860', oval(0, -14, 3.5, 5)),
+            fill('#8f6232', 'M-1-9h2V6h-2z'),
           ),
         ),
         [100, 122].map((x, index) =>
@@ -1508,7 +1495,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           238,
           112,
           1.15,
-          tilt(-50, fill('#dce6ee', oval(0, -14, 3.5, 5)), fill('#9aa7b3', 'M-1-9h2V6h-2z')),
+          tilt(-50, fill('#e8bd78', oval(0, -14, 3.5, 5)), fill('#a87640', 'M-1-9h2V6h-2z')),
         ),
         put(20, 153, 1.3, maker({ pose: 'kneel' })),
       ],
@@ -1559,19 +1546,9 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         ].map(([x, y]) => glow('#ffb95c', x, y, 30, 0.45, 7)),
         glow('#ffb95c', 160, 118, 74, 0.8, 60),
         glow('#ffd98a', 160, 146, 66, 0.55, 12),
-        put(160, 146, 1.55, maker({ shine: 0.45 })),
-        // A real one comes along.
-        put(
-          196,
-          150,
-          1,
-          fill(
-            '#0c1018',
-            'M-10-8C-10-13 2-13 5-10L6-17l3 3h3l3-3 1 7c0 4-3 6-6 6v4H8v-4H-4v4h-2.5v-5C-9-4-10-6-10-8z',
-          ),
-          line('#0c1018', 2, 'M-9-8c-7-2-6-10-3-13'),
-          fill('#ffd98a', dot(9, -10.5, 0.8) + dot(12.5, -10.5, 0.8)),
-        ),
+        put(146, 146, 1.55, maker({ shine: 0.45 })),
+        // Hester, who sat up as well, is on her way home.
+        put(188, 147, -1.4, person(LOOKS.oldWoman, { arm: 'M4-26q7 0 10-3' })),
       ],
       wisp(130, 86, 16),
       wisp(190, 78, 14),
@@ -1754,10 +1731,12 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         160,
         148,
         1,
-        fade('#b9824a', '#6b4524', 'M-16-14h32V0h-32z'),
-        line('#53341b', 0.8, 'M-16-7h32'),
+        fade('#b9824a', '#6b4524', 'M-11-20H11Q17-10 11 0H-11Q-17-10-11-20z'),
+        fill('#d9a868', oval(0, -20, 11, 2.2)),
+        line('#53341b', 0.8, 'M-5-18.2Q-8-9-5 0M5-18.2Q8-9 5 0', 0.7),
+        line('#4b525c', 1.6, 'M-13-15.4Q0-12.4 13-15.4M-13-4.5Q0-1.5 13-4.5'),
       ),
-      put(160, 134, 1.05, person(LOOKS.child, { arm: 'M4-27q8-3 10-11' })),
+      put(160, 129, 1.05, person(LOOKS.child, { arm: 'M4-27q8-3 10-11' })),
       put(200, 152, 1.35, person(LOOKS.oldWoman, { arm: 'M-4-27q-8-2-10-9' })),
       put(118, 154, 1.3, maker({ back: true })),
       put(88, 156, 1.25, person(LOOKS.farmer)),
@@ -1938,12 +1917,12 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           line('#fff0c0', 0.8, oval(166, 48, r * 1.7, r), 0.16 + n * 0.07),
         ),
         fade(
-          '#8a5f3c',
-          '#3a2519',
+          '#8a6fb4',
+          '#2f2446',
           'M146 138C152 116 150 96 146 74 138 62 122 58 108 44l5-3c14 10 26 14 36 20L148 26h6l6 32c8-14 12-26 24-38l5 3c-8 14-14 28-18 40 12-8 24-10 36-20l3 4c-12 12-26 18-36 28-2 22 0 42 8 65z',
         ),
         fill('#ffdf9a', 'M150 136c4-20 4-42 0-62l3-2c4 20 5 44 1 66z', 0.4),
-        line('#3a2519', 1, 'M160 132c2-18 2-36-1-54M168 130c0-16-1-30 0-46', 0.6),
+        line('#2f2446', 1, 'M160 132c2-18 2-36-1-54M168 130c0-16-1-30 0-46', 0.6),
         (() => {
           const roll = dice(27);
           const boughs = [
@@ -1956,7 +1935,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
             [238, 54, 12],
           ];
           // Every bough is a heap of small clouds of leaves, and each layer is nearer to the light.
-          return ['#5f5324', '#927a2e', '#c9983c', '#eec25a', '#ffe08a'].map((colour, n) =>
+          return ['#3a2c66', '#5c479a', '#7f66c4', '#a68ee6', '#d3c2ff'].map((colour, n) =>
             fill(
               colour,
               boughs
@@ -1976,7 +1955,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
             ),
           );
         })(),
-        ...['#6f5a20', '#ffd56a', '#fff0b0'].map((colour, n) =>
+        ...['#443474', '#b9a2f2', '#e9deff'].map((colour, n) =>
           dabs(colour, [0.45, 0.6, 0.6][n], [130, 120, 60][n], 31 + n, (a, b) => {
             const [x, y, r] = (
               [
@@ -2192,7 +2171,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
             x,
             y,
             size,
-            fill('#6b4a2c', 'M-10 0v-34q0-10 10-10t10 10V0H7v-33q0-7-7-7t-7 7V0z'),
+            fill('#6a559c', 'M-10 0v-34q0-10 10-10t10 10V0H7v-33q0-7-7-7t-7 7V0z'),
             fade(
               [
                 '#4f6a9c',
@@ -2579,16 +2558,16 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           );
         })(),
         // The firstwood, which has one ring, and a primordium.
-        put(74, 134, 1.15, tree('#d9e6c4', '#fffdf0', '#a88f74')),
+        put(74, 134, 1.15, tree('#c99a48', '#f7dc9c', '#b08a4e')),
         glow('#fffbe0', 74, 88, 54, 0.6),
         put(
           272,
           146,
           1.5,
           fill('#000', oval(0, 1, 16, 3), 0.25),
-          fade('#f4d9ff', '#7a5fb0', 'M-14 0l-3-10 7-12 11-4 11 7 4 12-4 7z'),
+          fade('#ffd9b8', '#c25f34', 'M-14 0l-3-10 7-12 11-4 11 7 4 12-4 7z'),
           fill('#fff', 'M-17-10l7-12 4 11-6 11h-2zM1-26l11 7-9 6z', 0.45),
-          glow('#e6c4ff', 0, -12, 30, 0.7),
+          glow('#ffc49a', 0, -12, 30, 0.7),
         ),
         put(168, 146, 1.4, maker({ shine: 0.6, arms: 'out' })),
         [
@@ -2637,8 +2616,8 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           [226, 135, 0.92, LOOKS.smith, 'bar'],
           [194, 132, 0.98, LOOKS.sister, 'basket'],
           [162, 126, 1.02, LOOKS.farmer, 'log'],
-          [130, 114, 1.06, LOOKS.oldWoman, 'basket'],
-          [98, 100, 0.95, LOOKS.child, 'cloth'],
+          [130, 114, 0.95, LOOKS.child, 'cloth'],
+          [98, 100, 1.06, LOOKS.oldWoman, 'basket'],
         ].map(([x, y, size, look, load]) =>
           put(
             x as number,
@@ -2685,45 +2664,48 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         hills(100, 9, 7, '#4a4a80', '#8a6a8c'),
         hills(114, 6, 3, '#36406a', '#54507a'),
         fade('#3f5450', '#141d24', 'M0 126Q100 104 200 122T320 128V160H0z'),
-        // The world's best jumble sale.
         rings(84, 134, 74, 3),
-        [
-          [44, 132, '#c9574a'],
-          [58, 128, '#5f8fd0'],
-          [120, 131, '#e0a840'],
-        ].map(([x, y, colour]) =>
-          put(
-            x as number,
-            y as number,
-            1,
-            fill('#000', oval(0, 1, 12, 2), 0.3),
-            fade(colour as string, '#4a2f3a', 'M-10 0v-15h20V0z'),
-            fill('#fff0c4', 'M-1.5-15h3V0h-3zM-10-9h20v2.5h-20z', 0.8),
-          ),
-        ),
+        // The nine gifts, and the first of them is the cloth that the others stand on.
+        fade('#c98a9a', '#6f4460', 'M18 136Q84 116 150 136 130 153 84 154 38 153 18 136z', 0.9),
+        line('#ffe2c4', 0.8, 'M24 136Q84 120 144 136 126 150 84 151 42 150 24 136z', 0.6),
+        // A door with no house.
         put(
           84,
           130,
           1.3,
-          fade('#8a5b38', '#53341b', 'M-14 0v-14h28V0z'),
-          fade('#a87440', '#6b4524', 'M-15-13q0-9 15-9t15 9z'),
-          fill('#ffd98a', 'M-3-15h6v7h-6z'),
+          fill('#000', oval(0, 0, 14, 2), 0.3),
+          fade('#a87440', '#5b3a25', 'M-10 0v-30q0-8 10-8t10 8V0z'),
+          fade('#7a4f6a', '#4a2f4a', 'M-7 0v-29q0-6 7-6t7 6V0z'),
+          line('#33203a', 0.7, 'M-2.4 0v-34M2.4 0v-34', 0.6),
+          fill('#ffd98a', dot(4.6, -16, 1.2)),
         ),
-        put(100, 128, 0.9, lantern()),
-        put(30, 138, 0.9, lantern()),
-        put(136, 138, 0.9, lantern()),
-        put(66, 122, 1.1, bottle('#a878d8')),
+        // A lamp with no wick.
+        put(116, 130, 2.4, lantern()),
+        // A fire that isn’t lit.
         put(
-          108,
-          143,
+          50,
+          132,
           1.2,
-          fade('#d98a6a', '#9c4f42', 'M-13-7h24v7h-24z'),
-          fill('#f2b79a', oval(11, -3.5, 2.2, 3.5)),
+          fill('#000', oval(0, 0, 14, 2), 0.3),
+          line('#5b3a25', 3, 'M-11 0L3-22M11 0L-3-22M-5 0L1-24M5 0L-1-24'),
+          line('#a87440', 1.2, 'M-11.6-1L2-22M10.4-1L-3-22M-5.5-1L.5-24'),
         ),
-        put(60, 146, 1.2, fade('#e6d2a6', '#a88a5a', 'M-12 0l3-7H9l3 7z')),
-        line('#c98a4c', 2, 'M74 116L70 86M96 114l8-28'),
-        fill('#e9b64c', dot(70, 84, 3)),
-        fill('#bfe3ff', dot(105, 84, 3)),
+        // A meal for a stranger.
+        fill('#eef2f6', oval(36, 141, 8, 2.4)),
+        fill('#c98a4c', oval(36, 140, 4.5, 1.8)),
+        put(48, 144, 1, fill('#cfe6f2', 'M-2.5-8h5l-.8 5h-3.4zM-.5-3h1v3h-1zM-2 0h4v.8h-4z', 0.9)),
+        // A step up, with a word cut into it.
+        put(
+          84,
+          148,
+          1,
+          fade('#b9c0cc', '#6b7488', 'M-14 0v-5l3-3h22l3 3v5z'),
+          line('#3a4258', 0.7, 'M-7-1v-3l2 1.5M0-1v-3M-1.5-3.5h3M6-1l1.5-3L9-1'),
+        ),
+        // All that ever grew, stood, and lay still.
+        put(112, 146, 1.2, bottle('#7fbf6a')),
+        put(122, 144, 1.2, bottle('#e0a838')),
+        put(132, 141, 1.2, bottle('#a9c8ff')),
         // Three on the wall.
         fade('#5a5f78', '#2a3044', 'M186 126H320V152H186z'),
         line(
@@ -2938,15 +2920,6 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         sky('#2f3f7c', '#f0a88a'),
         stars(20, 26, 40),
         glow('#ffd0a0', 60, 98, 180, 0.7, 50),
-        // One of the times that you said so with a rainbow.
-        ['#e0705a', '#eda24e', '#f2d86a', '#86c07a', '#6a9ce0', '#9a7ed0'].map((colour, n) =>
-          line(
-            colour,
-            3.6,
-            `M${34 + n * 3.6} 130A${126 - n * 3.6} ${106 - n * 3.6} 0 0 1 ${286 - n * 3.6} 130`,
-            0.5,
-          ),
-        ),
         hills(104, 9, 6, '#5f5a88', '#94748c'),
         hills(116, 7, 3, '#4a5070', '#5f5c74'),
         fade('#455a50', '#18232a', 'M0 126Q160 114 320 126V160H0z'),
@@ -2954,7 +2927,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         put(286, 131, 1.45, house('#8a6a68', '#54405a')),
         put(74, 124, 0.95, house('#7a6068', '#4a3a54')),
         put(250, 124, 0.95, house('#7a6068', '#4a3a54')),
-        // The two of them, each with a book, and the chair.
+        // The two of them, each with a book.
         glow('#ffc977', 160, 122, 90, 0.8, 50),
         put(160, 146, 1.35, table(66)),
         put(160, 111, 0.95, lantern()),
@@ -2964,7 +2937,6 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         put(214, 148, -1.35, person(LOOKS.farmer, { arm: 'M4-27q9-3 12-10' })),
         put(80, 152, 1.2, person(LOOKS.smith)),
         put(242, 152, -1.2, person(LOOKS.oldWoman, { arm: 'M4-26q6 3 9 1' })),
-        put(160, 158, 1, line('#a87440', 2.2, 'M-14 0l16-9M-4 1l12-3M14-1l-4-12M6-6l12-4')),
         grass(0, 320, 160, 7, '#101a1e', 8),
       ],
       wisp(122, 84, 14),

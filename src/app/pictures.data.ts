@@ -1,7 +1,7 @@
 import { AncientLineId, DeviceId } from './archaeology.data';
 import { FAMILIAR_DRAWINGS, FAMILIAR_TINTS } from './familiar-pictures.data';
 import { FamiliarId } from './familiars.data';
-import { BonusId, ItemId, MagicId, ResourceId, UpgradeId } from './game.data';
+import { BonusId, ItemId, MagicId, ResourceId, RuneId, UpgradeId } from './game.data';
 import { Effects } from './paths.data';
 import type { LaterShape } from './later-pictures.data';
 import type { Finish } from './picture-paint';
@@ -26,7 +26,11 @@ export type PictureId =
   | AncientLineId
   | DeviceId
   | RitualId
-  | FamiliarId;
+  | FamiliarId
+  | PersonSign;
+
+/** Pictures that only the people who have quests use. */
+type PersonSign = 'pot' | 'goose' | 'dial';
 
 /** The colours that a part of a drawing can have. picture.ts says what each one looks like. */
 export type Paint =
@@ -51,10 +55,10 @@ export type Paint =
   | 'haze';
 
 /** One shape: its paint, and its outline in the language of SVG paths. */
-export type Part = [Paint, string];
+export type Part = [Paint, string, number?];
 
 /** A flat stone from the river, for a rune to be cut into. */
-const RUNE_STONE: Part[] = [
+export const RUNE_STONE: Part[] = [
   ['iron', 'M9 15C13 2 34 1 40 13c4 9 4 19 0 26-7 9-25 9-31 0-3-7-3-16 0-24z'],
   ['steel', 'M9 13C14 1 33 0 38 11c4 9 4 17 0 24-7 9-23 9-29 0-3-7-3-15 0-22z'],
   ['night fine', 'M36 10l-3 3 1 4M10 30l4 1 2 4M13 9l3 1'],
@@ -76,13 +80,23 @@ const DRAWINGS = {
     ['light', 'M24 19l2 6.5 6.5 2-6.5 2L24 36l-2-6.5-6.5-2 6.5-2z'],
     ['shine', 'M21 13c-5 6-8 9-8.5 14 3-4 7-8 8.5-14z' + disc(30, 38, 1.2) + disc(33.5, 34.5, 0.7)],
   ],
+  // Pieces of a glazed pot, with some light left in them.
   shards: [
     ['haze', disc(24, 26, 23)],
-    ...crystal(36, 43, 9, 25, 5),
-    ...crystal(11, 43, 9, 22, -5),
-    ...crystal(24, 45, 13, 43, 1),
-    ...crystal(17, 46, 7, 17, -2),
-    ...crystal(32, 46, 6, 13, 2),
+    ['bark', 'M7 8L25 2l6 11-5 4 3 9-15 5-3-9-5-3z'],
+    ['tint', 'M9 9l15.5-5L29 13l-5 3.5L26.5 25l-11 3.5-2.5-8-5-3z'],
+    ['gold line', 'M10.5 14l16-4.5'],
+    ['light fine', 'M13.5 18.5q3-3 6-1t5.5-1.5M16 24q3-2.5 7.5-1'],
+    ['bark', 'M31 21l12-4 3 14-8 5-9-6z'],
+    ['tint', 'M32.5 22.5l9.5-3 2 10.5-6 4-6.5-5z'],
+    ['gold line', 'M33 26l10-2.5'],
+    ['bark', 'M4 33l12-1 6 8-4 6-12-1-4-6z'],
+    ['tint', 'M5.5 34.5l9.5-1 4.5 6.5-3 4-9.5-1-3-4z'],
+    ['light fine', 'M7 38q3-2 5 0t4.5 0'],
+    ['bark', 'M27 36l9 3 2 6-11 1-4-5z'],
+    ['tint', 'M28 38l6.5 2 1.5 3.5-8 1-3-3.5z'],
+    ['shine', 'M10.5 10.5l6-2-5 5zM34 23.5l3-1-2.5 3z'],
+    ['light', petals(40, 8, 4, 5, 1.2) + petals(5, 24, 4, 3.5, 0.9)],
   ],
   feyDew: [
     ['leaf line', 'M7 45C8 29 16 15 30 9'],
@@ -143,21 +157,25 @@ const DRAWINGS = {
     ['dark line', 'M23 46C25 34 23 22 26 10'],
     [
       'dark',
-      leaf(24, 38, 18, 5.5, 68, -2) + leaf(24, 27, 17, 5, 62, -2) + leaf(25, 17, 14, 4, 52, -1),
+      leaf(24, 38, 18, 5.5, 68, -2) +
+        leaf(24, 27, 17, 5, 62, -2) +
+        leaf(25, 18, 14, 4, 56, -1) +
+        leaf(26, 12, 9, 2.6, 46, -1),
     ],
     [
       'tint',
       leaf(24, 40, 19, 6, -66, 2) +
         leaf(24, 30, 18, 5.5, -58, 2) +
-        leaf(25, 20, 15, 4.5, -46, 1) +
-        leaf(26, 13, 12, 4, 6),
+        leaf(25, 20, 14, 4, -52, 1) +
+        leaf(26, 14, 10, 3, -42, 1) +
+        leaf(26, 11, 11, 3.4, 4),
     ],
     [
       'light fine',
       veins(24, 40, 19, 6, -66, 2) +
         veins(24, 30, 18, 5.5, -58, 2) +
-        veins(25, 20, 15, 4.5, -46, 1) +
-        veins(26, 13, 12, 4, 6) +
+        veins(25, 20, 14, 4, -52, 1) +
+        veins(26, 11, 11, 3.4, 4) +
         veins(24, 38, 18, 5.5, 68, -2) +
         veins(24, 27, 17, 5, 62, -2),
     ],
@@ -441,7 +459,8 @@ const DRAWINGS = {
   ],
 
   // What refining, alchemy and runecrafting make.
-  essence: [
+  // The fire of refining, for the skill and its bonuses.
+  flame: [
     ['haze', disc(24, 29, 22)],
     [
       'dark',
@@ -461,6 +480,34 @@ const DRAWINGS = {
         disc(33, 5, 0.8) +
         disc(13, 8, 0.7),
     ],
+  ],
+
+  // A jar with a small flame in it.
+  essence: [
+    ['haze', disc(24, 28, 22)],
+    ['steel', 'M17 9h14v5c6 3 9 8 9 15 0 10-4 16-9 16H17c-5 0-9-6-9-16 0-7 3-12 9-15z'],
+    [
+      'night',
+      'M18.5 10h11v5c5.5 3 8.5 7.5 8.5 14 0 9-3.5 14-7.5 14h-13c-4 0-7.5-5-7.5-14 0-6.5 3-11 8.5-14z',
+    ],
+    ['haze', disc(24, 31, 14)],
+    [
+      'dark',
+      'M24 42c-7.5 0-11-5-10-10.5.6-3.5 3.6-5 3.6-9 3 1.2 4.3 3.5 4.3 6 2.5-2.5 3.5-5.5 2.5-10C31.5 22 35 27 34.3 33c-.6 5.5-4 9-10.3 9z',
+    ],
+    [
+      'tint',
+      'M24 41.5c-5.5 0-8-4-6.8-8.3.7-2.4 3-3.6 3-6.6 2.5 1.2 3 3 3 5.4 2.5-2.4 3-5.4 2.5-9 4 3.6 6 6.6 5.3 10.8-.6 4.8-3 7.7-7 7.7z',
+    ],
+    [
+      'light',
+      'M24 41c-3.5 0-5-2.5-3.6-5 .7-1.8 2.4-2.4 3-4.8 1.2 1.2 1.8 2.4 1.8 3.6 1.2-.6 1.8-1.8 1.8-3.6 1.8 1.8 2.4 3.6 1.8 5.4-.6 3-2.3 4.4-4.8 4.4z',
+    ],
+    ['light', disc(14, 24, 0.9) + disc(33, 21, 1) + disc(19, 18, 0.7)],
+    ['bark', 'M17.5 3.5h13l-1 6h-11z'],
+    ['wood', 'M17.5 3.5h13v2.5h-13z'],
+    ['gold', 'M16 8.5h16v3H16z'],
+    ['shine', 'M12.5 23c1-4 3-6 5.5-7.5-2 4-3 7.5-3 14.5 0 4 .5 7 1.5 9.5-3.5-3-5-10-4-16.5z'],
   ],
   tonic: [
     ['haze', disc(24, 31, 19)],
@@ -513,24 +560,12 @@ const DRAWINGS = {
     ['dark', 'M24 0c4 1 5 3 5 5s-2 3-5 3-5-1-5-3 1-4 5-5z'],
     ['shine', 'M16 28c0-3 1-5 3-7v18l-2 2zM21.5 2.5c-1 .5-1.5 1.5-1.5 2.5l1.5-.5z'],
   ],
-  plantRune: [
-    ...RUNE_STONE,
-    ['night line', 'M23 38c1-10 0-18 2-28M24 21l8-7M23 29l-8-7'],
-    ['tint line', 'M23 37.5c1-10 0-18 2-28M24 20.5l8-7M23 28.5l-8-7'],
-    ['light fine', 'M23 37c1-10 0-18 2-28M24 20l8-7M23 28l-8-7'],
-    ['leaf', leaf(9, 41, 11, 3, 28) + leaf(9, 41, 9, 2.5, 72)],
-  ],
-  woodRune: [
+  // The runes themselves have their own signs, in rune-signs.data.ts.
+  rune: [
     ...RUNE_STONE,
     ['night line', 'M19 38V11l11 6-11 8 11 12'],
     ['tint line', 'M19 37.5v-27l11 6-11 8 11 12'],
     ['light fine', 'M19 37V10l11 6-11 8 11 12'],
-  ],
-  metalRune: [
-    ...RUNE_STONE,
-    ['night line', 'M17 13l14 24M31 13L17 37M24 9v30'],
-    ['tint line', 'M17 12.5l14 24M31 12.5l-14 24M24 8.5v30'],
-    ['light fine', 'M17 12l14 24M31 12L17 36M24 8v30'],
   ],
 
   // Magic, from the smallest light to the largest.
@@ -574,36 +609,6 @@ const DRAWINGS = {
   ],
 
   // Buildings.
-  garden: [
-    [
-      'leaf',
-      leaf(12, 33, 13, 4, -30) +
-        leaf(12, 33, 13, 4, 30) +
-        leaf(24, 33, 14, 4, -35) +
-        leaf(24, 33, 14, 4, 35) +
-        leaf(36, 33, 13, 4, -30) +
-        leaf(36, 33, 13, 4, 30),
-    ],
-    ['leaf line', 'M12 33V20M24 33V13M36 33V20'],
-    [
-      'dark',
-      petals(12, 16, 7, 8, 2.6, 20) +
-        petals(36, 16, 7, 8, 2.6, 10) +
-        petals(24, 10, 8, 9.5, 2.8, 20),
-    ],
-    [
-      'tint',
-      petals(12, 16, 7, 7, 2.3, -6) +
-        petals(36, 16, 7, 7, 2.3, -16) +
-        petals(24, 10, 8, 8.5, 2.5, -3),
-    ],
-    ['gold', disc(12, 16, 2.2) + disc(36, 16, 2.2) + disc(24, 10, 2.7)],
-    ['bark', shag(24, 33.5, 20, 2.5, 30, 1, 2)],
-    ['wood', 'M2 34h44v5H2zM5 39h38l-1.5 6h-35z'],
-    ['bark fine', 'M2 39h44M4 36.5q9 1 18 0t20 0M16 39v6M32 39v6'],
-    ['iron', disc(5, 36.5, 0.8) + disc(43, 36.5, 0.8)],
-    ['leaf', leaf(8, 34, 9, 2.5, 200) + leaf(8, 34, 7, 2, 160) + leaf(41, 34, 8, 2.2, 170)],
-  ],
   camp: [
     ['haze', disc(20, 34, 18)],
     ['bark', 'M1 41c10-2 36-2 46 0v3c-10 2-36 2-46 0z'],
@@ -1122,7 +1127,7 @@ const DRAWINGS = {
     ['bark', 'M9 39h30l2 7H7z'],
     ['wood fine', 'M10 41.5q14 1.5 28 0M9 44q15 1.5 30 0'],
     ['iron', 'M1 15c4 1 8 0 11-1h32c0 7-6 11-13 11.5l2 8.5 6 2v4H10v-4l6-2 1-8.5C9 25 3 21 1 15z'],
-    ['steel', 'M1 15c4 1 8 0 11-1h32l-1 4.5H12c-4 1-8 1-10-.500z'],
+    ['steel', 'M1 15c4 1 8 0 11-1h32l-1 4.5H12c-4 1-8 1-10-.5z'],
     ['night fine', 'M15 22h16M19 27c0 3-1 5-2 7M29 27c0 3 1 5 2 7M12 14.5v4'],
     ['wood', 'M37 1l3 2.5L28 13l-2.5-2.5z'],
     ['steel', 'M20 4l5-3 8 9-5 4z'],
@@ -1141,26 +1146,7 @@ const DRAWINGS = {
     ['tint', 'M24 18c-6 0-7-6-3-10 1-2 3-4 3-7 5 4 8 7 7 11-1 4-3 6-7 6z'],
     ['light', 'M24 17c-3 0-4-4-1-7l1-3c3 3 4 5 3 8 0 1-1 2-3 2z'],
   ],
-  // Devices from the ruins.
-  wheel: [
-    ['bark', 'M20 24h8l5 22H15z'],
-    ['dark', 'M24 2a21 21 0 1 0 .1 0zM24 7a16 16 0 1 1-.1 0z'],
-    ['tint', 'M24 1a21 21 0 1 0 .1 0zM24 5a17 17 0 1 1-.1 0z'],
-    ['wood line', 'M24 4v36M6 22h36M11 9l26 26M37 9L11 35'],
-    ['light fine', disc(24, 22, 11)],
-    [
-      'iron',
-      Array.from({ length: 8 }, (_, n) => {
-        const [x, y] = away(24, 22, n * 45 + 22, 19)
-          .split(' ')
-          .map(Number);
-        return disc(x, y, 1.3);
-      }).join(''),
-    ],
-    ['gold', disc(24, 22, 5)],
-    ['light', petals(24, 22, 6, 4, 1.2)],
-    ['light', 'M44 33c2 3 3 4 3 6a3 3 0 0 1-6 0c0-2 1-3 3-6z'],
-  ],
+  // A device from the ruins, and a sign for trips. The other devices are in later-pictures.data.ts.
   road: [
     ['leaf', 'M1 44c1-8 6-12 11-14s6-9 13-11 14 0 17 6 4 12 5 19z'],
     ['stem fine', 'M4 40l1-3 1 3M40 30l1-3 1 3M8 34l1-3 1 3M43 38l1-3 1 3'],
@@ -1175,43 +1161,6 @@ const DRAWINGS = {
     ['wood', 'M46 22H33l-4 3 4 3.5h13l-1.5-3z'],
     ['bark fine', 'M31 15h9M34 25h8'],
     ['leaf', leaf(37, 44, 8, 2, -35) + leaf(37, 44, 8, 2, 35)],
-  ],
-  clock: [
-    ['dark', 'M24 1l5 4a21 21 0 1 1-10 0z'],
-    ['gold', disc(24, 25, 20)],
-    ['bark', disc(24, 25, 17.5)],
-    ['paper', disc(24, 25, 16.5)],
-    [
-      'ink fine',
-      Array.from(
-        { length: 12 },
-        (_, n) => `M${away(24, 25, n * 30, n % 3 ? 13.5 : 11.8)}L${away(24, 25, n * 30, 15)}`,
-      ).join(''),
-    ],
-    ['tint fine', petals(24, 25, 6, 9, 2)],
-    ['ink', leaf(24, 27, 14, 1.7, 0) + leaf(23, 24, 11, 1.7, 122)],
-    ['tint', disc(24, 25, 2.3)],
-    ['gold', disc(24, 3, 2.5)],
-  ],
-  mirror: [
-    ['haze', disc(24, 19, 21)],
-    ['wood', 'M21 33h6l1 13h-8z'],
-    ['gold', 'M20.5 36h7v2h-7zM20 43h8v3h-8z' + petals(24, 19, 12, 20.5, 4)],
-    ['gold', disc(24, 19, 17)],
-    ['night', disc(24, 19, 14)],
-    ['tint', disc(24, 19, 13)],
-    ['light fine', 'M13 24c4-5 7-3 9-6s5-2 6 1 4 2 8-1M15 28q9-2 18 0M19 31q5-1 10 0'],
-    ['light', 'M29 9a4 4 0 1 0 4 5 3.6 3.6 0 0 1-4-5z'],
-    ['shine', 'M12 21C12 13 17 8 23 7c-4 3-8 8-9 16z'],
-    ['light', disc(24, 2, 1.5)],
-  ],
-  stones: [
-    ['iron', 'M3 44l2-21 7-3 4 24zM45 44l-2-20-7-3-5 23z'],
-    ['steel', 'M3 44l2-21 3.5-1.5L9 44zM31 44l5-23 2.5 1.1L36 44zM14 45l3-34 7-7 8 6 2 35z'],
-    ['iron', 'M25 4.8l7 5.2 2 35h-7z'],
-    ['tint line', 'M24 14v18M18.5 19l11 8M29.5 19l-11 8'],
-    ['shine', 'M18.5 12L24 6.5l.6 1.2-5 5zM16 38h5v1.5h-5z'],
-    ['leaf', 'M1 43q23-5 46 0v4H1zM8 43l-2-5 4 4 1-4 1 5zM36 42l1-5 2 4 3-4-1 6z'],
   ],
 } satisfies Record<string, Part[]>;
 
@@ -1230,25 +1179,16 @@ export interface Picture {
 const FINISHES: [Finish, Shape[]][] = [
   [
     'metal',
-    [
-      'bar',
-      'coin',
-      'ring',
-      'band',
-      'signet',
-      'circlet',
-      'crown',
-      'greaves',
-      'tools',
-      'chest',
-      'everyKey',
-    ],
+    ['bar', 'coin', 'ring', 'signet', 'circlet', 'crown', 'greaves', 'tools', 'chest', 'everyKey'],
   ],
-  ['gem', ['shards', 'stone', 'roughGems', 'amber', 'amulet', 'locket', 'star']],
+  ['gem', ['stone', 'roughGems', 'amber', 'amulet', 'locket', 'star']],
   ['cloth', ['cloth', 'hood', 'robe', 'apron', 'mantle', 'camp']],
-  ['wood', ['log', 'timber', 'plank', 'staff', 'sandals', 'crook', 'talisman', 'wheel']],
-  ['glass', ['mana', 'feyDew', 'tonic', 'oil', 'tincture', 'inkwell', 'mirror']],
-  ['glow', ['essence', 'wisp', 'runeCircle', 'secondDawn', 'morrowStar', 'phoenixNest', 'candle']],
+  [
+    'wood',
+    ['log', 'timber', 'birch', 'band', 'plank', 'staff', 'sandals', 'crook', 'talisman', 'wheel'],
+  ],
+  ['glass', ['shards', 'mana', 'feyDew', 'tonic', 'oil', 'tincture', 'inkwell', 'mirror']],
+  ['glow', ['flame', 'wisp', 'runeCircle', 'secondDawn', 'morrowStar', 'phoenixNest', 'candle']],
   ['fur', ['hedgehog', 'squirrel', 'bat', 'cat', 'stag', 'owl', 'badger']],
 ];
 const FINISH_OF = new Map(
@@ -1261,7 +1201,7 @@ export const finishOf = (shape: Shape): Finish => FINISH_OF.get(shape) ?? 'soft'
 // ---------------------------------------------------------------------------------------------
 
 const PLANT_TINTS =
-  '#7fb95a #cfd4f2 #e2743c #8fd3e8 #f3dc7a #9fb58a #d6485a #f5b335 #a86fa0 #9a6be0 #7f97c9 #d777c4 #4fc3a1 #6fa0c4 #f08fa8 #5560b8 #c98a5a #b9a7ea #a8d0dc #c3a0d8 #ecd9a0 #e8c34a #ff9f7a #ffb59c #6fd08a #f4e6b0 #ff7fb0';
+  '#7fb95a #cfd4f2 #e2743c #8fd3e8 #f3dc7a #9fb58a #d6485a #f5b335 #a86fa0 #9a6be0 #7f97c9 #d777c4 #4fc3a1 #6fa0c4 #f08fa8 #5560b8 #c98a5a #b9a7ea #a8d0dc #c3a0d8 #ecd9a0 #e8c34a #ff948c #ffb59c #6fd08a #f4e6b0 #ff7fb0';
 const SECOND_PLANT_TINTS =
   '#d9a066 #5f7fd6 #7be3b0 #e4556b #aebfd8 #8d9a86 #f0693a #e2b84f #8a78b0 #7b63c9 #a267a8 #8f9fe6 #4db6c4 #c4d070 #e79a5b #4a5aa8 #b0a060 #86ab8c #c0dce8 #d090d0 #ffd36b #f0c040 #ffa070 #ff8fa0 #70c890 #f0e0c0 #ff90c0';
 const WOOD_TINTS =
@@ -1269,7 +1209,7 @@ const WOOD_TINTS =
 const SECOND_WOOD_TINTS =
   '#e3d6b8 #bd9159 #cdbb93 #b5613f #7f583c #5c5166 #8a8f96 #7fd0dc #8ca070 #a8323f #9fb0e0 #b9cfd0 #ded2b0 #5f8a78 #e08ac8 #6a78b0 #b89868 #92a9b8 #a8b4c4 #7a6a98 #f2b34c #f0c850 #ff8050 #c9a0ff #8a6a4a #d8e0f0 #ffc8d8';
 const METAL_TINTS =
-  '#d8804a #a3a9b2 #d5dde6 #f0c040 #6fb7e6 #5fae7c #53c3d1 #e89a55 #7a78a8 #8a6bb5 #6d6f9c #b85a6a #8fd0b8 #5fb0a0 #e6766c #4858a0 #c8a878 #a9c8ff #90b0d8 #c090c8 #f7d774 #e8b830 #ff8c70 #ff9e6b #58b080 #e0e8f8 #ffb0d0';
+  '#d8804a #a3a9b2 #d5dde6 #f0c040 #6fb7e6 #5fae7c #53c3d1 #e89a55 #7a78a8 #8a6bb5 #50526e #b85a6a #8fd0b8 #5fb0a0 #e6766c #4858a0 #c8a878 #a9c8ff #90b0d8 #c090c8 #f7d774 #e8b830 #ff8a80 #ff9e6b #58b080 #e0e8f8 #ffb0d0';
 const SECOND_METAL_TINTS =
   '#c3ccd2 #9fb6c4 #c9c3ac #4d7be0 #b7f0a0 #b9c2d8 #e2603f #8fe0c0 #5a5870 #c7b8ff #f0964a #c3b5e8 #7fc7e0 #a0b8f0 #ef6f8f #5868b8 #d0b088 #8fc3f0 #d0dce8 #d8a0e0 #e4d5ff #ffd040 #ffa088 #ffe9b0 #70c0a0 #c8d8ff #ffd8a0';
 
@@ -1281,10 +1221,10 @@ const TINTS: Record<string, string[]> = {
   ...forEach(['hood', 'mask', 'robe', 'apron', 'mantle'], PLANT_TINTS),
   ...forEach(['berry'], SECOND_PLANT_TINTS),
   ...forEach(['log', 'plank', 'woodEssence', 'oil', 'woodRune', 'camp'], WOOD_TINTS),
-  ...forEach(['staff', 'boots', 'sandals', 'talisman', 'crook'], WOOD_TINTS),
+  ...forEach(['staff', 'band', 'sandals', 'talisman', 'crook'], WOOD_TINTS),
   ...forEach(['timber'], SECOND_WOOD_TINTS),
   ...forEach(['ore', 'bar', 'metalEssence', 'tincture', 'metalRune', 'mine', 'tower'], METAL_TINTS),
-  ...forEach(['tools', 'circlet', 'amulet', 'ring', 'band', 'signet'], METAL_TINTS),
+  ...forEach(['tools', 'boots', 'circlet', 'amulet', 'ring', 'signet'], METAL_TINTS),
   ...forEach(['greaves', 'crown', 'locket'], METAL_TINTS),
   ...forEach(['stone'], SECOND_METAL_TINTS),
 };
@@ -1294,21 +1234,21 @@ function forEach(names: string[], list: string): Record<string, string[]> {
 }
 
 // Not every plant looks the same. These are in the order of the tiers.
-const PLANT_SHAPES: Shape[] = [
+const PLANT_SHAPES = [
   'sprig',
   'flower',
   'root',
   'fern',
   'flower',
-  'sprig',
+  'vine',
   'thistle',
   'flower',
-  'flower',
-  'flower',
+  'rose',
+  'orchid',
   'sprig',
   'thistle',
   'fern',
-  'sprig',
+  'vine',
   'flower',
   'flower',
   'root',
@@ -1316,13 +1256,14 @@ const PLANT_SHAPES: Shape[] = [
   'bell',
   'fern',
   'root',
-  'flower',
+  'goblet',
   'flower',
   'flower',
   'sprig',
   'flower',
-  'flower',
-];
+  'rose',
+] as const;
+export type PlantShape = (typeof PLANT_SHAPES)[number];
 const BERRY_SHAPES: Shape[] = [
   'mushroom',
   'berries',
@@ -1371,11 +1312,12 @@ const SINGLES: Record<
   | 'shards'
   | 'feyDew'
   | 'amber'
-  | 'roughGems',
+  | 'roughGems'
+  | PersonSign,
   [Shape, string]
 > = {
   mana: ['mana', '#7fa8ff'],
-  shards: ['shards', '#b9a5f5'],
+  shards: ['shards', '#8fe3c4'],
   feyDew: ['feyDew', '#8fe6d8'],
   amber: ['amber', '#f0a23c'],
   roughGems: ['roughGems', '#e0607e'],
@@ -1409,7 +1351,7 @@ const SINGLES: Record<
   morrowStar: ['morrowStar', '#ffa0c8'],
 
   magic: ['mana', '#7fa8ff'],
-  herbalism: ['essence', '#8cc26a'],
+  herbalism: ['flame', '#8cc26a'],
   buildings: ['tower', '#e08a5c'],
   taskSpeed: ['hourglass', '#f2c063'],
   xp: ['star', '#f2b84b'],
@@ -1418,11 +1360,11 @@ const SINGLES: Record<
   foraging: ['sprig', '#7fb95a'],
   woodcutting: ['log', '#c89255'],
   mining: ['ore', '#6fb7e6'],
-  refining: ['essence', '#c58cf0'],
+  refining: ['flame', '#c58cf0'],
   processing: ['plank', '#dd9a52'],
   alchemy: ['tonic', '#5fd0a8'],
-  runecrafting: ['woodRune', '#8fa8ff'],
-  refineSuccess: ['essence', '#ff9a5c'],
+  runecrafting: ['rune', '#8fa8ff'],
+  refineSuccess: ['flame', '#ff9a5c'],
   steadiness: ['anvil', '#f2b84b'],
   itemDiscount: ['coin', '#f0c040'],
   researchDiscount: ['book', '#5fa8d8'],
@@ -1433,21 +1375,21 @@ const SINGLES: Record<
   equipment: ['amulet', '#5fc3c0'],
 
   potions: ['tonic', '#c58cf0'],
-  words: ['woodRune', '#f2c063'],
+  words: ['rune', '#f2c063'],
   trips: ['road', '#a9d08a'],
-  leads: ['book', '#d9c9a0'],
-  candles: ['lantern', '#f3b04a'],
+  leads: ['map', '#d9c9a0'],
+  candles: ['candle', '#f3b04a'],
   digLuck: ['openEye', '#f0c040'],
   learning: ['star', '#8cc26a'],
 
-  plants: ['basket', '#7fb95a'],
+  plants: ['herbs', '#7fb95a'],
   wood: ['timber', '#c89255'],
   metals: ['bar', '#a9b9c9'],
-  rare: ['chest', '#d88ae0'],
+  rare: ['cabinet', '#d88ae0'],
 
   hourglass: ['hourglass', '#f2c063'],
   harvest: ['basket', '#d9594c'],
-  moonwell: ['manaSpring', '#7fa8ff'],
+  moonwell: ['moonwell', '#7fa8ff'],
   thirdEye: ['openEye', '#4fc0b0'],
 
   wheel: ['wheel', '#c89255'],
@@ -1455,6 +1397,10 @@ const SINGLES: Record<
   clock: ['clock', '#f2b84b'],
   mirror: ['mirror', '#8fc3f0'],
   stones: ['stones', '#8fe3c4'],
+
+  pot: ['pot', '#8fe3c4'],
+  goose: ['goose', '#f0a23c'],
+  dial: ['dial', '#f2b84b'],
 };
 
 const isFamiliar = (id: string): id is FamiliarId => id in FAMILIAR_TINTS;
@@ -1470,6 +1416,11 @@ export function pictureOf(id: PictureId): Picture {
   const place = digits ? Number(digits) - 1 : 8;
   const tint = TINTS[start][place];
   if (start === 'plant') return { shape: PLANT_SHAPES[place], tint };
+  // A garden shows what grows in it, and every tower is another building.
+  if (start === 'garden') return { shape: `${PLANT_SHAPES[place]}Garden`, tint };
+  if (start === 'tower' && place) return { shape: id as LaterShape, tint };
+  if (id === 'timber1') return { shape: 'birch', tint };
+  if (start.endsWith('Rune')) return { shape: id as RuneId, tint };
   if (start === 'berry') return { shape: BERRY_SHAPES[place], tint };
   return { shape: SHAPES[start] ?? (start as Shape), tint };
 }

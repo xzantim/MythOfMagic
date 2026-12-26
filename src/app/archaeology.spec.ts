@@ -1,3 +1,4 @@
+import { ARTEFACT_DRAWINGS } from './artefact-drawings.data';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
@@ -37,7 +38,6 @@ import {
   turnsOf,
   wholeFinds,
 } from './dig';
-import { FIND_LOOKS } from './find-looks.data';
 import { FIND_PAINTS } from './find-paints.data';
 import { FindPicture } from './find-picture';
 import { ITEMS, ITEM_LINES, TIERS } from './game.data';
@@ -464,7 +464,7 @@ describe('Archaeology', () => {
   });
 
   it('should have a picture for every artefact, and show the one that comes home', () => {
-    expect(Object.keys(FIND_LOOKS).sort()).toEqual(ALL_ARTEFACTS.map(({ id }) => id).sort());
+    expect(Object.keys(ARTEFACT_DRAWINGS).sort()).toEqual(ALL_ARTEFACTS.map(({ id }) => id).sort());
     vi.spyOn(Math, 'random').mockImplementation(seeded(5));
     let seen = 0;
     for (let each = 0; each < 30; each++) {
@@ -507,9 +507,9 @@ describe('Archaeology', () => {
         expect(blueness).toBeLessThanOrEqual(Math.max(red, green));
       }
     }
-    // The pale pots are the same drawing in another colour.
+    // Every artefact has a picture of its own.
     const shapes = new Set(drawn.map((each) => each.match(/ d="[^"]*"/g)!.join()));
-    expect(shapes.size).toBe(new Set(Object.values(FIND_LOOKS)).size);
+    expect(shapes.size).toBe(ALL_ARTEFACTS.length);
   });
 
   it('should say what the pickaxe ruined, and which pages the player has already', async () => {

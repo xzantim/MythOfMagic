@@ -9,11 +9,11 @@ import { PerTier } from './game.data';
 /** In the order of MAGIC_UPGRADES in game.data.ts. */
 export const MAGIC_LINES: PerTier<string> = [
   'Wisps come to the light of the first one and stay. Each of them gives you a little mana in return for a safe place to sleep.',
-  'A lantern of paper and wire with a wisp living inside. You hang them along the ridge, and people use them to find their way up to you.',
-  'A ring of standing stones that passes mana round and round until there’s more than it can hold. You collect what spills over.',
+  'An iron lantern with a wisp living inside. You hang them along the ridge, and people use them to find their way up to you.',
+  'A round slab with runes cut into it. It passes mana round and round until there’s more than it can hold. You collect what spills over.',
   'A line of mana that has always run under the fields. You found it because the cows like to lie along it, where the ground is warm.',
   'A spring that came up through the cellar floor. Mana runs out of it instead of water, and you fill your buckets there.',
-  'A nine-foot figure of clay with a rune in its mouth. It turns the mana pump day and night, and it never gets tired.',
+  'A nine-foot figure of stone with a gem in its chest. It turns the mana pump day and night, and it never gets tired.',
   'Whenever the phoenix catches fire and hatches again, a great deal of mana is set free. Keep the straw away from the nest.',
   'A gate that opens onto the space between two stars. Mana flows in through it, and so does a cold wind.',
   'The owls meet here every night to discuss magic. They’re so full of it that mana collects on the branches under them.',
@@ -28,7 +28,7 @@ export const MAGIC_LINES: PerTier<string> = [
   'People come here to say the names of friends they’ve lost. The well answers each of them, and mana rises with the echo.',
   'A ferry that crosses the valley on foggy mornings and carries the spirits of the dead. They pay for the journey in mana.',
   'You’d always thought that this was a hill. It’s a giant, fast asleep, and there’s mana in his breath.',
-  'A second, smaller sun that rises behind the hill at four in the morning. It shines with pure mana.',
+  'A second, smaller sun that rises over the water at four in the morning. It shines with pure mana.',
   'A great golden crown with a ring of candles on it. Mana runs down them like wax.',
   'A wheel of light, as high as the bell tower, with a star on every spoke. It turns once each night and draws mana down from the sky.',
   'A huge, gentle eye that watches over the valley at night. When it blinks, mana falls like dew.',
@@ -68,7 +68,7 @@ export const GARDEN_LINES: PerTier<string> = [
 ];
 
 export const CAMP_LINES: PerTier<string> = [
-  'Two tents and a fire at the edge of the pine woods. Everything here smells of resin.',
+  'A tent and a fire at the edge of the pine woods. Everything here smells of resin.',
   'The woodcutters plant two new oaks for every one that they fell.',
   'A camp beside the river. The logs float down to the village by themselves.',
   'After a storm, this forest smells of the sea, although it’s two hundred miles away.',
@@ -77,7 +77,7 @@ export const CAMP_LINES: PerTier<string> = [
   'A camp beside an old graveyard. The woodcutters look after the graves as well as the trees.',
   'The trees here sometimes change places in the night. The foreman draws a new map every morning.',
   'Ironbark ruins a saw in a single day, so there’s a smith in the camp who does nothing but sharpen them.',
-  'It takes a week to fell one of these giants. The crew have built their cabin inside the stump of the first.',
+  'It takes a week to fell one of these giants. The crew have pitched their tent on the stump of the first.',
   'A camp in the middle of the thorns. Everyone here wears thick gloves and has a few scars.',
   'The woodcutters ask each tree out loud before they touch it. Nobody has ever cut down an elder without asking.',
   'Nothing evil can come near a rowan, so this is the safest camp in the valleys. Nobody bothers to lock anything up.',
@@ -115,7 +115,7 @@ export const MINE_LINES: PerTier<string> = [
   'The walls beat like a heart, and the miners swing their picks in time with it. It’s been getting slower.',
   'Everyone comes out of this mine with blue hands. It takes a week to wash the ink off.',
   'Whoever works here learns something new every day. Several of the miners have become teachers.',
-  'A mine in the sky. The miners climb up to it on long ladders and lower the ore down on ropes.',
+  'The tunnel leads up through the hill to a seam in the sky. The miners climb the last part on ladders and lower the ore down on ropes.',
   'The tunnels are longer than the hill is wide. The miners take a map with them, and enough food for a week.',
   'You can hear somebody digging on the other side of the rock. When your miners knock, the others knock back.',
   'The ore is so bright that the miners don’t need any lamps. They wear dark glasses instead.',

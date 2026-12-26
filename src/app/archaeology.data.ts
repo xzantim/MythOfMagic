@@ -225,7 +225,7 @@ export const RUINS: Ruin[] = [
       artefact(
         'tile',
         'Glazed tile',
-        'A deep, clear blue. You’ve tried to mix that colour yourself, and you can’t.',
+        'A deep, clear red. You’ve tried to mix that colour yourself, and you can’t.',
       ),
       artefact(
         'thumb',
@@ -317,7 +317,7 @@ export const RUINS: Ruin[] = [
       ),
       artefact(
         'dye',
-        'Cake of purple dye',
+        'Cake of red dye',
         'You got some of it on your sleeve, and it won’t wash out.',
       ),
       artefact(

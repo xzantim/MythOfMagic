@@ -475,7 +475,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'That’ll last me for the whole month, and I can start to build a new fence. You’ve got a good eye for the right tree now.',
   },
   kiln4: {
-    ask: 'I want to make a blue glaze. There’s an old tile in the kiln field that has exactly the right colour, and nobody knows any more how it was done. I think that they used ground-up gems and plant essence. Would you bring me some of each, so that I can try it?',
+    ask: 'I want to make a red glaze. There’s an old tile in the kiln field that has exactly the right colour, and nobody knows any more how it was done. I think that they used ground-up gems and plant essence. Would you bring me some of each, so that I can try it?',
     thanks:
       'It came out green. It’s a very good green, though, so I’ll keep the recipe. I had to look very closely at a lot of dust to find all the bits of gem. I can show you how to do that.',
   },
@@ -505,9 +505,9 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'I made a hundred and one, and the last one’s for you. You were so fast by the end that I could hardly keep up.',
   },
   kiln10: {
-    ask: 'I know now how to make the old blue glaze. The tile has to go into the fire twice. I need gems and metal essence. You’ll have to refine some more metal in a second fire, right next to mine, so read more about Distillation first.',
+    ask: 'I know now how to make the old red glaze. The tile has to go into the fire twice. I need gems and metal essence. You’ll have to refine some more metal in a second fire, right next to mine, so read more about Distillation first.',
     thanks:
-      'Look at that blue! Nobody’s been able to make it for a thousand years. I’ve written down exactly how it’s done, and the first copy’s yours.',
+      'Look at that red! Nobody’s been able to make it for a thousand years. I’ve written down exactly how it’s done, and the first copy’s yours.',
   },
   kettle1: {
     ask: 'Everybody in this valley’s got a pan with a loose handle, and they’ve all brought them to me today. I need some ore, because I’ve run out of rivets. And would you improve a few of your own things while I’m here? I’d like to see how you work.',

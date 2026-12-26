@@ -243,18 +243,18 @@ export const LODGE_DRAWINGS: Record<LodgeId, Drawing> = {
   lamps: {
     tint: '#ffcf70',
     parts: [
-      ['bark', 'M4 24h3v21H4zM22.500 24h3v21h-3zM41 24h3v21h-3zM1 32h46v3H1zM1 39h46v3H1z'],
-      ['wood', 'M1 32h46v1H1zM1 39h46v1H1z'],
+      ['bark', 'M4 25h2v21H4zM13.5 19h2v26h-2zM23 14h2v31h-2zM32.5 19h2v26h-2zM42 25h2v21h-2z'],
       [
         'iron',
-        'M1 15l4.500-5 4.500 5zM1 26h9v2.500H1zM19.500 9L24 4l4.500 5zM19.500 20h9v2.500h-9zM38 15l4.500-5 4.500 5zM38 26h9v2.500h-9z',
+        'M0.5 14l4.5-4 4.5 4zM1 23h8v2.5H1zM10 8l4.5-4L19 8zM10.5 17h8v2.5h-8zM19.5 4L24 0l4.5 4zM20 12.5h8V15h-8zM29 8l4.5-4L38 8zM29.5 17h8v2.5h-8zM38.5 14l4.5-4 4.5 4zM39 23h8v2.5h-8z',
       ],
-      ['dark', 'M1.500 15h8v11h-8zM20 9h8v11h-8zM38.500 15h8v11h-8z'],
-      ['tint', 'M2.500 15h6v11h-6zM21 9h6v11h-6zM39.500 15h6v11h-6z'],
+      ['dark', 'M1.5 14h7v9h-7zM11 8h7v9h-7zM20.5 4h7v8.5h-7zM30 8h7v9h-7zM39.5 14h7v9h-7z'],
+      ['tint', 'M2.5 14h5v9h-5zM12 8h5v9h-5zM21.5 4h5v8.5h-5zM31 8h5v9h-5zM40.5 14h5v9h-5z'],
       [
         'light',
-        'M5.500 17c2 3 2.500 7 0 7s-2-4 0-7zM24 11c2 3 2.500 7 0 7s-2-4 0-7zM42.500 17c2 3 2.500 7 0 7s-2-4 0-7z',
+        'M5 15.5c2 2.5 2 6 0 6s-2-3.5 0-6zM14.5 9.5c2 2.5 2 6 0 6s-2-3.5 0-6zM24 5c2 2.5 2 6 0 6s-2-3.5 0-6zM33.5 9.5c2 2.5 2 6 0 6s-2-3.5 0-6zM43 15.5c2 2.5 2 6 0 6s-2-3.5 0-6z',
       ],
+      ['leaf', 'M0 45q24-5 48 0v3H0zM9 45l-1-6 3 4 1-5 1 6zM28 43l0-5 2 4 2-3 0 5zM18 43l1-4 2 4z'],
     ],
   },
   lamp: {

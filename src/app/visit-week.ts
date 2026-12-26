@@ -62,7 +62,7 @@ import { GIFT_DAYS, MOST_VISIT_BONUS, VisitService } from './visit.service';
     <ol [attr.aria-label]="visits.dayOfWeek() + ' of 7 days until the next gift'">
       @for (day of days; track day) {
         <li [class.lit]="day <= visits.dayOfWeek()">
-          <app-picture [of]="day === days.length ? 'rare' : 'candles'" />
+          <app-picture [of]="day === days.length ? 'storage' : 'candles'" />
           {{ firstDay() + day }}
         </li>
       }

@@ -195,11 +195,14 @@ export const FESTIVAL_SCENES: Record<FestivalId, Scene> = {
           [12, 60],
         ),
       ],
-      ['#c9d6da', dot(38, 84, 6.5) + dot(38, 74, 4.5)],
-      ['#e86a6a', 'M33.5 77h9v2.2h-9z'],
+      // The scarecrow, which wears somebody’s scarf.
+      ['#5b4632', 'M37 70h2.4v20H37zM24 74.5h28v2H24z'],
+      ['#7a5a3c', 'M31 74h14l2 12H29z'],
+      ['#e0b85c', dot(38.2, 69, 4) + 'M22 73l3 2.5-3 2.5zM54 73l-3 2.5 3 2.5z'],
+      ['#4a3626', 'M31 67.5q7-2.5 14.5 0l-3-1.5-1.5-5q-3-1.5-6 0l-1 5z'],
+      ['#e86a6a', 'M33.5 72.5h9.5v2.5l-5 .3 1 6h-2.5l-1-6-2-.3z'],
     ],
     rim: '',
-    lines: 'M44 82l7-5M32 82l-7-5',
     light:
       'M66 68h7v9h-7zM81 68h7v9h-7zM114 64h8v10h-8zM136 64h8v10h-8zM226 66h7v9h-7zM244 66h7v9h-7zM277 70h6v8h-6zM290 70h6v8h-6z',
   },

@@ -30,7 +30,7 @@ export const RARE_NOTES: Record<FamiliarId, string> = {
   hedgehog:
     'A hedgehog with silver spines. Everything that it brushes against has a little silver dust on it afterwards.',
   squirrel: 'It’s as white as fresh snow, and its nose is always cold.',
-  bat: 'Its wings are red and gold, like the sky after sunset. It flies out every evening while there’s still some light.',
+  bat: 'Its wings are as red as the sky after sunset. It flies out every evening while there’s still some light.',
   salamander: 'The coals burn blue wherever it has slept, and they’re twice as hot as usual.',
   spider: 'It spins threads of real gold. You find a new web in the window every morning.',
   moth: 'Its wings are dark blue, with white specks that move during the night like the stars.',

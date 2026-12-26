@@ -119,7 +119,7 @@ describe('The Waking', () => {
 
   it('should keep the circles through a rewrite', () => {
     waking.drawn.set(4);
-    TestBed.inject(PrestigeService).collect(1, 0);
+    TestBed.inject(PrestigeService).collect({ average: 1, lowest: 1 }, 0);
     expect(waking.drawn()).toBe(4);
   });
 

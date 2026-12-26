@@ -210,7 +210,7 @@ describe('Seals and side tasks', () => {
     game.xp.update((xp) => ({ ...xp, foraging: almost }));
     seconds(60);
     expect(prestige.splits()[2]).toBe(time);
-    prestige.collect(41, 0);
+    prestige.collect({ average: 41, lowest: 41 }, 0);
     expect(prestige.lastSplits()[2]).toBe(time);
     expect(prestige.splits()).toEqual({});
   });

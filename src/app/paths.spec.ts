@@ -65,7 +65,7 @@ describe('Paths', () => {
     expect(prestige.save().turn).toBe(1);
     prestige.load({ ...prestige.save() });
     expect(prestige.turn()).toBe(1);
-    prestige.collect(45, 0);
+    prestige.collect({ average: 45, lowest: 45 }, 0);
     expect(prestige.turn()).toBeNull();
   });
 

@@ -20,6 +20,7 @@ import { PathTurn } from './path-turn';
 import { RaceList } from './race-list';
 import { PATHS, PATHS_CHAPTER, PathId } from './paths.data';
 import { BOOSTS, MAX_BOOST_RANK, SEALS } from './prestige.data';
+import { SealNeeds } from './seal-needs';
 import { countOf, PrestigeService } from './prestige.service';
 import { PerkService } from './perk.service';
 import { TellingRules } from './telling-rules';
@@ -40,6 +41,7 @@ import { Price } from './price';
     PictureComponent,
     Price,
     RaceList,
+    SealNeeds,
     TellingRules,
     ValleyShop,
   ],

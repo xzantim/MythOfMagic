@@ -20,7 +20,8 @@ better ones. All the while you’re getting ready for the Waking, the ritual in 
 - **Rewriting:** start the story again with permanent bonuses, and get further each time.
 - **Passing the book on:** after the Waking, leave the book for yourself on the day you found it, and
   begin again with divinity to spend on help.
-- **Time away:** the game works out what you made while it was closed.
+- **Time away:** while the game is closed, your work goes on at 70% speed, for up to 12
+  hours.
 
 <p>
   <img src="docs/gather.jpg" width="32%" alt="The Gather screen on a phone, with plants to forage">

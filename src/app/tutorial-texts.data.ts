@@ -1,3 +1,4 @@
+import { AWAY_SPEED, MOST_AWAY_SECONDS } from './away.data';
 import { TASKS } from './game.data';
 import { GIFT_EVERY, MOST_QUESTS } from './quests.data';
 import { FIRST_MANA, MANA_PER_HERB, WISPS } from './tutorial.data';
@@ -72,7 +73,7 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
   restBook: {
     title: 'Next: mana',
     text: [
-      'You’ve started your first task, and it carries on while you read this. It even carries on while the game is closed.',
+      'You’ve started your first task, and it carries on while you read this. It even carries on while the game is closed, only a little more slowly.',
       'In the next part, you turn your herbs into mana and put up your first building.',
     ],
   },
@@ -202,7 +203,7 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
   restQueue: {
     title: 'Next: research and quests',
     text: [
-      'The queue also goes on while the game is closed, so it’s a good idea to fill it before you leave.',
+      `The queue also goes on while the game is closed, at ${100 * AWAY_SPEED}% speed and for up to ${MOST_AWAY_SECONDS / 3_600} hours. So it’s a good idea to fill it before you leave.`,
       'In the next part, you get better at what you do and help somebody out.',
     ],
   },

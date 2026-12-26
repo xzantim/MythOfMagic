@@ -24,7 +24,8 @@ import {
 } from './challenges.data';
 import { DEEDS, DeedState } from './deeds.data';
 import { Helper, Tool } from './dig';
-import { REFILL_SECONDS, SWEEP_CANDLE } from './prestige.data';
+import { AWAY_SECONDS, AWAY_SPEED, MOST_AWAY_SECONDS } from './away.data';
+import { REFILL_SECONDS, SWEEP_CANDLE, SkillLevels } from './prestige.data';
 import { FamiliarData, FamiliarService } from './familiar.service';
 import { craftingXp, enchantingXp, xpFromBefore } from './crafting.data';
 import { CraftingData, CraftingService } from './crafting.service';
@@ -344,6 +345,8 @@ export interface AwayReport {
   visit: Visit | null;
   /** The active task when the player left, if any, and how it went. */
   task: { name: string; stillWorking: boolean; idleSeconds: number } | null;
+  /** Whether the game was closed for so long that all the work stopped. */
+  hasStopped: boolean;
 }
 
 /** How things stood when the player left, to compare with when they come back. */
@@ -406,8 +409,6 @@ const AUTOSAVE_MS = 10_000;
 const MAX_LOG_LINES = 200;
 /** News that is already on one of this many newest lines counts up there instead of on a new line. */
 const SAME_NEWS_LINES = 3;
-/** Being gone for less than this, such as to answer a message, does not count as being away. */
-const AWAY_SECONDS = 5 * 60;
 /** The welcome-back dialog is only for a time away of at least this. The log has shorter ones. */
 const REPORT_SECONDS = 60 * 60;
 /**
@@ -610,8 +611,14 @@ export class GameService {
     this.skills.reduce((sum, { id }) => sum + this.levels()[id].level, 0),
   );
 
+  /** What a rewrite looks at. The deeds, circles and challenges only look at the lowest. */
+  readonly skillLevels = computed<SkillLevels>(() => ({
+    average: this.totalLevel() / this.skills.length,
+    lowest: this.lowestLevel(),
+  }));
+
   /** How many seals rewriting the myth now would open. */
-  readonly sealsReady = computed(() => this.prestige.sealsReady(this.lowestLevel()));
+  readonly sealsReady = computed(() => this.prestige.sealsReady(this.skillLevels()));
   /** The highest tier that the seals allow. */
   readonly maxTier = this.prestige.maxTier;
   /** Whether there are seals left, so levels can still go higher in a later run. */
@@ -704,7 +711,7 @@ export class GameService {
     tellings: this.prestige.tellingsDone().length,
   }));
 
-  readonly canRewrite = computed(() => this.prestige.canRewrite(this.lowestLevel()));
+  readonly canRewrite = computed(() => this.prestige.canRewrite(this.skillLevels()));
 
   /** How many artefacts the player has from each ruin, in all their books together. */
   private readonly artefactsFrom = computed(() => {
@@ -928,6 +935,8 @@ export class GameService {
   private departure: Departure | null = null;
   /** How long there has been nothing to do since the active task ended. */
   private idleSeconds = 0;
+  /** Whether the work stopped because the game was closed for too long. */
+  private hasStopped = false;
 
   /** The moment the game has been played up to. */
   private lastTick = Date.now();
@@ -937,6 +946,8 @@ export class GameService {
   private straysLogged: StrayText[] = [];
   /** The loops that finish now belong to a step of this many seconds, for the race. */
   private stepSeconds = 0;
+  /** How fast the work goes in this step: slower while the game is closed. */
+  private workSpeed = 1;
   /** Whether the player's path had come to its turn when the game last looked. */
   private turnSeen = false;
   /** How many seals were ready when the game last looked. */
@@ -1124,7 +1135,7 @@ export class GameService {
     const ranksBefore = this.challenges.total();
     const wisdomBefore = this.perks.wisdom();
     const challengeReward = tried ? this.challenges.rewardText(tried, tried.rank) : '';
-    this.prestige.collect(this.lowestLevel(), this.runXp());
+    this.prestige.collect(this.skillLevels(), this.runXp());
     this.totals.count('rewritten');
     this.prestige.pickPath(path);
     this.prestige.pickChallenge(challenge);
@@ -1198,7 +1209,7 @@ export class GameService {
     const chapters = this.story.finished();
     const score = scoreOf(this.bookProgress());
     if (this.canRewrite()) {
-      this.prestige.collect(this.lowestLevel(), this.runXp());
+      this.prestige.collect(this.skillLevels(), this.runXp());
       this.totals.count('rewritten');
     }
     this.divinity.passOn(
@@ -2744,7 +2755,7 @@ export class GameService {
   }
 
   /**
-   * The highest tier that every skill reached in an earlier telling. The player remembers how to
+   * The highest tier that the player's skills reached, on average, in an earlier telling. The player remembers how to
    * make those items, so they don't have to go through the tiers one by one again.
    */
   readonly knownTier = computed(
@@ -3639,6 +3650,7 @@ export class GameService {
       hadSideTask: this.sideTasks().length > 0,
     };
     this.idleSeconds = 0;
+    this.hasStopped = false;
   }
 
   /**
@@ -3699,6 +3711,7 @@ export class GameService {
         stillWorking: this.activeTask() !== null,
         idleSeconds: this.idleSeconds,
       },
+      hasStopped: this.hasStopped,
     });
     return true;
   }
@@ -3808,7 +3821,7 @@ export class GameService {
     this.momentum.isAway.set(this.catchingUp);
     this.unfinished ??= {
       now,
-      steps: this.advance(seconds),
+      steps: this.advance(seconds, seconds >= AWAY_SECONDS),
       wasForaging:
         this.activeTask()?.skill === 'foraging' && this.levels().foraging.level >= SEED_LEVEL,
     };
@@ -4002,10 +4015,10 @@ export class GameService {
    * hands back how many seconds are left, and the function only goes on when something asks for the
    * next one. So a long time away can take several ticks, and still ends up the same.
    */
-  private *advance(seconds: number): Generator<number> {
+  private *advance(seconds: number, wasClosed: boolean): Generator<number> {
     this.wisps.pass(seconds);
     this.spells.pass(seconds);
-    yield* this.playThrough(seconds);
+    yield* this.playThrough(seconds, wasClosed);
   }
 
   /** Does some steps for up to `limit` milliseconds. Returns the seconds left, or null if it's done. */
@@ -4048,10 +4061,13 @@ export class GameService {
 
   /**
    * Stops whenever something ends that changes how the work goes: a ritual, a potion, the ward, or a
-   * trip that helps an Explorer.
+   * trip that helps an Explorer. While the game was closed, buildings, Magic and tasks work more
+   * slowly, and only for the first hours. Everything else goes by the clock.
    */
-  private *playThrough(seconds: number): Generator<number> {
+  private *playThrough(seconds: number, wasClosed: boolean): Generator<number> {
     let left = seconds;
+    let working = wasClosed ? MOST_AWAY_SECONDS : Infinity;
+    const speed = wasClosed ? AWAY_SPEED : 1;
     do {
       // A potion that stands still doesn't end. Without this, one with hardly any time left would cut
       // hours away into steps as short as that.
@@ -4066,20 +4082,34 @@ export class GameService {
         this.prestige.path() === 'explorer'
           ? this.wayfaring.secondsToChange() / this.tripSpeed()
           : Infinity,
+        working > 0 ? working : Infinity,
       );
       const step = Math.min(left, Math.max(0.001, change));
       const isCarver = this.prestige.path() === 'runecrafter' && this.isWorkingOn('runecrafting');
       this.stepSeconds = step;
-      const produced = this.produce(step);
-      for (const rest of this.work(step)) yield left - step + rest;
-      this.sideTasks().forEach((task, place) => this.workAside(task, step, this.sideSpeed(place)));
-      this.putAway(produced);
+      if (working > 0) {
+        const worked = step * speed;
+        const produced = this.produce(worked);
+        this.workSpeed = speed;
+        for (const rest of this.work(worked)) {
+          yield left - step + rest / speed;
+        }
+        this.workSpeed = 1;
+        this.sideTasks().forEach((task, place) =>
+          this.workAside(task, worked, this.sideSpeed(place)),
+        );
+        this.putAway(produced);
+      } else {
+        this.hasStopped = true;
+        if (!this.activeTask()) this.idleSeconds += step;
+      }
       // After the work, because a familiar on a trip helps an Explorer until it is home.
       this.passOutside(step);
       this.storage.pass(step);
       if (!isStill) this.potions.pass(step);
-      this.prestige.pass(step, isCarver ? CARVING_CANDLES : 1);
+      this.prestige.pass(step, isCarver && working > 0 ? CARVING_CANDLES : 1);
       left -= step;
+      working -= step;
     } while (left > 0);
   }
 
@@ -4151,7 +4181,7 @@ export class GameService {
       }
       yield left;
     }
-    this.idleSeconds += left;
+    this.idleSeconds += left / this.workSpeed;
   }
 
   /** About how many more loops of a task it takes to fill the store of what it makes. */

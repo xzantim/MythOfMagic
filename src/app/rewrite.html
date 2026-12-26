@@ -34,7 +34,10 @@
     @if (prestige.tellingsDone().includes(telling.id)) {
       <p>This page is in her book already, so this one is just for fun.</p>
     } @else {
-      <p>To finish it, reach level {{ tellingLevel }} in every skill and then rewrite.</p>
+      <p>
+        To finish it, reach level {{ tellingLevel }} in every skill and then rewrite. An average
+        isn’t enough here, and your lowest is at {{ game.lowestLevel() }}.
+      </p>
       <p class="bonus">Reward: a page in Linnet’s book</p>
     }
   </div>
@@ -49,7 +52,10 @@
     @if (prestige.makersDone().includes(maker.id)) {
       <p>You have their last page already, so this one is just for fun.</p>
     } @else {
-      <p>To finish it, reach level {{ makerLevel }} in every skill and then rewrite.</p>
+      <p>
+        To finish it, reach level {{ makerLevel }} in every skill and then rewrite. An average isn’t
+        enough here, and your lowest is at {{ game.lowestLevel() }}.
+      </p>
       <p class="bonus">Reward: the last page of their story. {{ maker.rewardText }}</p>
     }
   </div>
@@ -61,7 +67,10 @@
     @if (challengesMastered().includes(challenge.id)) {
       <p>You have finished every rank already, so this one is just for fun.</p>
     } @else {
-      <p>To finish it, reach level {{ challengeLevel }} in every skill and then rewrite.</p>
+      <p>
+        To finish it, reach level {{ challengeLevel }} in every skill and then rewrite. An average
+        isn’t enough here, and your lowest is at {{ game.lowestLevel() }}.
+      </p>
       <p class="bonus">Reward: {{ challenges.rewardText(challenge, challenge.rank) }}</p>
     }
   </div>
@@ -69,14 +78,10 @@
 
 @if (!game.canRewrite()) {
   <p class="hint">
-    You can rewrite once every skill is at level {{ first.level }} and chapter
-    {{ first.chapter }} is written. Your lowest skill is at level {{ game.lowestLevel() }}, and
-    {{
-      story.finished() === 0
-        ? 'you haven’t finished a chapter yet'
-        : 'the story has reached chapter ' + story.finished()
-    }}.
+    You can rewrite once your skills are at level {{ first.level }} on average, none of them is
+    below level {{ first.lowest }}, and chapter {{ first.chapter }} is written.
   </p>
+  <app-seal-needs [seal]="first" />
 } @else {
   <p>
     @let words = game.wordsWaiting();
@@ -233,6 +238,14 @@
   } @else {
     <button type="button" class="special" (click)="confirming.set(true)">Rewrite…</button>
   }
+  @if (prestige.nextSeal(); as seal) {
+    <h2>The next seal</h2>
+    <p>
+      It opens when you rewrite with your skills at level {{ seal.level }} on average and none of
+      them below level {{ seal.lowest }}. The story has to reach chapter {{ seal.chapter }} too.
+    </p>
+    <app-seal-needs [seal]="seal" />
+  }
 }
 
 <app-race-list />
@@ -242,7 +255,9 @@
   @for (seal of seals; track seal.level) {
     <li [class.open]="$index < prestige.seals()">
       <strong>{{
-        $index < prestige.seals() ? 'Open' : 'Every skill at level ' + seal.level
+        $index < prestige.seals()
+          ? 'Open'
+          : 'Average level ' + seal.level + ', no skill below ' + seal.lowest
       }}</strong>
       <span>
         {{ seal.opens }}

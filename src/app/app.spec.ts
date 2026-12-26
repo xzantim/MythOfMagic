@@ -194,6 +194,7 @@ describe('App', () => {
     const page = fixture.nativeElement as HTMLElement;
     const dialog = () => page.querySelector('app-welcome-back dialog')!;
     TestBed.inject(GameService).awayReport.set({
+      hasStopped: false,
       seconds: 3_600,
       chapters: 0,
       familiars: [],

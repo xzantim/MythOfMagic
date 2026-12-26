@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALL_ARTEFACTS } from './archaeology.data';
+import { AWAY_SPEED } from './away.data';
 import { CelebrationService } from './celebration.service';
 import { ChallengeService } from './challenge.service';
 import { CHALLENGES, MAX_CHALLENGE_RANK, WISDOM_PER_RANK } from './challenges.data';
@@ -220,8 +221,8 @@ describe('GameService', () => {
     game.save();
 
     reopenAfter(1_800_000);
-    expect(game.amounts().mana).toBeCloseTo(5 + 1_804 * 0.5);
-    expect(game.amounts().plant1).toBe(180);
+    expect(game.amounts().mana).toBeCloseTo(5 + (4 + 1_800 * AWAY_SPEED) * 0.5);
+    expect(game.amounts().plant1).toBe(126);
     expect(game.taskElapsed()).toBeCloseTo(4);
   });
 
@@ -230,7 +231,7 @@ describe('GameService', () => {
     game.save();
     reopenAfter(3_590_000);
     expect(game.awayReport()).toBeNull();
-    expect(game.amounts().plant1).toBe(359);
+    expect(game.amounts().plant1).toBe(Math.floor(359 * AWAY_SPEED));
     expect(game.logEntries()[0].text).toBe('You were away for 59m.');
 
     game.amounts.update((amounts) => ({ ...amounts, plant1: 0 })); // or the store would fill up
@@ -275,7 +276,7 @@ describe('GameService', () => {
     const { task } = game.awayReport()!;
     expect(task).toMatchObject({ name: 'Saw pine', stillWorking: false });
     const loops = Math.floor(6 / saw.cost!.log1!);
-    expect(task!.idleSeconds).toBeCloseTo(3_600 - loops * saw.seconds, 0);
+    expect(task!.idleSeconds).toBeCloseTo(3_600 - (loops * saw.seconds) / AWAY_SPEED, 0);
   });
 
   it('should not go backwards if the clock was set back', () => {
@@ -407,7 +408,7 @@ describe('GameService', () => {
     expect(game.isEquipped(item('staff1'))).toBe(true);
     expect(game.itemName(item('staff1'))).toBe('Pine staff +1');
     expect(game.enchantmentName(item('staff1'))).toBe('Power 1');
-    expect(game.xp().woodcutting).toBeCloseTo(3_620 * 1.01 ** 2); // two deeds add 1% each
+    expect(game.xp().woodcutting).toBeCloseTo((20 + 3_600 * AWAY_SPEED) * 1.01 ** 2); // two deeds add 1% each
     expect(game.awayReport()?.levels[0].name).toBe('Woodcutting');
   });
 
@@ -575,7 +576,7 @@ describe('GameService', () => {
 
     vi.mocked(Math.random).mockReturnValue(0);
     game.save();
-    reopenAfter(10_000_000); // 1,000 loops
+    reopenAfter(10_000_000 / AWAY_SPEED); // 1,000 loops
     expect(game.amounts().amber).toBe(43); // 4%, and a deed makes that 4.2%
   });
 
@@ -1019,7 +1020,7 @@ describe('GameService', () => {
     reopenAfter(3_600_000);
     expect(game.xp().woodcutting).toBe(100);
     expect(game.activeTask()?.id).toBe('gather.plant1');
-    expect(game.amounts().plant1).toBeGreaterThan(300);
+    expect(game.amounts().plant1).toBeGreaterThan(200);
     expect(game.queue()).toEqual([]);
   });
 
@@ -1262,7 +1263,7 @@ describe('GameService', () => {
     game.addToQueue(task('gather.log1'), 10);
     game.addToQueue(task('process.log1'), 100); // runs out after 5
     game.save();
-    reopenAfter(10 * 120_000); // each round is 100 seconds of chopping and 20 of sawing
+    reopenAfter((10 * 120_000) / AWAY_SPEED); // each round is 100 seconds of chopping and 20 of sawing
     expect(game.xp().woodcutting).toBe(100 * 10);
     expect(totals().gathered).toBe(100);
     expect(game.amounts().log1).toBeLessThan(10);
@@ -1414,7 +1415,7 @@ describe('GameService', () => {
     game.buy(loom);
     game.buy(game.upgrades[12]);
     expect(game.owned()).toMatchObject({ dreamLoom: 1, paperMoon: 0 });
-    expect(game.levels().mining.level).toBe(115);
+    expect(game.levels().mining.level).toBe(119);
     expect(game.isUnlocked(task('gather.ore12'))).toBe(true);
     expect(game.isUnlocked(task('gather.ore13'))).toBe(false);
     for (let i = 0; i < 30; i++) game.learn(game.research[0]);
@@ -1425,7 +1426,7 @@ describe('GameService', () => {
     expect(game.ranks().herbLore).toBe(13);
 
     prestige().seals.set(5);
-    expect(game.levels().mining.level).toBe(160);
+    expect(game.levels().mining.level).toBe(164);
     expect(game.maxTier()).toBe(20);
     prestige().seals.set(SEALS.length);
     expect(game.levels().mining.level).toBe(200);
@@ -1559,7 +1560,7 @@ describe('GameService', () => {
     expect(prestige().currentChallenge()?.effects).toEqual({ buildings: 0, gathering: 0.8 });
     prestige().load(JSON.parse(JSON.stringify(prestige().save())));
     expect(prestige().currentChallenge()?.rank).toBe(4);
-    prestige().collect(90, 0);
+    prestige().collect({ average: 90, lowest: 90 }, 0);
     expect(challenges().ranks().wildLands).toBe(4);
     expect(challenges().wisdom()).toBe(1);
   });
@@ -1774,7 +1775,7 @@ describe('GameService', () => {
     game.save();
     reopenAfter(20 * 60_000);
     // 5 minutes without, 10 with one level, and 5 with two. Hearth leads, so each adds 4%.
-    expect(game.amounts().mana).toBeCloseTo(0.5 * 60 * (5 + 10 * 1.04 + 5 * 1.08));
+    expect(game.amounts().mana).toBeCloseTo(AWAY_SPEED * 0.5 * 60 * (5 + 10 * 1.04 + 5 * 1.08));
   });
 
   it('should make everything better that a study is about, twice as much with a pact', () => {
@@ -1836,7 +1837,7 @@ describe('GameService', () => {
     game.save();
     reopenAfter(1_200_000);
     // 10 minutes at twice the mana, then 10 without the ritual.
-    expect(game.amounts().mana).toBeCloseTo(0.5 * 60 * (10 * 2 + 10));
+    expect(game.amounts().mana).toBeCloseTo(AWAY_SPEED * 0.5 * 60 * (10 * 2 + 10));
   });
 
   it('should give folios for a deed, but only once', () => {

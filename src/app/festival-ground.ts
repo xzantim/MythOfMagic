@@ -142,7 +142,7 @@ import { TimePipe } from './time.pipe';
       <h2>Festival</h2>
       <p class="hint">
         The valley celebrates five times a year. You’ll be invited once people know you, so put up a
-        building, craft your first item on the Equipment tab, or finish a dig.
+        building, craft your first item on the Crafting tab, or finish a dig.
       </p>
     } @else {
       @if (festivals.current(); as current) {

@@ -145,7 +145,8 @@ export const MAKERS: Maker[] = [
     id: 'shepherd',
     name: 'Hale Marrin',
     ruin: 'barrow',
-    description: 'He had no nights to spare. Tasks run at half speed while you’re away.',
+    description:
+      'He had no nights to spare. While you’re away, your tasks run at half their usual speed.',
     rule: 'While the game is open, your tasks are 15% faster.',
     effects: {},
     reward: { xp: 1.02 },

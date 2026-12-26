@@ -2755,8 +2755,8 @@ export class GameService {
   }
 
   /**
-   * The highest tier that the player's skills reached, on average, in an earlier telling. The player remembers how to
-   * make those items, so they don't have to go through the tiers one by one again.
+   * The highest tier that the player's skills reached, on average, in an earlier telling. The player remembers
+   * how to make those items, so they don't have to go through the tiers one by one again.
    */
   readonly knownTier = computed(
     () => TIER_LEVELS.filter((level) => level <= this.prestige.sealLevel()).length,

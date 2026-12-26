@@ -99,6 +99,10 @@ export const SEALS: Seal[] = [
   },
 ];
 
+/** How many seals must be open before a skill can reach this level. */
+export const sealsForLevel = (level: number): number =>
+  level <= FIRST_LEVEL_CAP ? 0 : SEALS.findIndex(({ levelCap }) => levelCap >= level) + 1;
+
 export type BoostId = 'insight' | 'resonance' | 'haste' | 'bounty';
 
 /** Something to buy with glyphs. It lasts for ever, through every rewriting. */

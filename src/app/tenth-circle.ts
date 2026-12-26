@@ -5,14 +5,15 @@ import { DreamService } from './dream.service';
 import { FIRST_DREAM, LAMP_STRENGTH } from './dreams.data';
 import { GameService } from './game.service';
 import { gatePainting } from './gate-painting.data';
+import { Need, Needs } from './needs';
 import { PaintingComponent } from './painting';
 import { ViewState } from './view-state';
-import { LAMPS, TENTH_CIRCLE } from './waking.data';
+import { CIRCLES, LAMPS, TENTH_CIRCLE } from './waking.data';
 import { WakingService } from './waking.service';
 
 /** The circle outside the nine, for a player who has performed the Waking at least once. */
 @Component({
-  imports: [Cost, PaintingComponent],
+  imports: [Cost, Needs, PaintingComponent],
   selector: 'app-tenth-circle',
   styles: `
     section {
@@ -57,10 +58,14 @@ import { WakingService } from './waking.service';
         <p>All five lamps are lit, and now you can see what the circle is for.</p>
         <p class="quote">“{{ circle.page }}”</p>
       }
-      <p class="fact">
-        <span>Lamps lit in this book</span>
-        <span>{{ lit() }} of {{ lamps }}</span>
-      </p>
+      @if (waking.tenth()) {
+        <p class="fact">
+          <span>Lamps lit in this book</span>
+          <span>{{ lit() }} of {{ lamps }}</span>
+        </p>
+      } @else {
+        <app-needs [needs]="needs()" />
+      }
       <p class="bonus">
         +{{ each }}% strength for each lamp, against
         {{ missing() > 0 ? 'whatever is outside the circle' : 'the First Dream' }}
@@ -74,10 +79,6 @@ import { WakingService } from './waking.service';
           Go out to the First Dream
         </button>
       } @else if (!waking.tenth() && missing() === 0) {
-        <p class="fact">
-          <span>Your nine circles in this book</span>
-          <span [class.risky]="!waking.circlesDone()">{{ waking.drawn() }} of 9</span>
-        </p>
         <app-cost [cost]="circle.cost" />
         <p class="gives">
           <span class="caption">You get</span>
@@ -117,6 +118,16 @@ export class TenthCircle {
 
   protected readonly lit = computed(() => this.divinity.lodge().lamps);
   protected readonly missing = computed(() => LAMPS - this.lit());
+  /** What it asks for besides its price. */
+  protected readonly needs = computed<Need[]>(() => [
+    { name: 'Lamps lit in this book', picture: 'lantern', have: this.lit(), need: LAMPS },
+    {
+      name: 'Circles drawn in this book',
+      picture: 'runeCircle',
+      have: this.waking.drawn(),
+      need: CIRCLES.length,
+    },
+  ]);
   /** Whether the player has seen it off in this book. */
   protected readonly isBeaten = computed(() => this.dreams.isBeatenNow(FIRST_DREAM));
   protected readonly painting = computed(() =>

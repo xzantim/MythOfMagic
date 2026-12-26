@@ -9,7 +9,7 @@ import { PerTier } from './game.data';
 /** In the order of MAGIC_UPGRADES in game.data.ts. */
 export const MAGIC_LINES: PerTier<string> = [
   'Wisps come to the light of the first one and stay. Each of them gives you a little mana in return for a safe place to sleep.',
-  'An iron lantern with a wisp living inside. You hang them along the ridge, and people use them to find their way up to you.',
+  'The spirit in this lantern keeps its candle alight. You hang one every few yards along the ridge, so people can find their way up to you.',
   'A round slab with runes cut into it. It passes mana round and round until there’s more than it can hold. You collect what spills over.',
   'A line of mana that has always run under the fields. You found it because the cows like to lie along it, where the ground is warm.',
   'A spring that came up through the cellar floor. Mana runs out of it instead of water, and you fill your buckets there.',
@@ -24,7 +24,7 @@ export const MAGIC_LINES: PerTier<string> = [
   'An inkwell without a bottom. You let down a bucket on a long rope, and it comes up full of mana.',
   'A heart of light that beats once whenever somebody tells the Myth of Magic. Every beat gives you mana.',
   'A lake that shows tomorrow’s sky. Mana gathers on the surface overnight, and you skim it off in the morning.',
-  'A comet on a very long string. When the wind is strong, mana flies off its tail like sparks.',
+  'A kite that flies as high as the comets. When the wind is strong, mana flies off its tail like sparks.',
   'People come here to say the names of friends they’ve lost. The well answers each of them, and mana rises with the echo.',
   'A ferry that crosses the valley on foggy mornings and carries the spirits of the dead. They pay for the journey in mana.',
   'You’d always thought that this was a hill. It’s a giant, fast asleep, and there’s mana in his breath.',
@@ -43,7 +43,7 @@ export const GARDEN_LINES: PerTier<string> = [
   'Snow never settles on these beds. In winter, people come from the village to warm their hands on the garden wall.',
   'A shady garden on the north side of the hill. The gardeners wear thick coats, even in summer.',
   'You planted these flowers in straight rows. By midsummer they’d moved into the shapes of the stars above them.',
-  'A vine has to have something to climb, so you built it a wall. The wall fell down in the spring, and the vine has kept its shape.',
+  'A vine has to have something to climb, so you gave it posts. When a post falls down, the vine stays where it was and keeps its shape.',
   'The thorns keep out thieves and animals. The gardeners wear leather gloves up to the elbow.',
   'A whole field of flowers that turn with the sun. There are beehives at the end of every row.',
   'These roses are only open for ten minutes a day. The gardeners have to be quick.',
@@ -51,12 +51,12 @@ export const GARDEN_LINES: PerTier<string> = [
   'This plant makes you sleepy, so the pickers work in pairs and keep each other awake.',
   'The field that grew from your wish. You’ve put a fence round it, and the gardeners walk softly so as not to wake the thistles.',
   'Ferns that love stories. The gardeners read to them in the evenings, and they grow faster for it.',
-  'The vines in this garden show you where trouble is coming from. All their shoots are pointing straight down.',
+  'The vines in this garden show you where trouble is coming from. They climb their posts, and then every shoot turns round and points down.',
   'These flowers only grow where people tell the Myth of Magic, so the gardeners take turns to tell it while they work.',
   'A garden where the flowers are covered with writing. The gardeners pick them at dusk, before the rain can wash it off.',
   'It takes three people to dig up one of these roots without breaking it. They often find old spoons and tiles on the way down.',
   'There isn’t a sound to be heard in this field. The gardeners talk to each other with their hands.',
-  'The plants float, so there are nets over the beds to keep them from blowing away.',
+  'The plants float, so the gardeners tie each of them down to keep them from blowing away.',
   'A garden that grows in two worlds at once. On some days you can see the other gardeners, hoeing on the far side.',
   'The roots shine so brightly that it’s never dark here. The gardeners have to hang up curtains to get any sleep.',
   'A field of golden cups. The gardeners kneel to pick them, as the old kings did.',
@@ -64,7 +64,7 @@ export const GARDEN_LINES: PerTier<string> = [
   'A field where the flowers never close. They turn their heads to look at anybody who opens the gate.',
   'Each bush has its own weather, from bright sun to snow. The gardeners bring a coat for one row and a hat for the next.',
   'There’s a child’s name in every flower. Parents come here to look for the one that belongs to them.',
-  'None of these roses has opened yet. The gardeners look after them for the people who will live here one day.',
+  'These roses will only open fully in a hundred years. The gardeners look after them for the people who will live here then.',
 ];
 
 export const CAMP_LINES: PerTier<string> = [
@@ -99,7 +99,7 @@ export const CAMP_LINES: PerTier<string> = [
 
 export const MINE_LINES: PerTier<string> = [
   'A small mine with a prop on each side of the entrance. It’s your first, and the ore is close to the surface.',
-  'Magic is weak near iron, so there are no wisps in this mine. The miners use ordinary candles.',
+  'Magic is weak near iron, so there are no wisps in this mine. The miners use ordinary lamps.',
   'The silver runs through the rock in threads. The miners follow them by touch, a few inches at a time.',
   'Everyone turns out their pockets at the gate. It’s a rule in every gold mine, and nobody takes it badly.',
   'There were ladders here already, from a mine that’s older than the village. They go down further than anyone has ever climbed.',
@@ -118,7 +118,7 @@ export const MINE_LINES: PerTier<string> = [
   'The tunnel leads up through the hill to a seam in the sky. The miners climb the last part on ladders and lower the ore down on ropes.',
   'The tunnels are longer than the hill is wide. The miners take a map with them, and enough food for a week.',
   'You can hear somebody digging on the other side of the rock. When your miners knock, the others knock back.',
-  'The ore is so bright that the miners don’t need any lamps. They wear dark glasses instead.',
+  'The ore is so bright that one lamp at the entrance is enough. Further in, the miners wear dark glasses.',
   'The miners have carved a throne out of the rock. On their birthday, each of them is allowed to have lunch on it.',
   'The seam only appears on one morning of the year. The miners spend the rest of the year bringing the ore up.',
   'The oldest rock there is. The miners feel that something is listening to them, and they’re always polite.',

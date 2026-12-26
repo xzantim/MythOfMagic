@@ -1405,7 +1405,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
     paint(
       [
         room(258),
-        // The pages over the bench, all together for the first time.
+        // The blueprints over the bench, all together for the first time.
         [70, 92, 114, 136, 158, 180, 212, 234].map((x, index) =>
           put(
             x,
@@ -1414,10 +1414,10 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
             tilt(
               (index % 3) * 4 - 4,
               fill('#000', 'M-7-8H9V13H-7z', 0.25),
-              fade('#fbeecb', '#d3b782', 'M-8-10H8L8.400 9 6 11.500-8 11z'),
-              fill('#a98a5c', 'M8.400 9L6 11.500 5.800 9.200z'),
+              fade('#5a92d2', '#35639f', 'M-8-10H8L8.400 9 6 11.500-8 11z'),
+              fill('#234672', 'M8.400 9L6 11.500 5.800 9.200z'),
               line(
-                '#5f7fb8',
+                '#f2f7ff',
                 0.7,
                 [
                   'M-5-6h10v8H-5zM-5-2h10M0-6v8',
@@ -1427,7 +1427,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
                 0.75,
               ),
               line(
-                '#6a5136',
+                '#dcebff',
                 0.3,
                 script(-6, 5.5, 12, 1, index + 3) + script(-6, 8.3, 10, 1, index + 30),
                 0.6,
@@ -2449,9 +2449,9 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         ),
         line('#c9b183', 0.8, 'M164 0V58'),
         put(164, 70, 1.3, lantern()),
-        // A swept floor, one circle, and two small dents.
+        // A swept floor, all nine circles, and two small dents.
         fade('#a8845a', '#5a4030', 'M84 134H236V160H84z'),
-        rings(170, 146, 46, 1),
+        rings(170, 147, 62, 9),
         fill('#3a281e', oval(164, 147, 3.5, 1.5) + oval(175, 147, 3.5, 1.5)),
         put(128, 152, 1.25, maker({ pose: 'kneel' })),
         put(214, 154, 1.15, person(LOOKS.firstMaker, { arm: 'M-4-27q-6-2-8-8' })),

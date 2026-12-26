@@ -89,15 +89,21 @@ export const ARTEFACT_DRAWINGS: Record<string, FindPart[]> = {
     ['stone-dark', disc(53, 52, 43)],
     ['stone', disc(51, 50, 41)],
     ['stone-dark cut', disc(51, 50, 33), 3],
-    ['stone-light', 'M51 78V38', 4],
+    ['stone-light', 'M51 61V28', 4],
+    // The word OURS.
+    [
+      'stone-light',
+      'M34 66a4 5 0 1 0 .1 0M42 66v7q0 3 3.5 3t3.5-3v-7M54 76V66h3q3 0 3 2.7t-3 2.7h-3M57 71.4l3 4.6M69 67.5q-5-3-6 .5 0 2.5 3 3t3 3q-1 3.5-6 .5',
+      2.2,
+    ],
     [
       'stone-light',
       [0, 1, 2]
         .map(
           (n) =>
-            `M51 ${62 - n * 11}q-14-1-14-12 13 1 14 12zM51 ${62 - n * 11}q14-1 14-12-13 1-14 12z`,
+            `M51 ${56 - n * 9}q-14-1-14-11 13 1 14 11zM51 ${56 - n * 9}q14-1 14-11-13 1-14 11z`,
         )
-        .join('') + 'M51 40q-7-8 0-17 7 9 0 17z',
+        .join('') + 'M51 33q-6-6 0-13 6 7 0 13z',
     ],
     ['glint', 'M16 44c4-14 12-22 24-26-10 8-16 16-18 28z'],
   ],
@@ -147,9 +153,9 @@ export const ARTEFACT_DRAWINGS: Record<string, FindPart[]> = {
     ['wood-dark cut', 'M16 30v60M16 118v50M184 40v70M40 182h60M120 182h50M50 16h70', 1.6],
     [
       'stone-light',
-      [0, 1, 2, 3]
+      [0, 1, 2]
         .flatMap((row) =>
-          [0, 1, 2].slice(0, row === 3 ? 1 : 3).map((n) => {
+          [0, 1, 2].slice(0, row === 2 ? 2 : 3).map((n) => {
             const [x, y] = [36 + n * 46, 36 + row * 34];
             return `M${x} ${y}v18M${x + 7} ${y}v18M${x + 14} ${y}v18M${x + 21} ${y}v18M${x - 4} ${y + 14}l30-10`;
           }),
@@ -157,7 +163,7 @@ export const ARTEFACT_DRAWINGS: Record<string, FindPart[]> = {
         .join(''),
       3.2,
     ],
-    ['stone-light faint', 'M88 150q8-10 14 0t14-2 14 2 14-4', 3],
+    ['stone-light faint', 'M40 150q8-10 14 0t14-2 14 2 14-4', 3],
     ['glint', 'M28 28h22l-22 34z'],
   ],
   // A long steel pin, as straight as on the day that it was made. A hand is stamped into its head.
@@ -169,7 +175,7 @@ export const ARTEFACT_DRAWINGS: Record<string, FindPart[]> = {
     ['stone', 'M10 18l12-10h44l10 10v60l-10 10H22l-12-8z'],
     ['stone-dark cut', 'M30 56V42M38 52V26M46 52V22M54 52V26M30 56q4 22 24 10l10-20', 3.4],
     ['stone-dark cut', 'M100 30v38M110 30v38M290 30v38M300 30v36', 3],
-    ['wood-dark', disc(338, 49, 10)],
+    ['stone-dark', disc(338, 49, 10)],
     ['glint', 'M14 20l10-8h10l-12 9v40h-8zM130 35h120l-6 5H130z'],
     ['stone-dark cut', 'M160 56l40 2M220 60l34-1', 1.6],
   ],

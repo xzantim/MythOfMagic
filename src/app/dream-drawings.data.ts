@@ -43,8 +43,7 @@ export const DREAM_DRAWINGS: Record<DreamId, Drawing> = {
     tint: '#d99a35',
     isLarge: true,
     parts: [
-      ['bark line', 'M4 5q10-3 20-1t20-2M24 3v6M36 3l4-3'],
-      ['leaf', leaf(9, 4, 6, 2, 200) + leaf(40, 1, 5, 2, 120) + leaf(14, 3, 5, 1.8, 160)],
+      // It hangs in the air, so there's no branch.
       ['dark', 'M20 9q4-4 8 0l1 3H19z'],
       ...COILS.map(([y, wide, high]) => ['tint', coil(y, wide, high)] as Drawing['parts'][number]),
       ['dark hair', COILS.map((each) => straw(...each)).join('')],

@@ -62,7 +62,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'Yews live for thousands of years. They usually stand in graveyards, and many of them are older than the graves.',
     'The hardest living wood in the valley. You broke two axes on this tree before you got through it.',
     'The best wood there is for bows. You can bend it as far as you like, and it always springs back.',
-    'A strong poison, though a very small drop of it can heal. You keep it on the top shelf, with a skull on the label.',
+    'A strong poison, though a very small drop of it can heal. You keep it on the top shelf, where nobody can take it by mistake.',
     'An oil for carving knives. It keeps the blade sharp, so every stroke of a rune comes out clean. Yew is poisonous, so wear gloves.',
     'When it’s carved from the top down, this rune means “the end”. From the bottom up, it means “still here”.',
   ),
@@ -71,7 +71,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'A tree that hums and throws off blue sparks. Scholars argued for years about a better name, and in the end they called it the magic tree.',
     'A spirit lives in every one of these trees. It’s polite to knock before you start, and to wait until it has moved to another.',
     'Faintly glowing planks. They’re warm to the touch, and they never warp or split.',
-    'Blue sparks in a jar. They follow your finger when you move it along the glass.',
+    'A blue-green essence that gives off sparks. They follow your finger when you move it along the glass.',
     'Tools that have been treated with it are quicker than your hands. It takes some practice to keep up with them.',
     'If you carve this rune wrongly, it corrects itself. Beginners learn a lot from it.',
   ),
@@ -97,7 +97,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   notes(
     'It flowers in the coldest week of spring, with white blossom on bare black branches. Witches used to make their sticks from it.',
     'It adds a ring for every full moon. In the oldest trees there’s one dark gap, from eleven hundred years ago, when the first valley fell asleep.',
-    'Hard, dark wood with long thorns. Every carpenter who works with it has a scar or two.',
+    'Hard, dark wood. The branches are covered in long thorns, so every carpenter who works with it has a scar or two.',
     'A purple so dark that it looks black until you hold it up to the lamp.',
     'An oil against bad luck. It keeps your tools from slipping, and your lamps from going out at the wrong moment.',
     'Five thorns on a stick. People carve it on gates and fences to keep strangers out.',
@@ -179,7 +179,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'A pale tree that stands with its roots in this world and its branches in the next. The leaves move even when there’s no wind.',
     'A quiet, heavy wood that was grown near the old barrows to make coffins.',
     'Thin, pale purple boards. If you put your ear to a wall of them, you can hear voices from long ago.',
-    'A pale mist that never quite settles in the bottle.',
+    'A pale purple essence. The mist above it never quite settles.',
     'Rub it on a window pane, and for a moment you can see the street as it was a hundred years ago.',
     'It has to be carved on both sides of the stone, and the two halves have to match exactly.',
   ),
@@ -195,7 +195,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   // Crownoak, goldbough
   notes(
     'The king of the forest. Rulers used to be crowned under trees like this one, and they had to promise to look after the woods.',
-    'Logs from a tree with golden leaves. In the old poems, a branch of it allows a living person to visit the land of the dead and come home again.',
+    'A golden wood that’s in all the old poems. A branch of it allows a living person to visit the land of the dead and come home again.',
     'Broad, golden planks. The council table in every one of the nine valleys was made of this wood.',
     'A clear gold essence that stands a little higher in the middle than at the edges, like a crown.',
     'It gives an old tool back its dignity. The handle shines, and the blade cuts as it did on its first day.',
@@ -231,7 +231,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   // Truewood, oathwood
   notes(
     'Nobody can tell a lie while they’re touching this tree. People come up here to be married, and to settle arguments.',
-    'A log with forty handprints on it. The households of the mill swore on it that they would finish the ritual together.',
+    'A pale wood that people swear oaths on. The forty households of the mill swore on it that they would finish the ritual together.',
     'These planks are perfectly straight and perfectly flat. Joiners use them to measure all the others.',
     'A clear essence like a mirror. It shows your face exactly as it is.',
     'It tightens whatever has worked loose, from chair legs to axe heads.',
@@ -240,7 +240,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   // Morrowelm, starwood
   notes(
     'A tree from next year. There’s only a seedling here today, but at night you can see and fell the tree that it’s going to be.',
-    'Wood that fell from the night sky. It’s pale pink and very light, and it’s full of small silver points.',
+    'Wood that fell from the night sky. It’s pale pink, and it’s so light that you can carry a whole tree by yourself.',
     'Fresh planks that already have the marks of nails in them, from things that nobody has built yet.',
     'The bottle looks empty until you hold it. Then it gets warm, and a faint light appears.',
     'A pale oil that smells of early morning. It makes your tools feel quick and light, and your lamps burn very brightly.',

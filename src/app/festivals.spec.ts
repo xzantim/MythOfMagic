@@ -152,7 +152,7 @@ describe('Festivals', () => {
       expect(festivals.round()).toBeNull();
       getKnown();
       expect(festivals.round()?.quests).toHaveLength(3);
-      const told = () => game.log().filter((line) => line.includes('are celebrating')).length;
+      const told = () => game.log().filter((line) => line.includes('is celebrating')).length;
       expect(told()).toBe(1);
       planner.update();
       expect(told()).toBe(1);

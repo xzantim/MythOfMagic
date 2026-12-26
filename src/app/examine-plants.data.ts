@@ -8,7 +8,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'A handful of common green herbs, mostly dandelion and nettle. They grow right up to the kitchen door, and every one of them has a little mana in it.',
     'Small brown mushrooms that come up overnight in rings. Shepherds say that the fair folk dance there.',
     'Rough cloth that’s good enough for sacks, aprons and patches.',
-    'A small green flame that smells of cut grass. It takes a whole armful of herbs to make one.',
+    'A bright green essence that smells of cut grass. It takes a whole armful of herbs to make one drop.',
     'A simple tonic. It tastes of grass, and it clears your head, so you learn more from your work.',
     'One upright and two short strokes, for a stem with leaves. It’s the first rune that most people learn.',
   ),
@@ -33,7 +33,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   // Frostferns
   notes(
     'The fronds stay curled up all year, and they only open in the hardest frost.',
-    'Red berries on a bare bush. They’re the only food that birds can find in the middle of winter.',
+    'Red berries that stay on the bush in the snow. They’re the only food that birds can find in the middle of winter.',
     'A thin blue cloth that stays cool all summer. Shirts of it are in great demand at harvest time.',
     'Frost forms on the inside of the bottle, in the shape of ferns. It doesn’t melt, even beside the fire.',
     'A tonic so cold that you can see your breath after you’ve drunk it. It keeps you wide awake, so you notice things that other people walk past.',
@@ -115,7 +115,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   notes(
     'A fern with rows of spores under its leaves. Look at them through a lens, and each of them is a tiny picture from a story.',
     'Every one of these mushrooms has a riddle written on its cap. If you say the answer, it lets go of the ground by itself.',
-    'There’s a fox woven into the pattern of this cloth. Whenever you look, it’s in a different place.',
+    'If you watch this cloth for long enough, you see a small green fox run through the weave.',
     'When you pour it out, the drops run together and spell “There was once”.',
     'A tonic for storytellers. It gives you a clear voice, and your familiars listen to every word.',
     'A leaf in the shape of a tongue. Bards used to wear it on a ring.',
@@ -152,7 +152,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'A root that goes down for many yards, past the floors of houses that have been buried for hundreds of years. The deeper it reaches, the more it knows.',
     'A soft brown moss that grows on old books and doesn’t harm them. Librarians brush it off once a year.',
     'Each thread was spun from a different root and holds a different memory. You’ll dream of other people’s lives if you sleep in it.',
-    'It settles into eight layers, one for every buried valley.',
+    'If you leave it to stand for a week, it settles into eight layers, one for every buried valley.',
     'While it lasts, you know things that somebody else learned long ago. It’s very useful in an exam.',
     'A line that divides again and again on its way down, like the roots of a tree.',
   ),
@@ -170,7 +170,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'Pale bells that float at the height of your knee. They have no roots, and they drift across the fields with the morning mist.',
     'Light, round mushrooms that let go of the ground when they’re ripe. On still autumn days you can see them floating over the hedges.',
     'A cloth that’s lighter than air. You have to sew lead into the hem to keep it on the table.',
-    'The essence hangs in the middle of the bottle and doesn’t touch the glass.',
+    'It’s lighter than air. If you leave the cork out, it floats up and collects under the ceiling.',
     'It makes you as light as a feather for a while, and you can reach the plants that nobody else gets to.',
     'This rune floats a little way above the stone. If you put your hand between the two, you can feel a draught.',
   ),
@@ -197,7 +197,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'A golden flower that holds one mouthful of rainwater. Kings had to kneel and drink from it before they were crowned.',
     'A golden moss that grows on empty thrones. There’s a ruined hall on the ridge where it covers nine of them.',
     'A heavy cloth with a golden thread in it. It’s hard to slouch while you’re wearing it.',
-    'A golden essence that always stays in the exact middle of the bottle, however you tilt it.',
+    'A golden essence that always stays perfectly level, however you tilt the bottle.',
     'People listen to you after you’ve drunk it, and so do animals and plants.',
     'Three points above a cup, like a crown. Upside down it looks like a beggar’s bowl, to remind kings that luck can change.',
   ),
@@ -221,7 +221,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   ),
   // Worldsprigs
   notes(
-    'A small twig with nine leaves. Each leaf has the weather of a different valley, so when it rains on one of them, you know where to take a coat.',
+    'A small green twig. Each of its leaves has the weather of a different valley, so when it rains on one of them, you know where to take a coat.',
     'A mushroom with a tiny landscape on its cap, complete with hills and hedges.',
     'A green cloth that folds up as small as a handkerchief. When you spread it out, it’s a map of the nine valleys.',
     'Hold the bottle to your ear, and you can hear a market, a river and a great many voices.',
@@ -239,7 +239,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   ),
   // Morrowroses
   notes(
-    'A rose that first flowers a hundred years after it’s planted. You plant them for the people who will have this garden after you.',
+    'A rose that takes a hundred years to open fully. You plant them for the people who will have this garden after you.',
     'A pink moss that smells of whatever you’re going to have for breakfast tomorrow.',
     'A brand-new cloth that’s already soft from years of wear. Somebody is going to be very fond of it.',
     'There’s a little more in the bottle every morning. It comes from the day that hasn’t happened yet.',

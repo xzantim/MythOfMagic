@@ -24,7 +24,7 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
     },
     end: [
       'You stand your ground until the humming gets weaker. The hive sinks down onto the grass, and as it does, it shrinks to the size of an ordinary one.',
-      'Inside it there’s a jar of honey, eleven hundred years old and still good. The label says “For Joss”. Nan never gave it to him. You take it home, and Wilf sleeps more quietly from that night on.',
+      'Inside it there’s a jar of honey, three hundred years old and still good. The label says “For Joss”. Nan never gave it to him. You take it home, and Wilf sleeps more quietly from that night on.',
     ],
     ...DREAM_DRAWINGS.hive,
   },
@@ -73,7 +73,7 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   },
   sky: {
     looks:
-      'A low, hard, empty sky without a single cloud. It turns its back on anyone who speaks to it, and the ground cracks where it leans on the fields.',
+      'A low, hard, empty sky without a single cloud. It shuts its eyes whenever anyone speaks to it, and the ground cracks where it leans on the fields.',
     hints: {
       potion:
         'The purple vat in the weavers’ hall has dried up. The dyers used to fill it with something made from metal.',

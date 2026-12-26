@@ -147,7 +147,7 @@ export const RUINS: Ruin[] = [
     name: 'The turf house',
     earth: '#7a5434',
     description:
-      'The grassy mound behind your kiln, where you hang the washing. There’s a small house under it, eleven hundred years old.',
+      'The grassy mound behind your kiln, where you hang the washing. There’s a small house under it, three hundred years old.',
     level: 1,
     leads: 0,
     blueprint: 'crook',
@@ -182,7 +182,7 @@ export const RUINS: Ruin[] = [
     effectText: 'materials gathered',
     wonder: {
       name: 'The ember that never went out',
-      text: 'It has been glowing under the ash for eleven hundred years. When you pick it up it doesn’t burn you, and every plant on the hill turns to face you.',
+      text: 'It has been glowing under the ash for three hundred years. When you pick it up it doesn’t burn you, and every plant on the hill turns to face you.',
       effect: 'gathering',
       factor: 2,
       rewardText: '×2 materials gathered',
@@ -329,7 +329,7 @@ export const RUINS: Ruin[] = [
     name: 'The weavers’ hall',
     earth: '#74477c',
     description:
-      'The roof came down in one piece a thousand years ago, and everything under it is still in its place.',
+      'The roof came down in one piece six hundred years ago, and everything under it is still in its place.',
     level: 35,
     leads: 5,
     blueprint: 'mantle',
@@ -437,7 +437,7 @@ export const RUINS: Ruin[] = [
         'jug',
         'XX/XX',
         'Honey jug',
-        'You taste it. After eleven hundred years, the honey is still good.',
+        'You taste it. After a thousand years, the honey is still good.',
       ),
       artefact(
         'horse',
@@ -529,7 +529,7 @@ export const RUINS: Ruin[] = [
         'ticket',
         'XX',
         'Reader’s ticket',
-        'A wooden tag on a string. It belonged to somebody who borrowed the same book again and again. The last loan is eleven hundred years overdue.',
+        'A wooden tag on a string. It belonged to somebody who borrowed the same book again and again. The last loan is a thousand years overdue.',
       ),
       artefact(
         'blade',

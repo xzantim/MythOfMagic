@@ -222,7 +222,8 @@ const BASICS: Guide = {
 const SHAPES: Record<FindKind, string> = {
   shards: 'This is half of a pot of shards. The other half is right beside it.',
   cache: 'This is part of a cache. A cache fills three tiles in a row.',
-  artefact: 'This is part of an artefact. An artefact fills three tiles, round a corner.',
+  artefact:
+    'This is part of an artefact. An artefact fills two to five tiles, and each has its own shape.',
   page: 'This is part of a blueprint page. A page fills four tiles, in a square.',
   map: 'This is a lead. It fills only one tile.',
   wonder: 'This is a wonder.',

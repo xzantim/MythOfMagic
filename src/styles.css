@@ -46,6 +46,11 @@
   --paper: #ecdcb4;
   --paper-dark: #bfa673;
   --ink: #37476e;
+  --weave: #b84a58;
+  --weave-dark: #742a38;
+  /* Only for the pieces of a blueprint, so that the player knows them at once. */
+  --plan: #2f6fc9;
+  --plan-line: #eaf4ff;
 
   --title-font: 'Almendra', Georgia, serif;
   --story-font: 'Alegreya Variable', Georgia, 'Times New Roman', serif;

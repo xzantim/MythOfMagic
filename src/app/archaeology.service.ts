@@ -314,13 +314,20 @@ export class ArchaeologyService {
   }
 
   private plan(ruin: Ruin, rich: boolean, luck: number, help: DigHelp = {}): Dig {
-    return createDig(ruin.id, {
+    const dig = createDig(ruin.id, {
       ...help,
       level: this.level(),
       rich,
       hasPages: !this.hasBlueprint(ruin),
       hasWonder: !this.wonders().includes(ruin.id) && Math.random() < luck / WONDER_ODDS,
     });
+    // It's decided now which artefacts these are, so that the ground can show the right pictures.
+    const finds = dig.finds.map((find) =>
+      find.kind === 'artefact'
+        ? { ...find, artefact: pickArtefact(ruin, luck, Math.random()).id }
+        : find,
+    );
+    return { ...dig, finds };
   }
 
   /** Takes home what a finished dig uncovered. */
@@ -345,7 +352,7 @@ export class ArchaeologyService {
     haul.xp = digXp(index) * share * sweep * (dig.rich ? LEAD_XP : 1) * (1 + helpWith(dig, 'xp'));
     let pots = 0;
     let repairs = helpWith(dig, 'mend');
-    for (const { kind, chipped: damaged } of wholeFinds(dig)) {
+    for (const { kind, chipped: damaged, artefact: id } of wholeFinds(dig)) {
       const chipped = damaged && repairs-- <= 0;
       if (kind === 'wonder') {
         // The crew can have been quicker, while the player had a dig open.
@@ -366,7 +373,8 @@ export class ArchaeologyService {
         haul.pages++;
         if (this.hasBlueprint(ruin)) haul.blueprints.push(ruin);
       } else {
-        const artefact = pickArtefact(ruin, luck, Math.random());
+        const artefact =
+          ruin.artefacts.find((each) => each.id === id) ?? pickArtefact(ruin, luck, Math.random());
         const have = this.copies()[artefact.id] ?? 0;
         this.copies.update((copies) => ({ ...copies, [artefact.id]: have + 1 }));
         haul.artefacts.push(artefact);

@@ -176,7 +176,7 @@ const count = (amount: number, one: string, more: string) =>
         <ul>
           @for (line of lines(); track $index) {
             <li [attr.data-rarity]="line.rarity" [style.--place]="$index">
-              <app-find-picture [kind]="line.picture" />
+              <app-find-picture [kind]="line.picture" [artefact]="line.artefact?.id ?? null" />
               <span>
                 @if (line.artefact; as artefact) {
                   <button type="button" title="Examine" (click)="examine.show(artefact)">

@@ -27,7 +27,13 @@ interface Tile {
   slab: boolean;
   hint: number;
   /** What is in it. The template only gets it once the tile is open, even when the dig is over. */
-  find: { kind: FindKind; part: number; turns: number; chipped: boolean } | null;
+  find: {
+    kind: FindKind;
+    artefact: string | null;
+    part: number;
+    turns: number;
+    chipped: boolean;
+  } | null;
   /** Whether the player can see into it although it is still covered, and if something is there. */
   known: 'find' | 'empty' | null;
   whole: boolean;
@@ -118,6 +124,7 @@ export class DigGround {
           find && open
             ? {
                 kind: find.kind,
+                artefact: find.artefact ?? null,
                 part: find.tiles.indexOf(index),
                 turns: turnsOf(find),
                 chipped: find.chipped,

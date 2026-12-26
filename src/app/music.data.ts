@@ -26,6 +26,11 @@ export interface Piece {
   /** Makes up for a piece with few notes, so that all of them are about equally loud. */
   loud: number;
   parts: Part[];
+  /**
+   * The first and the last bar of a stretch that is played twice, counted from 1. It makes a piece
+   * longer without anything new to work out. No note may be held into or out of it.
+   */
+  again?: [number, number];
   /** The tabs that it suits best. */
   suits: Tab[];
 }
@@ -44,6 +49,7 @@ const HEARTH: Piece = {
   step: 0.44,
   bar: 6,
   loud: 1,
+  again: [11, 18],
   suits: ['Story', 'Character', 'Log', 'Settings'],
   parts: [
     {
@@ -91,6 +97,7 @@ const STONES: Piece = {
   step: 1.1,
   bar: 4,
   loud: 1.35,
+  again: [9, 12],
   suits: ['Magic'],
   parts: [
     {
@@ -131,6 +138,7 @@ const MORNING: Piece = {
   step: 0.31,
   bar: 8,
   loud: 1.35,
+  again: [9, 16],
   suits: ['Gather', 'Processing'],
   parts: [
     {
@@ -179,6 +187,7 @@ const ROAD: Piece = {
   step: 0.5,
   bar: 3,
   loud: 1,
+  again: [13, 28],
   suits: ['Explore', 'Buildings'],
   parts: [
     {
@@ -220,6 +229,7 @@ const RAIN: Piece = {
   step: 0.52,
   bar: 4,
   loud: 1.1,
+  again: [8, 15],
   suits: ['Research', 'Buildings', 'Processing'],
   parts: [
     {
@@ -256,6 +266,7 @@ const FORGE: Piece = {
   step: 0.42,
   bar: 8,
   loud: 0.95,
+  again: [5, 12],
   suits: ['Equipment', 'Explore'],
   parts: [
     {
@@ -290,6 +301,7 @@ const SLEEPER: Piece = {
   step: 1.25,
   bar: 4,
   loud: 1.7,
+  again: [9, 12],
   suits: ['Magic', 'Story', 'Research'],
   parts: [
     {
@@ -309,7 +321,7 @@ const SLEEPER: Piece = {
   ],
 };
 
-/** The pieces that the game plays now and then. */
+/** The pieces that the game plays, with short breaks between them. */
 export const PIECES: Piece[] = [HEARTH, STONES, MORNING, ROAD, RAIN, FORGE, SLEEPER];
 
 /** For as long as a bad dream lasts. */

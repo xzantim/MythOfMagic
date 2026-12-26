@@ -4,7 +4,7 @@ import { SoundStudio, Way } from './sound-studio';
 import { Material, pitchOf } from './sounds.data';
 import { Tab } from './tab-icon';
 
-/** Music now and then, music for a bad dream, for the end of the story, or none at all. */
+/** Calm music with short breaks, music for a bad dream, for the end of the story, or none at all. */
 export type Mood = 'calm' | 'dream' | 'waking' | 'none';
 
 /** How often the player looks at what comes next, and how far ahead it plans, in seconds. */
@@ -14,10 +14,13 @@ const AHEAD = 1.6;
 const PREPARE = 14;
 /** A piece doesn't start before the notes of its first seconds are there. */
 const FIRST_SECONDS = 4;
-/** How long it's quiet before the first piece, and between two. Music that never stops gets tiring. */
-const FIRST_PAUSE = 4;
-const SHORTEST_PAUSE = 35;
-const LONGEST_PAUSE = 80;
+/** The time from planning a piece to its first note. */
+const LEAD = 0.3;
+/** How long it's quiet after a bad dream or the end of the story, before a calm piece starts. */
+const PAUSE_AFTER_SCENE = 4;
+/** How long it's quiet between two pieces. Music that never stops at all gets tiring. */
+const SHORTEST_PAUSE = 6;
+const LONGEST_PAUSE = 14;
 const FADE = 1.8;
 
 interface Struck {
@@ -52,7 +55,13 @@ export interface Note {
 }
 
 /** Reads the notes of a piece, and picks its instruments. The first note comes first. */
-export function notesOf({ parts, step, bar, loud: all }: Piece, random = Math.random): Note[] {
+export function notesOf(
+  { parts, step, bar, loud: all, again = [1, 0] }: Piece,
+  random = Math.random,
+): Note[] {
+  // The steps where the stretch that comes twice starts and ends.
+  const from = (again[0] - 1) * bar;
+  const to = again[1] * bar;
   return parts
     .filter(({ chance = 1 }) => random() < chance)
     .flatMap(({ by, notes, loud }) => {
@@ -63,18 +72,25 @@ export function notesOf({ parts, step, bar, loud: all }: Piece, random = Math.ra
         .filter(Boolean)
         .flatMap((word): Note[] => {
           const [names, length = '1'] = word.split('*');
-          const at = steps * step;
+          const first = steps;
+          // A note before the stretch comes once, one in it twice, and one after it later.
+          const times = [
+            ...(first < to ? [first] : []),
+            ...(first >= from ? [first + to - from] : []),
+          ];
           const isFirst = steps % bar === 0;
           steps += Number(length);
           if (names === '.') return [];
           const together = names.split('+');
-          return together.map((name) => ({
-            by: instrument,
-            name,
-            at,
-            lasts: Number(length) * step,
-            loud: (all * loud * (isFirst ? 1.1 : 1)) / together.length ** 0.5,
-          }));
+          return times.flatMap((time) =>
+            together.map((name) => ({
+              by: instrument,
+              name,
+              at: time * step,
+              lasts: Number(length) * step,
+              loud: (all * loud * (isFirst ? 1.1 : 1)) / together.length ** 0.5,
+            })),
+          );
         });
     })
     .sort((a, b) => a.at - b.at);
@@ -87,6 +103,8 @@ export const secondsOf = (notes: Note[]) => Math.max(...notes.map(({ at, lasts }
 interface Run {
   mood: Mood;
   way: Way;
+  /** Where each instrument is. All of its notes come from there. */
+  places: Map<Instrument, AudioNode>;
   notes: Note[];
   next: number;
   start: number;
@@ -98,7 +116,8 @@ export class MusicPlayer {
   private mood: Mood = 'none';
   private run: Run | null = null;
   private pauseUntil = 0;
-  private last: Piece | null = null;
+  /** The two pieces before the next one, newest first. */
+  private last: Piece[] = [];
   private timer: ReturnType<typeof setInterval> | undefined;
   /** The notes that are worked out, or null for those that are on their way. */
   private readonly made = new Map<string, AudioBuffer | null>();
@@ -110,11 +129,13 @@ export class MusicPlayer {
 
   change(mood: Mood): void {
     if (mood === this.mood) return;
+    // When the sound has just been turned on, the first piece comes at once.
+    const pause = this.mood !== 'none' && mood === 'calm' ? PAUSE_AFTER_SCENE : 0;
     this.mood = mood;
     this.stop();
     clearInterval(this.timer);
     if (mood === 'none') return;
-    this.pauseUntil = this.studio.context.currentTime + (mood === 'calm' ? FIRST_PAUSE : 0);
+    this.pauseUntil = this.studio.context.currentTime + pause;
     this.timer = setInterval(() => this.look(), LOOK * 1_000);
   }
 
@@ -137,12 +158,12 @@ export class MusicPlayer {
     const now = context.currentTime;
     if (!this.run) {
       if (now < this.pauseUntil) return;
-      this.begin(now + 1);
+      this.begin(now + LEAD);
     }
     const run = this.run!;
     const place = now - run.start;
     if (!this.prepare(run, place)) {
-      run.start = now + 1;
+      run.start = now + LEAD;
       return;
     }
     while (run.next < run.notes.length && run.notes[run.next].at < place + AHEAD) {
@@ -163,10 +184,11 @@ export class MusicPlayer {
   private begin(start: number): void {
     const { studio, mood } = this;
     const piece = mood === 'dream' ? DREAM_MUSIC : mood === 'waking' ? WAKING_MUSIC : this.pick();
-    this.last = piece;
+    this.last = [piece, ...this.last].slice(0, 2);
     this.run = {
       mood,
       way: studio.wayInto(studio.music),
+      places: new Map(),
       notes: notesOf(piece),
       next: 0,
       start,
@@ -176,20 +198,20 @@ export class MusicPlayer {
 
   /** Plays the same piece again. Its notes are all there already. */
   private repeat(run: Run, start: number): void {
-    run.notes = notesOf(this.last!);
+    run.notes = notesOf(this.last[0]);
     run.next = 0;
     run.start = start;
   }
 
-  /** A piece that suits the tab, but never the same one twice in a row. */
+  /** A piece that suits the tab, but never one of the last two. */
   private pick(): Piece {
-    const others = PIECES.filter((piece) => piece !== this.last);
+    const others = PIECES.filter((piece) => !this.last.includes(piece));
     const suitable = others.filter(({ suits }) => suits.includes(this.tab()));
     const from = suitable.length > 0 && Math.random() < 0.75 ? suitable : others;
     return from[Math.floor(Math.random() * from.length)];
   }
 
-  private playNote({ way, start, sources }: Run, note: Note): void {
+  private playNote({ way, places, start, sources }: Run, note: Note): void {
     const { studio } = this;
     const voice = VOICES[note.by];
     const { key, rate } = sampleOf(note);
@@ -199,9 +221,13 @@ export class MusicPlayer {
     // Nobody plays exactly on time, or equally loud twice.
     const time = start + note.at + 0.025 * Math.random();
     const loud = note.loud * (0.85 + 0.3 * Math.random());
-    const { side, echo } = voice;
+    let place = places.get(note.by);
+    if (!place) {
+      place = studio.placeIn(way, voice.side, voice.echo);
+      places.set(note.by, place);
+    }
     const held = 'holds' in voice ? { ...voice, lasts: note.lasts } : undefined;
-    const source = studio.play(buffer, way, { loud, time, rate, side, echo, held });
+    const source = studio.play(buffer, way, { loud, time, rate, place, held });
     sources.add(source);
     source.onended = () => sources.delete(source);
   }

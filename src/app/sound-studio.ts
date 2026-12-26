@@ -26,6 +26,8 @@ export interface Playing {
   echo?: number;
   /** For a note that goes on until it has to stop. It takes `rise` to get loud and `falls` to go. */
   held?: { lasts: number; rise: number; falls: number };
+  /** A place from placeIn() to share with other sounds, instead of `side` and `echo`. */
+  place?: AudioNode;
 }
 
 /**
@@ -91,6 +93,22 @@ export class SoundStudio {
     }
   }
 
+  /**
+   * Makes a place in the room: how far to one side it is, and how much of it goes into the echo.
+   * Sounds that come from the same place can share one, which is less work for the browser.
+   */
+  placeIn(way: Way, side: number, echo: number): AudioNode {
+    const place = this.context.createStereoPanner();
+    place.pan.value = side;
+    place.connect(way.direct);
+    if (echo > 0) {
+      const send = this.context.createGain();
+      send.gain.value = echo;
+      place.connect(send).connect(way.echo);
+    }
+    return place;
+  }
+
   /** The volume of everything. */
   setVolume(volume: number): void {
     this.slide(this.all, volume);
@@ -99,19 +117,13 @@ export class SoundStudio {
   play(buffer: AudioBuffer, way: Way, playing: Playing = {}): AudioBufferSourceNode {
     const { context } = this;
     const { loud = 1, time = context.currentTime, rate = 1, side = 0, echo = 0, held } = playing;
+    const { place = this.placeIn(way, side, echo) } = playing;
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.playbackRate.value = rate;
     const volume = context.createGain();
     volume.gain.value = loud;
-    const place = context.createStereoPanner();
-    place.pan.value = side;
-    source.connect(volume).connect(place).connect(way.direct);
-    if (echo > 0) {
-      const send = context.createGain();
-      send.gain.value = echo;
-      place.connect(send).connect(way.echo);
-    }
+    source.connect(volume).connect(place);
     const start = Math.max(time, context.currentTime);
     if (held) {
       source.loop = true;

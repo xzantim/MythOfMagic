@@ -61,7 +61,8 @@
 } @else if (view.showHelp() && area() === 'brew') {
   <p class="hint">
     Alchemy makes potions: tonics from plants, oils from wood and tinctures from metal. Each gives
-    you a bonus for a while. You use them under Potions on the Magic tab.
+    you a bonus for a while. You use them under Potions on the Magic tab. Tap the “i” below a potion
+    to see what it does.
   </p>
 } @else if (view.showHelp() && area() === 'carve') {
   <p class="hint">
@@ -155,18 +156,21 @@
           <app-cost [cost]="cost" />
         }
       </button>
-      @if (game.isUnlocked(task) && !aside()) {
-        <button
-          type="button"
-          class="queue"
-          [attr.data-tour]="'queue.' + task.id"
-          [attr.aria-label]="'Add to the queue: ' + task.name + ' ' + loopsName()"
-          [disabled]="!game.canQueue(task)"
-          (click)="addToQueue(task)"
-        >
-          {{ game.canQueue(task) ? '+ Queue ' + loopsName() : 'Queue full' }}
-        </button>
-      }
+      <div class="foot">
+        @if (game.isUnlocked(task) && !aside()) {
+          <button
+            type="button"
+            class="queue"
+            [attr.data-tour]="'queue.' + task.id"
+            [attr.aria-label]="'Add to the queue: ' + task.name + ' ' + loopsName()"
+            [disabled]="!game.canQueue(task)"
+            (click)="addToQueue(task)"
+          >
+            {{ game.canQueue(task) ? '+ Queue ' + loopsName() : 'Queue full' }}
+          </button>
+        }
+        <app-info-button [of]="result(task)" />
+      </div>
     </div>
   }
 </div>

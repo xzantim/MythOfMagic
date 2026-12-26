@@ -5,6 +5,7 @@ import { FAMILIARS, FamiliarId } from './familiars.data';
 import { FamiliarService } from './familiar.service';
 import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
+import { GainText } from './gain-text';
 import { Amounts, PotionId, RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
 import { PictureComponent } from './picture';
@@ -25,7 +26,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
 
 /** The trips of the familiars that stay at home, and a small form to send the next one. */
 @Component({
-  imports: [AmountPipe, Cost, PercentPipe, PictureComponent, TimePipe, TripScene],
+  imports: [AmountPipe, Cost, GainText, PercentPipe, PictureComponent, TimePipe, TripScene],
   selector: 'app-wayfaring-panel',
   styles: `
     :host {
@@ -149,10 +150,11 @@ import { Trip, WayfaringService } from './wayfaring.service';
         @if (game.lastTrip(); as last) {
           <div class="trip home" role="status">
             <p>
-              {{ last.name }} brought <strong class="bonus">{{ last.finds }}</strong>.
+              {{ last.name }} brought
+              <strong class="bonus"><app-gain-text [text]="last.finds" /></strong>.
             </p>
             @if (last.extra) {
-              <p class="bonus">{{ last.extra }}</p>
+              <p class="bonus"><app-gain-text [text]="last.extra" /></p>
             }
             @if (last.note) {
               <blockquote>{{ last.note }}</blockquote>
@@ -278,7 +280,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
               }
               <div class="gives">
                 <span class="caption">You get</span>
-                <span>{{ place().brings }}, now about {{ expected() }}</span>
+                <span>{{ place().brings }}, now about <app-gain-text [text]="expected()" /></span>
                 <span
                   >{{ leadChance() | percent }} chance of a lead or a scrap of map for your
                   digs</span

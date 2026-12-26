@@ -1,9 +1,12 @@
+import { PercentPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { RARITIES, RUINS } from './archaeology.data';
 import { ArchaeologyService, Haul } from './archaeology.service';
 import { FindKind } from './dig';
+import { ExamineService, Examined } from './examine.service';
 import { FindPicture } from './find-picture';
+import { GainText } from './gain-text';
 import { GameService } from './game.service';
 import { LostTextView } from './lost-text-view';
 
@@ -14,6 +17,8 @@ interface Line {
   /** Its place in RARITIES, for an artefact. */
   rarity: number | null;
   isNew: boolean;
+  /** What the examine card says, for an artefact. */
+  artefact?: Examined;
 }
 
 /** For a dig that left something in the ground. They never say what it was. */
@@ -30,7 +35,7 @@ const count = (amount: number, one: string, more: string) =>
 
 /** What the last dig brought home, with the best of it first. */
 @Component({
-  imports: [AmountPipe, FindPicture, LostTextView],
+  imports: [AmountPipe, FindPicture, GainText, LostTextView],
   selector: 'app-dig-haul',
   styles: `
     p {
@@ -66,6 +71,18 @@ const count = (amount: number, one: string, more: string) =>
       flex: none;
       width: 2.25rem;
       height: 1.75rem;
+    }
+    /* Looks like a name in <app-gain-text>. */
+    li button {
+      min-height: 0;
+      margin: -0.625rem 0;
+      padding: 0.625rem 0;
+      border: none;
+      background: none;
+      box-shadow: none;
+      text-align: left;
+      text-decoration: underline dotted;
+      text-underline-offset: 0.2em;
     }
     [data-rarity='0'] {
       --rarity: var(--muted);
@@ -161,9 +178,15 @@ const count = (amount: number, one: string, more: string) =>
             <li [attr.data-rarity]="line.rarity" [style.--place]="$index">
               <app-find-picture [kind]="line.picture" />
               <span>
-                {{ line.text }}
+                @if (line.artefact; as artefact) {
+                  <button type="button" title="Examine" (click)="examine.show(artefact)">
+                    {{ line.text }}
+                  </button>
+                } @else {
+                  <app-gain-text [text]="line.text" />
+                }
                 @if (line.rarity !== null) {
-                  <span class="rarity">{{ rarities[line.rarity].name }}</span>
+                  &ngsp;<span class="rarity">{{ rarities[line.rarity].name }}</span>
                 }
               </span>
               @if (line.isNew) {
@@ -187,6 +210,8 @@ export class DigHaul {
   private readonly archaeology = inject(ArchaeologyService);
   private readonly game = inject(GameService);
   private readonly amount = new AmountPipe();
+
+  protected readonly examine = inject(ExamineService);
 
   readonly last = input.required<{ haul: Haul; materials: string; byCrew: boolean }>();
   protected readonly rarities = RARITIES;
@@ -221,14 +246,19 @@ export class DigHaul {
     const { artefacts } = this.last().haul;
     const copies = (id: string) => artefacts.filter((each) => each.id === id).length;
     return [...new Set(artefacts)]
-      .map(({ id, name }): Line & { rarity: number } => ({
-        picture: 'artefact',
-        text: copies(id) > 1 ? `${name} ×${copies(id)}` : name,
-        rarity: RUINS.map((ruin) => ruin.artefacts.findIndex((each) => each.id === id)).find(
-          (index) => index >= 0,
-        )!,
-        isNew: this.archaeology.copies()[id] === copies(id),
-      }))
+      .map(({ id, name, text }): Line & { rarity: number } => {
+        const ruin = RUINS.find((each) => each.artefacts.some((artefact) => artefact.id === id))!;
+        const rarity = ruin.artefacts.findIndex((each) => each.id === id);
+        const step = new PercentPipe('en').transform(RARITIES[rarity].step, '1.0-1');
+        const bonus = `The first one gives +${step} ${ruin.effectText}, permanently.`;
+        return {
+          picture: 'artefact',
+          text: copies(id) > 1 ? `${name} ×${copies(id)}` : name,
+          rarity,
+          isNew: this.archaeology.copies()[id] === copies(id),
+          artefact: { id, name, text, bonus },
+        };
+      })
       .sort((a, b) => b.rarity - a.rarity);
   }
 }

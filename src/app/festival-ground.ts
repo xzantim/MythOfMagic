@@ -5,6 +5,7 @@ import { FestivalPlanner } from './festival-planner.service';
 import { FestivalScene } from './festival-scene';
 import { FestivalService } from './festival.service';
 import { FESTIVALS, Festival, nextStart } from './festivals.data';
+import { GainText } from './gain-text';
 import { PictureComponent } from './picture';
 import { PrestigeService } from './prestige.service';
 import { QuestNeeds } from './quest-needs';
@@ -16,7 +17,15 @@ import { TimePipe } from './time.pipe';
  * and the whole year. Explore only loads this, with all the words, when the player opens it.
  */
 @Component({
-  imports: [DatePipe, FestivalScene, PictureComponent, QuestNeeds, QuietPlaceComponent, TimePipe],
+  imports: [
+    DatePipe,
+    FestivalScene,
+    GainText,
+    PictureComponent,
+    QuestNeeds,
+    QuietPlaceComponent,
+    TimePipe,
+  ],
   selector: 'app-festival-ground',
   styles: `
     :host {
@@ -175,13 +184,13 @@ import { TimePipe } from './time.pipe';
               </div>
               @if (state?.isDone) {
                 <blockquote>“{{ words.quests[$index].thanks }}”</blockquote>
-                <p class="bonus">{{ gained()[quest.title] ?? 'Done' }}</p>
+                <p class="bonus"><app-gain-text [text]="gained()[quest.title] ?? 'Done'" /></p>
               } @else if (state) {
                 <blockquote>“{{ words.quests[$index].ask }}”</blockquote>
                 <app-quest-needs active [quest]="quest" [goals]="state.goals" />
                 <div class="gives">
                   <span class="caption">You get</span>
-                  <span>{{ planner.rewardText(quest) }}</span>
+                  <app-gain-text [text]="planner.rewardText(quest)" />
                 </div>
                 <button
                   type="button"

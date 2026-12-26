@@ -2,8 +2,18 @@ import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
-import { FAMILIES, LEVELS_PER_RUNE, RESOURCE_NAMES, SkillId, Task, nameFor } from './game.data';
+import { Examined } from './examine.service';
+import {
+  FAMILIES,
+  LEVELS_PER_RUNE,
+  RESOURCE_NAMES,
+  ResourceId,
+  SkillId,
+  Task,
+  nameFor,
+} from './game.data';
 import { GameService } from './game.service';
+import { InfoButton } from './info-button';
 import { MAX_MASTERY, materialOf } from './mastery.data';
 import { MasteryService } from './mastery.service';
 import { PictureComponent } from './picture';
@@ -14,7 +24,7 @@ import { ProcessingArea, ViewState } from './view-state';
 
 /** The skill and the task cards of one area. The Gather and Processing tabs both use this. */
 @Component({
-  imports: [AmountPipe, Cost, DecimalPipe, PercentPipe, PictureComponent, Switch],
+  imports: [AmountPipe, Cost, DecimalPipe, InfoButton, PercentPipe, PictureComponent, Switch],
   selector: 'app-task-list',
   // With room to spare, the choice of material goes beside the skill.
   styles: `
@@ -46,17 +56,28 @@ import { ProcessingArea, ViewState } from './view-state';
     }
     .task .card {
       flex: 1;
-    }
-    .task:has(.queue) .card {
       border-end-start-radius: 0;
       border-end-end-radius: 0;
     }
+    /* The queue takes the space that the "i" leaves over. Without it, the "i" has the whole row. */
+    .foot {
+      display: flex;
+    }
     .queue {
-      padding: 0.25rem 0.5rem;
+      flex: 1;
+      min-width: 0;
+      padding: 0.25rem;
       border-top: none;
-      border-start-start-radius: 0;
-      border-start-end-radius: 0;
+      border-radius: 0 0 0 var(--radius);
       font-size: 0.875rem;
+    }
+    app-info-button {
+      flex: 1;
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+    .queue + app-info-button {
+      flex: none;
+      border-radius: 0 0 var(--radius) 0;
     }
   `,
   templateUrl: './task-list.html',
@@ -141,6 +162,12 @@ export class TaskList {
   protected addToQueue(task: Task): void {
     const { loops, untilFull } = readChoice(this.view.queueLoops());
     this.game.addToQueue(task, loops, untilFull);
+  }
+
+  /** What a task makes, for the examine card. */
+  protected result({ produces: id, rare }: Task): Examined {
+    const nameOf = (id: ResourceId) => ({ id, name: RESOURCE_NAMES[id] });
+    return { ...nameOf(id), also: rare && nameOf(rare.id) };
   }
 
   /** How many more levels until a loop carves one more rune, or null at the last one or for other skills. */

@@ -30,7 +30,7 @@ function seeded(seed: number): () => number {
 }
 
 describe('Familiars in a dig', () => {
-  const plan = { level: 30, rich: true, hasPages: true, hasWonder: false };
+  const plan = { level: 30, rich: true, hasPages: true, hasWonder: false, luck: 1 };
   /** A dig in the last ruin, which has the most slabs. */
   const digWith = (id: FamiliarId | null, level = 20, seed = 5): Dig =>
     createDig('workshop', { ...plan, helper: id && { id, level } }, seeded(seed));

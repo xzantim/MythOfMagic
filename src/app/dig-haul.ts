@@ -71,8 +71,8 @@ const count = (amount: number, one: string, more: string) =>
     }
     li app-find-picture {
       flex: none;
-      width: 2.25rem;
-      height: 1.75rem;
+      width: 3rem;
+      height: 2rem;
     }
     /* Looks like a name in <app-gain-text>. */
     li button {

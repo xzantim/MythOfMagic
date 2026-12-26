@@ -81,7 +81,7 @@ describe('Tips', () => {
     expect(await readAll()).toEqual(['archaeology.ruin', 'archaeology.start']);
 
     // With a random number that is always 0, the ground is always the same.
-    const plan = { level: 1, rich: false, hasPages: true, hasWonder: false };
+    const plan = { level: 1, rich: false, hasPages: true, hasWonder: false, luck: 1 };
     const dig = createDig('house', plan, () => 0);
     game.dig.set(dig);
     expect(await readAll()).toEqual([

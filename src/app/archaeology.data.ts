@@ -20,6 +20,11 @@ export type BlueprintId = AncientLineId | DeviceId;
 /** Something from a ruin that goes on the shelf at home. */
 export interface Artefact {
   id: string;
+  /**
+   * The tiles that it takes up in the ground, from the top row down: 'X./XX' is one tile with two
+   * under it. Each artefact has two to five, and its drawing fills them (artefact-drawings.data.ts).
+   */
+  shape: string;
   name: string;
   text: string;
 }
@@ -128,7 +133,12 @@ export const TRAIL_LUCK = 5;
 
 export const DEVICE_RANKS = 10;
 
-const artefact = (id: string, name: string, text: string): Artefact => ({ id, name, text });
+const artefact = (id: string, shape: string, name: string, text: string): Artefact => ({
+  id,
+  shape,
+  name,
+  text,
+});
 
 /** The ruins in the order that the player finds them. */
 export const RUINS: Ruin[] = [
@@ -145,23 +155,27 @@ export const RUINS: Ruin[] = [
     artefacts: [
       artefact(
         'spoon',
+        'XXX',
         'Horn spoon',
-        'It’s worn flat on one side. Its owner must have been left-handed.',
+        'It has a long handle, and the bowl is worn flat on the left. Its owner must have been left-handed.',
       ),
       artefact(
         'lamp',
+        'XX',
         'Clay lamp',
         'It still smells of oil. Your wisp has crept inside, and doesn’t want to come out again.',
       ),
       artefact(
         'comb',
+        'XX/XX',
         'Bone comb',
         'There are some long red hairs in it. You leave them where they are.',
       ),
       artefact(
         'hearthstone',
+        'X.../XXXX',
         'Marked hearthstone',
-        'Nine circles, scratched into the stone with a nail. Somebody was practising them.',
+        'A long corner stone from the edge of the hearth. Nine circles are scratched along it with a nail, because somebody was practising them.',
       ),
     ],
     effect: 'gathering',
@@ -185,21 +199,29 @@ export const RUINS: Ruin[] = [
     blueprint: 'wheel',
     pages: 5,
     artefacts: [
-      artefact('sack', 'Lead sack-seal', 'It’s stamped with an ear of wheat and the word “OURS”.'),
+      artefact(
+        'sack',
+        'XX',
+        'Lead sack-seal',
+        'A lead seal, still on its cord. It’s stamped with an ear of wheat and the word “OURS”.',
+      ),
       artefact(
         'eel',
+        'X../XXX',
         'Pewter lion',
-        'A small lion made of pewter. It weighs exactly a pound, so it was probably a weight for the scales.',
+        'A pewter lion, lying down with its paws in front of it. It weighs exactly a pound, so it was probably a weight for the scales.',
       ),
       artefact(
         'ledger',
+        'XX/XX',
         'Slate ledger',
         'Forty sacks in and thirty-eight out, every week for nine years. Next to it, somebody has written “mice” in chalk.',
       ),
       artefact(
         'pin',
+        'XXXX',
         'Millwright’s pin',
-        'It has been under water for centuries, and there isn’t any rust on it. It turns slowly by itself, as if it were still part of the machine.',
+        'A steel pin as long as your arm. It has been under water for centuries, and there isn’t any rust on it. It turns slowly by itself, as if it were still part of the machine.',
       ),
     ],
     effect: 'buildings',
@@ -224,23 +246,27 @@ export const RUINS: Ruin[] = [
     artefacts: [
       artefact(
         'tile',
+        'XX/XX',
         'Glazed tile',
-        'A deep, clear red. You’ve tried to mix that colour yourself, and you can’t.',
+        'A square tile in a deep, clear red. You’ve tried to mix that colour yourself, and you can’t.',
       ),
       artefact(
         'thumb',
+        'X./XX',
         'Pot with a thumbprint',
         'The potter has left a thumbprint in the clay. Your own thumb fits it exactly.',
       ),
       artefact(
         'cat',
+        'XXX',
         'Tile with paw prints',
-        'A cat walked across the tile while the glaze was still wet.',
+        'A long floor tile. A cat walked across it from one end to the other while the glaze was still wet.',
       ),
       artefact(
         'crucible',
+        'XXX/.X.',
         'White crucible',
-        'You heated it until your tongs began to bend, and it was still cold when you took it out of the fire.',
+        'A wide bowl on a foot. You heated it until your tongs began to bend, and it was still cold when you took it out of the fire.',
       ),
     ],
     effect: 'refining',
@@ -265,23 +291,27 @@ export const RUINS: Ruin[] = [
     artefacts: [
       artefact(
         'nail',
+        'XX',
         'Boot nail',
-        'There are hundreds of them between the paving stones. A lot of people must have come through here in a hurry.',
+        'It’s bent, and there are hundreds more like it between the paving stones. A lot of people must have come through here in a hurry.',
       ),
       artefact(
         'toll',
+        'XX/XX',
         'Toll token',
-        'It pays for one cart, one ox and “a reasonable number of geese”.',
+        'A round token made of wood. It pays for one cart, one ox and “a reasonable number of geese”.',
       ),
       artefact(
         'stone',
+        '.X./.X./XXX',
         'Milestone',
-        'It says that it’s four miles to a town you’ve never heard of.',
+        'It took you all afternoon to dig it out, because it’s still on its stone foot. It says that it’s four miles to a town you’ve never heard of.',
       ),
       artefact(
         'compass',
+        'XX./.XX',
         'Stubborn compass',
-        'It doesn’t point north. You followed the needle for a whole afternoon, and it led you back to your own front door.',
+        'It’s on a chain, and its lid is open. It doesn’t point north. You followed the needle for a whole afternoon, and it led you back to your own front door.',
       ),
     ],
     effect: 'rareFinds',
@@ -307,21 +337,25 @@ export const RUINS: Ruin[] = [
     artefacts: [
       artefact(
         'weight',
+        'X./XX',
         'Loom weight',
         'The weavers used these to keep the threads tight. You’ve found about sixty of them, and this is the most beautiful.',
       ),
       artefact(
         'shears',
+        'X../X../XXX',
         'Bronze shears',
-        'You try the blade with your thumb. It’s still sharp enough to cut you.',
+        'They’re stuck wide open. You try one of the blades with your thumb. It’s still sharp enough to cut you.',
       ),
       artefact(
         'dye',
+        'XX',
         'Cake of red dye',
-        'You got some of it on your sleeve, and it won’t wash out.',
+        'It has dried out and cracked. You still got some of it on your sleeve, and it won’t wash out.',
       ),
       artefact(
         'cloth',
+        'XXX/XX.',
         'Unfinished cloth',
         'It shows a valley at night, with a light in every window. From row to row there are fewer lights. The last row is only half finished.',
       ),
@@ -349,21 +383,25 @@ export const RUINS: Ruin[] = [
     artefacts: [
       artefact(
         'cup',
+        'XXX/..X',
         'Tin cup on a chain',
         'The chain is much longer than it needs to be for a full tank.',
       ),
       artefact(
         'coin',
+        'X./XX',
         'Wishing coin',
-        'There are hundreds of these on the bottom, all from the same year. People must have thrown them in to wish for rain.',
+        'A piece of this one has broken off. There are hundreds more on the bottom, all from the same year. People must have thrown them in to wish for rain.',
       ),
       artefact(
         'float',
+        '.X./XXX',
         'Bronze float',
         'A little boat with a rower in it. It used to float on the water, and showed how deep it was.',
       ),
       artefact(
         'drop',
+        'X/X',
         'Drop of still water',
         'It doesn’t spill, and it doesn’t dry up. You carry it home in an egg cup.',
       ),
@@ -389,21 +427,29 @@ export const RUINS: Ruin[] = [
     blueprint: 'crown',
     pages: 10,
     artefacts: [
-      artefact('bead', 'Amber bead', 'There’s a tiny fly inside it.'),
+      artefact(
+        'bead',
+        'XX',
+        'Amber bead',
+        'It’s still on its string, and there’s a tiny fly inside it.',
+      ),
       artefact(
         'jug',
+        'XX/XX',
         'Honey jug',
         'You taste it. After eleven hundred years, the honey is still good.',
       ),
       artefact(
         'horse',
+        'XXX/X.X',
         'Small clay horse',
         'It was lying beside the smallest bed. One of its legs has been broken and mended.',
       ),
       artefact(
         'mask',
+        'XXX/.X.',
         'Sleeping mask',
-        'A golden face with its eyes closed. There’s one of them beside every bed.',
+        'A golden face with its eyes closed, and ribbons to tie it on. There’s one of them beside every bed.',
       ),
     ],
     effect: 'alchemy',
@@ -429,21 +475,25 @@ export const RUINS: Ruin[] = [
     artefacts: [
       artefact(
         'chart',
+        'XXX',
         'Star chart',
-        'Every star is in the right place. But there’s one too many, drawn in with a green pencil.',
+        'It’s drawn on a long strip of leather. Every star is in the right place. But there’s one too many, drawn in with a green pencil.',
       ),
       artefact(
         'lens',
+        'XX',
         'Chipped lens',
-        'Everything that you see through it looks as it will in a few weeks’ time.',
+        'It’s in a bronze ring with a handle. Everything that you see through it looks as it will in a few weeks’ time.',
       ),
       artefact(
         'stool',
+        'X../XXX',
         'Observer’s stool',
         'It has three legs, and one of them has been replaced. Somebody has sewn a soft cushion for it.',
       ),
       artefact(
         'orrery',
+        'X.X/XXX',
         'Bent orrery',
         'A model of nine worlds on bent wire arms. Eight of them have stopped, and one is still turning.',
       ),
@@ -471,23 +521,27 @@ export const RUINS: Ruin[] = [
     artefacts: [
       artefact(
         'stylus',
+        'XXX',
         'Bone stylus',
         'A writing tool made of bone. Its owner used to chew on the end.',
       ),
       artefact(
         'ticket',
+        'XX',
         'Reader’s ticket',
-        'It belonged to somebody who borrowed the same book again and again. The last loan is eleven hundred years overdue.',
+        'A wooden tag on a string. It belonged to somebody who borrowed the same book again and again. The last loan is eleven hundred years overdue.',
       ),
       artefact(
         'blade',
+        'X./XX',
         'Snapped knife tip',
         'The edge is full of notches. You’ve seen the knife that it came from.',
       ),
       artefact(
         'page',
+        '.XX/XX.',
         'The page it missed',
-        'A single page, folded very small and pushed into a crack in the wall. It says: “If you can read this, then the knife didn’t find it.”',
+        'You dug up a piece of the wall, and there’s a page in it, folded very small and pushed into a crack. It says: “If you can read this, then the knife didn’t find it.”',
       ),
     ],
     effect: 'magic',
@@ -513,23 +567,27 @@ export const RUINS: Ruin[] = [
     artefacts: [
       artefact(
         'apron',
+        '.X./XXX',
         'Scorched apron',
         'The burns are in the same places as the ones on your own apron.',
       ),
       artefact(
         'broom',
+        'XXXX',
         'Worn broom',
         'You have to sweep the floor before you can draw the first circle. Somebody did it here with this broom.',
       ),
       artefact(
         'stick',
+        'XXXXX',
         'Burnt stick',
-        'It was used to draw a circle. The burnt end fits your hand perfectly.',
+        'A long stick that was used to draw a circle. One end is burnt, and the other fits your hand perfectly.',
       ),
       artefact(
         'book',
+        'XX./XXX',
         'Empty book cover',
-        'The cover of a book, without any pages. It’s exactly the same size as yours.',
+        'The cover of a book, lying open, without any pages. The top of one side is torn off. It’s exactly the same size as yours.',
       ),
     ],
     effect: 'xp',

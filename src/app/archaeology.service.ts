@@ -322,20 +322,14 @@ export class ArchaeologyService {
   }
 
   private plan(ruin: Ruin, rich: boolean, luck: number, help: DigHelp = {}): Dig {
-    const dig = createDig(ruin.id, {
+    return createDig(ruin.id, {
       ...help,
       level: this.level(),
       rich,
       hasPages: !this.hasBlueprint(ruin),
       hasWonder: !this.wonders().includes(ruin.id) && Math.random() < luck / WONDER_ODDS,
+      luck,
     });
-    // It's decided now which artefacts these are, so that the ground can show the right pictures.
-    const finds = dig.finds.map((find) =>
-      find.kind === 'artefact'
-        ? { ...find, artefact: pickArtefact(ruin, luck, Math.random()).id }
-        : find,
-    );
-    return { ...dig, finds };
   }
 
   /** Takes home what a finished dig uncovered. */

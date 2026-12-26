@@ -398,7 +398,9 @@ describe('Random play', () => {
         );
         check(new Set(game.rings()).size === game.rings().length, 'a ring is on two fingers');
         check(game.rings().length <= 10, 'too many rings');
-        check(game.queue().length <= game.queuePlaces() + 1, 'too many tasks in the queue');
+        // The rest of a task that the player stopped goes back in, also when every place is taken.
+        check(game.linedUp().length <= game.queuePlaces() + 1, 'too many tasks in the queue');
+        check(game.queue().length <= game.linedUp().length + 1, 'two endless tasks in the queue');
         for (const { familiar } of familiars.party()) {
           check(!wayfaring.isAway(familiar.id), `${familiar.name} is in two places`);
         }

@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { ARTEFACT_DRAWINGS } from './artefact-drawings.data';
-import { FIND_KINDS, FindKind } from './dig';
+import { FindKind, shapeOf } from './dig';
 import { FIND_DRAWINGS } from './find-drawings.data';
 import { ROOM, pictureUrl } from './picture-paint';
 
@@ -68,13 +68,14 @@ export class FindPicture {
   /** How many quarter turns to the right it lies at. */
   readonly turns = input(0);
 
+  private readonly known = computed(() => this.artefact() ?? 'eel');
   private readonly parts = computed(() => {
     const kind = this.kind();
-    return kind === 'artefact' ? ARTEFACT_DRAWINGS[this.artefact() ?? 'eel'] : FIND_DRAWINGS[kind];
+    return kind === 'artefact' ? ARTEFACT_DRAWINGS[this.known()] : FIND_DRAWINGS[kind];
   });
   /** How many tiles wide and high it is. */
   private readonly size = computed(() => {
-    const { shape } = FIND_KINDS.find(({ id }) => id === this.kind())!;
+    const shape = shapeOf(this.kind(), this.known());
     const tiles = (side: 0 | 1) => Math.max(...shape.map((spot) => spot[side])) + 1;
     return { shape, wide: tiles(1), high: tiles(0) };
   });

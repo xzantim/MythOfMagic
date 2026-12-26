@@ -30,7 +30,8 @@ interface Tile {
   find: {
     kind: FindKind;
     artefact: string | null;
-    part: number;
+    /** Null for an artefact in an old save, which has another shape: each tile shows all of it. */
+    part: number | null;
     turns: number;
     chipped: boolean;
   } | null;
@@ -97,6 +98,7 @@ export class DigGround {
       const whole = !!find && isWhole(dig, find);
       const kind = FIND_KINDS.find(({ id }) => id === find?.kind);
       const hint = hintAt(dig, index);
+      const turns = find ? turnsOf(find) : null;
       const place = `Row ${rowOf(index) + 1}, column ${columnOf(index) + 1}`;
       // A screen reader must not give away more than the screen does.
       const known = open || !dig.known.includes(index) ? null : find ? 'find' : 'empty';
@@ -126,8 +128,8 @@ export class DigGround {
             ? {
                 kind: find.kind,
                 artefact: find.artefact ?? null,
-                part: find.tiles.indexOf(index),
-                turns: turnsOf(find),
+                part: turns === null ? null : find.tiles.indexOf(index),
+                turns: turns ?? 0,
                 chipped: find.chipped,
               }
             : null,

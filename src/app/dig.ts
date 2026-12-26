@@ -1,4 +1,4 @@
-import { RuinId, ruinIndex } from './archaeology.data';
+import { ALL_ARTEFACTS, RUINS, RuinId, pickArtefact, ruinIndex } from './archaeology.data';
 import { FAMILIARS, FamiliarId, MAX_FAMILIAR_LEVEL } from './familiars.data';
 import { KNACKS, KnackId } from './knacks.data';
 
@@ -53,29 +53,41 @@ export interface Dig {
   lightPicks: number;
 }
 
-/** What there is to find, with the shape that it has in the ground, as rows and columns from its corner. */
+/** What there is to find, with the tiles that it takes up, written as in Artefact. */
 export const FIND_KINDS: {
   id: FindKind;
   name: string;
   picture: string;
-  shape: [number, number][];
+  shape: string;
   /** How often it turns up, compared with the others, without and with a lead. */
   weight: number;
   richWeight: number;
 }[] = [
-  // prettier-ignore
-  { id: 'shards', name: 'Pot of shards', picture: '🏺', shape: [[0, 0], [0, 1]], weight: 46, richWeight: 38 },
-  // prettier-ignore
-  { id: 'cache', name: 'Cache', picture: '📦', shape: [[0, 0], [0, 1], [0, 2]], weight: 26, richWeight: 20 },
-  // prettier-ignore
-  { id: 'artefact', name: 'Artefact', picture: '🗿', shape: [[0, 0], [1, 0], [1, 1]], weight: 12, richWeight: 20 },
-  // prettier-ignore
-  { id: 'page', name: 'Blueprint page', picture: '📜', shape: [[0, 0], [0, 1], [1, 0], [1, 1]], weight: 8, richWeight: 14 },
-  { id: 'map', name: 'Lead', picture: '🧭', shape: [[0, 0]], weight: 8, richWeight: 8 },
+  { id: 'shards', name: 'Pot of shards', picture: '🏺', shape: 'XX', weight: 46, richWeight: 38 },
+  { id: 'cache', name: 'Cache', picture: '📦', shape: 'XXX', weight: 26, richWeight: 20 },
+  // Every artefact has a shape of its own.
+  { id: 'artefact', name: 'Artefact', picture: '🗿', shape: '', weight: 12, richWeight: 20 },
+  { id: 'page', name: 'Blueprint page', picture: '📜', shape: 'XX/XX', weight: 8, richWeight: 14 },
+  { id: 'map', name: 'Lead', picture: '🧭', shape: 'X', weight: 8, richWeight: 8 },
   // Its weight is 0, because luck decides about it before the rest.
   // prettier-ignore
-  { id: 'wonder', name: 'Wonder', picture: '🌟', shape: [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]], weight: 0, richWeight: 0 },
+  { id: 'wonder', name: 'Wonder', picture: '🌟', shape: '.X./XXX/.X.', weight: 0, richWeight: 0 },
 ];
+
+/** The tiles of a shape, as rows and columns from its corner. */
+type Shape = [row: number, column: number][];
+
+/** The tiles that a find of this kind takes up. For an artefact, it depends on which one it is. */
+export function shapeOf(kind: FindKind, artefact?: string | null): Shape {
+  const { shape } =
+    ALL_ARTEFACTS.find(({ id }) => kind === 'artefact' && id === artefact) ??
+    FIND_KINDS.find(({ id }) => id === kind)!;
+  return shape
+    .split('/')
+    .flatMap((line, row) =>
+      [...line].flatMap((spot, column): Shape => (spot === 'X' ? [[row, column]] : [])),
+    );
+}
 
 /** What one use of each tool takes. */
 export const PICK_STROKES = 3;
@@ -85,6 +97,8 @@ const FIRST_STROKES = 14;
 /** Each of these many levels gives one more stroke. */
 export const LEVELS_PER_STROKE = 8;
 const LEAD_STROKES = 2;
+/** An artefact with this many tiles gives one more stroke, so that it's as easy to dig up as a small one. */
+const BIG_ARTEFACT = 5;
 
 export const strokesFor = (level: number, rich: boolean): number =>
   FIRST_STROKES + Math.floor(level / LEVELS_PER_STROKE) + (rich ? LEAD_STROKES : 0);
@@ -104,11 +118,11 @@ function around(tile: number, corners: boolean): number[] {
 }
 
 /** Turns a shape by a quarter, some number of times. */
-function turn(shape: [number, number][], times: number): [number, number][] {
+function turn(shape: Shape, times: number): Shape {
   if (times === 0) return shape;
   const highest = Math.max(...shape.map(([row]) => row));
   return turn(
-    shape.map(([row, column]) => [column, highest - row]),
+    shape.map(([row, column]): Shape[number] => [column, highest - row]),
     times - 1,
   );
 }
@@ -116,20 +130,19 @@ function turn(shape: [number, number][], times: number): [number, number][] {
 /**
  * How many quarter turns to the right a find lies at. The tiles of a find stay in the order of its
  * shape, so the first tile always holds the same part of it.
+ *
+ * It gives null for an artefact in a dig from an older save, where all of them had the same shape.
  */
-export function turnsOf({ kind, tiles }: Find): number {
-  const { shape } = FIND_KINDS.find(({ id }) => id === kind)!;
+export function turnsOf({ kind, artefact, tiles }: Find): number | null {
+  const shape = shapeOf(kind, artefact);
   const top = Math.min(...tiles.map(rowOf));
   const left = Math.min(...tiles.map(columnOf));
   const lies = tiles.map((tile) => [rowOf(tile) - top, columnOf(tile) - left]).join();
-  return Math.max(
-    0,
-    [0, 1, 2, 3].findIndex((times) => turn(shape, times).join() === lies),
-  );
+  return [0, 1, 2, 3].find((times) => turn(shape, times).join() === lies) ?? null;
 }
 
 /** Every way that a shape fits on tiles that are still free. */
-function placesFor(shape: [number, number][], taken: Set<number>): number[][] {
+function placesFor(shape: Shape, taken: Set<number>): number[][] {
   const places: number[][] = [];
   for (let corner = 0; corner < TILES; corner++) {
     const spots = shape.map(([row, column]) => [rowOf(corner) + row, columnOf(corner) + column]);
@@ -147,6 +160,8 @@ export interface DigPlan {
   /** Without pages left to find, their share goes to the other finds. */
   hasPages: boolean;
   hasWonder: boolean;
+  /** How lucky the player is. It helps with rare artefacts. */
+  luck: number;
   helper?: Helper | null;
   second?: Helper | null;
   trail?: boolean;
@@ -213,35 +228,45 @@ function prepare(dig: Dig, { lit = 0, shown = 0 }: DigPlan, random: () => number
  * what it gives.
  */
 export function createDig(ruin: RuinId, plan: DigPlan, random: () => number = Math.random): Dig {
-  const { level, rich, hasPages, hasWonder, helper = null, second = null } = plan;
+  const { level, rich, hasPages, hasWonder, luck, helper = null, second = null } = plan;
   const index = ruinIndex(ruin);
   const pick = <T>(list: T[]): T => list[Math.floor(random() * list.length)];
-  const wanted: FindKind = hasPages ? 'page' : 'artefact';
+  const favourite: FindKind = hasPages ? 'page' : 'artefact';
   const weightOf = (kind: (typeof FIND_KINDS)[number]) => {
     if (kind.id === 'page' && !hasPages) return 0;
     const weight = rich ? kind.richWeight : kind.weight;
-    return kind.id === wanted ? weight * (1 + helpWith({ helper, second }, 'pages')) : weight;
+    return kind.id === favourite ? weight * (1 + helpWith({ helper, second }, 'pages')) : weight;
   };
   const all = FIND_KINDS.reduce((sum, kind) => sum + weightOf(kind), 0);
 
+  // First it's decided what is down there, and then where it lies.
+  const wanted: Pick<Find, 'kind' | 'artefact'>[] = hasWonder ? [{ kind: 'wonder' }] : [];
+  // The deeper ruins hold a little more: four things in the first three, and up to six in the last.
+  const count = 4 + (index >= 3 ? 1 : 0) + (index >= 7 ? 1 : 0) + (rich ? 1 : 0) + wanted.length;
+  while (wanted.length < count) {
+    let left = random() * all;
+    const { id: kind } = FIND_KINDS.find((each) => (left -= weightOf(each)) < 0) ?? FIND_KINDS[0];
+    const artefact = kind === 'artefact' && pickArtefact(RUINS[index], luck, random()).id;
+    wanted.push(artefact ? { kind, artefact } : { kind });
+  }
+
+  // The biggest things go in first. The other way round there would often be no room left for them,
+  // and the player would find them less often than their weights say.
+  const buried = wanted
+    .map((each) => ({ each, shape: shapeOf(each.kind, each.artefact) }))
+    .sort((a, b) => b.shape.length - a.shape.length);
   const finds: Find[] = [];
   const taken = new Set<number>();
-  if (hasWonder) {
-    const { shape } = FIND_KINDS.find(({ id }) => id === 'wonder')!;
-    const tiles = pick(placesFor(shape, taken));
-    for (const tile of tiles) taken.add(tile);
-    finds.push({ kind: 'wonder', tiles, chipped: false });
-  }
-  // The deeper ruins hold a little more: four things in the first three, and up to six in the last.
-  const count = 4 + (index >= 3 ? 1 : 0) + (index >= 7 ? 1 : 0) + (rich ? 1 : 0) + finds.length;
-  while (finds.length < count) {
-    let left = random() * all;
-    const kind = FIND_KINDS.find((each) => (left -= weightOf(each)) < 0) ?? FIND_KINDS[0];
-    const places = placesFor(turn(kind.shape, Math.floor(random() * 4)), taken);
-    if (places.length === 0) continue; // no room for this shape, so try another
+  for (const { each, shape } of buried) {
+    const first = Math.floor(random() * 4);
+    // Turns it until it fits. If it doesn't fit at all, which hardly ever happens, it isn't there.
+    const places = [0, 1, 2, 3]
+      .map((times) => placesFor(turn(shape, (first + times) % 4), taken))
+      .find(({ length }) => length > 0);
+    if (!places) continue;
     const tiles = pick(places);
     for (const tile of tiles) taken.add(tile);
-    finds.push({ kind: kind.id, tiles, chipped: false });
+    finds.push({ ...each, tiles, chipped: false });
   }
 
   const bare = Array.from({ length: TILES }, (_, tile) => tile);
@@ -249,7 +274,10 @@ export function createDig(ruin: RuinId, plan: DigPlan, random: () => number = Ma
     { length: 3 + index },
     () => bare.splice(Math.floor(random() * bare.length), 1)[0],
   );
-  const strokes = strokesFor(level, rich) + helpWith({ helper, second }, 'strokes');
+  const big = finds.filter(
+    ({ kind, tiles }) => kind === 'artefact' && tiles.length >= BIG_ARTEFACT,
+  );
+  const strokes = strokesFor(level, rich) + big.length + helpWith({ helper, second }, 'strokes');
   const lightPicks = helpWith({ helper, second }, 'lightPicks');
   const ground = { ruin, rich, finds, slabs, open: [], known: [], helper, second, lightPicks };
   if (plan.trail) Object.assign(ground, { trail: true });

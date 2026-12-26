@@ -33,8 +33,10 @@ import {
   isOver,
   isSwept,
   readDig,
+  shapeOf,
   shareFound,
   strike,
+  strokesFor,
   turnsOf,
   wholeFinds,
 } from './dig';
@@ -55,7 +57,7 @@ function seeded(seed: number): () => number {
     return seed / 2_147_483_647;
   };
 }
-const plan = { level: 1, rich: false, hasPages: true, hasWonder: false };
+const plan = { level: 1, rich: false, hasPages: true, hasWonder: false, luck: 1 };
 
 describe('The digging game', () => {
   /** A pot in the top left corner, with a slab on its second tile. */
@@ -90,12 +92,65 @@ describe('The digging game', () => {
   });
 
   it('should know which way round a find lies, so that its drawing fits', () => {
-    const lies = (tiles: number[]) => turnsOf({ kind: 'artefact', tiles, chipped: false });
-    // The head of the lion is the first tile. Its body turns around it.
-    expect(lies([0, 6, 7])).toBe(0);
-    expect(lies([1, 0, 6])).toBe(1);
-    expect(lies([7, 1, 0])).toBe(2);
-    expect(lies([6, 7, 1])).toBe(3);
+    const lies = (artefact: string, tiles: number[]) =>
+      turnsOf({ kind: 'artefact', artefact, tiles, chipped: false });
+    // The rim of the pot is the first tile. The rest turns around it.
+    expect(lies('thumb', [0, 6, 7])).toBe(0);
+    expect(lies('thumb', [1, 0, 6])).toBe(1);
+    expect(lies('thumb', [7, 1, 0])).toBe(2);
+    expect(lies('thumb', [6, 7, 1])).toBe(3);
+    expect(lies('stick', [0, 1, 2, 3, 4])).toBe(0);
+    expect(lies('stick', [1, 7, 13, 19, 25])).toBe(1);
+    // In older saves, every artefact lay round a corner.
+    expect(lies('stick', [0, 6, 7])).toBeNull();
+    const random = seeded(4);
+    for (let each = 0; each < 300; each++) {
+      const { finds } = createDig(RUINS[each % 10].id, { ...plan, rich: true }, random);
+      expect(finds.every((find) => turnsOf(find) !== null)).toBe(true);
+    }
+  });
+
+  it('should give artefacts many shapes, of two to five tiles', () => {
+    for (const { artefacts } of RUINS) {
+      const shapes = artefacts.map(({ id }) => shapeOf('artefact', id));
+      for (const shape of shapes) {
+        expect(shape.length).toBeGreaterThanOrEqual(2);
+        expect(shape.length).toBeLessThanOrEqual(5);
+        // It's all in one piece.
+        const reached = [shape[0]];
+        for (const [row, column] of reached) {
+          reached.push(
+            ...shape.filter(
+              (spot) =>
+                !reached.includes(spot) &&
+                Math.abs(spot[0] - row) + Math.abs(spot[1] - column) === 1,
+            ),
+          );
+        }
+        expect(new Set(reached).size).toBe(shape.length);
+      }
+      expect(new Set(shapes.map(({ length }) => length)).size).toBeGreaterThanOrEqual(2);
+    }
+    const all = ALL_ARTEFACTS.map(({ shape }) => shape);
+    expect(new Set(all).size).toBeGreaterThanOrEqual(15);
+    for (const shape of all) {
+      expect(all.filter((each) => each === shape).length).toBeLessThanOrEqual(8);
+    }
+  });
+
+  it('should bury big artefacts as often as small ones, with one more stroke for them', () => {
+    const random = seeded(6);
+    const counts: Record<string, number> = { shears: 0, dye: 0 };
+    for (let each = 0; each < 4_000; each++) {
+      const dig = createDig('hall', { ...plan, rich: true, luck: 1 }, random);
+      const big = dig.finds.filter((find) => find.artefact && find.tiles.length === 5);
+      expect(dig.strokes).toBe(strokesFor(1, true) + big.length);
+      expect(dig.finds.length).toBe(6);
+      for (const { artefact } of dig.finds) if (artefact! in counts) counts[artefact!]++;
+    }
+    // The shears take up five tiles and the dye only two. Their weights are 29 and 9.
+    expect(counts['shears'] / counts['dye']).toBeGreaterThan(2.6);
+    expect(counts['shears'] / counts['dye']).toBeLessThan(3.9);
   });
 
   it('should count the tiles with something in them, and take two strokes for a slab', () => {

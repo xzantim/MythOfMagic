@@ -3,6 +3,7 @@ import { Component, computed, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { FAMILIES, RESOURCE_NAMES } from './game.data';
 import { GameService } from './game.service';
+import { JumpDown } from './jump-down';
 import { POTIONS, POTION_USES, Potion, PotionUse, potionBonus } from './potions.data';
 import { PotionService } from './potion.service';
 import { PrestigeService } from './prestige.service';
@@ -14,7 +15,15 @@ import { PictureComponent } from './picture';
 
 /** The Potions area of the Magic tab: what is working now, and what the player could use. */
 @Component({
-  imports: [AmountPipe, PercentPipe, PictureComponent, QuietPlaceComponent, Switch, TimePipe],
+  imports: [
+    AmountPipe,
+    JumpDown,
+    PercentPipe,
+    PictureComponent,
+    QuietPlaceComponent,
+    Switch,
+    TimePipe,
+  ],
   selector: 'app-potion-cards',
   styles: `
     /* A shelf with a place for each kind of potion. */
@@ -118,9 +127,15 @@ import { PictureComponent } from './picture';
       }
     </div>
     <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
+    <app-jump-down
+      label="Strongest"
+      [to]="strongest()?.id"
+      [name]="strongest() && names[strongest()!.id]"
+      [count]="inStock().length"
+    />
     <ul>
       @for (potion of inStock(); track potion.id) {
-        <li class="potion">
+        <li class="potion" [attr.data-tour]="potion.id">
           <div class="top">
             <app-picture class="well" [of]="potion.id" />
             <span class="card-name">{{ names[potion.id] }}</span>
@@ -203,10 +218,11 @@ export class PotionCards {
   protected readonly times = computed(() =>
     this.view.batch() === 'max' ? Infinity : Number(this.view.batch()),
   );
-  /** The bottles that the player has, the strongest first. Tonics, oils and tinctures share the list. */
+  /** The bottles that the player has, the weakest first. Tonics, oils and tinctures share the list. */
   protected readonly inStock = computed(() =>
-    POTIONS.filter(({ id }) => this.game.amounts()[id] >= 1).sort((a, b) => b.tier - a.tier),
+    POTIONS.filter(({ id }) => this.game.amounts()[id] >= 1).sort((a, b) => a.tier - b.tier),
   );
+  protected readonly strongest = computed(() => this.inStock().at(-1));
   protected usesOf({ family }: Potion): PotionUse[] {
     return POTION_USES.filter((use) => use.family === family.id);
   }

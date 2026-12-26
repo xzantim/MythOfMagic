@@ -303,11 +303,11 @@ export class GardenBed {
   });
   protected readonly moving = signal(false);
 
-  /** The known plants, and those that the player has a clue for. The newest kinds come first. */
+  /** The known plants, and those that the player has a clue for. The simplest kinds come first. */
   protected readonly listed = computed(() => {
     const hasClue = ({ id, parents }: Plant) =>
       !this.garden.isKnown(id) && !!parents && this.garden.isKnown(parents[0]);
-    return [...GARDEN_PLANTS.filter(hasClue), ...[...this.garden.known()].reverse()];
+    return [...this.garden.known(), ...GARDEN_PLANTS.filter(hasClue)];
   });
   protected readonly hidden = computed(
     () => CROSSES.length - this.listed().filter(({ parents }) => parents).length,

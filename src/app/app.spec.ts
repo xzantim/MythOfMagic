@@ -102,9 +102,9 @@ describe('App', () => {
       name.textContent?.trim(),
     );
     expect(names).toEqual([
-      'Forage moonpetals',
-      'Forage fieldcaps',
       'Forage herbs',
+      'Forage fieldcaps',
+      'Forage moonpetals',
       'Forage dewberries',
     ]);
     expect(compiled.querySelector('app-gather')?.textContent).toContain('Needs level 8');

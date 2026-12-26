@@ -17,6 +17,9 @@ import { PictureComponent } from './picture';
 /** How many items the player has made before they see the outfits. */
 const ITEMS_FOR_OUTFITS = 4;
 
+/** For sorting: the lowest tier first. */
+const byTier = (a: Item, b: Item): number => a.tier - b.tier;
+
 /** Some items under one heading, or a hint if there are none. */
 interface ItemGroup {
   title: string;
@@ -68,7 +71,7 @@ export class Equipment {
   protected readonly groups = computed<ItemGroup[]>(() => {
     const useful = this.game.usefulItems();
     const slots = this.game.slots.map((slot) => {
-      const items = useful.filter((item) => item.slot === slot.id);
+      const items = useful.filter((item) => item.slot === slot.id).sort(byTier);
       const equipped = items.find((item) => this.game.isEquipped(item));
       const worn = equipped ? this.game.itemName(equipped) : 'empty';
       return {
@@ -77,12 +80,11 @@ export class Equipment {
         hint: 'Nothing for this slot yet. You can make something under Crafting.',
       };
     });
-    const worn = this.game.wornRings();
-    // The newest first, because the player is most likely to want those.
+    const worn = [...this.game.wornRings()].sort(byTier);
     const spare = this.game.items
       .filter((item) => item.slot === 'finger' && this.game.isCrafted(item))
       .filter((item) => !this.game.isEquipped(item))
-      .sort((a, b) => b.tier - a.tier);
+      .sort(byTier);
     const rings = {
       title: `Rings: ${worn.length} of ${RING_FINGERS}`,
       items: worn,

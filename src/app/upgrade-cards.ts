@@ -3,17 +3,18 @@ import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
 import { RESOURCE_NAMES, Upgrade } from './game.data';
 import { GameService, describeAmounts } from './game.service';
+import { JumpDown } from './jump-down';
 import { Switch } from './switch';
 import { BuyAmount, ViewState } from './view-state';
 import { PictureComponent } from './picture';
 import { UpgradeNote } from './upgrade-note';
 
-/** How many show that are ready to empower. The button above them does the rest as well. */
+/** How many show that are ready to empower, the highest ones. The button above them does the rest as well. */
 const READY_SHOWN = 4;
 
 /** A card for each upgrade in a list, and for each one that is ready to empower. The Magic and Buildings tabs both use it. */
 @Component({
-  imports: [AmountPipe, Cost, PictureComponent, Switch, UpgradeNote],
+  imports: [AmountPipe, Cost, JumpDown, PictureComponent, Switch, UpgradeNote],
   selector: 'app-upgrade-cards',
   styles: `
     /* It keeps room for the words while they load, so that the cards don't jump. */
@@ -51,7 +52,7 @@ const READY_SHOWN = 4;
         </button>
       }
       <div class="cards">
-        @for (upgrade of ready().slice(0, READY_SHOWN); track upgrade.id) {
+        @for (upgrade of ready().slice(-READY_SHOWN); track upgrade.id) {
           @let next = game.nextEmpowerment(upgrade)!;
           <button
             type="button"
@@ -84,8 +85,9 @@ const READY_SHOWN = 4;
         Buy all you can
       </button>
     }
+    <app-jump-down [to]="newest()?.id" [name]="newest()?.name" [count]="newest()?.tier ?? 0" />
     <div class="cards">
-      @for (upgrade of shown(); track upgrade.id) {
+      @for (upgrade of visible(); track upgrade.id) {
         @let asked = wanted(upgrade);
         @let plan = game.planUpgrade(upgrade, asked);
         @let isPart = view.buyAmount() !== 'max' && plan.count < asked;
@@ -179,14 +181,9 @@ export class UpgradeCards {
       .slice(0, highest + 2)
       .filter(({ tier }) => tier <= this.game.maxTier());
   });
-  /** The newest first, because those matter most. */
-  protected readonly shown = computed(() => [...this.visible()].reverse());
-
-  /** The upgrades that the player owns enough of to empower, the newest first. */
+  /** The upgrades that the player owns enough of to empower, the lowest tier first. */
   protected readonly ready = computed(() =>
-    this.upgrades()
-      .filter((upgrade) => this.game.canEmpower(upgrade))
-      .reverse(),
+    this.upgrades().filter((upgrade) => this.game.canEmpower(upgrade)),
   );
   protected readonly canEmpowerAny = computed(() =>
     this.ready().some((upgrade) => this.game.canAfford(this.game.nextEmpowerment(upgrade)!.cost)),

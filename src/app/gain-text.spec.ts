@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ExamineCard } from './examine-card';
 import { ExamineText } from './examine-text';
 import { ExamineService } from './examine.service';
 import { GainText } from './gain-text';
@@ -50,6 +51,19 @@ describe('Seeing what something is for before you have it', () => {
 
   it('should say what every reward is for', async () => {
     for (const { id, use } of REWARDS) expect(await read(id)).toContain(use);
+  });
+
+  it('should say which tier a resource has, if it has one', async () => {
+    const examine = TestBed.inject(ExamineService);
+    const fixture = TestBed.createComponent(ExamineCard);
+    const header = async (id: string, name: string) => {
+      examine.show({ id, name });
+      await fixture.whenStable();
+      return fixture.nativeElement.querySelector('header').textContent;
+    };
+    expect(await header('plant4', 'Frostferns')).toContain('Tier 4');
+    expect(await header('berry4', 'Winterberries')).toContain('Tier 4');
+    expect(await header('mana', 'Mana')).not.toContain('Tier');
   });
 
   it('should have a button on every task card, also on one that is still locked', async () => {

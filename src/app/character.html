@@ -60,7 +60,10 @@
         @let extra = game.enchantmentBonus(item);
         <div class="item">
           <app-picture class="well" [of]="item.id" />
-          <strong>{{ game.itemName(item) }}</strong>
+          <strong>
+            {{ game.itemName(item) }}
+            <span class="tier">Tier {{ item.tier }}</span>
+          </strong>
           <span>{{ percent(trait.amount) }} {{ bonusNames[trait.id] }}</span>
           @if (game.itemSecondBonus(item); as second) {
             <span>{{ percent(second.amount) }} {{ bonusNames[second.id] }}</span>

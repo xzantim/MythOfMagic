@@ -257,10 +257,17 @@ export const GIFTS: Gift[] = [
   { id: 'taskSpeed', amount: 0.02 },
 ];
 
-/** Whether a resource is the wanted one or a better one of its kind: log5 is at least log3. */
+/** The second materials, each with the first one that comes from the same skill. */
+const FIRST_OF: Record<string, string> = { berry: 'plant', timber: 'log', stone: 'ore' };
+
+/**
+ * Whether a resource is the wanted one or a better one: log5 is at least log3. The second material
+ * of a tier needs a higher level than the first, so it counts as well: timber3 is at least log3.
+ */
 export function isAtLeast(id: ResourceId, wanted: ResourceId): boolean {
   const parts = (each: ResourceId) => /^(\D+)(\d*)$/.exec(each)!;
   const [, name, tier] = parts(id);
   const [, wantedName, wantedTier] = parts(wanted);
-  return name === wantedName && Number(tier) >= Number(wantedTier);
+  const isSameKind = name === wantedName || FIRST_OF[name] === wantedName;
+  return isSameKind && Number(tier) >= Number(wantedTier);
 }

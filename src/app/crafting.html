@@ -76,7 +76,10 @@
       >
         <span class="card-top">
           <app-picture class="well" [of]="item.id" />
-          <span class="card-name">{{ item.name }}</span>
+          <span class="card-name">
+            {{ item.name }}
+            <span class="tier">Tier {{ item.tier }}</span>
+          </span>
         </span>
         <span class="gives">
           <span class="caption">You get</span>
@@ -127,7 +130,10 @@
       >
         <span class="card-top">
           <app-picture class="well" [of]="item.id" />
-          <span class="card-name">{{ game.itemName(item) }}</span>
+          <span class="card-name">
+            {{ game.itemName(item) }}
+            <span class="tier">Tier {{ item.tier }}</span>
+          </span>
         </span>
         <app-quality [item]="item" />
         @let more = plan ? plan.count : 0;

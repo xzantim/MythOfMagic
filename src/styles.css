@@ -397,6 +397,16 @@ progress::-moz-progress-bar {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+/* The tier of an item, on a line of its own under the name. */
+.tier {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--muted);
+  font-family: system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
 .card:disabled:not(.active) .card-name {
   color: var(--muted);
 }

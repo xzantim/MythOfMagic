@@ -24,7 +24,7 @@ export const RELEASES: Release[] = [
       'No two tonics, oils or tinctures help with the same things any more. Low tiers do one thing well, and higher tiers do up to five at once.',
       'You can concentrate potions on the Processing tab. It takes several bottles to make one that’s stronger, and there are five steps, from Strong to Primal.',
       'The strongest potions also have drawbacks. A higher Alchemy level and a new perk make those smaller, and another new perk saves you bottles.',
-      'You no longer choose a use for each potion. One that’s working in your saved game carries on with its new effects.',
+      'You no longer choose a use for each potion. If a potion was working when you last played, it carries on with its new effects.',
       'On the Alchemist’s path, two tonics, two oils and two tinctures can work at the same time.',
     ],
   },

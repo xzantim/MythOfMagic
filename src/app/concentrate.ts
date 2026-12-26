@@ -62,7 +62,7 @@ import { Batch, StepChoice, ViewState } from './view-state';
         <h2>
           Alchemy: <span class="level">level {{ potions.alchemyLevel() }}</span>
         </h2>
-        <span>You can go up to {{ furthest() }}</span>
+        <span>{{ furthest() }}</span>
       </div>
       <button
         type="button"
@@ -194,8 +194,8 @@ export class Concentrate {
   protected readonly furthest = computed(() => {
     const last = STEPS_UP.filter(({ step }) => this.potions.canReach(POTIONS[0], step)).at(-1);
     return last
-      ? `${last.name} potions`
-      : `nothing yet: it takes level ${stepLevel(POTIONS[0], 1)}`;
+      ? `The strongest you can make: ${last.name}`
+      : `You can start at level ${stepLevel(POTIONS[0], 1)}`;
   });
 
   /** How many bottles a tap makes. At least one, so that there is a price. */

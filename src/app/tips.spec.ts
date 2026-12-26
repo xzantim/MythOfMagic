@@ -8,6 +8,7 @@ import { TipService } from './tip.service';
 import { GUIDES } from './tips.data';
 import { MasteryService } from './mastery.service';
 import { LEVELS_PER_WISDOM } from './perks.data';
+import { PrestigeService } from './prestige.service';
 import { TotalsService } from './totals.service';
 import { TutorialService } from './tutorial.service';
 import { GUIDE_IDS, ViewState } from './view-state';
@@ -155,7 +156,7 @@ describe('Tips', () => {
   });
 
   it('should explain what the tutorial leaves for later, on the first visit there', async () => {
-    const { fixture, view, readAll } = await open();
+    const { fixture, view, tips, readAll } = await open();
     expect(await readAll()).toEqual([]); // the story tab, before the first chapter
     TestBed.inject(TotalsService).count('gathered', 100);
     expect(await readAll()).toEqual(['story.areas']);
@@ -179,6 +180,10 @@ describe('Tips', () => {
     expect(await readAll()).toEqual(['potions.drawbacks']);
     view.activeTab.set('Magic');
     view.magicArea.set('potions');
+    await fixture.whenStable();
+    expect(tips.text()[0]).toContain('One tonic, one oil and one tincture');
+    TestBed.inject(PrestigeService).path.set('alchemist');
+    expect(tips.text()[0]).toContain('Two tonics, two oils and two tinctures');
     expect(await readAll()).toEqual(['potions.use']);
 
     view.activeTab.set('Character');

@@ -9,7 +9,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'Small brown mushrooms that come up overnight in rings. Shepherds say that the fair folk dance there.',
     'Rough cloth that’s good enough for sacks, aprons and patches.',
     'A single green drop that smells of cut grass. It takes a whole armful of herbs to make one.',
-    'A simple tonic. It tastes of grass, and it clears your head for an hour’s work.',
+    'A simple tonic. It tastes of grass, and it clears your head, so you learn more from your work.',
     'One upright and two short strokes, for a stem with leaves. It’s the first rune that most people learn.',
   ),
   // Moonpetals
@@ -18,7 +18,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'Pale berries that only ripen where dew has lain on them all night. If you eat one before bed, you’ll remember your dreams.',
     'A soft white cloth that shines faintly in the dark. It’s often used for wedding dresses.',
     'A silvery essence that gets brighter when the moon is up.',
-    'A tonic that calms your nerves. It works best at moonrise.',
+    'A pale tonic that makes your hands sensitive to magic, so you get more mana out of every herb.',
     'A curve like a new moon. The rune glows on clear nights, and fades when the sky is dark.',
   ),
   // Emberroot
@@ -36,7 +36,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'White berries on a bare bush. They’re the only food that birds can find in the middle of winter.',
     'A thin blue cloth that stays cool all summer. Shirts of it are in great demand at harvest time.',
     'Frost forms on the inside of the bottle, in the shape of ferns. It doesn’t melt, even beside the fire.',
-    'A tonic so cold that you can see your breath after you’ve drunk it. It keeps you wide awake.',
+    'A tonic so cold that you can see your breath after you’ve drunk it. It keeps you wide awake, so you notice things that other people walk past.',
     'Six strokes from a single point, like a snowflake.',
   ),
   // Starblooms
@@ -45,7 +45,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'A silver moss that grows on the north side of old stones. It takes a hundred years to cover one.',
     'Dark cloth with tiny points of light in it, like a clear night sky.',
     'Specks of light drift about in it, and now and then they form a constellation.',
-    'After you’ve drunk it, you can see the stars by day for about an hour.',
+    'It sharpens your eyes so much that you can see the stars by day.',
     'A star with five points. It’s carved on compasses, and on the staffs of travellers.',
   ),
   // Wraithvines
@@ -54,7 +54,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'Pale mushrooms that grow above things that lie buried. Their rings have led you to more than one ruin.',
     'A cloth so thin and light that you hardly feel it. In fog, it makes the person who wears it difficult to see.',
     'A cold grey essence. It leans towards anyone who stands close to the bottle.',
-    'A tonic for old aches and old griefs. It doesn’t cure them, but it gives you a few hours without them.',
+    'It makes your hands a little see-through for as long as it works. Magic passes through them more easily, so your herbs give more mana.',
     'A long line that crosses itself once. People carve it over the door when somebody in the house has died.',
   ),
   // Dragonthorns
@@ -63,7 +63,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'Red berries full of juice that burns like pepper. A single one is enough for a whole pot of stew.',
     'A cloth so tough that no knife can cut it. Tailors need special scissors.',
     'Thick and dark red, and always warm. It’s the closest thing to dragon’s blood that anyone has made.',
-    'It gives you courage and plenty of energy. Both of them have worn off by the next morning.',
+    'It gives you courage and plenty of energy, which is what you need for heavy work in the woods or down a trench.',
     'Three hooks on a bar. It’s the mark that dragons left on their caves, and it means “mine”.',
   ),
   // Suncrowns
@@ -72,7 +72,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'A golden moss that tastes of honey. A traveller can live on one lump of it for three days.',
     'Yellow cloth that stores sunlight. In the evening it glows for an hour or two.',
     'A bright golden essence. One bottle gives enough light to read by.',
-    'It tastes of honey, and it’s like sitting in the sun. You feel warm and rested straight away.',
+    'It tastes of honey, and it warms you like the sun. Familiars like to stay close to you while it works, so they learn more.',
     'A ring with nine rays. Carvers try to cut all nine without a pause, because it’s said to bring good weather.',
   ),
   // Gloamroses
@@ -117,7 +117,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'Every one of these mushrooms has a riddle written on its cap. If you say the answer, it lets go of the ground by itself.',
     'There’s a fox woven into the pattern of this cloth. Whenever you look, it’s in a different place.',
     'When you pour it out, the drops run together and spell “There was once”.',
-    'A tonic for storytellers. It gives you a clear voice, and the right words come easily.',
+    'A tonic for storytellers. It gives you a clear voice, and your familiars listen to every word.',
     'A leaf in the shape of a tongue. Bards used to wear it on a ring.',
   ),
   // Omenvines
@@ -135,7 +135,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'Hundreds of these mushrooms share a single root, and it runs under the whole valley. If you pick one, the others tremble.',
     'The cloth that heroes wear in the old stories. It’s much more comfortable than it looks.',
     'A slow golden essence. When you open the bottle, you think of the person who first told you a story.',
-    'It makes you feel like the hero of a legend, and for a few hours you work like one.',
+    'It makes you feel like the hero of a legend, and while it lasts you work like one.',
     'The first letter of “Once”, which is how the Myth begins.',
   ),
   // Inkblossoms
@@ -153,7 +153,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'A soft grey moss that grows on old books and doesn’t harm them. Librarians brush it off once a year.',
     'Each thread was spun from a different root and holds a different memory. You’ll dream of other people’s lives if you sleep in it.',
     'It settles into eight layers, one for every buried valley.',
-    'For an hour or two you know things that somebody else learned long ago. It’s very useful before an exam.',
+    'While it lasts, you know things that somebody else learned long ago. It’s very useful in an exam.',
     'A line that divides again and again on its way down, like the roots of a tree.',
   ),
   // Hushbells
@@ -189,7 +189,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'A sweet white crust that’s found on the ground at dawn. The old books call it the food of the gods.',
     'A white cloth with a soft light round the edges. Priests used to wear it on feast days.',
     'It lights up the whole workshop, and nothing in the room casts a shadow.',
-    'It makes you calm and patient for the rest of the day, however difficult the work is.',
+    'It makes you calm and patient, however difficult the work is.',
     'A plain ring. It’s one of the oldest runes, and it’s the same shape as the circles of the Waking.',
   ),
   // Crowncups
@@ -216,7 +216,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'The first fruit that ever grew. It’s sweet and sharp, and nothing else tastes quite like it.',
     'A cloth that keeps you awake. It’s used for the cloaks of people who sit up with the sick.',
     'A bright white essence. The light in it never flickers and never goes out.',
-    'It keeps you awake for a week without making you tired. Midwives always carry a bottle.',
+    'It takes away all your tiredness at once. Midwives always carry a bottle for the long nights.',
     'An open eye. The same rune is carved into the floor of the first workshop.',
   ),
   // Worldsprigs
@@ -234,7 +234,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'If you say your own name while you eat one, you hear it in the voice of somebody who loves you.',
     'A cloth that belongs to one person only. It fits its owner perfectly, and it doesn’t fit anybody else.',
     'When you ask this essence what it’s called, it answers with the name of the person you miss most.',
-    'For a day, everything that you call by its name comes to you, even plants and lost tools.',
+    'While it lasts, everything that you call by its name comes to you, even plants and lost tools.',
     'It’s different for every carver, because each of them has to carve their own name.',
   ),
   // Morrowroses

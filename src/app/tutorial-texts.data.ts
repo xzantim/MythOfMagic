@@ -33,7 +33,7 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
     title: 'Your goal',
     text: [
       `You don’t know what the Waking does, but you’ve decided to perform it. That’s the goal of the game. It takes ${COUNTS[CIRCLES.length]} circles and then ${COUNTS[GIFTS.length]} gifts, so you’ll be busy for a long time.`,
-      `You can draw the first circle at level ${CIRCLES[0].level} in every skill. This always shows how far you are.`,
+      `For the first circle, you need level ${CIRCLES[0].level} in every skill. This always shows how far you are.`,
     ],
   },
   tabs: {
@@ -61,7 +61,7 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
     title: 'Skills and levels',
     text: [
       'Every task trains a skill. Picking herbs gives you XP in Foraging, and here you can see how far you are from the next level.',
-      `With a higher level, you can work with better materials. At level ${levelOf('gather.plant2')}, for example, you can forage moonpetals.`,
+      `With a higher level, you can work with better materials. At level ${levelOf('gather.berry1')}, for example, you can forage fieldcaps.`,
     ],
   },
   inventory: {

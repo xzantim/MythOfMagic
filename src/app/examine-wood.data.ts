@@ -36,7 +36,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'Its smell keeps moths away. You found a cedar chest in a buried house, and the wedding dress inside it was still perfect.',
     'Water runs straight off these planks, so shipbuilders use them for decks and hulls.',
     'A golden essence that moves gently from side to side, as if the bottle were on a ship.',
-    'It makes wood and leather waterproof. Lamps that are filled with it burn even in the rain.',
+    'Lamps that are filled with it burn even in the rain, so you can go out and follow a clue in any weather.',
     'A hull with a mast. Sailors have it tattooed on their arms to bring them home safely.',
   ),
   // Maple, walnut
@@ -63,7 +63,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'The hardest living wood in the valley. You broke two axes on this tree before you got through it.',
     'The best wood there is for bows. You can bend it as far as you like, and it always springs back.',
     'A strong poison, though a very small drop of it can heal. You keep it on the top shelf, with a skull on the label.',
-    'One drop keeps a blade sharp for a year. Wear gloves when you use it.',
+    'An oil for carving knives. It keeps the blade sharp, so every stroke of a rune comes out clean. Yew is poisonous, so wear gloves.',
     'When it’s carved from the top down, this rune means “the end”. From the bottom up, it means “still here”.',
   ),
   // Magic, spiritwood
@@ -81,7 +81,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'The wood is white when you cut it, and it slowly turns red in the air. People used to think that the tree was bleeding.',
     'One of these planks will blunt a new saw. A door made of them can hold out against a battering ram.',
     'A grey essence, as thick as melted lead.',
-    'It gives a tool a hard skin, so it never chips or dents.',
+    'It gives a tool a hard skin, so it doesn’t chip or dent.',
     'A shield. It’s carved on the inside of a city gate, to protect the people who live there.',
   ),
   // Redwood, bloodwood
@@ -90,7 +90,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'A deep red timber. People used to say that it only grew on battlefields, but in fact dyers planted it for the colour.',
     'A single tree gives enough planks for a whole barn.',
     'A bright red essence. It rises in the bottle by itself, as sap rises in a tree.',
-    'A long-lasting oil. One lamp of it will burn all night and most of the next day.',
+    'A lamp oil for long evenings with a book. The light is so steady that you can read the smallest print.',
     'One tall stroke, from the bottom of the stone to the very top. It’s used in words for growth.',
   ),
   // Blackthorn, moonwood
@@ -117,7 +117,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'The undersides of its leaves are white. They turn over just before it rains, and then the whole hillside changes colour.',
     'A tough, pale wood that’s used for cradles and front doors, because it protects the people inside.',
     'There’s a red spark in the middle of it. It moves towards anybody who comes into the room.',
-    'Burn it in your lamps, and bad dreams stay away from the house.',
+    'Burn it in your lamps, and the words on your equipment start to shine in the light.',
     'A branch with a line across it. Mothers draw it in flour on their children’s coats, to bring them home safely.',
   ),
   // Hawthorn, juniper
@@ -153,7 +153,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'People used to bring their questions to this tree. If you knock on the trunk and wait, the leaves move once for yes and twice for no.',
     'The rings are so close together that you need a lens to count them.',
     'There’s only a little of it, and it took all day to collect. It’s older than the valley.',
-    'It makes things last. A lamp that’s been filled with it once will burn for weeks.',
+    'A thick, golden lamp oil from a very old tree. A single lamp of it lights up the whole workshop.',
     'The lines are thin and worn, as if thousands of people had touched them. It looks like that even when you’ve only just carved it.',
   ),
   // Wychelm, mistwood
@@ -189,7 +189,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'A golden wood that stores the warmth of the summer. A single log will heat a room all night.',
     'Planks that always grow back to their old length, however much you saw off. You have to plan around it.',
     'However much of it you pour out, the bottle is full again by evening.',
-    'Whatever you treat with it stays exactly as it is, so clean your tools before you use it.',
+    'It seals the surface of whatever you treat with it, dirt and all, so clean your tools before you use it.',
     'A loop without a beginning or an end. It stands for things that never stop.',
   ),
   // Crownoak, goldbough
@@ -216,7 +216,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'There are names in the bark. If you search for long enough, you can find the name of everyone you know, and your own.',
     'Every other kind of plank looks like a poor copy of this one.',
     'An essence that’s perfectly clear. It takes on the colour of whatever you hold behind it.',
-    'It makes a tool work as well as it did on the day it was made, and it does so every day.',
+    'It makes an old tool work as well as it did on the day it was made.',
     'One short straight stroke. It’s the first mark that anybody ever carved.',
   ),
   // Worldwood, rootwood
@@ -243,7 +243,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'Wood that fell from the night sky. It’s black and very light, and it’s full of small silver points.',
     'Fresh planks that already have the marks of nails in them, from things that nobody has built yet.',
     'The bottle looks empty until you hold it. Then it gets warm, and a faint light appears.',
-    'Whatever you repair with it will never break again.',
+    'A pale oil that smells of early morning. It makes your tools feel quick and light, and your lamps burn very brightly.',
     'An open hand at the end of a long arm. It stands for giving something to the people who come after you.',
   ),
 ];

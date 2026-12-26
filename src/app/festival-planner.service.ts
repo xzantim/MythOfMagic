@@ -84,9 +84,10 @@ export class FestivalPlanner {
     this.festivals.setRound(festival, { key, quests });
   }
 
-  /** What a quest would give now. */
-  rewardText(quest: QuestIdea): string {
-    return this.planner.rewardFor(quest).text;
+  /** What a quest would give now. Once it's ready, that says what there is no room for as well. */
+  rewardText(quest: QuestIdea, isReady: boolean): string {
+    const reward = this.planner.rewardFor(quest);
+    return isReady ? this.planner.textNow(reward) : reward.text;
   }
 
   /** Hands in a quest. Returns what the player got, or null if it isn't done yet. */
@@ -94,14 +95,15 @@ export class FestivalPlanner {
     if (!this.ready()[index]) return null;
     const quest = this.festivals.current()!.festival.quests[index];
     const reward = this.planner.rewardFor(quest);
+    const gained = this.planner.textNow(reward);
     this.festivals.finish(index);
     reward.take();
     this.momentum.add('request');
     this.game.thankWithWisp();
-    this.feedback.gained(reward.text);
-    this.game.addLog(`Festival quest done: ${quest.title}. ${reward.text}.`);
+    this.feedback.gained(gained);
+    this.game.addLog(`Festival quest done: ${quest.title}. ${gained}.`);
     this.game.save();
-    return reward.text;
+    return gained;
   }
 
   /** Burns a candle to start a festival at any time of the year. */

@@ -13,8 +13,8 @@ import { PictureComponent } from './picture';
   selector: 'app-store-cards',
   template: `
     <p class="hint">
-      Once a store is full, anything more you make is lost. You still get XP, mastery and rare finds
-      from your tasks.
+      Once a store is full, anything more you make, find or are given is lost. You still get XP,
+      mastery and rare finds from your tasks.
     </p>
     <div class="cards">
       @for (store of stores; track store.id) {

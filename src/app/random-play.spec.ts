@@ -353,6 +353,8 @@ describe('Random play', () => {
 
       let totals = game.deedState().totals;
       let chapters = story.finished();
+      let amounts = game.amounts();
+      let caps = game.caps();
       for (let step = 0; step < 400; step++) {
         pick(steps)();
 
@@ -361,6 +363,15 @@ describe('Random play', () => {
         for (const [id, amount] of Object.entries(game.amounts())) {
           check(Number.isFinite(amount) && amount > -1e-6, `${id} is ${amount}`);
         }
+        // Nothing brings more than fits. What was over the cap already may stay, but it can't grow.
+        const capsNow = game.caps();
+        const amountsNow = game.amounts();
+        for (const { id } of RESOURCES) {
+          const most = Math.max(caps[id], capsNow[id], amounts[id]);
+          check(amountsNow[id] <= most + 1e-6 * most, `${id} went over its cap`);
+        }
+        caps = capsNow;
+        amounts = amountsNow;
         const totalsNow = game.deedState().totals;
         for (const id of Object.keys(totals) as (keyof typeof totals)[]) {
           check(totalsNow[id] >= totals[id], `the total of ${id} went down`);

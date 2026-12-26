@@ -65,6 +65,8 @@ export interface FinishedQuest {
 /** Something for the player: what the board says about it, and how to hand it over. */
 interface Reward {
   text: string;
+  /** The resources in it, which may not all fit. */
+  goods?: Amounts;
   take: () => void;
 }
 
@@ -492,18 +494,19 @@ export class QuestPlanner {
     if (!active || !this.canFinish(active)) return null;
     if (!this.game.pay(this.goodsOf(quest.needs, active.goals))) return null;
     const reward = this.rewardFor(quest);
+    const gained = this.textNow(reward);
     this.quests.finish(id);
     reward.take();
     const gift = this.quests.nextGift();
     this.totals.count('helped');
     this.momentum.add('request');
     this.game.thankWithWisp();
-    this.feedback.gained(reward.text);
-    this.game.addLog(`Quest done: ${quest.title}. ${reward.text}.`);
+    this.feedback.gained(gained);
+    this.game.addLog(`Quest done: ${quest.title}. ${gained}.`);
     if (this.quests.finished() % GIFT_EVERY === 0) this.tellOfGift(gift);
     this.update();
     this.game.save();
-    return { quest, gained: reward.text };
+    return { quest, gained };
   }
 
   private tellOfGift({ id, amount }: Gift): void {
@@ -579,11 +582,17 @@ export class QuestPlanner {
     return this.lesson(REWARD_XP_SECONDS[size]);
   }
 
+  /** What a reward gives if the player takes it now, with a note if it doesn't all fit. */
+  textNow({ text, goods }: Reward): string {
+    return goods ? text + this.game.roomNote(goods) : text;
+  }
+
   private goods(amounts: Amounts): Reward {
     const [{ id, amount }] = listAmounts(amounts);
     const name = id === 'mana' ? 'mana' : RESOURCE_NAMES[id];
     return {
       text: `+${formatAmount(amount, 'round')} ${name}`,
+      goods: amounts,
       take: () => this.game.receive(amounts),
     };
   }

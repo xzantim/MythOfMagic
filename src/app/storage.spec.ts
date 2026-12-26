@@ -20,9 +20,12 @@ import { PrestigeService } from './prestige.service';
 import { SAVE_KEY } from './save.service';
 import { STORES, StoreId, WARD_SECONDS, storePrice, storeSpace } from './storage.data';
 import { StorageService } from './storage.service';
+import { SpellCaster } from './spell-caster.service';
+import { SPELLS } from './spells.data';
 import { MORNING } from './test-time';
 import { TotalsService } from './totals.service';
 import { WakingService } from './waking.service';
+import { WispService } from './wisp.service';
 
 /** How long a slow test may take. The usual 5 seconds can be too short on a busy computer. */
 const SLOW_TEST_MS = 60_000;
@@ -95,6 +98,55 @@ describe('Storage', () => {
     },
     SLOW_TEST_MS,
   );
+
+  it('should not let what the player is given go over the cap', () => {
+    give({ mana: 990, plant1: 395 });
+    expect(game.roomNote({ mana: 10 })).toBe('');
+    expect(game.roomNote({ mana: 25 })).toBe(' (no room for 15 Mana)');
+    expect(game.receive({ mana: 25, plant1: 5, shards: 1e6 })).toEqual({
+      mana: 10,
+      plant1: 5,
+      shards: 1e6,
+    });
+    expect(game.amounts()).toMatchObject({ mana: 1_000, plant1: 400, shards: 1e6 });
+    expect(game.roomNote({ mana: 25 })).toBe(' (no room for any of it)');
+    expect(totals().mana).toBe(25); // the quests and the story count all of it
+  });
+
+  it('should let a wisp bring something that fits', () => {
+    const catchWisp = () => {
+      TestBed.inject(WispService).call();
+      return game.catchWisp();
+    };
+    give({ mana: 1_000 });
+    expect(catchWisp()).toMatch(/^\+\d+ Herbs$/);
+    expect(game.amounts().mana).toBe(1_000);
+    give({ plant1: 400 });
+    expect(catchWisp()).toBe('+25 Mana (no room for any of it)');
+    expect(game.amounts()).toMatchObject({ mana: 1_000, plant1: 400 });
+  });
+
+  it('should not waste runes on a spell that brings what is full', () => {
+    const caster = TestBed.inject(SpellCaster);
+    const overflow = SPELLS.find(({ id }) => id === 'overflow')!;
+    expect(caster.isBlocked(overflow)).toBe(false);
+    give({ mana: 1_000 });
+    expect(caster.isBlocked(overflow)).toBe(true);
+  });
+
+  it('should not go over the cap while the game is closed', () => {
+    game.owned.update((owned) => ({ ...owned, wisp: 50, garden1: 5 }));
+    give({ mana: 900, plant1: 390 });
+    game.toggleTask(task('gather.plant1'));
+    for (let visit = 0; visit < 3; visit++) {
+      reopenAfter(8 * 3_600);
+      // Mastery of the herbs makes more room for them.
+      expect(game.amounts()).toMatchObject({ mana: 1_000, plant1: game.caps().plant1 });
+    }
+    give({ mana: 2_641 }); // more than fits, such as after a ward
+    reopenAfter(8 * 3_600);
+    expect(game.amounts().mana).toBe(2_641);
+  });
 
   it('should let a task use what the buildings make while the game is closed', () => {
     reach(5);

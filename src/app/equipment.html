@@ -13,9 +13,9 @@
   @defer (on immediate) {
     <app-outfit-list />
   } @placeholder {
-    <p class="hint">You open the wardrobe.</p>
+    <p class="hint">Loading…</p>
   } @error {
-    <p class="hint">The wardrobe door is stuck. Reload the page and try again.</p>
+    <p class="hint">This part didn’t load. Reload the page and try again.</p>
   }
 } @else {
   @if (hasNothing()) {

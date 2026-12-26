@@ -15,16 +15,16 @@ export interface DreamText extends Drawing {
 export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   hive: {
     looks:
-      'It hangs over the turf house at night, as big as a haystack, and it hums. There isn’t a single bee in it.',
+      'Wilf’s nightmare: a dark beehive as big as a haystack, without a single bee in it. It hangs over the turf house, because the woman who lived there lost her bees as well.',
     hints: {
       potion:
-        'Nan Aldery used to take something for her nerves at bedtime. She made it from plants.',
-      word: 'She left a word on a stone, so that Joss could find the gate in the dark.',
-      familiar: 'It keeps well away from anything with prickles.',
+        'Nan Aldery lived in that house. When she was frightened, she took a drink made from plants.',
+      word: 'She carved a word on a stone, so that her neighbour Joss could find the gate in the dark.',
+      familiar: 'It keeps away from anything with prickles.',
     },
     end: [
-      'You stand your ground among the washing until the humming runs out of breath. It comes down slowly and settles on the grass, and by then it’s no bigger than any other hive.',
-      'There’s one jar of honey in it. The label says “Joss” in Nan’s writing, and under that, “No hurry”. You put it on the shelf where you can see it from the door.',
+      'You stand your ground until the humming gets weaker. The hive sinks down onto the grass, and as it does, it shrinks to the size of an ordinary one.',
+      'Inside it there’s a jar of honey, eleven hundred years old and still good. The label says “For Joss”. Nan never gave it to him. You take it home, and Wilf sleeps more quietly from that night on.',
     ],
     tint: '#e0a83f',
     parts: [
@@ -47,15 +47,15 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   },
   mouse: {
     looks:
-      'It’s taller than the mill, and it wears a hat and boots. Every night it carries off two sacks of flour and leaves the door open.',
+      'A mouse that’s taller than the mill. It wears a hat and boots, and every night it carries off two sacks of flour. The miller always told people that it was mice.',
     hints: {
       potion: 'The mill wheel squeaks so loudly that you can’t think. The axle needs oil.',
-      word: 'The Mill Company agreed on one word, by thirty-nine votes to one.',
-      familiar: 'It may be huge, but it’s still a mouse.',
+      word: 'The Mill Company chose one word together, by thirty-nine votes to one.',
+      familiar: 'However big it is, it’s still a mouse. You need somebody that mice are afraid of.',
     },
     end: [
-      'The mouse backs up against the wheel, takes its hat off and holds it in front of its chest. “It was always me,” it says. “Nobody ever asked.” So you ask. It turns out that it only wanted to come to the meetings.',
-      'You write it into the minutes as the forty-first household. It goes home very quietly for something that size, and leaves you the hat. You could camp in it.',
+      'The mouse backs away from you, and takes off its hat. Without it, you can see who it really is: the miller’s giant. “I only wanted to come to the meetings,” he says. “But they were all so frightened of me.”',
+      'You find the old minutes of the Mill Company, and add him to the list as the forty-first household. He reads it several times. Then he goes back to sleep under the wheel, and he leaves you his hat.',
     ],
     tint: '#a79a90',
     parts: [
@@ -89,15 +89,16 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   },
   pot: {
     looks:
-      'It’s a pot as big as a barn, turning on a wheel that isn’t there. It keeps finding something wrong with itself, and then it breaks and starts again.',
+      'A clay pot as big as a barn, turning on a potter’s wheel that you can’t see. Whenever it’s nearly finished it finds a fault, breaks into pieces and begins again.',
     hints: {
-      potion: 'The cracks would close if you brushed them with something that has metal in it.',
-      word: 'Corin Vell cut the same word four times, and decided that the last one would have to do.',
-      familiar: 'It’s calmer with a fire going. You need somebody who likes to sleep in the coals.',
+      potion: 'You could close the cracks if you brushed them with something that has metal in it.',
+      word: 'Corin Vell carved the same word four times, and decided that the last one was good enough.',
+      familiar:
+        'It’s calmer when there’s a fire. You need somebody who likes to sleep in the coals.',
     },
     end: [
-      'It slows down. You put your hand flat on its side, and you can feel the other two hundred and eleven in there, one inside the next. “It’s good,” you tell it. “It was good the first time.”',
-      'It stops turning. All that’s left is a cup with four paw prints in the glaze, and it doesn’t leak. You’ve had your tea out of it every morning since.',
+      'It begins to turn more slowly. You put your hand flat against the clay. “You’re good enough,” you tell it. “You were good enough the first time.”',
+      'The wheel stops. The giant pot falls away like dust, and what’s left is a simple cup, with four paw prints in the glaze. It doesn’t leak. You drink your tea out of it every morning.',
     ],
     tint: '#c9704a',
     parts: [
@@ -117,15 +118,15 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   },
   surveyor: {
     looks:
-      'She stands at every crossroads after dark in Perrin Holloway’s coat, and points people down the wrong road. There were thirty of the real one. This one has nothing under the hat.',
+      'A woman in Perrin Holloway’s coat, who stands at every crossroads after dark and sends travellers the wrong way. There were thirty of the real Perrin. This one has no face under her hat.',
     hints: {
       potion: 'There’s a lamp on each of the four roads, and all of them have run out of oil.',
-      word: 'One of the real Perrins left a word on a stone, with an arrow under it.',
-      familiar: 'She can’t mislead anyone who finds their way in the dark by ear.',
+      word: 'One of the real Perrins carved a word on a stone, with an arrow under it.',
+      familiar: 'She can’t mislead anybody who finds their way in the dark by ear.',
     },
     end: [
-      '“Which way is home?” you ask. She points north, and then south, and then at herself. It’s the first time that anyone has asked her for something she didn’t know.',
-      'You walk with her along all four roads until one of them looks familiar, and she goes off down it at a good pace. The signpost that she was leaning on comes out of the ground in your hand. Whichever way you turn it, it points to your own front door.',
+      '“And which way is your home?” you ask her. She points north, and then south, and then she lowers her arm. She doesn’t know. She’s been lost all this time.',
+      'So you take her by the hand, and you walk along all four roads together until she recognises one of them. She thanks you and sets off, faster and faster, and doesn’t look back. The signpost that she used to lean on is yours now. It always points to your own front door.',
     ],
     tint: '#6f8bb0',
     parts: [
@@ -147,17 +148,17 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   },
   sky: {
     looks:
-      'There isn’t a cloud in it, and it’s very low. It turns its back on anyone who speaks to it, and the ground cracks where it leans.',
+      'A low, hard, empty sky without a single cloud. It turns its back on anyone who speaks to it, and the ground cracks where it leans on the fields.',
     hints: {
       potion:
         'The purple vat in the weavers’ hall has dried up. The dyers used to fill it with something made from metal.',
-      word: 'The weaver’s word is on a stone that looks as if rain has been falling on it for years.',
+      word: 'The weaver’s word is on a stone that looks as if it had been standing in the rain for years.',
       familiar:
         'The last row of the big cloth was never finished. You need somebody who’s good with thread.',
     },
     end: [
-      'You don’t tell it to do anything. You sit down on the dry step, say you’re sorry about all that, and ask how it’s been. It takes most of the night to answer.',
-      'Towards morning it rains for about a minute, on you and nobody else. You get a bottle under it just in time. An apprentice once wrote home for a bottle of rain, so you put “Wyn” on the label.',
+      'Orla Teasel gave this sky an order, and it has never forgiven her. So you don’t tell it to do anything. You sit down on the dry step, say that you’re sorry about what happened, and ask it how it’s been. It takes most of the night to tell you.',
+      'Towards morning, a cloud appears. It rains for about a minute, only on you, and you get a bottle under it just in time. One of the apprentices once wrote home for a bottle of rain. You write the name on the label: Wyn.',
     ],
     tint: '#7fa9d8',
     parts: [
@@ -179,16 +180,15 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   },
   night: {
     looks:
-      'There are sixty-one notches on the barrow’s doorpost, one for each night that Hale Marrin sat up. This is the night after those. It coughs, and it won’t let anybody lie down.',
+      'Hale Marrin sat up with his sick son for sixty-one nights, and cut a notch in the doorpost for each of them. This is the night that he was afraid of, the one that never ends. It coughs in the dark, and it won’t let anybody lie down.',
     hints: {
       potion: 'It has a cough. Give it something made from herbs.',
-      word: 'The shepherd’s word means staying where you’re needed.',
-      familiar:
-        'It wants the horse story. You haven’t got a horse, but you may know somebody with hooves.',
+      word: 'The shepherd’s word means to stay where you’re needed.',
+      familiar: 'It wants to hear the story about the horse. Bring somebody with hooves.',
     },
     end: [
-      'You tell it the horse story. You have to make most of it up. It wants to know the horse’s name, and if the horse minded the rain, and by the second time through it has stopped coughing.',
-      'It’s asleep before the horse. In the morning there’s another notch on the doorpost, with “Better” next to it. A small wooden horse is standing on the step, with its nose against your boot.',
+      'You sit down beside it and tell it the story of the boy who wanted a horse. You have to make most of it up. It asks what the horse was called, and whether it was afraid of the rain. When you tell it a second time, the coughing has stopped.',
+      'It falls asleep before you get to the end. In the morning there’s a sixty-second notch on the doorpost, and the word “Better” beside it. A small wooden horse is standing on the step. It’s for you.',
     ],
     tint: '#6a6fb8',
     parts: [
@@ -217,15 +217,15 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   },
   nought: {
     looks:
-      'It’s round and white, as wide as the street, and it rolls. Whatever it rolls over happens ten times too late.',
+      'A huge white wheel that comes rolling down the hill, over and over again. It’s the nought that Aldous Finch forgot in his sums. Because of that one mistake, he waited forty-one years too long.',
     hints: {
-      potion: 'It comes when you’re nodding off. Something made from herbs would keep you awake.',
-      word: 'The stargazer’s word is correct to the quarter hour.',
+      potion: 'It comes when you’re nearly asleep. Something made from herbs would keep you awake.',
+      word: 'The stargazer carved a word too, and he was always very exact.',
       familiar: 'You need somebody who sits up all night and checks the sums.',
     },
     end: [
-      'It comes down the hill at you for the last time. You step aside and let it go in through the observatory door. It rolls round the table, slower and slower, and falls over on the first page of volume 1, where it fits exactly.',
-      'You go through the table again with the nought in it. The first good night was the one Aldous started on. Next to the sum it says in green: “I could have told you that. I.” You take the pencil home, and it has never been wrong yet.',
+      'It rolls towards you one last time. You step aside and hold the observatory door open. It rolls in, circles the table, slows down, and falls over on the first page of his notes. It fits exactly into the gap where it was missing.',
+      'You work through the sums again with the nought in the right place. The very first night would have been good enough. In the margin, in green, his wife has written: “I could have told you that. I.” You take her pencil home with you.',
     ],
     tint: '#d9dfe8',
     parts: [
@@ -250,17 +250,17 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   },
   reader: {
     looks:
-      'The archive’s librarian had a bad dream about a reader with a knife. It sits with its back to you, and the shelves get emptier while you watch.',
+      'A figure in a hood and grey gloves, who sits in the reading room with a knife and scrapes the words out of every book. This is how the librarian of the archive dreamed of the Unwriter.',
     hints: {
       potion:
         'The pages are scraped bare. The librarians had something with metal in it that brings old ink back.',
-      word: 'The oldest of the eight words was half scraped out, and then somebody went over the letters again.',
+      word: 'The oldest of the eight words was half scraped out, and then somebody carved it again.',
       familiar:
-        'The lamp in the reading room went out long ago. You need somebody who brings their own.',
+        'The lamp in the reading room went out long ago. You need somebody who brings a light of their own.',
     },
     end: [
-      'The knife stops. You pull up a chair on the other side of the table and read aloud from what’s left, and it listens with its head down. Whenever you come to a gap, it tells you what used to be there.',
-      'By morning the shelves are full again and the chair is empty. It has left its gloves on the table, neatly folded. They’re a good deal smaller than you’d expected.',
+      'The knife stops moving. You pull up a chair on the other side of the table, and begin to read aloud from the books that are left. The figure listens with its head bent. When you come to a gap, it tells you, very quietly, what used to be there.',
+      'By morning every shelf is full again, and the chair is empty. A pair of grey gloves is lying on the table, neatly folded. You know somebody who’ll be glad that this dream is over.',
     ],
     tint: '#8d8797',
     parts: [
@@ -287,16 +287,16 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   },
   kitchen: {
     looks:
-      'This one’s yours. You come down in the morning and the stove is out. Everyone in the valley is asleep round the table, and you can’t wake any of them.',
+      'This is your own nightmare. You come downstairs in the morning, and the stove is cold. Hester, Linnet and all your other friends are asleep round your table, and you can’t wake any of them. You were too late.',
     hints: {
       potion: 'Lamp oil is on the list in the first workshop. You’d better bring some.',
-      word: 'Eight words were left on stones, and one of them was meant for somebody coming home in the dark.',
+      word: 'Eight words were carved on stones, and one of them was meant to guide somebody home in the dark.',
       familiar:
         'You need somebody who’s up even earlier than you are. Nan Aldery used to keep them.',
     },
     end: [
-      'You light the stove. You lay the table round their elbows, as quietly as you can, and put the kettle on. Then you sit down with them and wait, which is the hard part.',
-      'It gets light. The old woman lifts her head off her arms and says there’s a draught. Somebody asks if there’s any jam. And then you’re standing at your own stove, wide awake, with a cup of tea beside you. It’s still hot, and you didn’t make it.',
+      'You don’t run away, although you’d like to. You light the stove. You lay the table around them, as quietly as you can, and put the kettle on. Then you sit down with your friends and wait for the morning.',
+      'It gets light. Hester lifts her head and says that there’s a draught. Linnet asks if there’s any jam. And then you’re standing in front of your own stove, wide awake. There’s a hot cup of tea beside you, and you’re sure that you didn’t make it.',
     ],
     tint: '#5f7f96',
     parts: [
@@ -324,15 +324,15 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   },
   first: {
     looks:
-      'It’s a patch of night without a single star in it, and it’s about as big as the sky. It has been leaning on the outside of the nine circles since the very first night. It’s bitterly cold.',
+      'A patch of night without any stars, as big as the sky and bitterly cold. It’s the first dream that anybody ever had, and it has been pushing against the nine circles from the outside since the very first night.',
     hints: {
-      potion: 'You’ve got five lamps to keep burning out here, and they won’t fill themselves.',
-      word: 'It never leaves its place, so you’ll have to stay in yours. Hale Marrin had a word for that.',
+      potion: 'You’ve got five lamps to keep burning out here, and they need oil.',
+      word: 'It never moves from its place, so you’ll have to stay in yours. Hale Marrin had a word for that.',
       familiar:
-        'You’ll need somebody who gives off warm air. They can be quite small, whatever they tell you.',
+        'It’s freezing out here. You need somebody who can breathe warm air, even if they’re still quite small.',
     },
     end: [
-      'It has stopped pushing. Out past the lamps the dark is getting smaller, and it’s doing it very quietly, like somebody who has just noticed that they’re in the way.',
+      'It has stopped pushing. The darkness beyond the lamps is shrinking, slowly and without a sound, and now you can see that there’s a shape in the middle of it.',
       'By the time it reaches the gate, it’s no taller than your knee.',
     ],
     tint: '#4b5596',

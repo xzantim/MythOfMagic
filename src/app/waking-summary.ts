@@ -107,14 +107,14 @@ export class WakingSummary {
     if (this.waking.woken()) {
       const hasPages = this.prestige.tellingsDone().length > 0;
       const text = hasPages
-        ? 'All nine valleys are up. The story goes on, if you do.'
-        : 'All nine valleys are up. Linnet has begun to tell the Myth her own way: see Linnet, above.';
+        ? 'All nine valleys are awake, and the story goes on if you’d like to keep playing.'
+        : 'All nine valleys are awake. Linnet has begun to tell the Myth in her own way: see Linnet, above.';
       return { text, have: 0, need: 0 };
     }
     return {
       text: this.game.canWake()
-        ? 'Everything is in place. Say the word.'
-        : `Only the word is left. It takes level ${WAKING_LEVEL} in every skill and ${formatAmount(WAKING_COST.mana!, 'round')} mana.`,
+        ? 'Everything is ready. You can perform the Waking.'
+        : `The gifts are ready, and only the word is left. It takes level ${WAKING_LEVEL} in every skill and ${formatAmount(WAKING_COST.mana!, 'round')} mana.`,
       have: Math.min(lowest, WAKING_LEVEL),
       need: WAKING_LEVEL,
     };

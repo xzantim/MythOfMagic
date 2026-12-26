@@ -167,7 +167,7 @@ describe('Secrets', () => {
     wait(1);
     expect(secrets.found()).toEqual(['stutter']);
     wait(5);
-    expect(game.log().filter((line) => line.includes('Say it again'))).toHaveLength(1);
+    expect(game.log().filter((line) => line.includes('Three times the same'))).toHaveLength(1);
   });
 
   it('should see the garden as the player does', () => {
@@ -284,7 +284,7 @@ describe('Secrets', () => {
     const page = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
     expect(page.textContent).toContain('Secrets: 1 of 30');
-    expect(page.textContent).toContain('very even');
+    expect(page.textContent).toContain('the tidiest garden');
     const clues = new Set<string>();
     for (let i = 0; i < SECRET_COUNT - 1; i++) {
       page.querySelector<HTMLButtonElement>('section button')!.click();

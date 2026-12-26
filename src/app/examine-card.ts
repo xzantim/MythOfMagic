@@ -86,9 +86,9 @@ import { PictureComponent } from './picture';
           @defer {
             <app-examine-text [of]="shown.id" />
           } @placeholder {
-            <p class="known">You hold it up to the light.</p>
+            <p class="known">Loading…</p>
           } @error {
-            <p class="known">You can’t make it out. Reload the page and try again.</p>
+            <p class="known">This part didn’t load. Reload the page and try again.</p>
           }
           @if (shown.bonus) {
             <p class="bonus">{{ shown.bonus }}</p>

@@ -209,7 +209,7 @@ import { PictureComponent } from './picture';
         } @else {
           <section class="note step" aria-label="The Waking is done">
             <h3>{{ name() || 'You' }} {{ name() ? 'is' : 'are' }} awake</h3>
-            <p>You hold up the world now, and it’s in good hands. You have rather a lot of them.</p>
+            <p>You look after the whole world now, and it’s in good hands.</p>
             <p class="bonus">{{ awake.rewardText }}</p>
             <button type="button" (click)="waking.sceneOpen.set(true)">
               Remember that morning

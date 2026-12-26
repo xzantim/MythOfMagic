@@ -93,51 +93,51 @@ export const SECRETS: Secret[] = [
   // Things about the clock.
   {
     id: 'midnightCat',
-    title: 'What the cat digs for',
+    title: 'Digging with the cat',
     when: ({ hour, diggers }) => hour === 0 && diggers.includes('cat'),
     text: [
-      'It’s past midnight, and you’re digging by lamplight with a cat made of ink. You can only see it when it blinks.',
-      'It ignores everything you uncover. Then it scratches in a corner you’d written off, sits down in the hole and looks satisfied. You check the hole later. It’s exactly the size of the cat.',
+      'It’s past midnight, and you’re digging by lamplight with the inkwell cat. It’s so black that you only see it when it opens its eyes.',
+      'It isn’t interested in any of your finds. It chooses a corner of its own, digs a small hole, climbs in and goes to sleep. You realise that it only wanted a warm place out of the wind.',
     ],
-    clue: 'Midnight is a good hour for digging, if you bring somebody who can see in the dark and has been known to sit on your notes.',
+    clue: 'Go on a dig at midnight, and take the familiar with you that likes to lie on your notes.',
   },
   {
     id: 'owlHours',
     title: 'Office hours',
     when: ({ hour, party }) => hour >= 2 && hour < 4 && party.includes('owl'),
     text: [
-      'The clock says it’s far too late. Your owl, on the other hand, has just had breakfast.',
-      'It has tidied your desk, sharpened three pencils and put the difficult books on top. It seems to think you’ve finally started keeping sensible hours.',
+      'It’s the middle of the night, and you’re still at your desk. Your owl has only just got up.',
+      'It has tidied the desk and sharpened three pencils for you. Owls work at night, and it’s delighted that you’re finally keeping the same hours.',
     ],
     clue: 'One of your familiars wonders why you’re never at your desk between two and four in the morning.',
   },
   {
     id: 'noonSundial',
-    title: 'Twelve, more or less',
+    title: 'Twelve o’clock',
     when: ({ hour, garden }) => hour === 12 && garden.flat().includes('sundial'),
     text: [
-      'You check the sundial flower against the clock in the kitchen. The flower says noon. The clock says four minutes past.',
-      'You change the clock. The flower has been doing this for longer.',
+      'You compare the sundial flower with the clock in your kitchen. The flower says that it’s noon. The clock says that it’s four minutes past.',
+      'The sun can’t be wrong, so you change the clock.',
     ],
     clue: 'There’s a flower that tells the time. Have a look at it at noon, once it’s fully grown.',
   },
   {
     id: 'newDay',
-    title: 'Still here',
+    title: 'Past midnight',
     when: ({ isNewDay }) => isNewDay,
     text: [
-      'Somewhere in the valley a bell rings twelve times. You were in the middle of something, so it’s now tomorrow and you never went to bed.',
-      'You write the new date at the top of the page. The ink from yesterday is still wet.',
+      'A bell rings twelve times somewhere in the valley. You’ve been so busy that a new day has begun without you noticing.',
+      'You write the new date at the top of the page. The ink under yesterday’s date is still wet.',
     ],
     clue: 'Be here when one day turns into the next.',
   },
   {
     id: 'nightObservatory',
-    title: 'Good seeing',
+    title: 'Stars over the observatory',
     when: (now) => now.ruin === 'observatory' && isNight(now),
     text: [
-      'By day the observatory is a cold room with a hole in the roof. Tonight the hole is full of stars, and you understand why they put it there.',
-      'You put the trowel down for a while. The finds have waited this long and don’t seem to mind.',
+      'By day, the sunken observatory is a deep, cold shaft. Tonight there are stars over it, and you understand why somebody built it here.',
+      'You put down your trowel and look up for a while. The finds have waited for eleven hundred years, and they can wait a little longer.',
     ],
     clue: 'One of the ruins was never meant to be visited in daylight.',
   },
@@ -147,14 +147,14 @@ export const SECRETS: Secret[] = [
     title: 'A matching set',
     when: ({ rings }) => rings.length === 10 && isSame(rings),
     text: [
-      'You put on the last one and hold up both hands. Ten fingers, ten of the same kind of ring.',
-      'It looks very smart. It also turns out that you can’t pick up a pen, fasten a button or scratch your nose. The innkeeper’s daughter asks if you’re in a club.',
+      'You put on the last ring and hold up both hands. All ten of them are of the same kind.',
+      'It looks splendid. It also means that you can’t bend your fingers, and you have to ask a neighbour to open the door for you.',
     ],
-    clue: 'You have ten fingers, and rings come in three kinds. Somebody was always going to try it.',
+    clue: 'You have ten fingers, and rings come in three kinds. Try wearing ten of the same.',
   },
   {
     id: 'dressingGown',
-    title: 'Not expecting visitors',
+    title: 'Only a robe',
     when: ({ worn, rings, task }) =>
       task !== null &&
       rings.length === 0 &&
@@ -162,10 +162,10 @@ export const SECRETS: Secret[] = [
       Object.keys(worn).length === 1,
     seconds: MINUTE,
     text: [
-      'You’ve been at work for a while now in a robe and nothing else. No boots, no hat, not a single ring.',
-      'It’s a magical robe with a long and serious name, but from the road it looks like a dressing gown. The postman says good morning and studies the hedge.',
+      'You’ve been working for a while in a robe and nothing else, without boots, a hat or a single ring.',
+      'It’s a powerful magical robe, but from the road it looks just like a dressing gown. The postwoman says good morning and tries not to stare.',
     ],
-    clue: 'Some mornings you can’t be bothered to get dressed properly before you start work. A robe will do.',
+    clue: 'Some mornings you can’t be bothered to get dressed properly. Try working in just a robe.',
   },
   {
     id: 'oldClothes',
@@ -175,8 +175,8 @@ export const SECRETS: Secret[] = [
       return tier >= 6 && items.length === 5 && items.every((item) => item.tier === 1);
     },
     text: [
-      'You found your very first things at the bottom of the chest and put them all on, just to see.',
-      'The sleeves are shorter than you remember, and there’s a stain from the first tonic you ever dropped. In one pocket is a list in your own handwriting. It says: “Find out what the book is for.”',
+      'At the bottom of the chest you find the first things that you ever made. You put them all on again, to see if they still fit.',
+      'They do, just about. In one of the pockets there’s a list in your own handwriting, from the first week. It says: “Find out what the book is for.”',
     ],
     clue: 'Do you still have the first things you ever made? Try all of them on again, now that you own something better.',
   },
@@ -190,8 +190,8 @@ export const SECRETS: Secret[] = [
       !worn.feet,
     seconds: MINUTE,
     text: [
-      'You left your boots by the door this morning. The grass is wet and extremely cold, and after a minute you stop noticing.',
-      'You can feel where the good plants grow. The ground is a little warmer there. No book mentions this, probably because the authors had shoes on.',
+      'You’ve left your boots by the door and gone out to pick plants. The grass is wet and very cold, but you get used to it quickly.',
+      'With bare feet you can feel where the good plants grow, because the mana makes the ground warm there. No book has ever mentioned it. The authors probably kept their shoes on.',
     ],
     clue: 'Dress properly, then leave your boots by the door and go and pick some plants.',
   },
@@ -200,8 +200,8 @@ export const SECRETS: Secret[] = [
     title: 'Mistaken identity',
     when: ({ fight, worn }) => fight !== null && worn.head?.line === 'mask',
     text: [
-      'The bad dream comes up to you, stops and looks at your mask. It walks round you once. It seems to be checking you against a list.',
-      'Then it decides you’re probably the right person, and carries on with much less conviction.',
+      'The bad dream comes towards you, stops, and stares at your mask. It walks all the way round you. It isn’t sure any more that you’re the person it’s looking for.',
+      'After a while it decides to fight you anyway, but you can tell that it still has its doubts.',
     ],
     clue: 'Would a bad dream know who you were if it couldn’t see your face?',
   },
@@ -213,8 +213,8 @@ export const SECRETS: Secret[] = [
       return items.length === 5 && items.every((item) => item.tier === 13);
     },
     text: [
-      'Everything you have on is the thirteenth of its kind. You notice this at the top of a ladder.',
-      'You climb down slowly. Nothing happens. You walk around the ladder instead of under it, spill no salt, and get to bed without a scratch. You’re almost disappointed.',
+      'Everything that you’re wearing is the thirteenth of its kind. You notice this when you’re standing at the top of a ladder.',
+      'You climb down very carefully. Nothing happens to you, all day long. It seems that thirteen isn’t an unlucky number after all.',
     ],
     clue: 'Count up from the first hood, the first boots and so on, until you get to an unlucky number. Then wear nothing but those.',
   },
@@ -224,8 +224,8 @@ export const SECRETS: Secret[] = [
     title: 'The moth and the lamp',
     when: (now) => isNight(now) && now.hasLamps && now.party.includes('moth'),
     text: [
-      'You fill the lamps with good oil and light them, and then you remember who’s travelling with you.',
-      'Your moth sits down in front of the brightest one and doesn’t move for an hour. You ask what it sees in there. It says, as far as you can tell, that it’s a very good lamp.',
+      'You fill your lamps with good oil and light them, although the lantern moth is with you.',
+      'It sits down in front of the brightest one, and stays there for an hour without moving. It looks very happy.',
     ],
     clue: 'It’s dark out. Put some oil in your lamps, and think about who would enjoy that most.',
   },
@@ -234,8 +234,8 @@ export const SECRETS: Secret[] = [
     title: 'A second opinion',
     when: ({ party, potions }) => party.includes('toad') && potions.length === 3,
     text: [
-      'There’s tonic in you, oil on your things and tincture all over the workshop. Your toad goes round and tastes all three.',
-      'It turns green, which is normal, then slightly less green, then green again. You gather that the second one needs salt.',
+      'You have a tonic, an oil and a tincture in use at the same time, and the cellar toad has come to taste all three.',
+      'It turns green, then blue, and then green again. It sits down next to the oil. You take that as its recommendation.',
     ],
     clue: 'Your toad would like to try a tonic, an oil and a tincture, and compare them. It needs all three at once.',
   },
@@ -246,39 +246,39 @@ export const SECRETS: Secret[] = [
       met.length >= 5 && party.length + trips.length + diggers.length === 0,
     seconds: 5 * MINUTE,
     text: [
-      'Nobody is travelling with you today, nobody is on a trip and nobody is digging. All of your familiars are at home, and it’s much too quiet.',
-      'You look in through the window. They’re all asleep in one heap in front of the stove. You can count nine ears and somebody’s tail, and you can’t work out how that adds up.',
+      'Nobody is travelling with you today, nobody is on a trip and nobody is digging. All your familiars are at home at the same time.',
+      'You look in through the window. They’re asleep in front of the stove, all in one big heap. You close the door again as quietly as you can.',
     ],
     clue: 'Your familiars work hard. Has it ever happened that all of them were at home at the same time, for five minutes?',
   },
   {
     id: 'sameTrips',
-    title: 'Small world',
+    title: 'An unexpected meeting',
     when: ({ trips }) => trips.some((place) => countOf(trips, place) >= 3),
     text: [
-      'You’ve sent three of them to the same place, separately, and forgotten to tell them.',
-      'They meet at the gate. There’s an awkward moment. Then they share out the sandwiches and agree to come home at different times, so you won’t feel bad about it.',
+      'You’ve sent three of your familiars to the same place, one after another, and you forgot to tell them about each other.',
+      'They meet at the gate, and they’re very surprised. Then they share their sandwiches and spend the day together.',
     ],
-    clue: 'What would three familiars say to each other if they all happened to be sent on a trip to the same place?',
+    clue: 'What happens if three familiars are all on a trip to the same place?',
   },
   {
     id: 'sameEggs',
-    title: 'From the same place',
+    title: 'Three from one nest',
     when: ({ eggs }) => eggs.length === 3 && isSame(eggs),
     text: [
-      'Three eggs in the nest, and all three came from the same place. You wonder if somebody there has started to notice.',
-      'A week later a note arrives with no name on it. “If you’re taking the eggs,” it says, “please also take the goose.”',
+      'There are three eggs in the nest at home, and all of them came from the same place.',
+      'You wonder if they’re brothers and sisters. You turn them towards each other, so they won’t be strangers when they hatch.',
     ],
     clue: 'There’s room for three eggs in the nest. See what happens if they’re all from round the same corner.',
   },
   // Things about having a lot.
   {
     id: 'allFull',
-    title: 'Mind the shelf',
+    title: 'Completely full',
     when: ({ isFull }) => isFull,
     text: [
-      'The barrels are full, the racks are full, the bins are full, and the cistern makes a noise when you walk past it.',
-      'You have one spoon left to put away. You carry it round the workshop for ten minutes, and in the end you put it in your pocket.',
+      'The barrels are full, the racks are full and the bins are full. Even the mana cistern can’t hold another drop.',
+      'There’s one spoon left to put away. You carry it round the workshop for ten minutes looking for a place, and in the end you put it in your pocket.',
     ],
     clue: 'Fill everything up: the mana, and every plant, log and ore that you know. Then try to find room for one more spoon.',
   },
@@ -287,8 +287,8 @@ export const SECRETS: Secret[] = [
     title: 'A baker’s dozen',
     when: ({ owned }) => countOf(owned, 13) >= 4,
     text: [
-      'You count your things, because it’s raining. There are thirteen of this, thirteen of that, thirteen of those and thirteen of the ones at the back.',
-      'You count again and get the same answer. The baker in the village says there’s nothing strange about it, and adds one more roll to your bag.',
+      'It’s raining, so you count your things. You have thirteen of one kind, thirteen of the next, and thirteen of two others as well.',
+      'You mention it to the baker. She says that thirteen is a perfectly good number, and puts an extra roll in your bag.',
     ],
     clue: 'A baker would like it if you had exactly thirteen of something. And of three other things that you can buy more than once.',
   },
@@ -299,14 +299,14 @@ export const SECRETS: Secret[] = [
     when: ({ task, foragingLevel }) => task === 'gather.plant1' && foragingLevel >= 60,
     seconds: 10 * MINUTE,
     text: [
-      'You could be anywhere in the valley, picking things that glow. You’re back at the first patch instead, picking the first plant you ever picked.',
-      'It took you all morning to fill a basket, back then. You fill one before you’ve finished the thought, and then you sit on the wall for a bit.',
+      'You could gather the rarest plants in the nine valleys. Instead you’ve gone back to the first patch by the kitchen door, and you’re picking ordinary herbs.',
+      'When you began, it took you all morning to fill a basket here. Now it takes a minute. You sit on the wall for a while afterwards and think about how far you’ve come.',
     ],
     clue: 'When you’re good at foraging, really good, spend ten minutes with the very first plant again.',
   },
   {
     id: 'doingNothing',
-    title: 'Nothing at all',
+    title: 'A quiet moment',
     when: ({ task, sideTasks, queue, tab, storyArea, foragingLevel }) =>
       foragingLevel >= 10 &&
       task === null &&
@@ -315,8 +315,8 @@ export const SECRETS: Secret[] = [
       storyArea === 'chapters',
     seconds: 3 * MINUTE,
     text: [
-      'You haven’t picked, chopped, mined, brewed or carved anything for three minutes. You’ve just sat here with the book.',
-      'The kettle ticks as it cools down. A bee comes in, looks at everything and goes out again. You write in the margin: “Quiet. Nothing to report.” It’s your favourite note of the week.',
+      'For three minutes you haven’t picked, chopped, mined, brewed or carved anything. You’ve only been sitting here with your book.',
+      'The kettle is cooling down. A bee flies in through the window and out again. You can’t remember when you last had a rest, and you decide to do it more often.',
     ],
     clue: 'Stop working. Don’t line anything up for later, either. Just sit with your story for three minutes.',
   },
@@ -325,8 +325,8 @@ export const SECRETS: Secret[] = [
     title: 'To be on the safe side',
     when: ({ queue }) => queue.some((task) => countOf(queue, task) >= 3),
     text: [
-      'You read through your list of things to do. The same job is on it three times.',
-      'You remember writing the first one. The second is in a different ink. The third is underlined, and next to it you’ve written: “Don’t forget this one, like last time.”',
+      'You read through your list of jobs, and you’ve written down the same one three times.',
+      'Next to the third one you’ve added: “Don’t forget this, like last time.” You can’t remember what happened last time.',
     ],
     clue: 'Put a job on your list. Then put it on again, in case you forget. And once more.',
   },
@@ -335,41 +335,41 @@ export const SECRETS: Secret[] = [
     title: 'Where did I put them?',
     when: ({ tabsLately }) => tabsLately === 8,
     text: [
-      'You’ve been through every room in the house in under a quarter of a minute, opened every door and looked behind every pot.',
-      'Your spectacles are on your nose. The squirrel in the garden has watched the whole thing, and it knows exactly how you feel.',
+      'You’ve run through every room in the house in less than a quarter of a minute, looking for your glasses.',
+      'They’re on your nose.',
     ],
     clue: 'Run through all the tabs as if you’d lost something. You have about fifteen seconds.',
   },
   // Things about magic.
   {
     id: 'stutter',
-    title: 'Say it again',
+    title: 'Three times the same',
     when: ({ tried }) => tried.some((runes) => isSame([...runes])),
     text: [
-      'You put down a rune, then the same rune, then the same one again. Then you wait.',
-      'For a moment there’s a feeling in the air as if somebody were about to answer. Then it goes away. Saying a thing louder doesn’t make it any clearer, it turns out, not even in runes.',
+      'You put down a rune, then the same one again, and then again. You wait for something to happen.',
+      'The air hums for a moment, and then it stops. A spell needs different runes to work, just as a word needs different letters.',
     ],
-    clue: 'Try for a spell with only one kind of rune. It won’t work, but at least you’ll have made your point.',
+    clue: 'Try for a spell with only one kind of rune.',
   },
   {
     id: 'mirror',
-    title: 'Both ways round',
+    title: 'Forwards and backwards',
     when: ({ tried }) => tried.some(isMirrored),
     text: [
-      'You lay out five runes that read the same from the left and from the right. The result is rather beautiful, and it does nothing.',
-      'Then every rune turns over, all at once, and lies still again. It still does nothing. You’re fairly sure it did it backwards, though.',
+      'You lay out five runes that read the same from the left and from the right. It isn’t a spell, but it looks beautiful.',
+      'Then all five stones turn over by themselves, one after another. You read them again from the other side, and they still say the same thing.',
     ],
     clue: 'Try a row of five runes that reads the same in a mirror. It isn’t a spell, but it’s very neat.',
   },
   {
     id: 'optimist',
-    title: 'The optimist',
+    title: 'Against all odds',
     when: ({ fight }) => fight !== null && fight < 0.3,
     text: [
-      'You walk up to a bad dream that’s at least three times as strong as you are, and you tell it to leave.',
-      'It’s so surprised that it nearly does. For the rest of the week the wisps are very polite to you.',
+      'You walk up to a bad dream that’s at least three times as strong as you are, and you tell it to go away.',
+      'It’s so surprised that it takes a step back. Nobody has ever tried that before. Even if you don’t win, the whole village will talk about it for weeks.',
     ],
-    clue: 'Pick a fight that you can’t possibly win. Bad dreams don’t often see that sort of confidence.',
+    clue: 'Pick a fight with a bad dream that you can’t possibly win.',
   },
   // Things about the garden.
   {
@@ -380,18 +380,18 @@ export const SECRETS: Secret[] = [
       return ripe.some((plant) => plant !== null && countOf(ripe, plant) >= 9);
     },
     text: [
-      'You own a book on gardening, a bag of rare seeds and a small piece of enchanted ground. You’ve grown nine of the same thing on it.',
-      'Two neighbours stop at the fence and look at it for some time. “Well,” says one of them, “it’s very even.”',
+      'You own a whole bag of rare seeds, and you’ve planted nine of the same thing.',
+      'Two neighbours stop at the fence to look at it. They agree that it’s the tidiest garden they’ve ever seen.',
     ],
-    clue: 'Not every garden has to be interesting. What about nine of the same plant?',
+    clue: 'What about nine of the same plant in your garden?',
   },
   {
     id: 'seat',
     title: 'Somewhere to sit',
     when: hasSeat,
     text: [
-      'Everything round it is in full bloom, but there’s one plot in the middle where you didn’t plant anything. You put a chair there.',
-      'It’s the best seat in the valley. You can’t get out without treading on something, so you stay for the afternoon.',
+      'Everything in your garden is in full bloom, except for one empty plot in the middle. You put a chair there.',
+      'There are flowers on all sides of you, and it smells wonderful. You stay there for the whole afternoon.',
     ],
     clue: 'Leave one plot in your garden free, let everything on all eight sides of it ripen, and bring a chair.',
   },
@@ -402,21 +402,21 @@ export const SECRETS: Secret[] = [
     when: ({ ruin }) => ruin !== null,
     seconds: 10 * MINUTE,
     text: [
-      'You were in the middle of a dig, and then you remembered something, and that was ten minutes ago.',
-      'When you come back there’s a robin sitting on the trowel. It has found two worms and a button, and it has laid them out in a neat row, as you do.',
+      'You began a dig, and then something else came up. Ten minutes later you remember it.',
+      'When you come back, a robin is sitting on the handle of your trowel. It has pulled two worms out of the loose earth, and it looks at you as if you’d interrupted its lunch.',
     ],
-    clue: 'Begin a dig, then go and do something else for ten minutes. Somebody might carry on without you.',
+    clue: 'Begin a dig, then go and do something else for ten minutes.',
   },
   {
     id: 'wispQueue',
-    title: 'An orderly queue',
+    title: 'Three patient wisps',
     when: ({ wisps }) => wisps >= 3,
     seconds: 10 * MINUTE,
     text: [
-      'Three wisps have been waiting for you for ten minutes. At first they bobbed about in the usual way. Now they’ve formed a queue.',
-      'A moth tried to push in. There was some flickering, and it went to the back.',
+      'Three wisps have been waiting for you for ten minutes. At first they flew about all over the place. Now they’ve lined up in a row.',
+      'When you finally look up, they all light up at the same time.',
     ],
-    clue: 'Wisps are patient. If you leave three of them waiting for ten minutes, they’ll sort themselves out.',
+    clue: 'Wisps are patient. See what they do if you leave three of them waiting for ten minutes.',
   },
   {
     id: 'waiting',
@@ -424,9 +424,9 @@ export const SECRETS: Secret[] = [
     when: ({ hasMoment }) => hasMoment,
     seconds: 15 * MINUTE,
     text: [
-      'Something happened a quarter of an hour ago, and it’s still waiting for you to do something about it.',
-      'It has sat down. It has looked at its feet, had a biscuit and read the spines of all your books. It isn’t offended. It would just like to know if you’ve seen it.',
+      'Something happened a quarter of an hour ago, and you still haven’t decided what to do about it.',
+      'You’ve thought about both possibilities, and made a list of reasons for each. The two lists are exactly the same length.',
     ],
-    clue: 'When something happens and wants an answer, don’t give it one. See how long it stays. Fifteen minutes should do.',
+    clue: 'When something happens and wants an answer, don’t give it one for fifteen minutes.',
   },
 ];

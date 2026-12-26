@@ -72,9 +72,9 @@ import { GameService } from './game.service';
       @defer (on immediate) {
         <app-egg-nest />
       } @placeholder {
-        <p class="hint">You tiptoe up to the nest.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">The nest didn’t load. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     }
     <h2>Familiars: {{ familiars.found().length }} of {{ total }}</h2>

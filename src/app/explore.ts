@@ -41,50 +41,50 @@ import { WayfaringService } from './wayfaring.service';
       @defer (on immediate) {
         <app-dig-site />
       } @placeholder {
-        <p class="hint">You look for the trowel.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">The trowel has gone missing. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else if (view.exploreArea() === 'quests') {
       <!-- The browser fetches this part, with all its words, the first time that it is needed. -->
       @defer (on immediate) {
         <app-quest-board />
       } @placeholder {
-        <p class="hint">You unfold the letters.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">The letters didn’t arrive. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else if (view.exploreArea() === 'guilds') {
       @defer (on immediate) {
         <app-guild-hall />
       } @placeholder {
-        <p class="hint">You knock at the guildhall.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">Nobody came to the door. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else if (view.exploreArea() === 'dreams') {
       @defer (on immediate) {
         <app-dream-watch />
       } @placeholder {
-        <p class="hint">You wait for it to get dark.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">The bad dreams didn’t turn up. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else if (view.exploreArea() === 'festival') {
       @defer (on immediate) {
         <app-festival-ground />
       } @placeholder {
-        <p class="hint">You follow the smell of baking.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">You took a wrong turn on the way. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else if (familiars.found().length > 0) {
       @defer (on immediate) {
         <app-wayfaring-panel />
       } @placeholder {
-        <p class="hint">You spread the map out on the table.</p>
+        <p class="hint">Loading…</p>
       } @error {
-        <p class="hint">The map won’t unfold. Reload the page and try again.</p>
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else {
       <app-quiet-place of="trips" />

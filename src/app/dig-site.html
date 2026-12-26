@@ -71,11 +71,17 @@
             </button>
           }
         </div>
+        @if (tool() === 'pick') {
+          <p class="hint risk">
+            The pickaxe ruins a blueprint page or an artefact if it’s under the tile you tap. Pots
+            and caches only give half.
+          </p>
+        }
         <p class="hint">
           @if (tool() === 'pick') {
             Opens a tile and the four beside it, slabs too, for {{ pickStrokes() }}
-            {{ pickStrokes() === 1 ? 'stroke' : 'strokes' }}. It damages what’s under the tile you
-            tap: pots and caches give half, and pages and artefacts are ruined.
+            {{ pickStrokes() === 1 ? 'stroke' : 'strokes' }}. What’s under those four stays whole,
+            and nothing breaks if the tile you tap is open already.
           } @else {
             Opens one tile for 1 stroke, or 2 if there’s a slab on it. The number is how many of the
             eight tiles around it hide something.

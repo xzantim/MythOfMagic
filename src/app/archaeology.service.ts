@@ -59,6 +59,11 @@ export interface Haul {
   caches: number;
   leads: number;
   pages: number;
+  /** Pages that the player uncovered, but has already. */
+  sparePages: number;
+  /** Pages and artefacts that the pickaxe ruined, so that they didn't come home. */
+  ruinedPages: number;
+  ruinedArtefacts: number;
   /** The ruins whose blueprint is complete with those pages. */
   blueprints: Ruin[];
   artefacts: Artefact[];
@@ -299,6 +304,9 @@ export class ArchaeologyService {
       caches: sum.caches + haul.caches,
       leads: sum.leads + haul.leads,
       pages: sum.pages + haul.pages,
+      sparePages: sum.sparePages + haul.sparePages,
+      ruinedPages: sum.ruinedPages + haul.ruinedPages,
+      ruinedArtefacts: sum.ruinedArtefacts + haul.ruinedArtefacts,
       blueprints: [...sum.blueprints, ...haul.blueprints],
       artefacts: [...sum.artefacts, ...haul.artefacts],
       wonders: [...sum.wonders, ...haul.wonders],
@@ -339,6 +347,9 @@ export class ArchaeologyService {
       caches: 0,
       leads: 0,
       pages: 0,
+      sparePages: 0,
+      ruinedPages: 0,
+      ruinedArtefacts: 0,
       blueprints: [],
       artefacts: [],
       wonders: [],
@@ -367,6 +378,9 @@ export class ArchaeologyService {
         pots += chipped ? 0.5 : 1;
       } else if (chipped || (kind === 'page' && this.hasBlueprint(ruin))) {
         pots += 0.5; // the bits that are left of it, or one page too many
+        if (kind === 'artefact') haul.ruinedArtefacts++;
+        else if (chipped) haul.ruinedPages++;
+        else haul.sparePages++;
       } else if (kind === 'page') {
         const have = this.pages()[ruin.blueprint] ?? 0;
         this.pages.update((pages) => ({ ...pages, [ruin.blueprint]: have + 1 }));

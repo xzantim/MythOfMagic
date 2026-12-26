@@ -17,6 +17,8 @@ interface Line {
   /** Its place in RARITIES, for an artefact. */
   rarity: number | null;
   isNew: boolean;
+  /** Whether it didn't come home, because the pickaxe ruined it. */
+  isRuined?: boolean;
   /** What the examine card says, for an artefact. */
   artefact?: Examined;
 }
@@ -100,6 +102,13 @@ const count = (amount: number, one: string, more: string) =>
       color: var(--rarity);
       font-size: 0.875rem;
     }
+    /* It lies in the ground above, so the player has to see here that they didn't get it. */
+    .ruined {
+      --rarity: var(--warning);
+    }
+    .ruined app-find-picture {
+      opacity: 0.55;
+    }
     .new {
       margin-left: auto;
       padding: 0.0625rem 0.5rem;
@@ -170,12 +179,18 @@ const count = (amount: number, one: string, more: string) =>
           Your crew followed {{ last().haul.digs }} {{ last().haul.digs === 1 ? 'lead' : 'leads' }}.
         </p>
       } @else if (last().haul.swept) {
-        <p class="swept">You found everything: 50% more XP and shards.</p>
+        <p class="swept">
+          You {{ hasRuined() ? 'uncovered' : 'found' }} everything: 50% more XP and shards.
+        </p>
       }
       @if (lines().length > 0) {
         <ul>
           @for (line of lines(); track $index) {
-            <li [attr.data-rarity]="line.rarity" [style.--place]="$index">
+            <li
+              [attr.data-rarity]="line.rarity"
+              [class.ruined]="line.isRuined"
+              [style.--place]="$index"
+            >
               <app-find-picture [kind]="line.picture" [artefact]="line.artefact?.id ?? null" />
               <span>
                 @if (line.artefact; as artefact) {
@@ -220,6 +235,12 @@ export class DigHaul {
     () => MISSED[this.game.deedState().totals.dug % MISSED.length],
   );
 
+  /** Whether something that the player uncovered didn't come home. */
+  protected readonly hasRuined = computed(() => {
+    const { ruinedPages, ruinedArtefacts } = this.last().haul;
+    return ruinedPages + ruinedArtefacts > 0;
+  });
+
   protected readonly lines = computed<Line[]>(() => {
     const { haul, materials } = this.last();
     const other = (picture: FindKind, text: string): Line => ({
@@ -228,10 +249,33 @@ export class DigHaul {
       rarity: null,
       isNew: false,
     });
+    // The bits that are left of it count as half a pot of shards.
+    const ruined = (picture: FindKind, amount: number, one: string, more: string): Line[] =>
+      amount > 0
+        ? [
+            {
+              ...other(
+                picture,
+                `${count(amount, one, more)} ruined by your pickaxe. You only got a few shards for ${amount === 1 ? 'it' : 'them'}.`,
+              ),
+              isRuined: true,
+            },
+          ]
+        : [];
     return [
       ...this.artefacts(),
       ...(haul.pages > 0
         ? [other('page', count(haul.pages, 'blueprint page', 'blueprint pages'))]
+        : []),
+      ...ruined('page', haul.ruinedPages, 'blueprint page', 'blueprint pages'),
+      ...ruined('artefact', haul.ruinedArtefacts, 'artefact', 'artefacts'),
+      ...(haul.sparePages > 0
+        ? [
+            other(
+              'page',
+              `${count(haul.sparePages, 'blueprint page', 'blueprint pages')} you already have, swapped for a few shards`,
+            ),
+          ]
         : []),
       ...(haul.leads > 0 ? [other('map', count(haul.leads, 'lead', 'leads'))] : []),
       ...(haul.shards > 0

@@ -238,7 +238,7 @@ const ARCHAEOLOGY: Guide = {
           title: 'The pickaxe',
           text: ({ game }) => [
             `You can switch to the pickaxe here. For ${NUMBERS[pickStrokes(game.dig()!)]} strokes, it opens a tile and the four beside it, slabs too.`,
-            'It damages what’s under the tile you tap. If you tap one that’s open already, nothing gets broken.',
+            'Be careful: a blueprint page or an artefact under the tile you tap is ruined, and you only get a few shards for it. If you tap a tile that’s open already, nothing gets broken.',
           ],
           target: () => 'dig-tools',
           when: ({ game }) => used(game.dig()) >= 5,

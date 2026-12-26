@@ -102,7 +102,8 @@ export class DigGround {
       const known = open || !dig.known.includes(index) ? null : find ? 'find' : 'empty';
       const inside = known === 'find' ? ', something in it' : known ? `, empty, ${hint} near` : '';
       const covered = (slab ? 'slab' : 'covered') + inside;
-      const seen = kind && open ? kind.name : open ? `${hint} near` : covered;
+      const damaged = find?.chipped ? ', damaged' : '';
+      const seen = kind && open ? kind.name + damaged : open ? `${hint} near` : covered;
       const isTop = rowOf(index) === 0;
       const isLeft = columnOf(index) === 0;
       const isRight = columnOf(index) === DIG_SIZE - 1;

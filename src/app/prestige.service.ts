@@ -58,8 +58,10 @@ import {
   FIRST_SEAL_LEVEL_BEFORE,
   SEALS,
   SEALS_FOR,
+  SkillLevels,
   boostCost,
   glyphsFor,
+  isStrongEnough,
 } from './prestige.data';
 import {
   PACT_FACTOR,
@@ -527,7 +529,7 @@ export class PrestigeService {
   private readonly lastSeal = computed(() =>
     this.seals() > 0 ? SEALS.at(this.seals() - 1) : undefined,
   );
-  /** The level that the last open seal asked for, or 0 while none is open. */
+  /** The average level that the last open seal asked for, or 0 while none is open. */
   readonly sealLevel = computed(() => this.lastSeal()?.level ?? 0);
   readonly levelCap = computed(() => this.lastSeal()?.levelCap ?? FIRST_LEVEL_CAP);
   readonly maxTier = computed(() => this.lastSeal()?.maxTier ?? FIRST_MAX_TIER);
@@ -542,18 +544,18 @@ export class PrestigeService {
     ) as Record<BoostId, number>;
   });
 
-  /** How many seals rewriting now would open, for a player whose lowest skill has this level. */
-  sealsReady(lowestLevel: number): number {
+  /** How many seals rewriting now would open, for a player with these skill levels. */
+  sealsReady(levels: SkillLevels): number {
     const waiting = SEALS.slice(this.seals());
     const missed = waiting.findIndex(
-      ({ level, chapter }) => lowestLevel < level || this.story.finished() < chapter,
+      (seal) => !isStrongEnough(levels, seal) || this.story.finished() < seal.chapter,
     );
     return missed === -1 ? waiting.length : missed;
   }
 
   /** Rewriting is possible from the first seal's goal on, even when it opens no new seal. */
-  canRewrite(lowestLevel: number): boolean {
-    return lowestLevel >= SEALS[0].level && this.story.finished() >= SEALS[0].chapter;
+  canRewrite(levels: SkillLevels): boolean {
+    return isStrongEnough(levels, SEALS[0]) && this.story.finished() >= SEALS[0].chapter;
   }
 
   /** Shares the words of a telling out: folios up to the limit, and footnotes for the rest. */
@@ -632,11 +634,12 @@ export class PrestigeService {
   }
 
   /** Gives the player what the run was worth. GameService then starts the next one. */
-  collect(lowestLevel: number, xp: number): void {
+  collect(levels: SkillLevels, xp: number): void {
+    const lowestLevel = levels.lowest;
     const { path: finished, feats } = this.finishing(lowestLevel);
     this.divinity.finishTelling(finished, feats);
     this.earnWords(xp);
-    this.seals.update((seals) => seals + this.sealsReady(lowestLevel));
+    this.seals.update((seals) => seals + this.sealsReady(levels));
     this.glyphsEarned.update((earned) => earned + this.glyphsWaiting());
     this.divinity.drawGifts(this.seals());
     this.rewrites.update((rewrites) => rewrites + 1);

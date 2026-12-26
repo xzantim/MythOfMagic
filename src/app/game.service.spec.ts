@@ -1414,7 +1414,7 @@ describe('GameService', () => {
     game.buy(loom);
     game.buy(game.upgrades[12]);
     expect(game.owned()).toMatchObject({ dreamLoom: 1, paperMoon: 0 });
-    expect(game.levels().mining.level).toBe(115);
+    expect(game.levels().mining.level).toBe(119);
     expect(game.isUnlocked(task('gather.ore12'))).toBe(true);
     expect(game.isUnlocked(task('gather.ore13'))).toBe(false);
     for (let i = 0; i < 30; i++) game.learn(game.research[0]);
@@ -1425,7 +1425,7 @@ describe('GameService', () => {
     expect(game.ranks().herbLore).toBe(13);
 
     prestige().seals.set(5);
-    expect(game.levels().mining.level).toBe(160);
+    expect(game.levels().mining.level).toBe(164);
     expect(game.maxTier()).toBe(20);
     prestige().seals.set(SEALS.length);
     expect(game.levels().mining.level).toBe(200);
@@ -1559,7 +1559,7 @@ describe('GameService', () => {
     expect(prestige().currentChallenge()?.effects).toEqual({ buildings: 0, gathering: 0.8 });
     prestige().load(JSON.parse(JSON.stringify(prestige().save())));
     expect(prestige().currentChallenge()?.rank).toBe(4);
-    prestige().collect(90, 0);
+    prestige().collect({ average: 90, lowest: 90 }, 0);
     expect(challenges().ranks().wildLands).toBe(4);
     expect(challenges().wisdom()).toBe(1);
   });

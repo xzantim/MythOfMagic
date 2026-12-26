@@ -10,11 +10,20 @@ export const FIRST_SEAL_LEVEL_BEFORE = 55;
 
 /** A step that the player opens by rewriting the myth, once they have reached its goal. */
 export interface Seal {
-  /** Every skill must be at least this level. */
+  /** The average level of all the skills must be at least this. */
   level: number;
+  /**
+   * No skill may be below this. It's the level of the last circle that the story needs before the
+   * seal, so nobody can leave a skill out and then be stuck there.
+   */
+  lowest: number;
   /** The story must have finished this chapter. */
   chapter: number;
-  /** The highest level that skills can reach once this seal is open. */
+  /**
+   * The highest level that skills can reach once this seal is open: the one just before a tier that
+   * it doesn't open. It's higher than the next seal's level, so that a strong skill can make up for a
+   * weak one.
+   */
   levelCap: number;
   /** The highest tier that the player can use once this seal is open. */
   maxTier: Tier;
@@ -23,6 +32,16 @@ export interface Seal {
   /** The rule that changes for ever once this seal is open. */
   rule: string;
 }
+
+/** What a rewrite looks at: the average level of the player's skills, and their lowest. */
+export interface SkillLevels {
+  average: number;
+  lowest: number;
+}
+
+/** Whether the player's skills are good enough for a seal. The story has to be far enough too. */
+export const isStrongEnough = ({ average, lowest }: SkillLevels, seal: Seal): boolean =>
+  average >= seal.level && lowest >= seal.lowest;
 
 /** How many seals it takes for each of those rules. The other services look at these. */
 export const SEALS_FOR = {
@@ -43,6 +62,7 @@ export const SWEEP_CANDLE = 0.25;
 export const SEALS: Seal[] = [
   {
     level: 41,
+    lowest: 35,
     chapter: 9,
     levelCap: 99,
     maxTier: 10,
@@ -51,46 +71,52 @@ export const SEALS: Seal[] = [
   },
   {
     level: 89,
+    lowest: 80,
     chapter: 15,
-    levelCap: 115,
+    levelCap: 119,
     maxTier: 12,
-    opens: 'Raises the level limit to 115 and opens tiers 11 and 12',
+    opens: 'Raises the level limit to 119 and opens tiers 11 and 12',
     rule: 'Two familiars can help in the same dig.',
   },
   {
     level: 115,
+    lowest: 105,
     chapter: 18,
-    levelCap: 130,
+    levelCap: 134,
     maxTier: 14,
-    opens: 'Raises the level limit to 130 and opens tiers 13 and 14',
+    opens: 'Raises the level limit to 134 and opens tiers 13 and 14',
     rule: 'When a familiar comes home, the potions you’re using last 10 minutes longer for each hour it was away.',
   },
   {
     level: 130,
+    lowest: 125,
     chapter: 21,
-    levelCap: 145,
+    levelCap: 149,
     maxTier: 17,
-    opens: 'Raises the level limit to 145 and opens tiers 15, 16 and 17',
+    opens: 'Raises the level limit to 149 and opens tiers 15, 16 and 17',
     rule: 'Finding everything in a dig with a lead gives you a quarter of a candle.',
   },
   {
     level: 145,
+    lowest: 140,
     chapter: 25,
-    levelCap: 160,
+    levelCap: 164,
     maxTier: 20,
-    opens: 'Raises the level limit to 160 and opens tiers 18, 19 and 20',
+    opens: 'Raises the level limit to 164 and opens tiers 18, 19 and 20',
     rule: 'Your potions don’t run down while a ritual is on.',
   },
   {
     level: 160,
+    lowest: 155,
     chapter: 28,
-    levelCap: 175,
+    levelCap: 179,
     maxTier: 23,
-    opens: 'Raises the level limit to 175 and opens tiers 21, 22 and 23',
+    opens: 'Raises the level limit to 179 and opens tiers 21, 22 and 23',
     rule: 'In small events, you get the rewards of both choices.',
   },
   {
     level: 175,
+    lowest: 170,
     chapter: 32,
     levelCap: 200,
     maxTier: 27,

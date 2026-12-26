@@ -1044,7 +1044,7 @@ const STORY: Guide = {
           id: 'story.rewrite',
           title: 'Rewriting the myth',
           text: () => [
-            `At level ${FIRST_SEAL.level} in every skill and chapter ${FIRST_SEAL.chapter} of the story, you can start again at level 1 with empty stores. Your items go too, but you keep your Crafting level, story, circles, familiars and finds.`,
+            `With your skills at level ${FIRST_SEAL.level} on average, none below ${FIRST_SEAL.lowest}, and chapter ${FIRST_SEAL.chapter} written, you can start again at level 1 with empty stores. Your items go too, but you keep your Crafting level, story, circles, familiars and finds.`,
             'The second time is much faster, and you can do two tasks at once. You’ll do this several times before you can perform the Waking.',
           ],
           target: () => 'area.rewrite',

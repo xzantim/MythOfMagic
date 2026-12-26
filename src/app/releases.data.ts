@@ -19,6 +19,16 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-26',
+    about: 'This version gives you more freedom in how you get ready for a rewrite.',
+    changes: [
+      'Seals look at the average level of your skills now, so a strong skill can make up for a weaker one. Each seal also has a minimum that every skill needs.',
+      'The Rewrite screen shows your average, and every skill that is still below the minimum.',
+      'From the second seal on, levels can go 4 higher than before until you open the next one.',
+    ],
+  },
+  {
+    version: '0.13.0',
+    date: '2026-12-26',
     about: 'This version puts everything that you make on one tab.',
     changes: [
       'The Processing tab is now called Crafting. It has four areas: Processing, Alchemy, Runecrafting and Equipment.',

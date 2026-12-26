@@ -24,7 +24,7 @@ import {
 } from './challenges.data';
 import { DEEDS, DeedState } from './deeds.data';
 import { Helper, Tool } from './dig';
-import { REFILL_SECONDS, SWEEP_CANDLE } from './prestige.data';
+import { REFILL_SECONDS, SWEEP_CANDLE, SkillLevels } from './prestige.data';
 import { FamiliarData, FamiliarService } from './familiar.service';
 import { craftingXp, enchantingXp, xpFromBefore } from './crafting.data';
 import { CraftingData, CraftingService } from './crafting.service';
@@ -610,8 +610,14 @@ export class GameService {
     this.skills.reduce((sum, { id }) => sum + this.levels()[id].level, 0),
   );
 
+  /** What a rewrite looks at. The deeds, circles and challenges only look at the lowest. */
+  readonly skillLevels = computed<SkillLevels>(() => ({
+    average: this.totalLevel() / this.skills.length,
+    lowest: this.lowestLevel(),
+  }));
+
   /** How many seals rewriting the myth now would open. */
-  readonly sealsReady = computed(() => this.prestige.sealsReady(this.lowestLevel()));
+  readonly sealsReady = computed(() => this.prestige.sealsReady(this.skillLevels()));
   /** The highest tier that the seals allow. */
   readonly maxTier = this.prestige.maxTier;
   /** Whether there are seals left, so levels can still go higher in a later run. */
@@ -704,7 +710,7 @@ export class GameService {
     tellings: this.prestige.tellingsDone().length,
   }));
 
-  readonly canRewrite = computed(() => this.prestige.canRewrite(this.lowestLevel()));
+  readonly canRewrite = computed(() => this.prestige.canRewrite(this.skillLevels()));
 
   /** How many artefacts the player has from each ruin, in all their books together. */
   private readonly artefactsFrom = computed(() => {
@@ -1124,7 +1130,7 @@ export class GameService {
     const ranksBefore = this.challenges.total();
     const wisdomBefore = this.perks.wisdom();
     const challengeReward = tried ? this.challenges.rewardText(tried, tried.rank) : '';
-    this.prestige.collect(this.lowestLevel(), this.runXp());
+    this.prestige.collect(this.skillLevels(), this.runXp());
     this.totals.count('rewritten');
     this.prestige.pickPath(path);
     this.prestige.pickChallenge(challenge);
@@ -1198,7 +1204,7 @@ export class GameService {
     const chapters = this.story.finished();
     const score = scoreOf(this.bookProgress());
     if (this.canRewrite()) {
-      this.prestige.collect(this.lowestLevel(), this.runXp());
+      this.prestige.collect(this.skillLevels(), this.runXp());
       this.totals.count('rewritten');
     }
     this.divinity.passOn(
@@ -2744,7 +2750,7 @@ export class GameService {
   }
 
   /**
-   * The highest tier that every skill reached in an earlier telling. The player remembers how to
+   * The highest tier that the player's skills reached, on average, in an earlier telling. The player remembers how to
    * make those items, so they don't have to go through the tiers one by one again.
    */
   readonly knownTier = computed(

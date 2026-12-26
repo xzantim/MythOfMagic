@@ -136,7 +136,7 @@ export const SECRETS: Secret[] = [
     title: 'Stars over the observatory',
     when: (now) => now.ruin === 'observatory' && isNight(now),
     text: [
-      'By day, the sunken observatory is a deep, cold shaft. Tonight there are stars over it, and you understand why somebody built it here.',
+      'By day, you have to go right down to the bottom of the sunken observatory to see any stars. Tonight the whole sky is full of them, and you understand why somebody built it here.',
       'You put down your trowel and look up for a while. The finds have waited for eleven hundred years, and they can wait a little longer.',
     ],
     clue: 'One of the ruins was never meant to be visited in daylight.',

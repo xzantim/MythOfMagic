@@ -23,7 +23,7 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
   book: {
     title: 'How it starts',
     text: [
-      'Your valley has been getting darker for years. The river runs slow, bread doesn’t rise like it used to, and nobody knows why.',
+      'Your valley has been getting darker for years. The river runs slow, bread doesn’t rise the way it used to, and nobody knows why.',
       'Then you found an old book. The pages are blank, except for two with a ritual on them, called the Waking. You can read here how it happened, and new chapters appear as you play.',
     ],
   },
@@ -145,7 +145,7 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
   plan: {
     title: 'A Pine camp',
     text: [
-      'A camp brings in wood, like your garden brings in herbs. That’s your next building.',
+      'A camp brings in wood, just as your garden brings in herbs. That’s your next building.',
       'The card shows what it costs and how much of that you have. It takes planks again, and a copper bar.',
     ],
   },

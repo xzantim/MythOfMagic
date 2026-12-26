@@ -142,7 +142,7 @@ export const TITLES: Title[] = [
   {
     id: 'delver',
     name: 'Delver in Deep Places',
-    description: 'Finish 400 digs, with your crew’s',
+    description: 'Finish 400 digs, including your crew’s',
     effects: { leads: 1.1 },
     rewardText: 'Leads come 10% faster',
     goal: 400,

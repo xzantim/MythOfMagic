@@ -77,7 +77,7 @@ export const TELLING_TEXTS: Record<string, TellingText> = {
   clouds: {
     pitch: '“He’s waiting for the perfect night, and his wife has made a pie.”',
     page: [
-      'There are twenty-six children in the class this year. I asked them to write a story, and not one of them would start, because they were afraid of doing it wrong. So I put down the chalk and told them about the astronomer, who spent forty-one years waiting for the perfect night for his ritual, and then it was cloudy.',
+      'There are twenty-six children in the class this year. I asked them to write a story, and not one of them would start, because they were afraid of doing it wrong. So I put down the chalk and told them about the astronomer, who spent forty-one years waiting for the perfect night for his ritual, and by then it was too late.',
       '“Why didn’t his wife tell him to get on with it?” asked the girl by the stove. I said that she had. She’d written it in the margin of his notes, in green, and he never read what was in the margins.',
       'After that they all started writing. I’ve read twenty-six stories tonight, and in nineteen of them there’s a wife who is right about everything.',
     ],

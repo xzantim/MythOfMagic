@@ -253,7 +253,7 @@ export const PLANT_TEXTS: Record<PlantId, PlantTexts> = {
   ironthistle: texts(
     'thistle',
     '#93a3b3',
-    'The leaves are made of real iron. You broke a trowel when you tried to move it.',
+    'The prickles are made of real iron. You broke a trowel when you tried to move it.',
     'Plant a thistle beside a weed that also hurts to touch.',
   ),
   nodding: texts(
@@ -295,7 +295,7 @@ export const PLANT_TEXTS: Record<PlantId, PlantTexts> = {
   anvil: texts(
     'thistle',
     '#c98a55',
-    'It has a flat top of solid iron, and it rings when you hit it. You’ve started to mend your tools on it.',
+    'The stem is solid iron, and it rings when you hit it. You’ve started to mend your tools on it.',
     'Plant an iron thistle beside a very large daisy.',
   ),
   glassmint: texts(

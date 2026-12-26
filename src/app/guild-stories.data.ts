@@ -186,7 +186,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
     },
     {
       title: 'What the candle says at night',
-      lines: ['One, two, three, four, five, six, seven, eight...'],
+      lines: ['One, two, three, four, five, six, seven, eight…'],
       note: 'You have to put your ear very close to the flame to hear it. It counts to eight, loses its place and starts again. The wisps on the window sill are counting with it. “It’s trying to stay awake,” says Sarn. “My mother used to do that when we were ill and she sat up with us.”',
     },
     {

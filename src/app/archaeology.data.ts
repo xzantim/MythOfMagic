@@ -188,8 +188,8 @@ export const RUINS: Ruin[] = [
       artefact('sack', 'Lead sack-seal', 'It’s stamped with an ear of wheat and the word “OURS”.'),
       artefact(
         'eel',
-        'Pewter eel',
-        'A small eel made of pewter. It weighs exactly a pound, so it was probably a weight for the scales.',
+        'Pewter lion',
+        'A small lion made of pewter. It weighs exactly a pound, so it was probably a weight for the scales.',
       ),
       artefact(
         'ledger',

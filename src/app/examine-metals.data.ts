@@ -18,7 +18,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'A bluish metal. Coat iron with a thin layer of it, and the iron won’t rust.',
     'Strong, plain bars for gates, horseshoes and tools. Every smith in the valley starts the week with a stack of them.',
     'A dark essence that always settles on the north side of the bottle.',
-    'A rust-brown tincture that makes old timber as strong as new.',
+    'A grey tincture that makes old timber as strong as new.',
     'A simple hammer. Smiths carve it over the door of the forge for luck.',
   ),
   // Silver, nickel
@@ -33,7 +33,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   // Gold, cobalt
   notes(
     'Soft, heavy and beautiful. You mostly find it as small grains in the gravel of old streams under the hill.',
-    'A silvery ore that turns glass and glaze a deep blue. Potters pay well for it.',
+    'A deep blue ore that gives glass and glaze their colour. Potters pay well for it.',
     'Gold never tarnishes. A bar that was poured a thousand years ago looks the same as the one that you poured today.',
     'A rich yellow essence, much heavier than it looks.',
     'A golden tincture. Brush it on a workbench, and everything that you make there comes out right the first time, so you waste less.',
@@ -42,9 +42,9 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   // Mithril, luminite
   notes(
     'As light as wood and stronger than steel. It lies so deep that the oldest mines in the valley were dug only for this.',
-    'A stone that gives off a soft white light. Miners carry a piece of it in case their lamps go out.',
+    'A stone that gives off a soft green light. Miners carry a piece of it in case their lamps go out.',
     'You can lift a whole stack of these bars with one hand. Armour made of mithril is said to weigh no more than a shirt.',
-    'A clear silver essence that catches the light like water in the sun.',
+    'A clear blue essence that catches the light like water in the sun.',
     'Brush it on a heavy beam, and the beam becomes light without losing any strength.',
     'A single line that never crosses itself. You have to carve it in one stroke, without lifting the chisel.',
   ),
@@ -80,23 +80,23 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'Plain grey rock for most of the day. When the sun goes down outside, the ore glows violet, even in the deepest part of the mine.',
     'Black volcanic glass with an edge sharper than any steel. It breaks easily, so you wrap each piece in cloth.',
     'A soft violet metal. Bells that are made of it have a deep, quiet sound, and they’re rung to call people home in the evening.',
-    'A dim blue essence that only shines in the half-light, just before dark.',
+    'A dim violet essence that only shines in the half-light, just before dark.',
     'A violet tincture for the kettles that you brew in. At dusk, a kettle that’s been treated with it glows.',
     'A low sun with a long shadow. It stands for the end of the day, and for work that’s been finished.',
   ),
   // Necrite, starmetal
   notes(
-    'A black ore that forms under old graveyards. It isn’t evil, whatever people say, but it’s always cold, and miners don’t like to work with it alone.',
+    'A dark purple ore that forms under old graveyards. It isn’t evil, whatever people say, but it’s always cold, and miners don’t like to work with it alone.',
     'Metal from a star that fell on the valley eleven hundred years ago. It’s full of tiny crystals that grew in the cold between the worlds.',
     'Dark bars that never get warm, even if you hold them for an hour. They’re used for the gates of tombs.',
-    'A perfectly black essence. It doesn’t reflect anything, not even the lamp beside it.',
+    'A very dark purple essence. It doesn’t reflect anything, not even the lamp beside it.',
     'It stops decay. Materials don’t spoil on a bench that’s been treated with it, so you can use more of them.',
     'A gate with a bone laid across it. It marks the border between the living and the dead, and it has to be carved with care.',
   ),
   // Umbrite, eclipsite
   notes(
-    'A dull black ore that forms in places where no light has ever reached. Even your brightest lamp only lights up half of the tunnel here.',
-    'Stones with a black centre and a thin ring of gold. Miners find them after an eclipse, in rock that was empty the day before.',
+    'A dull, dark ore that forms in places where no light has ever reached. Even your brightest lamp only lights up half of the tunnel here.',
+    'Orange stones that form during an eclipse. Miners find them the day after, in rock that was empty before.',
     'A bar of it has no shine at all. It looks more like a hole in the bench than a piece of metal.',
     'An essence like liquid shadow. It’s clearest in the dark, and hard to see by daylight.',
     'It darkens whatever you paint it on, and hides it from anyone who doesn’t know it’s there.',
@@ -104,7 +104,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   ),
   // Banite, dreamsilver
   notes(
-    'A bitter grey ore that soaks up curses. Miners wear gloves for it, and never speak anybody’s name while they’re digging.',
+    'A bitter red ore that soaks up curses. Miners wear gloves for it, and never speak anybody’s name while they’re digging.',
     'A pale silver that you can only see just before you fall asleep. The miners take turns to doze beside the seam and point.',
     'Bars that swallow bad luck. People used to bury one under the doorstep of a new house.',
     'A murky essence that whispers in the night. It’s best to keep it on a shelf of its own.',
@@ -113,7 +113,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   ),
   // Mnemite, echostone
   notes(
-    'A blue-grey ore that remembers everyone who has touched it. When you pick up a piece, you see for a moment the last person who held it.',
+    'A pale green ore that remembers everyone who has touched it. When you pick up a piece, you see for a moment the last person who held it.',
     'A stone that stores sounds and gives them back much later. You’ve heard voices in it from a valley that fell asleep eleven hundred years ago.',
     'If you press your thumb into a bar while it’s warm, the print stays there and can’t be polished away.',
     'Faces appear in it and fade again. They all belong to people who once worked in this mine.',
@@ -143,8 +143,8 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'A blue-black metal. When the archive was destroyed, the scribes poured their ink into the ground to save it, and it has turned to ore down there.',
     'Ground up with water, it makes an ink that no knife can scrape off. The librarian at the archive discovered it too late.',
     'Printers cast their letters from this metal. Words that have been printed with it never fade.',
-    'A black essence that runs into the shape of letters when you tip the bottle.',
-    'A black tincture for crucibles. Nothing sticks to it, so you get every drop of essence out.',
+    'A blue-black essence that runs into the shape of letters when you tip the bottle.',
+    'A blue-black tincture for crucibles. Nothing sticks to it, so you get every drop of essence out.',
     'A full stop. It ends a line of runes, and makes sure that nothing can be added to it.',
   ),
   // Lorium, lorestone
@@ -176,19 +176,19 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   ),
   // Veilite, veilglass
   notes(
-    'A thin grey ore from the border between this world and the next. Miners say that on some days they can hear other people digging on the far side.',
+    'A pale purple ore from the border between this world and the next. Miners say that on some days they can hear other people digging on the far side.',
     'Glass that shows you places from the past. Through this piece you can see a room with a table laid for supper, in a house that fell down long ago.',
-    'A grey bar with a soft ring to it. People hang small pieces over the door to remember friends who have died.',
+    'A pale purple bar with a soft ring to it. People hang small pieces over the door to remember friends who have died.',
     'A pale essence that has a shadow, but no reflection.',
     'On a wall it works like a window. For as long as it’s wet, you can see what used to be there.',
     'It’s carved in mirror writing, because it’s meant to be read from the other side.',
   ),
   // Empyrium, soulsilver
   notes(
-    'A white metal that fell from the highest heaven. It’s still burning, and it lights up the whole tunnel.',
+    'A golden metal that fell from the highest heaven. It’s still burning, and it lights up the whole tunnel.',
     'Silver that weighs as much as the soul of the person who holds it. It’s different for everyone, and it changes as you get older.',
-    'A white-hot bar that never cools down. It doesn’t burn anybody who means well.',
-    'A small white flame that burns in the bottle without any air.',
+    'A golden bar that never cools down. It doesn’t burn anybody who means well.',
+    'A small golden flame that burns in the bottle without any air.',
     'It burns away dirt, rust and rot, and leaves everything under it as clean as new.',
     'A flame with an open door inside it. It’s the rune for a fresh start after a fire.',
   ),
@@ -196,7 +196,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   notes(
     'The metal of crowns. Nine were made from the first seam, one for each valley, and eight of those lie buried with the valleys they belonged to.',
     'A deep yellow gold that can’t be stolen. It always finds its way back to its rightful owner.',
-    'Bars of a warm, red gold. When you put them on a table, the whole room looks grander.',
+    'Bars of a warm, deep gold. When you put them on a table, the whole room looks grander.',
     'It gathers all the light in the room and gives it back brighter.',
     'A workshop that’s been treated with this seems to bring out the best in everyone who works there.',
     'An empty throne. It was carved into the seat of every new king, as a reminder that he wouldn’t sit there for ever.',
@@ -215,14 +215,14 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'The first matter, which everything else was made from. It was here before the hills, and it had no name until you gave it one.',
     'The stone that the oldest statues of the gods were carved from. Touch it, and you feel very small and quite safe.',
     'A bar of it can become anything. It’s heavier or lighter, warmer or colder, depending on what you’re planning to make.',
-    'A colourless essence. All the other bottles on the shelf glow a little when you put it down beside them.',
+    'A plain orange essence. All the other bottles on the shelf glow a little when you put it down beside them.',
     'It makes things more completely what they are. A strong wall becomes stronger, and a sharp blade becomes sharper.',
     'This rune looks like a blank stone, because it stands for the time before anything had been written.',
   ),
   // Terrium, worldstone
   notes(
     'The deepest metal of all. Its weight holds the hills in their places, so you only ever take a little from each seam.',
-    'A round stone with a map of the whole world on it, down to the smallest stream. You can find your own hill, if you have a good lens.',
+    'A green stone with a map of the whole world on it, down to the smallest stream. You can find your own hill, if you have a good lens.',
     'It takes nine people to lift one of these bars. You can carry one by yourself now, but you try not to do it when people are watching.',
     'It’s so heavy that small things roll towards the bottle across the shelf.',
     'It makes the ground under a building as solid as rock, so the building stands as firmly as a mountain.',
@@ -242,7 +242,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'A metal that never grows older. There’s a pick stuck in the seam that somebody left there a thousand years ago, and it still looks new.',
     'Gold from the future. The coins that are made of it carry dates that haven’t come yet.',
     'Bars that will still be here when the hills have worn away. You’ve put a small mark on yours, for whoever finds them.',
-    'A steady golden light. It’s the same light that you saw in your very first drop of mana.',
+    'A steady pink light. It’s exactly as bright now as it was on the day you made it.',
     'The strongest tincture there is. Walls and benches that have been treated with it feel as if they were made this morning.',
     'A line that runs off the edge of the stone. Nobody has ever finished it. Each carver leaves the end open for the next one.',
   ),

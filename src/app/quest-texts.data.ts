@@ -102,7 +102,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
   fence9: {
     ask: 'I’m planting a new hedge round the whole farm this year, and that’s two miles. I need the bendy sort of wood that you find between the big trees, and I need you to help me with the chopping. Read up on Forestry first, so that you know how to cut a branch without killing it.',
     thanks:
-      'That’s the best hedge in the valley, and every bit of it is alive. I’ve been doing this since I was six, so let me show you how I hold the knife. You’ll be faster.',
+      'That’s the best hedge in the valley, and every bit of it is alive. I’ve been doing this since I was six, so let me show you how I hold the knife. You’ll gather more.',
   },
   fence10: {
     ask: 'My daughter’s eight, and she’s decided that our goat is getting married on Saturday. We need cloth for the veil and some greenery to decorate the yard. She’d like you to write a couple of magic words on your things, for luck. And if anything goes wrong while we’re busy, would you deal with it?',
@@ -352,7 +352,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
   cough9: {
     ask: 'I’m too old to visit everybody at home, so I’m going to open a clinic. I need planks for it. Buy some more upgrades or buildings of your own, so that I can see which kind of room stays warm. Then brew me some tincture for the shelves, and read more about Cellaring, so that we can keep it for longer.',
     thanks:
-      'I’ve had nineteen patients on the first day, and all of them could sit down. By the way, you should shake your bottles once a week. They stay strong for longer.',
+      'I had nineteen patients on the first day, and all of them could sit down. By the way, you should shake your bottles once a week. They stay strong for longer.',
   },
   cough10: {
     ask: 'I want to write down everything I know, while I still can. Bring me some runes, because ink fades. Do some research, so that you can check my work. Perform the Third eye ritual, and tell me if I’ve left anything out. And please keep brewing tonic, because I still have patients.',
@@ -372,7 +372,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
   wheel3: {
     ask: 'There are eels in my mill, and they won’t leave. I’ve heard that they like greens, so I’m going to lay a trail to the pond. Could you bring me some? And if anything else happens in the meantime, please deal with it. I can’t leave the door.',
     thanks:
-      'They followed it all the way to the pond. The last plants that they didn’t eat have begun to glow, because the pond is full of mana. Try that with yours!',
+      'They followed it all the way to the pond. The plants that they didn’t eat have begun to glow, because the pond is full of mana. Try that with yours!',
   },
   wheel4: {
     ask: 'I’ve ordered the grain, but I haven’t got any sacks. I can sew them myself, but I can’t weave. Could you do some weaving, and make as much cloth as you can?',
@@ -402,7 +402,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
   wheel9: {
     ask: 'A mill needs two millstones, and one of mine’s at the bottom of the pond. I need hard stone for a new one, and metal bars to go round it. Carry on with your mining until we find a piece without a crack. And please study Steady hands before you cut it, because we’ve only got one try.',
     thanks:
-      'It’s perfect, and it runs so smoothly that you can hardly hear it. You work differently since you’ve cut it, too. You’re calmer, and you’re a lot faster.',
+      'It’s perfect, and it runs so smoothly that you can hardly hear it. You’ve worked differently since you cut it, too. You’re calmer, and you’re a lot faster.',
   },
   wheel10: {
     ask: 'We’re opening on Monday, and I still need a counter, a sign and a front door. That takes a great many planks, so please bring me some and then keep sawing. Buy some more upgrades or buildings for yourself, too, and empower one of them. When the mill’s running, there’ll be a lot more people coming to you as well.',
@@ -500,7 +500,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'There are paw prints on every single tile, and they’re eleven hundred years old! So it’s a tradition, and I’ve stopped covering mine. The cat dug these up in the kiln field this morning, and she put them in front of my door. They’re for you.',
   },
   kiln9: {
-    ask: 'The inn has ordered a hundred cups by the end of the month. I need metal essence for the rims. Would you keep your fire going next to mine, and refine some plants while I work? Then make one of your stores bigger, because I’ve got nowhere to put them all. And have something to drink, it’s hot in here.',
+    ask: 'The inn has ordered a hundred cups by the end of the month. I need metal essence for the rims. Would you keep your fire going next to mine, and refine some plants while I work? Then make one of your stores bigger, because I’ve got nowhere to put them all. And drink a couple of potions. It’s hot in here.',
     thanks:
       'I made a hundred and one, and the last one’s for you. You were so fast by the end that I could hardly keep up.',
   },
@@ -645,7 +645,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'The wall held. We stood behind it all night, and nobody was hurt. When the water had gone down, we built a path up to your house. Next time, we can help each other faster.',
   },
   harvest8: {
-    ask: 'We’ve got our yearly match against Upper Senn, in foraging and in woodcutting, and we’ve lost it every year since anybody can remember. We’d like you to be on our team. You’ll have to practise both. And drink a couple of potions before we start. It’s allowed, we’ve checked.',
+    ask: 'We’ve got our yearly match against Upper Senn, in foraging and in woodcutting, and we’ve lost it every year since anybody can remember. We’d like you to be on our team. You’ll have to practise both. And drink a couple of potions before we start. It’s allowed. We’ve checked.',
     thanks:
       'WE WON! We carried you all the way round the village. All that practice has made you faster at everything, so you’ll have to come again next year.',
   },

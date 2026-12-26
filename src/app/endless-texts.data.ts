@@ -44,7 +44,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
     {
       why: 'The lambs are three weeks early, and I haven’t slept since Sunday. I’m behind with all the rest.',
       thanks:
-        'There’s eleven of them, and they’re all on their feet. I’m going to bed now, at two in the afternoon.',
+        'There are eleven of them, and they’re all on their feet. I’m going to bed now, at two in the afternoon.',
     },
     {
       why: 'There’s snow on the top field, so I’ll be up there digging sheep out. Would you look after things down here?',
@@ -81,7 +81,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
   ],
   shelves: [
     {
-      why: 'Once a year I take all my pots down from the shelves and dust them. There are nine hundred, so I won’t have time for anything else this week.',
+      why: 'Once a year I take all my pots down from the shelves and dust them. There are more than four hundred, so I won’t have time for anything else this week.',
       thanks: 'They’re all back up, and not one of them is broken. You’ve been a great help.',
     },
     {
@@ -258,7 +258,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
     },
     {
       why: 'There’s a quiz here tonight, and the whole village is coming. I’ve got to write fifty questions by then.',
-      thanks: 'It was a great success, and it ended in a draw. Have a drink, you’ve earned it.',
+      thanks: 'It was a great success, and it ended in a draw. Have a drink. You’ve earned it.',
     },
     {
       why: 'My cook has gone away with a man who sells umbrellas. I’m doing her work as well as mine, so I need some help.',
@@ -514,8 +514,8 @@ const MAKING: Record<FamilyId, string> = {
 };
 const BREWING: Record<FamilyId, string> = {
   plants: 'brew some tonic',
-  wood: 'brew some oil',
-  metals: 'brew some tincture',
+  wood: 'press some oil',
+  metals: 'distil some tincture',
 };
 const PRACTICE: Record<SkillId, string> = {
   foraging: 'practise your foraging',

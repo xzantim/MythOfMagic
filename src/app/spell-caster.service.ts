@@ -191,8 +191,8 @@ export class SpellCaster {
   /** How close a row came to a spell. */
   hint(runes: string): string {
     const wrong = this.spells.wrongIn(runes);
-    if (wrong === 1) return 'Very close, only one rune is wrong.';
-    if (wrong === 2) return 'Close, two runes are wrong.';
+    if (wrong === 1) return 'Very close: only one rune is wrong.';
+    if (wrong === 2) return 'Close: two runes are wrong.';
     return 'Nothing close to this one.';
   }
 

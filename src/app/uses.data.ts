@@ -29,7 +29,7 @@ const USES: Record<FamilyId, TierNotes> = {
   metals: {
     raw: 'Smelt it into bars, refine it into essence or distil it into tinctures. Some research needs it too.',
     second:
-      'You need it for tinctures and metal runes, to improve tools, circlets, boots, amulets and rings, and for some research.',
+      'You need it for tinctures and metal runes, to improve tools, boots, greaves and jewellery, and for some research.',
     processed:
       'You need bars for camps, mines and towers, for staffs, tools, jewellery, boots and greaves, to make your ore vault bigger and for some research.',
     essence: 'Spend it on enchantments and research, or carve it into runes.',

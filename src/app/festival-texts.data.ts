@@ -44,7 +44,7 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
         picture: 'tools1',
         ask: 'It’s good luck to improve something in the first week of spring, so I’ve been mending roofs since dawn. Buy a few upgrades or buildings, whichever you like, and you’ll have some of the luck too.',
         thanks:
-          'That’s the way to start a year! I’ve mended your front steps while I was here. Mind the third step, the glue is still wet.',
+          'That’s the way to start a year! I’ve mended your front steps while I was here. Mind the third step. The glue is still wet.',
       },
     ],
   },
@@ -57,7 +57,7 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
         picture: 'bar1',
         ask: 'I’m in charge of the big bonfire this year, and the wood is wet through. Could you make some mana for me? If I pour it over the logs, they should burn whether they’re wet or not.',
         thanks:
-          'It lit straight away, and people could see it from the coast. I stood a bit too close and burnt my eyebrows, but they’ll grow back.',
+          'It lit straight away, and people could see it three valleys away. I stood a bit too close and burnt my eyebrows, but they’ll grow back.',
       },
       {
         who: 'The pedlar, who never stays long',
@@ -271,7 +271,7 @@ export const FIND_TEXTS: Record<string, FindText> = {
   ),
   cider: text(
     '#c98a4b',
-    'Everybody brings a cup to the harvest supper and goes home with somebody else’s. You’ve got a good one, with only one small dent.',
+    'Everybody brings a cup to the harvest supper and goes home with somebody else’s. You’ve got a good one, with only one small chip.',
     ['dark', 'M34 17c10-2 11 15 0 16v-4c5-1 5-9 0-8z'],
     ['dark', 'M9 11h27l-3 32H12z'],
     ['tint', 'M12 14h21l-2 27H14z'],

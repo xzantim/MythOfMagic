@@ -2,24 +2,29 @@ import { Light, Painting, Stroke } from './painting';
 import {
   LOOKS,
   Strokes,
+  age,
   bottle,
   candle,
   cloud,
   dice,
   fade,
   fill,
+  fire,
   firs,
   flat,
   glow,
   grass,
   hills,
   house,
+  lay,
   lampPost,
   lantern,
   line,
   maker,
   mist,
+  motes,
   moon,
+  onPage,
   openBook,
   oval,
   person,
@@ -27,6 +32,8 @@ import {
   rings,
   room,
   round,
+  script,
+  sheet,
   sky,
   smallBook,
   stars,
@@ -34,7 +41,8 @@ import {
   tilt,
   tree,
   unwriter,
-  wispLight,
+  whisper,
+  writing,
 } from './painting-props';
 import { dot } from './night-scene';
 
@@ -73,6 +81,39 @@ const tableTop = (y = 112): Strokes[] => [
     0.5,
   ),
 ];
+
+/** The tiles on a roof, by where its foot and its ridge begin and end. */
+const roofTiles = (
+  left: number,
+  from: number,
+  to: number,
+  right: number,
+  top: number,
+  foot: number,
+) => {
+  const rows = Math.round((foot - top) / 5);
+  let d = '';
+  for (let row = 1; row <= rows; row++) {
+    const y = (at: number) => round(top + ((foot - top) * at) / rows);
+    const start = from + ((left - from) * row) / rows;
+    const end = to + ((right - to) * row) / rows;
+    if (row < rows) d += `M${round(start)} ${y(row)}H${round(end)}`;
+    for (let x = start + (row % 2 ? 7 : 11); x < end - 6; x += 8)
+      d += `M${round(x)} ${y(row)}V${y(row - 1)}`;
+  }
+  return line('#2a1014', 0.6, d, 0.3);
+};
+
+/** A circle of 1 around the middle, which `lay` can put on a page. */
+const ROUND =
+  'M1 0C1 0.55 0.55 1 0 1C-0.55 1 -1 0.55 -1 0C-1 -0.55 -0.55 -1 0 -1C0.55 -1 1 -0.55 1 0';
+
+/** The outline of the page with the four candles. */
+const CANDLE_PAGE =
+  'M38 13Q70 11 102 12.5T168 10.500 226 11 282 8Q281 34 284 60T284 104 287 146Q250 148.500 214 146.500T138 149 80 147.500 32 150Q35 120 34 92T37 46z';
+
+/** The page in the margin of which somebody has written, to the right of the fold. */
+const MARGIN_PAGE = sheet([112, 5], [296, 0], [304, 160], [110, 160]);
 
 const lying = (x: number, y: number, r: number): string => oval(x, y, r, round(r * 0.3));
 
@@ -151,24 +192,33 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         // The first circle, in flour.
         line('#fff6e4', 2.6, lying(172, 138, 88), 0.5),
         line('#fffdf6', 1, lying(172, 138, 85), 0.8),
-        put(172, 128, 0.94, openBook()),
-        // The nine circles on the left page, and the list on the right.
         put(
           172,
-          128,
-          0.94,
+          130,
+          1.02,
+          openBook(),
+          // The nine circles on the left page, and the list on the right.
           line(
             '#a5612c',
-            0.7,
-            [17, 14.5, 12, 9.5, 7, 4.5, 2.2].map((r) => oval(-35, -3.5, r, r * 0.3)).join(''),
-          ),
-          line(
-            '#6a5136',
-            0.7,
-            'M16-6.5q18-4 38-1.5M15-4q19-4 40-1.5M14-1.5q20-4 42-1.5M13 1q22-4 44-1',
+            0.5,
+            [40, 35.5, 31, 26.5, 22, 17.5, 13, 8.5, 4]
+              .map((r) => lay(ROUND, (x, y) => onPage(-1)(46 + x * r * 0.92, 52 + y * r)))
+              .join(''),
             0.75,
           ),
-          glow('#ffe9b0', 0, -9, 26, 0.95, 15),
+          writing(1, '#5f452c', 16, 84, 9, 4),
+          glow('#ffe9b0', 0, -12, 30, 0.8, 14),
+        ),
+        // What was spilled.
+        fill(
+          '#fff6e4',
+          dot(70, 146, 0.8) +
+            dot(264, 150, 0.9) +
+            dot(92, 154, 0.6) +
+            dot(248, 124, 0.6) +
+            dot(80, 138, 0.5) +
+            dot(272, 141, 0.6),
+          0.6,
         ),
         put(286, 128, 1.5, candle()),
       ],
@@ -195,43 +245,89 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           ),
         ),
         tableTop(),
-        glow('#8fb2ff', 160, 96, 130, 0.5, 60),
-        put(160, 134, 1.18, openBook('#bcd0ff')),
-        // "Once" runs together out of the drops.
+        glow('#8fb2ff', 150, 100, 130, 0.5, 56),
         put(
-          116,
-          126.5,
-          0.85,
-          glow('#6f95ff', 0, 0, 40, 0.7, 14),
-          line(
-            '#2f4fc0',
-            2.4,
-            'M-14-6c-7-1-9 8-3 9s9-8 3-9M-6 3c1-5 2-6 3-5s0 5 1 5 1-6 4-6 0 6 2 6M13-3c-5-2-7 6-2 6 3 0 3-2 5-3s4-3 2-4-5 6-1 7 4-1 6-3',
-          ),
-        ),
-        fill('#6f95ff', dot(96, 133, 1.4) + dot(150, 121, 1.1) + dot(140, 134, 1)),
-        // The hand with the green fingers, and the drop that falls from it.
-        put(
-          196,
-          68,
-          1,
-          fade('#74839a', '#46536a', 'M24-8L44-40 130-96V-14L50 10z'),
-          fade(
-            '#d9a886',
-            '#8fae6a',
-            'M28-10C18-10 6-6-4 0l-14 9c-3 3 0 5 3 4l12-5C-12 16-20 19-26 26c-1 4 3 4 5 2l19-14C-8 21-12 25-14 31c0 3 4 3 5 1L4 17C2 23 0 26 1 31c1 2 4 2 4-1l8-14C24 14 36 10 42 4z',
+          160,
+          138,
+          1.42,
+          openBook('#bcd0ff'),
+          // Where the drops went in, the page is wet and full of light.
+          glow('#5f8cff', -35, -7, 26, 0.75, 8),
+          glow('#dce8ff', -40, -8, 13, 0.7, 5),
+          // It almost says something. You know how this one starts.
+          whisper(
+            '#2c4fc4',
+            0.95,
+            lay(
+              'M27 34C14 24 6 44 11 60C17 78 32 70 33 50C34 32 26 26 21 36C28 48 36 44 41 38C43 46 41 58 40 66C43 46 50 32 54 42C56 52 51 66 58 64C64 60 66 42 72 42C78 44 70 62 78 62C84 60 88 50 97 44',
+              onPage(-1),
+            ),
           ),
           fill(
-            '#4f8a45',
-            'M-26 26c-1 4 3 4 5 2l6-4.5-4-4zM-14 31c0 3 4 3 5 1l4-4.5-4-3zM-18 9c-3 3 0 5 3 4l5-2-3-5z',
+            '#6f95ff',
+            oval(-55, 0, 1.3, 0.6) + oval(-22, -2, 0.9, 0.4) + oval(-47, -14, 0.7, 0.3),
             0.8,
           ),
         ),
-        glow('#8fb2ff', 154, 104, 18, 0.9),
-        fade('#dfe9ff', '#5f86f5', 'M154 94c4 6 5.5 8 5.5 11a5.5 5.5 0 0 1-11 0c0-3 1.5-5 5.5-11z'),
-        fill('#fff', 'M152 102c-1.5 2-1.5 3-1 5 1.5-1 1.5-3 1-5z', 0.9),
+        // The rest of it comes off the paper before anybody can read it.
+        whisper(
+          '#a9c4ff',
+          0.9,
+          'M112 118C124 108 116 96 126 90C136 86 138 98 130 98C122 96 132 78 146 80C154 82 150 90 146 87C142 82 150 72 162 72',
+          0.85,
+        ),
+        motes(124, 116, 52, 62, 30, '#9dbcff', 6),
+        // The hand with the green fingers, and the drop that falls from it.
+        put(
+          184,
+          78,
+          1.15,
+          fade(
+            '#7d8ca3',
+            '#3f4b62',
+            'M46-50C60-66 90-84 130-100V-30C104-26 80-22 62-22 54-28 48-40 46-50z',
+          ),
+          line(
+            '#2b3548',
+            0.9,
+            'M66-58C70-46 72-36 70-25M84-70C92-54 94-40 90-28M58-54Q62-42 60-32',
+            0.35,
+          ),
+          fade(
+            '#a3b1c5',
+            '#5f6d84',
+            'M44-49Q42-52 46-54 50-56 52-52 56-38 65-25 66-21 62-20 58-19 56-23 47-36 44-49z',
+          ),
+          // The three fingers behind.
+          ['M40-22Q36-12 30 2', 'M35-26Q27-14 21 2', 'M30-28Q18-18 11 2'].map((d, n) => [
+            { ...line('#c9946f', 5.4, d), to: '#5f8f4c' },
+            line('#4a3324', 0.5, d.replace('M', 'M').replace('Q', 'Q'), 0.18 - n * 0.03),
+          ]),
+          fade(
+            '#e3b592',
+            '#c9946f',
+            'M22-27C26-36 38-45 48-47L58-26C52-20 46-17 40-17 32-17 23-20 22-27z',
+          ),
+          // The thumb, and the finger that the drop hangs from.
+          { ...line('#d9a886', 6, 'M36-38Q24-38 16-28'), to: '#a9ad7a' },
+          { ...line('#e3b592', 6, 'M28-28Q12-22 1-2'), to: '#6f9f55' },
+          line('#fff', 0.9, 'M27-30Q13-24 3-8M35-40Q27-40 20-34', 0.25),
+          line('#4a3324', 0.5, 'M17-20q1.500 2 3.500 2.500M32-20Q36-18 40-18', 0.35),
+          fill(
+            '#d6e8b8',
+            'M-1.500-3.500q2.200-2.600 3.400-1.400.6 1.600-1.400 4.200-2.400.6-2-2.800z',
+            0.7,
+          ),
+        ),
+        glow('#8fb2ff', 183, 92, 20, 0.95),
+        fade(
+          '#f2f6ff',
+          '#5f86f5',
+          'M183 82c4 6 5.500 8 5.500 11a5.500 5.500 0 0 1-11 0c0-3 1.500-5 5.500-11z',
+        ),
+        fill('#fff', 'M181 90c-1.500 2-1.500 3-1 5 1.500-1 1.500-3 1-5z', 0.9),
       ],
-      wisp(216, 116, 30),
+      wisp(262, 104, 30),
     ),
 
   'Cloth, plank and bar': () =>
@@ -417,6 +513,20 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
             'M0-74C26-74 38-62 41-48 52-40 55-26 49-15 46-4 30 3 0 3S-46-4-49-15C-55-26-52-40-41-48-38-62-26-74 0-74z',
           ),
           line('#6f4418', 2, 'M-40-49Q0-37 40-49M-50-29Q0-15 50-29M-45-11Q0 3 45-11', 0.75),
+          line(
+            '#7a4a1c',
+            0.6,
+            Array.from({ length: 5 }, (_, n) =>
+              [-68, -62, -56, -43, -37, -23, -17, -5]
+                .map((y) => {
+                  const w = y < -50 ? 26 : y < -30 ? 40 : 43;
+                  const x = -w + (n * w) / 2.1;
+                  return `M${round(x)} ${y}q6 3 12 3`;
+                })
+                .join(''),
+            ).join(''),
+            0.35,
+          ),
           line('#ffe2a0', 1.2, 'M-33-60Q-14-69 6-69M-45-39Q-41-46-34-48M-50-21Q-50-27-47-31', 0.7),
           fill('#1a0f12', dot(0, -21, 11)),
           line('#6f4418', 1.6, dot(0, -21, 11)),
@@ -487,13 +597,19 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         put(92, 116, 1.05, table(54)),
         put(84, 89, 1, smallBook()),
         // The curtains lean in.
-        line('#2a1a14', 2.4, 'M230 18h82'),
-        fade(
-          '#b5564a',
-          '#6f3538',
-          'M242 18h16c-2 26-8 42-24 58-6-4-9-7-9-10 13-14 17-28 17-48zM300 18h-14c0 26-6 42-20 56-6-2-9-5-9-8 14-12 22-26 27-48z',
-          0.95,
+        line('#2a1a14', 2.4, 'M236 18h70'),
+        fill('#d9a860', dot(235, 18, 2.2) + dot(307, 18, 2.2)),
+        [
+          'M240 18C241 40 234 62 212 82C221 80 226 86 233 82C240 84 243 78 249 80C262 62 265 40 262 18z',
+          'M282 18C283 42 279 60 264 78C271 77 275 83 281 79C287 82 291 76 297 78C306 60 306 40 304 18z',
+        ].map((d) => fade('#c9675a', '#713539', d, 0.96)),
+        line(
+          '#4a1f26',
+          1,
+          'M246 20C246 42 240 62 223 82M252 20C253 42 248 64 235 81M257 20C259 42 254 64 243 81M288 20C288 42 283 62 272 79M294 20C295 42 291 62 283 79M299 20C301 42 297 62 290 78',
+          0.45,
         ),
+        line('#ffc9b4', 0.7, 'M242 20C243 41 236 62 216 81M284 20C285 42 281 60 267 77', 0.4),
         rings(168, 134, 82, 1),
         glow('#ffd98a', 168, 122, 90, 0.5, 50),
         put(168, 138, 1.5, maker({ pose: 'kneel', shine: 0.35 })),
@@ -525,35 +641,56 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           1.25,
           fill('#000', oval(0, 2, 40, 5), 0.35),
           glow('#ff8f4a', 0, -6, 46, 0.9, 22),
-          fill(
-            '#ff9d3f',
-            'M-22 0C-26-8-18-12-18-20-10-14-10-10-6-22 0-16 0-10 4-18 10-12 8-8 14-16 20-10 20-4 20 0z',
-          ),
-          fill('#fff0b8', 'M-14 0c-2-5 2-7 2-11 5 4 5 6 8-1 4 4 4 6 6 2 4 4 4 6 6 10z'),
+          fire(),
           line('#2a2430', 2.6, 'M-30 2L-20-32M30 2L20-32'),
           fade('#5d5468', '#2b2533', 'M-26-46h52c0 18-8 30-18 32H-8C-18-16-26-28-26-46z'),
           fill('#fff', 'M-24-44h5c0 14 4 22 11 28-9-3-16-12-16-28z', 0.18),
           fill('#7a7088', oval(0, -46, 28, 5)),
           fade('#ecd3ff', '#a566f0', oval(0, -46, 24, 3.6)),
           glow('#c79bff', 0, -52, 40, 0.8, 22),
-          fill(
-            '#c79bff',
-            'M-14-49c-4-8 4-12 0-22 9 6 8 12 6 18 5-6 4-12 10-20 0 10 6 12 4 22 4-3 5-6 5-10 5 6 3 9 1 12z',
-            0.6,
+          // What comes off it has no edge at the top.
+          [
+            ['M-17-48C-22-60-8-66-14-80C-4-74-5-62-8-56-6-52-8-49-8-48z', 0.55],
+            ['M-6-48C-12-62 4-70-3-90C12-80 8-64 5-58 4-52 6-50 6-48z', 0.75],
+            ['M7-48C4-58 14-64 11-76C20-70 20-58 16-53 16-50 17-49 17-48z', 0.55],
+          ].map(([d, opacity]) => fade('#d9b8ff00', '#d9b8ff', d as string, opacity as number)),
+          line(
+            '#f3e6ff',
+            0.7,
+            'M-13-50C-17-60-7-66-11-76M1-50C-4-64 6-70 1-84M12-50C10-58 16-64 14-72',
+            0.35,
           ),
         ),
         // The empty page, where letters and the marks of a knife come up.
-        put(96, 140, 1.15, openBook('#ffcf9a')),
-        line('#8a4f2a', 0.8, 'M34 132q24-8 50-3M32 136q28-8 54-2.5M42 128q18-6 36-3', 0.7),
-        line(
-          '#b99f74',
-          1.1,
-          'M40 131l10-5M54 133l9-6M68 131l8-5M44 137l9-5M110 128l9 5M126 126l10 5M140 128l9 5',
-          0.8,
+        put(
+          96,
+          142,
+          1.15,
+          openBook('#ffcf9a'),
+          writing(-1, '#8a4f2a', 14, 88, 8, 11, 0.2),
+          writing(1, '#8a4f2a', 14, 88, 8, 23, 0.14),
+          glow('#e0a0ff', -34, -9, 26, 0.5, 9),
+          // One line has come nearly all the way back.
+          whisper('#7a3f1c', 0.55, script(16, 52, 64, 9, 5, onPage(-1))),
+          whisper('#9c3f2f', 0.5, script(22, 74, 40, 7, 9, onPage(-1)), 0.8),
+          line(
+            '#fffaf0',
+            0.5,
+            lay('M18 30L38 22M44 32L58 24M62 40L80 30M24 66L40 58M66 72L84 62', onPage(-1)) +
+              lay('M18 24L40 34M48 26L66 38M22 52L38 62M54 56L78 68M30 78L52 88', onPage(1)),
+            0.75,
+          ),
+          line(
+            '#8a6a40',
+            0.3,
+            lay('M18 32L38 24M44 34L58 26M62 42L80 32M24 68L40 60M66 74L84 64', onPage(-1)) +
+              lay('M18 26L40 36M48 28L66 40M22 54L38 64M54 58L78 70M30 80L52 90', onPage(1)),
+            0.6,
+          ),
         ),
-        line('#9c3f2f', 1, 'M108 134q3-3 6 0t6-1M124 132q3-2 5 0t5 0q3-2 5 0', 0.9),
-        fade('#ffe3f4', '#c06af0', 'M96 100c3 5 4 6 4 8.5a4 4 0 0 1-8 0c0-2.5 1-3.5 4-8.5z'),
-        glow('#d9a0ff', 96, 108, 16, 0.8),
+        motes(64, 128, 34, 34, 16, '#d9a8ff', 3),
+        fade('#ffe3f4', '#c06af0', 'M66 96c3 5 4 6 4 8.500a4 4 0 0 1-8 0c0-2.500 1-3.500 4-8.500z'),
+        glow('#d9a0ff', 66, 104, 16, 0.8),
         put(26, 124, 1.2, bottle('#8f5fd0')),
         put(46, 122, 1, bottle('#5f8fd0')),
         put(292, 128, 1.3, bottle('#d06f8f')),
@@ -633,15 +770,38 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         tableTop(0),
         glow('#ffc977', 160, 78, 190, 0.5, 110),
         // One scraped page, close by, with what has come up on it.
-        fill('#000', 'M40 20L286 14 292 152 34 156z', 0.35),
-        fade('#f6e8c6', '#d2b27c', 'M38 12L282 8 286 146 32 150z'),
-        fill('#b08d58', 'M38 12L282 8v3L38 15z', 0.35),
-        line('#c4a06a', 0.8, 'M54 28h70M150 25h112M52 136h92M176 134h88', 0.45),
-        line('#b89460', 0.6, 'M58 33l34-3M196 30l40-2M80 131l46-2M210 139l34-2', 0.5),
+        fill('#000', 'M42 20L286 14 292 154 34 157z', 0.3),
+        fade('#f8ebca', '#cfae78', CANDLE_PAGE),
+        age(CANDLE_PAGE),
+        glow('#8a5a28', 268, 134, 26, 0.18, 18),
+        glow('#8a5a28', 62, 26, 20, 0.14, 10),
+        // The lines that were there before, which nobody can read.
+        whisper(
+          '#8a5a30',
+          0.5,
+          [22, 31, 40]
+            .map((y, n) =>
+              script(56 + n * 5, y, 200 - n * 12, 3.2, 40 + n, (x, y) => [x, y - (x - 56) * 0.02]),
+            )
+            .join(''),
+          0.55,
+        ),
+        whisper(
+          '#8a5a30',
+          0.5,
+          [128, 137]
+            .map((y, n) =>
+              script(60 + n * 8, y, 190 - n * 30, 3.2, 50 + n, (x, y) => [x, y - (x - 56) * 0.02]),
+            )
+            .join(''),
+          0.5,
+        ),
+        line('#fff8e4', 0.8, 'M60 34l30-3M196 28l38-2M80 131l42-3M206 136l36-2M130 38l22-2', 0.6),
+        line('#a07a48', 0.4, 'M60 35l30-3M196 29l38-2M80 132l42-3M206 137l36-2M130 39l22-2', 0.5),
         [70, 126, 184, 244].map((x, index) => [
           glow('#ffb85a', x, 62, 26, 0.55),
           line('#7a4a24', 1.3, `M${x - 4} 98V70h8v28zM${x - 9} 98h18M${x} 70v-4`),
-          index === 3 ? [] : fill('#c9722e', `M${x} 50c5 7 4.5 14 0 14.5-4.5-.5-5-7.5 0-14.500z`),
+          index === 3 ? [] : fill('#c9722e', `M${x} 50c5 7 4.5 14 0 14.5-4.5-.5-5-7.5 0-14.5z`),
         ]),
         // An hourglass, a field, a well, and a flame with an eye.
         line(
@@ -663,12 +823,8 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         line('#7a4a24', 1.3, 'M244 46c9 9 8 19 0 20-8-1-9-11 0-20z'),
         line('#7a4a24', 1, 'M238.5 58q5.5-5 11 0-5.5 5-11 0z'),
         fill('#c9722e', dot(244, 58, 1.7)),
-        // For busy days.
-        line(
-          '#7a4a24',
-          1,
-          'M112 116q4-6 6 0t6 0 6 0M138 116q3-5 6 0t6 0 6 0 5-1M172 116q3-6 6 0t6 0 6 0 7-1',
-        ),
+        // A note in a small hand, which was always there.
+        whisper('#7a4a24', 0.7, script(104, 116, 118, 4.2, 8), 0.9),
         // The stub from the kitchen drawer, and a drop of essence.
         put(292, 142, 2.2, candle()),
         put(20, 140, 1.8, bottle('#8fd0c0')),
@@ -700,13 +856,36 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         ),
         line('#e6f1f2', 0.8, 'M170 134h32M196 142h46M128 146h30M226 124h26M150 154h50', 0.55),
         // The willows.
-        put(74, 118, 1.35, fill('#4a3828', 'M-3 0q3-20-2-34h6q-2 16 3 34z')),
         fade(
-          '#93b56a',
-          '#54803f',
-          'M34 92C28 56 52 38 79 38s51 18 45 54q-5 10-9 12-1-14-5-20-3 16-10 24 0-16-6-22-4 16-11 22 0-16-5-22-4 14-10 20-1-14-5-20-4 14-11 22 0-14-4-20-4 10-9 14-4-4-5-10z',
+          '#5b4634',
+          '#33261d',
+          'M68 119C73 104 71 88 66 70L74 66 78 74 84 66 88 69C82 84 82 104 90 119 82 116 76 116 68 119z',
         ),
-        fill('#cfe09a', 'M44 66C48 50 62 44 78 45q-20 6-28 26z', 0.45),
+        fill('#fff', 'M68 119C73 104 71 88 66 70l2.500-.5C73 88 75 104 71 118z', 0.14),
+        // Its branches hang down as far as they like.
+        (() => {
+          const roll = dice(16);
+          const strands = (count: number, width: number, low: number) =>
+            Array.from({ length: count }, (_, n) => {
+              const out = -1 + (2 * n) / (count - 1);
+              const x = 79 + out * width;
+              const top = 40 + 26 * out * out;
+              const foot = low - 12 * roll() - 8 * Math.abs(out);
+              return `M${round(79 + out * width * 0.45)} ${round(top - 6)}Q${round(x + out * 5)} ${round(top - 2)} ${round(x + out * 3 + roll() * 3)} ${round(foot)}`;
+            }).join('');
+          return [
+            fade(
+              '#7fa35c',
+              '#4f7a42',
+              'M36 78C32 48 56 33 79 33S126 48 122 78Q100 60 79 62T36 78z',
+            ),
+            line('#456f3c', 4, strands(26, 44, 106), 0.75),
+            line('#6f9a52', 3, strands(24, 42, 100), 0.8),
+            line('#9cc070', 2, strands(22, 38, 90), 0.75),
+            fill('#d3e6a0', 'M46 58C52 42 66 36 84 36q-20 6-32 24z', 0.4),
+            line('#cfe09a', 0.9, strands(18, 34, 84), 0.6),
+          ];
+        })(),
         fade('#86a860', '#3f6a3c', 'M0 114C54 112 122 120 108 134S66 146 52 160H0z'),
         fade('#86a860', '#3f6a3c', 'M320 104C288 108 268 120 276 131s-10 18-14 29h58z'),
         grass(0, 100, 150, 8, '#33582f', 5),
@@ -747,36 +926,37 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         glow('#ffc977', 82, 84, 150, 0.55, 74),
         put(50, 126, 2.3, candle()),
         // Your own notebook, with a gap where a line was.
-        fill('#000', oval(160, 148, 88, 9), 0.35),
-        fade(
-          '#5a6f8c',
-          '#33435c',
-          'M72 146L92 104Q126 99 160 107 194 99 228 104L248 146Q204 141 160 150 116 141 72 146z',
+        put(
+          162,
+          144,
+          1.42,
+          openBook('#ffe6ad', '#5a7396'),
+          writing(-1, '#33486f', 12, 88, 9, 3, 0.7),
+          line(
+            '#33486f',
+            0.34,
+            [12, 21.5, 31]
+              .map((y, n) => script(14, y, 74 - n * 4, 3.1, 60 + n, onPage(1)))
+              .join(''),
+            0.7,
+          ),
+          // Scraped thin. Under it there is still the shape of what it said.
+          whisper('#ffffff', 5, lay('M12 45C30 43 60 47 92 44', onPage(1)), 0.8),
+          line(
+            '#9a8a68',
+            0.25,
+            lay(
+              'M18 42L30 48M34 41L48 47M52 43L62 49M66 41L80 48M26 49L38 43M58 48L72 42',
+              onPage(1),
+            ),
+            0.5,
+          ),
+          whisper('#33486f', 0.3, script(16, 46, 68, 3.4, 71, onPage(1)), 0.45),
+          // One word that wasn’t there before.
+          whisper('#a3501f', 0.6, script(20, 68, 34, 8, 15, onPage(1))),
+          glow('#ffb36a', 24, -8, 18, 0.35, 6),
         ),
-        fade('#fbf3e0', '#d8c9a8', 'M78 143L96 105Q128 101 160 109V146Q118 138 78 143z'),
-        fade('#fbf3e0', '#d8c9a8', 'M242 143L224 105Q192 101 160 109V146Q202 138 242 143z'),
-        line(
-          '#4a5f86',
-          1,
-          'M101 112q24-3 50 3M98 118q26-3 53 3M95 124q28-3 56 3M92 130q29-3 59 3M89 136q31-3 62 3',
-          0.75,
-        ),
-        line('#4a5f86', 1, 'M169 115q26-6 50-3M169 121q27-6 53-3', 0.75),
-        // Scraped thin, and written in again.
-        fill('#ffffff', 'M168 126q28-6 57-3l3 6q-30-3-60 4z', 0.9),
-        line(
-          '#b8a888',
-          0.5,
-          'M172 128l6-2M182 127l7-2M194 125l6 1M206 124l7 2M176 131l8-3M200 128l8-1M214 128l6-1',
-          0.8,
-        ),
-        line(
-          '#4a5f86',
-          1.1,
-          'M171 130q3-4 5 0t5-1 5 0M192 127q3-4 5 0t5 0 5 0M212 126q2-4 5 0t6 0',
-        ),
-        // One word that wasn’t there before.
-        line('#8a4a24', 1.3, 'M172 139q2-5 4 0t4-1 4 0 4-1 4 1q3-1 5-4'),
+        motes(200, 122, 26, 26, 12, '#ffc98a', 9),
         // The cup is clean. The plate is empty.
         put(
           284,
@@ -804,7 +984,9 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
       sky('#3f86c4', '#cfe6e2'),
       glow('#fff4c4', 160, 18, 150, 1, 110),
       fill('#fffbe6', dot(160, 20, 13)),
-      line('#fff6cf', 1.6, 'M160-2v-6M184 20h14M136 20h-14M177 37l9 9M143 37l-9 9', 0.8),
+      [-58, -34, -12, 12, 34, 58].map((lean) =>
+        fade('#fffbe04d', '#fffbe000', `M160 20L${160 + lean * 2 - 9} 122h18z`),
+      ),
       cloud(58, 40, 1.1, '#ffffff', 0.7),
       cloud(262, 54, 0.9, '#ffffff', 0.6),
       cloud(228, 26, 0.6, '#ffffff', 0.5),
@@ -824,9 +1006,9 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         214,
         138,
         1.2,
-        fill('#1d3040', 'M-5-30C-9-25-11-10-12 0Q0 3 12 0C11-10 9-25 5-30z', 0.82),
-        fill('#1d3040', 'M0-43C-7-42-9-35-7.5-28-3-25 3-25 7.5-28 9-35 7-42 0-43z', 0.82),
-        line('#1d3040', 3.4, 'M4-25q8-1 11-8M-4-25q-8 4-9 9', 0.82),
+        fill('#2f4c4e', 'M-5-30C-9-25-11-10-12 0Q0 3 12 0C11-10 9-25 5-30z'),
+        fill('#2f4c4e', 'M0-43C-7-42-9-35-7.5-28-3-25 3-25 7.5-28 9-35 7-42 0-43z'),
+        line('#2f4c4e', 3.4, 'M4-25q8-1 11-8M-4-25q-8 4-9 9'),
       ),
       line('#8a5f38', 2.4, 'M262 140v-20M298 142v-22M262 124h36M262 131h36M264 138l32-16'),
       line('#8a5f38', 2, 'M298 126h22M298 134h22'),
@@ -869,12 +1051,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         fill('#1a1115', 'M66 112V82q0-18 26-18t26 18v30z'),
         fade('#8a5b38', '#5b3a25', 'M44 26h96v7H44z'),
         glow('#ff9d3f', 92, 104, 90, 0.95, 60),
-        fill(
-          '#ff8a34',
-          'M74 112C70 98 82 96 82 82 92 88 92 94 96 78 106 88 104 96 108 90 114 98 112 106 110 112z',
-        ),
-        fill('#fff0b8', 'M82 112c-2-8 6-10 6-17 6 4 5 8 8 4 5 5 5 9 4 13z'),
-        fill('#4a2d1c', 'M70 110h44v4H70z'),
+        put(92, 113, 0.92, fire()),
         // The two circles are in the floor already.
         rings(206, 142, 60, 2, '#ffb95c'),
         put(60, 26, 1, bottle('#7fbf6a')),
@@ -924,16 +1101,42 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           58,
           140,
           1.5,
-          line('#5f7f42', 1.8, 'M0 0C-2-20 2-34-2-52M-1-16l-8-6M0-26l8-7M-1-38l-7-5'),
-          fill(
-            '#7fa35a',
-            oval(-9, -22, 4, 2) +
-              oval(9, -33, 4, 2) +
-              oval(-9, -43, 4, 2) +
-              oval(6, -14, 4, 2) +
-              oval(-6, -8, 4, 2),
+          line('#5f7f42', 1.4, 'M0 0C-2-20 2-34-2-50M-.5-12l-8-7M0-20l9-8M0-30l-8-7M0-38l7-6'),
+          [
+            [-9, -19, -30],
+            [-5, -14, 20],
+            [9, -28, 30],
+            [5, -22, -20],
+            [-8, -37, -30],
+            [-4, -32, 20],
+            [7, -44, 30],
+            [0, -8, 60],
+            [1, -26, -60],
+            [-1, -43, 70],
+          ].map(([x, y, turn]) =>
+            put(
+              x,
+              y,
+              1,
+              tilt(
+                turn,
+                fade('#9cc070', '#557a3c', 'M-5 0Q0-4 5 0 0 3-5 0z'),
+                line('#d3e6a0', 0.3, 'M-4 0H4', 0.7),
+              ),
+            ),
           ),
-          fill('#c98ad0', dot(-2, -54, 4) + dot(-6, -50, 3) + dot(2, -49, 3.2) + dot(-2, -46, 3)),
+          Array.from({ length: 13 }, (_, n) => {
+            const a = n * 2.4;
+            const x = round(-2 + Math.sqrt(n) * 2 * Math.cos(a));
+            const y = round(-54 + Math.sqrt(n) * 1.8 * Math.sin(a));
+            return [
+              fill(
+                n % 3 ? '#c98ad0' : '#a868b8',
+                dot(x - 0.9, y, 1.3) + dot(x + 0.9, y, 1.3) + dot(x, y - 1.1, 1.3),
+              ),
+              fill('#fbe6ff', dot(x, y - 0.3, 0.5)),
+            ];
+          }),
         ),
         put(
           268,
@@ -1006,41 +1209,52 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         put(275, 114, 1.38, unwriter()),
         tableTop(118),
         glow('#6fd8d0', 140, 88, 130, 0.5, 80),
-        // The hammer, with a word on its head.
+        // The hammer, with a word on its head that is only there when it catches the light.
         put(
           120,
-          142,
+          143,
           1.25,
-          fill('#000', oval(4, 2, 62, 5), 0.3),
-          fade('#b9824a', '#6b4524', 'M8-9l56 5v6L8-1z'),
-          fade('#c4d0da', '#5d6b7a', 'M-26-22h36v24h-36z'),
-          fill('#e6eef4', 'M-26-22h36v3h-36z'),
-          fill('#46525f', 'M-32-19h6V-1h-6z'),
-          glow('#7ff0e4', -8, -9, 24, 0.8),
+          glow('#000', 14, 1, 70, 0.75, 7),
+          fade('#c98f56', '#5f3c22', 'M9-13Q36-12 58-9.500q8 1 8 4.500t-8 3.500Q36-1.500 9-3z'),
+          line('#fff', 0.6, 'M11-12Q36-11 58-8.700', 0.3),
+          line('#4a2d18', 0.5, 'M14-8q20-1 40 1M20-5.500q18 0 32 1', 0.4),
+          fade('#8f9dab', '#3b4652', 'M-30-19l5-5V1l-5-3z'),
+          fade('#d3dde6', '#5f6d7b', 'M-25-24H7Q12-24 12-19V-3Q12 1 7 1h-32z'),
+          fade('#f2f7fb', '#b4c2cf', 'M-25-24H7q3 0 4.300 2.200H-25z'),
+          fill('#fff', 'M-25-21.800h1V1h-1z', 0.4),
+          glow('#7ff0e4', -7, -10, 24, 0.75, 14),
           line(
-            '#d9fffa',
-            1.6,
-            'M-21-15v12M-21-13l6 3-6 3M-10-15v12M-10-15l5 4M-10-10l5 4M1-15v12M-2-12l6 6',
+            '#c9fff6',
+            0.7,
+            'M-18-17V-4M-18-15L-12-12-18-8.500M-9-17V-4M-9-17L-4-13M-9-12L-4-8M2-17V-4M-1-14L5-8',
+            0.45,
+          ),
+          whisper(
+            '#e6fffb',
+            1,
+            'M-18-17V-4M-18-15L-12-12-18-8.500M-9-17V-4M-9-17L-4-13M-9-12L-4-8M2-17V-4M-1-14L5-8',
           ),
         ),
-        // The letters that aren't from any school.
+        motes(112, 122, 40, 60, 26, '#8ff5e8', 12),
+        // The letters that aren't from any school. They don't stay to be read.
         [
-          [52, 62, 1.5, 'M0-12v24M0-10l9 5-9 5'],
-          [88, 40, 1.3, 'M-6-10v20M6-10v20M-6 0L6-4'],
-          [134, 34, 1.5, 'M0-12v24M0-12L8-4M0-12l-8 8'],
-          [180, 46, 1.3, 'M-6-10L6 10M6-10L-6 10'],
-          [212, 78, 1.2, 'M0-12v24M0-2l8-7M0 5l8-7'],
-          [66, 98, 1.1, 'M0-10L7 0 0 10-7 0z'],
-        ].map(([x, y, size, d]) =>
+          [54, 66, 1.45, 'M0-12V12M0-10L9-5 0 0', 0.8],
+          [92, 42, 1.2, 'M-6-10V10M6-10V10M-6 0L6-4', 0.6],
+          [136, 38, 1.6, 'M0-12V12M0-12L8-4M0-12L-8-4', 0.9],
+          [182, 50, 1.2, 'M-6-10L6 10M6-10L-6 10', 0.65],
+          [214, 80, 1.1, 'M0-12V12M0-2L8-9M0 5L8-2', 0.5],
+          [74, 98, 0.95, 'M0-10L7 0 0 10-7 0z', 0.5],
+        ].map(([x, y, size, d, opacity], n) => [
           put(
             x as number,
             y as number,
             size as number,
-            glow('#6fe0d6', 0, 0, 22, 0.75),
-            line('#58c8c0', 4, d as string, 0.35),
-            line('#effffc', 1.7, d as string),
+            glow('#6fe0d6', 0, 0, 24, (opacity as number) * 0.6),
+            line('#b8f5ec', 0.9, d as string, (opacity as number) * 0.5),
+            whisper('#ffffff', 1.5, d as string, opacity as number),
           ),
-        ),
+          motes(x as number, (y as number) + 6, 18, 26, 7, '#8ff5e8', n + 20),
+        ]),
         put(28, 144, 1.2, smallBook()),
       ],
       { x: 150, y: 84, size: 24, colour: '#9ff5ea' },
@@ -1059,6 +1273,12 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           160,
           3.3,
           fade('#101830', '#060a15', 'M-5-39C-11-30-13-10-17 0H17C13-10 11-30 5-39z', 0.92),
+          line(
+            '#5f7bb5',
+            0.4,
+            'M-4-34C-7-22-9-10-11 0M1-32C1-20 0-10-1 0M5-33C8-21 10-10 11 0',
+            0.18,
+          ),
           fade(
             '#17213c',
             '#0b1122',
@@ -1095,8 +1315,20 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
             glow('#ffe6ad', 0, 0, 15, 0.55),
             tilt(
               turn,
-              fill('#f6e6bd', 'M-6-8H6V8H-6z', 0.95 - index * 0.06),
-              line('#8a6a45', 0.6, 'M-4-5h8M-4-2.5h7M-4 0h8M-4 2.5h5', 0.8),
+              fade(
+                '#fff3d6',
+                '#dcc08c',
+                'M-6-8Q0-9.500 6-8 5.300 0 6.300 8 0 6.700-6 8-5.300 0-6-8z',
+                0.95 - index * 0.06,
+              ),
+              line(
+                '#8a6a45',
+                0.3,
+                [-4.5, -2, 0.5, 3, 5.5]
+                  .map((at, n) => script(-4.5, at, 9, 0.9, index * 5 + n))
+                  .join(''),
+                0.75,
+              ),
             ),
           ),
         ),
@@ -1120,13 +1352,23 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
             tilt(
               (index % 3) * 4 - 4,
               fill('#000', 'M-7-8H9V13H-7z', 0.25),
-              fill('#f0dfb6', 'M-8-10H8v21H-8z'),
+              fade('#fbeecb', '#d3b782', 'M-8-10H8L8.400 9 6 11.500-8 11z'),
+              fill('#a98a5c', 'M8.400 9L6 11.500 5.800 9.200z'),
               line(
                 '#5f7fb8',
                 0.7,
-                ['M-5-6h10v8H-5zM-5 5h8', 'M0-6l5 8H-5zM-5 5h9', `${oval(0, -2, 4.5, 4.5)}M-4 6h8`][
-                  index % 3
-                ],
+                [
+                  'M-5-6h10v8H-5zM-5-2h10M0-6v8',
+                  'M0-6l5 8H-5zM0-6v8',
+                  `${oval(0, -2, 4.5, 4.5)}${oval(0, -2, 2, 2)}`,
+                ][index % 3],
+                0.75,
+              ),
+              line(
+                '#6a5136',
+                0.3,
+                script(-6, 5.5, 12, 1, index + 3) + script(-6, 8.3, 10, 1, index + 30),
+                0.6,
               ),
               fill('#d0503f', dot(0, -8.5, 1)),
             ),
@@ -1176,7 +1418,14 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           line('#c9b183', 1.3, 'M-11-6v7M-8-6v7M-5-6v7M-2-6v7M1-6v7M4-6v7M7-6v7M10-6v7'),
           line('#d0402c', 0.8, 'M-6 0c6 6 10-8 18 2'),
         ),
-        put(126, 156, 0.62, openBook()),
+        put(
+          126,
+          160,
+          0.52,
+          openBook(),
+          writing(-1, '#6a5136', 14, 86, 7, 3),
+          writing(1, '#6a5136', 14, 86, 7, 8),
+        ),
         // One of them is known to somebody.
         put(268, 150, 1.4, unwriter()),
         line('#141b2a', 5.6, 'M262 102q-10 6-20 6'),
@@ -1275,7 +1524,14 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         put(262, 140, 1.4, unwriter()),
         put(172, 164, 2.5, thistle(-4)),
         glow('#ff8fd0', 172, 92, 70, 0.55),
-        line('#ffd0f0', 1.4, 'M204 58h9l-9 10h9M220 40h7l-7 8h7M232 26h5l-5 6h5', 0.75),
+        // What it is dreaming, as far as anybody can see.
+        whisper(
+          '#ffd6f2',
+          1.1,
+          'M184 56C200 50 214 58 208 68C200 74 194 62 206 54C222 44 238 52 232 62C226 68 220 56 232 46C244 36 258 40 256 48C252 54 246 44 254 34C260 26 270 24 276 26',
+          0.7,
+        ),
+        motes(214, 72, 60, 58, 34, '#ffb4e4', 4),
       ],
       { x: 60, y: 96, size: 12, colour: '#ff9ad8' },
       { x: 128, y: 104, size: 14, colour: '#ff9ad8' },
@@ -1446,15 +1702,29 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           1.6,
           'M36 78c-8-10 2-16-3-28M112 77c8-9-1-14 5-25M112 66q8-1 10-6M35 64q-8-2-9-8M74 77c0-8 5-10 3-18',
         ),
-        fill(
-          '#7fbf6a',
-          oval(33, 48, 4, 5.5) +
-            oval(25, 55, 4.5, 3) +
-            oval(117, 50, 4, 5.5) +
-            oval(123, 59, 4.5, 3) +
-            oval(77, 57, 3.5, 5) +
-            oval(42, 69, 4, 2.5) +
-            oval(105, 69, 4, 2.5),
+        [
+          [33, 50, -95, 1.2],
+          [33, 60, 200, 1],
+          [34, 64, 175, 0.9],
+          [36, 70, -20, 0.8],
+          [117, 49, -80, 1.2],
+          [122, 60, -20, 1],
+          [113, 56, 190, 0.9],
+          [112, 68, 200, 0.8],
+          [77, 59, -95, 1.1],
+          [76, 66, -10, 0.7],
+          [75, 70, 190, 0.7],
+        ].map(([x, y, turn, size]) =>
+          put(
+            x,
+            y,
+            size,
+            tilt(
+              turn,
+              fade('#a5d987', '#4f8f4a', 'M0 0C3-6 9-6 13 0 9 5 3 5 0 0z'),
+              line('#e0f5c4', 0.4, 'M1 0H11', 0.7),
+            ),
+          ),
         ),
         put(76, 77, 1, smallBook()),
         // Two boards have gone through.
@@ -1556,8 +1826,9 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
                 x,
                 0,
                 x < 0 ? -0.62 : 0.62,
-                fill(
-                  '#dbe7ff',
+                fade(
+                  '#eaf1ff',
+                  '#a9c4ff00',
                   'M-5 8C-7 0-7-3-6-8q1.5-2 2.5 0l.6 6 .5-9q1.5-2 2.6 0l.3 9 1.4-8q1.5-1.6 2.4.3L3.6-1l2-5q1.7-1 2 .8C7 2 6 6 5 9z',
                   0.8,
                 ),
@@ -1598,27 +1869,38 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         ),
         fill('#ffdf9a', 'M150 136c4-20 4-42 0-62l3-2c4 20 5 44 1 66z', 0.4),
         line('#3a2519', 1, 'M160 132c2-18 2-36-1-54M168 130c0-16-1-30 0-46', 0.6),
-        [
-          ['#7a6a2c', 0, 0],
-          ['#c9983c', -4, -4],
-          ['#f4cf6a', -7, -8],
-        ].map(([colour, dx, dy], n) =>
-          fill(
-            colour as string,
-            [
-              [108, 38, 24],
-              [142, 20, 27],
-              [184, 16, 28],
-              [216, 38, 23],
-              [164, 34, 22],
-              [84, 52, 13],
-              [238, 54, 12],
-            ]
-              .map(([x, y, r]) => dot(x + (dx as number), y + (dy as number), r * (1 - n * 0.22)))
-              .join(''),
-            [1, 0.8, 0.5][n],
-          ),
-        ),
+        (() => {
+          const roll = dice(27);
+          const boughs = [
+            [108, 38, 24],
+            [142, 20, 27],
+            [184, 16, 28],
+            [216, 38, 23],
+            [164, 34, 22],
+            [84, 52, 13],
+            [238, 54, 12],
+          ];
+          // Every bough is a heap of small clouds of leaves, and each layer is nearer to the light.
+          return ['#5f5324', '#927a2e', '#c9983c', '#eec25a', '#ffe08a'].map((colour, n) =>
+            fill(
+              colour,
+              boughs
+                .flatMap(([x, y, r]) =>
+                  Array.from({ length: 11 }, (_, index) => {
+                    const a = index * 2.4 + n;
+                    const far = r * 0.78 * Math.sqrt(index / 11) * (1 - n * 0.1);
+                    return dot(
+                      round(x - n * 2 + far * Math.cos(a)),
+                      round(y - n * 2.3 + far * Math.sin(a)),
+                      round(r * (0.4 - n * 0.065) * (0.8 + roll() * 0.4)),
+                    );
+                  }),
+                )
+                .join(''),
+              [1, 1, 0.9, 0.7, 0.55][n],
+            ),
+          );
+        })(),
         fill(
           '#ffe9a8',
           dot(96, 78, 1.3) +
@@ -1655,8 +1937,8 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         firs(4, 70, 98, 16, '#3a2e4a', 9),
         fade('#6b5344', '#33262a', 'M0 100Q160 92 320 101V160H0z'),
         glow('#ffd98a', 160, 104, 120, 0.9, 66),
-        fill('#ffe9ae', 'M112 132L86-10H234L208 132z', 0.09),
-        fill('#fff3cc', 'M126 132L112 0H208L194 132z', 0.1),
+        fade('#ffe9ae00', '#ffe9ae66', 'M112 132L86-10H234L208 132z'),
+        fade('#fff3cc00', '#fff3cc66', 'M126 132L112 0H208L194 132z'),
         // The trench, in steps, with the light at the bottom.
         fade('#4a352c', '#8a5a3a', 'M70 108H250L226 160H94z'),
         fade('#8a6040', '#c98a4c', 'M88 118H232L212 160H108z'),
@@ -1754,6 +2036,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         // The kitchen door, and the porridge.
         fade('#c9a878', '#8a6a4c', 'M0 40h104v96H0z'),
         fade('#9c5a42', '#6f3d32', 'M0 22h94l22 24H0z'),
+        roofTiles(-20, 0, 94, 116, 22, 46),
         fill('#fff', 'M0 22h94l1.5 1.6H0z', 0.4),
         line('#7a5a40', 0.8, 'M0 62h40M0 84h40M0 108h40M88 72h16M88 98h16', 0.5),
         fade('#5a3420', '#a86a38', 'M46 136V72q0-6 6-6h28q6 0 6 6v64z'),
@@ -1865,10 +2148,8 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         sky('#0a1430', '#1f3a5a'),
         glow('#a9d0ff', 178, 70, 170, 0.6, 100),
         // A cave of roots, with somebody enormous in it.
-        fill(
-          '#060b18',
-          'M0 0H320V14C280 26 262 10 236 22S190 14 164 20 110 12 84 24 34 18 0 34zM0 0V160H26C10 120 34 80 12 50z',
-        ),
+        fill('#060b18', 'M0 0H320V14C280 26 262 10 236 22S190 14 164 20 110 12 84 24 34 18 0 34z'),
+        fill('#060b18', 'M0 0V160H26C10 120 34 80 16 52 8 40 20 30 36 18L30 0z'),
         fill('#060b18', 'M320 0V160h-22c14-40-10-80 8-114z'),
         line(
           '#0d1730',
@@ -1879,33 +2160,88 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           184,
           154,
           3.3,
+          glow('#a9c8ff', 0, -20, 34, 0.35, 30),
           fade(
-            '#b9d6ff',
+            '#c4dcff',
             '#3f5f94',
-            'M-7-26C-16-20-24-8-26 0H26C24-8 16-20 7-26 3-28-3-28-7-26z',
+            'M-6-27C-11-24-17-23-20-18-23-13-24-6-26 0H26C24-6 23-13 20-18 17-23 11-24 6-27 3-28-3-28-6-27z',
             0.5,
           ),
-          fade(
+          line(
             '#dcebff',
-            '#8fb2e6',
-            'M0-43C-7-42-9-35-7.5-28-3-25 3-25 7.5-28 9-35 7-42 0-43z',
-            0.55,
+            0.35,
+            'M-12-22C-15-16-16-8-17-1M-5-24C-7-17-8-9-8.500-3M5-24C7-17 8-9 8.500-3M12-22C15-16 16-8 17-1M-19-17C-14-13-12-8-11-4M19-17C14-13 12-8 11-4',
+            0.28,
           ),
-          fill(
-            '#eef6ff',
-            'M-.4-39.5c-4 .4-5.5 5-4.5 9.8 2.6 2 6.4 2 9 0 1-4.8-.5-9.4-4.5-9.8z',
+          line(
+            '#eaf3ff',
+            0.3,
+            'M-6-27C-11-24-17-23-20-18-23-13-24-6-26 0M6-27C11-24 17-23 20-18 23-13 24-6 26 0',
             0.6,
           ),
-          line('#3a5a8c', 0.5, 'M-3.2-33.5q1 .8 2 0M.8-33.5q1 .8 2 0M-1.2-30.5q1 .6 2 0', 0.9),
-          line('#dcebff', 0.3, 'M-7-26C-16-20-24-8-26 0M7-26C16-20 24-8 26 0', 0.7),
+          // The head nods a little, for somebody who has promised to stay awake.
+          put(
+            1,
+            0.5,
+            1,
+            tilt(
+              3,
+              fade(
+                '#d3e4ff',
+                '#7fa3dc',
+                'M.6-43.600C-7-42.500-9.300-35-8.300-27.400-3-24 3-24 8.300-27.400 9.300-35 7.500-42 .6-43.600z',
+                0.62,
+              ),
+              line(
+                '#f4f9ff',
+                0.3,
+                'M-8.300-27.400C-9.300-35-7-42.500.6-43.600 7.500-42 9.300-35 8.300-27.400',
+                0.7,
+              ),
+              fill(
+                '#24406e',
+                'M-.4-40.300c-4.800.4-6.500 5.700-5.300 11 3.200 2.400 7.400 2.400 10.600 0C6.100-34.500 4.500-39.900-.4-40.300z',
+                0.45,
+              ),
+              fade(
+                '#f4f9ff',
+                '#a9c6f2',
+                'M-.4-39.500C-4.200-39.200-5.400-35.500-4.900-32.300-4.300-29.300-2.400-27.300-.4-27.200 1.700-27.300 3.600-29.300 4.200-32.300 4.700-35.500 3.300-39.200-.4-39.500z',
+                0.8,
+              ),
+              glow('#ffffff', -1.6, -36, 5, 0.5, 4),
+              line(
+                '#34568c',
+                0.4,
+                'M-3.500-33.800q1.200 1 2.400 0M.7-33.800q1.200 1 2.400 0',
+                0.85,
+              ),
+              line(
+                '#34568c',
+                0.22,
+                'M-3.300-33.300l-.4.600M-2.300-33v.7M-1.300-33.300l.3.600M.9-33.300l-.3.600M1.900-33v.7M2.900-33.300l.4.600',
+                0.7,
+              ),
+              line(
+                '#34568c',
+                0.25,
+                'M-3.500-36q1.100-.7 2.300-.2M.8-36.200q1.200-.5 2.300.2M-.3-33.500q-.6 1.700 0 2',
+                0.45,
+              ),
+              line('#34568c', 0.35, 'M-1.300-29.700q.9.500 1.900 0', 0.8),
+            ),
+          ),
         ),
         // Mana comes off them like steam.
-        line(
-          '#9cc4ff',
-          1.6,
-          'M132 84c-8-12 6-20-2-34M150 26c-6-8 4-12 0-20M224 28c6-8-4-12 0-20M242 80c8-12-6-20 2-36M262 110c8-10-4-18 4-30M104 112c-8-10 4-18-4-30',
-          0.4,
-        ),
+        [
+          'M132 84c-8-12 6-20-2-34',
+          'M150 28c-6-8 4-12 0-20',
+          'M224 28c6-8-4-12 0-20',
+          'M242 80c8-12-6-20 2-36',
+          'M266 110c8-10-4-18 4-30',
+          'M104 112c-8-10 4-18-4-30',
+        ].map((d) => whisper('#c4dcff', 1.4, d, 0.8)),
+        motes(184, 60, 170, 60, 30, '#a9d0ff', 2),
         // The blanket, as far as it goes.
         fade('#c9785a', '#7a3f42', 'M118 160C126 132 150 120 178 122s58 10 68 38z', 0.95),
         line(
@@ -1950,7 +2286,12 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
       // The one who asks the questions, and the hen.
       put(228, 146, 1.08, person(LOOKS.child, { arm: 'M-4-27q-6 2-9-1' })),
       fill('#fff6dc', 'M208 108h9v13h-9z'),
-      line('#8a6a45', 0.7, 'M210 111h5M210 114h5M210 117h4'),
+      line(
+        '#6a5136',
+        0.35,
+        [111, 113.5, 116, 118.5].map((y, n) => script(209.3, y, 7.5, 0.9, n + 4)).join(''),
+        0.8,
+      ),
       put(256, 150, 1.25, person(LOOKS.oldWoman)),
       put(286, 152, 1.35, person(LOOKS.sister)),
       put(52, 148, 1.1, hen()),
@@ -2042,12 +2383,14 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           }).join(''),
           0.16,
         ),
-        fill('#fff3cc', 'M138 118L118 0H202L182 118z', 0.2),
-        fill('#fff9e6', 'M148 118L138 0H182L172 118z', 0.28),
+        fade('#fff3cc10', '#fff3cc66', 'M138 118L118 0H202L182 118z'),
+        fade('#fff9e618', '#fff9e677', 'M148 118L138 0H182L172 118z'),
         // The name, in no letters that anybody could read here.
-        line('#fff', 1.8, 'M136 125q3-6 6 0t6-1q2-5 5-2t5 2q4-7 7-1t6 0q3-5 6-1t6-1'),
+        whisper('#fffdf2', 1.3, script(112, 136, 104, 5.4, 12)),
         put(160, 120, 1.5, maker({ arms: 'both', shine: 0.7 })),
         put(286, 150, 1.3, person(LOOKS.firstMaker, { back: true })),
+        // It's everybody's now.
+        motes(160, 112, 90, 100, 60, '#ffe2a0', 7),
         // The list comes up, black and sharp.
         put(40, 142, 1.6, smallBook()),
       ],
@@ -2323,6 +2666,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         fade('#6fae5a', '#2f5f3c', 'M0 140Q100 128 200 142T320 148V160H0z'),
         fade('#c9a878', '#8a6a4c', 'M0 74h52v72H0z'),
         fade('#b5604a', '#7a3f38', 'M0 58h48l18 20H0z'),
+        roofTiles(-20, 0, 48, 66, 58, 78),
         fill('#fff', 'M0 58h48l1.5 1.6H0z', 0.5),
         fade('#6b4226', '#8a5b38', 'M14 146v-46q0-5 5-5h16q5 0 5 5v46z'),
         fade('#cfc4b4', '#8a8078', 'M4 144h88v9H4z'),
@@ -2352,12 +2696,13 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         put(268, 122, 0.6, tree('#5a9058', '#9cc878')),
         fade('#9ccc6a', '#4f8a4c', 'M0 152C70 146 90 108 160 106s90 40 160 46v8H0z'),
         glow('#ffe9a8', 160, 98, 70, 0.7, 40),
-        put(154, 118, 0.66, openBook()),
-        line(
-          '#7a5a38',
-          0.7,
-          'M118 113q14-4 28-1M120 116q14-4 27-1M164 112q14-3 28 1M163 115q14-3 28 1',
-          0.7,
+        put(
+          150,
+          122,
+          0.8,
+          openBook(),
+          writing(-1, '#7a5a38', 14, 86, 7, 2, 0.7),
+          writing(1, '#7a5a38', 14, 50, 4, 5, 0.7),
         ),
         put(204, 122, 1.55, person(LOOKS.child, { sit: true, arm: 'M-4-27q-7 3-12 6' })),
         tilt(
@@ -2375,12 +2720,19 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           ),
         ),
         // Something in the air is listening.
-        line(
-          '#fff',
-          1.2,
-          'M92 70c14-14 34-14 44-2s-6 20-10 11 14-14 28-6M214 56c12-10 30-8 36 2s-8 14-10 6',
-          0.75,
+        whisper(
+          '#ffffff',
+          1.3,
+          'M150 108C132 100 126 84 112 78C96 72 82 84 94 92C108 96 108 70 92 62C78 56 66 62 60 70',
+          0.8,
         ),
+        whisper(
+          '#ffffff',
+          1.2,
+          'M178 102C196 92 200 70 216 60C230 52 246 58 240 68C232 74 226 60 240 50C250 44 262 48 270 54',
+          0.7,
+        ),
+        motes(136, 108, 80, 60, 26, '#fff0b8', 5),
         grass(20, 300, 160, 10, '#3f7540', 3),
         fill(
           '#fff',
@@ -2406,6 +2758,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         fade('#6a7f5a', '#26352f', 'M0 116H320V160H0z'),
         fade('#d0ac7c', '#8a6848', 'M22 34H206V132H22z'),
         fade('#94523f', '#613230', 'M6 40L36 4H192l30 36z'),
+        roofTiles(6, 36, 192, 222, 4, 34),
         fill('#fff', 'M36 4H192l1 1.6H35z', 0.35),
         line(
           '#7d5c40',
@@ -2504,53 +2857,97 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         fade('#3b2519', '#1f130f', 'M0 0H320V160H0z'),
         glow('#ffc977', 230, 40, 220, 0.6, 150),
         fill('#000', 'M26 12L300 4l8 160H20z', 0.35),
-        fade('#fbeecb', '#d9bf8c', 'M22 8L296 0l8 160H16z'),
-        fill('#b0915c', 'M22 8l10-.3L28 160H16z', 0.4),
-        line('#c9ab74', 0.8, 'M112 5L110 160'),
-        line(
-          '#7a5f42',
-          1.2,
-          Array.from({ length: 11 }, (_, n) => {
-            const y = 24 + n * 13;
-            return `M124 ${y}q12-3 24 0t26-1 28 1 26-1 28 0q8-1 ${14 + ((n * 7) % 16)}-1`;
-          }).join(''),
-          0.55,
+        fade('#fdf2d3', '#d6ba84', 'M22 8Q90 3 160 5T296 0Q298 80 304 160H16Q22 80 22 8z'),
+        age('M22 8Q90 3 160 5T296 0Q298 80 304 160M22 8Q22 80 16 160', 26),
+        glow('#8a5a28', 280, 146, 30, 0.16, 20),
+        line('#b9935c', 0.7, 'M112 5L110 160', 0.6),
+        // The telling, too faded to follow.
+        [0, 1, 2].map((part) =>
+          line(
+            '#6b4e32',
+            0.55,
+            Array.from({ length: 5 }, (_, n) =>
+              script(
+                9,
+                9 + (part * 5 + n) * 6.2,
+                84 - ((n * 7 + part * 5) % 4) * 3,
+                1.35,
+                part * 9 + n + 2,
+                MARGIN_PAGE,
+              ),
+            ).join(''),
+            0.5 - part * 0.09,
+          ),
         ),
-        // What she asked, and the answers that were crossed out.
+        // What she asked. The ink has sunk in, and it only comes back when a light goes by.
+        glow('#7f9cf0', 66, 42, 46, 0.3, 26),
+        whisper(
+          '#2f4fa8',
+          1.5,
+          script(36, 36, 54, 7.5, 21, (x, y) => [x, y - x * 0.03]),
+          0.95,
+        ),
+        whisper(
+          '#2f4fa8',
+          1.5,
+          script(32, 56, 60, 7.5, 34, (x, y) => [x, y - x * 0.03]),
+          0.8,
+        ),
+        // The answers that were crossed out, and the one that wasn't.
+        line('#5b3a2a', 0.6, script(38, 80, 56, 3.6, 5) + script(40, 90, 40, 3.6, 17), 0.5),
+        whisper('#b5483a', 1, 'M34 80C52 76 74 81 98 76M36 90C50 86 66 90 86 87'),
+        whisper('#5b3a2a', 1, script(44, 112, 54, 5.6, 28), 0.95),
+        motes(68, 104, 50, 96, 34, '#ffd98a', 15),
+        // Somebody drew a wisp there in the morning, with a hat.
+        glow('#ffd98a', 70, 140, 24, 0.9),
+        line(
+          '#c97a24',
+          1.1,
+          `${oval(70, 141, 8, 7.5)}M55 141.500l-4-.5M86 141l4 .4M57.500 131.500l-3-2.500M83 131l3-2.300M58.500 150l-3 2.500M82 151l3 1.800`,
+          0.85,
+        ),
+        line('#c97a24', 0.6, 'M63.500 137.500q5-4.500 11-1.500M64 146q6 5 12.500.5', 0.4),
         line(
           '#3d5aa8',
-          2,
-          'M40 24l4 12 4-10 4 10 4-12M61 24v12M61 31q4-5 6 0v5M72 33a3 3 0 1 0 6 0 3 3 0 1 0-6 0M37 52v6M37 55a3 3 0 1 0-6 0 3 3 0 1 0 6 0M41.5 58v-6M41.5 54q1-2.5 4-2M49 55.5h6q0-3.5-3-3.5t-3 3.5 3 3 2.8-1M65 52q0 5 3 5t3-5M71 52v6q0 5-6 4M81 55a3 3 0 1 0-6 0 3 3 0 1 0 6 0M85 52q0 6 3 6t3-6v6M96 49q4-4 6 0t-4 5v2M98 60v.5',
+          1.2,
+          'M60 133.200q10 3.200 20-.4M64 133.500l-.5-9.500q6-1 12.600 0L76 133.300',
+          0.85,
         ),
-        line('#5b3a2a', 1.3, 'M42 80q4-5 7 0t7 0 7 0 7 0 7 0 8 0M42 90q4-5 7 0t7 0 7 0 7 0'),
-        line('#b5483a', 1.5, 'M38 80q26 3 54-2M38 90q20 3 42-1'),
         line(
-          '#5b3a2a',
-          1.7,
-          'M46 114l5-12 4 12M47 110h6M66 114v-9q0-4 4-3M63 107h6M73 114v-7q2-3 4-1M80 114v-7M80 104v.3M84 111h5q0-4-3-4t-3 4 6 2.5M92 114v-7q5-2 5 2v5M106 102v12q-6 1-6-3.5t6-3.5',
+          '#3d5aa8',
+          0.7,
+          'M64.500 129l3 3.500M67 128.500l4 4.500M70.500 128.500l3.500 4.300M73.500 128.500l2.300 2.800',
+          0.6,
         ),
-        // Somebody drew a wisp there in the morning, with a hat.
-        glow('#ffd98a', 70, 140, 22, 0.9),
-        line(
-          '#d98a2b',
-          1.5,
-          `${oval(70, 141, 8, 7.5)}M54 141h-4M90 141h-4M57 130l-3-2M83 130l3-2M58 151l-3 2M82 151l3 2`,
-        ),
-        line('#3d5aa8', 1.6, 'M60 133q10 3 20 0M64 133v-9h12v9'),
-        fill('#3d5aa8', 'M64 129h12v2.5H64z'),
-        fill('#5b3a2a', dot(67, 140, 1) + dot(73, 140, 1)),
-        line('#5b3a2a', 1.1, 'M67 143.5q3 2.5 6 0'),
+        fill('#5b3a2a', dot(67, 140, 0.9) + dot(73, 140, 0.9)),
+        line('#5b3a2a', 0.9, 'M67 143.500q3 2.500 6 0'),
         // The pen.
+        glow('#5f3c1c', 214, 104, 70, 0.3, 46),
         put(
           238,
           128,
           1.5,
           tilt(
             -38,
-            fade('#e6eefc', '#8fa8d8', 'M0 0C-12-20-10-52 6-74 16-50 14-20 4 0z'),
-            line('#5f7fb8', 0.9, 'M2 4C1-24 3-50 6-72'),
-            line('#8fa8d8', 0.8, 'M1-20l-7-6M2-34l-8-7M3-20l7-8M4-36l7-8'),
-            fill('#2b1c1a', 'M0 0h4L2 12z'),
+            fade(
+              '#f4f8ff',
+              '#8fa8d8',
+              'M1 0C-4-6-9-14-10-24L-7.500-25-11-29C-12-40-9-52-4-61L-1.500-60-2-65 6-77C13-66 16-54 15.500-43L12-41 15-37C14-24 9-10 3 0z',
+            ),
+            fill(
+              '#5f7fb8',
+              'M3-2C8-14 14-26 15-37L12-41 15.500-43C16-54 13-66 6-77 6-50 5-24 3-2z',
+              0.22,
+            ),
+            line(
+              '#7f9ad0',
+              0.45,
+              'M2-10L-6-18M2-17L-9-27M2.500-26L-10-36M3-35L-9-46M3.500-44L-7-54M4.500-54L-3-62M2.500-10L8-16M3-18L12-28M3-27L14-38M3.500-36L14-47M4-46L13.500-57M5-56L11-65',
+              0.55,
+            ),
+            line('#f2ead6', 1.3, 'M2 6C1-24 3-50 6-75'),
+            fade('#4a3426', '#140c0b', 'M.6-1h2.800L3.600 6 2 13 .4 6z'),
+            line('#d9c9a4', 0.3, 'M2 5V11'),
           ),
         ),
       ],
@@ -2608,7 +3005,14 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           line('#7f9cd0', 1.3, 'M6-7q5 0 3.5 3.5T4-2'),
           line('#fff', 1.2, 'M-2-12q-3-4 0-7t0-7M2.5-12q-3-4 0-7t0-7', 0.5),
         ),
-        put(24, 148, 0.42, openBook()),
+        put(
+          28,
+          152,
+          0.4,
+          openBook(),
+          writing(-1, '#6a5136', 14, 86, 7, 3),
+          writing(1, '#6a5136', 14, 60, 5, 8),
+        ),
         grass(0, 230, 160, 10, '#0c1518', 5),
       ],
       wisp(60, 66, 24),

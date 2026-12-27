@@ -434,7 +434,7 @@ const disaster = (_: LastNight, look = BURNT_STICK): EndingPart[] => {
       painting: BURIED_PAINTING,
     },
     {
-      text: 'You wake up with your head on the kitchen table. It’s the evening before. The lamp is burning and there’s a light in the lodge. {Keepsake} is leaning beside the stove. It’s whole again, but there’s a thin gold line where the crack was.',
+      text: 'You’re sitting at home with your head on the kitchen table. It’s the evening before. The lamp is burning and there’s a light in the lodge. {Keepsake} is leaning against the end of the table. It’s whole again, but there’s a thin gold line where the crack was.',
       painting: eveningBefore,
     },
     {
@@ -490,7 +490,7 @@ const moderate = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
   return [
     ...openGate(night, look),
     {
-      text: 'The world won’t end again, but it isn’t healed yet either. The dream still wakes up at night and forgets where it is. When that happens the lamps in all the valleys go dim, and the patch of sky beyond the ninth valley is as black as it ever was.',
+      text: 'The two pages in the middle of your book are blank now, because nobody will need the ritual again. The world won’t end. But it isn’t healed yet either. The dream still wakes up at night and forgets where it is. When that happens the lamps in all the valleys go dim, and the patch of sky beyond the ninth valley is as black as it ever was.',
       painting: room,
     },
     {
@@ -519,7 +519,7 @@ const letGo = (look: KeepsakeLook, painting: Painting): EndingPart[] => [
     painting,
   },
   {
-    text: 'It takes you a while to notice what’s different. Your shoulders don’t hurt. All of you fell asleep at the table in the night, and you let go of the world, every one of you. It has stayed exactly where it was.',
+    text: 'It takes you a while to notice what’s different. Your shoulders don’t hurt. All of you fell asleep at the table in the night, for the first time since your eighth circles, and you let go of the world, every one of you. It has stayed exactly where it was.',
     painting,
   },
   {
@@ -551,7 +551,7 @@ const utopian = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
     ...openGate(night, look),
     ...letGo(look, morning(look, false)),
     {
-      text: 'It doesn’t stop growing, either. By the time the sun is up, it’s a mythwood tree, and the greatest one there has ever been. The lodge would fit under its lowest branch. Mythwood grows when people tell the Myth, and they’ve told it in every world there was. All of that is in this tree now, and it’s giving it back to the valleys.',
+      text: 'It doesn’t stop growing, either. By the time the sun is up, its leaves have turned violet. It’s a mythwood tree, and the greatest one there has ever been. The lodge would fit under its lowest branch. Mythwood grows when people tell the Myth, and they’ve told it in every world there was. All of that is in this tree now, and it’s giving it back to the valleys.',
       painting,
     },
     {

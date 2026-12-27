@@ -678,7 +678,7 @@ export const PEOPLE: Person[] = [
         chop(14),
       ),
       quest(
-        'Two hundred and one',
+        'Two thousand and one',
         'boon.learning',
         ritual('moonwell'),
         give('plants', 'made', 14),

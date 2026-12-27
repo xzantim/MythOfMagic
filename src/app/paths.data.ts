@@ -201,7 +201,7 @@ export const PATHS: Path[] = [
     turns: [
       { name: 'Longer legs', text: 'Trips are another 50% faster', effects: { trips: 1.5 } },
       {
-        name: 'Good company',
+        name: 'Fellow travellers',
         text: 'The familiars that travel with you learn twice as fast, and skills gain 5% more XP',
         effects: { learning: 2, xp: 1.05 },
       },

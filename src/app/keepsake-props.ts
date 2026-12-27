@@ -128,23 +128,31 @@ const signsIn = (signs: SeatId[], places: [number, number][], size: number): Str
     ];
   });
 
-/** The colours of the tree: its bark is the wood of the keepsake, and some of the metal is in its leaves. */
-const coloursOf = ({ form, wood, metal }: KeepsakeLook) => {
+/** The leaves from the shadow to the light. The young tree is green, and mythwood is violet. */
+const GREEN = ['#2b5c44', '#4c8d5e', '#97cf82'];
+const VIOLET = ['#46358a', '#7f66c4', '#c9b6ff'];
+
+/** The colours of a tree: its bark is the wood of the keepsake, and some of the metal is in its leaves. */
+const coloursOf = (
+  { form, wood, metal }: KeepsakeLook,
+  [deep, middle, light]: string[],
+  share = 1,
+) => {
   const bark = pictureOf(`log${form ? wood : 1}`).tint;
   const leaf = pictureOf(`bar${metal}`).tint;
   return {
     bark: mix(bark, '#ffe3b8', 0.12),
     shade: mix(bark, '#1a1016', 0.62),
-    deep: mix(mix('#2b5c44', leaf, 0.22), '#0e1c22', 0.15),
-    middle: mix('#4c8d5e', leaf, 0.32),
-    light: mix('#97cf82', leaf, 0.4),
+    deep: mix(mix(deep, leaf, 0.22 * share), '#0e1c22', 0.15),
+    middle: mix(middle, leaf, 0.32 * share),
+    light: mix(light, leaf, 0.4 * share),
     lamp: mix('#ffd98a', leaf, 0.2),
   };
 };
 
 /** The morning after: a young tree, about 36 high, with the light of the keepsake still in it. */
 export function youngTree(look: KeepsakeLook): Stroke[] {
-  const { bark, shade, deep, middle, light } = coloursOf(look);
+  const { bark, shade, deep, middle, light } = coloursOf(look, GREEN);
   return flat([
     glow('#000', 0, 0, 9, 0.45, 2),
     glow(AROUND, 0, -24, 25, 0.6),
@@ -174,7 +182,7 @@ export const TREE_LANTERNS: [number, number][] = [
 
 /** The greatest mythwood tree there is, about 118 high, with lanterns in its branches. */
 export function greatTree(look: KeepsakeLook): Stroke[] {
-  const { bark, shade, deep, middle, light, lamp } = coloursOf(look);
+  const { bark, shade, deep, middle, light, lamp } = coloursOf(look, VIOLET, 0.4);
   return flat([
     glow('#000', 0, 1, 30, 0.5, 4),
     glow(AROUND, 0, -78, 86, 0.5, 60),

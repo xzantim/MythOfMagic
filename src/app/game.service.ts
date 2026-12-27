@@ -1372,7 +1372,7 @@ export class GameService {
 
   /** Tells the player that the burnt stick from the first circle has stayed. */
   private tellOfStick(): void {
-    const text = 'Nothing else you made is left. See Keepsake on the Character tab.';
+    const text = 'You can’t explain why it hasn’t gone. See Keepsake on the Character tab.';
     this.addLog(`The burnt stick from your first circle is still here. ${text}`);
     this.celebrate('keepsake', 'The burnt stick is still here', text, true);
   }

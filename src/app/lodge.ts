@@ -21,6 +21,8 @@ import {
 } from './divinity.data';
 import { DivinityService, PastBook } from './divinity.service';
 import { GameService } from './game.service';
+import { keepsakeDrawings } from './keepsake-drawings.data';
+import { KeepsakePicture } from './keepsake-picture';
 import { TREE_IN_THE_GATEWAY, tellKeepsake } from './keepsake-story.data';
 import { KeepsakeService } from './keepsake.service';
 import { DIVINITY, SCORE_DRAWINGS, SEAT_DRAWINGS, WAX_SEAL, pastBook } from './lodge-drawings.data';
@@ -40,7 +42,8 @@ import { WakingService } from './waking.service';
 
 /** A row of the two lists that the player reads before they pass the book on. */
 interface Row {
-  picture: PictureId | Drawing;
+  /** The player's own keepsake doesn't have one, because it looks different for everybody. */
+  picture?: PictureId | Drawing;
   text: string;
 }
 const STARTS_AGAIN: Row[] = [
@@ -76,7 +79,7 @@ const KEPT: Row[] = [
     text: 'What the bad dreams left you. The dreams themselves come back, as weak as they were at first.',
   },
   { picture: 'foraging', text: 'Your garden, spells and outfits' },
-  { picture: 'staff5', text: 'Your keepsake, with its marks and signs' },
+  { text: 'Your keepsake, with its marks and signs' },
   { picture: 'taskSpeed', text: 'Your apprentice, with every job, and your extra tasks' },
 ];
 
@@ -87,6 +90,7 @@ const KEPT: Row[] = [
 @Component({
   imports: [
     About,
+    KeepsakePicture,
     PaintingComponent,
     PassingScene,
     PictureComponent,
@@ -311,9 +315,13 @@ const KEPT: Row[] = [
       gap: 0.625rem;
       align-items: center;
     }
-    .compare app-picture {
+    .compare li > app-picture {
       width: 1.75rem;
       height: 1.75rem;
+    }
+    .compare app-keepsake-picture {
+      width: 1.25rem;
+      margin: 0 0.25rem;
     }
     /* What starts again has lost its colours. */
     .compare section:not(.kept) app-picture {
@@ -462,7 +470,14 @@ const KEPT: Row[] = [
               <h3>{{ side.title }}</h3>
               <ul role="list">
                 @for (each of side.things; track each.text) {
-                  <li><app-picture [of]="each.picture" />{{ each.text }}</li>
+                  <li>
+                    @if (each.picture; as picture) {
+                      <app-picture [of]="picture" />
+                    } @else {
+                      <app-keepsake-picture [of]="keepsakeDrawings()" />
+                    }
+                    {{ each.text }}
+                  </li>
                 }
               </ul>
             </section>
@@ -582,6 +597,10 @@ export class Lodge {
   private readonly ready = viewChild<ElementRef<HTMLElement>>('ready');
   private readonly injector = inject(Injector);
   protected readonly cover = pastBook;
+  protected readonly keepsakeDrawings = computed(() => {
+    const { form, steps, wood, metal, signs, isAwake } = this.keepsake.look();
+    return keepsakeDrawings(form, steps, wood, metal, signs, isAwake);
+  });
   protected readonly passing = computed(() => passingOn(this.keepsake.look()));
   protected readonly painting = computed(() =>
     lodgePainting(

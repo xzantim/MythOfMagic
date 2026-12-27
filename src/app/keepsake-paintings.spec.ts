@@ -51,6 +51,8 @@ describe('The keepsake in the paintings', () => {
     const paintings: ((look: KeepsakeLook) => unknown)[] = [
       (look) => wakingHill(look, false),
       (look) => wakingHill(look, true),
+      (look) => CHAPTER_PAINTINGS['What the others left'](look),
+      (look) => CHAPTER_PAINTINGS['Mythwood'](look),
       (look) => CHAPTER_PAINTINGS['The night before'](look),
       (look) => CHAPTER_PAINTINGS['The Waking'](look),
       (look) => lodgePainting(1, look),
@@ -79,6 +81,16 @@ describe('The keepsake in the paintings', () => {
     const endings = [null, 'good', 'utopian'] as const;
     expect(new Set(endings.map((id) => drawn(epilogue(lantern, id)))).size).toBe(3);
     expect(drawn(epilogue(lantern, 'moderate'))).toBe(drawn(epilogue(lantern)));
+  });
+
+  it('should make the great tree a mythwood tree, which is violet and not green', () => {
+    const leaves = (tree: typeof youngTree) =>
+      tree(lantern)
+        .filter(({ line, colour }) => line === undefined && /^#[0-9a-f]{6}$/.test(colour))
+        .map(({ colour }) => [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)));
+    const isGreen = ([red, green, blue]: number[]) => green > red + 10 && green > blue + 10;
+    expect(leaves(youngTree).some(isGreen)).toBe(true);
+    expect(leaves((look) => greatTree({ ...look, signs: [] })).some(isGreen)).toBe(false);
   });
 
   it('should move an outline to another place and size', () => {

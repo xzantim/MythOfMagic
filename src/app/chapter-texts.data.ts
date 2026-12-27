@@ -228,7 +228,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   ],
   'Two endings': [
     'There are two versions of the Myth now. In yours, the maker meets the Unwriter, and they become friends. In Linnet’s, the Unwriter isn’t there at all, because she thinks it’s kinder not to mention it. Arden says that they don’t mind.',
-    'People argue about which one is right. They do it in kitchens and inns in all nine valleys, late into the night. You were worried about that at first, because there should only be one true story. But the arguments keep them telling it, and nobody has forgotten a word of it since.',
+    'People argue about which one is right. They do it in kitchens and inns in all the valleys, late into the night. You were worried about that at first, because there should only be one true story. But the arguments keep them telling it, and nobody has forgotten a word of it since.',
     'Hester has kept her promise too. When people go to bed at last, they say thank you to the lamp before they blow it out. You hear every one of them, and it helps.',
   ],
   'The hand in the margin': [
@@ -239,7 +239,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   'What everybody knows': [
     'Many years have gone by. Linnet is an old woman when she climbs the hill again with the book under her arm. It has become much thicker, because so many people have added their own versions of the Myth. There are rain stains on the cover and jam on some of the pages.',
     '“I wanted to write the ending,” she says, “but there isn’t one. Whenever I got close to it, somebody started again from the beginning.” She sits down on the bench where Hester used to sit, and you make it warm for her. “Do you ever get tired?” she asks.',
-    'You look down at the nine valleys. It’s evening, and the lamps are being lit one after another. In every house, somebody is telling a child about the maker who drew a circle on the floor with a burnt stick.',
+    'You look down at the valleys. It’s evening, and the lamps are being lit one after another. In every house, somebody is telling a child about the maker who drew a circle on the floor with a burnt stick.',
     '“Not any more,” you say. “There’s always somebody keeping me company.” Arden brings the tea, and the three of you sit and listen to the Myth being told, a little differently in every house. When it’s finished, Linnet closes the book. You wait for a moment, out of habit. It stays closed.',
   ],
 };

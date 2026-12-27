@@ -331,7 +331,7 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
           <app-dream-stage [of]="fight.dream" />
           <div>
             <h3>{{ fight.dream.name }} got the better of you</h3>
-            <p>You wake up on the workshop floor. You haven’t lost anything.</p>
+            <p>You come round on the workshop floor. You haven’t lost anything.</p>
           </div>
           <p>
             It had {{ fight.strength | percent }} of its strength left.

@@ -19,6 +19,19 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-27',
+    about:
+      'This version checks the whole game: every text and every picture. That’s why its number is so much higher.',
+    changes: [
+      'Your keepsake is in more pictures of the story, wherever a chapter mentions it.',
+      'Some pictures that didn’t match their texts have been drawn again.',
+      'A few parts of the story that contradicted each other now agree, most of them close to the end.',
+      'The tips about your keepsake now also appear if you first open the Character tab after a rewrite.',
+      'A few deeds, quests and paths have new names, because the old ones were wrong or used twice.',
+    ],
+  },
+  {
+    version: '0.24.0',
+    date: '2026-12-27',
     about: 'In this version, your keepsake is in the pictures of the story.',
     changes: [
       'Your keepsake is now in some of the pictures of the story, in the form and the colours that you’ve given it. If you change it, those pictures change too.',

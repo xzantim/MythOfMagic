@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CelebrationService } from './celebration.service';
-import { PictureComponent } from './picture';
+import { Drawing, PictureComponent } from './picture';
 import { PictureId } from './pictures.data';
 
 /** What a celebration is about has a key such as 'level.mining', and these end in something with a picture. */
@@ -14,8 +14,24 @@ const KINDS_WITH_PICTURE = [
   'guild',
   'craft',
 ];
+/** The stick from the first circle, with its black end. */
+const BURNT_STICK: Drawing = {
+  tint: '#a87850',
+  finish: 'wood',
+  parts: [
+    [
+      'tint',
+      'M35 6.500q3.500-1 4.500 2Q32 22 17.500 41.500q-3.500 2.500-5.500-1.500Q25 22 35 6.500z',
+    ],
+    ['dark', 'M27.500 19.900a1.600 1.600 0 1 0 .1 0z'],
+    [
+      'night',
+      'M17 32.500l1.500 2 1.500-1.500 1 2.500 1.700.5-5.200 5.500q-3.500 2.500-5.500-1.500z',
+    ],
+  ],
+};
 /** The pictures for some of the others. */
-const PICTURES: Record<string, PictureId> = {
+const PICTURES: Record<string, PictureId | Drawing> = {
   archaeology: 'shards',
   wayfaring: 'trips',
   crafting: 'tools4',
@@ -30,7 +46,7 @@ const PICTURES: Record<string, PictureId> = {
   spell: 'words',
   dream: 'thirdEye',
   apprentice: 'learning',
-  keepsake: 'staff1',
+  keepsake: BURNT_STICK,
   seeds: 'garden1',
   plant: 'garden1',
   egg: 'worldEgg',
@@ -165,7 +181,7 @@ const PICTURES: Record<string, PictureId> = {
 })
 export class Celebrations {
   protected readonly celebrations = inject(CelebrationService);
-  protected pictureFor(key: string): PictureId | null {
+  protected pictureFor(key: string): PictureId | Drawing | null {
     const [kind, id] = key.split('.');
     return KINDS_WITH_PICTURE.includes(kind) ? (id as PictureId) : (PICTURES[kind] ?? null);
   }

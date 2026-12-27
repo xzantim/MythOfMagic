@@ -1126,7 +1126,8 @@ const LODGE: Guide = {
 const CHARACTER: Guide = {
   id: 'character',
   isHere: (view) => view.activeTab() === 'Character',
-  isKnown: ({ game }) => game.deedState().totals.rewritten > 0,
+  // The keepsake only comes with the first rewrite, so its tips are new to experienced players too.
+  isKnown: () => false,
   groups: [
     {
       isHere: ({ view }) => view.characterArea() === 'you',

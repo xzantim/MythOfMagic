@@ -694,6 +694,8 @@ export const CHAPTER_PAINTINGS: Record<
         rings(168, 134, 82, 1),
         glow('#ffd98a', 168, 122, 90, 0.5, 50),
         put(168, 138, 1.5, maker({ pose: 'kneel', shine: 0.35 })),
+        // The stick that drew the circle.
+        put(204, 148, 1, keepsake(BURNT_STICK, 34, { lean: 74 })),
         line(
           '#fff3d6',
           0.8,
@@ -1122,6 +1124,8 @@ export const CHAPTER_PAINTINGS: Record<
         fade('#8a5b38', '#5b3a25', 'M44 26h96v7H44z'),
         glow('#ff9d3f', 92, 104, 90, 0.95, 60),
         put(92, 113, 0.92, fire()),
+        // The burnt stick is the only thing that's left.
+        put(150, 116, 1, keepsake(BURNT_STICK, 40, { lean: -9 })),
         // The two circles are in the floor already.
         rings(206, 142, 60, 2, '#ffb95c'),
         // Somebody moves up to make room.
@@ -1407,7 +1411,7 @@ export const CHAPTER_PAINTINGS: Record<
       wisp(74, 88, 18),
     ),
 
-  'What the others left': () =>
+  'What the others left': (look = BURNT_STICK) =>
     paint(
       [
         room(258),
@@ -1494,6 +1498,7 @@ export const CHAPTER_PAINTINGS: Record<
           writing(-1, '#6a5136', 14, 86, 7, 3),
           writing(1, '#6a5136', 14, 86, 7, 8),
         ),
+        put(300, 119, 1, keepsake(look, 48, { lean: 7, shine: 0 })),
         // One of them is known to somebody.
         put(268, 150, 1.4, unwriter()),
         line('#141b2a', 5.6, 'M262 102q-10 6-20 6'),
@@ -1909,7 +1914,7 @@ export const CHAPTER_PAINTINGS: Record<
       wisp(96, 40, 14),
     ),
 
-  Mythwood: () =>
+  Mythwood: (look = BURNT_STICK) =>
     paint(
       [
         sky('#14243f', '#b98a5a'),
@@ -2008,6 +2013,7 @@ export const CHAPTER_PAINTINGS: Record<
             dot(250, 104, 1) +
             dot(82, 108, 1.2),
         ),
+        put(188, 143, 1, keepsake(look, 50, { lean: -14, shine: 0 })),
         put(124, 142, 1.35, maker({ pose: 'sit' })),
         put(
           150,
@@ -2564,6 +2570,8 @@ export const CHAPTER_PAINTINGS: Record<
         fade('#a8845a', '#5a4030', 'M84 134H236V160H84z'),
         rings(170, 147, 62, 9),
         fill('#3a281e', oval(164, 147, 3.5, 1.5) + oval(175, 147, 3.5, 1.5)),
+        // Soot, where somebody drew the first circle with a burnt stick.
+        fill('#17110f', 'M178 149.500q5-2 9 .5 3 .5 1 1.500-5 1.500-9 0-3-.5-1-2z', 0.75),
         put(128, 152, 1.25, maker({ pose: 'kneel' })),
         put(214, 154, 1.15, person(LOOKS.firstMaker, { arm: 'M-4-27q-6-2-8-8' })),
         put(204, 116, 0.8, lantern()),

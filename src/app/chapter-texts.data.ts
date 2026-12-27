@@ -203,7 +203,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
     'So you go up the hill together. People from all nine valleys are there, and as you walk past, they lift one hand in a small wave. You wave back to every one of them. For the first time since the ninth circle, you’re not afraid of what might happen up there.',
   ],
   'The night before': [
-    'All nine gifts are standing on the hill. You go round them once more with the list in your hand and check every line. Nothing is missing. In the morning you’ll perform the Waking.',
+    'You’ve brought all nine gifts to the hill. You go round them once more with the list in your hand and check every line. Nothing is missing. In the morning you’ll perform the Waking.',
     'You can hear the breathing under the ground, and there isn’t much time left. It keeps stopping, sometimes for as long as a minute, and whenever it does, every lamp in the valleys goes dim. Each time, you put out your hand and hold them up until it starts again.',
     'Arden has kept a place for you on the wall. You lean {keepsake} between the two of you. It has been warm all day. Nell is asleep against their shoulder, and for once nobody wakes her, because tomorrow she’ll wake up by herself. “Nobody has ever got this far and told us what comes next,” says Arden. “You will come back down, won’t you?”',
     'You say that you’ll be home in time for breakfast. You don’t know if that’s true, and Arden doesn’t ask again. The two of you sit there together and watch the sky, until it begins to get light.',

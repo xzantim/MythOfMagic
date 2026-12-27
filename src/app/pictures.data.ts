@@ -1189,6 +1189,7 @@ const FINISHES: [Finish, Shape[]][] = [
       'birch',
       'driftwood',
       'firstwood',
+      'flamewood',
       'band',
       'plank',
       'staff',
@@ -1421,6 +1422,8 @@ const OWN_SHAPES: Partial<Record<PictureId, LaterShape>> = {
   timber1: 'birch',
   log19: 'driftwood',
   log24: 'firstwood',
+  timber23: 'flamewood',
+  ore21: 'empyrium',
 };
 
 /** Finds the drawing and the colour for an id. */

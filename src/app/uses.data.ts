@@ -17,7 +17,7 @@ const USES: Record<FamilyId, TierNotes> = {
   wood: {
     raw: 'Saw them into planks, refine them into essence or press them into oil. Some research needs them too.',
     second:
-      'You need them for oils and wood runes, to improve staffs, sandals, talismans, bands and crooks, and for some research.',
+      'You need it for oils and wood runes, to improve staffs, sandals, talismans, bands and crooks, and for some research.',
     processed:
       'You need planks for every building, for staffs, tools, sandals, talismans, bands and crooks, to make your timber yard bigger and for some research.',
     essence:

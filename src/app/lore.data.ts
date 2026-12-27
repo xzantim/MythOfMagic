@@ -199,7 +199,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
         title: 'Another letter home',
         lines: [
           'Dear Mam,',
-          'We still haven’t had any rain. That’s eleven weeks now. There’s nothing left in the purple vat but mud. The men have to fetch our water from the cistern, and it used to be ten steps down to the water, and now it’s sixty.',
+          'We still haven’t had any rain. That’s seven months now. There’s nothing left in the purple vat but mud. The men have to fetch our water from the cistern, and it used to be ten steps down to the water, and now it’s sixty.',
           'Nobody dares to say it to Mistress Teasel, but she knows. She goes out every morning and asks the sky very politely for rain, and nothing happens.',
           'Please send me some socks, and a bottle of rain if you have any.',
           'Your Wyn',

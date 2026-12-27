@@ -12,6 +12,19 @@ import type { Effects } from './paths.data';
 export const FORM_IDS = ['staff', 'sickle', 'hammer', 'lantern', 'spade', 'pen'] as const;
 export type FormId = (typeof FORM_IDS)[number];
 
+/** Everything about the keepsake that shows in a picture. */
+export interface KeepsakeLook {
+  /** Null while it's still a burnt stick. */
+  form: FormId | null;
+  steps: number;
+  /** The tiers of the wood and the metal that it looks like. */
+  wood: Tier;
+  metal: Tier;
+  /** The gods whose sign is on it, the oldest first. */
+  signs: SeatId[];
+  isAwake: boolean;
+}
+
 /** One mark for each time that the player has worked on it. Saves hold these ids too. */
 export const MARK_IDS = [
   'perch',

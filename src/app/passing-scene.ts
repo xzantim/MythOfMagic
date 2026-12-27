@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { ScoreLine } from './divinity.data';
 import { ENDING_STYLES } from './ending-styles';
+import { KeepsakeService } from './keepsake.service';
 import { SCORE_DRAWINGS } from './lodge-drawings.data';
 import { passingOn } from './lodge-paintings.data';
 import { PaintingComponent } from './painting';
@@ -125,7 +126,7 @@ export interface PassedBook {
       @if (book(); as book) {
         <div class="inside">
           <div class="stage">
-            <app-painting [of]="painting" />
+            <app-painting [of]="painting()" />
             @for (each of rising(); track each.id) {
               <app-picture
                 class="rising"
@@ -163,7 +164,8 @@ export class PassingScene {
   /** The book, or null while there is nothing to show. */
   readonly book = input.required<PassedBook | null>();
   readonly done = output();
-  protected readonly painting = passingOn();
+  private readonly keepsake = inject(KeepsakeService);
+  protected readonly painting = computed(() => passingOn(this.keepsake.look()));
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   /** How many lines have reached the wheel. */
   private readonly arrived = signal(0);

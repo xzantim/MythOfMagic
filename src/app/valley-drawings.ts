@@ -34,6 +34,7 @@ const DARK_WOOD = '#3f2b1d';
 const STONE = '#77818a';
 const DARK_STONE = '#4a545e';
 const WATER = '#39647f';
+const LANTERN_LIGHT = '#ffe9b0';
 
 /** A pool of light on the ground. NightScene has the gradient. */
 const pool = (x: number, y: number, r: number): Painted => [
@@ -113,6 +114,31 @@ export const RIVER: Painted[] = [
     'M266 105l5 .4-1 1-5-.4zM250 117l7-2-1 1.4-6 1.6zM229 132l6-.6-.6 1.2-6 .6zM222 148l8-.6-1 1.4-8 .6z',
   ],
 ];
+
+/**
+ * Where the tree in the gateway stands: far away on the hill, and how large it is. The young one is
+ * between two towers, and the great one is behind them all.
+ */
+export const YOUNG_TREE: [number, number, number] = [215, 61, 1.1];
+export const GREAT_TREE: [number, number, number] = [141.5, 66, 1.12];
+/** How much more sky the great tree needs. */
+export const GREAT_TREE_SKY = 66;
+
+/** People on the road, with lanterns, who have come to see the great tree and to tell its story. */
+const VISITORS: [number, number, string][] = [
+  [246, 133, '#8a5f6a'],
+  [254, 134, '#5f7a8a'],
+  [73, 133, '#7a6a4a'],
+  [294, 134, '#6a5f8a'],
+  [301, 133, '#5a7a5f'],
+];
+export const visitors = (): Painted[] =>
+  VISITORS.flatMap(([x, y, coat]): Painted[] => [
+    pool(x + 3, y, 9),
+    [coat, `M${x - 2.6} ${y}q.4-8 2.600-8t2.600 8z`],
+    ['#d8b08e', dot(x, y - 9, 1.6)],
+    [LANTERN_LIGHT, dot(x + 3.6, y - 5, 1.2)],
+  ]);
 
 /** Firs at the edge of the meadow, where a wide screen shows more of it. */
 const FIRS = Array.from({ length: 40 }, (_, index) => {

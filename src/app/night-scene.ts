@@ -32,6 +32,8 @@ export interface Scene {
    * stands there brings its own light on the ground.
    */
   front?: number;
+  /** How much more sky there is above the grid. The picture is higher by as much. */
+  above?: number;
   /** Whether the clouds hide the moon. */
   isMoonless?: boolean;
 }
@@ -461,6 +463,14 @@ const FIREFLIES = [
         <path class="stars" opacity="0.55" [attr.d]="stars[0]" />
         <path class="stars" opacity="0.75" [attr.d]="stars[1]" />
         <path class="stars" opacity="0.95" [attr.d]="stars[2]" />
+        @if (above()) {
+          <!-- The same stars once more, in the sky above them. -->
+          <g [attr.transform]="'translate(0 ' + -above() + ')'">
+            <path class="stars" opacity="0.5" [attr.d]="dust" />
+            <path class="stars" opacity="0.65" [attr.d]="stars[0]" />
+            <path class="stars" opacity="0.9" [attr.d]="stars[2]" />
+          </g>
+        }
         @if (!scene().isMoonless) {
           <circle class="old-moon" cx="49.5" cy="18.5" r="11" />
           <path class="moon" d="M46 8a11 11 0 1 0 11 17 12.5 12.5 0 0 1-11-17z" />
@@ -540,7 +550,7 @@ const FIREFLIES = [
       ></span>
     }
   `,
-  host: { '[style.--sky]': 'sky()', '[style.--share]': '(100 + front()) / 100' },
+  host: { '[style.--sky]': 'sky()', '[style.--share]': '(100 + front() + above()) / 100' },
 })
 export class NightScene {
   readonly scene = input.required<Scene>();
@@ -569,7 +579,10 @@ export class NightScene {
   protected readonly near = NEAR;
   protected readonly fireflies = FIREFLIES;
   protected readonly front = computed(() => this.scene().front ?? 0);
-  protected readonly box = computed(() => `0 0 320 ${100 + this.front()}`);
+  protected readonly above = computed(() => this.scene().above ?? 0);
+  protected readonly box = computed(
+    () => `0 ${-this.above()} 320 ${100 + this.front() + this.above()}`,
+  );
   protected readonly pools = computed(() =>
     this.scene().front === undefined ? lightsAt(this.scene().light) : [],
   );

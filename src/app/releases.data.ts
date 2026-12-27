@@ -19,6 +19,15 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-27',
+    about: 'In this version, your keepsake is in the pictures of the story.',
+    changes: [
+      'Your keepsake is now in some of the pictures of the story, in the form and the colours that you’ve given it. If you change it, those pictures change too.',
+      'The last parts of the story have new and better pictures. If you’ve got that far already, you can look at them again.',
+    ],
+  },
+  {
+    version: '0.23.0',
+    date: '2026-12-27',
     about: 'In this version, your keepsake is part of the story.',
     changes: [
       'Your keepsake now appears in the story, under the name and in the form that you’ve given it. Some of your older chapters have changed, and you can read them again on the Story tab.',

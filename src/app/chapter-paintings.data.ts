@@ -1,3 +1,6 @@
+import type { EndingId } from './endings.data';
+import type { KeepsakeLook } from './keepsake.data';
+import { BURNT_STICK, greatTree, keepsake, youngTree } from './keepsake-props';
 import { Light, Painting, Stroke } from './painting';
 import {
   LOOKS,
@@ -240,7 +243,10 @@ const throughDoor = (x: number, view: Strokes[]): Stroke[] =>
     at: `translate(${x - 48} 48) scale(0.3 0.62) ${stroke.at ?? ''}`,
   }));
 
-export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
+export const CHAPTER_PAINTINGS: Record<
+  string,
+  (look?: KeepsakeLook, ending?: EndingId | null) => Painting
+> = {
   'The book in the crate': () =>
     paint(
       [
@@ -2760,7 +2766,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
       wisp(92, 42, 14),
     ),
 
-  'The night before': () =>
+  'The night before': (look = BURNT_STICK) =>
     paint(
       [
         sky('#101a44', '#c98a94'),
@@ -2821,6 +2827,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         ),
         fill('#ffe0d0', 'M186 126H320v1.2H186z', 0.4),
         put(214, 128, 1.4, maker({ pose: 'sit', shine: 0.6 })),
+        put(234, 127, 1, keepsake(look, 48, { lean: 6, shine: 0.45 })),
         put(254, 128, 1.35, person(LOOKS.firstMaker, { sit: true })),
         put(274, 128, 1.25, tilt(-13, person(LOOKS.sister, { sit: true }))),
         line('#5a86b8', 0.8, 'M268 108q2 1 3.5 0', 0),
@@ -2829,7 +2836,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
       wisp(178, 74, 12),
     ),
 
-  'The Waking': () =>
+  'The Waking': (look = BURNT_STICK) =>
     paint(
       [
         sky('#4a78c0', '#ffe0a0'),
@@ -2881,6 +2888,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
         fill('#fff', 'M4 144h88v1.3H4z', 0.6),
         glow('#fff0b8', 74, 116, 80, 0.8),
         put(72, 146, 1.45, maker({ pose: 'sit', shine: 0.8 })),
+        put(47, 145, 1, keepsake(look, 62, { lean: -7, shine: 0.9 })),
         put(104, 151, 1, fade('#7a4f30', '#4a2d1c', 'M-5-11h6v7l5 2v3H-5zM7-9h6v6l5 2v3H7z')),
         put(142, 154, 1.15, person(LOOKS.child, { arm: 'M-4-27q-6-3-8-10' })),
         grass(110, 320, 160, 8, '#2f5a38', 5),
@@ -3152,7 +3160,7 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
       wisp(288, 30, 26),
     ),
 
-  'What everybody knows': () =>
+  'What everybody knows': (look = BURNT_STICK, ending = null) =>
     paint(
       [
         sky('#131c4a', '#d98f7a'),
@@ -3175,7 +3183,9 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
           ];
         }),
         fade('#3c5248', '#101a1e', 'M0 114C60 108 120 116 170 134s90 16 150 26H0z'),
-        put(96, 122, 0.9, tree('#24383a', '#4a6458')).slice(0, 0),
+        // What has become of the keepsake.
+        ending === 'good' ? put(196, 146, 1.7, youngTree(look)) : [],
+        ending === 'utopian' ? put(226, 150, 1.12, greatTree(look)) : [],
         // The bench, warm on one side.
         put(
           84,

@@ -3,12 +3,14 @@ import { DivinityService } from './divinity.service';
 import { tellKeepsake } from './keepsake-story.data';
 import { KeepsakeService } from './keepsake.service';
 import { NAME_PART, WAKING_SCENE, laterScene } from './waking-scene.data';
+import { PaintingComponent } from './painting';
 import { WakingCircles } from './waking-circles';
+import { wakingHill } from './waking-hill.data';
 import { WakingService } from './waking.service';
 
 /** The end of the main story, over the whole screen. The player reads it one part at a time. */
 @Component({
-  imports: [WakingCircles],
+  imports: [PaintingComponent, WakingCircles],
   selector: 'app-waking-scene',
   styles: `
     dialog {
@@ -35,6 +37,10 @@ import { WakingService } from './waking.service';
     }
     app-waking-circles {
       width: min(15rem, 32vh);
+    }
+    app-painting {
+      width: min(20rem, 100%);
+      margin-top: -1rem;
     }
     p {
       margin: 0;
@@ -63,6 +69,7 @@ import { WakingService } from './waking.service';
       @if (waking.sceneOpen()) {
         <div class="inside">
           <app-waking-circles />
+          <app-painting [of]="hill()" />
           <div aria-live="polite">
             @for (text of [part()]; track text) {
               <p>{{ text }}</p>
@@ -92,6 +99,10 @@ export class WakingScene {
   protected readonly isLast = computed(() => this.index() === WAKING_SCENE.length - 1);
 
   /** Before the last part the player says their name, if they wrote one in the last circle. */
+  /** The lamps light up as soon as the word is said, and so does the keepsake. */
+  protected readonly hill = computed(() =>
+    wakingHill(this.keepsake.look(), this.index() > NAME_PART),
+  );
   protected readonly buttonText = computed(() => {
     if (this.isLast()) return 'Good morning';
     if (this.index() === NAME_PART) return this.waking.name().trim() || 'Say it';

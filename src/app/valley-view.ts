@@ -2,6 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import { BuildingLineId, Tier } from './game.data';
 import { DivinityService } from './divinity.service';
 import { GameService } from './game.service';
+import { KeepsakeService } from './keepsake.service';
+import { TREE_LANTERNS, treeInValley } from './keepsake-props';
 import { NightScene, Scene, dot } from './night-scene';
 import { pictureOf } from './pictures.data';
 import { DECORATIONS, DecorationId } from './valley.data';
@@ -9,14 +11,19 @@ import {
   FRONT,
   FRONT_RIVER,
   FRONT_ROW,
+  GREAT_TREE,
+  GREAT_TREE_SKY,
   GROUND,
   MEADOW,
   Place,
   RIVER,
   VALLEY_DRAWINGS,
+  YOUNG_TREE,
   shrine,
+  visitors,
 } from './valley-drawings';
 import { ValleyService } from './valley.service';
+import { WakingService } from './waking.service';
 
 /** The colour of a building's own material at night. The higher the share, the more light is on it. */
 const atNight = (tint: string, share: number): string =>
@@ -103,6 +110,11 @@ const RIDGES: Partial<Record<BuildingLineId, Painted>> = {
 /** The colour of the sky, unless the player has chosen another. */
 const EVENING = '#b0694a';
 
+/** The lanterns in the great tree. */
+const treeLights = TREE_LANTERNS.map(([x, y]) =>
+  dot(GREAT_TREE[0] + x * GREAT_TREE[2], GREAT_TREE[1] + y * GREAT_TREE[2], 1.6),
+).join('');
+
 /** From the back to the front: what comes later is painted over what comes before. */
 const PAINTED: DecorationId[] = [
   'aurora',
@@ -143,6 +155,8 @@ export class ValleyView {
   private readonly game = inject(GameService);
   private readonly valley = inject(ValleyService);
   private readonly divinity = inject(DivinityService);
+  private readonly keepsake = inject(KeepsakeService);
+  private readonly waking = inject(WakingService);
   /** What the player has put there, in the order that it is painted in. */
   private readonly decorations = computed(() => {
     const shown = this.valley.shown();
@@ -179,11 +193,16 @@ export class ValleyView {
     const hasRiver = shown.includes('bridge') || shown.includes('mill');
     const meadow = this.strokesIn('meadow');
     const gods = this.divinity.joined();
+    const ending = this.waking.bestEnding();
+    const isGreat = ending === 'utopian';
+    const look = this.keepsake.look();
     return {
       body: '',
       tints: [
         ...this.strokesIn('behind'),
+        ...(isGreat ? treeInValley(look, true, GREAT_TREE) : []),
         ...tints,
+        ...(ending === 'good' ? treeInValley(look, false, YOUNG_TREE) : []),
         ...(meadow.length || gods.length
           ? [
               ...GROUND,
@@ -194,10 +213,13 @@ export class ValleyView {
             ]
           : []),
         ...gods.flatMap(shrine),
+        ...(isGreat ? visitors() : []),
       ],
       light: this.decorations()
         .map(({ light }) => light ?? '')
+        .concat(isGreat ? treeLights : '')
         .join(''),
+      above: isGreat ? GREAT_TREE_SKY : 0,
       front: gods.length ? FRONT : meadow.length ? MEADOW : 0,
     };
   });

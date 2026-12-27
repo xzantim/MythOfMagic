@@ -1,5 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { DivinityService } from './divinity.service';
+import { KeepsakeService } from './keepsake.service';
+import { WakingService } from './waking.service';
 import { GameService } from './game.service';
 import { StoreCards } from './store-cards';
 import { Switch } from './switch';
@@ -34,6 +36,9 @@ import { BuildingArea, ViewState } from './view-state';
     @if (shrines(); as names) {
       <p class="hint">{{ names }}</p>
     }
+    @if (tree(); as text) {
+      <p class="hint">{{ text }}</p>
+    }
     @if (view.buildingLine() === 'stores') {
       <app-store-cards />
     } @else {
@@ -45,11 +50,21 @@ export class Buildings {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
   private readonly divinity = inject(DivinityService);
+  private readonly keepsake = inject(KeepsakeService);
+  private readonly waking = inject(WakingService);
   /** Whose shrines are at the front of the picture. */
   protected readonly shrines = computed(() => {
     const names = this.divinity.joined().map((seat) => this.divinity.nameOf(seat));
     if (names.length < 2) return names.length ? `The shrine by the road is for ${names[0]}.` : null;
     return `The shrines by the road are for ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.`;
+  });
+  /** What has grown out of the keepsake in the two best endings. */
+  protected readonly tree = computed(() => {
+    if (!this.waking.hasLetGo()) return null;
+    const { called } = this.keepsake;
+    return this.waking.bestEnding() === 'utopian'
+      ? `The great tree on the hill grew out of ${called()}. Visitors from all ten valleys come to see it, and each of them has a story about it.`
+      : `The young tree on the hill grew out of ${called()}. It holds up the world.`;
   });
   // The three dots copy the lines of buildings into a new list, with the stores after them.
   protected readonly areas: { id: BuildingArea; name: string }[] = [

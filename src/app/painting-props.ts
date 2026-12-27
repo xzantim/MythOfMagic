@@ -362,7 +362,7 @@ export function grass(
 }
 
 /** Leaves around a point, each turned its own way. */
-const leaves = (
+export const leaves = (
   colour: string,
   opacity: number,
   count: number,

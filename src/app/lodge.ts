@@ -438,7 +438,7 @@ const KEPT: Row[] = [
     @if (confirming()) {
       <section class="ready" #ready>
         <h2>Pass the book on</h2>
-        <app-painting class="passing" [of]="passing" />
+        <app-painting class="passing" [of]="passing()" />
         <p class="said">
           This goes back further than a rewrite does, to the day you found the book. The Waking is
           at the end again, and you’ll get there faster than last time.
@@ -582,9 +582,12 @@ export class Lodge {
   private readonly ready = viewChild<ElementRef<HTMLElement>>('ready');
   private readonly injector = inject(Injector);
   protected readonly cover = pastBook;
-  protected readonly passing = passingOn();
+  protected readonly passing = computed(() => passingOn(this.keepsake.look()));
   protected readonly painting = computed(() =>
-    lodgePainting(this.waking.hasEnded() ? Infinity : this.divinity.past().length),
+    lodgePainting(
+      this.waking.hasEnded() ? Infinity : this.divinity.past().length,
+      this.keepsake.look(),
+    ),
   );
   protected readonly gods = this.divinity.gods;
   /** The gods on their chairs, with the player among them. */
@@ -597,6 +600,8 @@ export class Lodge {
         front: this.waking.hasEnded() ? CUSHION : [],
         list: best === 'utopian' ? 'gone' : best === 'moderate' ? 'covered' : 'old',
         isClear: this.waking.hasLetGo(),
+        look: this.keepsake.look(),
+        tree: best === 'utopian' ? 'great' : best === 'good' ? 'young' : undefined,
       },
     );
   });

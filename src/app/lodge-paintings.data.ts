@@ -1,5 +1,7 @@
 import type { SeatId } from './divinity.data';
 import { faint, fence, gate, lodge, pusher, smallDream, starless } from './hill-props';
+import type { KeepsakeLook } from './keepsake.data';
+import { BURNT_STICK, greatTree, keepsake, youngTree } from './keepsake-props';
 import { dot } from './night-scene';
 import { Light, Painting } from './painting';
 import {
@@ -122,7 +124,7 @@ function hill(): Painting {
 }
 
 /** The market on the day of the book, and a voice that says to mind the step. */
-function market(): Painting {
+function market(look = BURNT_STICK): Painting {
   return paint(
     [
       sky('#3a4a86', '#f2b98c'),
@@ -156,6 +158,7 @@ function market(): Painting {
       fade('#9a6a46', '#3f2a20', 'M104 122h176v26H104z'),
       fill('#ffe2b0', 'M104 122h176v1.300H104z', 0.55),
       line('#2f1f1a', 0.9, 'M104 131h176M104 140h176M150 123v25M200 123v25M240 123v25', 0.5),
+      put(141, 121, 1, keepsake(look, 42, { lean: 12 })),
       put(128, 122, 0.72, almanacs(), crate()),
       // The book, with the wisp in it.
       put(204, 118, 0.4, openBook()),
@@ -319,7 +322,7 @@ function pushing(): Painting {
  * Flour on the kitchen table, and a light in every window up on the hill. Or the evening that the gods
  * have pulled back, with the player asleep over the table.
  */
-export function kitchen(isAsleep = false): Painting {
+export function kitchen(isAsleep = false, look = BURNT_STICK): Painting {
   return paint(
     [
       room(null, '#6a4632'),
@@ -359,6 +362,8 @@ export function kitchen(isAsleep = false): Painting {
             put(186, 123, 0.5, openBook()),
             line('#3f5fa8', 0.8, 'M160 121q3-2 6 0t6 0M161 124q3-2 5 0t5 0'),
             put(250, 118, 1.7, lantern()),
+            // The keepsake is whole again.
+            put(300, 156, 1, keepsake(look, 86, { lean: 7, shine: 0.7, crack: 'gold' })),
           ]
         : flourAndBook(),
     ],
@@ -382,7 +387,7 @@ const flourAndBook = (): Strokes[] => [
 ];
 
 /** One for each text, in the order of lodge-texts.data.ts. The last one is for every time after that. */
-export const LODGE_PAINTINGS: (() => Painting)[] = [
+export const LODGE_PAINTINGS: ((look?: KeepsakeLook) => Painting)[] = [
   hill,
   market,
   margins,
@@ -390,11 +395,11 @@ export const LODGE_PAINTINGS: (() => Painting)[] = [
   pushing,
   () => kitchen(),
 ];
-export const lodgePainting = (booksPassedOn: number): Painting =>
-  LODGE_PAINTINGS[Math.min(booksPassedOn, LODGE_PAINTINGS.length - 1)]();
+export const lodgePainting = (booksPassedOn: number, look?: KeepsakeLook): Painting =>
+  LODGE_PAINTINGS[Math.min(booksPassedOn, LODGE_PAINTINGS.length - 1)](look);
 
 /** Very early on the morning when you find the book. Somebody has to put it there. */
-export const passingOn = (): Painting =>
+export const passingOn = (look = BURNT_STICK): Painting =>
   paint(
     [
       sky('#22306e', '#f0a67c'),
@@ -406,6 +411,7 @@ export const passingOn = (): Painting =>
       fade('#71627a', '#2c2740', 'M0 118Q160 108 320 118V160H0z'),
       line('#241f36', 0.8, 'M0 130q80-5 160-5t160 5M0 145q80-6 160-6t160 6', 0.5),
       glow('#ffd98a', 182, 128, 90, 0.75, 40),
+      put(219, 139, 1, keepsake(look, 62, { lean: 14 })),
       put(196, 142, 1.2, almanacs(), crate()),
       put(124, 146, 1.55, maker({ arms: 'out', shine: 0.8 })),
       put(161, 109, 1.7, smallBook()),
@@ -584,6 +590,11 @@ export interface Guests {
   list?: 'old' | 'covered' | 'gone';
   /** Whether there are stars again where the dark was. */
   isClear?: boolean;
+  /** What the keepsake looks like, which leans beside the stove unless somebody is using it. */
+  look?: KeepsakeLook;
+  isInUse?: boolean;
+  /** The tree in the gateway, which shows in the window after the two best endings. */
+  tree?: 'young' | 'great';
 }
 
 /** A very long list, and the one that the gods pin over it after the moderate ending. */
@@ -632,7 +643,16 @@ export const CUSHION: Strokes[] = [
 export function lodgeRoom(
   people: number,
   gods: SeatId[],
-  { sitting = [], behind = [], front = [], list = 'old', isClear }: Guests = {},
+  {
+    sitting = [],
+    behind = [],
+    front = [],
+    list = 'old',
+    isClear,
+    look = BURNT_STICK,
+    isInUse,
+    tree,
+  }: Guests = {},
 ): Painting {
   const things = (ids: SeatId[]) => ids.filter((id) => gods.includes(id)).map((id) => PLACES[id]());
   const taken = Math.min(people, CHAIRS.length);
@@ -649,6 +669,8 @@ export function lodgeRoom(
           )
         : starless(182, 34, 17),
       fade('#35504a', '#182626', 'M132 66q28-9 56-3v15h-56z'),
+      tree === 'young' ? put(171, 68, 0.72, youngTree(look)) : [],
+      tree === 'great' ? put(163, 70, 0.33, greatTree(look)) : [],
       line('#2a1f1c', 1.2, `M132 64q28-5 56-3M138 61v7M155 59v7M166 59v7M184 68v-7`),
       line('#2a1a16', 3, 'M132 20h56v58h-56z'),
       line('#2a1a16', 1.6, 'M160 20v58M132 48h56'),
@@ -671,6 +693,7 @@ export function lodgeRoom(
         line('#3a241c', 1.1, 'M-4-9q4-7 8 0'),
         line('#fff', 1.1, 'M12-10q3-4 0-8t2-7', 0.35),
       ),
+      isInUse ? [] : put(306, 124, 1, keepsake(look, 74, { lean: -5 })),
       list === 'gone' ? [] : wallList(list === 'covered'),
       things(BEHIND),
       // A lamp over the table.

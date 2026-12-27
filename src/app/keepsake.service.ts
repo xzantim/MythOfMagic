@@ -4,6 +4,7 @@ import type { Tier } from './game.data';
 import {
   FORM_IDS,
   FormId,
+  KeepsakeLook,
   MARKS_TO_CHOOSE,
   MARK_IDS,
   MOST_STEPS,
@@ -82,6 +83,16 @@ export class KeepsakeService {
   has(id: MarkId): boolean {
     return this.marks().includes(id);
   }
+
+  /** What it looks like in the paintings. */
+  readonly look = computed<KeepsakeLook>(() => ({
+    form: this.form(),
+    steps: this.steps(),
+    wood: this.wood(),
+    metal: this.metal(),
+    signs: this.signs(),
+    isAwake: this.isAwake(),
+  }));
 
   /** What to call it in the middle of a sentence. */
   readonly called = computed(() => this.name() || 'your keepsake');

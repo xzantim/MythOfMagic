@@ -50,11 +50,15 @@ export class LastEnding {
   private readonly view = inject(ViewState);
   private readonly parts = computed(() => {
     const gods = this.divinity.gods();
-    return LAST_ENDINGS[this.waking.ending()]({
+    const night = {
       people: gods.length + (this.divinity.isFull() ? 0 : 1),
       gods: gods.map(({ seat }) => seat),
       name: gods.find(({ name }) => name)?.name ?? '',
-    }).map((part) => ({ ...part, text: tellKeepsake(part.text, this.keepsake) }));
+    };
+    return LAST_ENDINGS[this.waking.ending()](night, this.keepsake.look()).map((part) => ({
+      ...part,
+      text: tellKeepsake(part.text, this.keepsake),
+    }));
   });
   protected readonly part = computed(() => this.parts()[this.index()]);
   protected readonly isLast = computed(() => this.index() === this.parts().length - 1);

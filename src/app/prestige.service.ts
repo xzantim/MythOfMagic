@@ -8,7 +8,7 @@ import { DEEDS, Deed } from './deeds.data';
 import { BookService } from './book.service';
 import { EggService } from './egg.service';
 import { GardenService } from './garden.service';
-import { BORROWED_RANK, LONG_NIGHTS, MARKED_PAGES } from './divinity.data';
+import { MARKED_PAGES } from './divinity.data';
 import { DivinityService } from './divinity.service';
 import { DreamService } from './dream.service';
 import { FamiliarService } from './familiar.service';
@@ -135,6 +135,7 @@ export interface PrestigeData {
   pacts: SchoolId[];
   candles: number;
   ritualSeconds: Record<RitualId, number>;
+  sharedCandle: RitualId | null;
   pairsFound: string[];
   deedsDone: string[];
   deedsSeen: number;
@@ -257,6 +258,8 @@ export class PrestigeService {
   });
   /** How much longer each ritual lasts. */
   readonly ritualSeconds = signal(START_RITUALS);
+  /** The ritual whose candle is enough for another one too, if that hasn't been used yet. */
+  readonly sharedCandle = signal<RitualId | null>(null);
   /**
    * The rituals that are on, as one text. The seconds change ten times a second, but this text stays
    * the same, so Angular doesn't work out everything that depends on it each time.
@@ -500,10 +503,9 @@ export class PrestigeService {
 
   readonly glyphs = computed(() => {
     const ranks = this.boosts();
-    const borrowed = this.divinity.has('bones') ? BORROWED_RANK : 0;
     let spent = 0;
     for (const { id } of BOOSTS) {
-      for (let rank = borrowed; rank < ranks[id]; rank++) spent += boostCost(rank);
+      for (let rank = 0; rank < ranks[id]; rank++) spent += boostCost(rank);
     }
     // What the valley cost in an earlier book was paid for there.
     return this.glyphsEarned() - spent - (this.valley.spent() - this.divinity.start().valley);
@@ -614,6 +616,7 @@ export class PrestigeService {
       pacts: [],
       candles: FIRST_CANDLES,
       ritualSeconds: START_RITUALS,
+      sharedCandle: null,
       runSeconds: 0,
       knowsRunStart: true,
       splits: {},
@@ -621,15 +624,16 @@ export class PrestigeService {
     });
   }
 
-  /** Lifts the boosts to where the god of Bones holds them. */
-  liftBoosts(): void {
-    if (this.divinity.has('bones')) {
-      this.boosts.update((ranks) => ({
-        insight: Math.max(ranks.insight, BORROWED_RANK),
-        resonance: Math.max(ranks.resonance, BORROWED_RANK),
-        haste: Math.max(ranks.haste, BORROWED_RANK),
-        bounty: Math.max(ranks.bounty, BORROWED_RANK),
-      }));
+  /**
+   * For a short time, the god of Bones gave the first ranks of every boost. A save from then can have
+   * more ranks than the player's glyphs pay for, so this takes the dearest ones off again.
+   */
+  settleBoosts(): void {
+    while (this.divinity.has('bones') && this.glyphs() < 0) {
+      const ranks = this.boosts();
+      const { id } = BOOSTS.reduce((most, each) => (ranks[each.id] > ranks[most.id] ? each : most));
+      if (ranks[id] === 0) return;
+      this.boosts.set({ ...ranks, [id]: ranks[id] - 1 });
     }
   }
 
@@ -799,8 +803,14 @@ export class PrestigeService {
   /** Whether the player knows the rituals. A scene in the first telling brings them. */
   readonly hasRituals = computed(() => this.rewrites() > 0 || this.interludes.has('candles'));
 
-  canPerform(): boolean {
-    return this.hasRituals() && this.candles() >= 1;
+  /** Whether the candle that lit another ritual is enough for this one too, with the god of Sleep. */
+  isShared(id: RitualId): boolean {
+    const lit = this.sharedCandle();
+    return this.divinity.has('sleep') && lit !== null && lit !== id;
+  }
+
+  canPerform(id: RitualId): boolean {
+    return this.hasRituals() && (this.candles() >= 1 || this.isShared(id));
   }
 
   /** How long one candle makes a ritual last. */
@@ -808,8 +818,7 @@ export class PrestigeService {
     () =>
       RITUAL_SECONDS *
       (this.perks.has('slowWax') ? WAX_FACTOR : 1) *
-      (this.maker() === 'weaver' ? WEAVER_RITUALS : 1) *
-      (this.divinity.has('sleep') ? LONG_NIGHTS : 1),
+      (this.maker() === 'weaver' ? WEAVER_RITUALS : 1),
   );
 
   burnCandle(): void {
@@ -817,10 +826,18 @@ export class PrestigeService {
     this.feedback.usedUp('1 candle');
   }
 
-  /** Burns a candle to start a ritual, or to make it last longer. */
+  /**
+   * Burns a candle to start a ritual, or to make it last longer. With the god of Sleep, a different
+   * ritual after it needs no candle.
+   */
   perform({ id }: Ritual): void {
-    if (!this.canPerform()) return;
-    this.burnCandle();
+    if (!this.canPerform(id)) return;
+    if (this.isShared(id)) {
+      this.sharedCandle.set(null);
+    } else {
+      this.burnCandle();
+      this.sharedCandle.set(this.divinity.has('sleep') ? id : null);
+    }
     const seconds = this.ritualLength();
     const more = this.divinity.hasGift('wicks') ? WICK_SECONDS : 0;
     this.ritualSeconds.update((rituals) => {
@@ -944,6 +961,7 @@ export class PrestigeService {
       pacts: this.pacts(),
       candles: this.candles(),
       ritualSeconds: this.ritualSeconds(),
+      sharedCandle: this.sharedCandle(),
       pairsFound: this.pairsFound(),
       deedsDone: this.deedsDone(),
       deedsSeen: this.deedsSeen(),
@@ -989,6 +1007,7 @@ export class PrestigeService {
     const rituals = { ...START_RITUALS };
     for (const { id } of RITUALS) rituals[id] = readSeconds(saved?.ritualSeconds?.[id]);
     this.ritualSeconds.set(rituals);
+    this.sharedCandle.set(RITUALS.find(({ id }) => id === saved?.sharedCandle)?.id ?? null);
     this.pairsFound.set(readIds(RITUAL_PAIRS, saved?.pairsFound));
     this.deedsDone.set(readIds(DEEDS, saved?.deedsDone));
     // Older saves didn't keep this, so there it counts every deed as seen.

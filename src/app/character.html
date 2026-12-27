@@ -80,7 +80,10 @@
           @if (game.wordOn(item); as written) {
             <span class="enchantment">
               “{{ written.word.name }}”:
-              @for (bonus of game.wordBonuses(written.word, written.tier); track bonus.id) {
+              @for (
+                bonus of game.wordBonuses(written.word, written.tier, written.fourth);
+                track bonus.id
+              ) {
                 {{ percent(bonus.amount) }} {{ bonusNames[bonus.id] }}{{ $last ? '' : ', ' }}
               }
             </span>

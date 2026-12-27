@@ -19,6 +19,15 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-27',
+    about: 'This version also changes what comes after the Waking.',
+    changes: [
+      'If you’ve performed the Waking and chosen something on the Story tab, some of the things there do more than before, or something different. Have another look at the cards.',
+      'What you had chosen before still counts, and gives you the new version.',
+    ],
+  },
+  {
+    version: '0.15.0',
+    date: '2026-12-27',
     about:
       'This version changes what comes after the Waking. If you haven’t got that far yet, we’d rather not tell you about it here.',
     changes: [

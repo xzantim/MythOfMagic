@@ -114,7 +114,7 @@
         <h3>What you lose</h3>
         <ul>
           <li>Mana and materials</li>
-          <li>Magic, buildings and stores</li>
+          <li>{{ divinity.has('bones') ? 'Magic' : 'Magic, buildings and stores' }}</li>
           <li>Skill levels, except the ones on the other list</li>
           <li>Research</li>
           <li>Items, enchantments and words</li>
@@ -140,6 +140,9 @@
           <li>Your Crafting level, but not what you’ve made</li>
           <li>Deeds, mastery, wisdom, familiars and Wayfaring</li>
           <li>Your titles, and the bonuses from every guild</li>
+          @if (divinity.has('bones')) {
+            <li>Your buildings and stores</li>
+          }
           <li>Your spells</li>
           <li>The bad dreams you’ve seen off</li>
           <li>Your quests, and the thanks from the valleys</li>

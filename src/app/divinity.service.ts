@@ -4,13 +4,17 @@ import {
   FIRST_START,
   FULL_SCORE,
   GIFTS_PER_SEAL,
+  GOOD_WEATHER,
   SEAT_EFFECTS,
   SEAT_IDS,
   STRENGTH_NEEDED,
   SeatId,
+  WEATHER_SKILLS,
+  WeatherSkill,
   pantheonEffects,
   strengthFrom,
 } from './divinity.data';
+import { SkillId } from './game.data';
 import { Effects } from './paths.data';
 import { GIFTS_TO_CHOOSE, SEAL_GIFT_IDS, SealGiftId, WIDER_TABLE } from './seal-gifts.data';
 
@@ -40,6 +44,7 @@ export interface DivinityData {
   gifts: SealGiftId[];
   offer: SealGiftId[];
   lampsLit: boolean;
+  weather: WeatherSkill;
 }
 
 /** What older saves have here too. */
@@ -72,6 +77,8 @@ export class DivinityService {
   readonly offer = signal<SealGiftId[]>([]);
   /** Whether the player had lit all the lamps in this book, when that still opened the tenth circle. */
   readonly lampsLit = signal(false);
+  /** The skill that the weather suits, which only counts with the god of Weather. */
+  readonly weather = signal<WeatherSkill>('foraging');
 
   /** Whether the player is in their second book, or a later one. */
   readonly isLater = computed(() => this.past().length > 0);
@@ -109,6 +116,11 @@ export class DivinityService {
   /** Whether there is a god on this seat, so that the change that they bring works. */
   has(seat: SeatId): boolean {
     return this.past().some((book) => book.seat === seat);
+  }
+
+  /** What the weather multiplies the materials and the XP of a skill by. */
+  weatherFor(skill: SkillId): number {
+    return this.has('weather') && this.weather() === skill ? GOOD_WEATHER : 1;
   }
 
   canTake(seat: SeatId): boolean {
@@ -197,6 +209,7 @@ export class DivinityService {
       gifts: this.gifts(),
       offer: this.offer(),
       lampsLit: this.lampsLit(),
+      weather: this.weather(),
     };
   }
 
@@ -217,6 +230,7 @@ export class DivinityService {
     this.lampsLit.set(
       saved?.lampsLit === true || readCount(saved?.lodge?.lamps, OLD_LAMPS) === OLD_LAMPS,
     );
+    this.weather.set(WEATHER_SKILLS.find((id) => id === saved?.weather) ?? 'foraging');
     const start = saved?.start;
     this.start.set({
       mana: readAmount(start?.mana),

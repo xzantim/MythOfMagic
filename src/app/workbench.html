@@ -211,6 +211,45 @@
         This item can take runes up to tier {{ item.tier }}, but you can only carve tier {{ tier }}.
       </p>
     }
+    @if (current && divinity.has('names')) {
+      <h3>A fourth rune for “{{ current.word.name }}”</h3>
+      <p class="hint">
+        @if (current.fourth) {
+          You can swap the fourth rune for another kind. Writing another word takes it off.
+        } @else {
+          Choose the kind of rune. Writing another word takes it off again.
+        }
+      </p>
+      <div class="cards">
+        @for (rune of fourthRunes; track rune.id) {
+          <button
+            type="button"
+            class="card"
+            [class.active]="current.fourth === rune.id"
+            [disabled]="!game.canAddFourth(item, rune.id)"
+            (click)="game.addFourth(item, rune.id)"
+          >
+            <span class="card-top">
+              <app-picture class="well" [of]="rune.bonus.id" />
+              <span class="card-name">{{ rune.name }}</span>
+            </span>
+            <span class="gives">
+              <span class="caption">You get</span>
+              <span
+                >+{{ rune.bonus.amount * current.tier * strength() | percent: '1.0-1' }}
+                {{ bonusNames[rune.bonus.id] }}</span
+              >
+            </span>
+            @if (current.fourth === rune.id) {
+              <span>Already on this item</span>
+            } @else {
+              <app-cost [cost]="fourthCost(rune.id, current.tier)" />
+            }
+          </button>
+        }
+      </div>
+      <h3>Words</h3>
+    }
     <div class="cards">
       @for (word of game.words; track word.id) {
         @let isSame = current?.word === word;

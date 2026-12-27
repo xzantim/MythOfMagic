@@ -91,16 +91,17 @@ export const BOOST_PER_GOD = 1.3;
 
 /** How many times as many folios and footnotes a rewrite gives with the god of Names. */
 export const MARKED_PAGES = 2;
-/** The rank that the god of Bones lifts every boost to. */
-export const BORROWED_RANK = 3;
 /** How much more every store holds with the god of the Hearth. */
 export const DEEP_SHELVES = 3;
 /** How much faster trips and leads are with the god of Doors. */
 export const SHORT_CUTS = 2;
-/** How much more the player gathers with the god of Weather. */
+/** The most that buildings add to the speed of tasks with the god of Bones: 1% for every 10 of them. */
+export const STRONG_WALLS = 0.25;
+/** How many times as many materials, and as much XP, a skill gives in the weather that suits it. */
 export const GOOD_WEATHER = 2;
-/** How much longer rituals last with the god of Sleep. */
-export const LONG_NIGHTS = 2;
+/** The skills that a kind of weather suits. With the god of Weather, the player picks one. */
+export const WEATHER_SKILLS = ['foraging', 'woodcutting', 'mining'] as const;
+export type WeatherSkill = (typeof WEATHER_SKILLS)[number];
 /** How many gifts each seal has with the god of the Name. */
 export const GIFTS_PER_SEAL = 2;
 /** What the god of Shadow adds to the speed of every side task, where 1 is the speed of the active one. */
@@ -126,9 +127,8 @@ export function pantheonEffects(gods: number): Partial<Effects> {
   };
 }
 
-/** The change that a god brings, for the two that work through these. The others are where the game uses them. */
+/** The change that a god brings, for the one that works through these. The others are where the game uses them. */
 export const SEAT_EFFECTS: Partial<Record<SeatId, Partial<Effects>>> = {
-  weather: { gathering: GOOD_WEATHER },
   doors: { trips: SHORT_CUTS, leads: SHORT_CUTS },
 };
 

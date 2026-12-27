@@ -107,11 +107,42 @@ const gateScene = (people: number): Painting =>
     { x: 134, y: 86, size: 12 },
   );
 
+/** What has grown out of the keepsake by the morning: a sapling, with a light in its leaves. */
+const youngTree = (): Strokes[] => [
+  glow('#ffe2a0', 0, -24, 24, 0.55),
+  line('#5a4030', 1.8, 'M0 0C-1-8 1-14 0-24M0-12l-6-7M0-15l6-7'),
+  line('#1c1512', 2.2, 'M0 0v-4'),
+  fill('#4f8a5c', oval(0, -28, 8, 6) + oval(-7, -21, 5, 4) + oval(7, -23, 5.5, 4.5)),
+  fill('#8fc77a', oval(-2, -30, 5, 3) + oval(6, -25, 3, 2) + oval(-8, -22, 2.5, 1.8), 0.8),
+];
+
+/** The same tree as the greatest mythwood there is. It has lights in its branches. */
+const greatTree = (): Strokes[] => [
+  glow('#ffe2a0', 0, -74, 78, 0.5, 52),
+  fade(
+    '#8a6446',
+    '#3a2820',
+    'M-13 2C-7-6-6-20-6-34L-30-60l3-3L-3-46 0-78h4L5-46 30-66l3 3L8-34C8-20 8-6 15 2 6-1-4-1-13 2z',
+  ),
+  line('#c99a6a', 0.6, 'M-2-4C-1-18 0-30 0-44M3-3C3-16 4-28 3-40', 0.6),
+  fill('#2f6248', oval(-34, -66, 27, 16) + oval(34, -70, 28, 17) + oval(0, -88, 38, 21)),
+  fill('#4f8f60', oval(-36, -71, 21, 10) + oval(33, -76, 22, 11) + oval(-2, -95, 30, 13)),
+  fill('#93cc80', oval(-41, -75, 11, 4) + oval(28, -81, 12, 4) + oval(-9, -101, 16, 5), 0.6),
+  [
+    [-44, -58],
+    [-22, -62],
+    [-6, -76],
+    [16, -72],
+    [30, -60],
+    [50, -66],
+  ].map(([x, y]) => [glow('#ffd98a', x, y, 8, 0.9), fill('#ffeec0', oval(x, y, 1.3, 1.6))]),
+];
+
 /**
  * Early in the morning, past the ninth valley. Later that morning the player sits in the grass without
  * boots, and Linnet has the book.
  */
-const morning = (hasValley: boolean, isLater = false): Painting =>
+const morning = (isBest: boolean, isLater = false): Painting =>
   paint(
     [
       sky('#1c2a63', '#f0b18a'),
@@ -123,7 +154,7 @@ const morning = (hasValley: boolean, isLater = false): Painting =>
       hills(104, 9, 5, '#4c6478', '#3a5268'),
       fade('#5f8a72', '#2f5248', 'M0 112C70 100 120 126 190 122s90-16 130-10V160H0z'),
       // The tenth valley, with a river, and smoke from every chimney.
-      hasValley
+      isBest
         ? [
             line('#cfe0ee', 2.6, 'M204 122c-14 7 20 10 4 18s-30 8-26 20', 0.8),
             [
@@ -138,7 +169,7 @@ const morning = (hasValley: boolean, isLater = false): Painting =>
             ]),
           ]
         : [],
-      hasValley ? [] : firs(214, 318, 124, 13, '#2c4c4a', 6),
+      isBest ? [] : firs(214, 318, 124, 13, '#2c4c4a', 6),
       grass(120, 320, 160, 7, '#2c4a40', 3),
       // The hill with the lodge, and the open gate.
       fade('#34503f', '#101c1b', 'M0 108C40 100 90 112 124 140l14 20H0z'),
@@ -148,6 +179,8 @@ const morning = (hasValley: boolean, isLater = false): Painting =>
       line('#6b4e36', 1.8, 'M98 130l22 8M98 144l22 8M98 144l22-6M120 156v-22'),
       put(98, 124, 0.8, lantern()),
       put(70, 110, 0.8, lantern()),
+      // What the player planted between the two posts of the gate.
+      isBest ? put(109, 150, 0.95, greatTree()) : put(110, 152, 1.6, youngTree()),
       isLater
         ? [
             put(60, 153, 1.25, maker({ pose: 'sit', shine: 0.7 })),
@@ -292,6 +325,7 @@ const FEAST_PAINTING: Painting = paint(
     hills(92, 12, 2, '#5f5f92', '#6a6496'),
     mist(98, '#ffe2c4', 0.35),
     put(56, 100, 0.95, lodge()),
+    put(116, 116, 1.05, greatTree()),
     fade('#4f7a5a', '#1c3430', 'M0 100C60 92 160 108 320 122V160H0z'),
     // The table in the back, and the one in the front.
     [LOOKS.farmer, LOOKS.weaver, LOOKS.smith, LOOKS.boy].map((look, n) =>
@@ -352,7 +386,7 @@ export interface EndingPart {
 const disaster = (): EndingPart[] => {
   return [
     {
-      text: 'You can’t hold it. You feel that as soon as the circle closes. For a moment there’s a line of light all the way round the hill, and then it breaks, right beside the gate.',
+      text: 'You can’t hold it. You feel that as soon as the circle closes. For a moment there’s a line of light all the way round the hill, and then it breaks, right beside the gate. {Keepsake} splits in your hands, from the burnt end to the top.',
       painting: BROKEN_PAINTING,
     },
     {
@@ -376,7 +410,11 @@ const disaster = (): EndingPart[] => {
       painting: BURIED_PAINTING,
     },
     {
-      text: 'You wake up with your head on the kitchen table. It’s the evening before. The lamp is burning and there’s a light in the lodge. In the margin of your book there’s a new note, in your own handwriting. “Not yet,” it says. “And not without us.”',
+      text: 'You wake up with your head on the kitchen table. It’s the evening before. The lamp is burning and there’s a light in the lodge. {Keepsake} is leaning beside the stove. It’s whole again, but there’s a thin gold line where the crack was.',
+      painting: kitchen(true),
+    },
+    {
+      text: 'In the margin of your book there’s a new note, in your own handwriting. “Not yet,” it says. “And not without us.”',
       painting: kitchen(true),
     },
   ];
@@ -431,18 +469,26 @@ const moderate = (night: LastNight): EndingPart[] => {
       painting: room,
     },
     {
-      text: 'So you write a list and pin it to the wall, over the old one. Every night another one of you will sit up with it. It’ll be a long watch, and there may never be a last night. But nobody will have to do it alone.',
+      text: 'So you write a list and pin it to the wall, over the old one. Every night another one of you will sit up with it. It’ll be a long watch, and there may never be a last night. But nobody will have to do it alone, and whoever’s turn it is will hold {keepsake}. The dream likes the light of it.',
       painting: later,
     },
     {
-      text: 'The first turn is yours. You put the kettle on, sit down beside the stove and tell the dream a story, about a maker who drew a circle on the kitchen table. “And what happened then?” it asks. “Then somebody came,” you say.',
+      text: 'The first turn is yours. You put the kettle on, sit down beside the stove with {keepsake} across your knees, and tell the dream a story, about a maker who drew a circle on the floor with a burnt stick. “And what happened then?” it asks. “Then somebody came,” you say.',
       painting: later,
     },
   ];
 };
 
-/** The morning after, which the two best endings share. */
-const letGo = (painting: Painting): EndingPart[] => [
+/** The keepsake takes the place of the gods in the two best endings, which share this and the morning after. */
+const letGo = (night: LastNight, painting: Painting): EndingPart[] => [
+  {
+    text: 'Late in the evening you take {keepsake} down to the gate. The dream needs to come and go, so the gate has to stay open. But then something else has to hold up the world. You think of the first lines of the Myth: what the maker made stayed made. You’ve worked on this one thing in every book, and there’s something of all of you in it.',
+    painting: hall(night, [...BY_THE_STOVE, ...OLD_MAKER]),
+  },
+  {
+    text: 'You push the burnt end into the ground, right in the middle of the gateway, and hold it until it stands up by itself. Then you go back in, because somebody has cut the bread.',
+    painting: hall(night, [...BY_THE_STOVE, ...OLD_MAKER]),
+  },
   {
     text: 'In the morning the two of them are asleep side by side on the doorstep. The empty patch of sky outside the gate is full of stars, and they’re only just fading.',
     painting,
@@ -451,13 +497,17 @@ const letGo = (painting: Painting): EndingPart[] => [
     text: 'It takes you a while to notice what’s different. Your shoulders don’t hurt. All of you fell asleep at the table in the night, and you let go of the world, every one of you. It has stayed exactly where it was.',
     painting,
   },
+  {
+    text: 'You go down to the gate to see why. {Keepsake} has taken root. There are green leaves on it, and when you put your hand on the wood you can feel how far down it goes, below the ninth valley and the first workshop. It’s holding up everything. It won’t get tired as a god does, so no world has to fall asleep again. The cycle is over.',
+    painting,
+  },
 ];
 
 const good = (night: LastNight): EndingPart[] => {
   const painting = morning(false);
   return [
     ...openGate(night),
-    ...letGo(painting),
+    ...letGo(night, painting),
     {
       text: 'The two pages in the middle of your book are blank. Nobody will have to find it at the bottom of a crate again, and nobody will have to be the next god. People can get on with their own lives now, and so can you.',
       painting,
@@ -473,9 +523,13 @@ const utopian = (night: LastNight): EndingPart[] => {
   const painting = morning(true);
   return [
     ...openGate(night),
-    ...letGo(painting),
+    ...letGo(night, morning(false)),
     {
-      text: 'And under those stars there’s a tenth valley that wasn’t there yesterday. It has a river running through it. There are houses along the river, hundreds of them, in every style that you’ve ever dug up, and smoke is rising from all the chimneys.',
+      text: 'It doesn’t stop growing, either. By the time the sun is up, it’s a mythwood tree, and the greatest one there has ever been. The lodge would fit under its lowest branch. Mythwood grows when people tell the Myth, and they’ve told it in every world there was. All of that is in this tree now, and it’s giving it back to the valleys.',
+      painting,
+    },
+    {
+      text: 'You look out from under the branches, and there’s a tenth valley that wasn’t there yesterday. It has a river running through it. There are houses along the river, hundreds of them, in every style that you’ve ever dug up, and smoke is rising from all the chimneys.',
       painting,
     },
     {
@@ -483,11 +537,19 @@ const utopian = (night: LastNight): EndingPart[] => {
       painting,
     },
     {
-      text: 'Everybody is there, from every world that ever fell asleep. They’ve lost everything, they think, and then you start to bring out the boxes. You’ve looked after it all for them: their pots and their combs, their stories, their recipes and their seeds. You’ve even kept the notes that they left for each other.',
+      text: 'Everybody is there, from every world that ever fell asleep. They’ve lost everything, they think, and then you start to bring out the boxes. You’ve looked after it all for them: their pots and their combs, their stories, their recipes and their seeds. You’ve even kept the notes that they left for each other. Somebody plants the first of the seeds under the great tree, and it comes up while you’re watching.',
       painting: FEAST_PAINTING,
     },
     {
       text: 'By the evening there are tables all the way down the hill. There still aren’t enough chairs, so people sit on the grass. The First Dream goes from one table to the next, and at every one of them somebody moves up a little to make room.',
+      painting: FEAST_PAINTING,
+    },
+    {
+      text: 'One twig on the tree has a knot in it that you know very well. You break it off and burn the end of it on the stove. The lodge can send things back to an earlier day, as it does with your book. So you send the stick back as far as you can, to a dark room before the first morning, where somebody is all alone and has nothing to draw with.',
+      painting: FEAST_PAINTING,
+    },
+    {
+      text: 'When you sit down again, the old maker is looking at your hands, which are black with soot. “There was a stick on the floor,” they say slowly. “When I woke up from that dream. I drew the first circle with it, and I never knew where it had come from.” They start to laugh. “So it was you. I thought that nobody would ever come, and somebody had already been.”',
       painting: FEAST_PAINTING,
     },
     {

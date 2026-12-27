@@ -16,6 +16,13 @@ import {
   stepCost,
 } from './keepsake.data';
 import { KeepsakeService } from './keepsake.service';
+import { CHAPTER_TEXTS } from './chapter-texts.data';
+import { ENDING_IDS, EndingId } from './endings.data';
+import { KEEPSAKE_AFTER, tellKeepsake, withLegend } from './keepsake-story.data';
+import { LAST_ENDINGS } from './last-ending.data';
+import { TIMES } from './lodge-texts.data';
+import { CHAPTERS } from './story.data';
+import { laterScene } from './waking-scene.data';
 import { SIGNS, awakeNote } from './keepsake-signs.data';
 import { FORMS, MARKS, STEP_NOTES } from './keepsake-texts.data';
 import { SEALS } from './prestige.data';
@@ -306,6 +313,50 @@ describe('The keepsake', () => {
     delete data.keepsake.signs;
     game.restore(JSON.stringify(data));
     expect(keepsake.signs()).toEqual(['sleep', 'doors', 'name']);
+  });
+
+  it('should be in the story under its own name and form', () => {
+    const tell = (text: string) => tellKeepsake(text, keepsake);
+    expect(tell('{Keepsake} is {legend}')).toBe('The burnt stick is a burnt stick');
+    keepsake.steps.set(2);
+    keepsake.form.set('staff');
+    expect(tell('{Keepsake} is {legend}')).toBe(
+      'Your keepsake is a staff that was a burnt stick at first',
+    );
+    keepsake.rename('old Faithful');
+    expect(tell('{Keepsake}, {keepsake}, {legend}')).toBe(
+      'Old Faithful, old Faithful, a staff called old Faithful',
+    );
+    expect(tell('{guesses}')).toBe('a hammer, and others say a lantern');
+
+    const night = { people: 7, gods: SEAT_IDS.slice(0, 6), name: '' };
+    const all = [
+      ...ENDING_IDS.flatMap((id) => LAST_ENDINGS[id](night).map(({ text }) => text)),
+      ...ENDING_IDS.flatMap((id) =>
+        CHAPTERS.flatMap(({ title }) => withLegend(title, CHAPTER_TEXTS[title], id)),
+      ),
+      ...laterScene('Wren'),
+      ...TIMES.flatMap(({ text }) => text),
+    ];
+    expect(all.filter((text) => text.includes('{')).length).toBeGreaterThan(20);
+    for (const text of all) expect(tell(text)).not.toMatch(/[{}]|undefined/);
+  });
+
+  it('should become part of the world in the better endings', () => {
+    const night = { people: 9, gods: [...SEAT_IDS], name: '' };
+    const words = (id: EndingId) =>
+      LAST_ENDINGS[id](night)
+        .map(({ text }) => text)
+        .join(' ');
+    expect(words('moderate')).toContain('will hold {keepsake}');
+    expect(words('good')).toContain('The cycle is over');
+    expect(words('utopian')).toContain('The cycle is over');
+    expect(words('utopian')).toContain('So it was you');
+    for (const id of ['moderate', 'good', 'utopian'] as const) {
+      expect(withLegend('What everybody knows', ['a', 'b'], id)).toHaveLength(3);
+      expect(KEEPSAKE_AFTER[id]).toBeTruthy();
+    }
+    expect(withLegend('What everybody knows', ['a', 'b'], null)).toHaveLength(2);
   });
 
   it('should have a screen after the first rewrite, and not before', async () => {

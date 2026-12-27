@@ -5,7 +5,10 @@ import { DivinityService } from './divinity.service';
 import { GOD_TEXTS } from './god-texts.data';
 import { INTERLUDE_TEXTS } from './interlude-texts.data';
 import type { InterludeId } from './interludes.data';
+import { tellKeepsake, withLegend } from './keepsake-story.data';
+import { KeepsakeService } from './keepsake.service';
 import { CHAPTERS } from './story.data';
+import { WakingService } from './waking.service';
 
 /** The words of a chapter, of a scene between two, or of a page by one of the gods. The Story tab loads this component inside @defer. */
 @Component({
@@ -40,12 +43,18 @@ export class PageText {
   /** Which god wrote it, if one did. */
   readonly seat = input<SeatId>();
   private readonly divinity = inject(DivinityService);
+  private readonly keepsake = inject(KeepsakeService);
+  private readonly waking = inject(WakingService);
   protected readonly text = computed(() => {
     const seat = this.seat();
     if (seat) return GOD_TEXTS[seat].page.map((paragraph) => this.divinity.tell(paragraph));
 
     const interlude = this.interlude();
-    return interlude ? INTERLUDE_TEXTS[interlude] : CHAPTER_TEXTS[this.of()];
+    if (interlude) return INTERLUDE_TEXTS[interlude];
+    const title = this.of();
+    return withLegend(title, CHAPTER_TEXTS[title], this.waking.bestEnding()).map((paragraph) =>
+      tellKeepsake(paragraph, this.keepsake),
+    );
   });
   /** The note in the chapter about a circle, once there is a god on the seat of the same name. */
   protected readonly margin = computed(() => {

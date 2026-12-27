@@ -75,6 +75,7 @@ import { WakingService } from './waking.service';
       } @else if (isStrong()) {
         <p>Together you’re strong enough, and now you can see what the circle is for.</p>
         <p class="quote">“{{ circle.page }}”</p>
+        <p>You’ll draw it with the burnt end of your keepsake, just as you drew the first one.</p>
       } @else if (canRead()) {
         <p>
           There’s one more circle outside the nine, and every god in the lodge has hung a lantern on

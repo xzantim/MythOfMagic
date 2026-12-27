@@ -21,9 +21,11 @@ import {
 } from './divinity.data';
 import { DivinityService, PastBook } from './divinity.service';
 import { GameService } from './game.service';
+import { TREE_IN_THE_GATEWAY, tellKeepsake } from './keepsake-story.data';
+import { KeepsakeService } from './keepsake.service';
 import { DIVINITY, SCORE_DRAWINGS, SEAT_DRAWINGS, WAX_SEAL, pastBook } from './lodge-drawings.data';
 import { CUSHION, lodgePainting, lodgeRoom, passingOn } from './lodge-paintings.data';
-import { lodgeText } from './lodge-texts.data';
+import { LodgeText, lodgeText } from './lodge-texts.data';
 import { PaintingComponent } from './painting';
 import { SEATS, godName, seatOf } from './pantheon.data';
 import { PassedBook, PassingScene } from './passing-scene';
@@ -554,6 +556,7 @@ const KEPT: Row[] = [
 })
 export class Lodge {
   protected readonly divinity = inject(DivinityService);
+  private readonly keepsake = inject(KeepsakeService);
   protected readonly game = inject(GameService);
   protected readonly waking = inject(WakingService);
   private readonly view = inject(ViewState);
@@ -598,7 +601,7 @@ export class Lodge {
     );
   });
   protected readonly page = computed(() =>
-    lodgeText(this.divinity.past().length, this.waking.hasEnded()),
+    this.pageFor(lodgeText(this.divinity.past().length, this.waking.hasEnded())),
   );
   protected readonly score = computed(() => scoreOf(this.game.bookProgress()));
   protected readonly lines = computed(() => {
@@ -634,6 +637,12 @@ export class Lodge {
 
   constructor() {
     this.divinity.seen.set(this.waking.wakings());
+  }
+
+  /** Fills in the keepsake, and adds the tree that grew out of it in the two best endings. */
+  private pageFor({ title, text }: LodgeText): LodgeText {
+    const all = this.waking.hasLetGo() ? [...text, TREE_IN_THE_GATEWAY] : text;
+    return { title, text: all.map((paragraph) => tellKeepsake(paragraph, this.keepsake)) };
   }
 
   protected titleOf(book: PastBook): string {

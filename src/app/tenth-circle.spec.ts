@@ -20,6 +20,8 @@ import {
 import { MAX_FAMILIAR_LEVEL } from './familiars.data';
 import { SKILLS, SkillId, TIERS, xpForLevel } from './game.data';
 import { GameService } from './game.service';
+import { tellKeepsake } from './keepsake-story.data';
+import { KeepsakeService } from './keepsake.service';
 import { LAST_ENDINGS } from './last-ending.data';
 import { LastEnding } from './last-ending';
 import { SEALS } from './prestige.data';
@@ -297,7 +299,9 @@ describe('The tenth circle', () => {
     const ending = show(LastEnding);
     const night = { people: 9, gods: divinity.gods().map(({ seat }) => seat), name: '' };
     for (const { text } of LAST_ENDINGS.moderate(night)) {
-      expect(ending.page.querySelector('.words')!.textContent).toBe(text);
+      expect(ending.page.querySelector('.words')!.textContent).toBe(
+        tellKeepsake(text, TestBed.inject(KeepsakeService)),
+      );
       ending.page.querySelector('button')!.click();
       ending.fixture.detectChanges();
     }

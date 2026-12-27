@@ -9,7 +9,7 @@ export const WAKING_SCENE: string[] = [
   '“I’ve come to help,” you tell them. “Lean on me.” They open both eyes, and look at you for a long time. “You’re strong enough,” they say. “Then I can stop now.”',
   'And they let go. You only meant to hold them up until morning. Now the whole world is falling, and there’s nobody else to catch it, so you do. You’d never have thought that a person could. But every circle that you drew has made you stronger, and you can hold it.',
   'There’s only the word left to say. For weeks you’ve been afraid of getting it wrong. But the word is your own name, the one that you wrote in the ninth circle, and you’ve known it all your life.',
-  'You say it, and all the lamps in the nine valleys light up at once.',
+  'You say it, and all the lamps in the nine valleys light up at once. {Keepsake} is lying beside you in the grass, and it lights up too.',
   'You open your eyes, and you can see every one of them.',
 ];
 

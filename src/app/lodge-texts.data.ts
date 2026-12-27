@@ -24,7 +24,7 @@ export const TIMES: LodgeText[] = [
   {
     title: 'The second time',
     text: [
-      'You found the book at the bottom of a crate of unsold almanacs. Every page was blank, except for two in the middle, and a wisp was asleep between them. It opened one eye and looked at you as if it had been expecting you.',
+      'You found the book at the bottom of a crate of unsold almanacs. Every page was blank, except for two in the middle, and a wisp was asleep between them. {Keepsake} was in the crate as well, and it fitted your hand as if you’d made it. The wisp opened one eye and looked at you. It seemed to have been expecting you.',
       'You’ve never done any magic before, but some of it comes easily. Your hands know where to break the stem of a herb. Now and then you hear a voice behind you, telling you to mind the step, or to turn the fire down. It sounds just like your own voice.',
       'There’s never anybody there. You say thank you all the same, and the lamp on the table burns a little brighter.',
     ],

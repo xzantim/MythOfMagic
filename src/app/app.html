@@ -58,7 +58,9 @@
   <app-task-queue />
 </div>
 
-<app-welcome-back />
+@defer (when game.awayReport() || game.catchUp(); prefetch on idle) {
+  <app-welcome-back />
+}
 <!-- Not during a fight, where every second counts. -->
 @defer (on idle) {
   @if (!dreams.isFighting()) {

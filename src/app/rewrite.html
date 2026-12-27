@@ -302,7 +302,7 @@
 
 @if (prestige.rewrites() > 0) {
   <h2>Glyph shop: {{ countOf(prestige.glyphs(), 'glyph') }}</h2>
-  <p class="hint">Boosts are permanent, and they multiply all your other bonuses.</p>
+  <p class="hint">You keep boosts when you rewrite, and they multiply all your other bonuses.</p>
   <div class="cards">
     @for (boost of boosts; track boost.id) {
       @let cost = prestige.cost(boost);

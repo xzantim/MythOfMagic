@@ -223,7 +223,9 @@ interface Spot {
           </svg>
           @if (closed()) {
             <p class="sign" role="status">{{ circle.sign }}</p>
-            <p class="bonus">{{ circle.rewardText }}{{ isTenth() ? '' : ', permanently' }}</p>
+            <p class="bonus">
+              {{ circle.rewardText }}{{ isTenth() ? '' : ', kept through every rewrite' }}
+            </p>
             @if (asksName()) {
               <label>
                 The name in the middle

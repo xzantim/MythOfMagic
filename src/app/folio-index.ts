@@ -16,14 +16,14 @@ import { Price } from './price';
       <p class="hint">
         {{
           prestige.folios() > 0
-            ? 'You can spend these on permanent upgrades once you have rewritten the myth for the first time.'
+            ? 'You can spend these on upgrades that you keep, once you have rewritten the myth for the first time.'
             : 'Rewrite the myth to earn your first folios.'
         }}
       </p>
     } @else {
       <app-about topic="index">
-        Folios buy permanent upgrades, which work straight away. When you rewrite, your skill XP
-        turns into words. The first
+        Folios buy upgrades that work straight away, and that you keep when you rewrite. When you
+        do, your skill XP turns into words. The first
         {{ prestige.foliosKept() }} become folios, and the rest are footnotes for your studies. Some
         deeds give folios too.
       </app-about>

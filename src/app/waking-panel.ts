@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { Cost } from './cost';
 import { ResourceId, TIERS } from './game.data';
+import { DivinityService } from './divinity.service';
 import { GameService } from './game.service';
 import {
   AWAKE,
@@ -141,7 +142,7 @@ import { PictureComponent } from './picture';
             <app-cost [cost]="circle.cost" />
             <p class="gives">
               <span class="caption">You get</span>
-              <span>{{ circle.rewardText }}, permanently</span>
+              <span>{{ circle.rewardText }}, kept through every rewrite</span>
             </p>
             <button
               type="button"
@@ -178,7 +179,7 @@ import { PictureComponent } from './picture';
                 } @else {
                   <span class="gives">
                     <span class="caption">You get</span>
-                    <span>{{ giftReward }}, permanently</span>
+                    <span>{{ giftReward }}, kept through every rewrite</span>
                   </span>
                   <app-cost [cost]="gift.cost" />
                 }
@@ -195,7 +196,7 @@ import { PictureComponent } from './picture';
             <app-cost [cost]="wakingCost" />
             <p class="gives">
               <span class="caption">You get</span>
-              <span>{{ awake.rewardText }}, permanently</span>
+              <span>{{ awake.rewardText }}, kept through every rewrite</span>
             </p>
             <button
               type="button"
@@ -209,7 +210,11 @@ import { PictureComponent } from './picture';
         } @else {
           <section class="note step" aria-label="The Waking is done">
             <h3>{{ name() || 'You' }} {{ name() ? 'is' : 'are' }} awake</h3>
-            <p>You look after the whole world now, and it’s in good hands.</p>
+            @if (divinity.joined().length) {
+              <p>You and the other gods look after the whole world, and it’s in good hands.</p>
+            } @else {
+              <p>You look after the whole world now, and it’s in good hands.</p>
+            }
             <p class="bonus">{{ awake.rewardText }}</p>
             <button type="button" (click)="waking.sceneOpen.set(true)">
               Remember that morning
@@ -272,6 +277,7 @@ export class WakingPanel {
   protected readonly game = inject(GameService);
   protected readonly waking = inject(WakingService);
   protected readonly view = inject(ViewState);
+  protected readonly divinity = inject(DivinityService);
   private readonly prestige = inject(PrestigeService);
   /** The name in the last circle, without spaces around it. */
   protected readonly name = computed(() => this.waking.name().trim());

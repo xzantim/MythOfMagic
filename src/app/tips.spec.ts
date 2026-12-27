@@ -216,7 +216,7 @@ describe('Tips', () => {
     expect(await readAll()).toEqual(['lodge.strength', 'lodge.pantheon']);
     const { past } = TestBed.inject(DivinityService);
     past.set([{ name: '', score: 65, seat: 'hearth' }]);
-    expect(await readAll()).toEqual(['lodge.together']);
+    expect(await readAll()).toEqual(['lodge.together', 'lodge.around']);
   });
 
   it('should show the tips of every screen again from Settings', async () => {

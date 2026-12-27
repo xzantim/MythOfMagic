@@ -1031,7 +1031,7 @@ const STORY: Guide = {
           id: 'story.areas',
           title: 'More than the story',
           text: () => [
-            'You draw your circles under Waking, and each one makes you permanently stronger.',
+            'You draw your circles under Waking, and each one makes you stronger. You keep them when you rewrite.',
             'Deeds and titles are goals with permanent rewards. If you ever do something odd, you may find a secret too.',
           ],
           target: () => 'story-areas',
@@ -1094,6 +1094,16 @@ const LODGE: Guide = {
             'You aren’t the only one who has noticed the thing outside the circle. They’re getting ready for it.',
           ],
           target: () => 'pantheon-strength',
+          when: ({ divinity }) => divinity.gods().length > 0,
+        },
+        {
+          id: 'lodge.around',
+          title: 'Your gods are all around you',
+          text: () => [
+            'Every new god writes you a page, at the top of the Story tab, and has a shrine in the picture of your valley, on the Buildings tab.',
+            'You’ll also meet them in events and in what people say. Some of your older chapters have a new note in the margin.',
+          ],
+          target: () => 'pantheon',
           when: ({ divinity }) => divinity.gods().length > 0,
         },
         {

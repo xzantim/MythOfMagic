@@ -278,11 +278,11 @@ export const TITLES: Title[] = [
   {
     id: 'quicker',
     name: 'Quicker Than Ink',
-    description: 'Reach level 150 in every skill within 4 hours of a rewrite',
+    description: 'Reach level 150 in every skill within 5 hours of a rewrite',
     effects: { taskSpeed: 1.03 },
     rewardText: '+3% task speed',
     goal: 150,
-    have: ({ lowestLevel, runSeconds }) => (runSeconds <= 4 * 3_600 ? lowestLevel : 0),
+    have: ({ lowestLevel, runSeconds }) => (runSeconds <= 5 * 3_600 ? lowestLevel : 0),
   },
   {
     id: 'waker',

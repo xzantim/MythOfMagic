@@ -655,6 +655,19 @@ function xpPerTier(first: number[], seconds: PerTier<number>, extraSeconds = 0):
   return [...first, ...late] as PerTier<number>;
 }
 
+/**
+ * How much longer everything of a tier takes than the numbers in this file say: tasks, buildings and
+ * Magic. It makes the whole game about 30% longer without changing what anything costs or teaches.
+ * The first two tiers keep their speed, so that a new player doesn't have to wait.
+ */
+const PACE: PerTier<number> = [
+  1, 1, 1.06, 1.13, 1.21, 1.3, 1.39, 1.48, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57,
+  1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57,
+];
+/** The seconds that a task of this tier really takes, with one decimal. */
+const paced = (seconds: number, tier: Tier): number =>
+  Math.round(seconds * PACE[tier - 1] * 10) / 10;
+
 /** Higher tiers take longer, but give more experience for each second spent. */
 const GATHER_SECONDS: PerTier<number> = [
   10, 13, 16, 19, 22, 25, 28, 31, 32, 34, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49,
@@ -843,7 +856,7 @@ export const TASKS: Task[] = [
     skill: family.skill,
     level: TIER_LEVELS[tier - 1],
     xp: GATHER_XP[tier - 1],
-    seconds: GATHER_SECONDS[tier - 1],
+    seconds: paced(GATHER_SECONDS[tier - 1], tier),
     produces: rawId(family, tier),
     successChance: family.skill === 'mining' ? MINE_SUCCESS : undefined,
     rare: { id: family.rare, chance: GATHER_RARE_CHANCE[tier - 1] },
@@ -856,7 +869,7 @@ export const TASKS: Task[] = [
     level: TIER_LEVELS[tier - 1],
     cost: { [rawId(family, tier)]: RAW_COST },
     xp: REFINE_XP[tier - 1],
-    seconds: REFINE_SECONDS[tier - 1],
+    seconds: paced(REFINE_SECONDS[tier - 1], tier),
     produces: essenceId(family, tier),
     successChance: REFINE_SUCCESS,
     rare: { id: family.rare, chance: REFINE_RARE_CHANCE[tier - 1] },
@@ -869,7 +882,7 @@ export const TASKS: Task[] = [
     level: TIER_LEVELS[tier - 1],
     cost: { [rawId(family, tier)]: RAW_COST, mana: manaPrice(5, 5, tier) },
     xp: PROCESS_XP[tier - 1],
-    seconds: PROCESS_SECONDS[tier - 1],
+    seconds: paced(PROCESS_SECONDS[tier - 1], tier),
     produces: processedId(family, tier),
     successChance: PROCESS_SUCCESS,
   })),
@@ -881,7 +894,7 @@ export const TASKS: Task[] = [
     level: TIER_LEVELS[tier - 1],
     cost: { [rawId(family, tier)]: BREW_RAW, [earlierSecond(family, tier)]: 1 },
     xp: BREW_XP[tier - 1],
-    seconds: BREW_SECONDS[tier - 1],
+    seconds: paced(BREW_SECONDS[tier - 1], tier),
     produces: potionId(family, tier),
     successChance: BREW_SUCCESS,
   })),
@@ -893,7 +906,7 @@ export const TASKS: Task[] = [
     level: TIER_LEVELS[tier - 1],
     cost: { [essenceId(family, tier)]: 1, [earlierSecond(family, tier)]: CARVE_SECOND },
     xp: CARVE_XP[tier - 1],
-    seconds: CARVE_SECONDS[tier - 1],
+    seconds: paced(CARVE_SECONDS[tier - 1], tier),
     produces: runeId(family, tier),
   })),
   ...forEachMaterial<Task>((family, tier) => ({
@@ -903,7 +916,7 @@ export const TASKS: Task[] = [
     skill: family.skill,
     level: SECOND_LEVELS[tier - 1],
     xp: SECOND_XP[tier - 1],
-    seconds: GATHER_SECONDS[tier - 1] + SECOND_EXTRA_SECONDS,
+    seconds: paced(GATHER_SECONDS[tier - 1] + SECOND_EXTRA_SECONDS, tier),
     produces: secondId(family, tier),
     successChance: family.skill === 'mining' ? MINE_SUCCESS : undefined,
     rare: { id: family.rare, chance: GATHER_RARE_CHANCE[tier - 1] },
@@ -971,7 +984,7 @@ export const MAGIC_UPGRADES: Upgrade[] = MAGIC_NAMES.map(([id, name], index) => 
   baseCost: { mana: manaPrice(15, 12, TIERS[index]) },
   costGrowth: COST_GROWTH,
   produces: 'mana',
-  perSecond: 0.5 * 5 ** (STEPS[index] - 1),
+  perSecond: (0.5 * 5 ** (STEPS[index] - 1)) / PACE[index],
   boostedBy: 'magic',
 }));
 
@@ -1024,7 +1037,7 @@ function gatheringLine(
       baseCost: { mana: manaPrice(firstMana, 6, tier), ...materials(tier) },
       costGrowth: COST_GROWTH,
       produces: rawId(family, tier),
-      perSecond: 0.5 / GATHER_SECONDS[tier - 1],
+      perSecond: 0.5 / paced(GATHER_SECONDS[tier - 1], tier),
       boostedBy: 'buildings',
     })),
   };
@@ -1059,7 +1072,7 @@ export const BUILDING_LINES: BuildingLine[] = [
       },
       costGrowth: COST_GROWTH,
       produces: 'mana',
-      perSecond: 25 * 4 ** (STEPS[tier - 1] - 1),
+      perSecond: (25 * 4 ** (STEPS[tier - 1] - 1)) / PACE[tier - 1],
       boostedBy: 'buildings',
     })),
   },

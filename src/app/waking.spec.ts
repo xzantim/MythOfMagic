@@ -114,6 +114,8 @@ describe('The Waking', () => {
       thirdSide: false,
       wakings: 0,
       tenth: false,
+      endings: [],
+      settled: false,
     });
   });
 

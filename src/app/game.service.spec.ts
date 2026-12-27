@@ -1308,6 +1308,7 @@ describe('GameService', () => {
       if (total === 'drawn') waking.drawn.set(Math.max(waking.drawn(), amount));
       else if (total === 'given') waking.given.set(GIFTS.slice(0, amount).map(({ id }) => id));
       else if (total === 'woken') waking.woken.set(true);
+      else if (total === 'ended') waking.epilogue.set(true);
       else if (counts.totals()[total] < amount) counts.count(total, amount);
     }
   }
@@ -1437,6 +1438,8 @@ describe('GameService', () => {
   it('should tell the whole story in order, each goal higher than the last of its kind', () => {
     const last: Record<string, number> = {};
     for (const { goal } of CHAPTERS) {
+      // The epilogue opens all at once.
+      if (goal.total === 'ended') continue;
       expect(goal.amount).toBeGreaterThan(last[goal.total] ?? 0);
       last[goal.total] = goal.amount;
     }

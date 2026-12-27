@@ -1,4 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { ENDING_IDS, EndingId } from './endings.data';
 import { Effects } from './paths.data';
 import {
   AWAKE,
@@ -24,6 +25,10 @@ export interface WakingData {
   wakings: number;
   /** Whether they have drawn the tenth circle in this book. */
   tenth: boolean;
+  /** The endings that the player has seen, in all their books together. */
+  endings: EndingId[];
+  /** Whether they have opened the gate in this book, and so had its ending. */
+  settled: boolean;
 }
 
 export const LONGEST_NAME = 24;
@@ -59,6 +64,14 @@ export class WakingService {
   readonly tenth = signal(false);
   /** Whether the ending behind the tenth circle is on the screen. */
   readonly endingOpen = signal(false);
+  /** Which of the endings that is. */
+  readonly ending = signal<EndingId>('good');
+  readonly endings = signal<EndingId[]>([]);
+  readonly settled = signal(false);
+  /** Whether the cycle is over. After a disaster it isn't. */
+  readonly hasEnded = computed(() => this.endings().some((id) => id !== 'disaster'));
+  /** Whether the player can read the epilogue. It waits until they have closed the ending. */
+  readonly epilogue = signal(false);
 
   /** The circle to draw now, or null once all nine are there. */
   readonly nextCircle = computed(() => CIRCLES.at(this.drawn()) ?? null);
@@ -85,12 +98,29 @@ export class WakingService {
     this.sceneOpen.set(true);
   }
 
+  /** Puts an ending on the screen, and remembers it. */
+  showEnding(id: EndingId): void {
+    this.endings.update((ids) => (ids.includes(id) ? ids : [...ids, id]));
+    this.ending.set(id);
+    this.endingOpen.set(true);
+  }
+
+  closeEnding(): void {
+    this.endingOpen.set(false);
+    if (this.hasEnded()) this.epilogue.set(true);
+  }
+
   /**
    * Begins the ritual again. The self that left by the third side stays, and so does the name,
    * because it's still the same person who will write it.
    */
   startBook(): void {
-    this.load({ wakings: this.wakings(), thirdSide: this.thirdSide(), name: this.name() });
+    this.load({
+      wakings: this.wakings(),
+      thirdSide: this.thirdSide(),
+      name: this.name(),
+      endings: this.endings(),
+    });
   }
 
   /** Notices the omens for a level. Returns the texts of the new ones. */
@@ -112,6 +142,8 @@ export class WakingService {
       thirdSide: this.thirdSide(),
       wakings: this.wakings(),
       tenth: this.tenth(),
+      endings: this.endings(),
+      settled: this.settled(),
     };
   }
 
@@ -139,6 +171,10 @@ export class WakingService {
     );
     this.name.set(typeof saved?.name === 'string' ? saved.name.slice(0, LONGEST_NAME) : '');
     this.thirdSide.set(saved?.thirdSide === true && (drawn > DOORS || this.hasWoken()));
+    const seen: unknown[] = Array.isArray(saved?.endings) ? saved.endings : [];
+    this.endings.set(ENDING_IDS.filter((id) => seen.includes(id)));
+    this.settled.set(saved?.settled === true && this.tenth());
+    this.epilogue.set(this.hasEnded());
     this.drawing.set(false);
     this.sceneOpen.set(false);
     this.endingOpen.set(false);

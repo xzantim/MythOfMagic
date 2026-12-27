@@ -212,7 +212,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
     'You think about it. All over the nine valleys you can feel people waking up. “No,” you say, and this time you’re sure of the answer. “Put the kettle on, and I’ll tell you all about it. Once there was a maker…”',
   ],
   'The child with the book': [
-    'You don’t need the book any more. The two pages of the ritual have gone blank, now that the Waking is done, and the rest of it is full of the Myth from beginning to end. You leave it on the hill for Linnet to find.',
+    'Nobody needs the book any more. The two pages of the ritual have been blank since the night when you opened the gate, and the rest of it is full of the Myth from beginning to end. So you’ve given it to Linnet, and she’s sitting on the hill with it.',
     'She reads the first page out loud, and frowns. “That isn’t how it goes,” she says. She isn’t talking to herself. People have found out that if they speak to you, wherever they are, you can hear them.',
     'You ask her how it should go, and she tells you. Her version is better than yours. You make sure that there’s a pencil next to her, and she starts to write it down.',
   ],
@@ -235,6 +235,6 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
     'Many years have gone by. Linnet is an old woman when she climbs the hill again with the book under her arm. It has become much thicker, because so many people have added their own versions of the Myth. There are rain stains on the cover and jam on some of the pages.',
     '“I wanted to write the ending,” she says, “but there isn’t one. Whenever I got close to it, somebody started again from the beginning.” She sits down on the bench where Hester used to sit, and you make it warm for her. “Do you ever get tired?” she asks.',
     'You look down at the nine valleys. It’s evening, and the lamps are being lit one after another. In every house, somebody is telling a child about the maker who drew a circle on the floor.',
-    '“Not yet,” you say. “There’s always somebody keeping me company.” Arden brings the tea, and the three of you sit and listen to the Myth being told, a little differently in every house. When it’s finished, you turn back to the first page.',
+    '“Not any more,” you say. “There’s always somebody keeping me company.” Arden brings the tea, and the three of you sit and listen to the Myth being told, a little differently in every house. When it’s finished, Linnet closes the book. You wait for a moment, out of habit. It stays closed.',
   ],
 };

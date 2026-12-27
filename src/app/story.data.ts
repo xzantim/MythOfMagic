@@ -1,7 +1,7 @@
 import { TotalId } from './totals.service';
 
 /** What the player has done towards the Waking, which can also finish a chapter. */
-export type WakingGoal = 'drawn' | 'given' | 'woken';
+export type WakingGoal = 'drawn' | 'given' | 'woken' | 'ended';
 
 export interface Goal {
   total: TotalId | WakingGoal;
@@ -210,29 +210,30 @@ export const CHAPTERS: Chapter[] = [
     title: 'The Waking',
     goal: { total: 'woken', amount: 1 },
   },
-  // The ending is above. These are for players who go on.
+  // The epilogue. All of it opens once the last ritual has ended the cycle.
   {
     title: 'The child with the book',
-    goal: { total: 'crafted', amount: 1_900 },
+    goal: { total: 'ended', amount: 1 },
     goalBefore: { total: 'crafted', amount: 1_100 },
   },
   {
     title: 'Borrowed tools',
-    goal: { total: 'refined', amount: 2_000_000 },
+    goal: { total: 'ended', amount: 1 },
     goalBefore: { total: 'refined', amount: 200_000 },
   },
   {
     title: 'Two endings',
-    goal: { total: 'performed', amount: 150 },
+    goal: { total: 'ended', amount: 1 },
+    goalBefore: { total: 'performed', amount: 150 },
   },
   {
     title: 'The hand in the margin',
-    goal: { total: 'enchanted', amount: 16_000 },
+    goal: { total: 'ended', amount: 1 },
     goalBefore: { total: 'enchanted', amount: 6_000 },
   },
   {
     title: 'What everybody knows',
-    goal: { total: 'crafted', amount: 2_600 },
+    goal: { total: 'ended', amount: 1 },
     goalBefore: { total: 'crafted', amount: 1_800 },
   },
 ];

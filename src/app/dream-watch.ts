@@ -34,6 +34,7 @@ import { OutfitService } from './outfit.service';
 import { PictureComponent } from './picture';
 import { PictureId } from './pictures.data';
 import { QuietPlaceComponent } from './quiet-place';
+import { ReadinessService } from './readiness.service';
 import { ViewState } from './view-state';
 import { WakingService } from './waking.service';
 
@@ -508,6 +509,7 @@ export class DreamWatch {
   protected readonly outfits = inject(OutfitService);
   protected readonly waking = inject(WakingService);
   private readonly view = inject(ViewState);
+  private readonly readiness = inject(ReadinessService);
   protected readonly firstDream = FIRST_DREAM;
   protected readonly texts = DREAM_TEXTS;
   protected readonly aids = AIDS;
@@ -631,7 +633,7 @@ export class DreamWatch {
   /** What the player gets for the next win. */
   protected prize(dream: Dream): string {
     if (!isValleyDream(dream)) {
-      return this.dreams.isFirstBeaten() ? 'The last ending again' : 'One last ending, and a title';
+      return 'An ending, which depends on how ready you are';
     }
     const next = keepsakeText(dream, this.dreams.winsOver(dream) + 1);
     return `${dream.keepsake.name} (${next})`;
@@ -640,6 +642,6 @@ export class DreamWatch {
   /** What the First Dream leaves behind is an ending, over the whole screen. */
   protected openGate(): void {
     this.dreams.leave();
-    this.waking.endingOpen.set(true);
+    this.readiness.openGate();
   }
 }

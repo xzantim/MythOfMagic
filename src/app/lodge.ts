@@ -569,7 +569,9 @@ export class Lodge {
   private readonly injector = inject(Injector);
   protected readonly cover = pastBook;
   protected readonly passing = passingOn();
-  protected readonly painting = computed(() => lodgePainting(this.divinity.past().length));
+  protected readonly painting = computed(() =>
+    lodgePainting(this.waking.hasEnded() ? Infinity : this.divinity.past().length),
+  );
   protected readonly gods = this.divinity.gods;
   /** The gods on their chairs, with the player among them. */
   protected readonly room = computed(() =>
@@ -578,7 +580,9 @@ export class Lodge {
       this.gods().map(({ seat }) => seat),
     ),
   );
-  protected readonly page = computed(() => lodgeText(this.divinity.past().length));
+  protected readonly page = computed(() =>
+    lodgeText(this.divinity.past().length, this.waking.hasEnded()),
+  );
   protected readonly score = computed(() => scoreOf(this.game.bookProgress()));
   protected readonly lines = computed(() => {
     const progress = this.game.bookProgress();

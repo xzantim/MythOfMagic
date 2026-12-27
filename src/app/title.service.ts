@@ -1,6 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { combineEffects } from './paths.data';
-import { ALL_TITLES, LAST_TITLE, Title, TitleState } from './titles.data';
+import { ALL_TITLES, LAST_TITLES, Title, TitleState } from './titles.data';
 
 export interface TitleData {
   earned: string[];
@@ -13,8 +13,10 @@ export interface TitleData {
 export class TitleService {
   /** The ids, the newest last. */
   readonly earned = signal<string[]>([]);
-  /** How many count for the collection book and for bonuses: all but the one for the last ending. */
-  readonly counted = computed(() => this.earned().filter((id) => id !== LAST_TITLE.id).length);
+  /** How many count for the collection book and for bonuses: all but the ones for the endings. */
+  readonly counted = computed(
+    () => this.earned().filter((id) => !LAST_TITLES.some((title) => title.id === id)).length,
+  );
   /** How many of them the player has seen on the Story tab. */
   readonly seen = signal(0);
   readonly hasNew = computed(() => this.earned().length > this.seen());

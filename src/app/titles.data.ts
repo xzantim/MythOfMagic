@@ -2,6 +2,7 @@ import type { DeedState } from './deeds.data';
 import { CROSSES } from './garden.data';
 import { FAMILIARS } from './familiars.data';
 import { GUILDS, GuildId } from './guilds.data';
+import type { EndingId } from './endings.data';
 import type { Effects } from './paths.data';
 
 /** Everything that a title can look at. */
@@ -13,7 +14,7 @@ export interface TitleState extends DeedState {
   /** The most days in a row that the player has ever come back. */
   mostDays: number;
   /** 1 once they have seen off the First Dream. */
-  firstDream: number;
+  endings: EndingId[];
 }
 
 /**
@@ -295,17 +296,35 @@ export const TITLES: Title[] = [
   ...VISIT_TITLES,
 ];
 
-/**
- * For whoever has seen off the First Dream. It isn't in the list above, so the collection book is
- * full without it, and the list on the Story tab only shows it once it's there.
- */
-export const LAST_TITLE: Title = {
-  id: 'company',
-  name: 'Good Company',
-  description: 'See off the First Dream, behind the tenth circle',
+/** A title for one of the endings. It gives no bonus. */
+const endingTitle = (id: string, ending: EndingId, name: string, description: string): Title => ({
+  id,
+  name,
+  description,
   effects: {},
   rewardText: 'A name to go by',
   goal: 1,
-  have: ({ firstDream }) => firstDream,
-};
-export const ALL_TITLES: Title[] = [...TITLES, LAST_TITLE];
+  have: ({ endings }) => (endings.includes(ending) ? 1 : 0),
+});
+
+/**
+ * One for each way that the last ritual can end. They aren't in the list above, so the collection book is
+ * full without them, and the list on the Story tab only shows them once they're there.
+ */
+export const LAST_TITLES: Title[] = [
+  endingTitle('lastAwake', 'disaster', 'The Last One Awake', 'See the tenth circle break'),
+  endingTitle(
+    'nightWatch',
+    'moderate',
+    'The Night Watch',
+    'Let the First Dream in, and sit up with it',
+  ),
+  endingTitle('company', 'good', 'Good Company', 'Let the First Dream in, and let go of the world'),
+  endingTitle(
+    'everyone',
+    'utopian',
+    'Room for Everyone',
+    'Let the First Dream in, and wake everybody who ever lived',
+  ),
+];
+export const ALL_TITLES: Title[] = [...TITLES, ...LAST_TITLES];

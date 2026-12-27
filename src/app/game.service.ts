@@ -41,7 +41,7 @@ import {
   scoreOf,
 } from './divinity.data';
 import { DivinityData, DivinityService } from './divinity.service';
-import { DREAMS, DREAM_BOTTLES, isValleyDream, keepsakeText } from './dreams.data';
+import { DREAMS, DREAM_BOTTLES, FIRST_DREAM, isValleyDream, keepsakeText } from './dreams.data';
 import { FeedbackService } from './feedback.service';
 import { FestivalData, FestivalService } from './festival.service';
 import { GuildData, GuildService } from './guild.service';
@@ -717,7 +717,7 @@ export class GameService {
     deeds: this.prestige.deedsDone().length,
     guildLines: this.guilds.lines(),
     mostDays: this.visits.best(),
-    firstDream: this.dreams.isFirstBeaten() ? 1 : 0,
+    endings: this.waking.endings(),
   }));
   /** What the collection book looks at. */
   readonly bookState = computed<BookState>(() => ({
@@ -1437,6 +1437,7 @@ export class GameService {
   /** The circle to draw next: one of the nine, or the tenth once the pantheon is strong enough. */
   readonly toDraw = computed(() => {
     const canGoOn =
+      this.waking.woken() &&
       this.waking.circlesDone() &&
       !this.waking.tenth() &&
       this.divinity.isStrongEnough(this.ownStrength());
@@ -3508,6 +3509,12 @@ export class GameService {
     this.momentum.load(data.momentum);
     this.spells.load(data.spells);
     this.dreams.load(data.dreams);
+    // There used to be one ending, which was most like the good one of the four.
+    if (data.waking && !data.waking.endings && this.dreams.isFirstBeaten()) {
+      this.waking.endings.set(['good']);
+      this.waking.epilogue.set(true);
+      this.waking.settled.set(this.dreams.isBeatenNow(FIRST_DREAM));
+    }
     this.interludes.load(data.interludes);
     this.apprentice.load(data.apprentice);
     this.outfits.load(data.outfits);
@@ -3989,9 +3996,7 @@ export class GameService {
     if (potion) this.pay({ [potion]: DREAM_BOTTLES });
     this.momentum.add('dream');
     if (!isValleyDream(dream)) {
-      const isFirst = this.dreams.winsOver(dream) === 1;
-      const text = isFirst ? '. There’s one more ending to read.' : ' again.';
-      this.addLog(`You’ve seen off ${dream.name}${text}`);
+      this.addLog(`You’ve seen off ${dream.name}. Now you can open the gate.`);
       this.celebrate('dream', `You’ve seen off ${dream.name}`, 'You can open the gate.', true);
       return;
     }

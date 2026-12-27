@@ -436,13 +436,13 @@ export class Mirror {
     });
     const body = this.worn().find(({ slot }) => slot === 'body');
     const cloth = body?.line === 'robe' ? pictureOf(body.id).tint : WOOL;
-    const { form, steps, wood, metal } = this.keepsake;
+    const { form, steps, wood, metal, signs, isAwake } = this.keepsake;
     return [
       drawn('feet') ?? plain([['bark', SHOES]]),
       ...(body?.line === 'robe' ? [] : [plain(PLAIN_ROBE)]),
       drawn('body'),
       drawn('hand'),
-      ...(form() ? keepsakeDrawings(form(), steps(), wood(), metal()) : []),
+      ...(form() ? keepsakeDrawings(form(), steps(), wood(), metal(), signs(), isAwake()) : []),
       { ...plain(ARMS), tint: cloth },
       plain(PLAIN_COWL),
       drawn('charm'),

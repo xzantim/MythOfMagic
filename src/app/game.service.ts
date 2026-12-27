@@ -54,6 +54,8 @@ import {
   POCKET_SPACE,
   SATCHEL,
   stepCost,
+  SIGN_AWAY_SECONDS,
+  signCost,
 } from './keepsake.data';
 import { KeepsakeData, KeepsakeService } from './keepsake.service';
 import { StrayText } from './lore.data';
@@ -1263,6 +1265,7 @@ export class GameService {
     this.dreams.leave();
     const { shards } = this.amounts();
     this.startTelling();
+    this.keepsake.startBook();
     this.add({ shards });
     const text = `Your pantheon has ${countOf(this.divinity.gods().length, 'god')} now.`;
     this.addLog(
@@ -1322,6 +1325,34 @@ export class GameService {
     if (!this.keepsake.choose(id)) return;
     this.feedback.gained(name);
     this.addLog(`A new mark on ${this.keepsake.called()}: ${name}. ${gives}.`);
+    this.save();
+  }
+
+  /** The gods whose sign isn't on the keepsake yet. */
+  readonly newSigns = computed<SeatId[]>(() =>
+    this.keepsake.form()
+      ? this.divinity.joined().filter((seat) => !this.keepsake.signs().includes(seat))
+      : [],
+  );
+  /** What the next sign costs, or null while no god has one for the player. */
+  readonly signCost = computed(() =>
+    this.newSigns().length > 0 ? signCost(this.keepsake.signs().length) : null,
+  );
+
+  /** Puts the sign of a god on the keepsake, which makes everything faster and adds its power. */
+  addSign(seat: SeatId, name: string, gives: string): void {
+    const cost = this.signCost();
+    if (!cost || !this.newSigns().includes(seat) || !this.pay(cost)) return;
+    this.keepsake.addSign(seat);
+    this.feedback.gained(name);
+    this.addLog(`${name} is on ${this.keepsake.called()} now. ${gives}.`);
+    this.save();
+  }
+
+  /** Takes the marks off the keepsake, so that the player can choose them again. */
+  clearKeepsakeMarks(): void {
+    if (!this.keepsake.clearMarks()) return;
+    this.addLog(`You rub the marks off ${this.keepsake.called()}, to choose them again.`);
     this.save();
   }
 
@@ -1438,6 +1469,7 @@ export class GameService {
         this.add(Object.fromEntries(known.map((id) => [id, SHELF_AMOUNT])));
       }
       if (this.keepsake.has('satchel')) this.receive(SATCHEL);
+      if (this.keepsake.signs().includes('breath')) this.receive({ mana: this.caps().mana });
     };
   }
 
@@ -1557,8 +1589,15 @@ export class GameService {
     if (!this.canWake() || !this.pay(WAKING_COST)) return;
     const isFirst = !this.waking.hasWoken();
     this.waking.wake();
+    this.keepsake.isAwake.set(true);
     this.addLog(`You perform the Waking. ${AWAKE.rewardText}.`);
-    if (isFirst) this.addLog('There’s a lodge at the top of the hill. See Lodge on the Story tab.');
+    if (isFirst) {
+      if (this.keepsake.steps() > 0) {
+        const name = this.keepsake.called();
+        this.addLog(`${name[0].toUpperCase()}${name.slice(1)} wakes up too, and gets stronger.`);
+      }
+      this.addLog('There’s a lodge at the top of the hill. See Lodge on the Story tab.');
+    }
     this.save();
   }
 
@@ -3563,7 +3602,11 @@ export class GameService {
     this.divinity.load(data.divinity, feats);
     this.prestige.settleBoosts();
     this.divinity.drawGifts(this.prestige.seals());
-    this.keepsake.load(data.keepsake, this.keepsakeSteps());
+    this.keepsake.load(data.keepsake, {
+      steps: this.keepsakeSteps(),
+      isAwake: this.waking.hasWoken(),
+      signs: this.divinity.joined(),
+    });
     this.mastery.load(data.mastery);
     this.perks.load(data.perks); // mastery pays for them, so after that
     this.wisps.load(data.wisps);
@@ -4200,6 +4243,11 @@ export class GameService {
     }
   }
 
+  /** How long work goes on while the game is closed. */
+  readonly mostAwaySeconds = computed(() =>
+    this.keepsake.signs().includes('hearth') ? SIGN_AWAY_SECONDS : MOST_AWAY_SECONDS,
+  );
+
   /**
    * Stops whenever something ends that changes how the work goes: a ritual, a potion, the ward, or a
    * trip that helps an Explorer. While the game was closed, buildings, Magic and tasks work more
@@ -4207,7 +4255,7 @@ export class GameService {
    */
   private *playThrough(seconds: number, wasClosed: boolean): Generator<number> {
     let left = seconds;
-    let working = wasClosed ? MOST_AWAY_SECONDS : Infinity;
+    let working = wasClosed ? this.mostAwaySeconds() : Infinity;
     const speed = wasClosed && !this.divinity.has('hearth') ? AWAY_SPEED : 1;
     do {
       // A potion that stands still doesn't end. Without this, one with hardly any time left would cut

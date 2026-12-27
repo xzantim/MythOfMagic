@@ -2,13 +2,16 @@ import { Component, computed, inject } from '@angular/core';
 import { About } from './about';
 import { percentText } from './character.service';
 import { Cost } from './cost';
+import { DivinityService } from './divinity.service';
 import { RESOURCE_NAMES, TIERS, Tier } from './game.data';
 import { GameService } from './game.service';
-import { FIELD_STEP, FormId, GENERAL_STEP, MOST_STEPS } from './keepsake.data';
+import { FIELD_STEP, FormId, GENERAL_STEP, MOST_STEPS, SIGN_BOOST } from './keepsake.data';
 import { keepsakeDrawings } from './keepsake-drawings.data';
+import { EACH_SIGN, awakeNote, signOf } from './keepsake-signs.data';
 import { KeepsakePicture } from './keepsake-picture';
 import { KeepsakeService, LONGEST_KEEPSAKE_NAME } from './keepsake.service';
 import { FORMS, Form, MARKS, Mark, STEP_NOTES } from './keepsake-texts.data';
+import { SEAT_DRAWINGS } from './lodge-drawings.data';
 import { PictureComponent } from './picture';
 
 /** The Keepsake area of the Character screen: what it is, and everything the player can do with it. */
@@ -97,6 +100,21 @@ import { PictureComponent } from './picture';
       max-width: 44rem;
       margin-bottom: 1.5rem;
     }
+    .marks .sign {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .sign app-picture {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+    .sign .bonus {
+      display: block;
+    }
+    .again {
+      margin-bottom: 1.5rem;
+    }
     .marks li {
       display: grid;
       padding: 0.5rem 0.75rem;
@@ -111,6 +129,9 @@ import { PictureComponent } from './picture';
       This is the one thing you’ve made that stays with you when you rewrite the myth. After each
       new seal you can work on it once more. It gets stronger every time and has room for another
       mark. It has a place of its own, so it doesn’t take the place of anything you wear.
+      @if (keepsake.isAwake()) {
+        You also keep it when you pass the book on. Then you can add the sign of each new god to it.
+      }
     </app-about>
     <div class="top">
       <app-keepsake-picture [of]="drawings()" />
@@ -119,16 +140,26 @@ import { PictureComponent } from './picture';
         @if (keepsake.steps() > 0) {
           <ul>
             <li class="bonus">
-              {{ percent(general * keepsake.steps()) }} skill XP, task speed, mana and materials
+              {{ percent(general * keepsake.power()) }} skill XP, task speed, mana and materials
             </li>
             @if (form(); as form) {
               <li class="bonus">
-                {{ percent(field * keepsake.steps()) }} {{ form.gives }} as {{ form.inText }}
+                {{ percent(field * keepsake.power()) }} {{ form.gives }} as {{ form.inText }}
+              </li>
+            }
+            @if (keepsake.signs().length; as count) {
+              <li class="bonus">
+                {{ signBoost() }} speed, XP and everything you make, from {{ count }}
+                {{ count === 1 ? 'sign' : 'signs' }}
               </li>
             }
           </ul>
         }
-        <p class="hint">Worked on {{ keepsake.steps() }} of {{ most }} times</p>
+        <p class="hint">
+          Worked on {{ keepsake.steps() }} of {{ most }} times{{
+            keepsake.isAwake() ? ', and woken up' : ''
+          }}
+        </p>
       </div>
     </div>
 
@@ -157,6 +188,35 @@ import { PictureComponent } from './picture';
       </button>
     } @else if (!keepsake.isFinished()) {
       <p class="hint">You can work on it again after you open the next seal.</p>
+    }
+
+    @if (game.signCost(); as cost) {
+      <h3>Add a sign</h3>
+      <p class="hint">
+        Every god in your lodge has one sign for it, which stays there permanently.
+      </p>
+      <div class="cards">
+        @for (sign of newSigns(); track sign.id) {
+          <button
+            type="button"
+            class="card special"
+            [disabled]="!game.canAfford(cost)"
+            (click)="game.addSign(sign.id, sign.name, sign.gives)"
+          >
+            <span class="card-top">
+              <app-picture class="well" [of]="emblems[sign.id]" />
+              <span class="card-name">{{ sign.name }}</span>
+            </span>
+            <span>{{ sign.text }}</span>
+            <span class="gives">
+              <span class="caption">You get</span>
+              <span>+{{ eachSign }}</span>
+              <span>{{ sign.gives }}</span>
+            </span>
+            <app-cost [cost]="cost" />
+          </button>
+        }
+      </div>
     }
 
     @if (offer().length > 0) {
@@ -209,11 +269,26 @@ import { PictureComponent } from './picture';
             <span>{{ each.text }}</span>
             <span class="gives">
               <span class="caption">You get</span>
-              <span>{{ percent(field * keepsake.steps()) }} {{ each.gives }}</span>
+              <span>{{ percent(field * keepsake.power()) }} {{ each.gives }}</span>
             </span>
           </button>
         }
       </div>
+
+      @if (signs().length > 0) {
+        <h3>Its signs</h3>
+        <ul class="marks">
+          @for (sign of signs(); track sign.id) {
+            <li class="sign">
+              <app-picture [of]="emblems[sign.id]" />
+              <span>
+                <strong>{{ sign.name }}</strong>, from {{ divinity.nameOf(sign.id) }}
+                <span class="bonus">{{ sign.gives }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+      }
 
       @if (marks().length > 0) {
         <h3>Its marks</h3>
@@ -225,6 +300,12 @@ import { PictureComponent } from './picture';
             </li>
           }
         </ul>
+        @if (keepsake.canRemark()) {
+          <p class="hint">You can take them all off once in each book, and choose them again.</p>
+          <button type="button" class="again" (click)="game.clearKeepsakeMarks()">
+            Choose the marks again
+          </button>
+        }
       }
 
       <h3>Its name</h3>
@@ -273,7 +354,10 @@ import { PictureComponent } from './picture';
 export class KeepsakeBench {
   protected readonly game = inject(GameService);
   protected readonly keepsake = inject(KeepsakeService);
+  protected readonly divinity = inject(DivinityService);
   protected readonly forms = FORMS;
+  protected readonly emblems = SEAT_DRAWINGS;
+  protected readonly eachSign = EACH_SIGN;
   protected readonly general = GENERAL_STEP;
   protected readonly field = FIELD_STEP;
   protected readonly most = MOST_STEPS;
@@ -287,12 +371,20 @@ export class KeepsakeBench {
   protected readonly heading = computed(
     () => this.keepsake.name() || (this.keepsake.steps() > 0 ? 'Your keepsake' : 'A burnt stick'),
   );
-  protected readonly note = computed(() => STEP_NOTES[this.keepsake.steps()]);
+  protected readonly note = computed(() => {
+    const { steps, signs, isAwake, form } = this.keepsake;
+    return isAwake() && form() ? awakeNote(signs().length) : STEP_NOTES[steps()];
+  });
   protected readonly form = computed<Form | null>(
     () => FORMS.find(({ id }) => id === this.keepsake.form()) ?? null,
   );
   protected readonly offer = computed(() => marksOf(this.keepsake.offer()));
   protected readonly marks = computed(() => marksOf(this.keepsake.marks()));
+  protected readonly newSigns = computed(() => this.game.newSigns().map(signOf));
+  protected readonly signs = computed(() => this.keepsake.signs().map(signOf));
+  protected readonly signBoost = computed(() =>
+    percentText(SIGN_BOOST ** this.keepsake.signs().length - 1),
+  );
   protected readonly tiers = computed(() => TIERS.slice(0, this.keepsake.bestLook()));
   protected readonly drawings = computed(() => this.drawn(this.keepsake.form()));
   /** How it would look in each form. */
@@ -305,8 +397,8 @@ export class KeepsakeBench {
   );
 
   private drawn(form: FormId | null) {
-    const { steps, wood, metal } = this.keepsake;
-    return keepsakeDrawings(form, steps(), wood(), metal());
+    const { steps, wood, metal, signs, isAwake } = this.keepsake;
+    return keepsakeDrawings(form, steps(), wood(), metal(), signs(), isAwake());
   }
 
   protected nameOf(id: 'plank' | 'bar', tier: Tier): string {

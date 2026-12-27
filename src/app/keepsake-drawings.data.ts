@@ -1,8 +1,10 @@
+import type { SeatId } from './divinity.data';
 import type { FormId } from './keepsake.data';
 import { dot } from './night-scene';
 import type { Drawing } from './picture';
 import { Part, pictureOf } from './pictures.data';
 import type { Tier } from './game.data';
+import { SEAT_COLOURS } from './seat-colours.data';
 
 /**
  * How the keepsake looks, on the grid of the mirror (200 by 240), where the player holds it in their
@@ -111,12 +113,58 @@ const STEPS: Part[][] = [
   ],
 ];
 
+/** What it looks like once it's awake: a light all along the handle, even where it was in the fire. */
+const AWAKE: Part[] = [
+  ['haze', 'M151.7 100c9 0 9 114 0 114s-9-114 0-114z'],
+  ['gold hair', 'M150 198q3 4 0 8t2 8M154 200q-2 4 0 8'],
+];
+
+/** The middle of the handle. */
+const HANDLE_X = 151.7;
+/** How far down the handle each sign is. The player's hand is between the fourth and the fifth. */
+const SIGN_PLACES = [107, 116, 125, 134, 169, 178, 187, 196, 205];
+/** The sign of a god, much smaller than their emblem in the lodge. It's drawn around the point 0, 0. */
+const SIGN_LINES: Record<SeatId, string> = {
+  breath: 'M-2.2 -.8h3.200a.9 .9 0 1 0-.9-.9M-2 .8h3.600a.9 .9 0 1 1-.9 .9',
+  shadow: 'M-1.2 2v-3.200M1.2 2v-2',
+  names: 'M0-1.200v3M0-1.200q-1-.8-2.2-.5v3q1.2-.3 2.2.5 1-.8 2.2-.5v-3q-1.2-.3-2.2.5',
+  hearth: 'M0-2.300c2 1.8 2 4.3 0 4.300s-2-2 0-4.3',
+  weather:
+    'M-2 .3a1.2 1.2 0 0 1 1-1.8 1.5 1.5 0 0 1 2.6.6 .9 .9 0 0 1 .2 1.200zM-.8 1.300l-.4 1M1 1.300l-.4 1',
+  bones: 'M-2.2-1.500h4.400M-1.3-1.500v3.500M1.3-1.500v3.5',
+  doors: 'M-1.5 2v-2.800a1.5 1.5 0 0 1 3 0v2.800zM-1.5-.8l1.7.8v2.8',
+  sleep: 'M.8-2.200a2.2 2.2 0 1 0 1.2 3.2 2 2 0 0 1-1.2-3.2',
+  name: 'M0 2.200v-2M0-.8c.9-.6.6-1.2 0-1.9-.6.7-.9 1.3 0 1.900M-1.2 2.200h2.4',
+};
+
+/** Moves lines that are drawn around 0, 0. Only the start of each one says where it is. */
+const moved = (lines: string, x: number, y: number): string =>
+  lines.replace(
+    /M(-?[\d.]+) ?(-?[\d.]+)/g,
+    (_, left, top) => `M${(x + Number(left)).toFixed(1)} ${(y + Number(top)).toFixed(1)}`,
+  );
+
+const signDrawing = (seat: SeatId, index: number): Drawing => {
+  const y = SIGN_PLACES[index];
+  return {
+    tint: SEAT_COLOURS[seat],
+    parts: [
+      ['gold', dot(HANDLE_X, y, 4.6)],
+      ['night', dot(HANDLE_X, y, 3.8)],
+      ['tint line', moved(SIGN_LINES[seat], HANDLE_X, y), 0.9],
+    ],
+    isLarge: true,
+  };
+};
+
 /** The keepsake from the back to the front. Without a form it's the burnt stick, a little shorter. */
 export function keepsakeDrawings(
   form: FormId | null,
   steps: number,
   wood: Tier,
   metal: Tier,
+  signs: SeatId[] = [],
+  isAwake = false,
 ): Drawing[] {
   const handle: Drawing = {
     tint: pictureOf(`log${form ? wood : 1}`).tint,
@@ -126,6 +174,10 @@ export function keepsakeDrawings(
   };
   if (!form) return [handle];
   const tint = pictureOf(`bar${metal}`).tint;
-  const parts = [...HEADS[form], ...STEPS.slice(0, steps + 1).flat()];
-  return [handle, { tint, parts, finish: form === 'pen' ? 'soft' : 'metal', isLarge: true }];
+  const parts = [...(isAwake ? AWAKE : []), ...HEADS[form], ...STEPS.slice(0, steps + 1).flat()];
+  return [
+    handle,
+    { tint, parts, finish: form === 'pen' ? 'soft' : 'metal', isLarge: true },
+    ...signs.map(signDrawing),
+  ];
 }

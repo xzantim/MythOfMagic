@@ -1,5 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { DivinityService } from './divinity.service';
+import { SIGN_MOMENTUM } from './keepsake.data';
+import { KeepsakeService } from './keepsake.service';
 import { Effects } from './paths.data';
 import { TEA_MOMENTUM } from './seal-gifts.data';
 
@@ -31,6 +33,7 @@ export type MomentumData = Partial<Record<MomentumId, number>>;
 @Injectable({ providedIn: 'root' })
 export class MomentumService {
   private readonly divinity = inject(DivinityService);
+  private readonly keepsake = inject(KeepsakeService);
   /** How many seconds each thing still counts. */
   readonly left = signal<MomentumData>({});
   /** On while the game works out what happened while the player was away, which gets no bonus. */
@@ -43,13 +46,17 @@ export class MomentumService {
   readonly step = computed(() => MOMENTUM_STEP * this.strength());
   readonly most = computed(() => MOST_MOMENTUM * this.strength());
   readonly bonus = computed(() => Math.min(this.most(), this.count() * this.step()));
+  /** How long each thing counts for this player. */
+  private readonly length = computed(
+    () => MOMENTUM_SECONDS * (this.keepsake.signs().includes('shadow') ? SIGN_MOMENTUM : 1),
+  );
   readonly effects = computed<Partial<Effects>>(() => {
     const factor = this.isAway() ? 1 : 1 + this.bonus();
     return { taskSpeed: factor, xp: factor };
   });
 
   add(id: MomentumId): void {
-    this.left.update((left) => ({ ...left, [id]: MOMENTUM_SECONDS }));
+    this.left.update((left) => ({ ...left, [id]: this.length() }));
   }
 
   /** Lets some time go by with the game open. */
@@ -68,7 +75,7 @@ export class MomentumService {
     const left: MomentumData = {};
     for (const { id } of MOMENTUM) {
       const time = saved?.[id];
-      if (typeof time === 'number' && time > 0) left[id] = Math.min(time, MOMENTUM_SECONDS);
+      if (typeof time === 'number' && time > 0) left[id] = Math.min(time, this.length());
     }
     this.left.set(left);
   }

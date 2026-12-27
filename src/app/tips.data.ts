@@ -1150,6 +1150,16 @@ const CHARACTER: Guide = {
           target: () => 'area.keepsake',
           when: ({ game }) => game.keepsakeSteps() > 0,
         },
+        {
+          id: 'character.sign',
+          title: 'A sign for your keepsake',
+          text: () => [
+            'You found your keepsake in the crate, together with the book. Your new god has a sign for it.',
+            'A sign makes everything faster, and also has a power of its own. You can put it on with a few planks, bars and rolls of cloth.',
+          ],
+          target: () => 'area.keepsake',
+          when: ({ game }) => game.newSigns().length > 0,
+        },
       ],
     },
   ],

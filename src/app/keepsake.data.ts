@@ -1,9 +1,10 @@
+import type { SeatId } from './divinity.data';
 import type { Amounts, Tier } from './game.data';
 import type { Effects } from './paths.data';
 
 /**
  * The keepsake: the burnt stick from the first circle, which stays when the player rewrites the myth.
- * They work on it again after each seal. These are only the numbers and the rules. What the player reads
+ * They work on it again after each seal. After the first Waking, every god adds a sign to it. These are only the numbers and the rules. What the player reads
  * is in keepsake-texts.data.ts, which loads later.
  */
 
@@ -72,13 +73,63 @@ const GENERAL: (keyof Effects)[] = [
   'buildings',
 ];
 
-/** What the keepsake multiplies after so many steps. */
-export function keepsakeEffects(steps: number, form: FormId | null): Partial<Effects> {
+/** What each sign multiplies everything by. A god alone gives a bit less, to make up for it. */
+export const SIGN_BOOST = 1.055;
+/** Everything that a sign makes better, which is the same as what a god does. */
+const SIGNED: (keyof Effects)[] = [...GENERAL, 'trips', 'leads', 'candles'];
+/** Hearth: how long work goes on while the game is closed, in seconds. */
+export const SIGN_AWAY_SECONDS = 24 * 3_600;
+/** Shadow: how much longer each thing counts for momentum. */
+export const SIGN_MOMENTUM = 2;
+/** The powers of the signs that work through these. The others are where the game uses them. */
+export const SIGN_EFFECTS: Partial<Record<SeatId, Partial<Effects>>> = {
+  names: { words: 1.15, researchCost: 0.85 },
+  weather: { rareFinds: 1.25 },
+  bones: { itemCost: 0.8 },
+  doors: { digLuck: 1.25 },
+  sleep: { candles: 1.25 },
+  name: { learning: 1.5 },
+};
+
+/**
+ * The tier that each sign is made of, counted by how many the keepsake has already. They're low, so
+ * that the player can add a new god's sign soon after they begin the next book.
+ */
+const SIGN_TIERS: Tier[] = [2, 2, 3, 3, 4, 4, 5, 5, 6];
+const SIGN_AMOUNT = 40;
+
+/** What the next sign costs. */
+export function signCost(signs: number): Amounts {
+  const tier = SIGN_TIERS[Math.min(signs, SIGN_TIERS.length - 1)];
+  return {
+    [`plank${tier}`]: SIGN_AMOUNT,
+    [`bar${tier}`]: SIGN_AMOUNT,
+    [`cloth${tier}`]: SIGN_AMOUNT,
+  };
+}
+
+/** What the keepsake multiplies after so many steps, with these signs. */
+export function keepsakeEffects(
+  steps: number,
+  form: FormId | null,
+  signs: SeatId[] = [],
+): Partial<Effects> {
   const effects: Partial<Effects> = {};
-  for (const id of GENERAL) effects[id] = 1 + GENERAL_STEP * steps;
+  const multiply = (id: keyof Effects, factor: number) => {
+    effects[id] = (effects[id] ?? 1) * factor;
+  };
+  for (const id of GENERAL) multiply(id, 1 + GENERAL_STEP * steps);
   for (const id of form ? FIELD_OF[form] : []) {
     const field = FIELD_STEP * steps;
-    effects[id] = (effects[id] ?? 1) * (id === 'researchCost' ? 1 - field : 1 + field);
+    multiply(id, id === 'researchCost' ? 1 - field : 1 + field);
+  }
+  if (signs.length > 0) {
+    for (const id of SIGNED) multiply(id, SIGN_BOOST ** signs.length);
+  }
+  for (const sign of signs) {
+    for (const [id, factor] of Object.entries(SIGN_EFFECTS[sign] ?? {})) {
+      multiply(id as keyof Effects, factor);
+    }
   }
   return effects;
 }

@@ -1,9 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { Character } from './character';
 import { GameService } from './game.service';
+import { DivinityService } from './divinity.service';
+import { SEAT_IDS, SeatId } from './divinity.data';
+import { MOMENTUM_SECONDS, MomentumService } from './momentum.service';
+import { WakingService } from './waking.service';
 import { STORES } from './storage.data';
-import { FORM_IDS, MARK_IDS, MOST_STEPS, keepsakeEffects, stepCost } from './keepsake.data';
+import {
+  FORM_IDS,
+  MARK_IDS,
+  MOST_STEPS,
+  SIGN_BOOST,
+  keepsakeEffects,
+  signCost,
+  stepCost,
+} from './keepsake.data';
 import { KeepsakeService } from './keepsake.service';
+import { SIGNS, awakeNote } from './keepsake-signs.data';
 import { FORMS, MARKS, STEP_NOTES } from './keepsake-texts.data';
 import { SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
@@ -198,6 +211,101 @@ describe('The keepsake', () => {
     expect(keepsake.metal()).toBe(1);
     expect(keepsake.marks()).toEqual(['perch']);
     expect(keepsake.name()).toHaveLength(24);
+  });
+
+  /** A later book, with these gods, and a keepsake that is finished as far as the first book goes. */
+  const laterBook = (...seats: SeatId[]) => {
+    TestBed.inject(WakingService).wakings.set(seats.length);
+    TestBed.inject(DivinityService).past.set(seats.map((seat) => ({ name: '', score: 65, seat })));
+    keepsake.steps.set(MOST_STEPS);
+    keepsake.form.set('staff');
+    keepsake.isAwake.set(true);
+  };
+  const sign = (seat: SeatId) => {
+    game.amounts.update((amounts) => ({ ...amounts, ...game.signCost() }));
+    game.addSign(seat, '', '');
+  };
+
+  it('should have a sign for every seat, at a price that fits in the smallest stores', () => {
+    expect(SIGNS.map(({ id }) => id)).toEqual([...SEAT_IDS]);
+    for (let signs = 0; signs < SIGNS.length; signs++) {
+      for (const [id, amount] of Object.entries(signCost(signs))) {
+        expect(amount).toBeLessThan(game.caps()[id as 'plank1']);
+      }
+      expect(awakeNote(signs)).not.toBe(awakeNote(SIGNS.length));
+    }
+  });
+
+  it('should wake up with the player, and get one more mark', () => {
+    workOn(MOST_STEPS);
+    keepsake.shape('staff');
+    while (keepsake.offer().length > 0) keepsake.choose(keepsake.offer()[0]);
+    const before = prestige.effects().xp;
+    const waking = TestBed.inject(WakingService);
+    vi.spyOn(game, 'canWake').mockReturnValue(true);
+    vi.spyOn(game as unknown as { pay: () => boolean }, 'pay').mockReturnValue(true);
+    vi.spyOn(waking, 'wake').mockImplementation(() => undefined);
+    game.wake();
+    expect(keepsake.isAwake()).toBe(true);
+    expect(prestige.effects().xp / before).toBeCloseTo(1.08 / 1.07);
+    expect(keepsake.offer().length).toBeGreaterThan(0);
+  });
+
+  it('should take one sign from each god, which makes everything faster', () => {
+    laterBook('weather', 'bones');
+    const before = prestige.effects();
+    expect(game.newSigns()).toEqual(['weather', 'bones']);
+    game.addSign('weather', '', '');
+    expect(keepsake.signs()).toEqual([]); // nothing to pay with
+    sign('breath');
+    expect(keepsake.signs()).toEqual([]); // no such god
+    sign('weather');
+    sign('bones');
+    expect(keepsake.signs()).toEqual(['weather', 'bones']);
+    expect(game.signCost()).toBeNull();
+    const after = prestige.effects();
+    expect(after.xp / before.xp).toBeCloseTo(SIGN_BOOST ** 2);
+    expect(after.trips / before.trips).toBeCloseTo(SIGN_BOOST ** 2);
+    expect(after.rareFinds / before.rareFinds).toBeCloseTo(1.25);
+    expect(after.itemCost / before.itemCost).toBeCloseTo(0.8);
+  });
+
+  it('should change a rule with the signs that have no numbers', () => {
+    laterBook('hearth', 'shadow', 'breath');
+    expect(game.mostAwaySeconds()).toBe(12 * 3_600);
+    for (const seat of ['hearth', 'shadow', 'breath'] as const) sign(seat);
+    expect(game.mostAwaySeconds()).toBe(24 * 3_600);
+    const momentum = TestBed.inject(MomentumService);
+    momentum.add('dig');
+    expect(momentum.left()).toEqual({ dig: 2 * MOMENTUM_SECONDS });
+    vi.spyOn(prestige, 'canRewrite').mockReturnValue(true);
+    game.rewrite();
+    expect(game.amounts().mana).toBe(game.caps().mana);
+  });
+
+  it('should let the player choose the marks again once in each book', () => {
+    laterBook('sleep');
+    keepsake.marks.set(['perch', 'hand']);
+    game.clearKeepsakeMarks();
+    expect(keepsake.marks()).toHaveLength(2);
+    keepsake.startBook();
+    game.clearKeepsakeMarks();
+    expect(keepsake.marks()).toEqual([]);
+    expect(keepsake.offer()).toHaveLength(3);
+    game.clearKeepsakeMarks();
+    expect(keepsake.canRemark()).toBe(false);
+  });
+
+  it('should keep its signs in the save, and give an older save those of all its gods', () => {
+    laterBook('sleep', 'doors', 'name');
+    sign('doors');
+    const data = JSON.parse(game.backup());
+    game.restore(JSON.stringify(data));
+    expect(keepsake.signs()).toEqual(['doors']);
+    expect(keepsake.isAwake()).toBe(true);
+    delete data.keepsake.signs;
+    game.restore(JSON.stringify(data));
+    expect(keepsake.signs()).toEqual(['sleep', 'doors', 'name']);
   });
 
   it('should have a screen after the first rewrite, and not before', async () => {

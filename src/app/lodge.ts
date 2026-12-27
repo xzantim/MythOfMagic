@@ -74,7 +74,7 @@ const KEPT: Row[] = [
     text: 'What the bad dreams left you. The dreams themselves come back, as weak as they were at first.',
   },
   { picture: 'foraging', text: 'Your garden, spells and outfits' },
-  { picture: 'staff5', text: 'Your keepsake, with its marks' },
+  { picture: 'staff5', text: 'Your keepsake, with its marks and signs' },
   { picture: 'taskSpeed', text: 'Your apprentice, with every job, and your extra tasks' },
 ];
 
@@ -507,7 +507,8 @@ const KEPT: Row[] = [
     } @else {
       <p class="hint">
         Nobody sits here yet. When you pass the book on, you take the first of these seats. Each god
-        makes everything {{ each }}% faster, and brings the change on their card.
+        makes everything {{ each }}% faster, and brings the change on their card. They also have a
+        sign for your keepsake, which makes it stronger.
       </p>
     }
     <div class="cards">
@@ -625,7 +626,7 @@ export class Lodge {
   /** What the tenth circle needs is a secret until there are a few gods. */
   protected readonly canRead = computed(() => this.gods().length >= GODS_TO_READ);
   protected readonly each = Math.round(100 * (BOOST_PER_GOD - 1));
-  protected readonly boost = computed(() => (BOOST_PER_GOD ** this.gods().length).toFixed(1));
+  protected readonly boost = computed(() => (BOOST_PER_GOD ** this.gods().length).toFixed(2));
 
   /** The seat that the player has tapped, and the name that they have written. */
   protected readonly seat = signal<SeatId | null>(null);

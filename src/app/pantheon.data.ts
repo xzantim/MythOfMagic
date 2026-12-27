@@ -38,7 +38,8 @@ export const SEATS: Seat[] = [
     name: 'Names',
     of: 'knowledge',
     text: 'Knows what everything is called, and writes it in the margins of your book.',
-    gives: 'Every rewrite gives twice as many folios and footnotes',
+    gives:
+      'You can add a fourth rune to each word on your items, under Write on the Crafting tab. Every rewrite gives twice as many folios and footnotes',
   },
   {
     id: 'hearth',
@@ -53,14 +54,16 @@ export const SEATS: Seat[] = [
     name: 'Weather',
     of: 'harvests',
     text: 'Sends rain when the fields need it, and sunshine when it’s time to pick.',
-    gives: 'You gather twice as many materials',
+    gives:
+      'You choose the weather on the Gather tab. The gathering skill that it suits gives twice as many materials and twice the XP',
   },
   {
     id: 'bones',
     name: 'Bones',
     of: 'foundations',
     text: 'Holds up the hills, and keeps what has been built on them from falling down.',
-    gives: 'Every glyph boost is at least rank 3',
+    gives:
+      'Your buildings and stores stay when you rewrite the myth, and every 10 buildings make your tasks 1% faster, up to 25%',
   },
   {
     id: 'doors',
@@ -75,7 +78,7 @@ export const SEATS: Seat[] = [
     name: 'Sleep',
     of: 'dreams',
     text: 'Watches over everybody who is asleep, and keeps the candles burning.',
-    gives: 'Rituals last twice as long',
+    gives: 'One candle is enough for two different rituals',
   },
   {
     id: 'name',

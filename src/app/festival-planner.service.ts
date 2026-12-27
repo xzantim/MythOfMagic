@@ -45,7 +45,7 @@ export class FestivalPlanner {
     () =>
       this.isOpen() &&
       this.prestige.rewrites() > 0 &&
-      this.prestige.canPerform() &&
+      this.prestige.candles() >= 1 &&
       !this.festivals.current(),
   );
 

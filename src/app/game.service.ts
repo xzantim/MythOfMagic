@@ -31,7 +31,15 @@ import { craftingXp, enchantingXp, xpFromBefore } from './crafting.data';
 import { CraftingData, CraftingService } from './crafting.service';
 import { DreamData, DreamService, Fight } from './dream.service';
 import { InterludeData, InterludeService } from './interlude.service';
-import { BookProgress, DEEP_SHELVES, EXTRA_HANDS, SeatId, grown, scoreOf } from './divinity.data';
+import {
+  BookProgress,
+  DEEP_SHELVES,
+  EXTRA_HANDS,
+  STRONG_WALLS,
+  SeatId,
+  grown,
+  scoreOf,
+} from './divinity.data';
 import { DivinityData, DivinityService } from './divinity.service';
 import { DREAMS, DREAM_BOTTLES, isValleyDream, keepsakeText } from './dreams.data';
 import { FeedbackService } from './feedback.service';
@@ -47,6 +55,9 @@ import {
   SECOND_TRAIT_LEVEL,
 } from './familiars.data';
 import {
+  FOURTH_RUNES,
+  FamilyId,
+  fourthCost,
   Action,
   Amounts,
   BUILDING_LINES,
@@ -394,6 +405,14 @@ type EnchantedItems = Partial<Record<ItemId, Enchanted>>;
 export interface Written {
   id: WordId;
   tier: Tier;
+  /** The kind of the fourth rune, which only the god of Names can add. */
+  fourth?: FamilyId;
+}
+/** The same with the word itself, for the screens. */
+export interface WordOnItem {
+  word: Word;
+  tier: Tier;
+  fourth?: FamilyId;
 }
 type WrittenItems = Partial<Record<ItemId, Written>>;
 
@@ -434,6 +453,10 @@ const FIRST_CISTERN_SECONDS = 4 * 3_600;
 
 const START_AMOUNTS = zeroForEach(RESOURCES);
 const START_OWNED = zeroForEach(UPGRADES);
+const BUILDINGS = BUILDING_LINES.flatMap(({ tiers }) => tiers);
+/** Only the buildings out of a list of all upgrades. */
+const pickBuildings = (counts: Record<UpgradeId, number>): Partial<Record<UpgradeId, number>> =>
+  Object.fromEntries(BUILDINGS.map(({ id }) => [id, counts[id]]));
 const START_XP = zeroForEach(SKILLS);
 const START_RANKS = zeroForEach(RESEARCH);
 const START_EQUIPPED: Equipped = {
@@ -747,7 +770,7 @@ export class GameService {
    * The words on the items that the player wears, the best first. The same word works only so many
    * times, so a copy that is too many is left out.
    */
-  readonly workingWords = computed<{ item: Item; word: Word; tier: Tier }[]>(() => {
+  readonly workingWords = computed<(WordOnItem & { item: Item })[]>(() => {
     const uses = this.wordUses();
     const worn = this.items
       .filter((item) => item.slot !== 'finger' && this.isEquipped(item))
@@ -784,8 +807,10 @@ export class GameService {
             bonus: extra,
           });
         }
-        for (const { word, tier } of this.workingWords().filter((each) => each.item === item)) {
-          for (const bonus of this.wordBonuses(word, tier)) {
+        for (const { word, tier, fourth } of this.workingWords().filter(
+          (each) => each.item === item,
+        )) {
+          for (const bonus of this.wordBonuses(word, tier, fourth)) {
             sources.push({ name: `${word.name} on ${this.shortName(item)}`, bonus });
           }
         }
@@ -797,18 +822,15 @@ export class GameService {
 
   /** How many buildings the player owns. */
   private readonly buildingCount = computed(() =>
-    BUILDING_LINES.flatMap(({ tiers }) => tiers).reduce((sum, { id }) => sum + this.owned()[id], 0),
+    BUILDINGS.reduce((sum, { id }) => sum + this.owned()[id], 0),
   );
-  /** What the buildings do for the task speed of a Builder. */
-  readonly buildingSpeed = computed(() =>
-    this.prestige.path() === 'forester'
-      ? 1 +
-        Math.min(
-          MOST_BUILDING_SPEED,
-          Math.floor(this.buildingCount() / BUILDINGS_PER_PERCENT) / 100,
-        )
-      : 1,
-  );
+  /** What the buildings do for the task speed of a Builder, and with the god of Bones. Both add up. */
+  readonly buildingSpeed = computed(() => {
+    const share = Math.floor(this.buildingCount() / BUILDINGS_PER_PERCENT) / 100;
+    const builder = this.prestige.path() === 'forester' ? MOST_BUILDING_SPEED : 0;
+    const bones = this.divinity.has('bones') ? STRONG_WALLS : 0;
+    return 1 + Math.min(share, builder) + Math.min(share, bones);
+  });
 
   /**
    * What each kind of output is multiplied by: 1 plus the bonuses from finished research,
@@ -1219,7 +1241,6 @@ export class GameService {
       },
     );
     this.prestige.startBook();
-    this.prestige.liftBoosts();
     this.waking.startBook();
     this.story.load(chapters); // the Waking is to do again, but its chapters are written
     this.dreams.leave();
@@ -1237,7 +1258,6 @@ export class GameService {
   /** Gives a seat in the lodge to a self from before there were seats. */
   takeSeat(seat: SeatId, name: string): void {
     if (!this.divinity.takeSeat(seat, name.trim())) return;
-    this.prestige.liftBoosts();
     this.divinity.drawGifts(this.prestige.seals());
     this.addLog('One of your older selves takes a seat in the lodge.');
     this.save();
@@ -1313,7 +1333,7 @@ export class GameService {
     this.celebrate('turn', 'Your path goes both ways', text, true);
   }
 
-  /** Remembers what the perks keep through a rewrite. Returns a function that gives it back. */
+  /** Remembers what perks and gods keep through a rewrite. Returns a function that gives it back. */
   private pickKept(heirloom: ItemId | null): () => void {
     const item = this.items.find((each) => each.id === heirloom && this.isCrafted(each));
     const improvements = item ? this.improvements()[item.id] : 0;
@@ -1326,8 +1346,16 @@ export class GameService {
     const repeat = this.repeatQueue();
     const sideIds = this.chosenSideIds();
     const { shards } = this.amounts();
+    const owned = this.owned();
+    const empowered = this.empowered();
+    const stores = this.storage.levels();
 
     return () => {
+      if (this.divinity.has('bones')) {
+        this.owned.update((all) => ({ ...all, ...pickBuildings(owned) }));
+        this.empowered.update((all) => ({ ...all, ...pickBuildings(empowered) }));
+        this.storage.raiseTo(stores);
+      }
       this.add({ shards });
       if (item && this.perks.has('heirloom')) {
         this.crafted.set([item.id]);
@@ -1476,7 +1504,7 @@ export class GameService {
 
   /** Starts a ritual, or makes it last longer. */
   perform(ritual: Ritual): void {
-    if (!this.prestige.canPerform()) return;
+    if (!this.prestige.canPerform(ritual.id)) return;
     this.prestige.perform(ritual);
     // A dig that has started already gets its hints now.
     if (ritual.id === 'thirdEye') this.archaeology.showFinds(THIRD_EYE_TILES);
@@ -2540,7 +2568,8 @@ export class GameService {
       return (bonuses.runecrafting + fromLevel) * effects.runecrafting;
     }
     // Both start at 1, so count that once.
-    return (bonuses[skill] + bonuses.gathering - 1) * effects.gathering;
+    const base = (bonuses[skill] + bonuses.gathering - 1) * effects.gathering;
+    return base * this.divinity.weatherFor(skill);
   }
 
   /** The experience for a loop that works, with bonuses. */
@@ -2552,7 +2581,7 @@ export class GameService {
   private skillXp(skill: SkillId): number {
     const isLowest = this.levels()[skill].level === this.lowestLevel();
     const patience = isLowest && this.divinity.hasGift('patience') ? LOWEST_XP : 1;
-    return this.multipliers().xp * patience;
+    return this.multipliers().xp * patience * this.divinity.weatherFor(skill);
   }
 
   /** The chance of a rare material in each loop that works. It can't pass 100%. */
@@ -3027,16 +3056,46 @@ export class GameService {
   }
 
   /** The word on an item, or null if it has none. */
-  wordOn(item: Item): { word: Word; tier: Tier } | null {
+  wordOn(item: Item): WordOnItem | null {
     const current = this.written()[item.id];
     const word = this.words.find(({ id }) => id === current?.id);
-    return current && word ? { word, tier: current.tier } : null;
+    return current && word ? { word, tier: current.tier, fourth: current.fourth } : null;
   }
 
-  /** What a word adds when it is written in runes of some tier. */
-  wordBonuses({ bonuses }: Word, tier: Tier): Bonus[] {
+  /** What a word adds when it is written in runes of some tier, with a fourth rune if it has one. */
+  wordBonuses({ bonuses }: Word, tier: Tier, fourth?: FamilyId): Bonus[] {
     const strength = tier * this.prestige.effects().words;
-    return bonuses.map(({ id, amount }) => ({ id, amount: amount * strength }));
+    const extra = fourth && FOURTH_RUNES[fourth];
+    const all = bonuses.map(({ id, amount }) => ({
+      id,
+      amount: (amount + (extra?.id === id ? extra.amount : 0)) * strength,
+    }));
+    if (extra && !bonuses.some(({ id }) => id === extra.id)) {
+      all.push({ id: extra.id, amount: extra.amount * strength });
+    }
+    return all;
+  }
+
+  /** Whether the player can add this rune to the word on an item. */
+  canAddFourth(item: Item, fourth: FamilyId): boolean {
+    const current = this.written()[item.id];
+    return (
+      this.divinity.has('names') &&
+      !!current &&
+      current.fourth !== fourth &&
+      this.canAfford(fourthCost(fourth, current.tier))
+    );
+  }
+
+  /** Adds a fourth rune to the word on an item, in place of the one that it has. */
+  addFourth(item: Item, fourth: FamilyId): void {
+    const current = this.written()[item.id];
+    if (!current || !this.canAddFourth(item, fourth)) return;
+    if (!this.pay(fourthCost(fourth, current.tier))) return;
+    this.written.update((all) => ({ ...all, [item.id]: { ...current, fourth } }));
+    const { name } = this.words.find(({ id }) => id === current.id)!;
+    this.feedback.gained('A fourth rune');
+    this.addLog(`Added a fourth rune to ${name} on ${this.shortName(item)}.`);
   }
 
   /** The tier of the runes for an item: its own, or the best that the player can carve if that is lower. */
@@ -3431,7 +3490,7 @@ export class GameService {
     this.waking.load(data.waking, this.prestige.sealLevel());
     const feats = this.challenges.total() + this.prestige.makersDone().length;
     this.divinity.load(data.divinity, feats);
-    this.prestige.liftBoosts();
+    this.prestige.settleBoosts();
     this.divinity.drawGifts(this.prestige.seals());
     this.mastery.load(data.mastery);
     this.perks.load(data.perks); // mastery pays for them, so after that
@@ -3516,7 +3575,8 @@ export class GameService {
       const word = this.words.find(({ id }) => id === current?.id);
       const tier = TIERS.find((each) => each === current?.tier);
       if (word && tier && tier <= item.tier && item.slot !== 'finger') {
-        written[item.id] = { id: word.id, tier };
+        const fourth = FAMILIES.find(({ id }) => id === current?.fourth)?.id;
+        written[item.id] = fourth ? { id: word.id, tier, fourth } : { id: word.id, tier };
       }
     }
     this.written.set(written);

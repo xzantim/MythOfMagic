@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { DivinityService } from './divinity.service';
 import { GameService } from './game.service';
 import { PrestigeService } from './prestige.service';
 import { RITUALS, RITUAL_PAIRS, RitualPair } from './rituals.data';
@@ -65,7 +66,14 @@ import { PictureComponent } from './picture';
         Rituals: {{ candles() }} of {{ prestige.maxCandles() }} candles{{
           minutesToCandle() === null ? '' : ', next in ' + minutesToCandle() + 'm'
         }}
-        <small>One candle each, for {{ minutes(prestige.ritualLength()) }} minutes.</small>
+        <small>
+          @if (divinity.has('sleep')) {
+            One candle for two different rituals,
+          } @else {
+            One candle each,
+          }
+          for {{ minutes(prestige.ritualLength()) }} minutes.
+        </small>
       </p>
       <div role="group" aria-label="Rituals">
         @for (ritual of rituals; track ritual.id) {
@@ -73,7 +81,7 @@ import { PictureComponent } from './picture';
           <button
             type="button"
             [class.active]="left > 0"
-            [disabled]="!prestige.canPerform()"
+            [disabled]="!prestige.canPerform(ritual.id)"
             (click)="game.perform(ritual)"
           >
             <app-picture [of]="ritual.id" />
@@ -81,6 +89,9 @@ import { PictureComponent } from './picture';
             <small>{{ left > 0 ? minutes(left) + 'm left' : ritual.text }}</small>
             @if (ritual.also) {
               <small>{{ ritual.also }}</small>
+            }
+            @if (prestige.isShared(ritual.id)) {
+              <small class="bonus">Free now</small>
             }
           </button>
         }
@@ -106,6 +117,7 @@ import { PictureComponent } from './picture';
 export class RitualBar {
   protected readonly game = inject(GameService);
   protected readonly prestige = inject(PrestigeService);
+  protected readonly divinity = inject(DivinityService);
   protected readonly rituals = RITUALS;
   protected readonly candles = computed(() => Math.floor(this.prestige.candles()));
   /** Whole minutes until the next candle, or null if the player can't hold more. */

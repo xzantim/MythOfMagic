@@ -4,15 +4,14 @@ import { ArchaeologyService } from './archaeology.service';
 import { RUINS } from './archaeology.data';
 import {
   BOOST_PER_GOD,
-  BORROWED_RANK,
   DEEP_SHELVES,
   FULL_SCORE,
   GOOD_WEATHER,
-  LONG_NIGHTS,
   MARKED_PAGES,
   SCORE_LINES,
   SEAT_IDS,
   SHORT_CUTS,
+  STRONG_WALLS,
   STRENGTH_NEEDED,
   SeatId,
   scoreOf,
@@ -21,7 +20,17 @@ import {
 import { DivinityService } from './divinity.service';
 import { DreamService } from './dream.service';
 import { DREAMS } from './dreams.data';
-import { SKILLS, SkillId, xpForLevel } from './game.data';
+import {
+  ITEMS,
+  MAGIC_UPGRADES,
+  ResourceId,
+  SKILLS,
+  SkillId,
+  WORDS,
+  fourthCost,
+  wordCost,
+  xpForLevel,
+} from './game.data';
 import { GameService } from './game.service';
 import { GuildService } from './guild.service';
 import { GUILDS } from './guilds.data';
@@ -30,10 +39,13 @@ import { Lodge } from './lodge';
 import { TIMES, lodgeText } from './lodge-texts.data';
 import { PATHS } from './paths.data';
 import { PerkService } from './perk.service';
-import { BOOSTS, SEALS, boostCost, glyphsFor } from './prestige.data';
+import { SEALS, boostCost, glyphsFor } from './prestige.data';
 import { SEATS } from './pantheon.data';
 import { PrestigeService } from './prestige.service';
+import { RITUALS } from './rituals.data';
 import { SAVE_KEY } from './save.service';
+import { STORES } from './storage.data';
+import { StorageService } from './storage.service';
 import { StoryService } from './story.service';
 import { MORNING } from './test-time';
 import { TotalsService } from './totals.service';
@@ -235,30 +247,131 @@ describe('Passing the book on', () => {
       footnotes: MARKED_PAGES * words.footnotes,
     });
 
-    prestige.glyphsEarned.set(100);
     seat('bones');
-    for (const { id } of BOOSTS) expect(prestige.boosts()[id]).toBe(BORROWED_RANK);
-    expect(prestige.glyphs()).toBe(100);
-    prestige.buy(BOOSTS[0]);
-    expect(prestige.glyphs()).toBe(100 - boostCost(BORROWED_RANK));
-
-    const length = prestige.ritualLength();
     seat('sleep');
-    expect(prestige.ritualLength()).toBe(length * LONG_NIGHTS);
     seat('weather');
     seat('doors');
     const { gathering, trips, leads } = prestige.effects();
-    expect(gathering).toBeCloseTo(before.gathering * BOOST_PER_GOD ** 7 * GOOD_WEATHER);
+    expect(gathering).toBeCloseTo(before.gathering * BOOST_PER_GOD ** 7);
     expect(trips).toBeCloseTo(before.trips * BOOST_PER_GOD ** 7 * SHORT_CUTS);
     expect(leads).toBeCloseTo(before.leads * BOOST_PER_GOD ** 7 * SHORT_CUTS);
 
-    // The gods stay, and hold the boosts up in the next book too.
+    // The gods stay in the next book too.
     finishBook();
     game.passOn('name');
     expect(divinity.gods()).toHaveLength(8);
     expect(prestige.seals()).toBe(0);
-    for (const { id } of BOOSTS) expect(prestige.boosts()[id]).toBe(BORROWED_RANK);
     expect(divinity.giftsFor(3)).toBe(6);
+  });
+
+  it('should give twice as much from the skill that the weather suits', () => {
+    const [plants, wood] = ['foraging', 'woodcutting'].map((skill) =>
+      game.tasks.find((task) => task.skill === skill)!,
+    );
+    const each = () => [plants, wood].flatMap((task) => [game.taskYield(task), game.taskXp(task)]);
+    divinity.weather.set('woodcutting');
+    const before = each();
+    seat('weather');
+    const [herbs, herbXp, logs, logXp] = each();
+    expect(herbs).toBeCloseTo(before[0] * BOOST_PER_GOD);
+    expect(herbXp).toBeCloseTo(before[1] * BOOST_PER_GOD);
+    expect(logs).toBeCloseTo(before[2] * BOOST_PER_GOD * GOOD_WEATHER);
+    expect(logXp).toBeCloseTo(before[3] * BOOST_PER_GOD * GOOD_WEATHER);
+
+    game.save();
+    open();
+    expect(divinity.weather()).toBe('woodcutting');
+    divinity.weather.set('foraging');
+    expect(game.taskYield(plants)).toBeCloseTo(before[0] * BOOST_PER_GOD * GOOD_WEATHER);
+  });
+
+  it('should light two different rituals with one candle', () => {
+    const [first, second, third] = RITUALS;
+    prestige.rewrites.set(1);
+    seat('sleep');
+    prestige.candles.set(1);
+    game.perform(first);
+    expect(prestige.candles()).toBe(0);
+    game.perform(first); // the same one again needs a candle of its own
+    expect(prestige.ritualSeconds()[first.id]).toBe(prestige.ritualLength());
+    game.save();
+    open();
+    game.perform(second);
+    expect(prestige.ritualSeconds()[second.id]).toBe(prestige.ritualLength());
+    expect(prestige.candles()).toBeLessThan(1);
+    expect(prestige.canPerform(third.id)).toBe(false);
+  });
+
+  it('should keep buildings and stores through a rewrite, but not when the book goes on', () => {
+    const garden = game.buildingLines[0].tiers[0].id;
+    const storage = TestBed.inject(StorageService);
+    const build = () => {
+      game.owned.update((owned) => ({ ...owned, [garden]: 12, [MAGIC_UPGRADES[0].id]: 5 }));
+      game.empowered.update((counts) => ({ ...counts, [garden]: 1 }));
+      storage.raiseTo({ ...storage.levels(), [STORES[0].id]: 4 });
+      TestBed.inject(StoryService).load(28);
+      setLevels(60);
+      game.rewrite();
+      expect(game.owned()[MAGIC_UPGRADES[0].id]).toBe(0);
+    };
+    build();
+    expect(game.owned()[garden]).toBe(0);
+    expect(storage.levels()[STORES[0].id]).toBe(0);
+    seat('bones');
+    build();
+    expect(prestige.rewrites()).toBe(2);
+    expect(game.owned()[garden]).toBe(12);
+    expect(game.empowered()[garden]).toBe(1);
+    expect(game.buildingSpeed()).toBeCloseTo(1.01);
+    game.owned.update((owned) => ({ ...owned, [garden]: 900 }));
+    expect(game.buildingSpeed()).toBe(1 + STRONG_WALLS);
+    expect(storage.levels()[STORES[0].id]).toBe(4);
+
+    finishBook();
+    game.passOn('name');
+    expect(game.owned()[garden]).toBe(0);
+    expect(storage.levels()[STORES[0].id]).toBe(0);
+  });
+
+  it('should take off the boosts that Bones used to give, and no others', () => {
+    seat('bones');
+    prestige.glyphsEarned.set(boostCost(0));
+    prestige.boosts.set({ insight: 4, resonance: 3, haste: 3, bounty: 3 });
+    game.save();
+    open();
+    expect(prestige.glyphs()).toBeGreaterThanOrEqual(0);
+    expect(Object.values(prestige.boosts()).reduce((sum, rank) => sum + rank, 0)).toBe(1);
+  });
+
+  it('should add a fourth rune to a word', () => {
+    const staff = ITEMS.find(({ id }) => id === 'staff1')!;
+    const [ken] = WORDS.filter(({ id }) => id === 'ken');
+    game.crafted.set([staff.id]);
+    game.amounts.update((amounts) => ({ ...amounts, ...wordCost(ken, 1) }));
+    game.write(staff, ken);
+    expect(game.wordOn(staff)?.word).toBe(ken);
+    const cost = fourthCost('plants', 1);
+    game.amounts.update((amounts) => ({ ...amounts, ...cost, ...fourthCost('metals', 1) }));
+    game.addFourth(staff, 'plants');
+    expect(game.wordOn(staff)?.fourth).toBeUndefined();
+
+    seat('names');
+    game.equipped.update((equipped) => ({ ...equipped, hand: staff.id }));
+    const before = game.multipliers().xp;
+    game.addFourth(staff, 'plants');
+    expect(game.wordOn(staff)?.fourth).toBe('plants');
+    expect(game.multipliers().xp).toBeGreaterThan(before);
+    for (const id of Object.keys(cost)) expect(game.amounts()[id as ResourceId]).toBe(0);
+    // Ken gives XP already, so there is one bonus for it and not two.
+    expect(game.wordBonuses(ken, 1, 'plants').map(({ id }) => id)).toEqual(
+      ken.bonuses.map(({ id }) => id),
+    );
+    expect(game.wordBonuses(ken, 1, 'metals')).toHaveLength(3);
+
+    game.addFourth(staff, 'metals');
+    game.save();
+    open();
+    expect(game.wordOn(staff)?.fourth).toBe('metals');
   });
 
   it('should have one god on each seat, until all of them are taken', () => {

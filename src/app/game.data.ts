@@ -1923,6 +1923,19 @@ export function wordCost({ letters }: Word, tier: Tier): Amounts {
   return cost;
 }
 
+/** What a fourth rune adds to a word for each tier, by the kind of rune. */
+export const FOURTH_RUNES: Record<FamilyId, Bonus> = {
+  plants: { id: 'xp', amount: 0.03 },
+  wood: { id: 'taskSpeed', amount: 0.03 },
+  metals: { id: 'gathering', amount: 0.02 },
+};
+
+/** The runes that it takes, as many as one letter of a word. */
+export function fourthCost(kind: FamilyId, tier: Tier): Amounts {
+  const family = FAMILIES.find(({ id }) => id === kind)!;
+  return { [runeId(family, tier)]: 2 + 2 * tier };
+}
+
 // ---------------------------------------------------------------------------------------------
 // Small calculations that the rules and the screens share.
 // ---------------------------------------------------------------------------------------------

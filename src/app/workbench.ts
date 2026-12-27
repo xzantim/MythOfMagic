@@ -5,9 +5,21 @@ import { AreaService } from './area.service';
 import { Cost } from './cost';
 import { craftingXp, enchantingXp } from './crafting.data';
 import { CraftingService } from './crafting.service';
-import { BONUS_NAMES, Item, ItemId, MOST_PUSHES, TIERS, wordCost } from './game.data';
+import {
+  BONUS_NAMES,
+  FAMILIES,
+  FOURTH_RUNES,
+  Item,
+  ItemId,
+  MOST_PUSHES,
+  TIERS,
+  fourthCost,
+  wordCost,
+} from './game.data';
+import { DivinityService } from './divinity.service';
 import { GameService } from './game.service';
 import { ItemQuality } from './item-quality';
+import { PrestigeService } from './prestige.service';
 import { QUALITIES, Quality } from './qualities.data';
 import { Switch } from './switch';
 import { BenchArea, LevelAmount, ViewState } from './view-state';
@@ -22,6 +34,8 @@ import { scrollToCard } from './jump-down';
 })
 export class Workbench {
   protected readonly game = inject(GameService);
+  protected readonly divinity = inject(DivinityService);
+  private readonly prestige = inject(PrestigeService);
   protected readonly view = inject(ViewState);
   protected readonly crafting = inject(CraftingService);
   protected readonly bonusNames = BONUS_NAMES;
@@ -71,6 +85,14 @@ export class Workbench {
     () => this.writable().find(({ id }) => id === this.chosenId()) ?? this.writable().at(0),
   );
   protected readonly wordCost = wordCost;
+  protected readonly fourthCost = fourthCost;
+  protected readonly fourthRunes = FAMILIES.map(({ id, name }) => ({
+    id,
+    name,
+    bonus: FOURTH_RUNES[id],
+  }));
+  /** How strong words are at the moment. */
+  protected readonly strength = computed(() => this.prestige.effects().words);
   protected readonly tiers = TIERS.length;
 
   /** Whether the item's word does nothing, because another item has the same one. */

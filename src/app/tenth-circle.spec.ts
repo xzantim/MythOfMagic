@@ -39,7 +39,14 @@ import { ALL_TITLES, LAST_TITLES, TITLES } from './titles.data';
 import { ViewState } from './view-state';
 import { WaitingService } from './waiting.service';
 import { WakingPanel } from './waking-panel';
-import { GIFTS, LAMPS, TENTH_CIRCLE, WAKING_LEVEL } from './waking.data';
+import {
+  AWAKE_STANDING,
+  FREE_STANDING,
+  GIFTS,
+  LAMPS,
+  TENTH_CIRCLE,
+  WAKING_LEVEL,
+} from './waking.data';
 import { WakingService } from './waking.service';
 
 const GOOD_TITLE = LAST_TITLES.find(({ id }) => id === 'company')!;
@@ -426,6 +433,20 @@ describe('The tenth circle', () => {
     open(save);
     expect(waking.tenth()).toBe(false);
     expect(game.toDraw()).toBe(TENTH_CIRCLE);
+  });
+
+  it('should say who holds up the world after each ending', () => {
+    withPantheon();
+    game.drawCircle();
+    waking.settled.set(true);
+    const panel = () => show(WakingPanel).page.textContent;
+    waking.endings.set(['moderate']);
+    expect(waking.standing()).toBe(AWAKE_STANDING);
+    expect(panel()).toContain('look after the whole world');
+    waking.endings.set(['moderate', 'good']);
+    expect(waking.standing()).toBe(FREE_STANDING);
+    expect(panel()).toContain('have let go of the world');
+    expect(panel()).not.toContain('look after the whole world');
   });
 
   it('should stay open for whoever had lit the five lamps, until the next book', () => {

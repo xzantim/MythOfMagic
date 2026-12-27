@@ -13,6 +13,7 @@ import {
   SHORTEST_CALM,
 } from './moments.data';
 import { ViewState } from './view-state';
+import { WakingService } from './waking.service';
 
 /** What a save holds about the moments. */
 export interface MomentData {
@@ -30,6 +31,7 @@ export class MomentService {
   private readonly familiars = inject(FamiliarService);
   private readonly archaeology = inject(ArchaeologyService);
   private readonly divinity = inject(DivinityService);
+  private readonly waking = inject(WakingService);
   private readonly waitingId = signal<string | null>(null);
   /** The ones about the player's familiars, ruins and gods. They come after the first download. */
   private readonly near = signal<Moment[]>([]);
@@ -103,10 +105,11 @@ export class MomentService {
   private nearNow(): Moment[] {
     const party = this.familiars.party().map(({ familiar }) => familiar.id);
     return this.near().filter(
-      ({ familiar, ruin, gods = [] }) =>
+      ({ familiar, ruin, gods = [], hasSleep }) =>
         (!familiar || party.includes(familiar)) &&
         (!ruin || ruin === this.archaeology.lastRuin()) &&
-        gods.every((seat) => this.divinity.has(seat)),
+        gods.every((seat) => this.divinity.has(seat)) &&
+        !(hasSleep && this.waking.isSleepless()),
     );
   }
 

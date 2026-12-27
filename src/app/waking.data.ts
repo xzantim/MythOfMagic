@@ -117,7 +117,7 @@ export const LAMPS = 9;
 export const TENTH_CIRCLE: Circle = {
   name: 'Tenth Circle',
   page: 'Draw it round the other nine, and leave room for a gate. Count everybody first.',
-  sign: 'There’s a gate on the hill now, in the tenth circle. The thing that was pushing against it has stopped, and it’s waiting for you.',
+  sign: 'There’s a gate on the hill now, in the tenth circle. The thing that has been pushing all this time is right outside it, and it’s waiting for you.',
   level: 0,
   cost: { oil21: 500 },
   effects: {},
@@ -218,6 +218,8 @@ export const STANDINGS: string[] = [
   'Someone people lower their voices for',
 ];
 export const AWAKE_STANDING = 'Awake, and holding up the world';
+/** After one of the two best endings, in which every god lets go of the world. */
+export const FREE_STANDING = 'Awake, with nothing left to hold up';
 
 /** A small thing that the player notices between the circles. */
 export interface Omen {
@@ -229,6 +231,8 @@ export interface Omen {
 /** From here on, the Circle of Doors can be left by a third side. Only an omen hints at it. */
 export const DRAUGHT_LEVEL = 165;
 export const DOORS = CIRCLES.findIndex(({ name }) => name === 'Circle of Doors');
+/** From this circle on, the player never sleeps. */
+export const SLEEP = CIRCLES.findIndex(({ name }) => name === 'Circle of Sleep');
 
 export const OMENS: Omen[] = [
   {

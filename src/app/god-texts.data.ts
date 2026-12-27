@@ -96,7 +96,7 @@ export const GOD_TEXTS: Record<SeatId, GodTexts> = {
       'When you come home tonight, it’ll be warm. I know how much you like that.',
     ],
     margin:
-      'I always thought that I’d been alone in the barn that night. This time I looked in the straw, and there were two cups. {Hearth} had brought the tea.',
+      'I always thought that Hester and I had been alone in the barn that night. This time I looked in the straw, and there were three cups. {Hearth} had brought the tea.',
     hearsay: {
       person: 'signpost',
       text: 'My grandmother prayed to {hearth} whenever the bread wouldn’t rise. I never asked her who that was. But I do it too, and people come to this inn for the bread.',
@@ -111,7 +111,7 @@ export const GOD_TEXTS: Record<SeatId, GodTexts> = {
   weather: {
     page: [
       'Good morning. I’m {weather}. It rained on your beans last night, and nowhere else. I was practising.',
-      'When I was you, I got wet nearly every day, so I thought that this would be easy to put right. It isn’t. The farmers want rain, the weavers want sunshine, and there’s a boy in the third valley who asks for snow every day. So I’ve made a rule. Whoever is going out to work can choose. Today that’s you. Tell me what you want to gather, and I’ll see to the sky.',
+      'When I was you, I got wet nearly every day, so I thought that this would be easy to put right. It isn’t. The farmers want rain, the weavers want sunshine, and there’s a boy at the end of the village who asks for snow every day. So I’ve made a rule. Whoever is going out to work can choose. Today that’s you. Tell me what you want to gather, and I’ll see to the sky.',
       'The boy got his snow in the end. It was one small cloud over his own back yard, for ten minutes. He told me it was the best day of his life.',
     ],
     margin:

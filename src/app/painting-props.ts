@@ -1211,10 +1211,11 @@ interface PersonPose {
   /** The line that the arm in front follows. */
   arm?: string;
   sit?: boolean;
+  asleep?: boolean;
 }
 
 /** Somebody from the valleys. */
-export function person(look: Look, { back, arm, sit }: PersonPose = {}): Stroke[] {
+export function person(look: Look, { back, arm, sit, asleep }: PersonPose = {}): Stroke[] {
   const { coat, dark, skin, hair, style, long } = look;
   const down = sit ? 11 : 0;
   const body = sit
@@ -1335,9 +1336,13 @@ export function person(look: Look, { back, arm, sit }: PersonPose = {}): Stroke[
               0.12,
             ),
             fill('#d9543f', dot(-2.7, -33.3, 1.1) + dot(2.5, -33.3, 1.1), 0.24),
-            fill('#1d1516', oval(-1.7, -35, 0.5, 0.65) + oval(1.6, -35, 0.5, 0.65)),
+            ...(asleep
+              ? [line('#1d1516', 0.45, 'M-2.500-35q.8.8 1.600 0M.8-35q.8.8 1.600 0')]
+              : [
+                  fill('#1d1516', oval(-1.7, -35, 0.5, 0.65) + oval(1.6, -35, 0.5, 0.65)),
+                  fill('#fff', dot(-1.9, -35.25, 0.17) + dot(1.4, -35.25, 0.17)),
+                ]),
             line(hair, 0.4, 'M-2.500-36.500q.8-.5 1.500-.1M1-36.600q.8-.4 1.500.1', 0.8),
-            fill('#fff', dot(-1.9, -35.25, 0.17) + dot(1.4, -35.25, 0.17)),
             line('#5a2a22', 0.35, 'M-.2-34.700q-.6 1.100.3 1.200', 0.5),
             line('#5a2a22', 0.4, 'M-1.100-32.500q1.100.8 2.100 0', 0.75),
             fill('#fff', 'M-3.700-37.500q-.8 2.400 0 4.400.4-2.300 1.300-4.600z', 0.18),

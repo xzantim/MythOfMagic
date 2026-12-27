@@ -1,5 +1,5 @@
 import type { SeatId } from './divinity.data';
-import { faint, fence, gate, lodge, pusher, starless } from './hill-props';
+import { faint, fence, gate, lodge, pusher, smallDream, starless } from './hill-props';
 import { dot } from './night-scene';
 import { Light, Painting } from './painting';
 import {
@@ -295,11 +295,11 @@ function pushing(): Painting {
       fade('#40594f', '#0f1a1a', 'M0 118C70 110 170 122 320 128V160H0z'),
       fence(214, 232, 142, 2, 2),
       put(222, 146, 1.1, gate()),
-      [0, 1, 2, 3].map((n) => put(98 + n * 29, 150 - (n % 2) * 5, 1.2, pusher(0.3 + n * 0.05))),
+      [0, 1, 2].map((n) => put(124 + n * 30, 150 - (n % 2) * 5, 1.2, pusher(0.3 + n * 0.05))),
       // And one of you has the kettle.
-      put(66, 152, 1.1, maker({ arms: 'out', shine: 0.3 })),
+      put(76, 152, 1.1, maker({ arms: 'out', shine: 0.3 })),
       put(
-        88,
+        98,
         131,
         1,
         fade('#c98a4f', '#7a4a2c', 'M-6 0C-8-8-4-10 0-10S8-8 6 0zM5-5l6-4 1 1-6 6z'),
@@ -307,7 +307,7 @@ function pushing(): Painting {
         line('#dfe6f5', 1, 'M12-10q3-3 0-6t1-5', 0.45),
       ),
       // Where their feet have been.
-      line('#0f1a1a', 1.3, 'M108 154l-12 2M136 150l-12 2M166 154l-12 2M194 150l-12 2'),
+      line('#0f1a1a', 1.3, 'M134 154l-12 2M164 150l-12 2M194 154l-12 2'),
       grass(0, 210, 160, 7, '#0b1516', 4),
     ],
     { x: 128, y: 92, size: 9 },
@@ -315,8 +315,11 @@ function pushing(): Painting {
   );
 }
 
-/** Flour on the kitchen table, and a light in every window up on the hill. */
-function kitchen(): Painting {
+/**
+ * Flour on the kitchen table, and a light in every window up on the hill. Or the evening that the gods
+ * have pulled back, with the player asleep over the table.
+ */
+export function kitchen(isAsleep = false): Painting {
   return paint(
     [
       room(null, '#6a4632'),
@@ -329,7 +332,7 @@ function kitchen(): Painting {
       fade('#40594f', '#1a2a2a', 'M150 86q34-22 72-22t64 18v16H150z'),
       put(222, 72, 0.72, lodge()),
       // Somebody up there waves, down by the hip.
-      put(262, 82, 0.5, maker({ arms: 'out', shine: 0.9 })),
+      isAsleep ? [] : put(262, 82, 0.5, maker({ arms: 'out', shine: 0.9 })),
       line('#2a1a16', 3.4, 'M150 14h136v84H150z'),
       line('#2a1a16', 2, 'M218 14v84M150 54h136'),
       fade('#8a5b42', '#4a2e24', 'M144 97h148v5H144z'),
@@ -346,29 +349,37 @@ function kitchen(): Painting {
           fade(colour, '#46536a', 'M-3.500-6h7c0 5-1 6-2 6h-3c-1 0-2-1-2-6z'),
         ),
       ),
-      put(92, 146, 1.6, maker({ shine: 0.2 })),
+      isAsleep
+        ? put(84, 166, 1.6, tilt(44, maker({ back: true })))
+        : put(92, 146, 1.6, maker({ shine: 0.2 })),
       put(160, 172, 1.75, table(190)),
-      // Flour, a bowl, and the book in the middle of it.
-      fill('#fff', oval(120, 128, 30, 3), 0.55),
-      fill(
-        '#fff',
-        dot(150, 124, 1.2) + dot(82, 124, 1) + dot(76, 127, 1.5) + dot(158, 127, 1.6),
-        0.7,
-      ),
-      put(
-        214,
-        127,
-        1.3,
-        fade('#dfe6ef', '#8b97ad', 'M-14-11h28C13-3 9 0 5 0h-10c-4 0-8-3-9-11z'),
-        fill('#fff', oval(0, -11, 13, 2.4)),
-        line('#8a5b38', 2, 'M3-12l12-12'),
-      ),
-      put(132, 122, 0.5, openBook()),
-      put(262, 127, 1, candle()),
+      isAsleep
+        ? [
+            // The book, with a new note in it, and the lamp.
+            put(186, 123, 0.5, openBook()),
+            line('#3f5fa8', 0.8, 'M160 121q3-2 6 0t6 0M161 124q3-2 5 0t5 0'),
+            put(250, 118, 1.7, lantern()),
+          ]
+        : flourAndBook(),
     ],
-    { x: 134, y: 100, size: 18 },
+    isAsleep ? { x: 250, y: 108, size: 34, isFixed: true } : { x: 134, y: 100, size: 18 },
   );
 }
+/** Flour, a bowl, and the book in the middle of it. */
+const flourAndBook = (): Strokes[] => [
+  fill('#fff', oval(120, 128, 30, 3), 0.55),
+  fill('#fff', dot(150, 124, 1.2) + dot(82, 124, 1) + dot(76, 127, 1.5) + dot(158, 127, 1.6), 0.7),
+  put(
+    214,
+    127,
+    1.3,
+    fade('#dfe6ef', '#8b97ad', 'M-14-11h28C13-3 9 0 5 0h-10c-4 0-8-3-9-11z'),
+    fill('#fff', oval(0, -11, 13, 2.4)),
+    line('#8a5b38', 2, 'M3-12l12-12'),
+  ),
+  put(132, 122, 0.5, openBook()),
+  put(262, 127, 1, candle()),
+];
 
 /** One for each text, in the order of lodge-texts.data.ts. The last one is for every time after that. */
 export const LODGE_PAINTINGS: (() => Painting)[] = [
@@ -377,7 +388,7 @@ export const LODGE_PAINTINGS: (() => Painting)[] = [
   margins,
   measuring,
   pushing,
-  kitchen,
+  () => kitchen(),
 ];
 export const lodgePainting = (booksPassedOn: number): Painting =>
   LODGE_PAINTINGS[Math.min(booksPassedOn, LODGE_PAINTINGS.length - 1)]();
@@ -569,7 +580,50 @@ export interface Guests {
   behind?: Look[];
   /** What is on the floor in front. */
   front?: Strokes[];
+  /** The list of the gods of all the worlds, which hangs on the wall until something happens to it. */
+  list?: 'old' | 'covered' | 'gone';
+  /** Whether there are stars again where the dark was. */
+  isClear?: boolean;
 }
+
+/** A very long list, and the one that the gods pin over it after the moderate ending. */
+const wallList = (isCovered: boolean): Strokes[] => [
+  fill('#000', 'M217 24h22v62h-22z', 0.3),
+  fade('#f1ddb0', '#bf9a62', 'M215 22h22v60q-5 3-11 0t-11 0z'),
+  line(
+    '#5a4030',
+    0.7,
+    Array.from({ length: 17 }, (_, n) => `M218 ${27 + n * 3.2}h${9 + ((n * 5) % 7)}`).join(''),
+    0.75,
+  ),
+  fill('#5a3a2c', dot(226, 24, 1)),
+  isCovered
+    ? put(
+        226,
+        50,
+        1,
+        tilt(
+          -4,
+          fade('#fffaf0', '#d9c9a4', 'M-10-14H10V13H-10z'),
+          line('#3f5fa8', 0.9, 'M-7-8H5M-7-3H3M-7 2H6M-7 7H2'),
+          fill('#c9574a', dot(0, -12, 1.3)),
+        ),
+      )
+    : [],
+];
+
+/** The First Dream on its own cushion beside the stove, once it has come in. */
+export const CUSHION: Strokes[] = [
+  put(
+    264,
+    152,
+    1,
+    fill('#000', oval(0, 1, 18, 3), 0.35),
+    fade('#c9574a', '#6f2f3c', 'M-16-4q16-5 32 0 3 3 0 6-16 3-32 0-3-3 0-6z'),
+    line('#f0c08a', 0.7, 'M-15-3.500q15-4 30 0', 0.7),
+  ),
+  put(264, 149, 0.95, smallDream()),
+];
 
 /**
  * The hall of the pantheon, with a chair for each of the nine. `people` of them sit there: all the gods, and
@@ -578,7 +632,7 @@ export interface Guests {
 export function lodgeRoom(
   people: number,
   gods: SeatId[],
-  { sitting = [], behind = [], front = [] }: Guests = {},
+  { sitting = [], behind = [], front = [], list = 'old', isClear }: Guests = {},
 ): Painting {
   const things = (ids: SeatId[]) => ids.filter((id) => gods.includes(id)).map((id) => PLACES[id]());
   const taken = Math.min(people, CHAIRS.length);
@@ -588,7 +642,12 @@ export function lodgeRoom(
       // The window, with the fence and the dark behind it.
       fade('#111a4a', '#4f5596', 'M132 20h56v58h-56z'),
       fill('#fff', dot(138, 28, 0.7) + dot(146, 40, 0.6) + dot(141, 52, 0.6) + dot(152, 27, 0.5)),
-      starless(182, 34, 17),
+      isClear
+        ? fill(
+            '#fff',
+            dot(168, 27, 0.7) + dot(179, 33, 0.8) + dot(172, 42, 0.6) + dot(183, 44, 0.6),
+          )
+        : starless(182, 34, 17),
       fade('#35504a', '#182626', 'M132 66q28-9 56-3v15h-56z'),
       line('#2a1f1c', 1.2, `M132 64q28-5 56-3M138 61v7M155 59v7M166 59v7M184 68v-7`),
       line('#2a1a16', 3, 'M132 20h56v58h-56z'),
@@ -612,6 +671,7 @@ export function lodgeRoom(
         line('#3a241c', 1.1, 'M-4-9q4-7 8 0'),
         line('#fff', 1.1, 'M12-10q3-4 0-8t2-7', 0.35),
       ),
+      list === 'gone' ? [] : wallList(list === 'covered'),
       things(BEHIND),
       // A lamp over the table.
       line('#1a1012', 1, 'M112 8v12M208 8v12'),

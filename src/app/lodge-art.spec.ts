@@ -2,12 +2,21 @@ import { TestBed } from '@angular/core/testing';
 import { SCORE_LINES, SEAT_IDS } from './divinity.data';
 import { gatePainting } from './gate-painting.data';
 import { SEAT_DRAWINGS } from './lodge-drawings.data';
-import { LODGE_PAINTINGS, lodgeRoom, parcels, passingOn } from './lodge-paintings.data';
+import {
+  CUSHION,
+  LODGE_PAINTINGS,
+  kitchen,
+  lodgeRoom,
+  parcels,
+  passingOn,
+} from './lodge-paintings.data';
 import { TIMES } from './lodge-texts.data';
 import { Painting } from './painting';
 import { ScoreWheel } from './score-wheel';
 import { WIDER_TABLE } from './seal-gifts.data';
+import { TripScene } from './trip-scene';
 import { LAMPS } from './waking.data';
+import { PLACES } from './wayfaring.data';
 
 describe('The pictures of the lodge', () => {
   const drawn = (painting: Painting) => JSON.stringify(painting.strokes);
@@ -37,6 +46,28 @@ describe('The pictures of the lodge', () => {
       expect(strokes(people + 1)).toBeGreaterThan(strokes(people));
     }
     expect(strokes(SEAT_IDS.length + 1)).toBe(strokes(SEAT_IDS.length));
+  });
+
+  it('should only show the moon of Moonwell Pass in the well', () => {
+    const moonless = PLACES.filter((place) => {
+      const fixture = TestBed.createComponent(TripScene);
+      fixture.componentRef.setInput('place', place);
+      fixture.detectChanges();
+      return !(fixture.nativeElement as HTMLElement).querySelector('.moon');
+    });
+    expect(moonless.map(({ id }) => id)).toEqual(['moonwell']);
+  });
+
+  it('should show in the hall how the story ended', () => {
+    const rooms = [
+      lodgeRoom(2, ['breath']),
+      lodgeRoom(2, ['breath'], { list: 'covered', front: CUSHION }),
+      lodgeRoom(2, ['breath'], { front: CUSHION, isClear: true }),
+      lodgeRoom(2, ['breath'], { list: 'gone', front: CUSHION, isClear: true }),
+    ].map(drawn);
+    expect(new Set(rooms).size).toBe(rooms.length);
+    expect(rooms.join()).not.toMatch(/NaN|undefined|null/);
+    expect(drawn(kitchen(true))).not.toBe(drawn(kitchen()));
   });
 
   it('should show each step on the hill', () => {

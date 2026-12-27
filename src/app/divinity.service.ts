@@ -3,68 +3,66 @@ import {
   BookStart,
   FIRST_START,
   FULL_SCORE,
-  LODGE,
-  LodgeId,
-  LodgeThing,
-  XP_PER_BOOK,
-  lodgeEffects,
+  GIFTS_PER_SEAL,
+  SEAT_EFFECTS,
+  SEAT_IDS,
+  STRENGTH_NEEDED,
+  SeatId,
+  pantheonEffects,
+  strengthFrom,
 } from './divinity.data';
-import { Effects, PATHS, PathId } from './paths.data';
+import { Effects } from './paths.data';
 import { GIFTS_TO_CHOOSE, SEAL_GIFT_IDS, SealGiftId, WIDER_TABLE } from './seal-gifts.data';
-import { LAMPS } from './waking.data';
 
-/** A book that the player has passed on. */
+/** A book that the player has passed on, and the god that they became in it. */
 export interface PastBook {
-  /** The name that the player wrote in the last circle, if they wrote one. */
+  /** The name of the god, or nothing if the player didn't give them one. */
   name: string;
-  /** The divinity that it was worth. */
+  /** How strong the god is. */
   score: number;
+  /** Where they sit, or null for a book from before there were seats, until the player chooses one. */
+  seat: SeatId | null;
+}
+
+/** Someone who has a seat in the lodge. */
+export interface God {
+  seat: SeatId;
+  name: string;
+  strength: number;
 }
 
 /** What a save holds about divinity. */
 export interface DivinityData {
   past: PastBook[];
-  lodge: Record<LodgeId, number>;
   start: BookStart;
-  paths: PathId[];
   feats: number;
   seen: number;
   gifts: SealGiftId[];
   offer: SealGiftId[];
+  lampsLit: boolean;
 }
 
-const EMPTY_LODGE: Record<LodgeId, number> = {
-  hands: 0,
-  pages: 0,
-  glyphs: 0,
-  habits: 0,
-  shelves: 0,
-  road: 0,
-  helpers: 0,
-  ways: 0,
-  table: 0,
-  lamps: 0,
-  lamp: 0,
-};
+/** What older saves have here too. */
+interface OlderData {
+  lodge?: { lamps?: number };
+}
+/** How many lamps the tenth circle had while the lodge sold them. */
+const OLD_LAMPS = 5;
 /** Longer names than this can't come from the game. */
-const LONGEST_NAME = 24;
+export const LONGEST_GOD = 24;
 
 /**
- * The books that the player has passed on, what they bought in the lodge, and what they have finished
- * in the book they are in now. It knows nothing about the rest of the game, because several other
+ * The books that the player has passed on, the gods that they became, and what they have finished in
+ * the book they are in now. It knows nothing about the rest of the game, because several other
  * services need it.
  */
 @Injectable({ providedIn: 'root' })
 export class DivinityService {
   /** The books that the player has passed on, the oldest first. */
   readonly past = signal<PastBook[]>([]);
-  /** How many ranks the player has of each thing in the lodge. */
-  readonly lodge = signal(EMPTY_LODGE);
   /** How things stood when this book began. */
   readonly start = signal(FIRST_START);
-  /** The paths that the player has finished in this book. */
-  readonly paths = signal<PathId[]>([]);
-  /** How many challenges and tellings of earlier makers they have finished in it. */
+  /** How many challenges and tellings of earlier makers the player has finished in this book. */
   readonly feats = signal(0);
   /** How many Wakings there had been when the player last looked at the lodge. */
   readonly seen = signal(0);
@@ -72,50 +70,71 @@ export class DivinityService {
   readonly gifts = signal<SealGiftId[]>([]);
   /** The gifts that they can choose from now. Empty while there is no seal without one. */
   readonly offer = signal<SealGiftId[]>([]);
+  /** Whether the player had lit all the lamps in this book, when that still opened the tenth circle. */
+  readonly lampsLit = signal(false);
 
   /** Whether the player is in their second book, or a later one. */
   readonly isLater = computed(() => this.past().length > 0);
-  /** All of it comes back with every new book, so this is what the player has to spend in each. */
-  readonly earned = computed(() => this.past().reduce((sum, { score }) => sum + score, 0));
-  readonly left = computed(() => {
-    const ranks = this.lodge();
-    const spent = LODGE.flatMap(({ id, costs }) => costs.slice(0, ranks[id]));
-    // Lamps from before the lodge sold them can be worth more than the player has earned.
-    return Math.max(0, this.earned() - spent.reduce((sum, cost) => sum + cost, 0));
-  });
-
-  /** How much faster the player learns, because they have done it before. */
-  readonly xpFactor = computed(() => 1 + XP_PER_BOOK * this.past().length);
+  /**
+   * Everybody who has a seat, in the order of the seats. Once all nine are taken, a new self can join a
+   * god who is there already. The god then keeps their name, and is as strong as the stronger of them.
+   */
+  readonly gods = computed<God[]>(() =>
+    SEAT_IDS.flatMap((seat) => {
+      const books = this.past().filter((book) => book.seat === seat);
+      if (books.length === 0) return [];
+      const strength = Math.max(...books.map(({ score }) => score));
+      return [{ seat, name: books[0].name, strength }];
+    }),
+  );
+  readonly isFull = computed(() => this.gods().length === SEAT_IDS.length);
+  /** The first book that hasn't got a seat yet, from before there were any. */
+  readonly standing = computed(() => this.past().find(({ seat }) => seat === null) ?? null);
+  /** How strong the gods in the lodge are together. */
+  readonly strength = computed(() => this.gods().reduce((sum, god) => sum + god.strength, 0));
 
   /** What all of it changes, with names for the Character screen. Nothing at all in a first book. */
   readonly effectSources = computed<{ name: string; effects: Partial<Effects> }[]>(() => {
-    if (!this.isLater()) return [];
+    const gods = this.gods();
+    if (gods.length === 0) return [];
     return [
-      { name: 'Your earlier books', effects: { xp: this.xpFactor() } },
-      { name: 'The lodge', effects: lodgeEffects(this.lodge()) },
+      { name: 'Your pantheon', effects: pantheonEffects(gods.length) },
+      ...gods.flatMap(({ seat, name }) => {
+        const effects = SEAT_EFFECTS[seat];
+        return effects ? [{ name: name || 'One of your gods', effects }] : [];
+      }),
     ];
   });
 
-  /** Whether all the lamps on the tenth circle are lit in this book. */
-  readonly isLit = computed(() => this.lodge().lamps >= LAMPS);
-
-  has(id: LodgeId): boolean {
-    return this.lodge()[id] > 0;
+  /** Whether there is a god on this seat, so that the change that they bring works. */
+  has(seat: SeatId): boolean {
+    return this.past().some((book) => book.seat === seat);
   }
 
-  /** What the next rank costs, or null after the last one. */
-  cost({ id, costs }: LodgeThing): number | null {
-    return costs.at(this.lodge()[id]) ?? null;
+  canTake(seat: SeatId): boolean {
+    return this.isFull() || !this.has(seat);
   }
 
-  canBuy(thing: LodgeThing): boolean {
-    const cost = this.cost(thing);
-    return cost !== null && cost <= this.left();
+  /**
+   * How strong the pantheon is with the player themselves, who is a god too once they have performed the
+   * Waking in this book. `own` is what this book is worth so far.
+   */
+  strengthWith(own: number): number {
+    return this.strength() + (this.isFull() ? 0 : own);
   }
 
-  buy(thing: LodgeThing): boolean {
-    if (!this.canBuy(thing)) return false;
-    this.lodge.update((ranks) => ({ ...ranks, [thing.id]: ranks[thing.id] + 1 }));
+  /** Whether that is enough for the tenth circle. */
+  isStrongEnough(own: number): boolean {
+    return this.lampsLit() || this.strengthWith(own) >= STRENGTH_NEEDED;
+  }
+
+  /** Gives a seat to the first book that hasn't got one. */
+  takeSeat(seat: SeatId, name: string): boolean {
+    const book = this.standing();
+    if (!book || !this.canTake(seat)) return false;
+    this.past.update((past) =>
+      past.map((each) => (each === book ? { ...each, seat, name } : each)),
+    );
     return true;
   }
 
@@ -123,18 +142,23 @@ export class DivinityService {
     return this.gifts().includes(id);
   }
 
+  /** How many gifts so many seals have for the player. */
+  giftsFor(seals: number): number {
+    return seals * (this.has('name') ? GIFTS_PER_SEAL : 1);
+  }
+
   /**
    * Puts gifts on the table if there is an open seal that the player hasn't chosen one for. What is
    * there already stays, and the save holds it, so loading the game again doesn't bring other ones.
    */
   drawGifts(seals: number): void {
-    if (!this.isLater() || this.gifts().length >= seals) {
+    if (!this.isLater() || this.gifts().length >= this.giftsFor(seals)) {
       this.offer.set([]);
       return;
     }
     const offer = [...this.offer()];
     const rest = SEAL_GIFT_IDS.filter((id) => !offer.includes(id) && !this.hasGift(id));
-    const wanted = this.has('table') ? WIDER_TABLE : GIFTS_TO_CHOOSE;
+    const wanted = this.has('name') ? WIDER_TABLE : GIFTS_TO_CHOOSE;
     while (offer.length < wanted && rest.length > 0) {
       offer.push(...rest.splice(Math.floor(Math.random() * rest.length), 1));
     }
@@ -150,52 +174,49 @@ export class DivinityService {
   }
 
   /** Remembers what the player has just finished by rewriting the myth. */
-  finishTelling(path: PathId | null, feats: number): void {
-    if (path && !this.paths().includes(path)) this.paths.update((paths) => [...paths, path]);
+  finishTelling(feats: number): void {
     this.feats.update((count) => count + feats);
   }
 
-  /** Puts a book with the others, and starts the next one. All the divinity can be spent again. */
+  /** Puts a book with the others, and starts the next one. */
   passOn(book: PastBook, start: BookStart): void {
     this.past.update((past) => [...past, book]);
-    this.lodge.set(EMPTY_LODGE);
     this.start.set(start);
-    this.paths.set([]);
     this.feats.set(0);
     this.gifts.set([]);
     this.offer.set([]);
+    this.lampsLit.set(false);
   }
 
   save(): DivinityData {
     return {
       past: this.past(),
-      lodge: this.lodge(),
       start: this.start(),
-      paths: this.paths(),
       feats: this.feats(),
       seen: this.seen(),
       gifts: this.gifts(),
       offer: this.offer(),
+      lampsLit: this.lampsLit(),
     };
   }
 
-  /** Reads a save. One from before there was divinity is still in its first book, and `before` says what is done there. */
-  load(
-    saved: Partial<DivinityData> | null | undefined,
-    before: { paths: PathId[]; feats: number; lamps: number } = { paths: [], feats: 0, lamps: 0 },
-  ): void {
+  /** Reads a save. One from before there was divinity is still in its first book, and `feats` says what is done there. */
+  load(saved: (Partial<DivinityData> & OlderData) | null | undefined, feats = 0): void {
     const past: Partial<PastBook>[] = Array.isArray(saved?.past) ? saved.past : [];
     this.past.set(
-      past.map((book) => ({
-        name: typeof book?.name === 'string' ? book.name.slice(0, LONGEST_NAME) : '',
-        score: readCount(book?.score, FULL_SCORE),
-      })),
+      past.map((book) => {
+        const score = readCount(book?.score, FULL_SCORE);
+        return {
+          name: typeof book?.name === 'string' ? book.name.slice(0, LONGEST_GOD) : '',
+          // Before there were seats, the score was the divinity that the book was worth.
+          score: book?.seat === undefined ? strengthFrom(score) : score,
+          seat: SEAT_IDS.find((id) => id === book?.seat) ?? null,
+        };
+      }),
     );
-    const lodge = { ...EMPTY_LODGE };
-    for (const { id, costs } of LODGE) lodge[id] = readCount(saved?.lodge?.[id], costs.length);
-    // Every Waking used to light a lamp. Whoever had all of them keeps them for the rest of the book.
-    if (saved?.lodge?.lamps === undefined && before.lamps >= LAMPS) lodge.lamps = LAMPS;
-    this.lodge.set(lodge);
+    this.lampsLit.set(
+      saved?.lampsLit === true || readCount(saved?.lodge?.lamps, OLD_LAMPS) === OLD_LAMPS,
+    );
     const start = saved?.start;
     this.start.set({
       mana: readAmount(start?.mana),
@@ -204,9 +225,7 @@ export class DivinityService {
       ruins: readCounts(start?.ruins),
       guilds: readCounts(start?.guilds),
     });
-    const paths: unknown[] = Array.isArray(saved?.paths) ? saved.paths : before.paths;
-    this.paths.set(PATHS.map(({ id }) => id).filter((id) => paths.includes(id)));
-    this.feats.set(saved ? readCount(saved.feats) : before.feats);
+    this.feats.set(saved ? readCount(saved.feats) : feats);
     this.seen.set(readCount(saved?.seen));
     this.gifts.set(readGifts(saved?.gifts));
     this.offer.set(readGifts(saved?.offer).filter((id) => !this.hasGift(id)));

@@ -9,27 +9,30 @@ import {
   viewChild,
 } from '@angular/core';
 import { About } from './about';
-import { FULL_SCORE, SCORE_LINES, counted, scoreOf } from './divinity.data';
-import { DivinityService } from './divinity.service';
-import { GameService } from './game.service';
 import {
-  DIVINITY,
-  LODGE_DRAWINGS,
-  SCORE_DRAWINGS,
-  WAX_SEAL,
-  pastBook,
-} from './lodge-drawings.data';
+  BOOST_PER_GOD,
+  FULL_SCORE,
+  GODS_TO_READ,
+  SCORE_LINES,
+  STRENGTH_NEEDED,
+  SeatId,
+  counted,
+  scoreOf,
+} from './divinity.data';
+import { DivinityService, PastBook } from './divinity.service';
+import { GameService } from './game.service';
+import { DIVINITY, SCORE_DRAWINGS, SEAT_DRAWINGS, WAX_SEAL, pastBook } from './lodge-drawings.data';
 import { lodgePainting, lodgeRoom, passingOn } from './lodge-paintings.data';
 import { lodgeText } from './lodge-texts.data';
-import { LODGE_OFFERS } from './lodge-things.data';
 import { PaintingComponent } from './painting';
+import { SEATS, godName, seatOf } from './pantheon.data';
 import { PassedBook, PassingScene } from './passing-scene';
 import { Drawing, PictureComponent } from './picture';
 import { PictureId } from './pictures.data';
-import { Price } from './price';
 import { ScoreWheel } from './score-wheel';
 import { SEAL_GIFT_DRAWINGS } from './seal-gift-drawings.data';
 import { SealGiftChoice, SealGifts } from './seal-gifts';
+import { SeatChoice } from './seat-choice';
 import { ViewState } from './view-state';
 import { WakingService } from './waking.service';
 
@@ -44,16 +47,13 @@ const STARTS_AGAIN: Row[] = [
   { picture: 'words', text: 'Glyphs and their boosts' },
   { picture: 'leads', text: 'Folios, footnotes, the Index and studies' },
   { picture: SCORE_DRAWINGS.woken, text: 'The Waking: its circles, gifts and bonuses' },
-  {
-    picture: DIVINITY,
-    text: 'What you’ve chosen in the lodge. You get all of that divinity back.',
-  },
 ];
 const GIFTS_TOO: Row = {
   picture: SEAL_GIFT_DRAWINGS.callingCards,
   text: 'The gifts you’ve chosen at the seals',
 };
 const KEPT: Row[] = [
+  { picture: DIVINITY, text: 'Every god in the lodge, and everything that they change' },
   { picture: pastBook(0), text: 'The story, lost texts and secrets' },
   { picture: 'xp', text: 'Every collection, deed and title' },
   { picture: 'steadiness', text: 'Mastery, wisdom and your Crafting level' },
@@ -73,8 +73,8 @@ const KEPT: Row[] = [
 ];
 
 /**
- * The lodge, which opens with the first Waking. The player passes the book on here, and spends the
- * divinity that they get for it.
+ * The lodge, which opens with the first Waking. The player passes the book on here, and takes a seat in
+ * the pantheon each time.
  */
 @Component({
   imports: [
@@ -82,10 +82,10 @@ const KEPT: Row[] = [
     PaintingComponent,
     PassingScene,
     PictureComponent,
-    Price,
     ScoreWheel,
     SealGiftChoice,
     SealGifts,
+    SeatChoice,
   ],
   selector: 'app-lodge',
   styles: `
@@ -165,7 +165,7 @@ const KEPT: Row[] = [
       .ready {
         display: grid;
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-        grid-template-rows: repeat(3, auto) 1fr;
+        grid-template-rows: auto auto 1fr auto auto;
         gap: 0 1.5rem;
         max-width: 76rem;
       }
@@ -173,7 +173,11 @@ const KEPT: Row[] = [
         grid-column: 1 / -1;
       }
       .ready .compare {
-        grid-area: 2 / 2 / span 3;
+        grid-area: 2 / 2 / span 2;
+      }
+      .ready .seating,
+      .ready .buttons {
+        grid-column: 1 / -1;
       }
       .ready .buttons {
         align-self: start;
@@ -197,6 +201,24 @@ const KEPT: Row[] = [
       width: 2rem;
       height: 2rem;
       filter: drop-shadow(0 0 6px #f4bd5880);
+    }
+    /* These only tell something, so they don't look like buttons. */
+    div.card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    div.card.active {
+      border-color: #f4bd5859;
+    }
+    div.card:not(.active) .well {
+      filter: saturate(0.25) brightness(0.8);
+    }
+    .nobody {
+      margin-top: auto;
+    }
+    .who {
+      display: grid;
     }
     .cards .well {
       width: 4rem;
@@ -232,21 +254,23 @@ const KEPT: Row[] = [
       height: 2.5rem;
       filter: drop-shadow(0 0 6px #f4bd5880);
     }
-    /* A light for every rank, and one that is lit for every rank the player has. */
-    .ranks {
-      display: flex;
-      gap: 0.3125rem;
-      margin-top: 0.375rem;
+    .facts {
+      max-width: 38rem;
+      margin-bottom: 1rem;
     }
-    .ranks i {
-      flex: 0 1 1rem;
-      height: 0.375rem;
-      border-radius: 1rem;
-      background: var(--line);
+    .facts p {
+      max-width: none;
+      margin-bottom: 0.375rem;
     }
-    .ranks .lit {
-      background: var(--accent);
-      box-shadow: 0 0 5px #f4bd5899;
+    .facts progress {
+      width: 100%;
+    }
+    .standing {
+      max-width: 76rem;
+      margin-bottom: 1.5rem;
+    }
+    .seating {
+      margin-bottom: 1rem;
     }
     .compare {
       display: grid;
@@ -329,12 +353,28 @@ const KEPT: Row[] = [
     <app-passing-scene [book]="passed()" (done)="openBook()" />
     <h2>The lodge</h2>
     <app-about topic="lodge">
-      Once you’ve performed the Waking, you can pass the book on: leave it for yourself on the day
-      you found it, and begin again. What you finished in this book becomes divinity, which you
-      spend here on help for the new one. A book is everything from an empty workshop to the Waking.
-      In every book after the first, each seal you open also has a gift for you, which you choose
-      here. There’s no hurry. You can stay in this book for as long as you like.
+      Once you’ve performed the Waking, you’re a god, and you can pass the book on: take one of the
+      nine seats here, leave the book for yourself on the day you found it, and begin again. Each
+      god makes every later book faster and changes how it works, permanently. The more you finish
+      in a book, the stronger its god is. In every book after the first, each seal you open also has
+      a gift for you, which you choose here. There’s no hurry. You can stay in this book for as long
+      as you like.
     </app-about>
+
+    @if (divinity.standing(); as other) {
+      <section class="standing">
+        <h2>Another you needs a seat</h2>
+        <p>
+          {{ other.name || 'One of your older selves' }} passed a book on before there were seats
+          here, and has been standing by the stove ever since. Choose a seat for them. Their
+          strength is {{ other.score }}.
+        </p>
+        <app-seat-choice [(seat)]="seat" [(name)]="name" />
+        <button type="button" class="special" [disabled]="!seat()" (click)="takeSeat()">
+          Take this seat
+        </button>
+      </section>
+    }
 
     @if (divinity.offer().length > 0) {
       <app-seal-gift-choice />
@@ -353,7 +393,7 @@ const KEPT: Row[] = [
         </article>
       </div>
       <div>
-        <h2>This book: {{ score() }} of {{ full }}</h2>
+        <h2 data-tour="god-strength">Your strength in this book: {{ score() }} of {{ full }}</h2>
         <app-score-wheel [lines]="lines()" />
         <ul class="score">
           @for (line of lines(); track line.id) {
@@ -376,9 +416,8 @@ const KEPT: Row[] = [
           <p class="reward">
             <app-picture [of]="emblem" />
             <span>
-              If you pass it on now, you’ll have
-              <strong>{{ divinity.earned() + score() }} divinity</strong>
-              to spend in the next book.
+              If you pass the book on now, you’ll be a god with a strength of
+              <strong>{{ score() }}</strong>.
             </span>
           </p>
           <div class="buttons">
@@ -396,6 +435,19 @@ const KEPT: Row[] = [
           This goes back further than a rewrite does, to the day you found the book. The Waking is
           at the end again, and you’ll get there faster than last time.
         </p>
+        <div class="seating">
+          <h3>{{ divinity.isFull() ? 'Choose a god to join' : 'Choose your seat' }}</h3>
+          <p>
+            @if (divinity.isFull()) {
+              All nine seats are taken, but you can share one. The god there will be as strong as
+              the stronger of you.
+            } @else {
+              You stay in the lodge as a god, and your younger self begins again. You can’t change
+              seats later, but the others will still be free next time.
+            }
+          </p>
+          <app-seat-choice [(seat)]="seat" [(name)]="name" />
+        </div>
         <div class="compare">
           @for (side of sides(); track side.title) {
             <section [class.kept]="side.isKept">
@@ -410,78 +462,83 @@ const KEPT: Row[] = [
         </div>
         <div class="buttons">
           <button type="button" (click)="confirming.set(false)">Not yet</button>
-          <button type="button" class="special" (click)="passOn()">Pass the book on</button>
+          <button type="button" class="special" [disabled]="!seat()" (click)="passOn()">
+            {{ seat() ? 'Pass the book on' : 'Choose a seat first' }}
+          </button>
         </div>
       </section>
     }
 
-    <h2 class="divinity"><app-picture [of]="emblem" />Your divinity: {{ divinity.left() }}</h2>
+    <h2 class="divinity" data-tour="pantheon">
+      <app-picture [of]="emblem" />The pantheon: {{ gods().length }} of {{ cards().length }} gods
+    </h2>
     <app-painting class="room" [of]="room()" />
-    @if (divinity.isLater()) {
-      <p class="hint">
-        What you choose here works until you pass this book on. Then you get all of your divinity
-        back, along with what this book was worth, and choose again.
-      </p>
+    @if (gods().length > 0) {
+      <div class="facts" data-tour="pantheon-strength">
+        <p class="fact">
+          <span>Speed, XP and everything you make</span>
+          <span class="bonus">×{{ boost() }}</span>
+        </p>
+        <p class="fact">
+          <span>Strength of your pantheon{{ waking.woken() ? ', with you' : '' }}</span>
+          <span>{{ strength() }}{{ canRead() ? ' of ' + needed : '' }}</span>
+        </p>
+        @if (canRead()) {
+          <progress
+            aria-label="Strength of your pantheon"
+            [value]="strength()"
+            [max]="needed"
+          ></progress>
+          <p class="hint">
+            {{
+              strength() >= needed
+                ? 'Together you’re strong enough for the tenth circle.'
+                : 'That’s how strong you must be together to draw the tenth circle.'
+            }}
+          </p>
+        }
+      </div>
     } @else {
       <p class="hint">
-        You get your first divinity when you pass this book on. This is what you can spend it on.
+        Nobody sits here yet. When you pass the book on, you take the first of these seats. Each god
+        makes everything {{ each }}% faster, and brings the change on their card.
       </p>
     }
     <div class="cards">
-      @for (each of things(); track each.thing.id) {
-        <button
-          type="button"
-          class="card"
-          [class.active]="each.rank > 0"
-          [disabled]="!divinity.canBuy(each.thing)"
-          (click)="game.buyFromLodge(each.thing)"
-        >
+      @for (card of cards(); track card.seat.id) {
+        <div class="card" [class.active]="card.god">
           <span class="card-top">
-            <app-picture class="well" [of]="each.drawing" />
-            <span class="card-name">{{ each.thing.name }}</span>
+            <app-picture class="well" [of]="card.drawing" />
+            <span class="who">
+              <span class="card-name">{{ card.name }}</span>
+              @if (card.god) {
+                <span class="caption">The seat of {{ card.seat.name }}</span>
+              }
+            </span>
           </span>
-          <span>{{ each.thing.text }}</span>
+          <span>{{ card.seat.text }}</span>
           <span class="gives">
-            <span class="caption">You get</span>
-            <span>{{ each.thing.gives }}</span>
-            @if (each.thing.costs.length > 1) {
-              <span class="now">Rank {{ each.rank }} of {{ each.thing.costs.length }}</span>
-              <span class="ranks" aria-hidden="true">
-                @for (cost of each.thing.costs; track $index) {
-                  <i [class.lit]="$index < each.rank"></i>
-                }
-              </span>
-            }
+            <span class="caption">{{ card.god ? 'You have' : 'You get' }}</span>
+            <span>{{ card.seat.gives }}</span>
           </span>
-          @if (each.cost !== null) {
-            <app-price
-              [amount]="each.cost"
-              [have]="divinity.left()"
-              one="divinity"
-              many="divinity"
-              [picture]="emblem"
-            />
+          @if (card.god) {
+            <span class="state"><app-picture [of]="emblem" />Strength {{ card.god.strength }}</span>
           } @else {
-            <span class="state"
-              ><app-picture [of]="emblem" />{{
-                each.thing.costs.length > 1 ? 'Complete' : 'Yours'
-              }}</span
-            >
+            <span class="hint nobody">Nobody sits here yet</span>
           }
-        </button>
+        </div>
       }
     </div>
 
     @if (divinity.isLater()) {
       <app-seal-gifts />
       <h2>Your earlier books</h2>
-      <p class="bonus">+{{ xpBonus() }}% skill XP, because you’ve done all this before</p>
       <!-- Safari doesn't call a list without numbers a list, unless it has the role. -->
       <ol class="books" role="list">
         @for (book of divinity.past(); track $index) {
           <li>
             <app-picture [of]="cover($index)" />
-            <span>{{ book.name || 'No name in the last circle' }}: {{ book.score }} divinity</span>
+            <span>{{ titleOf(book) }}: strength {{ book.score }}</span>
           </li>
         }
       </ol>
@@ -513,9 +570,13 @@ export class Lodge {
   protected readonly cover = pastBook;
   protected readonly passing = passingOn();
   protected readonly painting = computed(() => lodgePainting(this.divinity.past().length));
-  /** One of the player on a chair for each book, and everything that they have chosen. */
+  protected readonly gods = this.divinity.gods;
+  /** The gods on their chairs, with the player among them. */
   protected readonly room = computed(() =>
-    lodgeRoom(this.divinity.past().length + 1, this.divinity.lodge()),
+    lodgeRoom(
+      this.gods().length + 1,
+      this.gods().map(({ seat }) => seat),
+    ),
   );
   protected readonly page = computed(() => lodgeText(this.divinity.past().length));
   protected readonly score = computed(() => scoreOf(this.game.bookProgress()));
@@ -527,25 +588,53 @@ export class Lodge {
       drawing: SCORE_DRAWINGS[line.id],
     }));
   });
-  protected readonly things = computed(() =>
-    LODGE_OFFERS.map((thing) => {
-      const rank = this.divinity.lodge()[thing.id];
+  /** All nine seats, with whoever sits there. */
+  protected readonly cards = computed(() =>
+    SEATS.map((seat) => {
+      const god = this.gods().find((each) => each.seat === seat.id);
       return {
-        thing,
-        drawing: LODGE_DRAWINGS[thing.id],
-        rank,
-        cost: this.divinity.cost(thing),
+        seat,
+        god,
+        name: god ? godName(god.name, god.seat) : `The seat of ${seat.name}`,
+        drawing: SEAT_DRAWINGS[seat.id],
       };
     }),
   );
-  protected readonly xpBonus = computed(() => Math.round(100 * (this.divinity.xpFactor() - 1)));
+  protected readonly needed = STRENGTH_NEEDED;
+  protected readonly strength = computed(() => this.divinity.strengthWith(this.game.ownStrength()));
+  /** What the tenth circle needs is a secret until there are a few gods. */
+  protected readonly canRead = computed(() => this.gods().length >= GODS_TO_READ);
+  protected readonly each = Math.round(100 * (BOOST_PER_GOD - 1));
+  protected readonly boost = computed(() => (BOOST_PER_GOD ** this.gods().length).toFixed(1));
+
+  /** The seat that the player has tapped, and the name that they have written. */
+  protected readonly seat = signal<SeatId | null>(null);
+  protected readonly name = signal('');
 
   constructor() {
     this.divinity.seen.set(this.waking.wakings());
   }
 
+  protected titleOf(book: PastBook): string {
+    if (!book.seat) return book.name || 'Still standing';
+    return `${godName(book.name, book.seat)}, ${seatOf(book.seat).name}`;
+  }
+
+  protected takeSeat(): void {
+    const seat = this.seat();
+    if (!seat) return;
+    this.game.takeSeat(seat, this.name());
+    this.clearChoice();
+  }
+
+  private clearChoice(): void {
+    this.seat.set(null);
+    this.name.set('');
+  }
+
   /** Shows what passing the book on means, which on a wide screen is under both columns. */
   protected ask(): void {
+    this.clearChoice();
     this.confirming.set(true);
     afterNextRender(() => this.ready()?.nativeElement.scrollIntoView?.({ block: 'start' }), {
       injector: this.injector,
@@ -553,12 +642,23 @@ export class Lodge {
   }
 
   protected passOn(): void {
+    const seat = this.seat();
+    if (!seat) return;
     // What was finished in the book, because it all counts from nothing in the next one.
     const lines = this.lines();
-    this.game.passOn();
+    this.game.passOn(seat, this.name());
     this.confirming.set(false);
     // Another tab may have done it already.
-    if (!this.waking.woken()) this.passed.set({ lines, earned: this.divinity.earned() });
+    if (!this.waking.woken()) {
+      const god = this.gods().find((each) => each.seat === seat)!;
+      this.passed.set({
+        lines,
+        name: godName(god.name, seat),
+        drawing: SEAT_DRAWINGS[seat],
+        gods: this.gods().length,
+      });
+    }
+    this.clearChoice();
     // It was chosen in the old book, and levels don't go high enough for it now.
     this.view.nextTelling.set(null);
   }

@@ -31,9 +31,8 @@ import { craftingXp, enchantingXp, xpFromBefore } from './crafting.data';
 import { CraftingData, CraftingService } from './crafting.service';
 import { DreamData, DreamService, Fight } from './dream.service';
 import { InterludeData, InterludeService } from './interlude.service';
-import { BookProgress, DEEP_SHELVES, EXTRA_HANDS, grown, scoreOf } from './divinity.data';
+import { BookProgress, DEEP_SHELVES, EXTRA_HANDS, SeatId, grown, scoreOf } from './divinity.data';
 import { DivinityData, DivinityService } from './divinity.service';
-import type { LodgeOffer } from './lodge-things.data';
 import { DREAMS, DREAM_BOTTLES, isValleyDream, keepsakeText } from './dreams.data';
 import { FeedbackService } from './feedback.service';
 import { FestivalData, FestivalService } from './festival.service';
@@ -726,14 +725,11 @@ export class GameService {
   /** What the player has finished in this book, with what ends when they pass it on now. */
   readonly bookProgress = computed<BookProgress>(() => {
     const start = this.divinity.start();
-    const { path, feats } = this.canRewrite()
-      ? this.prestige.finishing(this.lowestLevel())
-      : { path: null, feats: 0 };
+    const feats = this.canRewrite() ? this.prestige.finishingFeats(this.lowestLevel()) : 0;
     return {
       woken: this.waking.woken(),
       dreams: this.dreams.beatenNow().length,
       feats: this.divinity.feats() + feats,
-      paths: new Set([...this.divinity.paths(), ...(path ? [path] : [])]).size,
       ruins: grown(this.artefactsFrom(), start.ruins),
       guilds: grown(this.guilds.lines(), start.guilds),
     };
@@ -869,7 +865,7 @@ export class GameService {
     () =>
       this.multipliers().storage *
       (this.perks.has('fullShelves') ? SHELF_SPACE : 1) *
-      (this.divinity.has('shelves') ? DEEP_SHELVES : 1),
+      (this.divinity.has('hearth') ? DEEP_SHELVES : 1),
   );
   /**
    * The most of each resource that fits. Nothing that the player makes, finds or is given goes over
@@ -1197,10 +1193,10 @@ export class GameService {
 
   /**
    * Passes the book on, once the player has performed the Waking in it. It goes back to the day that
-   * they found it, and they begin again there, with divinity for what they finished. How the game was
-   * before goes with the earlier copies.
+   * they found it, and they begin again there. The god that they were in this book takes a seat in the
+   * lodge, and is as strong as what they finished. How the game was before goes with the earlier copies.
    */
-  passOn(): void {
+  passOn(seat: SeatId | null = null, name = ''): void {
     if (!this.waking.woken()) return;
     this.save();
     if (!this.waking.woken()) return; // the save came from another tab, which has done it already
@@ -1213,7 +1209,7 @@ export class GameService {
       this.totals.count('rewritten');
     }
     this.divinity.passOn(
-      { name: this.waking.name().trim(), score },
+      { name: name.trim(), score, seat },
       {
         mana: this.totals.totals().mana,
         valley: this.valley.spent(),
@@ -1223,13 +1219,14 @@ export class GameService {
       },
     );
     this.prestige.startBook();
+    this.prestige.liftBoosts();
     this.waking.startBook();
     this.story.load(chapters); // the Waking is to do again, but its chapters are written
     this.dreams.leave();
     const { shards } = this.amounts();
     this.startTelling();
     this.add({ shards });
-    const text = `You gain ${score} divinity to spend in the lodge.`;
+    const text = `Your pantheon has ${countOf(this.divinity.gods().length, 'god')} now.`;
     this.addLog(
       `You leave the book in the crate of almanacs, on the day you found it, and begin again. ${text}`,
     );
@@ -1237,13 +1234,12 @@ export class GameService {
     this.save();
   }
 
-  /** Buys something in the lodge. */
-  buyFromLodge(thing: LodgeOffer): void {
-    if (!this.divinity.buy(thing)) return;
-    this.prestige.useLodge();
+  /** Gives a seat in the lodge to a self from before there were seats. */
+  takeSeat(seat: SeatId, name: string): void {
+    if (!this.divinity.takeSeat(seat, name.trim())) return;
+    this.prestige.liftBoosts();
     this.divinity.drawGifts(this.prestige.seals());
-    this.feedback.gained(thing.name);
-    this.addLog(`From the lodge: ${thing.name}. ${thing.gives}.`);
+    this.addLog('One of your older selves takes a seat in the lodge.');
     this.save();
   }
 
@@ -1408,15 +1404,26 @@ export class GameService {
     this.applyUnlocks();
   }
 
+  /** What the god is worth that the player is in this book, or 0 before the Waking. */
+  readonly ownStrength = computed(() => (this.waking.woken() ? scoreOf(this.bookProgress()) : 0));
+  /** The circle to draw next: one of the nine, or the tenth once the pantheon is strong enough. */
+  readonly toDraw = computed(() => {
+    const canGoOn =
+      this.waking.circlesDone() &&
+      !this.waking.tenth() &&
+      this.divinity.isStrongEnough(this.ownStrength());
+    return this.waking.nextCircle() ?? (canGoOn ? TENTH_CIRCLE : null);
+  });
+
   /** Whether the player can draw the next circle of the Waking now. */
   readonly canDraw = computed(() => {
-    const circle = this.waking.toDraw();
+    const circle = this.toDraw();
     return !!circle && this.lowestLevel() >= circle.level && this.canAfford(circle.cost);
   });
 
   /** Draws the next circle of the Waking, or the tenth. Returns false if the player can't, or can't any more. */
   drawCircle(): boolean {
-    const circle = this.waking.toDraw();
+    const circle = this.toDraw();
     if (!circle || !this.canDraw() || !this.pay(circle.cost)) return false;
     if (circle === TENTH_CIRCLE) this.waking.tenth.set(true);
     else this.waking.drawn.update((drawn) => drawn + 1);
@@ -3192,7 +3199,7 @@ export class GameService {
 
   /** How fast a side task goes. Only the first one gets quicker with the perk. */
   private sideSpeed(place: number): number {
-    const extra = this.divinity.has('helpers') ? EXTRA_HANDS : 0;
+    const extra = this.divinity.has('shadow') ? EXTRA_HANDS : 0;
     if (this.prestige.maker() === 'mill') return MILL_SIDE_SPEED + extra;
     return (place === 0 && this.perks.has('sideWork') ? SIDE_WORK_SPEED : SIDE_SPEED) + extra;
   }
@@ -3422,11 +3429,9 @@ export class GameService {
 
     this.prestige.load(data.prestige); // first, because it decides how high levels can go
     this.waking.load(data.waking, this.prestige.sealLevel());
-    this.divinity.load(data.divinity, {
-      paths: this.prestige.pathsDone(),
-      feats: this.challenges.total() + this.prestige.makersDone().length,
-      lamps: this.waking.wakings(),
-    });
+    const feats = this.challenges.total() + this.prestige.makersDone().length;
+    this.divinity.load(data.divinity, feats);
+    this.prestige.liftBoosts();
     this.divinity.drawGifts(this.prestige.seals());
     this.mastery.load(data.mastery);
     this.perks.load(data.perks); // mastery pays for them, so after that
@@ -3884,7 +3889,7 @@ export class GameService {
       this.celebrate('seal', 'A seal is ready to open', 'Rewrite the myth to open it.', true);
     }
     this.sealsSeen = this.sealsReady();
-    if (this.divinity.has('ways') && this.prestige.canTurn(this.lowestLevel()))
+    if (this.divinity.has('doors') && this.prestige.canTurn(this.lowestLevel()))
       this.takeBothTurns();
     const canTurn = this.prestige.canTurn(this.lowestLevel());
     if (canTurn && !this.turnSeen) {
@@ -4067,7 +4072,7 @@ export class GameService {
   private *playThrough(seconds: number, wasClosed: boolean): Generator<number> {
     let left = seconds;
     let working = wasClosed ? MOST_AWAY_SECONDS : Infinity;
-    const speed = wasClosed ? AWAY_SPEED : 1;
+    const speed = wasClosed && !this.divinity.has('hearth') ? AWAY_SPEED : 1;
     do {
       // A potion that stands still doesn't end. Without this, one with hardly any time left would cut
       // hours away into steps as short as that.

@@ -345,7 +345,7 @@ export class CircleDrawing {
   }
 
   private start(): void {
-    const circle = this.waking.toDraw();
+    const circle = this.game.toDraw();
     this.index.set(circle === TENTH_CIRCLE ? OUTSIDE : this.waking.drawn());
     this.circle.set(circle);
     this.drawn.set(new Set());

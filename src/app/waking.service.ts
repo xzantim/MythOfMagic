@@ -1,5 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { DivinityService } from './divinity.service';
+import { Injectable, computed, signal } from '@angular/core';
 import { Effects } from './paths.data';
 import {
   AWAKE,
@@ -10,7 +9,6 @@ import {
   GIFT_EFFECTS,
   OMENS,
   STANDINGS,
-  TENTH_CIRCLE,
 } from './waking.data';
 
 /** What a save holds about the Waking. */
@@ -36,7 +34,6 @@ export const LONGEST_NAME = 24;
  */
 @Injectable({ providedIn: 'root' })
 export class WakingService {
-  private readonly divinity = inject(DivinityService);
   /** How many circles the player has drawn. They go in order. */
   readonly drawn = signal(0);
   /** The ids of the gifts that the player has given. */
@@ -66,11 +63,6 @@ export class WakingService {
   /** The circle to draw now, or null once all nine are there. */
   readonly nextCircle = computed(() => CIRCLES.at(this.drawn()) ?? null);
   readonly circlesDone = computed(() => this.drawn() === CIRCLES.length);
-  /** The circle that the player can draw now: one of the nine, or the tenth once all its lamps are lit. */
-  readonly toDraw = computed(() => {
-    const canGoOn = this.circlesDone() && this.divinity.isLit() && !this.tenth();
-    return this.nextCircle() ?? (canGoOn ? TENTH_CIRCLE : null);
-  });
   readonly giftsDone = computed(() => this.given().length === GIFTS.length);
 
   /** What the player is by now. */

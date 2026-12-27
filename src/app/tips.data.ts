@@ -12,6 +12,8 @@ import {
   strokesFor,
   wholeFinds,
 } from './dig';
+import { SCORE_LINES } from './divinity.data';
+import type { DivinityService } from './divinity.service';
 import type { DreamService } from './dream.service';
 import type { FamiliarService } from './familiar.service';
 import {
@@ -45,6 +47,7 @@ export interface TipContext {
   game: GameService;
   view: ViewState;
   archaeology: ArchaeologyService;
+  divinity: DivinityService;
   dreams: DreamService;
   familiars: FamiliarService;
   guilds: GuildService;
@@ -1054,6 +1057,50 @@ const STORY: Guide = {
   ],
 };
 
+// --- The lodge, after the Waking -----------------------------------------------------------------
+
+const LODGE: Guide = {
+  id: 'lodge',
+  isHere: (view) => view.activeTab() === 'Story' && view.storyArea() === 'lodge',
+  isKnown: () => false,
+  groups: [
+    {
+      isHere: () => true,
+      tips: [
+        {
+          id: 'lodge.strength',
+          title: 'How strong a god you’ll be',
+          text: () => [
+            `The Waking alone gives you a strength of ${SCORE_LINES[0].points}. Everything else on this list adds to it, for as long as you’re in this book.`,
+            'You don’t have to finish it all. If your gods are stronger you’ll need fewer of them, but each one takes longer.',
+          ],
+          target: () => 'god-strength',
+        },
+        {
+          id: 'lodge.pantheon',
+          title: 'Nine empty chairs',
+          text: () => [
+            'Each time you pass the book on, you take one of these seats. Its god stays for good, and makes every later book faster.',
+            'Each seat also changes one thing about how the game works. Read the cards before you choose, because you can only choose one at a time.',
+          ],
+          target: () => 'pantheon',
+          when: ({ divinity }) => divinity.gods().length === 0,
+        },
+        {
+          id: 'lodge.together',
+          title: 'Your pantheon',
+          text: () => [
+            'Here you can see how much faster everything is with your gods, and how strong they are together.',
+            'You aren’t the only one who has noticed the thing outside the circle. They’re getting ready for it.',
+          ],
+          target: () => 'pantheon-strength',
+          when: ({ divinity }) => divinity.gods().length > 0,
+        },
+      ],
+    },
+  ],
+};
+
 // --- Character -----------------------------------------------------------------------------------
 
 const CHARACTER: Guide = {
@@ -1087,5 +1134,6 @@ export const GUIDES: Guide[] = [
   POTION_GUIDE,
   MASTERY,
   STORY,
+  LODGE,
   CHARACTER,
 ];

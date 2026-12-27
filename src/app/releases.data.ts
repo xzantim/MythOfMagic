@@ -18,6 +18,16 @@ export interface Release {
 export const RELEASES: Release[] = [
   {
     version: VERSION,
+    date: '2026-12-27',
+    about:
+      'This version changes what comes after the Waking. If you haven’t got that far yet, we’d rather not tell you about it here.',
+    changes: [
+      'If you’ve performed the Waking, there’s something new for you on the Story tab. Anything you had there before counts for the new version.',
+      'If you had chosen something there that has gone, you get something else for every book you’ve passed on.',
+    ],
+  },
+  {
+    version: '0.14.0',
     date: '2026-12-26',
     about: 'This version changes what a rewrite needs, and how much you make while you’re away.',
     changes: [

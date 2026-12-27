@@ -1,4 +1,4 @@
-import type { LodgeId } from './divinity.data';
+import type { SeatId } from './divinity.data';
 import { faint, fence, gate, lodge, pusher, starless } from './hill-props';
 import { dot } from './night-scene';
 import { Light, Painting } from './painting';
@@ -405,55 +405,56 @@ export const passingOn = (): Painting =>
   );
 
 /** Where everybody sits, from the first chair to be taken to the last. */
-const CHAIRS = [160, 128, 192, 96, 224, 64, 252];
-/** How many of them there are. */
-export const SEATS = CHAIRS.length;
+const CHAIRS = [148, 124, 172, 100, 196, 76, 220, 52, 244];
 
 const chair = (): Strokes => [
   fade('#7a5038', '#38231c', 'M-9 0v-37q9-5 18 0V0h-3v-14H-6V0z'),
   line('#2a1a14', 0.8, 'M-5-34v18M0-35v19M5-34v18', 0.8),
 ];
 
-/** The posts of the fence that show through the window, one for each lamp: how far along, and the top. */
-const LAMP_POSTS = [
-  [138, 61],
-  [147, 60],
-  [155, 59],
-  [166, 59],
-  [175, 60],
-];
-
-/** What the player has chosen in the lodge, each in its own place in the room. */
-const PLACES: Record<LodgeId, (rank: number) => Strokes> = {
-  // An hourglass, with more sand for every rank.
-  hands: (rank) =>
+/** What each god has brought with them, in its own place in the room. */
+const PLACES: Record<SeatId, () => Strokes> = {
+  // Knitting that nobody has taught them.
+  breath: () =>
     put(
-      112,
+      79,
       101,
-      1,
-      glow('#ffd98a', 0, -10, 22, 0.25 + rank * 0.04),
-      fill('#cfe2f0', 'M-5-19H5C5-13 1-11 1-9.500S5-6 5 0H-5C-5-6-1-8-1-9.500S-5-13-5-19z', 0.45),
-      fade('#ffd98a', '#d98f2f', `M-4.200 0Q0-${2 + rank * 0.6} 4.200 0z`),
-      line('#ffd98a', 0.7, 'M0-10V-1'),
-      fill('#ffd98a', 'M-3.500-15h7L.7-11h-1.400z'),
-      fill('#8a5b38', 'M-7-21H7v2.400H-7zM-7-1H7v2.400H-7z'),
+      0.95,
+      line('#c9a27a', 1, 'M-11-9L1-1M9-10L-2-1'),
+      fade('#5f9f86', '#2f5f56', 'M-7-7q7-3 13 0l1 6.500q-7 2-14 0z'),
+      line('#a9dcc4', 0.6, 'M-6-5q6-2 11 0M-6.500-3q6-2 12.500 0', 0.8),
+      fade('#e0806a', '#8a3f44', dot(13, -3, 4.2)),
+      line('#ffc9b0', 0.6, 'M10-5q3 1 5 4M10-2q2 .3 4 2.500M7-1q-4 2-7 1'),
     ),
-  // The map of the nine valleys.
-  road: () =>
+  // Another you, who is going down the hill with a saw.
+  shadow: () => [
+    put(34, 151, 1.35, maker({ arms: 'out', shine: 0.25 })),
     put(
-      89,
-      50,
-      1,
-      fill('#000', 'M-17-14h36v29h-36z', 0.3),
-      fade('#f6e3b8', '#c9a56d', 'M-18-15l12 2 12-2 12 2v27l-12-2-12 2-12-2z'),
-      line('#8a6a44', 0.6, 'M-6-13v27M6-15v27', 0.6),
-      line('#5f8f63', 1.4, 'M-15 5q4-7 8-1t8-2 8 1 6-5'),
-      line('#c9574a', 1, 'M-14 9l6-5M-5 2l5-6M3-6l7-2', 1),
-      line('#c9574a', 1.2, 'M11-10l4 4M15-10l-4 4M-1 9h6M-1 11h6'),
-      fill('#5a3a2c', dot(-16.5, -13, 1) + dot(16.5, -11.5, 1)),
+      64,
+      124,
+      1.2,
+      fade('#dfe6ef', '#7a889e', 'M0-2L22 3l-.6 4L-1 4z'),
+      line(
+        '#5a667a',
+        0.7,
+        'M-1 4.500l2 1 1-1 2 1.500 1-1 2 1.500 1-1 2 1.500 1-1 2 1.500 1-1 2 1.200 1-1 2 1',
+      ),
+      fade('#c98a4f', '#7a4a2c', 'M-8-5Q1-6 1-2L0 5q-7 1-8-3zM-5-2.500q0 4 3 4v-4z'),
     ),
-  // They go back a good deal further than the wall does.
-  shelves: () => [
+  ],
+  // A second book, with its corners turned down.
+  names: () =>
+    put(
+      209,
+      99,
+      1.3,
+      smallBook(),
+      fill('#c9574a', 'M-5-4.800l3 1-2 2.500zM5-4.800l-3 1 2 2.500z'),
+      line('#c9574a', 0.9, 'M2 1.500l1 4M-3 .8l-1 4'),
+      line('#5f9f86', 0.9, 'M4.500.8l1.500 4'),
+    ),
+  // Shelves that go back a good deal further than the wall does.
+  hearth: () => [
     fade('#1a1016', '#0c090f', 'M8 22h44v88H8z'),
     fade('#3a2a2e', '#1a1218', 'M18 32h24v66H18z'),
     fade('#ffd98a', '#b9762f', 'M26 42h8v44h-8z', 0.35),
@@ -477,72 +478,50 @@ const PLACES: Record<LodgeId, (rank: number) => Strokes> = {
     ),
     line('#8a5b38', 2.4, 'M7 112V20h46v92'),
   ],
-  // A second book, with its corners turned down.
-  pages: () =>
+  // A sheaf of wheat, with some of the rain still on it.
+  weather: () =>
     put(
-      209,
-      99,
-      1.3,
-      smallBook(),
-      fill('#c9574a', 'M-5-4.800l3 1-2 2.500zM5-4.800l-3 1 2 2.500z'),
-      line('#c9574a', 0.9, 'M2 1.500l1 4M-3 .8l-1 4'),
-      line('#5f9f86', 0.9, 'M4.500.8l1.500 4'),
-    ),
-  // The leaf that was folded away.
-  table: () => [
-    put(262, 146, 1.7, table(38, '#a8764a')),
-    line('#3a241c', 1, 'M230 102v8'),
-    put(268, 102, 1.1, candle()),
-  ],
-  // Three glyphs, still warm.
-  glyphs: () => [
-    [
-      [142, 70, 'M-3 5V-5L3-1-3 2M-3 2l6 4'],
-      [160, 63, 'M0 6V-6M0-1l4-4M0 3l-4-4'],
-      [178, 70, 'M-3-5l6 10M3-5L-3 5M0-6V6'],
-    ].map(([x, y, shape]) =>
-      put(
-        Number(x),
-        Number(y),
-        1.05,
-        glow('#8fb4ff', 0, 0, 17, 0.8),
-        line('#4f6fd0', 2.6, `${shape}`),
-        line('#eaf1ff', 1.1, `${shape}`),
+      232,
+      158,
+      1.1,
+      fill('#000', oval(0, 0, 11, 2), 0.3),
+      line('#a87a2e', 1.4, 'M-4 0L-9-24M-2 0L-5-28M0 0V-30M2 0L5-28M4 0L9-24'),
+      fade(
+        '#ffe39a',
+        '#cf9332',
+        'M-9-34q-4 5 0 11 4-6 0-11zM-5-38q-4 5 0 11 4-6 0-11zM0-41q-4 5 0 12 4-7 0-12zM5-38q-4 5 0 11 4-6 0-11zM9-34q-4 5 0 11 4-6 0-11z',
       ),
+      line('#c9574a', 2, 'M-6-13h12'),
+      fill('#cfe6ff', dot(-7, -20, 0.9) + dot(3, -25, 0.9) + dot(8, -19, 0.9)),
     ),
-  ],
-  // Knitting that nobody has taught them.
-  habits: () =>
+  // Three stones on each other, which have never fallen over.
+  bones: () =>
     put(
-      79,
-      101,
-      0.95,
-      line('#c9a27a', 1, 'M-11-9L1-1M9-10L-2-1'),
-      fade('#5f9f86', '#2f5f56', 'M-7-7q7-3 13 0l1 6.500q-7 2-14 0z'),
-      line('#a9dcc4', 0.6, 'M-6-5q6-2 11 0M-6.500-3q6-2 12.500 0', 0.8),
-      fade('#e0806a', '#8a3f44', dot(13, -3, 4.2)),
-      line('#ffc9b0', 0.6, 'M10-5q3 1 5 4M10-2q2 .3 4 2.500M7-1q-4 2-7 1'),
+      296,
+      157,
+      1.1,
+      fill('#000', oval(0, 0, 14, 2.2), 0.35),
+      fade('#b9b1a4', '#6d675f', 'M-13 0q-2-8 5-9H8q7 1 5 9z'),
+      fade('#d3cabb', '#857d72', 'M-9-9q-1-7 4-7.500H5q5 .5 4 7.500z'),
+      fade('#e8e0d0', '#a0978a', 'M-6-16.500q0-6 6-6t6 6z'),
+      line('#8fb4ff', 1.1, 'M-3-5l3 3 3-3M-2-13h4'),
     ),
-  // Another you, who is going down the hill with a saw.
-  helpers: () => [
-    put(34, 151, 1.35, maker({ arms: 'out', shine: 0.25 })),
+  // A map of the nine valleys, and a finger post for a path that goes both ways.
+  doors: () => [
     put(
-      64,
-      124,
-      1.2,
-      fade('#dfe6ef', '#7a889e', 'M0-2L22 3l-.6 4L-1 4z'),
-      line(
-        '#5a667a',
-        0.7,
-        'M-1 4.500l2 1 1-1 2 1.500 1-1 2 1.500 1-1 2 1.500 1-1 2 1.500 1-1 2 1.200 1-1 2 1',
-      ),
-      fade('#c98a4f', '#7a4a2c', 'M-8-5Q1-6 1-2L0 5q-7 1-8-3zM-5-2.500q0 4 3 4v-4z'),
+      89,
+      50,
+      1,
+      fill('#000', 'M-17-14h36v29h-36z', 0.3),
+      fade('#f6e3b8', '#c9a56d', 'M-18-15l12 2 12-2 12 2v27l-12-2-12 2-12-2z'),
+      line('#8a6a44', 0.6, 'M-6-13v27M6-15v27', 0.6),
+      line('#5f8f63', 1.4, 'M-15 5q4-7 8-1t8-2 8 1 6-5'),
+      line('#c9574a', 1, 'M-14 9l6-5M-5 2l5-6M3-6l7-2', 1),
+      line('#c9574a', 1.2, 'M11-10l4 4M15-10l-4 4M-1 9h6M-1 11h6'),
+      fill('#5a3a2c', dot(-16.5, -13, 1) + dot(16.5, -11.5, 1)),
     ),
-  ],
-  // A finger post for a path that goes both ways.
-  ways: () =>
     put(
-      297,
+      20,
       157,
       1.2,
       fill('#000', oval(0, 0, 9, 2), 0.3),
@@ -551,22 +530,42 @@ const PLACES: Record<LodgeId, (rank: number) => Strokes> = {
       fill('#fff', 'M-2-42h15l.8.8H-2zM2-31h-15l-.8.8H2z', 0.4),
       line('#4a2c1c', 0.9, 'M2-38h9M-11-27h9'),
     ),
-  // On the fence outside, as many as are lit.
-  lamps: (rank) => LAMP_POSTS.slice(0, rank).map(([x, y]) => put(x, y, 0.5, lantern('#ffd98a'))),
-  // It hangs outside, so it shows through the window.
-  lamp: () => put(181, 46, 0.95, lantern('#ffe6a0')),
+  ],
+  // A cat under the table, fast asleep.
+  sleep: () =>
+    put(
+      150,
+      157,
+      1.1,
+      fill('#000', oval(0, 0, 15, 2), 0.35),
+      fade('#8f9bd0', '#454b7a', 'M-13 0c-2-8 4-13 12-13s15 5 14 13z'),
+      fade(
+        '#a3aee0',
+        '#565d92',
+        'M-14-1c-3-5 0-9 4-9l1-3 2.500 2.500 3-1.500.500 3.500c2 4-1 7.500-5 7.500z',
+      ),
+      line('#2a2d50', 0.8, 'M-11-5q1.500 1 3 0M-6-5q1.500 1 3 0'),
+      line('#a3aee0', 2.4, 'M12-2q-6 3-14 1'),
+    ),
+  // One more leaf of the table, with a candle on it for whoever is still on the way.
+  name: () => [
+    put(262, 146, 1.7, table(38, '#a8764a')),
+    line('#3a241c', 1, 'M230 102v8'),
+    put(268, 102, 1.1, candle()),
+  ],
 };
-/** What lies on the wall and outside, behind everybody. The rest stands on the table or in front. */
-const OUTSIDE: LodgeId[] = ['lamps', 'lamp'];
-const BEHIND: LodgeId[] = ['shelves', 'road', 'glyphs'];
-const ON_TABLE: LodgeId[] = ['table', 'habits', 'hands', 'pages'];
-const IN_FRONT: LodgeId[] = ['ways', 'helpers'];
+/** What stands against the wall, behind everybody. The rest is on the table or in front. */
+const BEHIND: SeatId[] = ['hearth'];
+const ON_TABLE: SeatId[] = ['name', 'breath', 'names'];
+const IN_FRONT: SeatId[] = ['doors', 'weather', 'bones', 'sleep', 'shadow'];
 
-/** The room upstairs, with one of the player on a chair for every book, and what they have chosen. */
-export function lodgeRoom(books: number, ranks: Record<LodgeId, number>): Painting {
-  const things = (ids: LodgeId[]) =>
-    ids.filter((id) => ranks[id] > 0).map((id) => PLACES[id](ranks[id]));
-  const taken = Math.min(books, SEATS);
+/**
+ * The hall of the pantheon, with a chair for each of the nine. `people` of them sit there: all the gods, and
+ * the player. The gods have brought something that shows what they look after.
+ */
+export function lodgeRoom(people: number, gods: SeatId[]): Painting {
+  const things = (ids: SeatId[]) => ids.filter((id) => gods.includes(id)).map((id) => PLACES[id]());
+  const taken = Math.min(people, CHAIRS.length);
   return paint(
     [
       room(null, '#74503a'),
@@ -575,12 +574,7 @@ export function lodgeRoom(books: number, ranks: Record<LodgeId, number>): Painti
       fill('#fff', dot(138, 28, 0.7) + dot(146, 40, 0.6) + dot(141, 52, 0.6) + dot(152, 27, 0.5)),
       starless(182, 34, 17),
       fade('#35504a', '#182626', 'M132 66q28-9 56-3v15h-56z'),
-      line(
-        '#2a1f1c',
-        1.2,
-        `M132 64q28-5 56-3M184 68v-7${LAMP_POSTS.map(([x, y]) => `M${x} ${y}v7`).join('')}`,
-      ),
-      things(OUTSIDE),
+      line('#2a1f1c', 1.2, `M132 64q28-5 56-3M138 61v7M155 59v7M166 59v7M184 68v-7`),
       line('#2a1a16', 3, 'M132 20h56v58h-56z'),
       line('#2a1a16', 1.6, 'M160 20v58M132 48h56'),
       fade('#8a5b42', '#4a2e24', 'M127 77h66v4h-66z'),
@@ -607,26 +601,36 @@ export function lodgeRoom(books: number, ranks: Record<LodgeId, number>): Painti
       line('#1a1012', 1, 'M112 8v12M208 8v12'),
       put(112, 28, 1, lantern()),
       put(208, 28, 1, lantern()),
-      glow('#ffc977', 160, 92, 150, 0.4, 52),
+      glow('#ffc977', 148, 92, 150, 0.4, 52),
       CHAIRS.map((x) => put(x, 134, 1.2, chair())),
       CHAIRS.slice(0, taken).map((x, index) =>
         put(x, 132, 1.12, maker({ shine: 0.2, arms: index % 3 === 1 ? 'out' : undefined })),
       ),
-      put(160, 146, 1.7, table(ranks.table > 0 ? 122 : 116)),
+      put(148, 146, 1.7, table(gods.includes('name') ? 124 : 118)),
       CHAIRS.slice(0, taken).map((x, index) =>
         put(
           x + 9,
           106,
           1,
           fade(
-            ['#7f9cd0', '#c9574a', '#8fbf6a', '#d9a04a', '#b48ad0', '#5fb0a8', '#d98fa8'][index],
+            [
+              '#7f9cd0',
+              '#c9574a',
+              '#8fbf6a',
+              '#d9a04a',
+              '#b48ad0',
+              '#5fb0a8',
+              '#d98fa8',
+              '#e8e0d0',
+              '#6f7fd8',
+            ][index],
             '#46536a',
             'M-3-5h6c0 4-1 5-2 5h-2c-1 0-2-1-2-5z',
           ),
         ),
       ),
       // The book of today, open on the table.
-      put(160, 107, 0.28, openBook()),
+      put(148, 107, 0.28, openBook()),
       things(ON_TABLE),
       things(IN_FRONT),
     ],
@@ -634,9 +638,8 @@ export function lodgeRoom(books: number, ranks: Record<LodgeId, number>): Painti
     { x: 272, y: 89, size: 90, colour: '#ff9d3f', isFixed: true },
     { x: 112, y: 24, size: 48, isFixed: true },
     { x: 208, y: 24, size: 48, isFixed: true },
-    { x: 177, y: 95, size: 11 },
-    ...(books > 2 ? [{ x: 226, y: 52, size: 9 }] : []),
-    ...(ranks.glyphs > 0 ? [{ x: 160, y: 67, size: 70, colour: '#8fb4ff', isFixed: true }] : []),
+    { x: 165, y: 95, size: 11 },
+    ...(people > 2 ? [{ x: 226, y: 52, size: 9 }] : []),
   );
 }
 

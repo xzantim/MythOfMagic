@@ -1,5 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { DivinityService } from './divinity.service';
+import { GameService } from './game.service';
 import { CIRCLES, GIFTS, LAMPS, TENTH_CIRCLE } from './waking.data';
 import { WakingService } from './waking.service';
 
@@ -159,13 +160,13 @@ export const LAMPS_AT = Array.from({ length: LAMPS }, (_, index) =>
           [attr.cy]="middle"
           [attr.r]="tenthRadius"
           [class.drawn]="waking.tenth()"
-          [class.next]="waking.toDraw() === tenth"
+          [class.next]="game.toDraw() === tenth"
         />
         @for (lamp of lamps; track $index) {
           <g
             class="lamp"
             [attr.transform]="'translate(' + lamp.x + ' ' + lamp.y + ')'"
-            [class.lit]="$index < divinity.lodge().lamps"
+            [class.lit]="$index < divinity.gods().length"
           >
             <path [attr.d]="lampShape" />
             <path class="glass" [attr.d]="lampGlass" />
@@ -190,6 +191,7 @@ export const LAMPS_AT = Array.from({ length: LAMPS }, (_, index) =>
 export class WakingCircles {
   protected readonly waking = inject(WakingService);
   protected readonly divinity = inject(DivinityService);
+  protected readonly game = inject(GameService);
   /** Whether to draw the circle outside the nine, with its lamps. */
   readonly showsTenth = input(false);
   protected readonly tenth = TENTH_CIRCLE;

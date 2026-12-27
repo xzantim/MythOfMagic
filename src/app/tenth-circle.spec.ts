@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { BOOK_PAGES } from './book.data';
 import { CircleDrawing } from './circle-drawing';
 import { DivinityService } from './divinity.service';
-import { FIRST_START, FULL_SCORE } from './divinity.data';
+import { FULL_SCORE, SEAT_IDS, STRENGTH_NEEDED } from './divinity.data';
 import { DreamFighter } from './dream-fighter.service';
 import { DREAM_TEXTS } from './dream-texts.data';
 import { DreamWatch } from './dream-watch';
@@ -12,8 +12,7 @@ import {
   DREAMS,
   FAMILIAR_STRENGTH,
   FIRST_DREAM,
-  LAMP_STRENGTH,
-  OUTSIDE_LAMP,
+  PANTHEON_SHARE,
   SPELL_STRENGTH,
   TIER_STRENGTH,
   WARNING_SECONDS,
@@ -24,7 +23,6 @@ import { GameService } from './game.service';
 import { LAST_ENDING } from './last-ending.data';
 import { LastEnding } from './last-ending';
 import { SEALS } from './prestige.data';
-import { LODGE_OFFERS } from './lodge-things.data';
 import { PrestigeService } from './prestige.service';
 import { QUALITIES } from './qualities.data';
 import { SAVE_KEY } from './save.service';
@@ -73,10 +71,13 @@ describe('The tenth circle', () => {
     waking.sceneOpen.set(false);
     expect(waking.wakings()).toBe(before + 1);
   };
-  /** The same, in a book with all five lamps lit. */
-  const withLamps = () => {
+  /** Fills so many seats with gods. */
+  const seatGods = (count: number, score: number) =>
+    divinity.past.set(SEAT_IDS.slice(0, count).map((seat) => ({ name: '', score, seat })));
+  /** Performs the Waking with a pantheon that is strong enough together with the player. */
+  const withPantheon = () => {
     afterWaking();
-    divinity.lodge.update((ranks) => ({ ...ranks, lamps: LAMPS }));
+    seatGods(8, 65);
   };
   /** Plays a fight against the First Dream to its end. */
   const playOut = (ratio: number, play: (fight: Fight) => void): string => {
@@ -134,56 +135,55 @@ describe('The tenth circle', () => {
     expect(page.textContent).not.toMatch(/tenth/i);
     expect(page.querySelector('.lamp')).toBeNull();
     waking.drawn.set(9);
-    expect(waking.toDraw()).toBeNull();
+    expect(game.toDraw()).toBeNull();
     expect(game.canDraw()).toBe(false);
     expect(dreams.open()).not.toContain(FIRST_DREAM);
   });
 
-  it('should cost what two perfect books are worth to light, however many Wakings there were', () => {
-    const lamps = LODGE_OFFERS.find(({ id }) => id === 'lamps')!;
-    expect(lamps.costs).toHaveLength(LAMPS);
-    // The first two books, with everything in them.
-    for (let book = 1; book <= 2; book++) {
-      afterWaking();
-      expect(waking.toDraw()).toBeNull();
-      game.buyFromLodge(lamps);
-      expect(divinity.lodge().lamps).toBe(book - 1);
-      divinity.passOn({ name: '', score: FULL_SCORE }, FIRST_START);
-      waking.startBook();
-      expect(divinity.lodge().lamps).toBe(0);
-    }
-    // The third, which spends all of it on the lamps.
+  it('should be a secret at first, and open with the ninth god at the latest', () => {
     afterWaking();
     const { fixture, page, button } = show(WakingPanel);
-    for (let lit = 0; lit < LAMPS; lit++) {
+    const look = (gods: number, score: number) => {
+      seatGods(gods, score);
       fixture.detectChanges();
       expect(page.querySelectorAll('.lamp')).toHaveLength(LAMPS);
-      expect(page.querySelectorAll('.lamp.lit')).toHaveLength(lit);
-      expect(waking.toDraw()).toBeNull();
-      expect(button('Draw the Tenth Circle')).toBeUndefined();
-      expect(button('See the lamps in the lodge')).toBeDefined();
-      game.buyFromLodge(lamps);
+      expect(page.querySelectorAll('.lamp.lit')).toHaveLength(gods);
+    };
+    for (const gods of [0, 2]) {
+      look(gods, FULL_SCORE);
+      expect(page.textContent).toContain('you can’t make out what it’s for');
+      expect(page.textContent).not.toContain(`${STRENGTH_NEEDED}`);
     }
-    expect(divinity.left()).toBe(0);
-    fixture.detectChanges();
-    expect(page.querySelectorAll('.lamp.lit')).toHaveLength(LAMPS);
-    expect(waking.toDraw()).toBe(TENTH_CIRCLE);
-    expect(button('See the lamps in the lodge')).toBeUndefined();
+    for (const gods of [3, 7]) {
+      look(gods, 65);
+      expect(page.textContent).toContain(`${STRENGTH_NEEDED}`);
+      expect(game.toDraw()).toBeNull();
+      expect(button('Draw the Tenth Circle')).toBeUndefined();
+      expect(button('See your pantheon')).toBeDefined();
+    }
+    look(8, 65); // and the player, who is the ninth
+    expect(game.toDraw()).toBe(TENTH_CIRCLE);
+    expect(button('See your pantheon')).toBeUndefined();
     expect(button('Draw the Tenth Circle')!.disabled).toBe(false);
     const waiting = TestBed.inject(WaitingService).things();
     expect(waiting.map(({ text }) => text)).toContain('You can draw the Tenth Circle');
+    look(5, FULL_SCORE);
+    expect(game.toDraw()).toBeNull(); // the sixth has only done the Waking
+    look(6, 98);
+    expect(game.toDraw()).toBe(TENTH_CIRCLE);
   });
 
-  it('should show the way to the lamps', () => {
+  it('should show the way to the pantheon', () => {
     afterWaking();
+    seatGods(3, 65);
     const { button } = show(WakingPanel);
     TestBed.inject(ViewState).storyArea.set('waking');
-    button('See the lamps in the lodge')!.click();
+    button('See your pantheon')!.click();
     expect(TestBed.inject(ViewState).storyArea()).toBe('lodge');
   });
 
   it('should be drawn round the other nine, and lead to the First Dream', () => {
-    withLamps();
+    withPantheon();
     const drawing = show(CircleDrawing);
     waking.drawing.set(true);
     drawing.fixture.detectChanges();
@@ -196,7 +196,7 @@ describe('The tenth circle', () => {
     expect(game.amounts().oil21).toBe(1e5 - TENTH_CIRCLE.cost.oil21!);
     expect(drawing.page.textContent).toContain(TENTH_CIRCLE.sign);
     expect(drawing.page.textContent).not.toContain('permanently');
-    expect(waking.toDraw()).toBeNull();
+    expect(game.toDraw()).toBeNull();
 
     expect(dreams.open()).toContain(FIRST_DREAM);
     show(WakingPanel).button('Go out to the First Dream')!.click();
@@ -209,35 +209,33 @@ describe('The tenth circle', () => {
     expect(page.textContent).toContain(`Bad dreams: 0 of ${DREAMS.length}`);
   });
 
-  it('should make the player stronger with every lamp, but only against the First Dream', () => {
-    withLamps();
-    divinity.past.set(Array.from({ length: 4 }, () => ({ name: '', score: FULL_SCORE })));
+  it('should make the player stronger with the pantheon, but only against the First Dream', () => {
+    withPantheon();
     const fighter = TestBed.inject(DreamFighter);
     const [hive] = DREAMS;
     const plain = fighter.knownStrength(hive, {});
-    expect(fighter.knownStrength(FIRST_DREAM, {})).toBeCloseTo(plain * (1 + LAMPS * LAMP_STRENGTH));
-    waking.wakings.set(20);
-    expect(fighter.knownStrength(FIRST_DREAM, {})).toBeCloseTo(plain * (1 + LAMPS * LAMP_STRENGTH));
-    game.buyFromLodge(LODGE_OFFERS.find(({ id }) => id === 'lamp')!);
-    expect(divinity.has('lamp')).toBe(true);
-    expect(fighter.knownStrength(hive, {})).toBe(plain);
-    expect(fighter.knownStrength(FIRST_DREAM, {})).toBeCloseTo(
-      plain * (1 + LAMPS * LAMP_STRENGTH + OUTSIDE_LAMP),
-    );
+    const first = () => fighter.knownStrength(FIRST_DREAM, {}) - plain;
+    expect(first()).toBeCloseTo(PANTHEON_SHARE * 585);
+    seatGods(8, FULL_SCORE);
+    expect(first()).toBeCloseTo(PANTHEON_SHARE * 865);
+    // Whoever had the old lamps can be here with fewer gods.
+    seatGods(1, FULL_SCORE);
+    expect(first()).toBeCloseTo(PANTHEON_SHARE * STRENGTH_NEEDED);
   });
 
-  it('should be too strong for anyone without the lamps, and fair with all of them', () => {
-    withLamps();
+  it('should be too strong for anyone alone, and fair with the pantheon', () => {
+    withPantheon();
     waking.tenth.set(true);
     const strongest = Math.max(...Object.values(QUALITIES).map(({ strength }) => strength));
-    const strength = (quality: number) =>
-      (WAKING_LEVEL +
+    /** What the player is worth, with so good equipment, and so many of the right things. */
+    const strength = (quality: number, gods: number, right: number) =>
+      (((WAKING_LEVEL +
         TIER_STRENGTH * TIERS.length * quality +
         FAMILIAR_STRENGTH * MAX_FAMILIAR_LEVEL) *
-      (1 + SPELL_STRENGTH * SPELLS.length) *
-      AID_FACTOR ** 3;
-    const best = strength(strongest) / FIRST_DREAM.strength;
-    const usual = strength(1) / FIRST_DREAM.strength;
+        (1 + SPELL_STRENGTH * SPELLS.length) +
+        PANTHEON_SHARE * gods) *
+        AID_FACTOR ** right) /
+      FIRST_DREAM.strength;
     const wins = (ratio: number) => {
       let count = 0;
       for (const lead of [0.5, 1, 1.5, 2, 2.5, 3]) {
@@ -247,35 +245,18 @@ describe('The tenth circle', () => {
       }
       return count;
     };
-    expect(best).toBeLessThan(0.5);
-    expect(wins(best)).toBe(0);
-    // With the lamps, ordinary equipment is enough for whoever casts well. The lodge helps the others.
-    const lamps = 1 + LAMPS * LAMP_STRENGTH;
-    const lit = usual * lamps;
-    const withAll = usual * (lamps + OUTSIDE_LAMP);
-    expect(wins(lit)).toBeGreaterThan(0);
-    // Someone who only stops every other blow, and waits a second before each cast.
-    const careless = () => {
-      const good = player(2, 0.5);
-      let blows = 0;
-      let last = FIRST_DREAM.every;
-      let wait = 0;
-      return (fight: Fight) => {
-        if (fight.blow > last) blows++;
-        last = fight.blow;
-        wait = fight.rest > 0 ? 1 : wait - 0.1;
-        const looksAway = fight.blow <= WARNING_SECONDS && blows % 2 === 0;
-        if (wait <= 0 && !looksAway) good(fight);
-      };
-    };
-    expect(playOut(lit, careless())).toBe('lost');
-    expect(playOut(withAll, careless())).toBe('won');
+    expect(wins(strength(strongest, 0, 3))).toBe(0);
+    // With the pantheon, somebody who casts well can win without any equipment.
+    expect(wins(strength(0, STRENGTH_NEEDED, 0))).toBeGreaterThan(0);
+    expect(wins(strength(1, STRENGTH_NEEDED, 3))).toBeGreaterThan(
+      wins(strength(0, STRENGTH_NEEDED, 0)),
+    );
     // Nobody wins by looking on.
-    expect(playOut(withAll, () => {})).toBe('lost');
+    expect(playOut(strength(1, STRENGTH_NEEDED, 0), () => {})).toBe('lost');
   });
 
   it('should end with one more ending and a title, and no more power', () => {
-    withLamps();
+    withPantheon();
     waking.tenth.set(true);
     game['tick']();
     const before = { effects: dreams.effectSources(), titles: titles.effects() };
@@ -318,22 +299,22 @@ describe('The tenth circle', () => {
   });
 
   it('should come back in the next book, once the nine circles are there again', () => {
-    withLamps();
+    withPantheon();
     game.drawCircle();
     expect(waking.tenth()).toBe(true);
     seeOff();
-    game.passOn();
+    game.passOn('name');
     expect(waking.tenth()).toBe(false);
-    expect(waking.toDraw()?.name).not.toBe(TENTH_CIRCLE.name);
+    expect(game.toDraw()?.name).not.toBe(TENTH_CIRCLE.name);
     expect(dreams.isFirstBeaten()).toBe(true);
-    withLamps();
+    withPantheon();
     game.drawCircle();
     expect(dreams.open()).toContain(FIRST_DREAM);
     expect(dreams.strengthOf(FIRST_DREAM)).toBe(FIRST_DREAM.strength);
   });
 
   it('should keep it in the save, and load older saves without it', () => {
-    withLamps();
+    withPantheon();
     game.drawCircle();
     seeOff();
     game.save();
@@ -346,35 +327,22 @@ describe('The tenth circle', () => {
     delete save.waking.tenth;
     open(save);
     expect(waking.tenth()).toBe(false);
-    expect(waking.toDraw()).toBe(TENTH_CIRCLE);
+    expect(game.toDraw()).toBe(TENTH_CIRCLE);
   });
 
-  it('should leave the lamps lit for whoever had all five from their Wakings', () => {
-    withLamps();
-    game.drawCircle();
+  it('should stay open for whoever had lit the five lamps, until the next book', () => {
+    afterWaking();
     game.save();
     const save = JSON.parse(localStorage.getItem(SAVE_KEY)!);
-    delete save.divinity.lodge.lamps;
-    save.divinity.past = Array.from({ length: 4 }, () => ({ name: '', score: 45 }));
-    save.divinity.lodge.pages = 1;
-    save.waking.wakings = LAMPS;
+    save.divinity.lodge = { lamps: 5 };
+    save.divinity.past = [100, 100].map((score) => ({ name: '', score }));
     open(save);
-    expect(waking.tenth()).toBe(true);
-    expect(divinity.lodge()).toMatchObject({ lamps: LAMPS, pages: 1 });
-    expect(divinity.left()).toBe(0); // they are worth more than what was left
-    expect(dreams.open()).toContain(FIRST_DREAM);
-    // The next book is like any other.
-    game.passOn();
-    expect(divinity.lodge().lamps).toBe(0);
-    game.save();
-    open(JSON.parse(localStorage.getItem(SAVE_KEY)!));
-    expect(divinity.lodge().lamps).toBe(0);
-
-    // With fewer Wakings nothing was open yet, and there is divinity to spend.
-    save.waking = { ...save.waking, wakings: LAMPS - 1, tenth: false };
-    save.divinity.past.pop();
-    open(save);
-    expect(divinity.lodge().lamps).toBe(0);
-    expect(divinity.left()).toBe(3 * 45 - 20); // for Marked pages
+    expect(game.toDraw()).toBe(TENTH_CIRCLE);
+    expect(show(WakingPanel).button('Draw the Tenth Circle')!.disabled).toBe(false);
+    game.takeSeat('breath', '');
+    game.takeSeat('shadow', '');
+    game.passOn('names');
+    afterWaking();
+    expect(game.toDraw()).toBeNull();
   });
 });

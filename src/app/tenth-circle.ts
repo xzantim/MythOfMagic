@@ -1,14 +1,15 @@
 import { Component, computed, inject } from '@angular/core';
 import { Cost } from './cost';
+import { GODS_TO_READ, STRENGTH_NEEDED } from './divinity.data';
 import { DivinityService } from './divinity.service';
 import { DreamService } from './dream.service';
-import { FIRST_DREAM, LAMP_STRENGTH } from './dreams.data';
+import { FIRST_DREAM } from './dreams.data';
 import { GameService } from './game.service';
 import { gatePainting } from './gate-painting.data';
 import { Need, Needs } from './needs';
 import { PaintingComponent } from './painting';
 import { ViewState } from './view-state';
-import { CIRCLES, LAMPS, TENTH_CIRCLE } from './waking.data';
+import { CIRCLES, TENTH_CIRCLE } from './waking.data';
 import { WakingService } from './waking.service';
 
 /** The circle outside the nine, for a player who has performed the Waking at least once. */
@@ -48,28 +49,23 @@ import { WakingService } from './waking.service';
         <p>The gate is open, and nothing is leaning on it any more.</p>
       } @else if (waking.tenth()) {
         <p>{{ circle.sign }}</p>
-      } @else if (missing() > 0) {
+      } @else if (isStrong()) {
+        <p>Together you’re strong enough, and now you can see what the circle is for.</p>
+        <p class="quote">“{{ circle.page }}”</p>
+      } @else if (canRead()) {
+        <p>
+          There’s one more circle outside the nine, and every god in the lodge has hung a lantern on
+          it. It’s too heavy for you to draw yet. It will take the strength of a whole pantheon.
+        </p>
+      } @else {
         <p>
           There’s one more circle outside the nine, so faint that you only see it when you look
-          away. It has five lamps on it, which you can light in the lodge. Once all five are lit,
-          you can draw it. They go out again when you pass the book on.
+          away. You didn’t draw it, and you can’t make out what it’s for.
         </p>
-      } @else {
-        <p>All five lamps are lit, and now you can see what the circle is for.</p>
-        <p class="quote">“{{ circle.page }}”</p>
       }
-      @if (waking.tenth()) {
-        <p class="fact">
-          <span>Lamps lit in this book</span>
-          <span>{{ lit() }} of {{ lamps }}</span>
-        </p>
-      } @else {
+      @if (!waking.tenth() && (canRead() || isStrong())) {
         <app-needs [needs]="needs()" />
       }
-      <p class="bonus">
-        +{{ each }}% strength for each lamp, against
-        {{ missing() > 0 ? 'whatever is outside the circle' : 'the First Dream' }}
-      </p>
       @if (waking.tenth() && !isBeaten()) {
         <p class="gives">
           <span class="caption">You get</span>
@@ -78,7 +74,7 @@ import { WakingService } from './waking.service';
         <button type="button" [class.special]="waking.woken()" (click)="goOut()">
           Go out to the First Dream
         </button>
-      } @else if (!waking.tenth() && missing() === 0) {
+      } @else if (!waking.tenth() && isStrong()) {
         <app-cost [cost]="circle.cost" />
         <p class="gives">
           <span class="caption">You get</span>
@@ -93,10 +89,8 @@ import { WakingService } from './waking.service';
           Draw the Tenth Circle
         </button>
       }
-      @if (missing() > 0) {
-        <button type="button" (click)="view.storyArea.set('lodge')">
-          See the lamps in the lodge
-        </button>
+      @if (!waking.tenth() && canRead() && !isStrong()) {
+        <button type="button" (click)="view.storyArea.set('lodge')">See your pantheon</button>
       }
       @if (dreams.isFirstBeaten()) {
         <button type="button" (click)="waking.endingOpen.set(true)">
@@ -113,14 +107,25 @@ export class TenthCircle {
   private readonly divinity = inject(DivinityService);
   protected readonly view = inject(ViewState);
   protected readonly circle = TENTH_CIRCLE;
-  protected readonly lamps = LAMPS;
-  protected readonly each = Math.round(100 * LAMP_STRENGTH);
 
-  protected readonly lit = computed(() => this.divinity.lodge().lamps);
-  protected readonly missing = computed(() => LAMPS - this.lit());
+  protected readonly isStrong = computed(() =>
+    this.divinity.isStrongEnough(this.game.ownStrength()),
+  );
+  /** What it needs is a secret until there are a few gods. */
+  protected readonly canRead = computed(() => this.divinity.gods().length >= GODS_TO_READ);
   /** What it asks for besides its price. */
   protected readonly needs = computed<Need[]>(() => [
-    { name: 'Lamps lit in this book', picture: 'lantern', have: this.lit(), need: LAMPS },
+    {
+      name: this.waking.woken()
+        ? 'Strength of your pantheon, with you'
+        : 'Strength of your pantheon',
+      picture: 'lantern',
+      // Whoever lit the lamps that used to open it is strong enough already.
+      have: this.divinity.lampsLit()
+        ? STRENGTH_NEEDED
+        : this.divinity.strengthWith(this.game.ownStrength()),
+      need: STRENGTH_NEEDED,
+    },
     {
       name: 'Circles drawn in this book',
       picture: 'runeCircle',
@@ -131,7 +136,11 @@ export class TenthCircle {
   /** Whether the player has seen it off in this book. */
   protected readonly isBeaten = computed(() => this.dreams.isBeatenNow(FIRST_DREAM));
   protected readonly painting = computed(() =>
-    gatePainting({ lit: this.lit(), isDrawn: this.waking.tenth(), isBeaten: this.isBeaten() }),
+    gatePainting({
+      lit: this.divinity.gods().length,
+      isDrawn: this.waking.tenth(),
+      isBeaten: this.isBeaten(),
+    }),
   );
   protected readonly prize = computed(() =>
     this.dreams.isFirstBeaten() ? 'The last ending again' : 'One last ending, and a title',

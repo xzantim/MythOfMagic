@@ -95,7 +95,7 @@ export class SealGiftChoice {
   );
   /** How many other seals still have a gift for the player. */
   protected readonly more = computed(
-    () => this.prestige.seals() - this.divinity.gifts().length - 1,
+    () => this.divinity.giftsFor(this.prestige.seals()) - this.divinity.gifts().length - 1,
   );
 
   protected choose({ id, name, gives }: SealGift): void {
@@ -155,7 +155,7 @@ export class SealGiftChoice {
     }
   `,
   template: `
-    <h2>Gifts from the seals: {{ gifts().length }} of {{ seals }}</h2>
+    <h2>Gifts from the seals: {{ gifts().length }} of {{ most() }}</h2>
     <div class="seals" aria-hidden="true">
       @for (drawing of row(); track $index) {
         <app-picture class="well" [class.closed]="drawing === wax" [of]="drawing" />
@@ -182,11 +182,12 @@ export class SealGifts {
   private readonly divinity = inject(DivinityService);
   private readonly dreams = inject(DreamService);
   private readonly titles = inject(TitleService);
-  protected readonly seals = SEALS.length;
+  /** How many gifts there are to have in a book. */
+  protected readonly most = computed(() => this.divinity.giftsFor(SEALS.length));
   protected readonly wax = WAX_SEAL;
   protected readonly drawings = SEAL_GIFT_DRAWINGS;
   protected readonly row = computed(() =>
-    SEALS.map((_, index) => {
+    Array.from({ length: this.most() }, (_, index) => {
       const id = this.divinity.gifts().at(index);
       return id ? SEAL_GIFT_DRAWINGS[id] : WAX_SEAL;
     }),

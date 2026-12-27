@@ -16,7 +16,7 @@
     }
     @if (prestige.turn() === null && !prestige.canTurn(game.lowestLevel())) {
       <p>
-        @if (divinity.has('ways')) {
+        @if (divinity.has('doors')) {
           At level {{ prestige.turnLevel() }} in every skill, it goes both ways:
           {{ path.turns[0].name }} and {{ path.turns[1].name }}.
         } @else {

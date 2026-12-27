@@ -19,8 +19,6 @@ better ones. All the while you’re getting ready for the Waking, the ritual in 
 - **Exploring:** dig up old ruins, send familiars on trips, take on quests and join a guild.
 - **Story:** a new chapter opens as you go, each with its own painting.
 - **Rewriting:** start the story again with permanent bonuses, and get further each time.
-- **Passing the book on:** after the Waking, leave the book for yourself on the day you found it, and
-  begin again with divinity to spend on help.
 - **Time away:** while the game is closed, your work goes on at 70% speed, for up to 12 hours.
 
 <p>

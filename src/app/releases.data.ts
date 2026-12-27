@@ -19,6 +19,16 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-27',
+    about: 'This version fixes the last few mistakes from another check of every text and picture.',
+    changes: [
+      'Flamewood and empyrium ore are now on fire in their pictures, as their descriptions say.',
+      'Two pictures in the later chapters now match the story.',
+      'A few small mistakes in the lost texts, the guild stories and the rune descriptions are gone.',
+    ],
+  },
+  {
+    version: '0.90.0',
+    date: '2026-12-27',
     about:
       'This version checks the whole game: every text and every picture. That’s why its number is so much higher.',
     changes: [

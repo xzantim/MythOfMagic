@@ -82,7 +82,7 @@ export class SecretWatcher {
       this.held.set(secret.id, held);
       if (held < (secret.seconds ?? 0)) continue;
       this.secrets.find(secret.id);
-      this.game.addLog(`You found a secret: ${secret.title}. Read it on the Story tab.`);
+      this.game.addLog(`You found a secret on the Story tab: “${secret.title}”`);
       this.game.celebrate(
         'secret',
         secret.title,

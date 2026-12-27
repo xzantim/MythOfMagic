@@ -37,7 +37,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'Gold never tarnishes. A bar that was poured a thousand years ago looks the same as the one that you poured today.',
     'A rich yellow essence, much heavier than it looks.',
     'A golden tincture. Brush it on a workbench, and everything that you make there comes out right the first time, so you waste less.',
-    'A circle with a dot in the middle, for the sun. It’s used in runes of wealth and good fortune.',
+    'A circle with a dot in the middle, for the sun. It’s used in words for wealth and good fortune.',
   ),
   // Mithril, luminite
   notes(

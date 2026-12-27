@@ -34,7 +34,7 @@ import {
 
 /** The words, one part at a time. */
 export const LAST_PAGE: string[] = [
-  'Your collection book is full. You’ve been through it twice to make sure, and there isn’t a gap left on any page. You’ve found everything that there is to find in nine valleys.',
+  'Your collection book is full. You’ve been through it twice to make sure, and there isn’t a gap left on any page. You’ve found everything that there is to find in the valleys.',
   'Then you notice one more page, behind the last. It’s blank. You hold it up to the lamp to look for knife marks, as you’ve learned to do, and there aren’t any. Nothing has been scraped out here. Nobody has ever written on it.',
   '“You could leave it empty,” says Arden, who is reading over your shoulder, just as they did on the night you met. “You don’t have to fill in everything.”',
   '“It isn’t meant for you two at all,” says Linnet. She’s looking for her glasses, which are on top of her head. “You’ve had your story. Let somebody else have a go.”',

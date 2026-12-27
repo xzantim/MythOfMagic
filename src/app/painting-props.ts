@@ -712,16 +712,20 @@ export const fire = (): Stroke[] => [
   fade('#4a2d1c', '#1f130f', 'M-24 1.500l20-4 1 2.600-20 3zM22 1.500l-20-4-1 2.600 20 3z'),
 ];
 
-export const bottle = (colour: string): Stroke[] => [
+export const bottle = (colour?: string): Stroke[] => [
   glow('#000', 0.5, 0, 6.5, 0.55, 1.6),
   fade(
     '#ffffff50',
     '#ffffff18',
     'M-3.500-.4v-6.600q0-2 2.200-3v-4h2.600v4q2.200 1 2.200 3v6.600q-3.500.8-7 0z',
   ),
-  fade(colour, '#160f1c', 'M-3.500-.4v-6.400q3.500 1 7 0v6.400q-3.500.8-7 0z'),
-  fill(colour, oval(0, -6.8, 3.4, 0.8)),
-  fill('#fff', oval(0, -6.8, 3.4, 0.8), 0.3),
+  ...(colour
+    ? [
+        fade(colour, '#160f1c', 'M-3.500-.4v-6.400q3.500 1 7 0v6.400q-3.500.8-7 0z'),
+        fill(colour, oval(0, -6.8, 3.4, 0.8)),
+        fill('#fff', oval(0, -6.8, 3.4, 0.8), 0.3),
+      ]
+    : []),
   fill('#fff', 'M-2.700-1.200v-5.600q0-1.200 1-1.900v7.500zM2.300-1.500v-4h.5v4z', 0.5),
   fill('#fff', 'M-1.300-14h2.600v.8h-2.600z', 0.5),
   fade('#cf9f68', '#8a5f38', 'M-1.500-16h3l-.2 2.400h-2.600z'),

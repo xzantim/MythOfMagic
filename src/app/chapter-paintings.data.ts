@@ -2478,7 +2478,7 @@ export const CHAPTER_PAINTINGS: Record<
       hills(98, 11, 9, '#8fb0a0', '#b4c99a'),
       fade('#9cc070', '#4f7f48', 'M0 122Q160 112 320 122V160H0z'),
       fill('#000', oval(134, 140, 66, 5), 0.2),
-      // One barn, held up for an hour.
+      // One barn, held up for an hour without using their hands.
       put(
         134,
         84,
@@ -2499,7 +2499,8 @@ export const CHAPTER_PAINTINGS: Record<
         line('#8f3c34', 0.6, 'M-22 0v-20M-16 0v-24M-12 0v-20M12 0v-20M16 0v-24M22 0v-20', 0.8),
       ),
       fill('#8a6a45', 'M76 84h116l-5 5-7-1-8 5-9-5-12 4-10-4-13 5-10-5-9 4-9-4-8 3-9-3z'),
-      put(134, 142, 1.55, maker({ arms: 'both', shine: 0.5 })),
+      glow('#ffe9a8', 134, 92, 46, 0.6, 12),
+      put(134, 145, 1.25, maker({ shine: 0.5 })),
       // The one who asks the questions, and the hen.
       put(228, 146, 1.08, person(LOOKS.child, { arm: 'M-4-27q-6 2-9-1' })),
       fill('#fff6dc', 'M208 108h9v13h-9z'),
@@ -2809,9 +2810,9 @@ export const CHAPTER_PAINTINGS: Record<
           line('#5b3a25', 3, 'M-11 0L3-22M11 0L-3-22M-5 0L1-24M5 0L-1-24'),
           line('#a87440', 1.2, 'M-11.6-1L2-22M10.4-1L-3-22M-5.5-1L.5-24'),
         ),
-        // A meal for a stranger.
+        // A meal for a stranger, who has eaten it all.
         fill('#eef2f6', oval(36, 141, 8, 2.4)),
-        fill('#c98a4c', oval(36, 140, 4.5, 1.8)),
+        line('#b4c0cc', 0.5, oval(36, 140.8, 5, 1.4)),
         put(48, 144, 1, fill('#cfe6f2', 'M-2.5-8h5l-.8 5h-3.4zM-.5-3h1v3h-1zM-2 0h4v.8h-4z', 0.9)),
         // A step up, with a word cut into it.
         put(
@@ -2821,10 +2822,10 @@ export const CHAPTER_PAINTINGS: Record<
           fade('#b9c0cc', '#6b7488', 'M-14 0v-5l3-3h22l3 3v5z'),
           line('#3a4258', 0.7, 'M-7-1v-3l2 1.5M0-1v-3M-1.5-3.5h3M6-1l1.5-3L9-1'),
         ),
-        // All that ever grew, stood, and lay still.
-        put(112, 146, 1.2, bottle('#7fbf6a')),
-        put(122, 144, 1.2, bottle('#e0a838')),
-        put(132, 141, 1.2, bottle('#a9c8ff')),
+        // All that ever grew, stood, and lay still. The ground has drunk it, so the bottles are empty.
+        put(112, 146, 1.2, bottle()),
+        put(122, 144, 1.2, bottle()),
+        put(132, 141, 1.2, bottle()),
         // Three on the wall.
         fade('#5a5f78', '#2a3044', 'M186 126H320V152H186z'),
         line(

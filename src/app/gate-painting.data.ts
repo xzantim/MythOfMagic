@@ -30,7 +30,7 @@ export interface OnTheHill {
 }
 
 /**
- * The fence on the hill, at the tenth circle. It changes with the player: a lamp for each one they light, a
+ * The fence on the hill, at the tenth circle. It changes with the player: a lamp for each god in the lodge, a
  * gate once the circle is drawn, and stars again once the First Dream is no longer out there.
  */
 export function gatePainting({ lit, isDrawn, isBeaten }: OnTheHill): Painting {
@@ -45,7 +45,7 @@ export function gatePainting({ lit, isDrawn, isBeaten }: OnTheHill): Painting {
             starless(226, 46, 84),
             // It is just possible to see that something is leaning there.
             faint(
-              isDrawn ? 1 : 0.28 + lit * 0.09,
+              isDrawn ? 1 : 0.28 + lit * 0.05,
               fade('#1c2452', '#070916', 'M150 118C146 62 172 12 228 10s84 50 82 108z'),
               line('#6c79c4', 1.3, 'M151 108C150 60 174 13 228 11s80 44 81 97', 0.75),
               glow('#aab6ff', 228, 56, 60, 0.3, 34),
@@ -71,7 +71,7 @@ export function gatePainting({ lit, isDrawn, isBeaten }: OnTheHill): Painting {
             line('#ffd98a', 4, oval(204, 150, 190, 26), 0.25),
             line('#fff0c4', 1.3, oval(204, 150, 190, 26)),
           ]
-        : line('#ffd98a', 0.9, oval(204, 150, 190, 26), 0.12 + lit * 0.06),
+        : line('#ffd98a', 0.9, oval(204, 150, 190, 26), 0.12 + lit * 0.035),
       fence(116, 300, 140, LAMPS, lit),
       isDrawn ? put(231, 142, 1.12, gate(isBeaten)) : [],
       isBeaten

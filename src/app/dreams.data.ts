@@ -226,21 +226,19 @@ export function keepsakeText(dream: ValleyDream, wins: number): string {
 
 /**
  * The one that the nine circles have been keeping out. It's behind the tenth circle, and it isn't in
- * the list above, so whatever counts to nine still does. Nobody can win this in their first book: the
- * best that a player can do without the lamps is about 0.45 of its strength, and it takes 0.54 to win
- * with perfect casting.
+ * the list above, so whatever counts to nine still does. The pantheon does more than half
+ * of the work here, because the gods are what opens this ending. Equipment only makes it easier.
  */
 export const FIRST_DREAM: Dream = {
   id: 'first',
   name: 'The First Dream',
-  strength: 1_500,
+  strength: 2_600,
   weakness: { potion: 'wood', word: 'stead', familiar: 'dragon' },
   every: 10,
   blows: 0.5,
 };
-/** What each of the five lamps in the lodge adds to the player's strength against it, and the lamp outside. */
-export const LAMP_STRENGTH = 0.15;
-export const OUTSIDE_LAMP = 0.25;
+/** What each point of the pantheon's strength adds to the player's, against the First Dream. */
+export const PANTHEON_SHARE = 2;
 
 /** How many bottles a potion takes. The player only uses them up if they win. */
 export const DREAM_BOTTLES = 5;

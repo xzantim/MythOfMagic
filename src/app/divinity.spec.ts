@@ -3,13 +3,20 @@ import { ApprenticeService } from './apprentice.service';
 import { ArchaeologyService } from './archaeology.service';
 import { RUINS } from './archaeology.data';
 import {
+  BOOST_PER_GOD,
   BORROWED_RANK,
   DEEP_SHELVES,
   FULL_SCORE,
-  LodgeId,
+  GOOD_WEATHER,
+  LONG_NIGHTS,
   MARKED_PAGES,
   SCORE_LINES,
+  SEAT_IDS,
+  SHORT_CUTS,
+  STRENGTH_NEEDED,
+  SeatId,
   scoreOf,
+  strengthFrom,
 } from './divinity.data';
 import { DivinityService } from './divinity.service';
 import { DreamService } from './dream.service';
@@ -24,7 +31,7 @@ import { TIMES, lodgeText } from './lodge-texts.data';
 import { PATHS } from './paths.data';
 import { PerkService } from './perk.service';
 import { BOOSTS, SEALS, boostCost, glyphsFor } from './prestige.data';
-import { LODGE_OFFERS } from './lodge-things.data';
+import { SEATS } from './pantheon.data';
 import { PrestigeService } from './prestige.service';
 import { SAVE_KEY } from './save.service';
 import { StoryService } from './story.service';
@@ -68,9 +75,12 @@ describe('Passing the book on', () => {
     game.wake();
     expect(waking.woken()).toBe(true);
   };
-  const buy = (id: LodgeId) => game.buyFromLodge(LODGE_OFFERS.find((thing) => thing.id === id)!);
-  const richBook = () =>
-    divinity.past.set(Array.from({ length: 10 }, () => ({ name: '', score: FULL_SCORE })));
+  /** Gives the lodge another god. */
+  const seat = (id: SeatId, score = FULL_SCORE, name = '') => {
+    divinity.past.update((past) => [...past, { name: '', score, seat: null }]);
+    game.takeSeat(id, name);
+    expect(divinity.has(id)).toBe(true);
+  };
 
   beforeEach(() => {
     localStorage.clear();
@@ -91,35 +101,31 @@ describe('Passing the book on', () => {
       ruins: RUINS.length,
       guilds: GUILDS.length,
     });
-    expect(most['paths']).toBeLessThanOrEqual(PATHS.length);
-    const nothing = { woken: false, dreams: 0, feats: 0, paths: 0, ruins: 0, guilds: 0 };
+    const nothing = { woken: false, dreams: 0, feats: 0, ruins: 0, guilds: 0 };
     expect(scoreOf(nothing)).toBe(0);
-    expect(scoreOf({ ...nothing, woken: true, feats: 50, dreams: 3 })).toBe(40 + 12 + 6);
-    expect(new Set(LODGE_OFFERS.map(({ id }) => id)).size).toBe(LODGE_OFFERS.length);
+    expect(scoreOf({ ...nothing, woken: true, feats: 50, dreams: 3 })).toBe(65 + 6 + 3);
+    expect(SEATS.map(({ id }) => id)).toEqual([...SEAT_IDS]);
   });
 
   it('should change nothing in a first book', () => {
     expect(divinity.effectSources()).toEqual([]);
-    expect(divinity.left()).toBe(0);
-    for (const thing of LODGE_OFFERS) {
-      game.buyFromLodge(thing);
-      expect(divinity.has(thing.id)).toBe(false);
-    }
+    expect(divinity.strength()).toBe(0);
+    game.takeSeat('breath', 'Wren');
+    expect(divinity.has('breath')).toBe(false);
     expect(prestige.seals()).toBe(0);
     expect(TestBed.inject(ApprenticeService).places()).toBe(0);
     expect(game.sidePlaces()).toBe(0);
-    game.passOn();
+    game.passOn('breath');
     expect(divinity.isLater()).toBe(false);
   });
 
-  it('should start the book again, and give divinity for what was done in it', () => {
+  it('should start the book again, and seat a god who is as strong as what was done in it', () => {
     prestige.path.set(PATHS[0].id);
     finishBook();
     expect(game.bookProgress()).toEqual({
       woken: true,
       dreams: 0,
       feats: 0,
-      paths: 1,
       ruins: 0,
       guilds: 0,
     });
@@ -129,10 +135,10 @@ describe('Passing the book on', () => {
     prestige.glyphsEarned.set(500);
     prestige.foliosEarned.set(70);
     game.amounts.update((amounts) => ({ ...amounts, shards: 12 }));
-    game.passOn();
+    game.passOn('shadow', '  Wren ');
 
-    expect(divinity.past()).toEqual([{ name: 'Wren', score: 42 }]);
-    expect(divinity.left()).toBe(42);
+    expect(divinity.past()).toEqual([{ name: 'Wren', score: 65, seat: 'shadow' }]);
+    expect(divinity.gods()).toEqual([{ seat: 'shadow', name: 'Wren', strength: 65 }]);
     expect(game.lowestLevel()).toBe(1);
     expect(game.amounts().mana).toBe(0);
     expect(game.amounts().shards).toBe(12);
@@ -160,13 +166,10 @@ describe('Passing the book on', () => {
       woken: false,
       dreams: 0,
       feats: 0,
-      paths: 0,
       ruins: 0,
       guilds: 0,
     });
-    expect(divinity.xpFactor()).toBe(1.5);
-
-    game.passOn(); // needs another Waking
+    game.passOn('names'); // needs another Waking
     expect(divinity.past()).toHaveLength(1);
   });
 
@@ -181,7 +184,7 @@ describe('Passing the book on', () => {
     finishBook();
     expect(game.bookProgress()).toMatchObject({ dreams: 1, guilds: 1, ruins: 1 });
     expect(dreams.strengthOf(first)).toBeGreaterThan(first.strength);
-    game.passOn();
+    game.passOn('breath');
 
     expect(game.bookProgress()).toMatchObject({ dreams: 0, guilds: 0, ruins: 0 });
     expect(dreams.strengthOf(first)).toBe(first.strength);
@@ -201,7 +204,7 @@ describe('Passing the book on', () => {
     const spent = valley.spent();
     expect(spent).toBeGreaterThan(0);
     finishBook();
-    game.passOn();
+    game.passOn('breath');
     expect(valley.spent()).toBe(spent);
     expect(prestige.glyphs()).toBe(0);
     expect(prestige.glyphsWaiting()).toBe(0);
@@ -214,53 +217,106 @@ describe('Passing the book on', () => {
     expect(prestige.glyphs()).toBe(waiting);
   });
 
-  it('should sell help in the lodge, and give the divinity back with the next book', () => {
-    richBook();
-    const speed = game.spaceBonus();
-    buy('shelves');
-    expect(game.spaceBonus()).toBeCloseTo(speed * DEEP_SHELVES);
+  it('should make a book faster with each god, and change it with each seat', () => {
+    const before = prestige.effects();
+    const space = game.spaceBonus();
+    seat('hearth');
+    expect(game.spaceBonus()).toBeCloseTo(space * DEEP_SHELVES);
+    expect(prestige.effects().xp).toBeCloseTo(before.xp * BOOST_PER_GOD);
+    expect(prestige.effects().taskSpeed).toBeCloseTo(before.taskSpeed * BOOST_PER_GOD);
 
     expect(prestige.hasRule('sweepCandles')).toBe(false);
-    buy('habits');
+    seat('breath');
+    expect(prestige.hasRule('sweepCandles')).toBe(true);
     const words = prestige.shareWords(1e9);
-    buy('pages');
+    seat('names');
     expect(prestige.shareWords(1e9)).toEqual({
       folios: MARKED_PAGES * words.folios,
       footnotes: MARKED_PAGES * words.footnotes,
     });
-    const before = divinity.left();
-    buy('pages');
-    expect(divinity.left()).toBe(before);
 
     prestige.glyphsEarned.set(100);
-    buy('glyphs');
+    seat('bones');
     for (const { id } of BOOSTS) expect(prestige.boosts()[id]).toBe(BORROWED_RANK);
     expect(prestige.glyphs()).toBe(100);
     prestige.buy(BOOSTS[0]);
     expect(prestige.glyphs()).toBe(100 - boostCost(BORROWED_RANK));
 
-    const pace = prestige.effects().taskSpeed;
-    buy('hands');
-    buy('hands');
-    expect(prestige.effects().taskSpeed).toBeCloseTo(pace * 1.4);
-    expect(divinity.earned() - divinity.left()).toBe(20 + 40 + 20 + 40 + 20 + 40);
+    const length = prestige.ritualLength();
+    seat('sleep');
+    expect(prestige.ritualLength()).toBe(length * LONG_NIGHTS);
+    seat('weather');
+    seat('doors');
+    const { gathering, trips, leads } = prestige.effects();
+    expect(gathering).toBeCloseTo(before.gathering * BOOST_PER_GOD ** 7 * GOOD_WEATHER);
+    expect(trips).toBeCloseTo(before.trips * BOOST_PER_GOD ** 7 * SHORT_CUTS);
+    expect(leads).toBeCloseTo(before.leads * BOOST_PER_GOD ** 7 * SHORT_CUTS);
 
+    // The gods stay, and hold the boosts up in the next book too.
     finishBook();
-    game.passOn();
-    expect(divinity.left()).toBe(divinity.earned());
-    expect(divinity.lodge()).toEqual(expect.objectContaining({ hands: 0, pages: 0, glyphs: 0 }));
+    game.passOn('name');
+    expect(divinity.gods()).toHaveLength(8);
     expect(prestige.seals()).toBe(0);
+    for (const { id } of BOOSTS) expect(prestige.boosts()[id]).toBe(BORROWED_RANK);
+    expect(divinity.giftsFor(3)).toBe(6);
+  });
+
+  it('should have one god on each seat, until all of them are taken', () => {
+    seat('breath', 70, 'Wren');
+    divinity.past.update((past) => [...past, { name: '', score: 90, seat: null }]);
+    game.takeSeat('breath', 'Robin');
+    expect(divinity.standing()).not.toBeNull();
+    for (const id of SEAT_IDS.slice(1)) {
+      game.takeSeat(id, '');
+      divinity.past.update((past) => [...past, { name: '', score: 80, seat: null }]);
+    }
+    expect(divinity.isFull()).toBe(true);
+    expect(divinity.strength()).toBe(70 + 90 + 7 * 80);
+    game.takeSeat('breath', 'Robin');
+    expect(divinity.gods()[0]).toEqual({ seat: 'breath', name: 'Wren', strength: 80 });
+    expect(divinity.strength()).toBe(80 + 90 + 7 * 80);
+    expect(divinity.gods()).toHaveLength(9);
+  });
+
+  it('should always be enough with nine gods, and only just with six', () => {
+    const [{ points: least }] = SCORE_LINES;
+    expect(9 * least).toBeGreaterThanOrEqual(STRENGTH_NEEDED);
+    expect(8 * least).toBeLessThan(STRENGTH_NEEDED);
+    expect(6 * FULL_SCORE).toBeGreaterThanOrEqual(STRENGTH_NEEDED);
+    expect(6 * (FULL_SCORE - 3)).toBeLessThan(STRENGTH_NEEDED);
+    expect(5 * FULL_SCORE).toBeLessThan(STRENGTH_NEEDED);
+  });
+
+  it('should seat everybody from an older save, and leave the lamps lit', () => {
+    const past = [
+      { name: 'Wren', score: 100 },
+      { name: '', score: 50 },
+    ];
+    open({ divinity: { past, lodge: { lamps: 5, hands: 3 } } });
+    expect([100, 75, 50, 40].map(strengthFrom)).toEqual([100, 83, 65, 65]);
+    expect(divinity.past().map(({ score }) => score)).toEqual([100, 65]);
+    expect(divinity.gods()).toEqual([]);
+    expect(divinity.lampsLit()).toBe(true);
+    game.takeSeat('doors', 'Wren');
+    game.takeSeat('sleep', '');
+    expect(divinity.strength()).toBe(165);
+    expect(divinity.standing()).toBeNull();
+    game.save();
+    open(JSON.parse(localStorage.getItem(SAVE_KEY)!));
+    expect(divinity.strength()).toBe(165); // not counted down a second time
+    expect(divinity.lampsLit()).toBe(true);
+    divinity.load({ past, lodge: { lamps: 4 } } as never);
+    expect(divinity.lampsLit()).toBe(false);
   });
 
   it('should take both ways where a path splits, also when one was chosen already', () => {
-    richBook();
     const [path] = PATHS;
     prestige.path.set(path.id);
     setLevels(prestige.turnLevel());
     game.takeTurn(1);
     expect(prestige.currentTurns()).toEqual([path.turns[1]]);
     const { potions } = prestige.effects();
-    buy('ways');
+    seat('doors');
     expect(prestige.currentTurns()).toEqual(path.turns);
     expect(prestige.effects().potions).toBeCloseTo(potions * path.turns[0].effects.potions!);
 
@@ -272,11 +328,10 @@ describe('Passing the book on', () => {
   });
 
   it('should make side tasks faster, on top of the perk and the miller', () => {
-    richBook();
     const speed = (place: number) =>
       (game as unknown as { sideSpeed(place: number): number }).sideSpeed(place);
     expect(speed(0)).toBe(0.5);
-    buy('helpers');
+    seat('shadow');
     expect([speed(0), speed(1)]).toEqual([1, 1]);
     vi.spyOn(TestBed.inject(PerkService), 'has').mockImplementation((id) => id === 'sideWork');
     expect([speed(0), speed(1)]).toEqual([1.5, 1]);
@@ -286,15 +341,14 @@ describe('Passing the book on', () => {
 
   it('should go on after a save, and not carry anything over to a whole new game', () => {
     finishBook();
-    game.passOn();
-    buy('hands');
+    game.passOn('hearth', 'Wren');
     setLevels(20);
     game.save();
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY)!);
     const before = divinity.save();
     open(saved);
     expect(divinity.save()).toEqual(before);
-    expect(divinity.lodge().hands).toBe(1);
+    expect(divinity.has('hearth')).toBe(true);
     expect(waking.wakings()).toBe(1);
     expect(waking.woken()).toBe(false);
     expect(TestBed.inject(StoryService).finished()).toBeGreaterThan(20);
@@ -315,32 +369,27 @@ describe('Passing the book on', () => {
     delete saved.waking.wakings;
     open(saved);
     expect(waking.wakings()).toBe(1);
-    expect(game.bookProgress()).toMatchObject({ woken: true, paths: 2, feats: 1 });
+    expect(game.bookProgress()).toMatchObject({ woken: true, feats: 1 });
     expect(divinity.isLater()).toBe(false);
   });
 
   it('should make the best of a broken save', () => {
     divinity.load({
-      past: [{ name: 3, score: 1e9 }, null],
-      lodge: { hands: 99, pages: -1 },
+      past: [{ name: 3, score: 1e9, seat: 'nowhere' }, null],
       start: { mana: 'x', dreams: { a: -4 } },
-      paths: ['nowhere'],
       feats: NaN,
     } as never);
     expect(divinity.past()).toEqual([
-      { name: '', score: FULL_SCORE },
-      { name: '', score: 0 },
+      { name: '', score: FULL_SCORE, seat: null },
+      { name: '', score: 65, seat: null },
     ]);
-    expect(divinity.lodge().hands).toBe(10);
-    expect(divinity.lodge().pages).toBe(0);
     expect(divinity.start().mana).toBe(0);
-    expect(divinity.paths()).toEqual([]);
     expect(divinity.feats()).toBe(0);
   });
 
   it('should keep Linnet waiting until levels go high enough for her', () => {
     finishBook();
-    game.passOn();
+    game.passOn('breath');
     const book = TestBed.createComponent(LinnetBook);
     book.detectChanges();
     const button = () =>
@@ -352,34 +401,46 @@ describe('Passing the book on', () => {
     expect(button().disabled).toBe(false);
   });
 
-  it('should take two taps to pass the book on, and then have a page for the new book', () => {
+  it('should ask for a seat before it passes the book on, and then have a page for the new book', () => {
     finishBook();
     const lodge = TestBed.createComponent(Lodge);
     lodge.detectChanges();
     const page = lodge.nativeElement as HTMLElement;
     const special = () => page.querySelector<HTMLButtonElement>('button.special');
-    expect(page.textContent).toContain('This book: 40 of 100');
+    expect(page.textContent).toContain('Your strength in this book: 65 of 100');
     expect(page.textContent).toContain(lodgeText(0).title);
     special()!.click();
     lodge.detectChanges();
     expect(divinity.isLater()).toBe(false);
     expect(page.textContent).toContain('What starts again');
+    expect(page.textContent).toContain('0 of 9 gods');
+    expect(special()!.disabled).toBe(true);
+    page.querySelectorAll<HTMLButtonElement>('app-seat-choice button')[1].click();
+    lodge.detectChanges();
+    const field = page.querySelector<HTMLInputElement>('app-seat-choice input')!;
+    expect(field.placeholder).toBe('The god of work');
+    field.value = 'Wren';
+    field.dispatchEvent(new Event('input'));
+    lodge.detectChanges();
     special()!.click();
     lodge.detectChanges();
     expect(divinity.isLater()).toBe(true);
     // The scene is on the screen until the player opens the book.
     const scene = () => page.querySelector('app-passing-scene .words');
-    expect(scene()!.textContent).toContain('You have 40 divinity');
+    expect(scene()!.textContent).toContain('Wren sits down in the lodge');
     expect(page.querySelectorAll('.rising')).toHaveLength(1);
     special()!.click();
     lodge.detectChanges();
     expect(scene()).toBeNull();
     expect(special()).toBeNull();
-    expect(page.textContent).toContain('Wren: 40 divinity');
+    expect(page.textContent).toContain('Wren, Shadow: strength 65');
     expect(page.textContent).toContain(TIMES[0].title);
-    page.querySelector<HTMLButtonElement>('.cards button')!.click();
+    expect(page.textContent).toContain('1 of 9 gods');
+    expect(page.textContent).not.toContain(`${STRENGTH_NEEDED}`);
+    seat('doors');
+    seat('sleep');
     lodge.detectChanges();
-    expect(page.textContent).toContain('Your divinity: 20');
+    expect(page.textContent).toContain(`265 of ${STRENGTH_NEEDED}`);
     expect(lodgeText(40)).toBe(TIMES.at(-1));
   });
 });

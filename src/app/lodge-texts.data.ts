@@ -11,9 +11,10 @@ export interface LodgeText {
 export const LODGE_OPENS: LodgeText = {
   title: 'The lodge on the hill',
   text: [
-    'Since the Waking, there’s been a lodge at the top of the hill. Nobody built it. There’s a long table inside, a stove and a great many chairs. You try some of them, and every one is exactly your size.',
-    'Your oldest wisp is waiting for you on the table, next to your book. All its pages are blank again, except for the two in the middle, just as they were when you found it in a crate of unsold almanacs. You never discovered who had put it there. Now you understand that it was you.',
-    'You can go back to that day, leave the book in the crate, and let your younger self find it. They won’t know any magic at all. But you can help them from up here. When they’ve performed the Waking, they’ll climb the hill and take one of the chairs, and then there will be two of you.',
+    'Since the Waking, there’s been a lodge at the top of the hill. Nobody built it. There’s a long table inside, a stove and nine chairs. You try one of them, and it’s exactly your size. So are the other eight.',
+    'On the wall there’s a very long list in the old maker’s handwriting. This isn’t the first world. Every world before it had one god to look after it, and every one of them grew tired. Then everything fell asleep and died, and a new world was made, with just enough trouble in it that somebody would grow strong enough to be the next god. The last name on the list is yours.',
+    'You’ve seen how tired the old maker was. If you do this alone, it will end in the same way. Nobody on the list ever had any help. The other eight chairs have never been used.',
+    'But you’ve got your book. All its pages are blank again, except for the two in the middle, just as they were when you found it in a crate of unsold almanacs. You never discovered who had put it there. Now you understand that it was you. You can sit down here, and leave the book for your younger self to find. When they’ve performed the Waking, they’ll climb the hill and take the next chair, and then there will be two of you.',
     'You’d be glad of the help. On quiet nights you can feel something pushing against the ninth circle from the outside. It hasn’t got in yet, but it’s heavy, and it never stops.',
   ],
 };

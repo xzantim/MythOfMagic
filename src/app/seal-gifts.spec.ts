@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ArchaeologyService } from './archaeology.service';
-import { FULL_SCORE } from './divinity.data';
+import { BOOST_PER_GOD, FULL_SCORE } from './divinity.data';
 import { DivinityService } from './divinity.service';
 import { DreamService } from './dream.service';
 import { DREAMS } from './dreams.data';
@@ -14,7 +14,6 @@ import { PATHS } from './paths.data';
 import { PotionService } from './potion.service';
 import { POTIONS } from './potions.data';
 import { SEALS } from './prestige.data';
-import { LODGE_OFFERS } from './lodge-things.data';
 import { PrestigeService } from './prestige.service';
 import { RITUALS } from './rituals.data';
 import { SAVE_KEY } from './save.service';
@@ -55,7 +54,7 @@ describe('Gifts from the seals', () => {
         number
       >,
     );
-  const laterBook = () => divinity.past.set([{ name: 'Wren', score: FULL_SCORE }]);
+  const laterBook = () => divinity.past.set([{ name: 'Wren', score: FULL_SCORE, seat: 'breath' }]);
   /** Rewrites with every skill at the level that a seal asks for. */
   const openSeal = (seal: number) => {
     TestBed.inject(StoryService).load(SEALS[seal - 1].chapter);
@@ -161,11 +160,12 @@ describe('Gifts from the seals', () => {
     expect(divinity.offer().length).toBe(3);
   });
 
-  it('should put a fourth gift on the wider table, and keep the three', () => {
+  it('should put a fourth gift on the table with the god of the Name, and keep the three', () => {
     laterBook();
     openSeal(1);
     const offer = divinity.offer();
-    game.buyFromLodge(LODGE_OFFERS.find(({ id }) => id === 'table')!);
+    divinity.past.update((past) => [...past, { name: '', score: FULL_SCORE, seat: null }]);
+    game.takeSeat('name', '');
     expect(divinity.offer().length).toBe(4);
     expect(divinity.offer().slice(0, 3)).toEqual(offer);
   });
@@ -173,7 +173,7 @@ describe('Gifts from the seals', () => {
   it('should take the gifts back with the book', () => {
     give('clamp');
     divinity.offer.set(['tea', 'chalk', 'gloves']);
-    divinity.passOn({ name: '', score: 50 }, divinity.start());
+    divinity.passOn({ name: '', score: 70, seat: 'shadow' }, divinity.start());
     expect(divinity.gifts()).toEqual([]);
     expect(divinity.offer()).toEqual([]);
   });
@@ -211,7 +211,7 @@ describe('Gifts from the seals', () => {
       const { isAway } = TestBed.inject(MomentumService);
       expect(compare('nightLamp', () => prestige.effects().taskSpeed)).toBe(1);
       isAway.set(true);
-      expect(prestige.effects().taskSpeed).toBeCloseTo(1.25);
+      expect(prestige.effects().taskSpeed).toBeCloseTo(1.25 * BOOST_PER_GOD);
     });
 
     it('A spare key', () => {

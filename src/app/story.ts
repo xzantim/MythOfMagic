@@ -136,7 +136,7 @@ const PROLOGUE_NAME = 'The book in the crate';
     <app-switch
       areas
       data-tour="story-areas"
-      label="The story, the Waking, the lodge, Linnet’s book, lost texts, secrets, deeds, titles, rewriting, the Index or studies"
+      label="What to look at on the Story tab"
       [options]="areas()"
       [(value)]="view.storyArea"
     />
@@ -302,7 +302,10 @@ export class Story {
   private readonly canTurn = computed(() => this.prestige.canTurn(this.game.lowestLevel()));
   /** Whether there's something new to read in the lodge, or a gift to choose. */
   private readonly hasNewLodge = computed(
-    () => this.waking.wakings() > this.divinity.seen() || this.divinity.offer().length > 0,
+    () =>
+      this.waking.wakings() > this.divinity.seen() ||
+      this.divinity.offer().length > 0 ||
+      this.divinity.standing() !== null,
   );
   /** A dot marks the areas that have something new, or something to do. */
   protected readonly areas = computed<{ id: StoryArea; name: string }[]>(() => [

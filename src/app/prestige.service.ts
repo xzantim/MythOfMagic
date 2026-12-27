@@ -8,7 +8,7 @@ import { DEEDS, Deed } from './deeds.data';
 import { BookService } from './book.service';
 import { EggService } from './egg.service';
 import { GardenService } from './garden.service';
-import { BORROWED_RANK, MARKED_PAGES } from './divinity.data';
+import { BORROWED_RANK, LONG_NIGHTS, MARKED_PAGES } from './divinity.data';
 import { DivinityService } from './divinity.service';
 import { DreamService } from './dream.service';
 import { FamiliarService } from './familiar.service';
@@ -365,12 +365,12 @@ export class PrestigeService {
   readonly currentPath = computed(() => PATHS.find(({ id }) => id === this.path()) ?? null);
   /** Which of the path's two turns the player took, or null while they haven't. */
   readonly turn = signal<number | null>(null);
-  /** The turns that work now: the one that the player took, or both with Both ways from the lodge. */
+  /** The turns that work now: the one that the player took, or both with the god of Doors. */
   readonly currentTurns = computed(() => {
     const turn = this.turn();
     if (turn === null) return [];
     const turns = this.currentPath()?.turns ?? [];
-    return this.divinity.has('ways') ? turns : turns.slice(turn, turn + 1);
+    return this.divinity.has('doors') ? turns : turns.slice(turn, turn + 1);
   });
   /** Every skill must reach this level before the path turns: halfway to the next seal, or none with A signpost. */
   readonly turnLevel = computed(() =>
@@ -500,7 +500,7 @@ export class PrestigeService {
 
   readonly glyphs = computed(() => {
     const ranks = this.boosts();
-    const borrowed = this.divinity.has('glyphs') ? BORROWED_RANK : 0;
+    const borrowed = this.divinity.has('bones') ? BORROWED_RANK : 0;
     let spent = 0;
     for (const { id } of BOOSTS) {
       for (let rank = borrowed; rank < ranks[id]; rank++) spent += boostCost(rank);
@@ -520,7 +520,7 @@ export class PrestigeService {
 
   /** Whether one of the rules that the seals change works for the player already. */
   hasRule(rule: keyof typeof SEALS_FOR): boolean {
-    if (this.seals() >= SEALS_FOR[rule] || this.divinity.has('habits')) return true;
+    if (this.seals() >= SEALS_FOR[rule] || this.divinity.has('breath')) return true;
     // Whoever passes the book on can still run two tasks at once.
     return rule === 'sideTask' && this.divinity.isLater();
   }
@@ -560,7 +560,7 @@ export class PrestigeService {
 
   /** Shares the words of a telling out: folios up to the limit, and footnotes for the rest. */
   shareWords(xp: number): { folios: number; footnotes: number } {
-    const factor = this.divinity.has('pages') ? MARKED_PAGES : 1;
+    const factor = this.divinity.has('names') ? MARKED_PAGES : 1;
     const words = factor * wordsFor(xp);
     // Once the player has enough folios for the whole Index, the rest are worth more as footnotes.
     const folios = Math.min(
@@ -587,10 +587,10 @@ export class PrestigeService {
   }
 
   /** What ends with this run if the player rewrites now, and counts for the book that they are in. */
-  finishing(lowestLevel: number): { path: PathId | null; feats: number } {
+  finishingFeats(lowestLevel: number): number {
     const challenge = this.challenge() !== null && lowestLevel >= CHALLENGE_LEVEL;
     const maker = this.maker() !== null && lowestLevel >= MAKER_LEVEL;
-    return { path: this.path(), feats: Number(challenge) + Number(maker) };
+    return Number(challenge) + Number(maker);
   }
 
   /**
@@ -621,9 +621,9 @@ export class PrestigeService {
     });
   }
 
-  /** Lifts the boosts to what the player has from the lodge. */
-  useLodge(): void {
-    if (this.divinity.has('glyphs')) {
+  /** Lifts the boosts to where the god of Bones holds them. */
+  liftBoosts(): void {
+    if (this.divinity.has('bones')) {
       this.boosts.update((ranks) => ({
         insight: Math.max(ranks.insight, BORROWED_RANK),
         resonance: Math.max(ranks.resonance, BORROWED_RANK),
@@ -636,8 +636,7 @@ export class PrestigeService {
   /** Gives the player what the run was worth. GameService then starts the next one. */
   collect(levels: SkillLevels, xp: number): void {
     const lowestLevel = levels.lowest;
-    const { path: finished, feats } = this.finishing(lowestLevel);
-    this.divinity.finishTelling(finished, feats);
+    this.divinity.finishTelling(this.finishingFeats(lowestLevel));
     this.earnWords(xp);
     this.seals.update((seals) => seals + this.sealsReady(levels));
     this.glyphsEarned.update((earned) => earned + this.glyphsWaiting());
@@ -809,7 +808,8 @@ export class PrestigeService {
     () =>
       RITUAL_SECONDS *
       (this.perks.has('slowWax') ? WAX_FACTOR : 1) *
-      (this.maker() === 'weaver' ? WEAVER_RITUALS : 1),
+      (this.maker() === 'weaver' ? WEAVER_RITUALS : 1) *
+      (this.divinity.has('sleep') ? LONG_NIGHTS : 1),
   );
 
   burnCandle(): void {

@@ -15,16 +15,20 @@ import { ENDING_STYLES } from './ending-styles';
 import { SCORE_DRAWINGS } from './lodge-drawings.data';
 import { passingOn } from './lodge-paintings.data';
 import { PaintingComponent } from './painting';
-import { PictureComponent } from './picture';
+import { Drawing, PictureComponent } from './picture';
 import { ScoreWheel } from './score-wheel';
 
 /** How long the wheel waits for each thing that comes out of the book. */
 const EACH_MS = 450;
 
-/** A book that has just been passed on: what was finished in it, and all the divinity there is now. */
+/** A book that has just been passed on: what was finished in it, and the god that the player became. */
 export interface PassedBook {
   lines: (ScoreLine & { have: number })[];
-  earned: number;
+  name: string;
+  /** The emblem of the seat. */
+  drawing: Drawing;
+  /** How many gods there are now. */
+  gods: number;
 }
 
 /**
@@ -96,9 +100,18 @@ export interface PassedBook {
         text-align: center;
       }
       .sum {
+        display: flex;
+        gap: 0.625rem;
+        align-items: center;
+        justify-content: center;
         color: var(--bonus);
         font-family: inherit;
         font-size: 1.0625rem;
+      }
+      .sum app-picture {
+        flex: none;
+        width: 2.5rem;
+        height: 2.5rem;
       }
       @media (prefers-reduced-motion: reduce) {
         .rising {
@@ -129,7 +142,15 @@ export interface PassedBook {
               Then you walk back up the hill.
             </p>
             <p class="sum">
-              You have <strong>{{ book.earned }} divinity</strong> to spend in the lodge.
+              <app-picture [of]="book.drawing" />
+              <span
+                ><strong>{{ book.name }}</strong> sits down in the lodge.
+                {{
+                  book.gods === 1
+                    ? 'There’s one god there now.'
+                    : 'There are ' + book.gods + ' gods there now.'
+                }}</span
+              >
             </p>
           </div>
           <button type="button" class="special" (click)="done.emit()">Find the book</button>

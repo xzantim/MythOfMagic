@@ -61,6 +61,7 @@ export const GUIDE_NAMES = {
   potions: 'Potions and concentrating',
   mastery: 'Mastery',
   story: 'Story',
+  lodge: 'The lodge',
   character: 'Character',
 };
 export type GuideId = keyof typeof GUIDE_NAMES;
@@ -234,6 +235,7 @@ export class ViewState {
     potions: this.remember('guide.potions', ['new', 'on', 'off']),
     mastery: this.remember('guide.mastery', ['new', 'on', 'off']),
     story: this.remember('guide.story', ['new', 'on', 'off']),
+    lodge: this.remember('guide.lodge', ['new', 'on', 'off']),
     character: this.remember('guide.character', ['new', 'on', 'off']),
   };
   /** The tips that the player has read. */
@@ -328,6 +330,10 @@ export class ViewState {
       case 'mastery':
         this.gatherArea.set('gather');
         this.activeTab.set('Gather');
+        break;
+      case 'lodge':
+        this.storyArea.set('lodge');
+        this.activeTab.set('Story');
         break;
       case 'story':
         this.storyArea.set('chapters');

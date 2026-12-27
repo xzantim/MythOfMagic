@@ -14,6 +14,8 @@ import { MOMENTS } from './moments.data';
 import { TotalsService } from './totals.service';
 import { TutorialService } from './tutorial.service';
 import { GUIDE_IDS, ViewState } from './view-state';
+import { DivinityService } from './divinity.service';
+import { WakingService } from './waking.service';
 import { WispService } from './wisp.service';
 
 describe('Tips', () => {
@@ -204,9 +206,23 @@ describe('Tips', () => {
     expect(await readAll()).toEqual(['mastery.wisdom']);
   });
 
+  it('should explain the lodge after the Waking, and the pantheon once somebody sits there', async () => {
+    const { fixture, view, readAll } = await open();
+    TestBed.inject(WakingService).wakings.set(1);
+    view.guides.basics.set('off');
+    view.storyArea.set('lodge');
+    view.activeTab.set('Story');
+    await vi.waitUntil(() => fixture.nativeElement.querySelector('app-lodge h2'), 10_000);
+    expect(await readAll()).toEqual(['lodge.strength', 'lodge.pantheon']);
+    const { past } = TestBed.inject(DivinityService);
+    past.set([{ name: '', score: 65, seat: 'hearth' }]);
+    expect(await readAll()).toEqual(['lodge.together']);
+  });
+
   it('should show the tips of every screen again from Settings', async () => {
     const { fixture, view, tips } = await open();
     TestBed.inject(TotalsService).count('gathered', 100);
+    TestBed.inject(WakingService).wakings.set(1); // the lodge is only there after the Waking
     for (const guide of GUIDE_IDS) {
       view.guides[guide].set('off');
       view.showTips(guide);

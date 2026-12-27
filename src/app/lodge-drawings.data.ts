@@ -1,5 +1,4 @@
-import type { LodgeId } from './divinity.data';
-import type { BookProgress } from './divinity.data';
+import type { BookProgress, SeatId } from './divinity.data';
 import { dot, dots } from './night-scene';
 import type { Drawing } from './picture';
 
@@ -58,7 +57,7 @@ export const WAX_SEAL: Drawing = {
   ],
 };
 
-/** What gives divinity. */
+/** What makes a god strong. */
 export const SCORE_DRAWINGS: Record<keyof BookProgress, Drawing> = {
   woken: {
     tint: '#f4bd58',
@@ -88,15 +87,6 @@ export const SCORE_DRAWINGS: Record<keyof BookProgress, Drawing> = {
       ['light', 'M24 11l2 5 5 .5-4 3.500 1.500 5L24 22l-4.500 3 1.500-5-4-3.500 5-.5z'],
     ],
   },
-  paths: {
-    tint: '#7fb08a',
-    parts: [
-      ['dark', 'M3 45C8 32 16 26 20 20L6 8l7-5 11 11L35 3l7 5-14 12c4 6 12 12 17 25z'],
-      ['tint', 'M12 45c3-10 8-16 12-22 4 6 9 12 12 22z'],
-      ['light', 'M23 27h2v4h-2zM22.500 35h3v6h-3z'],
-      ['tint', 'M9 7.500l4-2.500 11 11 11-11 4 2.500L24 21z'],
-    ],
-  },
   ruins: {
     tint: '#c9b18a',
     parts: [
@@ -117,157 +107,93 @@ export const SCORE_DRAWINGS: Record<keyof BookProgress, Drawing> = {
   },
 };
 
-export const LODGE_DRAWINGS: Record<LodgeId, Drawing> = {
-  hands: {
-    tint: '#f0b84f',
-    parts: [
-      ['steel', 'M12 6h24c0 11-9 13-9 18s9 7 9 18H12c0-11 9-13 9-18s-9-7-9-18z'],
-      [
-        'tint',
-        'M15.500 12h17c-1 5-6 8-7.500 11h-2c-1.500-3-6.500-6-7.500-11zM14 41c1-7 7-8 10-12 3 4 9 5 10 12z',
-      ],
-      ['light', 'M23.300 22h1.400v13h-1.400zM15.500 12h17l-.7 2H16.200z'],
-      ['shine', 'M15 8h3c0 6 2 9 5 12-5-3-8-6-8-12z'],
-      ['wood', 'M8 2h32v5H8zM8 41h32v5H8z'],
-      ['bark', 'M8 5.500h32V7H8zM8 44.500h32V46H8zM10 7h2.500v34H10zM35.500 7H38v34h-2.500z'],
+/** A gold medal with what stands for a god on it. */
+const medal = (tint: string, ...symbol: Drawing['parts']): Drawing => ({
+  tint,
+  parts: [
+    ['dark', dot(24, 24, 22)],
+    ['gold line', dot(24, 24, 20.5)],
+    ['night', dot(24, 24, 18)],
+    ...symbol,
+    ['shine', 'M11 14c4-5 9-7 15-7-6 2-10 5-13 9z'],
+  ],
+});
+
+/** The emblem of each seat in the lodge. */
+export const SEAT_DRAWINGS: Record<SeatId, Drawing> = {
+  // A breath of wind.
+  breath: medal('#8fd0d8', [
+    'tint line',
+    'M10 20h17a4.500 4.500 0 1 0-4.500-4.500M9 26h24a4.500 4.500 0 1 1-4.500 4.500M13 32h9a3.500 3.500 0 1 1-3.500 3.500',
+  ]),
+  // Somebody, and the shadow that walks off without them.
+  shadow: medal(
+    '#9a8fd8',
+    ['tint', `${dot(31, 18, 4.2)}M24 36c0-8 2.500-12 7-12s7 4 7 12z`],
+    ['light', `${dot(19, 16, 4.6)}M11 36c0-9 3-14 8-14s8 5 8 14z`],
+  ),
+  // An open book with a word in it.
+  names: medal(
+    '#d9605a',
+    ['tint', 'M9 15c6-2 11-1.500 15 1 4-2.500 9-3 15-1v19c-6-2-11-1.500-15 1-4-2.500-9-3-15-1z'],
+    [
+      'paper',
+      'M11 14c5-1.500 9.500-1 13 1.500V32c-4-2-8.500-2.500-13-1zM37 14c-5-1.500-9.500-1-13 1.500V32c4-2 8.500-2.500 13-1z',
     ],
-  },
-  road: {
-    tint: '#6fae7a',
-    parts: [
-      ['bark', 'M4 11l13-5 14 5 13-5v33l-13 5-14-5-13 5z'],
-      ['paper', 'M4 9l13-5 14 5 13-5v32l-13 5-14-5-13 5z'],
-      ['tint', 'M4 26c6-6 9 2 14-2s8 3 13-1 9-4 13-3v16l-13 5-14-5-13 5z'],
-      ['dark', 'M17 4l1 .4v32l-1-.4zM31 9v32l-1-.3v-32z'],
-      ['ink line', 'M9 32l4-4M17 25l4-5M25 18l4-2'],
-      ['gold', dot(37, 14, 4.5)],
-      ['night', dot(37, 14, 1.8)],
+    ['ink line', 'M14 19q4-.8 7 .8M14 24q4-.8 7 .8M31 18v10M31 21l4-3M31 25l-4-3'],
+  ),
+  // The fire in the stove.
+  hearth: medal(
+    '#f08a4a',
+    [
+      'tint',
+      'M24 8c9 8 12 13 10.500 20C33 34 29 37 24 37s-9-3-10.500-9c-1-5 1-8 4-11 .7 3 2 4 3.500 4 2-4 3-8 3-13z',
     ],
-  },
-  shelves: {
-    tint: '#d98a4f',
-    parts: [
-      ['bark', 'M4 3h40v42H4z'],
-      ['night', 'M8 7h32v34H8z'],
-      ['dark', 'M15 13h18v22H15z'],
-      ['tint', 'M20 17h8v14h-8z'],
-      ['light', 'M22.500 19h3v10h-3z'],
-      ['wood', 'M6 22h36v3.500H6zM6 38h36v4H6z'],
-      ['steel', 'M10 12h4v10h-4z'],
-      ['leaf', 'M15 10h3.500v12H15z'],
-      ['gold', 'M34 11h4v11h-4z'],
-      ['tint', 'M30 14h3.500v8H30zM10 29h7v9h-7z'],
-      ['steel', 'M31 28h7v10h-7z'],
-      ['shine', 'M6 22h36v1H6zM6 38h36v1H6z'],
+    ['light', 'M24 21c5 5 6 8 5 11-.8 3-3 4.500-5 4.500s-4.200-1.500-5-4.500 1-6 5-11z'],
+  ),
+  // Sun and rain at once.
+  weather: medal(
+    '#7fb4ec',
+    ['gold', dot(31, 17, 6)],
+    ['tint', 'M14 28a5.500 5.500 0 0 1 1-11 8 8 0 0 1 15 1.500 4.800 4.800 0 0 1 1 9.500z'],
+    ['light line', 'M16 32l-2 4M23 32l-2 5M30 32l-2 4'],
+  ),
+  // Stones that stand on each other.
+  bones: medal(
+    '#c9bfa8',
+    ['tint', 'M10 37l1-6h26l1 6zM13 17l1-5h20l1 5z'],
+    ['light', 'M14 31V17h5v14zM29 31V17h5v14z'],
+  ),
+  // A door that stands open, with light behind it.
+  doors: medal(
+    '#6fae7a',
+    ['wood', 'M14 37V18a10 10 0 0 1 20 0v19z'],
+    ['light', 'M17 37V18a7 7 0 0 1 14 0v19z'],
+    ['tint', 'M17 37V18c0-3 1.500-5 3.500-6L27 16v24z'],
+    ['gold', dot(24.5, 27, 1.2)],
+  ),
+  // The moon, with two stars.
+  sleep: medal(
+    '#a9b4f0',
+    ['tint', 'M29 10a14.500 14.500 0 1 0 8 21A13 13 0 0 1 29 10z'],
+    [
+      'gold',
+      'M34 13l1.200 3 3 1.200-3 1.200L34 21.500l-1.200-3.100-3-1.200 3-1.200zM29 23l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z',
     ],
-  },
-  pages: {
-    tint: '#d9605a',
-    parts: [
-      ['bark', 'M2 12c8-4 16-3 22 1 6-4 14-5 22-1v30c-8-3-16-3-22 1-6-4-14-4-22-1z'],
-      [
-        'paper',
-        'M4 9c7-3 14-3 20 1.500V40C18 36 11 36 4 38.500zM44 9c-7-3-14-3-20 1.500V40c6-4 13-4 20-1.500z',
-      ],
-      ['ink line', 'M9 17q5-1.500 10 .5M9 24q5-1.500 10 .5M29 24q5-2 10-.5M29 31q5-2 10-.5'],
-      ['tint', 'M44 9v9l-9-10.500c3 0 6 .5 9 1.500zM4 38.500v-8l7 6.500c-2 .2-5 .8-7 1.500z'],
-      ['dark', 'M35 7.500L44 18l-7-1.500z'],
-      ['tint', 'M27 8.500l5-1.300V20l-2.500-2.500L27 20z'],
+  ),
+  // A candle in a window, for somebody who needs it.
+  name: medal(
+    '#f4bd58',
+    ['paper', 'M20 24h8v12h-8z'],
+    [
+      'tint',
+      'M24 9c4 4.500 5 7 4.300 9.500C27.700 21 26 22 24 22s-3.700-1-4.300-3.500C19 16 20 13.500 24 9z',
     ],
-  },
-  table: {
-    tint: '#c98a52',
-    parts: [
-      ['bark', 'M7 26h4l-2 19H5zM37 26h4l2 19h-4zM21 26h6v17h-6z'],
-      ['dark', 'M1 19h46v7H1z'],
-      ['tint', 'M5 11h38l4 8H1z'],
-      ['light', 'M5 11h19l-1 8H1z'],
-      ['dark line', 'M31 11.500l2 7'],
-      ['gold', 'M12 4h7v6c0 2-1.500 3-3.500 3S12 12 12 10zM19 5.500h3v4h-3z'],
-      ['paper', 'M35 13.500h6l1 2.500h-6z'],
+    [
+      'light',
+      'M24 15c1.500 2 2 3 1.700 4.200-.3 1-1 1.500-1.700 1.500s-1.400-.5-1.700-1.500c-.3-1.200.2-2.200 1.700-4.200z',
     ],
-  },
-  glyphs: {
-    tint: '#86a8f4',
-    parts: [
-      ['wood', 'M16 2h16v7H16z'],
-      ['steel', 'M13 8h22v4c5 3 7 7 7 12v14c0 5-3 7-7 7H13c-4 0-7-2-7-7V24c0-5 2-9 7-12z'],
-      ['night', 'M14 14h20c3 2 5 6 5 10v13c0 3-2 5-5 5H14c-3 0-5-2-5-5V24c0-4 2-8 5-10z'],
-      ['tint line', 'M16 37V26l6 3-6 3M31 38V25M31 30l5-4M31 34l-5-4M23 22l5-4M28 23l-4-6'],
-      ['shine', 'M12 22c0-3 1-5 3-7h2c-3 3-3 8-3 14h-2z'],
-    ],
-  },
-  habits: {
-    tint: '#5fb39a',
-    parts: [
-      ['wood line', 'M5 3l20 27M43 3L23 30'],
-      ['gold', dots(2.8, [5, 3], [43, 3])],
-      ['dark', 'M9 20h28l3 19c-9 4-24 4-34 0z'],
-      ['tint', 'M9 17h28l3 18c-9 4-24 4-34 0z'],
-      [
-        'light line',
-        'M12 22l3 3 3-3 3 3 3-3 3 3 3-3 3 3 2-2M11 30l3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3',
-      ],
-      ['gold line', 'M39 36c5 2 5 7 0 8s-10-2-15 1'],
-    ],
-  },
-  helpers: {
-    tint: '#d9864a',
-    parts: [
-      ['iron', 'M17 17L46 29l-2 9L14 28z'],
-      ['steel', 'M17 15l29 12-1.500 6L15 24z'],
-      [
-        'iron',
-        'M14 28l3-.5 1 3.500 3-2 1 3.500 3-2 1 3.500 3-2 1 3.500 3-2 1 3.500 3-2 1 3 3-1.500 2-5L15 23z',
-      ],
-      ['dark', 'M4 9c7-5 15-1 15 5l-3 14C8 30 1 27 2 20z'],
-      ['tint', 'M5 8c6-4 13-1 13 5l-3 12C8 27 3 24 3 18z'],
-      ['night', 'M8 13c3-2 6-1 6 2l-1 5c-3 1-6 0-6-3z'],
-      ['shine', 'M6 9c3-2 6-2 8-1-3 0-6 1-9 4z'],
-    ],
-  },
-  ways: {
-    tint: '#e0a45f',
-    parts: [
-      ['leaf', 'M5 45c1-5 5-6 9-5 3-3 17-3 20 0 5-1 8 1 9 5z'],
-      ['bark', 'M21 4h6v39h-6z'],
-      ['tint', 'M19 7h20l6 5.500-6 5.500H19zM29 21H9l-6 5.500L9 32h20z'],
-      ['light', 'M19 7h20l1.500 1.500H19zM29 21H9l-1.500 1.500H29z'],
-      [
-        'dark line',
-        'M24 12.500h12M33 9.500l3.500 3-3.500 3M24 26.500H12M15 23.500l-3.500 3 3.500 3',
-      ],
-      ['wood', 'M20 2h8v3h-8z'],
-    ],
-  },
-  lamps: {
-    tint: '#ffcf70',
-    parts: [
-      ['bark', 'M4 25h2v21H4zM13.5 19h2v26h-2zM23 14h2v31h-2zM32.5 19h2v26h-2zM42 25h2v21h-2z'],
-      [
-        'iron',
-        'M0.5 14l4.5-4 4.5 4zM1 23h8v2.5H1zM10 8l4.5-4L19 8zM10.5 17h8v2.5h-8zM19.5 4L24 0l4.5 4zM20 12.5h8V15h-8zM29 8l4.5-4L38 8zM29.5 17h8v2.5h-8zM38.5 14l4.5-4 4.5 4zM39 23h8v2.5h-8z',
-      ],
-      ['dark', 'M1.5 14h7v9h-7zM11 8h7v9h-7zM20.5 4h7v8.5h-7zM30 8h7v9h-7zM39.5 14h7v9h-7z'],
-      ['tint', 'M2.5 14h5v9h-5zM12 8h5v9h-5zM21.5 4h5v8.5h-5zM31 8h5v9h-5zM40.5 14h5v9h-5z'],
-      [
-        'light',
-        'M5 15.5c2 2.5 2 6 0 6s-2-3.5 0-6zM14.5 9.5c2 2.5 2 6 0 6s-2-3.5 0-6zM24 5c2 2.5 2 6 0 6s-2-3.5 0-6zM33.5 9.5c2 2.5 2 6 0 6s-2-3.5 0-6zM43 15.5c2 2.5 2 6 0 6s-2-3.5 0-6z',
-      ],
-      ['leaf', 'M0 45q24-5 48 0v3H0zM9 45l-1-6 3 4 1-5 1 6zM28 43l0-5 2 4 2-3 0 5zM18 43l1-4 2 4z'],
-    ],
-  },
-  lamp: {
-    tint: '#ffcf70',
-    parts: [
-      ['bark', 'M3 3h5v42H3zM8 6h20v3.500H8zM8 16L18 9.500h-4L8 13z'],
-      ['iron line', 'M27 9v5M20 18c0-6 14-6 14 0'],
-      ['iron', 'M18 18h18l3 5H15zM16 39h22v5H16z'],
-      ['dark', 'M17 23h20v16H17z'],
-      ['tint', 'M19 23h16v16H19z'],
-      ['light', 'M27 25c4 4 5 6 4.500 8.500S29 37 27 37s-4-1-4.500-3.500S24 29 27 25z'],
-      ['iron', 'M26.300 23h1.400v4h-1.400z'],
-      ['light', 'M42 16l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'],
-    ],
-  },
+    ['tint line', 'M13 20l-3-1.500M35 20l3-1.500M15 12l-2.500-2.500M33 12l2.500-2.500'],
+    ['gold', 'M15 36h18v2.500H15z'],
+  ),
 };

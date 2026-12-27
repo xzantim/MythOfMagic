@@ -17,6 +17,7 @@ import {
   Loudness,
   ViewState,
 } from './view-state';
+import { WakingService } from './waking.service';
 
 /** The Settings tab. Angular creates it when the tab opens and destroys it when the tab closes. */
 @Component({
@@ -34,7 +35,11 @@ export class Settings {
     { id: 'off', name: 'None' },
   ];
   protected readonly tutorial = inject(TutorialService);
-  protected readonly guides = GUIDE_IDS.map((id) => ({ id, name: GUIDE_NAMES[id] }));
+  private readonly waking = inject(WakingService);
+  /** Nobody should read about the lodge before the Waking. */
+  protected readonly guides = GUIDE_IDS.filter(
+    (id) => id !== 'lodge' || this.waking.hasWoken(),
+  ).map((id) => ({ id, name: GUIDE_NAMES[id] }));
   protected readonly backups = inject(BackupService);
   protected readonly canSend = this.backups.canSend();
   protected readonly install = inject(InstallService);

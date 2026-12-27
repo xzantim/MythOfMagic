@@ -111,8 +111,8 @@ export const CIRCLES: Circle[] = [
   },
 ];
 
-/** The lamps on the circle outside the other nine. The player lights them in the lodge, before they can draw it. */
-export const LAMPS = 5;
+/** The lamps on the circle outside the other nine. There is one for each god in the lodge. */
+export const LAMPS = 9;
 /** It gives nothing but a way out, to the First Dream. It isn't one of the nine, and each book needs a new one. */
 export const TENTH_CIRCLE: Circle = {
   name: 'Tenth Circle',

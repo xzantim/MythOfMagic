@@ -1,5 +1,6 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ArchaeologyService } from './archaeology.service';
+import { DivinityService } from './divinity.service';
 import { DreamService } from './dream.service';
 import { FamiliarService } from './familiar.service';
 import { GameService } from './game.service';
@@ -27,6 +28,7 @@ export class TipService {
     game: inject(GameService),
     view: this.view,
     archaeology: inject(ArchaeologyService),
+    divinity: inject(DivinityService),
     dreams: inject(DreamService),
     familiars: inject(FamiliarService),
     guilds: inject(GuildService),

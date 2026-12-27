@@ -9,8 +9,8 @@ const GAP = 1.6;
 const DRAWINGS_AT = 29;
 
 /**
- * What a book is worth, as a circle with a part for each line of the score. A part is as long as the
- * divinity that it can give, and fills up with gold. The list beside it says the same in words.
+ * How strong the god of a book is, as a circle with a part for each line of the score. A part is as long as the
+ * strength that it can give, and fills up with gold. The list beside it says the same in words.
  */
 @Component({
   imports: [PictureComponent],
@@ -151,7 +151,7 @@ export class ScoreWheel {
         drawing: SCORE_DRAWINGS[id],
         start: start + GAP / 2,
         room,
-        got: (room * have) / most,
+        got: room * (have / most),
         x: 50 + DRAWINGS_AT * Math.sin(angle),
         y: 50 - DRAWINGS_AT * Math.cos(angle),
       };

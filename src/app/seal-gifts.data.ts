@@ -30,7 +30,7 @@ export const SEAL_GIFT_IDS = [
 ] as const;
 export type SealGiftId = (typeof SEAL_GIFT_IDS)[number];
 
-/** How many gifts the player chooses from, and how many with A wider table from the lodge. */
+/** How many gifts the player chooses from, and how many with the god of the Name. */
 export const GIFTS_TO_CHOOSE = 3;
 export const WIDER_TABLE = 4;
 

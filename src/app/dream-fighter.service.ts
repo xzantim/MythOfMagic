@@ -10,11 +10,11 @@ import {
   FAMILIAR_STRENGTH,
   FIRST_DREAM,
   HARD_RATIO,
-  LAMP_STRENGTH,
-  OUTSIDE_LAMP,
+  PANTHEON_SHARE,
   SPELL_STRENGTH,
   TIER_STRENGTH,
 } from './dreams.data';
+import { STRENGTH_NEEDED } from './divinity.data';
 import { DivinityService } from './divinity.service';
 import { FamiliarService } from './familiar.service';
 import { FAMILIARS, FamiliarId } from './familiars.data';
@@ -115,13 +115,11 @@ export class DreamFighter {
     const spells = sum * known * SPELL_STRENGTH;
     const parts = [...basic, { name: 'The spells you know', amount: spells }];
     if (dream !== FIRST_DREAM) return parts;
-    // The lamps are up on the hill, so they only help with what is out there.
-    const lamps = {
-      name: 'The five lamps',
-      amount: (sum + spells) * this.divinity.lodge().lamps * LAMP_STRENGTH,
-    };
-    const outside = { name: 'A lamp outside', amount: (sum + spells) * OUTSIDE_LAMP };
-    return [...parts, lamps, ...(this.divinity.has('lamp') ? [outside] : [])];
+    // The gods stay up on the hill, so they only help with what is out there. Whoever had the five lamps
+    // that the lodge used to sell can be here with fewer gods.
+    const gods = this.divinity.strengthWith(this.game.ownStrength());
+    const amount = PANTHEON_SHARE * Math.max(STRENGTH_NEEDED, gods);
+    return [...parts, { name: 'Your pantheon', amount }];
   }
 
   private strength(dream: Dream, brought: Brought, helps: (aid: DreamAid) => boolean): number {
@@ -143,9 +141,6 @@ export class DreamFighter {
     if (ratio >= EASY_RATIO) return 'You should win this, even without casting anything.';
     if (ratio >= FAIR_RATIO) return 'You can win this if you cast at the right moments.';
     if (ratio >= HARD_RATIO) return 'This will be hard. It helps to bring the right things.';
-    if (dream === FIRST_DREAM) {
-      return 'It’s much stronger than you are. Better equipment helps, and so does the lamp outside that you can get in the lodge.';
-    }
     return 'It’s much stronger than you are. Come back with higher skill levels or better equipment.';
   }
 

@@ -1,3 +1,5 @@
+import type { SeatId } from './divinity.data';
+import { SEAT_DRAWINGS } from './lodge-drawings.data';
 import { dot, dots } from './night-scene';
 import { DecorationId } from './valley.data';
 
@@ -136,6 +138,53 @@ export const GROUND: Painted[] = [
     'M-400 133.6q180 6 360-1t330 2 430-3v1.4q-200 5-430 3t-330-2-360 1.4z',
   ],
 ];
+
+/** How much ground there is with the row of shrines in front of the meadow. */
+export const FRONT = 84;
+export const FRONT_ROW: Painted[] = [
+  ['color-mix(in srgb, var(--sky) 9%, #101d1a)', 'M-400 158h1120v40H-400z'],
+  ['color-mix(in srgb, var(--sky) 7%, #0c1715)', 'M-400 172q200-6 420-3t380-2 320 3v28H-400z'],
+];
+/** The river on its way through that ground. */
+export const FRONT_RIVER: Painted = [WATER, 'M208 156.500h24q-4 16-14 28h-32q18-12 22-28z'];
+
+/** How far from the left each shrine is. They leave room for the river. */
+export const SHRINES: Record<SeatId, number> = {
+  breath: 148,
+  shadow: 118,
+  names: 238,
+  hearth: 88,
+  weather: 268,
+  bones: 58,
+  doors: 298,
+  sleep: 28,
+  name: 174,
+};
+/** A small stone shrine with a roof, and a light in the colour of its god. */
+export function shrine(seat: SeatId): Painted[] {
+  const x = SHRINES[seat];
+  const y = 178;
+  const { tint } = SEAT_DRAWINGS[seat];
+  return [
+    [`color-mix(in srgb, ${tint} 16%, transparent)`, dot(x, y - 10, 15)],
+    [`color-mix(in srgb, ${tint} 22%, transparent)`, dot(x, y - 10, 10)],
+    ['#00000059', `M${x - 10} ${y - 1}h20l-3 3h-15z`],
+    [DARK_STONE, `M${x - 8} ${y - 3}h16v3h-16z`],
+    [STONE, `M${x - 6} ${y - 17}h12v14h-12z`],
+    [DARK_STONE, `M${x + 2.5} ${y - 17}h3.5v14h-3.5z`],
+    ['#101820', `M${x - 4} ${y - 5}v-7a4 4 0 0 1 8 0v7z`],
+    [
+      tint,
+      `M${x} ${y - 14}q4 4.500 2.500 8-1 1.500-2.500 1.500t-2.500-1.500q-1.500-3.500 2.500-8z`,
+    ],
+    [
+      '#fff6dc',
+      `M${x} ${y - 10}q2 2.500 1.200 4.200-.5.8-1.200.8t-1.200-.8q-.8-1.700 1.200-4.200z`,
+    ],
+    [`color-mix(in srgb, ${tint} 45%, #2a2f3a)`, `M${x - 9} ${y - 16}l9-8 9 8z`],
+    [`color-mix(in srgb, ${tint} 75%, #2a2f3a)`, `M${x - 9} ${y - 16}l9-8v2l-6.800 6z`],
+  ];
+}
 
 export const VALLEY_DRAWINGS: Record<DecorationId, ValleyDrawing> = {
   bench: {

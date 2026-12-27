@@ -81,6 +81,18 @@ export const SEAT_IDS = [
   'name',
 ] as const;
 export type SeatId = (typeof SEAT_IDS)[number];
+/** What the god on each seat looks after: "the god of …". */
+export const GOD_OF: Record<SeatId, string> = {
+  breath: 'beginnings',
+  shadow: 'work',
+  names: 'knowledge',
+  hearth: 'home',
+  weather: 'harvests',
+  bones: 'foundations',
+  doors: 'roads',
+  sleep: 'dreams',
+  name: 'prayers',
+};
 
 /** How strong the gods must be together before the player can draw the tenth circle. */
 export const STRENGTH_NEEDED = 585;

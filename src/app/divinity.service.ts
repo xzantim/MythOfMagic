@@ -4,6 +4,7 @@ import {
   FIRST_START,
   FULL_SCORE,
   GIFTS_PER_SEAL,
+  GOD_OF,
   GOOD_WEATHER,
   SEAT_EFFECTS,
   SEAT_IDS,
@@ -41,6 +42,7 @@ export interface DivinityData {
   start: BookStart;
   feats: number;
   seen: number;
+  pagesRead: number;
   gifts: SealGiftId[];
   offer: SealGiftId[];
   lampsLit: boolean;
@@ -71,6 +73,8 @@ export class DivinityService {
   readonly feats = signal(0);
   /** How many Wakings there had been when the player last looked at the lodge. */
   readonly seen = signal(0);
+  /** How many of the pages by new gods the player has seen on the Story tab. */
+  readonly pagesRead = signal(0);
   /** The gifts that the player has chosen at the seals of this book, the oldest first. */
   readonly gifts = signal<SealGiftId[]>([]);
   /** The gifts that they can choose from now. Empty while there is no seal without one. */
@@ -94,6 +98,11 @@ export class DivinityService {
       return [{ seat, name: books[0].name, strength }];
     }),
   );
+  /** The seats in the order in which they were taken. Each god has written one page of the story. */
+  readonly joined = computed<SeatId[]>(() => [
+    ...new Set(this.past().flatMap(({ seat }) => seat ?? [])),
+  ]);
+  readonly hasNewPage = computed(() => this.joined().length > this.pagesRead());
   readonly isFull = computed(() => this.gods().length === SEAT_IDS.length);
   /** The first book that hasn't got a seat yet, from before there were any. */
   readonly standing = computed(() => this.past().find(({ seat }) => seat === null) ?? null);
@@ -116,6 +125,19 @@ export class DivinityService {
   /** Whether there is a god on this seat, so that the change that they bring works. */
   has(seat: SeatId): boolean {
     return this.past().some((book) => book.seat === seat);
+  }
+
+  /** What a god is called in the middle of a sentence. */
+  nameOf(seat: SeatId): string {
+    return this.gods().find((god) => god.seat === seat)?.name || `the god of ${GOD_OF[seat]}`;
+  }
+
+  /** Fills in who the gods in a text are: {hearth}, or {Hearth} at the start of a sentence. */
+  tell(text: string): string {
+    return text.replace(/\{(\w)(\w+)\}/g, (_, first: string, rest: string) => {
+      const name = this.nameOf((first.toLowerCase() + rest) as SeatId);
+      return first > 'Z' ? name : name[0].toUpperCase() + name.slice(1);
+    });
   }
 
   /** What the weather multiplies the materials and the XP of a skill by. */
@@ -206,6 +228,7 @@ export class DivinityService {
       start: this.start(),
       feats: this.feats(),
       seen: this.seen(),
+      pagesRead: this.pagesRead(),
       gifts: this.gifts(),
       offer: this.offer(),
       lampsLit: this.lampsLit(),
@@ -241,6 +264,7 @@ export class DivinityService {
     });
     this.feats.set(saved ? readCount(saved.feats) : feats);
     this.seen.set(readCount(saved?.seen));
+    this.pagesRead.set(readCount(saved?.pagesRead));
     this.gifts.set(readGifts(saved?.gifts));
     this.offer.set(readGifts(saved?.offer).filter((id) => !this.hasGift(id)));
   }

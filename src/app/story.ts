@@ -3,6 +3,7 @@ import { ChapterArt } from './chapter-art';
 import { ChapterPainting } from './chapter-painting';
 import { CHAPTERS, PROLOGUE } from './story.data';
 import { DeedList } from './deed-list';
+import { SEAT_IDS, SeatId } from './divinity.data';
 import { DivinityService } from './divinity.service';
 import { FolioIndex } from './folio-index';
 import { GameService } from './game.service';
@@ -28,7 +29,7 @@ import { WakingPanel } from './waking-panel';
 import { WakingSummary } from './waking-summary';
 import { WakingService } from './waking.service';
 
-/** A chapter, or something between two chapters. */
+/** A chapter, something between two chapters, or a page that one of the gods has written. */
 interface Page {
   /** Its picture and its illustration are under this name. */
   name: string;
@@ -36,10 +37,15 @@ interface Page {
   /** Its words, if they are here from the start. The others load late, so that the game starts sooner. */
   text?: string[];
   interlude?: InterludeId;
+  /** The seat of the god who wrote it. */
+  seat?: SeatId;
+  /** Whether somebody has written in the margin. */
+  hasNote?: boolean;
 }
 
 /** How the book came to the player, before the first chapter. */
 const PROLOGUE_NAME = 'The book in the crate';
+const WAKING_CHAPTER = 'The Waking';
 
 /**
  * The Story tab, where the game opens. It has the great ritual and the newest chapter at the top,
@@ -237,7 +243,11 @@ const PROLOGUE_NAME = 'The book in the crate';
             }
           } @else {
             @defer (on immediate) {
-              <app-page-text [of]="newest.name" [interlude]="newest.interlude" />
+              <app-page-text
+                [of]="newest.name"
+                [interlude]="newest.interlude"
+                [seat]="newest.seat"
+              />
             } @placeholder {
               <div class="words"></div>
             } @error {
@@ -248,7 +258,7 @@ const PROLOGUE_NAME = 'The book in the crate';
         <div>
           @if (chapters().length > 1) {
             <h2>Earlier</h2>
-            @for (chapter of chapters().slice(1); track chapter.title) {
+            @for (chapter of chapters().slice(1); track chapter.name) {
               <details #details (toggle)="onToggle(chapter.name, details.open)">
                 <summary>
                   <span class="art">
@@ -257,6 +267,9 @@ const PROLOGUE_NAME = 'The book in the crate';
                     }
                   </span>
                   {{ chapter.title }}
+                  @if (chapter.hasNote) {
+                    <small>(with a note)</small>
+                  }
                 </summary>
                 @if (open().has(chapter.name)) {
                   <div class="painting">
@@ -266,7 +279,11 @@ const PROLOGUE_NAME = 'The book in the crate';
                   </div>
                   @if (!chapter.text) {
                     @defer (on immediate) {
-                      <app-page-text [of]="chapter.name" [interlude]="chapter.interlude" />
+                      <app-page-text
+                        [of]="chapter.name"
+                        [interlude]="chapter.interlude"
+                        [seat]="chapter.seat"
+                      />
                     } @error {
                       <p class="hint">This part didn’t load. Reload the page and try again.</p>
                     }
@@ -338,16 +355,32 @@ export class Story {
     ...(this.prestige.rewrites() > 0 ? [{ id: 'studies' as const, name: 'Studies' }] : []),
   ]);
 
-  /** What the player can read, newest first. The last one is how the book came to them. */
-  protected readonly chapters = computed<Page[]>(() =>
-    [
+  /**
+   * What the player can read, newest first. The last one is how the book came to them. A god writes a
+   * page for the next book, so those come first, until the player has performed the Waking again. From
+   * then on they are in their own place, between that chapter and what comes after it.
+   */
+  protected readonly chapters = computed<Page[]>(() => {
+    const pages: Page[] = [
       { name: PROLOGUE_NAME, title: PROLOGUE_NAME, text: PROLOGUE },
-      ...CHAPTERS.slice(0, this.story.finished()).flatMap(({ title }, index) => [
-        { name: title, title: `Chapter ${index + 1}: ${title}` },
+      ...CHAPTERS.slice(0, this.story.finished()).flatMap(({ title, goal }, index) => [
+        {
+          name: title,
+          title: `Chapter ${index + 1}: ${title}`,
+          hasNote: goal.total === 'drawn' && this.divinity.has(SEAT_IDS[goal.amount - 1]),
+        },
         ...this.interludesAfter(index + 1),
       ]),
-    ].reverse(),
-  );
+    ];
+    const ofGods = this.divinity.joined().map((seat) => ({
+      name: seat,
+      title: `A word from ${this.divinity.nameOf(seat)}`,
+      seat,
+    }));
+    const waking = pages.findIndex(({ name }) => name === WAKING_CHAPTER);
+    pages.splice(this.waking.woken() && waking > 0 ? waking + 1 : pages.length, 0, ...ofGods);
+    return pages.reverse();
+  });
 
   /** The scenes that came after a chapter. */
   private interludesAfter(chapter: number): Page[] {

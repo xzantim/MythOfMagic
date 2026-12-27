@@ -1,12 +1,15 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { About } from './about';
 import { AmountPipe } from './amount.pipe';
+import { DivinityService } from './divinity.service';
 import { GainText } from './gain-text';
+import { GOD_TEXTS } from './god-texts.data';
 import { Portrait } from './portrait';
 import { PORTRAITS, portraitOf } from './portraits.data';
 import { QuestNeeds } from './quest-needs';
 import { FinishedQuest, QuestPlanner } from './quest-planner.service';
 import { endlessText } from './endless-texts.data';
+import { PEOPLE } from './quest-list.data';
 import { QUEST_TEXTS, QuestText } from './quest-texts.data';
 import { QUESTS, QuestService, questOf } from './quest.service';
 import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
@@ -144,6 +147,19 @@ import { QuietPlaceComponent } from './quiet-place';
         </article>
       }
 
+      @if (hearsay(); as said) {
+        <article class="heard">
+          <div class="card-top">
+            <app-portrait [of]="faceOf(said.person.id)" />
+            <div>
+              <h4>Heard in the valley</h4>
+              <p class="who">{{ said.person.name }}, {{ said.person.about }}</p>
+            </div>
+          </div>
+          <blockquote>“{{ said.text }}”</blockquote>
+        </article>
+      }
+
       <h3>Your quests ({{ quests.active().length }} of {{ most }})</h3>
       @if (quests.active().length === 0) {
         <p class="hint">You aren’t on a quest now. Take one on below.</p>
@@ -251,6 +267,7 @@ import { QuietPlaceComponent } from './quiet-place';
 export class QuestBoard {
   protected readonly planner = inject(QuestPlanner);
   protected readonly quests = inject(QuestService);
+  private readonly divinity = inject(DivinityService);
   protected readonly most = MOST_QUESTS;
   protected readonly all = QUESTS.length;
   protected readonly giftEvery = GIFT_EVERY;
@@ -260,6 +277,16 @@ export class QuestBoard {
   protected readonly leaving = signal<string | null>(null);
 
   protected readonly faceOf = (id: string) => portraitOf(PORTRAITS[id]);
+
+  /** What somebody says about one of the gods. After each quest, it's about another one. */
+  protected readonly hearsay = computed(() => {
+    const seats = this.divinity.joined();
+    if (seats.length === 0) return null;
+    // The newest god comes first.
+    const { person, text } =
+      GOD_TEXTS[seats.at(-1 - (this.quests.finished() % seats.length))!].hearsay;
+    return { person: PEOPLE.find(({ id }) => id === person)!, text: this.divinity.tell(text) };
+  });
 
   protected readonly active = computed(() =>
     this.quests.active().map((each) => {

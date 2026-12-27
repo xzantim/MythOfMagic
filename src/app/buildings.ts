@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { DivinityService } from './divinity.service';
 import { GameService } from './game.service';
 import { StoreCards } from './store-cards';
 import { Switch } from './switch';
@@ -30,6 +31,9 @@ import { BuildingArea, ViewState } from './view-state';
         <app-valley-view />
       }
     </div>
+    @if (shrines(); as names) {
+      <p class="hint">{{ names }}</p>
+    }
     @if (view.buildingLine() === 'stores') {
       <app-store-cards />
     } @else {
@@ -40,6 +44,13 @@ import { BuildingArea, ViewState } from './view-state';
 export class Buildings {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
+  private readonly divinity = inject(DivinityService);
+  /** Whose shrines are at the front of the picture. */
+  protected readonly shrines = computed(() => {
+    const names = this.divinity.joined().map((seat) => this.divinity.nameOf(seat));
+    if (names.length < 2) return names.length ? `The shrine by the road is for ${names[0]}.` : null;
+    return `The shrines by the road are for ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.`;
+  });
   // The three dots copy the lines of buildings into a new list, with the stores after them.
   protected readonly areas: { id: BuildingArea; name: string }[] = [
     ...this.game.buildingLines,

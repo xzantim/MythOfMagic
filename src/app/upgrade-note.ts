@@ -1,5 +1,7 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { DivinityService } from './divinity.service';
 import { MAGIC_UPGRADES, PerTier, Upgrade } from './game.data';
+import { godNote } from './god-texts.data';
 import {
   CAMP_LINES,
   GARDEN_LINES,
@@ -26,7 +28,7 @@ export const UPGRADE_NOTES: Record<string, string> = Object.fromEntries([
   selector: 'app-upgrade-note',
   template: `
     <p>
-      <strong>{{ upgrade().name }}.</strong> {{ text() }}
+      <strong>{{ upgrade().name }}.</strong> {{ text() }} {{ saying() }}
     </p>
   `,
   styles: `
@@ -44,5 +46,8 @@ export const UPGRADE_NOTES: Record<string, string> = Object.fromEntries([
 })
 export class UpgradeNote {
   readonly upgrade = input.required<Upgrade>();
+  private readonly divinity = inject(DivinityService);
+  /** What people say about it because of one of the gods, if there is anything. */
+  protected readonly saying = computed(() => godNote(this.upgrade().id, this.divinity));
   protected readonly text = computed(() => UPGRADE_NOTES[this.upgrade().id]);
 }

@@ -1,4 +1,4 @@
-import { FAMILIARS, FamiliarId } from './familiars.data';
+import type { FamiliarId } from './familiars.data';
 import type { Moment } from './moments.data';
 
 /** Things that a familiar does while it travels with the player, whatever the work is. */
@@ -445,7 +445,3 @@ export const RUIN_MOMENTS: Moment[] = [
     ],
   },
 ];
-
-/** The familiar's name in the middle of a sentence, such as "the bat". */
-export const familiarInText = (id: FamiliarId): string =>
-  `the ${FAMILIARS.find((each) => each.id === id)!.name.toLowerCase()}`;

@@ -29,7 +29,7 @@ export const PROLOGUE = [
   'Those two pages describe a ritual. The left one shows nine circles, one inside another. The right one is a list of everything the ritual needs, but the writing is too faint to read. Only the title is clear: the Waking.',
   'You meant to have a quick look and go to bed. When you looked up again it was morning, and you had drawn the first circle on the kitchen table in flour. You couldn’t remember doing it.',
   'That frightened you, so you tried to get rid of the book. You shut it in a drawer, then put it on top of the wardrobe, and once you left it in a neighbour’s shed. Each time you went back for it within the hour.',
-  'So you’ve stopped fighting it. You’re going to perform the Waking and find out what it does. It will take far more magic than you have now, and you’ll have to learn that from the beginning.',
+  'But you keep thinking about its title. The valley has been getting darker for years, and since the spring there have been people who go to bed and can’t be woken. If anything can help them, it might be a ritual called the Waking. So you’ve stopped fighting the book. You aren’t nearly strong enough for it yet, and you’ll have to learn magic from the beginning.',
   'The wisp is awake, and it’s tugging at your sleeve. Magic starts with mana, and mana comes from herbs. It wants you to go out and pick some.',
 ];
 

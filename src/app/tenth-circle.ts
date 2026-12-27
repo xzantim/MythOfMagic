@@ -101,12 +101,12 @@ import { WakingService } from './waking.service';
             <span>{{ readiness.strengthPercent() }}%</span>
           </p>
           <p class="fact">
-            <span>Everything that you keep for good</span>
+            <span>Everything that you keep permanently</span>
             <span>{{ readiness.lastingPercent() }}%</span>
           </p>
           <p class="hint">{{ outlook() }}</p>
           <details>
-            <summary>What you keep for good</summary>
+            <summary>What you keep permanently</summary>
             @for (thing of readiness.lasting(); track thing.name) {
               <p class="fact">
                 <span>{{ thing.name }}</span>

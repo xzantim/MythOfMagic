@@ -331,6 +331,30 @@ export const TRIP_SCENES: Record<PlaceId, Scene> = {
     light:
       dot(206, 62, 3) + dot(222, 50, 2.4) + dots(1.3, [112, 60], [128, 52], [146, 62], [76, 58]),
   },
+  // Two white peaks, and between them a well with the moon in it. There is none in the sky.
+  moonwell: {
+    grain: 'slate',
+    back: 'M12 90L70 12 96 44 108 34 146 90zM174 90L214 32 226 42 252 8 312 90z',
+    body: 'M136 90V74h48v16z',
+    shade: 'M70 12l26 32 12-10 38 56h-44L82 52zM252 8l60 82h-36L256 48zM170 74h14v16h-14z',
+    stone: 'M132 69h56v6h-56z',
+    tints: [
+      [
+        '#e6eefa',
+        'M70 12l19 24-8 4-6-6-7 9-7-7-9 3zM252 8l19 27-8 5-7-8-8 9-6-7-8 4zM108 34l9 13-9 1-6-5zM214 32l7 9-9 6-6-3z',
+      ],
+      ['#6fa86a', crown(112, 85, 6) + crown(206, 85, 7) + crown(94, 87, 4) + crown(226, 87, 5)],
+      ['#cfd4f2', dots(1.8, [108, 80], [116, 79], [202, 79], [94, 84])],
+      ['#d777c4', dots(1.8, [211, 78], [207, 84], [226, 83], [90, 86])],
+      ['#f5d75a', dots(1.8, [112, 85], [230, 86], [199, 85])],
+      ['#cfe2ff33', 'M140 69L126 10H194L180 69z'],
+      ['#cfe2ff44', 'M147 69L141 26H179L173 69z'],
+    ],
+    rim: 'M133 70h54M13 89L70 13M175 89l39-56M226 42l26-33M138 80h12M154 80h14M145 85h14M163 85h12',
+    light:
+      'M142 69a18 4 0 0 1 36 0z' +
+      dots(1.3, [150, 58], [168, 50], [156, 40], [172, 32], [146, 28], [162, 20]),
+  },
 };
 
 /** The colour of the evening in each place. */
@@ -349,6 +373,7 @@ export const TRIP_SKIES: Record<PlaceId, string> = {
   scriptorium: '#a0744a',
   library: '#84569a',
   garden: '#5ca070',
+  moonwell: '#6a80c4',
 };
 
 /** A picture of a place that familiars go to. Only to look at, so it loads after the words. */

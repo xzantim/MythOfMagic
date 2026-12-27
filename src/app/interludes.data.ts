@@ -1,4 +1,4 @@
-export type InterludeId = 'bees' | 'broom' | 'candles' | 'river' | 'line';
+export type InterludeId = 'bees' | 'broom' | 'candles' | 'river' | 'line' | 'moonwell';
 
 /**
  * A short scene between two chapters of the story. Unlike a chapter it has no number and nothing
@@ -19,7 +19,8 @@ export interface Interlude {
 
 /**
  * The first telling has two long waits in its story: before chapter 5, which needs every skill at
- * level 15, and before chapter 8, which needs every skill at level 35. These share them out. So keep
+ * level 15, and before chapter 8, which needs every skill at level 35. The first five share them out,
+ * and the last one comes while the player works towards the eighth circle, in chapter 27. So keep
  * `level` below 7 times that, or one could come too late. The words are in interlude-texts.data.ts.
  */
 export const INTERLUDES: Interlude[] = [
@@ -42,4 +43,5 @@ export const INTERLUDES: Interlude[] = [
   },
   { id: 'river', title: 'The river at a walk', after: 6, before: 8, level: 200 },
   { id: 'line', title: 'A line missing', after: 6, before: 8, level: 240 },
+  { id: 'moonwell', title: 'Moonwell Pass', after: 24, before: 27, level: 1_000 },
 ];

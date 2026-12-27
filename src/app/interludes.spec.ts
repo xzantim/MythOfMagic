@@ -66,7 +66,7 @@ describe('The scenes between the chapters', () => {
     expect(interludes.hasNew()).toBe(true);
 
     interludes.load(null);
-    expect(interludes.notice(20, 7)).toEqual([]);
+    expect(interludes.notice(30, 7)).toEqual([]);
     expect(ids()).toHaveLength(INTERLUDES.length);
     expect(interludes.hasNew()).toBe(false);
   });
@@ -92,6 +92,13 @@ describe('The scenes between the chapters', () => {
     const article = page.querySelector('article')!;
     await vi.waitUntil(() => article.textContent.includes('Each of them shows a candle'), 10_000);
     expect(article.querySelector('h2')!.textContent).toBe('Four small candles');
+  });
+
+  it('should find Moonwell Pass between the seventh circle and the eighth', () => {
+    interludes.notice(24, 0);
+    expect(interludes.has('moonwell')).toBe(false);
+    expect(interludes.notice(25, 1_000).map(({ id }) => id)).toEqual(['moonwell']);
+    expect(interludes.afterChapter(25).map(({ id }) => id)).toEqual(['moonwell']);
   });
 
   it('should wake the bad dreams, but not send away the ones that the player has met', () => {

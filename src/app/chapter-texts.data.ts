@@ -22,8 +22,8 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   'Lights on the hill': [
     'From the ridge you can see all the lanterns you’ve lit. They reach right across the valley. It has been getting darker here since before your grandmother was born, and this is the brightest it has been in your lifetime.',
     'People have noticed, and they’ve started to walk up the hill to visit you. You ask them about the Myth of Magic. Every one of them remembers that there was such a story, and not one of them can tell you how it goes.',
-    'An old woman called Hester stays longest, warming her hands at your lamps. She has brought you a loaf, and it’s completely flat. “Bread won’t rise any more,” she says. “The river’s getting slower. And my neighbour Wilf went to bed on the first day of spring and hasn’t woken up since. I think the whole valley is falling asleep.”',
-    'You show her the ritual in the book. “The Waking,” she reads, and she looks at you for a long time. “Then you’d better learn how to do it,” she says. “I’ll help you if I can. I’ll start by bringing you some proper food.”',
+    'An old woman called Hester stays longest, warming her hands at your lamps. She has brought you a loaf, and it’s completely flat. “Bread won’t rise any more,” she says. “The river’s getting slower. And my neighbour Wilf went to bed on the first day of spring and hasn’t woken up since. He isn’t the only one. I think the whole valley is falling asleep.”',
+    'You show her the ritual in the book. “The Waking,” she reads, and she looks at you for a long time. “You’ll have to be a lot stronger than you are now,” she says. “I’ll help you if I can. I’ll start by bringing you some proper food.”',
   ],
   'A swept floor': [
     'You sweep the workshop floor twice. Then you draw the first circle with a burnt stick and the mana of a hundred emberroots, kneel in the middle and breathe out slowly, as the book tells you to. The two ends of the line creep towards each other until they meet.',
@@ -41,6 +41,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
     'You brewed the first tonic to cure a headache. Now there are two hundred bottles on the kitchen shelf, and the plates have had to go in a cupboard.',
     'Every bottle has a label with what went into it and what it does. A tonic clears your head, an oil makes your tools run smoothly, and a tincture strengthens whatever you brush it on. You’ve kept your failures too, so that you don’t make them twice.',
     'You notice that the wisp likes to sit beside an open bottle. When you hold a tonic up to its light, you see why. The same gold glow drifts through both of them. Wisps, potions, herbs and essence all have the same magic in them, and you’d like to know where it comes from.',
+    'Hester reads all the labels. “You’re only missing the ones from Moonwell Pass,” she says. It’s an old story, and she had it from her grandmother: a pass high up between two white mountains, where every herb in the world grows round a well with the moon in it. People have looked for it for hundreds of years. The few who found it could never find it again.',
     'The list in the book has become a little clearer again. One line on it reads: “A meal for a stranger, and something to drink with it.” The Waking asks for gifts as well as circles, and brewing will be part of it. You’re glad you didn’t stop at one bottle.',
   ],
   Noon: [
@@ -83,8 +84,9 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   'What the others left': [
     'You’ve brought a lot home from the ruins by now: spoons, lamps, seals, a comb with a red hair in it. You lay it all out on the workshop floor, put the book in the middle, and try to match each thing to one of the eight tellings.',
     'By morning you’ve done it. The turf house belonged to one maker, the drowned mill to another. They weren’t neighbours, though. When a valley fell asleep, grass and earth covered it over, and the next people built on top. The valleys are buried one below the other, and yours is the ninth.',
+    'There’s one thing that you can’t explain. You’ve seen the layers of earth in the trench, and each valley was covered in a single season. Grass doesn’t grow that fast. You ask the Unwriter about it, but it doesn’t know either.',
     'The blueprints belonged to the makers as well. Every one of them invented something useful, and it was lost when their valley fell asleep. You pin all of the plans up side by side. No other maker has ever had the work of the ones before them to help.',
-    'The Unwriter comes in to look. “I wrote about their valleys,” it says, “but I never went back to them.” It picks up the horn spoon and turns it over, very carefully, and you see that it’s close to tears.',
+    'The Unwriter looks at everything on the floor. “I wrote about their valleys,” it says, “but I never went back to them.” It picks up the horn spoon and turns it over, very carefully, and you see that it’s close to tears.',
   ],
   'Something like a cat': [
     'The book says this about the fourth circle: “Light nothing. Wait for it to be warm.” So you sit inside it in a freezing barn, without a fire, and wait. Around midnight you realise that you’ve taken off your coat, and that you aren’t cold at all.',
@@ -112,8 +114,8 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   'What people keep': [
     'People are starting to remember the Myth. You find Linnet standing on a barrel in the market, telling it to a crowd. She’s telling a part that hasn’t come back in your book yet. When she makes a mistake, Hester corrects her.',
     'You hurry home and open the book. The page that they were telling is there, and the ink is dry. It isn’t only your mana that brings the Myth back. It also comes back when people tell it.',
-    'This part is about the maker who performed the Waking the first time. You’d always imagined a giant, or a queen. But Linnet says it was an ordinary person, who was awake early one morning when the world was dark and nothing had begun. “So she drew the circles,” says Linnet, “and after that she wasn’t just in one place any more. She was everywhere.”',
-    'You read that last sentence several times. It explains why the other makers were afraid, and what the circles have been doing to you. If you finish the Waking, you won’t be an ordinary person any more either.',
+    'This part is about the maker who performed the Waking the first time. You’d always imagined a giant, or a queen. But Linnet says it was an ordinary person, who was awake early one morning when the world was dark and nothing had begun. “So she drew the circles,” says Linnet, “and then it was morning, everywhere at once. And nobody ever saw her again.”',
+    'You read that last sentence several times. The book doesn’t say what became of her, and Linnet doesn’t know. “Perhaps she just went home,” she says. You hope that she did. But Wilf is still asleep, and there are eleven others in the valley now, so you’re going to finish the Waking whatever the answer is.',
   ],
   Floorboards: [
     '“Lie down in it,” the book says about the sixth circle. “You will be heavier when you get up, so mind the floorboards.” You do mind them, but two of them break under your feet all the same, and you leave a dent in the flagstone below. You’re as heavy as a horse, although you don’t look any different.',
@@ -162,31 +164,31 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   'Whose dream it is': [
     'Since you stopped sleeping, you can hear the slow breathing under the ground all the time. It’s in the hill, in the river and in the wisps. Lately there have been long gaps in it, as if whoever it is might stop altogether.',
     'One night you follow a wisp to find out where they come from. It leads you down through the hill, deeper than the oldest valley. And there you find the one who performed the first Waking, the maker from the Myth. They’re enormous, and so faint that you can see through them. They’re sitting up with their eyes closed, trying with all their strength not to fall asleep.',
-    'Mana rises from them like steam. All magic comes from here: the wisps, the herbs, the light in your potions. It’s what this maker dreams while they keep the world awake. They’ve done it alone since the first morning, and they’re worn out. That’s why the valleys are getting dark, and why people fall asleep and don’t wake up.',
-    'You put a blanket round their shoulders, as far as it will reach. One huge eye opens a little. “Is it nearly morning?” they ask. You tell them that it is, and that somebody is coming to take over.',
+    'Mana rises from them like steam. All magic comes from here: the wisps, the herbs, the light in your potions. It’s what this maker dreams while they keep the world awake, and some of it comes out as mist in the well at Moonwell Pass. They’ve done it alone since the first morning, and they’re worn out. That’s why the valleys are getting dark, and why people fall asleep and don’t wake up.',
+    'You put a blanket round their shoulders, as far as it will reach. One huge eye opens a little and looks at you, and then at the empty dark on both sides of you. “Is it only you?” they ask. You tell them that it is, and you promise to come back as soon as you’re strong enough to help.',
   ],
   Practice: [
-    'You tell the others what you’ve seen. For a while nobody speaks. Then Hester puts down her cup. “So that’s what the Waking is,” she says. “Somebody has to stay awake for the whole world. And the same person has been doing it, all alone, all this time. No wonder everything’s falling asleep.”',
-    'Nobody asks whether you’re going to do it. They can see that you’ve decided. Instead they help you to practise. Linnet sets the tests. You hold up a barn for an hour without using your hands. You hold it up while you talk to somebody. You find one lost hen in the nine valleys with your eyes shut.',
+    'You tell the others what you’ve seen. For a while nobody speaks. Then Hester puts down her cup. “So one person has been keeping the whole world awake,” she says, “all alone, all this time. No wonder everything’s falling asleep.” Arden reads the two pages in your book again. “This is how they began,” they say. “If somebody does it a second time, it might wake them up properly, and everybody else with them.”',
+    'It’s the best plan that anybody has. But the old maker can hardly sit up by themselves, so whoever performs the Waking will have to be strong enough to hold them up until it works. The others help you to practise. Linnet sets the tests. You hold up a barn for an hour without using your hands. You hold it up while you talk to somebody. You find one lost hen in the nine valleys with your eyes shut.',
     'You can do all of it, and it gets easier every day. What you find difficult is stopping. Each time, it takes a little longer to come back, and to feel like one person with two hands, sitting at a table with friends.',
   ],
   'The bottom of the trench': [
     'You’ve dug down through all eight of the buried valleys. You’ve drawn every layer, and you’ve had to glue extra paper to the drawing twice. Under the oldest one you expected to find bare rock. There’s a room instead, with a floor that somebody has swept.',
     'It’s the first workshop, where the first Waking was performed. The nine circles are still there on the floor, all of them finished. In the middle are two small dents, where somebody knelt for a long time. The maker who woke the world was no bigger than you are.',
     '“I always thought they must have been taller,” says Arden, holding the lamp. “I thought you had to be somebody special.” You can hear in their voice what it means to them that they were wrong.',
-    'Before you go, you cover the floor with earth again, so that nothing can damage it. You do it by hand, and it takes all day. You leave your second-best trowel there as a thank-you.',
+    'You knock on the floor to find out how thick it is, and it sounds hollow. There’s something under the first workshop. But you’d have to break the circles to get to it, and nobody wants to do that. So you cover the floor with earth again, by hand, and leave your second-best trowel there as a thank-you.',
   ],
   'The Circle of the Name': [
-    'Arden waits until you’re holding the chalk, and then they tell you what the ninth circle wants. “Your name goes in the middle, and after that it belongs to everybody. When people light a lamp, or lose their way, or can’t sleep, they’ll call on you. You’ll hear every one of them, for as long as the world lasts. That’s what I was afraid of. I wanted to keep my name for myself.”',
+    'Arden waits until you’re holding the chalk, and then they tell you what the ninth circle wants. “Your name goes in the middle, so that the old maker can hear who’s coming to help. After that everything in the nine valleys knows it, and whoever needs you can call you. You can’t put down the chalk and go home any more, as I did. That’s what I was afraid of.”',
     '“You could have told me before.”',
     '“Would it have stopped you?”',
     'It wouldn’t have. You write your name in the middle. The ninth circle closes around it, then the eighth lights up around that, and so on, all the way out to the first one, on the workshop floor that you swept such a long time ago.',
     'At that moment the list on the right-hand page turns black and sharp, and for the first time you can read all of it. The nine circles are done. Next, the Waking needs nine great gifts. And after that, it needs one word.',
   ],
   'Good advice': [
-    'Everyone knows by now that you’re going to perform the Waking, and they all come to tell you what you should do first when you’re in charge of the world. The farmers would like a wet April. Linnet would like you to do something about wasps.',
-    'Hester waits until the others have gone. “When I was a girl, we used to say thank you to the lamp before we blew it out,” she says. “Nobody could tell me why. I think I know now who we were thanking.” She turns her cup round on the table. “People stopped doing it. I’m going to start again, and I’ll make sure the children do. I don’t want you to get as tired as the last one.”',
-    'You don’t know what to say to that. Her tea has gone cold while she was talking, so you warm it up for her from the other side of the room.',
+    'Everyone knows by now that you’re going to perform the Waking, and they all come with good advice. The carter tells you to wear two pairs of socks. But what they really want to talk about is the first morning when everybody is awake. The farmers are going to have breakfast in the top field, with people from all nine valleys. Linnet is going to knock on every door she can find, because somebody will answer.',
+    'Hester waits until the others have gone. “When I was a girl, we used to say thank you to the lamp before we blew it out,” she says. “Nobody could tell me why. I think I know now who we were thanking.” She turns her cup round on the table. “People stopped doing it. I’m going to start again, and I’ll make sure the children do. Do you think they can hear it, down there?”',
+    'You’re sure that they can, and you tell her so. Her tea has gone cold while she was talking, so you warm it up for her from the other side of the room.',
   ],
   'The first things': [
     'The gifts have to be made from the first things that ever existed: wakeflower, firstwood and primordium. You’ve never heard of them, and you expect a long search. But when you step outside, they’re growing in fields that you’ve crossed a thousand times. The circles have changed your eyes, and you can see them now.',
@@ -195,21 +197,22 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   ],
   'Nine valleys lend a hand': [
     'The gifts are heavy, and you planned to carry them up the hill by yourself. You’re strong enough for that now. But when you turn round, there’s a line of people behind you, all the way down to the bridge, and each of them has picked something up. Hester is at the front.',
-    'You tell them that they don’t have to do this. “Yes, we do,” says Linnet. “It’s our world too. You’re going to look after all of us, so we can at least carry a few things.”',
-    'So you go up the hill together. People from all nine valleys are there, and as you walk past, they lift one hand in a small wave. You wave back to every one of them. For the first time since the ninth circle, you’re not afraid of being needed by so many people.',
+    'You tell them that they don’t have to do this. “Yes, we do,” says Linnet. “It’s our world too. You’re doing the hard part for all of us, so we can at least carry a few things.”',
+    'So you go up the hill together. People from all nine valleys are there, and as you walk past, they lift one hand in a small wave. You wave back to every one of them. For the first time since the ninth circle, you’re not afraid of what might happen up there.',
   ],
   'The night before': [
     'All nine gifts are standing on the hill. You go round them once more with the list in your hand and check every line. Nothing is missing. In the morning you’ll perform the Waking.',
     'You can hear the breathing under the ground, and there isn’t much time left. It keeps stopping, sometimes for as long as a minute, and whenever it does, every lamp in the valleys goes dim. Each time, you put out your hand and hold them up until it starts again.',
-    'Arden has kept a place for you on the wall. Nell is asleep against their shoulder, and for once nobody wakes her, because tomorrow she’ll wake up by herself. “I suppose you’ll be busy after this,” says Arden. They’re trying to say it lightly.',
-    '“I’ll be everywhere,” you say. “That means I’ll be here as well.” The two of you sit there together and watch the sky, until it begins to get light.',
+    'Arden has kept a place for you on the wall. Nell is asleep against their shoulder, and for once nobody wakes her, because tomorrow she’ll wake up by herself. “Nobody has ever got this far and told us what comes next,” says Arden. “You will come back down, won’t you?”',
+    'You say that you’ll be home in time for breakfast. You don’t know if that’s true, and Arden doesn’t ask again. The two of you sit there together and watch the sky, until it begins to get light.',
   ],
   'The Waking': [
-    'The old maker lets go of the world, and you take hold of it. For a moment you feel the whole weight of it on your shoulders. Then you find your balance. Deep under the hill, the maker lies down with your blanket round them, and goes to sleep at last.',
+    'You only wanted to help the old maker until morning. But they’ve let go of the world, and you’re the one who’s holding it now. For a moment you feel the whole weight of it on your shoulders. Then you find your balance. Deep under the hill, the maker lies down with your blanket round them, and goes to sleep at last.',
     'It’s morning in all nine valleys. The river is running fast again. In every kitchen the bread is rising. Hester’s neighbour Wilf walks out into the lane in his nightshirt and asks if it’s still spring. Nell sits up on the wall, looks round at everybody, and says that she isn’t tired any more. Arden can’t speak.',
     'Then they start to look for you, and Linnet is the first to find you. You’re in the lamps, and in the grass, and in the light that’s coming over the ridge. But you’re also sitting on the workshop step with your boots off. You can still be one person whenever you want to.',
+    '“Are you a god now?” she asks. You hadn’t thought of that word. But every river in the nine valleys is running because you want it to, and you can feel all the people waking up, one after another. “I think I must be,” you say. “I didn’t know that it would happen.”',
     '“Did it hurt?” she asks, as she did when you’d drawn your second circle.',
-    'You think about it. All over the nine valleys you can feel people waking up. “No,” you say, and this time you’re sure of the answer. “Put the kettle on, and I’ll tell you all about it. Once there was a maker…”',
+    '“No,” you say, and this time you’re sure of the answer. “Put the kettle on, and I’ll tell you all about it. Once there was a maker…”',
   ],
   'The child with the book': [
     'Nobody needs the book any more. The two pages of the ritual have been blank since the night when you opened the gate, and the rest of it is full of the Myth from beginning to end. So you’ve given it to Linnet, and she’s sitting on the hill with it.',

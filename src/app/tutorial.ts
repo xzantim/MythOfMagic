@@ -101,8 +101,9 @@ const LOOK_MS = 200;
       <section aria-label="Tutorial">
         <h2>Welcome to Myth of Magic</h2>
         <p>
-          You’ve found an old book with a ritual in it, and you want to perform it. To get strong
-          enough, you’ll gather materials, make magic, build, craft and explore old ruins.
+          People in your valley are falling asleep, and nobody can wake them. An old book has a
+          ritual that might help. To become strong enough for it, you’ll gather materials, make
+          magic, build, craft and explore old ruins.
         </p>
         <p>
           The tutorial shows you the basics while you play, and tips explain the rest when you get

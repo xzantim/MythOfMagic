@@ -22,7 +22,7 @@ import {
 import { DivinityService, PastBook } from './divinity.service';
 import { GameService } from './game.service';
 import { DIVINITY, SCORE_DRAWINGS, SEAT_DRAWINGS, WAX_SEAL, pastBook } from './lodge-drawings.data';
-import { lodgePainting, lodgeRoom, passingOn } from './lodge-paintings.data';
+import { CUSHION, lodgePainting, lodgeRoom, passingOn } from './lodge-paintings.data';
 import { lodgeText } from './lodge-texts.data';
 import { PaintingComponent } from './painting';
 import { SEATS, godName, seatOf } from './pantheon.data';
@@ -48,6 +48,11 @@ const STARTS_AGAIN: Row[] = [
   { picture: 'leads', text: 'Folios, footnotes, the Index and studies' },
   { picture: SCORE_DRAWINGS.woken, text: 'The Waking: its circles, gifts and bonuses' },
 ];
+/** The god of the Bones only keeps them when the player rewrites. */
+const BUILDINGS_TOO: Row = {
+  picture: 'buildings',
+  text: 'Buildings and stores, also the ones that you keep when you rewrite',
+};
 const GIFTS_TOO: Row = {
   picture: SEAL_GIFT_DRAWINGS.callingCards,
   text: 'The gifts you’ve chosen at the seals',
@@ -560,7 +565,11 @@ export class Lodge {
     {
       title: 'What starts again',
       isKept: false,
-      things: this.divinity.gifts().length > 0 ? [...STARTS_AGAIN, GIFTS_TOO] : STARTS_AGAIN,
+      things: [
+        ...STARTS_AGAIN,
+        ...(this.divinity.has('bones') ? [BUILDINGS_TOO] : []),
+        ...(this.divinity.gifts().length > 0 ? [GIFTS_TOO] : []),
+      ],
     },
     { title: 'What you keep', isKept: true, things: KEPT },
   ]);
@@ -574,12 +583,18 @@ export class Lodge {
   );
   protected readonly gods = this.divinity.gods;
   /** The gods on their chairs, with the player among them. */
-  protected readonly room = computed(() =>
-    lodgeRoom(
+  protected readonly room = computed(() => {
+    const best = this.waking.bestEnding();
+    return lodgeRoom(
       this.gods().length + 1,
       this.gods().map(({ seat }) => seat),
-    ),
-  );
+      {
+        front: this.waking.hasEnded() ? CUSHION : [],
+        list: best === 'utopian' ? 'gone' : best === 'moderate' ? 'covered' : 'old',
+        isClear: this.waking.hasLetGo(),
+      },
+    );
+  });
   protected readonly page = computed(() =>
     lodgeText(this.divinity.past().length, this.waking.hasEnded()),
   );

@@ -514,6 +514,21 @@ describe('Passing the book on', () => {
     expect(button().disabled).toBe(false);
   });
 
+  it('should say that buildings start again too, once they stay through a rewrite', () => {
+    finishBook();
+    const list = () => {
+      const lodge = TestBed.createComponent(Lodge);
+      lodge.detectChanges();
+      const page = lodge.nativeElement as HTMLElement;
+      page.querySelector<HTMLButtonElement>('button.special')!.click();
+      lodge.detectChanges();
+      return page.querySelector('.compare')!.textContent;
+    };
+    expect(list()).not.toContain('Buildings and stores');
+    seat('bones');
+    expect(list()).toContain('Buildings and stores');
+  });
+
   it('should ask for a seat before it passes the book on, and then have a page for the new book', () => {
     finishBook();
     const lodge = TestBed.createComponent(Lodge);

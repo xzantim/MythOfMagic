@@ -1110,7 +1110,7 @@ const LODGE: Guide = {
           id: 'lodge.tenth',
           title: 'The last ritual',
           text: () => [
-            `Once you and your gods have a strength of ${STRENGTH_NEEDED} together, you can draw the tenth circle. You’ll find it under Waking, below the other nine.`,
+            `Once you’ve performed the Waking in this book, and you and your gods have a strength of ${STRENGTH_NEEDED} together, you can draw the tenth circle. You’ll find it under Waking, below the other nine.`,
             'There’s more than one way for the story to end. The stronger your gods are, and the more you have of everything that you keep permanently, the better it ends.',
           ],
           target: () => 'pantheon-strength',

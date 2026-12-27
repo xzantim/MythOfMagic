@@ -32,6 +32,8 @@ export interface Scene {
    * stands there brings its own light on the ground.
    */
   front?: number;
+  /** Whether the clouds hide the moon. */
+  isMoonless?: boolean;
 }
 
 /** A round shape. */
@@ -459,12 +461,14 @@ const FIREFLIES = [
         <path class="stars" opacity="0.55" [attr.d]="stars[0]" />
         <path class="stars" opacity="0.75" [attr.d]="stars[1]" />
         <path class="stars" opacity="0.95" [attr.d]="stars[2]" />
-        <circle class="old-moon" cx="49.5" cy="18.5" r="11" />
-        <path class="moon" d="M46 8a11 11 0 1 0 11 17 12.5 12.5 0 0 1-11-17z" />
-        <path
-          class="seas"
-          d="M42 14a2 2.600 0 1 0 1 5 3 3 0 0 1-1-5zM43 23.500a1.600 1.300 0 1 0 3.200 0 1.600 1.300 0 1 0-3.200 0zM48.500 26.500a1.200.900 0 1 0 2.400 0 1.200.900 0 1 0-2.400 0zM40.200 20.500a.8.800 0 1 0 1.600 0 .8.800 0 1 0-1.600 0z"
-        />
+        @if (!scene().isMoonless) {
+          <circle class="old-moon" cx="49.5" cy="18.5" r="11" />
+          <path class="moon" d="M46 8a11 11 0 1 0 11 17 12.5 12.5 0 0 1-11-17z" />
+          <path
+            class="seas"
+            d="M42 14a2 2.600 0 1 0 1 5 3 3 0 0 1-1-5zM43 23.500a1.600 1.300 0 1 0 3.200 0 1.600 1.300 0 1 0-3.200 0zM48.500 26.500a1.200.900 0 1 0 2.400 0 1.200.900 0 1 0-2.400 0zM40.200 20.500a.8.800 0 1 0 1.600 0 .8.800 0 1 0-1.600 0z"
+          />
+        }
         <path class="cloud" [attr.d]="clouds" />
         <path class="cloud lit" transform="translate(-3 -1)" [attr.d]="clouds" />
         <path

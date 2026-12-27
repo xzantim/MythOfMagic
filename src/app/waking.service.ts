@@ -6,9 +6,11 @@ import {
   AWAKE_STANDING,
   CIRCLES,
   DOORS,
+  FREE_STANDING,
   GIFTS,
   GIFT_EFFECTS,
   OMENS,
+  SLEEP,
   STANDINGS,
 } from './waking.data';
 
@@ -70,6 +72,16 @@ export class WakingService {
   readonly settled = signal(false);
   /** Whether the cycle is over. After a disaster it isn't. */
   readonly hasEnded = computed(() => this.endings().some((id) => id !== 'disaster'));
+  /** The best ending that the player has seen, or null. */
+  readonly bestEnding = computed(
+    () => ENDING_IDS.filter((id) => this.endings().includes(id)).at(-1) ?? null,
+  );
+  /** Whether the gods have let go of the world, and there are stars where the dark was. */
+  readonly hasLetGo = computed(() => ['good', 'utopian'].includes(this.bestEnding() ?? ''));
+  /** Whether the player holds up the world in this book. */
+  readonly isHolding = computed(() => this.woken() && !(this.settled() && this.hasLetGo()));
+  /** Whether the player needs no sleep any more. */
+  readonly isSleepless = computed(() => this.drawn() > SLEEP);
   /** Whether the player can read the epilogue. It waits until they have closed the ending. */
   readonly epilogue = signal(false);
 
@@ -79,7 +91,10 @@ export class WakingService {
   readonly giftsDone = computed(() => this.given().length === GIFTS.length);
 
   /** What the player is by now. */
-  readonly standing = computed(() => (this.woken() ? AWAKE_STANDING : STANDINGS[this.drawn()]));
+  readonly standing = computed(() => {
+    if (this.isHolding()) return AWAKE_STANDING;
+    return this.woken() ? FREE_STANDING : STANDINGS[this.drawn()];
+  });
 
   /** What the circles and the Waking change for good, each with a name for the Character screen. */
   readonly effectSources = computed<{ name: string; effects: Partial<Effects> }[]>(() => [

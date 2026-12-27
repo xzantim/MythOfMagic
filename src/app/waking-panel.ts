@@ -210,7 +210,9 @@ import { PictureComponent } from './picture';
         } @else {
           <section class="note step" aria-label="The Waking is done">
             <h3>{{ name() || 'You' }} {{ name() ? 'is' : 'are' }} awake</h3>
-            @if (divinity.joined().length) {
+            @if (!waking.isHolding()) {
+              <p>You and the other gods have let go of the world, and it stays up by itself.</p>
+            } @else if (divinity.joined().length) {
               <p>You and the other gods look after the whole world, and it’s in good hands.</p>
             } @else {
               <p>You look after the whole world now, and it’s in good hands.</p>

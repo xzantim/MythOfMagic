@@ -22,6 +22,7 @@ import { UPGRADE_NOTES, UpgradeNote } from './upgrade-note';
 import { ValleyView } from './valley-view';
 import { WAKING_SCENE } from './waking-scene.data';
 import { WakingScene } from './waking-scene';
+import { SLEEP } from './waking.data';
 import { WakingService } from './waking.service';
 
 /** The small places where a god turns up in the books after their own. */
@@ -246,6 +247,21 @@ describe('References to the gods', () => {
       'god.washing',
       'god.weather',
     ]);
+  });
+
+  it('should not let the player sleep in an event once they need no sleep', async () => {
+    const moments = TestBed.inject(MomentService);
+    const waking = TestBed.inject(WakingService);
+    seat(['shadow', ''], ['sleep', '']);
+    await moments.fetchNear();
+    const possible = () => moments['nearNow']().map(({ id }) => id);
+    expect(possible()).toContain('god.sleep');
+    waking.drawn.set(SLEEP);
+    expect(possible()).toContain('god.lamp');
+    waking.drawn.set(SLEEP + 1);
+    expect(possible()).toContain('god.shadow');
+    expect(possible()).not.toContain('god.sleep');
+    expect(possible()).not.toContain('god.lamp');
   });
 
   it('should not wait for ever for an event that isn’t there', async () => {

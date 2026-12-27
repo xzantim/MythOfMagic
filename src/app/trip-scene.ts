@@ -333,6 +333,7 @@ export const TRIP_SCENES: Record<PlaceId, Scene> = {
   },
   // Two white peaks, and between them a well with the moon in it. There is none in the sky.
   moonwell: {
+    isMoonless: true,
     grain: 'slate',
     back: 'M12 90L70 12 96 44 108 34 146 90zM174 90L214 32 226 42 252 8 312 90z',
     body: 'M136 90V74h48v16z',

@@ -298,7 +298,7 @@ export const GUILD_ANSWERS: Record<GuildId, Record<string, string>> = {
     keeper:
       '“They’ve been looking after the world on their own?” says Marge. “Since the first morning? Has anybody brought them something to eat?” You explain that they’re about as big as the sky. “I didn’t ask how big they were,” says Marge. When you leave, there’s a basket by the door for you to take with you. There’s enough in it for two.',
     awake:
-      '“I thought that you’d come,” says Marge to the empty kitchen. You’re everywhere now, and she can’t see you, but the kettle boiled as soon as she put it on. She sits down and tells you all the news, just as she tells the bees. She tells you who’s getting married, and what she thinks of the new baker. You knew all of it already, but you listen to every word.',
+      '“I thought that you’d come,” says Marge, before you’ve even knocked. The kettle boiled as soon as she put it on, so she got out a second cup. She sits down with you and tells you all the news, just as she tells the bees. She tells you who’s getting married, and what she thinks of the new baker. You’re everywhere now, so you knew all of it already, but you listen to every word.',
   },
   builders: {
     vell: '“That potter made hundreds of rings,” says Osric, “and threw them all away because they weren’t perfect. We built this town out of the pieces.” He pats the wall. “Every brick in here was somebody’s mistake, and it’s kept the rain out ever since.” Then he looks across the road at his own house. It has a beautiful front door and no roof. “I know,” he says. “I ought to finish it.”',
@@ -333,7 +333,7 @@ export const GUILD_ANSWERS: Record<GuildId, Record<string, string>> = {
     keeper:
       '“So the one who woke the world has been drinking our tea,” says Sarn, and sits down on the stairs. “I thought it was a ghost.” After a while Sarn gets up again, finds an old piece of homework about wisps, and crosses out “four out of ten”. “Dilly Marsh had it exactly right,” says Sarn. “I’m going to tell her so.”',
     awake:
-      '“I won’t ask what it’s like to look after the world,” says Sarn, on the stairs outside the quiet room. “I only want to know if you’re still getting the tea.” You can’t speak to Sarn any more, but you can make the lamp on the landing go bright. “Good,” says Sarn. “Then we’ll keep bringing it. And Dilly Marsh says hello.”',
+      '“I won’t ask what it’s like to look after the world,” says Sarn, on the stairs outside the quiet room. “I only want to know if you’re still getting the tea.” You say that you haven’t missed a cup, and the lamp on the landing goes bright, because you’re so pleased about it. “Good,” says Sarn. “Then we’ll keep bringing it. And Dilly Marsh says hello.”',
   },
   scholars: {
     list: '“It’s the same handwriting,” says Crewe. The list of makers is on the table, next to the labels from the jackdaw’s nest. “Whoever tied a label to a child’s hat also wrote down how far each maker got. And then they scratched out the first name on the list. I think it was their own.” Crewe puts the spoon down next to the labels. “I used to want to catch them. Now I’d just like to give this back.”',
@@ -344,6 +344,6 @@ export const GUILD_ANSWERS: Record<GuildId, Record<string, string>> = {
     keeper:
       'Crewe doesn’t say anything for some time. “I never found one broken cup,” says Crewe in the end. “Whole towns fell asleep in one evening, and nobody dropped anything. I could never explain it.” Now you both know why. The one who looks after the world was half asleep too, and still put every one of those people down gently.',
     awake:
-      '“You’ve ruined my last chapter,” says Crewe to the empty trench. “I can’t write that nobody knows what happened to you, if you can hear me.” Crewe reads you the whole book out loud, so that you can make the wind blow whenever something is wrong. It takes two hours, and there’s a great deal in it about drains. You only have to correct it once.',
+      '“You’ve ruined my last chapter,” says Crewe. “It says that nobody ever hears from you again after the Waking, and here you are, sitting on the edge of my trench.” Crewe reads you the whole book out loud, and you make the wind blow whenever something is wrong. It takes two hours, and there’s a great deal in it about drains. You only have to correct it once.',
   },
 };

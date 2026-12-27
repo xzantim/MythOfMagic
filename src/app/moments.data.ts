@@ -29,6 +29,8 @@ export interface Moment {
   ruin?: RuinId;
   /** Only happens once all of these gods are in the lodge. */
   gods?: SeatId[];
+  /** Whether the player sleeps in it, so that it can't happen after the Circle of Sleep. */
+  hasSleep?: boolean;
   title: string;
   text: string;
   choices: [MomentChoice, MomentChoice];

@@ -1,7 +1,7 @@
 import type { SeatId } from './divinity.data';
 import type { EndingId } from './endings.data';
 import { fence, lodge, smallDream, starless } from './hill-props';
-import { lodgePainting, lodgeRoom } from './lodge-paintings.data';
+import { kitchen, lodgeRoom } from './lodge-paintings.data';
 import { Painting } from './painting';
 import {
   LOOKS,
@@ -23,6 +23,7 @@ import {
   person,
   put,
   sky,
+  smallBook,
   stars,
   table,
 } from './painting-props';
@@ -106,8 +107,11 @@ const gateScene = (people: number): Painting =>
     { x: 134, y: 86, size: 12 },
   );
 
-/** Early in the morning, past the ninth valley. */
-const morning = (hasValley: boolean): Painting =>
+/**
+ * Early in the morning, past the ninth valley. Later that morning the player sits in the grass without
+ * boots, and Linnet has the book.
+ */
+const morning = (hasValley: boolean, isLater = false): Painting =>
   paint(
     [
       sky('#1c2a63', '#f0b18a'),
@@ -144,16 +148,23 @@ const morning = (hasValley: boolean): Painting =>
       line('#6b4e36', 1.8, 'M98 130l22 8M98 144l22 8M98 144l22-6M120 156v-22'),
       put(98, 124, 0.8, lantern()),
       put(70, 110, 0.8, lantern()),
-      put(82, 151, 1.25, maker({ arms: 'out', shine: 0.7 })),
-      // A basket.
-      put(
-        102,
-        152,
-        0.9,
-        fade('#c49356', '#7a5230', 'M-8-7H8L6 0H-6z'),
-        line('#8a5b38', 1.3, 'M-6-7q6-10 12 0'),
-        line('#5a3a22', 0.6, 'M-7-4.500H7M-6.5-2H6.5'),
-      ),
+      isLater
+        ? [
+            put(60, 153, 1.25, maker({ pose: 'sit', shine: 0.7 })),
+            // Two boots, side by side.
+            [84, 92].map((x) =>
+              put(
+                x,
+                155,
+                1,
+                fill('#000', oval(1, 0, 5, 1), 0.35),
+                fade('#7a5238', '#3a241a', 'M-3-9h4.500v5q4 .5 4 4H-3z'),
+              ),
+            ),
+            put(152, 156, 1.25, person(LOOKS.child, { arm: 'M-3-26q-5 3-9 1' })),
+            put(136, 121, 1.1, smallBook()),
+          ]
+        : put(82, 151, 1.25, maker({ arms: 'out', shine: 0.7 })),
       // They are both on the doorstep, asleep in the first of the sun.
       put(
         40,
@@ -195,7 +206,11 @@ const FRIENDS = [LOOKS.oldWoman, LOOKS.child, LOOKS.firstMaker, LOOKS.sister];
 /** These stand where the dream and the old maker sit. */
 const IN_THE_WAY: SeatId[] = ['weather', 'shadow'];
 
-const hall = (people: number, gods: SeatId[], ...front: Strokes[]): Painting => {
+const hall = (
+  { people, gods }: LastNight,
+  front: Strokes[],
+  list: 'old' | 'covered' = 'old',
+): Painting => {
   const seats = gods.filter((seat) => !IN_THE_WAY.includes(seat));
   const chairs = CHAIRS - people;
   return lodgeRoom(people, seats, {
@@ -203,6 +218,7 @@ const hall = (people: number, gods: SeatId[], ...front: Strokes[]): Painting => 
     sitting: FRIENDS.slice(0, chairs),
     behind: FRIENDS.slice(chairs),
     front,
+    list,
   });
 };
 
@@ -250,9 +266,19 @@ const BURIED_PAINTING: Painting = paint(
     // One light is left.
     glow('#ffd98a', 160, 128, 70, 0.7),
     put(160, 152, 1.35, maker({ arms: 'both', shine: 0.7 })),
-    put(128, 154, 1.1, person(LOOKS.child, { sit: true })),
-    put(192, 154, 1.1, person(LOOKS.firstMaker, { sit: true })),
-    put(210, 155, 1.1, person(LOOKS.sister, { sit: true })),
+    // Hester has the kettle in her hand, and Linnet the book. Nell is beside Arden.
+    put(96, 154, 1.1, person(LOOKS.oldWoman, { sit: true, asleep: true })),
+    put(
+      82,
+      155,
+      0.9,
+      fade('#d99a5a', '#7a4a2c', 'M-6 0C-8-8-4-10 0-10S8-8 6 0zM-5-5l-6-4-1 1 6 6z'),
+      line('#3a241c', 1.1, 'M-4-9q4-7 8 0'),
+    ),
+    put(124, 154, 1.1, person(LOOKS.child, { sit: true, asleep: true })),
+    put(124, 151, 1, smallBook()),
+    put(196, 154, 1.1, person(LOOKS.firstMaker, { sit: true, asleep: true })),
+    put(215, 155, 1.1, person(LOOKS.sister, { sit: true, asleep: true })),
   ],
   { x: 160, y: 100, size: 10 },
 );
@@ -324,7 +350,6 @@ export interface EndingPart {
 
 /** What happens when the circle breaks. Nothing of it lasts. */
 const disaster = (): EndingPart[] => {
-  const kitchen = lodgePainting(Infinity);
   return [
     {
       text: 'You can’t hold it. You feel that as soon as the circle closes. For a moment there’s a line of light all the way round the hill, and then it breaks, right beside the gate.',
@@ -352,14 +377,17 @@ const disaster = (): EndingPart[] => {
     },
     {
       text: 'You wake up with your head on the kitchen table. It’s the evening before. The lamp is burning and there’s a light in the lodge. In the margin of your book there’s a new note, in your own handwriting. “Not yet,” it says. “And not without us.”',
-      painting: kitchen,
+      painting: kitchen(true),
     },
   ];
 };
 
 /** What the First Dream is, and how it comes in. The three endings after the gate share this. */
-const openGate = ({ people, gods, name }: LastNight): EndingPart[] => {
+const openGate = (night: LastNight): EndingPart[] => {
+  const { people, name } = night;
   const hill = gateScene(people);
+  const alone = hall(night, BY_THE_STOVE);
+  const together = hall(night, [...BY_THE_STOVE, ...OLD_MAKER]);
   return [
     {
       text: `The First Dream is standing in the grass outside the gate, and it’s shivering. It’s quite small now. “Is that all it was?” asks ${name || 'another you'}, holding up a lamp. The whole pantheon has come out of the lodge to look at it.`,
@@ -379,22 +407,23 @@ const openGate = ({ people, gods, name }: LastNight): EndingPart[] => {
     },
     {
       text: 'So you open the gate. It follows you up the path to the lodge and stops on the doormat, because the room is full of people, and all of them are looking at it. One of you gets up, puts down a saucer of milk beside the stove, and pats the floor.',
-      painting: hall(people, gods, BY_THE_STOVE),
+      painting: alone,
     },
-    { text: atTheTable(people), painting: hall(people, gods, BY_THE_STOVE) },
+    { text: atTheTable(people), painting: alone },
     {
       text: 'Then the door opens again. It’s the old maker, with your blanket still round their shoulders. They’ve been asleep since the Waking. “I must have dropped off,” they say. Then they see who is beside the stove, and for a while nobody speaks.',
-      painting: hall(people, gods, BY_THE_STOVE, OLD_MAKER),
+      painting: together,
     },
     {
       text: 'The old maker sits down on the floor next to the dream, which takes them some time, and puts half of the blanket round it. “Look,” they say. They point at everybody in the room, one after another, and then through the window at the lamps in the valleys. “You were wrong. They came. It took a long time, but they came.”',
-      painting: hall(people, gods, BY_THE_STOVE, OLD_MAKER),
+      painting: together,
     },
   ];
 };
 
 const moderate = (night: LastNight): EndingPart[] => {
-  const room = hall(night.people, night.gods, BY_THE_STOVE);
+  const room = hall(night, [...BY_THE_STOVE, ...OLD_MAKER]);
+  const later = hall(night, [...BY_THE_STOVE, ...OLD_MAKER], 'covered');
   return [
     ...openGate(night),
     {
@@ -403,11 +432,11 @@ const moderate = (night: LastNight): EndingPart[] => {
     },
     {
       text: 'So you write a list and pin it to the wall, over the old one. Every night another one of you will sit up with it. It’ll be a long watch, and there may never be a last night. But nobody will have to do it alone.',
-      painting: room,
+      painting: later,
     },
     {
       text: 'The first turn is yours. You put the kettle on, sit down beside the stove and tell the dream a story, about a maker who drew a circle on the kitchen table. “And what happened then?” it asks. “Then somebody came,” you say.',
-      painting: room,
+      painting: later,
     },
   ];
 };
@@ -435,7 +464,7 @@ const good = (night: LastNight): EndingPart[] => {
     },
     {
       text: 'You sit down on the grass and take your boots off. There’s a whole day ahead of you, and nothing that you have to do. Linnet picks up the book, turns it over and looks at the back. “If nobody needs this,” she says, “can I have it?”',
-      painting,
+      painting: morning(false, true),
     },
   ];
 };

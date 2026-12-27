@@ -19,6 +19,16 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-27',
+    about: 'This version is about the very end of the story.',
+    changes: [
+      'The story can end in four ways now, and what you’ve done decides which one you get. If you’ve seen the last ending already, that still counts.',
+      'The last five chapters come after the end now. If you’ve read any of them, you keep those.',
+      'The page at the back of the collection book has a new text.',
+    ],
+  },
+  {
+    version: '0.16.0',
+    date: '2026-12-27',
     about: 'This version also changes what comes after the Waking.',
     changes: [
       'If you’ve performed the Waking and chosen something on the Story tab, some of the things there do more than before, or something different. Have another look at the cards.',

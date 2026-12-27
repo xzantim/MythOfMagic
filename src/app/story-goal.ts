@@ -22,16 +22,20 @@ import { TOTALS } from './totals.service';
   template: `
     @if (story.next(); as next) {
       <div>
-        <span>
-          Chapter {{ next.number }}: {{ floor(next.have) | amount }} /
-          {{ next.goal.amount | amount: 'round' }}
-          {{ name() }}
-        </span>
-        <progress
-          aria-label="Progress to the next chapter"
-          [value]="next.have"
-          [max]="next.goal.amount"
-        ></progress>
+        @if (next.goal.total === 'ended') {
+          <span>Chapter {{ next.number }} waits behind the tenth circle.</span>
+        } @else {
+          <span>
+            Chapter {{ next.number }}: {{ floor(next.have) | amount }} /
+            {{ next.goal.amount | amount: 'round' }}
+            {{ name() }}
+          </span>
+          <progress
+            aria-label="Progress to the next chapter"
+            [value]="next.have"
+            [max]="next.goal.amount"
+          ></progress>
+        }
       </div>
     }
   `,

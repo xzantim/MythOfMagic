@@ -3,6 +3,7 @@ import { faint, fence, gate, lodge, pusher, starless } from './hill-props';
 import { dot } from './night-scene';
 import { Light, Painting } from './painting';
 import {
+  Look,
   Strokes,
   bottle,
   candle,
@@ -24,6 +25,7 @@ import {
   onPage,
   openBook,
   oval,
+  person,
   put,
   room,
   script,
@@ -559,11 +561,25 @@ const BEHIND: SeatId[] = ['hearth'];
 const ON_TABLE: SeatId[] = ['name', 'breath', 'names'];
 const IN_FRONT: SeatId[] = ['doors', 'weather', 'bones', 'sleep', 'shadow'];
 
+/** Everybody else who is in the hall for the last ending. */
+export interface Guests {
+  /** Who sits on the chairs that no god has taken. */
+  sitting?: Look[];
+  /** Who stands behind the table. */
+  behind?: Look[];
+  /** What is on the floor in front. */
+  front?: Strokes[];
+}
+
 /**
  * The hall of the pantheon, with a chair for each of the nine. `people` of them sit there: all the gods, and
  * the player. The gods have brought something that shows what they look after.
  */
-export function lodgeRoom(people: number, gods: SeatId[]): Painting {
+export function lodgeRoom(
+  people: number,
+  gods: SeatId[],
+  { sitting = [], behind = [], front = [] }: Guests = {},
+): Painting {
   const things = (ids: SeatId[]) => ids.filter((id) => gods.includes(id)).map((id) => PLACES[id]());
   const taken = Math.min(people, CHAIRS.length);
   return paint(
@@ -602,7 +618,11 @@ export function lodgeRoom(people: number, gods: SeatId[]): Painting {
       put(112, 28, 1, lantern()),
       put(208, 28, 1, lantern()),
       glow('#ffc977', 148, 92, 150, 0.4, 52),
+      behind.map((look, index) => put(88 + index * 40, 124, 1.15, person(look))),
       CHAIRS.map((x) => put(x, 134, 1.2, chair())),
+      sitting
+        .slice(0, CHAIRS.length - taken)
+        .map((look, index) => put(CHAIRS[taken + index], 132, 1.12, person(look))),
       CHAIRS.slice(0, taken).map((x, index) =>
         put(x, 132, 1.12, maker({ shine: 0.2, arms: index % 3 === 1 ? 'out' : undefined })),
       ),
@@ -633,6 +653,7 @@ export function lodgeRoom(people: number, gods: SeatId[]): Painting {
       put(148, 107, 0.28, openBook()),
       things(ON_TABLE),
       things(IN_FRONT),
+      front,
     ],
     // The fire moves, and so does the light of the lamps.
     { x: 272, y: 89, size: 90, colour: '#ff9d3f', isFixed: true },

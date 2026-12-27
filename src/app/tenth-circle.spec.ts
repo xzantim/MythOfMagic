@@ -20,22 +20,29 @@ import {
 import { MAX_FAMILIAR_LEVEL } from './familiars.data';
 import { SKILLS, SkillId, TIERS, xpForLevel } from './game.data';
 import { GameService } from './game.service';
-import { LAST_ENDING } from './last-ending.data';
+import { LAST_ENDINGS } from './last-ending.data';
 import { LastEnding } from './last-ending';
 import { SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
+import { MOST_STRENGTH, READY_FOR_GOOD, READY_FOR_UTOPIAN, endingFor } from './readiness.data';
+import { ReadinessService } from './readiness.service';
+import { StoryService } from './story.service';
+import { CHAPTERS } from './story.data';
+import { ENDING_IDS } from './endings.data';
 import { QUALITIES } from './qualities.data';
 import { SAVE_KEY } from './save.service';
 import { SPELLS } from './spells.data';
 import { MORNING } from './test-time';
 import { TitleList } from './title-list';
 import { TitleService } from './title.service';
-import { ALL_TITLES, LAST_TITLE, TITLES } from './titles.data';
+import { ALL_TITLES, LAST_TITLES, TITLES } from './titles.data';
 import { ViewState } from './view-state';
 import { WaitingService } from './waiting.service';
 import { WakingPanel } from './waking-panel';
 import { GIFTS, LAMPS, TENTH_CIRCLE, WAKING_LEVEL } from './waking.data';
 import { WakingService } from './waking.service';
+
+const GOOD_TITLE = LAST_TITLES.find(({ id }) => id === 'company')!;
 
 describe('The tenth circle', () => {
   let game: GameService;
@@ -205,7 +212,7 @@ describe('The tenth circle', () => {
     const { page } = show(DreamWatch);
     expect(page.querySelector('.panel h3')!.textContent).toBe('The First Dream');
     expect(page.textContent).toContain(DREAM_TEXTS.first.looks);
-    expect(page.textContent).toContain('One last ending, and a title');
+    expect(page.textContent).toContain('An ending, which depends on how ready you are');
     expect(page.textContent).toContain(`Bad dreams: 0 of ${DREAMS.length}`);
   });
 
@@ -247,8 +254,8 @@ describe('The tenth circle', () => {
     };
     expect(wins(strength(strongest, 0, 3))).toBe(0);
     // With the pantheon, somebody who casts well can win without any equipment.
-    expect(wins(strength(0, STRENGTH_NEEDED, 0))).toBeGreaterThan(0);
-    expect(wins(strength(1, STRENGTH_NEEDED, 3))).toBeGreaterThan(
+    expect(wins(strength(0, STRENGTH_NEEDED, 0))).toBeGreaterThan(40);
+    expect(wins(strength(1, STRENGTH_NEEDED, 3))).toBeGreaterThanOrEqual(
       wins(strength(0, STRENGTH_NEEDED, 0)),
     );
     // Nobody wins by looking on.
@@ -269,32 +276,115 @@ describe('The tenth circle', () => {
     expect(page.textContent).toContain('You’ve seen off The First Dream');
     expect(dreams.effectSources()).toEqual(before.effects);
     expect(titles.effects()).toEqual(before.titles);
-    expect(titles.earned()).toContain(LAST_TITLE.id);
     expect(pages()).toEqual(book);
     expect(game.bookProgress()).toEqual(progress);
     expect(dreams.open()).not.toContain(FIRST_DREAM);
 
+    // The epilogue waits until the player has read the ending.
+    const story = TestBed.inject(StoryService);
+    story.load(CHAPTERS.length - 5);
     button('Open the gate')!.click();
     expect(waking.endingOpen()).toBe(true);
+    expect(waking.endings()).toEqual(['moderate']);
+    expect(story.finished()).toBe(CHAPTERS.length - 5);
     const ending = show(LastEnding);
-    for (const { text } of LAST_ENDING) {
+    const night = { people: 9, gods: divinity.gods().map(({ seat }) => seat), name: '' };
+    for (const { text } of LAST_ENDINGS.moderate(night)) {
       expect(ending.page.querySelector('.words')!.textContent).toBe(text);
       ending.page.querySelector('button')!.click();
       ending.fixture.detectChanges();
     }
     expect(waking.endingOpen()).toBe(false);
-    show(WakingPanel).button('Read the last ending again')!.click();
+    expect(story.finished()).toBe(CHAPTERS.length);
+    expect(TestBed.inject(ViewState).activeTab()).toBe('Story');
+    game['tick']();
+    expect(titles.earned()).toContain('nightWatch');
+    expect(titles.counted()).toBe(titles.earned().length - 1);
+    show(WakingPanel).button('Read “The night watch” again')!.click();
     expect(waking.endingOpen()).toBe(true);
   });
 
+  it('should end better the more ready the player is', () => {
+    expect(ENDING_IDS.slice(1)).toEqual([0, READY_FOR_GOOD, READY_FOR_UTOPIAN].map(endingFor));
+    withPantheon();
+    const readiness = TestBed.inject(ReadinessService);
+    const own = game.ownStrength();
+    expect(readiness.strengthPercent()).toBe(Math.floor((100 * (520 + own)) / MOST_STRENGTH));
+    expect(readiness.lastingPercent()).toBeLessThan(20);
+    const all = readiness.lasting();
+    expect(all.every(({ goal, have }) => goal > 0 && have <= goal)).toBe(true);
+    // Six perfect gods with a full collection end well, and only a full pantheon does better.
+    expect(endingFor((100 * 600) / MOST_STRENGTH / 2 + 50)).toBe('good');
+    expect(endingFor((100 * 870) / MOST_STRENGTH / 2 + 50)).toBe('utopian');
+    expect(endingFor((100 * STRENGTH_NEEDED) / MOST_STRENGTH / 2 + 30)).toBe('moderate');
+  });
+
+  it('should tell of the gods who are there, and of the friends on the other chairs', () => {
+    for (const id of ENDING_IDS) {
+      for (let people = 3; people <= 9; people++) {
+        const gods = SEAT_IDS.slice(0, people - 1);
+        const parts = LAST_ENDINGS[id]({ people, gods: [...gods], name: 'Wren' });
+        expect(parts.length).toBeGreaterThan(5);
+        const text = parts.map((part) => part.text).join(' ');
+        expect(text).not.toMatch(/undefined|NaN/);
+        for (const { painting } of parts) {
+          expect(JSON.stringify(painting)).not.toMatch(/undefined|NaN/);
+        }
+        if (id === 'disaster') continue;
+        expect(text).toContain('asks Wren');
+        expect(text.includes('one of the nine chairs')).toBe(people === 9);
+        expect(text.includes('have come up the hill as well')).toBe(people < 9);
+      }
+    }
+  });
+
+  it('should break when the player draws it too soon, and cost nothing', () => {
+    afterWaking();
+    seatGods(2, FULL_SCORE);
+    const { fixture, button } = show(WakingPanel);
+    expect(button('although it’s too soon')).toBeUndefined();
+    seatGods(3, 65);
+    fixture.detectChanges();
+    const story = TestBed.inject(StoryService);
+    story.load(CHAPTERS.length - 5);
+    const before = game.amounts();
+    button('although it’s too soon')!.click();
+    fixture.detectChanges();
+    expect(waking.endingOpen()).toBe(false);
+    button('Draw it all the same')!.click();
+    expect([waking.endingOpen(), waking.ending()]).toEqual([true, 'disaster']);
+    waking.closeEnding();
+    expect(game.amounts()).toEqual(before);
+    expect(waking.tenth()).toBe(false);
+    expect(waking.woken()).toBe(true);
+    expect(waking.hasEnded()).toBe(false);
+    expect(story.finished()).toBe(CHAPTERS.length - 5);
+    game['tick']();
+    expect(titles.earned()).toContain('lastAwake');
+    // Whoever is strong enough can still see it.
+    seatGods(8, FULL_SCORE);
+    fixture.detectChanges();
+    expect(button('Draw it without the others')).toBeDefined();
+  });
+
+  it('should be drawn by all the gods at once', () => {
+    withPantheon();
+    const drawing = show(CircleDrawing);
+    waking.drawing.set(true);
+    drawing.fixture.detectChanges();
+    drawing.fixture.componentInstance['draw'](0, 9);
+    drawing.fixture.detectChanges();
+    expect(waking.tenth()).toBe(true);
+  });
+
   it('should only list the title for whoever has it', () => {
-    expect(TITLES).not.toContain(LAST_TITLE);
+    for (const title of LAST_TITLES) expect(TITLES).not.toContain(title);
     expect(new Set(ALL_TITLES.map(({ id }) => id)).size).toBe(ALL_TITLES.length);
-    expect(show(TitleList).page.textContent).not.toContain(LAST_TITLE.name);
-    titles.load({ earned: [LAST_TITLE.id], seen: 0, worn: LAST_TITLE.id });
-    expect(titles.wornTitle()).toBe(LAST_TITLE);
+    expect(show(TitleList).page.textContent).not.toContain(GOOD_TITLE.name);
+    titles.load({ earned: [GOOD_TITLE.id], seen: 0, worn: GOOD_TITLE.id });
+    expect(titles.wornTitle()).toBe(GOOD_TITLE);
     const { page } = show(TitleList);
-    expect(page.textContent).toContain(LAST_TITLE.name);
+    expect(page.textContent).toContain(GOOD_TITLE.name);
     expect(page.textContent).toContain(`Titles: 0 of ${TITLES.length}`);
   });
 
@@ -322,7 +412,15 @@ describe('The tenth circle', () => {
     open(save);
     expect(waking.tenth()).toBe(true);
     expect(dreams.isFirstBeaten()).toBe(true);
-    expect(titles.earned()).toContain(LAST_TITLE.id);
+    expect(waking.endings()).toEqual([]);
+
+    // From when there was only one ending.
+    delete save.waking.endings;
+    open(save);
+    expect(waking.endings()).toEqual(['good']);
+    expect(waking.settled()).toBe(true);
+    game['tick']();
+    expect(titles.earned()).toContain(GOOD_TITLE.id);
 
     delete save.waking.tenth;
     open(save);

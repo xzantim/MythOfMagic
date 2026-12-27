@@ -1148,7 +1148,7 @@ function drape(
   ];
 }
 
-interface Look {
+export interface Look {
   coat: string;
   dark: string;
   skin: string;

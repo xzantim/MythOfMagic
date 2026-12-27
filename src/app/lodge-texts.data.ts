@@ -63,6 +63,20 @@ export const TIMES: LodgeText[] = [
   },
 ];
 
+/** Once the last ritual has ended the cycle. */
+export const CYCLE_OVER: LodgeText = {
+  title: 'A quiet hill',
+  text: [
+    'Nothing is pushing against the circle any more. In the evenings there’s a light in every window of the lodge, and if you stand in your kitchen with the door open you can hear them up there, arguing about whose turn it is to do the washing-up.',
+    'Nobody has to find the book any more, and nobody has to be the next name on the list. The First Dream has its own cushion beside the stove. It still can’t believe how many of you there are.',
+    'You can pass the book on again if you’d like to. This time it isn’t for the sake of the world. You just liked the beginning so much.',
+  ],
+};
+
 /** What the player reads after they have passed on so many books. */
-export const lodgeText = (booksPassedOn: number): LodgeText =>
-  booksPassedOn === 0 ? LODGE_OPENS : TIMES[Math.min(booksPassedOn, TIMES.length) - 1];
+export const lodgeText = (booksPassedOn: number, isOver = false): LodgeText =>
+  isOver
+    ? CYCLE_OVER
+    : booksPassedOn === 0
+      ? LODGE_OPENS
+      : TIMES[Math.min(booksPassedOn, TIMES.length) - 1];

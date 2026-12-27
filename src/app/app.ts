@@ -204,7 +204,7 @@ export class App {
   protected readonly panelSummary = computed(() => {
     const parts: string[] = [];
     const next = this.story.next();
-    if (next) {
+    if (next && next.goal.total !== 'ended') {
       const percent = Math.floor((100 * next.have) / next.goal.amount);
       parts.push(`Chapter ${next.number}: ${percent}%`);
     }

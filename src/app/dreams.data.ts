@@ -232,7 +232,7 @@ export function keepsakeText(dream: ValleyDream, wins: number): string {
 export const FIRST_DREAM: Dream = {
   id: 'first',
   name: 'The First Dream',
-  strength: 2_600,
+  strength: 2_400,
   weakness: { potion: 'wood', word: 'stead', familiar: 'dragon' },
   every: 10,
   blows: 0.5,

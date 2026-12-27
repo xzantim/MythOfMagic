@@ -12,7 +12,7 @@ import {
   strokesFor,
   wholeFinds,
 } from './dig';
-import { SCORE_LINES } from './divinity.data';
+import { GODS_TO_READ, SCORE_LINES, STRENGTH_NEEDED } from './divinity.data';
 import type { DivinityService } from './divinity.service';
 import type { DreamService } from './dream.service';
 import type { FamiliarService } from './familiar.service';
@@ -1095,6 +1095,16 @@ const LODGE: Guide = {
           ],
           target: () => 'pantheon-strength',
           when: ({ divinity }) => divinity.gods().length > 0,
+        },
+        {
+          id: 'lodge.tenth',
+          title: 'The last ritual',
+          text: () => [
+            `Once you and your gods have a strength of ${STRENGTH_NEEDED} together, you can draw the tenth circle. You’ll find it under Waking, below the other nine.`,
+            'There’s more than one way for the story to end. The stronger your gods are, and the more you have of everything that you keep for good, the better it ends.',
+          ],
+          target: () => 'pantheon-strength',
+          when: ({ divinity }) => divinity.gods().length >= GODS_TO_READ,
         },
       ],
     },

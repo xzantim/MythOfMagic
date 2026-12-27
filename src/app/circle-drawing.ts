@@ -9,6 +9,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { DivinityService } from './divinity.service';
 import { GameService } from './game.service';
 import { ViewState } from './view-state';
 import { CIRCLES, Circle, TENTH_CIRCLE } from './waking.data';
@@ -257,6 +258,7 @@ export class CircleDrawing {
   protected readonly waking = inject(WakingService);
   private readonly game = inject(GameService);
   private readonly view = inject(ViewState);
+  private readonly divinity = inject(DivinityService);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly ground = viewChild<ElementRef<SVGSVGElement>>('ground');
 
@@ -318,12 +320,24 @@ export class CircleDrawing {
     return last === null || this.closed() ? null : this.pointAt(last + 0.5);
   });
   protected readonly isTenth = computed(() => this.index() === OUTSIDE);
+  /**
+   * Where on the line somebody is drawing, counted from the player. Only the tenth circle has more than
+   * one: all the gods draw it together, and each does a part of it.
+   */
+  private readonly starts = computed(() => {
+    const gods = this.divinity.gods().length;
+    const hands = this.isTenth() ? gods + (this.divinity.isFull() ? 0 : 1) : 1;
+    return Array.from({ length: hands }, (_, hand) => Math.round((hand * PIECES) / hands));
+  });
   protected readonly asksName = computed(() => this.index() === CIRCLES.length - 1);
   protected readonly hint = computed(() => {
     if (this.isShort()) {
       return 'Something else has used up what this circle needs, so it doesn’t close. You haven’t lost anything. Come back once you have enough again.';
     }
     if (this.slipped()) return 'You slipped. The line is still there, so carry on where it ends.';
+    if (this.isTenth() && this.count() < PIECES * 0.75) {
+      return 'Trace the dotted line. All your gods are drawing with you, each from their own lamp.';
+    }
     if (this.count() === 0) return 'Trace the dotted line, all the way round.';
     return this.count() > PIECES * 0.75 ? 'Nearly there.' : 'Keep going. You can stop and rest.';
   });
@@ -401,7 +415,7 @@ export class CircleDrawing {
     const drawn = new Set(this.drawn());
     const way = Math.sign(to - from) || 1;
     for (let piece = from; piece !== to + way; piece += way) {
-      drawn.add((piece + PIECES) % PIECES);
+      for (const start of this.starts()) drawn.add((piece + start + PIECES) % PIECES);
     }
     this.drawn.set(drawn);
     this.last.set((to + PIECES) % PIECES);

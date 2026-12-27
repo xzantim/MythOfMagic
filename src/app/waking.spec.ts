@@ -12,6 +12,8 @@ import { MORNING } from './test-time';
 import { ViewState } from './view-state';
 import { CIRCLES, GIFTS, OMENS, STANDINGS, WAKING_LEVEL } from './waking.data';
 import { WakingPanel } from './waking-panel';
+import { tellKeepsake } from './keepsake-story.data';
+import { KeepsakeService } from './keepsake.service';
 import { WAKING_SCENE } from './waking-scene.data';
 import { WakingService } from './waking.service';
 
@@ -228,7 +230,7 @@ describe('The Waking', () => {
     const scene = () => page.querySelector('app-waking-scene')!;
     await vi.waitUntil(() => scene());
     for (const text of WAKING_SCENE) {
-      expect(scene().textContent).toContain(text);
+      expect(scene().textContent).toContain(tellKeepsake(text, TestBed.inject(KeepsakeService)));
       scene().querySelector('button')!.click();
       await fixture.whenStable();
     }

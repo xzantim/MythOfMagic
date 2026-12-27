@@ -1,6 +1,8 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { ENDING_STYLES } from './ending-styles';
 import { DivinityService } from './divinity.service';
+import { tellKeepsake } from './keepsake-story.data';
+import { KeepsakeService } from './keepsake.service';
 import { LAST_ENDINGS, LAST_WORDS } from './last-ending.data';
 import { PaintingComponent } from './painting';
 import { ViewState } from './view-state';
@@ -44,6 +46,7 @@ export class LastEnding {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly index = signal(0);
   private readonly divinity = inject(DivinityService);
+  private readonly keepsake = inject(KeepsakeService);
   private readonly view = inject(ViewState);
   private readonly parts = computed(() => {
     const gods = this.divinity.gods();
@@ -51,7 +54,7 @@ export class LastEnding {
       people: gods.length + (this.divinity.isFull() ? 0 : 1),
       gods: gods.map(({ seat }) => seat),
       name: gods.find(({ name }) => name)?.name ?? '',
-    });
+    }).map((part) => ({ ...part, text: tellKeepsake(part.text, this.keepsake) }));
   });
   protected readonly part = computed(() => this.parts()[this.index()]);
   protected readonly isLast = computed(() => this.index() === this.parts().length - 1);

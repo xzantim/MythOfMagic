@@ -29,7 +29,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
     'You sweep the workshop floor twice. Then you draw the first circle with a burnt stick and the mana of a hundred emberroots, kneel in the middle and breathe out slowly, as the book tells you to. The two ends of the line creep towards each other until they meet.',
     'When you breathe in again, the room breathes with you. The curtains swing towards you, and the dust slides an inch across the floor. You hold your breath, and everything stops. You breathe out, and it all moves back.',
     'You’ve drawn the first of the nine circles. You’re delighted, and a little alarmed, because your hand has already picked up the stick again and is reaching for the place where the second one should start.',
-    'The circle has burned itself into the floorboards, and it won’t scrub out. By evening your wisps have settled all the way round the edge of it. They seem to be waiting for the next one.',
+    'The circle has burned itself into the floorboards, and it won’t scrub out. By evening your wisps have settled all the way round the edge of it. They seem to be waiting for the next one. The burnt stick is lying beside the stove, and its black end is still warm the next morning.',
   ],
   'What the fire leaves': [
     'Refining is wasteful work. The fire destroys most of what you put into it. But the few drops of essence that are left are pure magic, much stronger than the mana you get from plants.',
@@ -65,7 +65,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   ],
   'Even the ants': [
     'For the third circle, you have to write down the name of every single thing inside it. You draw it on the hillside, and it takes you four days: thyme, plantain, beetles, a lost button and a great many ants. When you write down “thyme”, a small voice from the grass tells you that you’ve got it wrong.',
-    'It’s the thyme itself. It says it has a name of its own, and it tells you what that is. So you go through the whole circle again and ask everything for its real name, including each of the hundred and twelve ants. When the last name is on the paper, the circle closes.',
+    'It’s the thyme itself. It says it has a name of its own, and it tells you what that is. So you go through the whole circle again and ask everything for its real name, including each of the hundred and twelve ants. Only {keepsake} doesn’t answer, although you ask it twice. When the last name is on the paper, the circle closes.',
     'On the way home you can hear every plant along the path telling you what it’s called. You think you understand now why the Waking needs this. You can’t wake somebody by name until you know what their name is.',
   ],
   'The first alphabet': [
@@ -87,6 +87,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
     'There’s one thing that you can’t explain. You’ve seen the layers of earth in the trench, and each valley was covered in a single season. Grass doesn’t grow that fast. You ask the Unwriter about it, but it doesn’t know either.',
     'The blueprints belonged to the makers as well. Every one of them invented something useful, and it was lost when their valley fell asleep. You pin all of the plans up side by side. No other maker has ever had the work of the ones before them to help.',
     'The Unwriter looks at everything on the floor. “I wrote about their valleys,” it says, “but I never went back to them.” It picks up the horn spoon and turns it over, very carefully, and you see that it’s close to tears.',
+    'On its way out it stops in front of {keepsake}, which is leaning beside the stove. You explain that it was there when you started the Myth again, and that nothing else was. “I’ve read all eight of the older tellings more often than I can count,” says the Unwriter. “Nobody in them ever kept anything.”',
   ],
   'Something like a cat': [
     'The book says this about the fourth circle: “Light nothing. Wait for it to be warm.” So you sit inside it in a freezing barn, without a fire, and wait. Around midnight you realise that you’ve taken off your coat, and that you aren’t cold at all.',
@@ -132,6 +133,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
     'Mythwood grows where the Myth has been told. You cut into one of the trees to see how old it is, and find far more rings than a tree of that height should have. It doesn’t add a ring for every year. It adds one each time somebody, somewhere, tells the story from the beginning.',
     'There are thousands of them. You’d thought the Myth was only in your book, and in eight others like it. But people have been telling it to each other all along, for longer than anyone can remember.',
     'You sit down against the trunk to rest, and ask the tree for its real name. It tells you, and then it asks for yours. When you give it, the tree says that it has heard your name before. It’s in the Myth. You haven’t reached that page yet.',
+    'You’ve leaned {keepsake} against the trunk. When you pick it up again, you see that its burnt end has the same fine rings as the tree. You don’t understand it. You took that stick out of your own firewood basket, on the day you drew the first circle.',
   ],
   'The light in the trench': [
     'You’ve become good at digging. You can tell a wall from a loose stone by the sound of the trowel. You have a crew as well now, people from the village who brought their own spades and wanted to help.',
@@ -174,7 +176,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   ],
   'The bottom of the trench': [
     'You’ve dug down through all eight of the buried valleys. You’ve drawn every layer, and you’ve had to glue extra paper to the drawing twice. Under the oldest one you expected to find bare rock. There’s a room instead, with a floor that somebody has swept.',
-    'It’s the first workshop, where the first Waking was performed. The nine circles are still there on the floor, all of them finished. In the middle are two small dents, where somebody knelt for a long time. The maker who woke the world was no bigger than you are.',
+    'It’s the first workshop, where the first Waking was performed. The nine circles are still there on the floor, all of them finished. In the middle are two small dents, where somebody knelt for a long time. The maker who woke the world was no bigger than you are. At the edge of the first circle there’s a smear of soot, so they must have used a burnt stick as well.',
     '“I always thought they must have been taller,” says Arden, holding the lamp. “I thought you had to be somebody special.” You can hear in their voice what it means to them that they were wrong.',
     'You knock on the floor to find out how thick it is, and it sounds hollow. There’s something under the first workshop. But you’d have to break the circles to get to it, and nobody wants to do that. So you cover the floor with earth again, by hand, and leave your second-best trowel there as a thank-you.',
   ],
@@ -203,13 +205,13 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   'The night before': [
     'All nine gifts are standing on the hill. You go round them once more with the list in your hand and check every line. Nothing is missing. In the morning you’ll perform the Waking.',
     'You can hear the breathing under the ground, and there isn’t much time left. It keeps stopping, sometimes for as long as a minute, and whenever it does, every lamp in the valleys goes dim. Each time, you put out your hand and hold them up until it starts again.',
-    'Arden has kept a place for you on the wall. Nell is asleep against their shoulder, and for once nobody wakes her, because tomorrow she’ll wake up by herself. “Nobody has ever got this far and told us what comes next,” says Arden. “You will come back down, won’t you?”',
+    'Arden has kept a place for you on the wall. You lean {keepsake} between the two of you. It has been warm all day. Nell is asleep against their shoulder, and for once nobody wakes her, because tomorrow she’ll wake up by herself. “Nobody has ever got this far and told us what comes next,” says Arden. “You will come back down, won’t you?”',
     'You say that you’ll be home in time for breakfast. You don’t know if that’s true, and Arden doesn’t ask again. The two of you sit there together and watch the sky, until it begins to get light.',
   ],
   'The Waking': [
     'You only wanted to help the old maker until morning. But they’ve let go of the world, and you’re the one who’s holding it now. For a moment you feel the whole weight of it on your shoulders. Then you find your balance. Deep under the hill, the maker lies down with your blanket round them, and goes to sleep at last.',
     'It’s morning in all nine valleys. The river is running fast again. In every kitchen the bread is rising. Hester’s neighbour Wilf walks out into the lane in his nightshirt and asks if it’s still spring. Nell sits up on the wall, looks round at everybody, and says that she isn’t tired any more. Arden can’t speak.',
-    'Then they start to look for you, and Linnet is the first to find you. You’re in the lamps, and in the grass, and in the light that’s coming over the ridge. But you’re also sitting on the workshop step with your boots off. You can still be one person whenever you want to.',
+    'Then they start to look for you, and Linnet is the first to find you. You’re in the lamps, and in the grass, and in the light that’s coming over the ridge. But you’re also sitting on the workshop step with your boots off, and {keepsake} is leaning beside you. It shines all by itself now, because it woke up when you did. You can still be one person whenever you want to.',
     '“Are you a god now?” she asks. You hadn’t thought of that word. But every river in the nine valleys is running because you want it to, and you can feel all the people waking up, one after another. “I think I must be,” you say. “I didn’t know that it would happen.”',
     '“Did it hurt?” she asks, as she did when you’d drawn your second circle.',
     '“No,” you say, and this time you’re sure of the answer. “Put the kettle on, and I’ll tell you all about it. Once there was a maker…”',
@@ -237,7 +239,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   'What everybody knows': [
     'Many years have gone by. Linnet is an old woman when she climbs the hill again with the book under her arm. It has become much thicker, because so many people have added their own versions of the Myth. There are rain stains on the cover and jam on some of the pages.',
     '“I wanted to write the ending,” she says, “but there isn’t one. Whenever I got close to it, somebody started again from the beginning.” She sits down on the bench where Hester used to sit, and you make it warm for her. “Do you ever get tired?” she asks.',
-    'You look down at the nine valleys. It’s evening, and the lamps are being lit one after another. In every house, somebody is telling a child about the maker who drew a circle on the floor.',
+    'You look down at the nine valleys. It’s evening, and the lamps are being lit one after another. In every house, somebody is telling a child about the maker who drew a circle on the floor with a burnt stick.',
     '“Not any more,” you say. “There’s always somebody keeping me company.” Arden brings the tea, and the three of you sit and listen to the Myth being told, a little differently in every house. When it’s finished, Linnet closes the book. You wait for a moment, out of habit. It stays closed.',
   ],
 };

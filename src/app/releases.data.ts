@@ -19,6 +19,16 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-27',
+    about: 'In this version, your keepsake is part of the story.',
+    changes: [
+      'Your keepsake now appears in the story, under the name and in the form that you’ve given it. Some of your older chapters have changed, and you can read them again on the Story tab.',
+      'The end of the story is longer, and so are some of the last chapters. If you’ve got that far already, you can read it all again.',
+      'The game opens a little faster.',
+    ],
+  },
+  {
+    version: '0.22.0',
+    date: '2026-12-27',
     about: 'This version gives you more to do with your keepsake after the Waking.',
     changes: [
       'Your keepsake gets stronger when you perform the Waking, and has room for one more mark.',

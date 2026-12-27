@@ -1,5 +1,7 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { DivinityService } from './divinity.service';
+import { tellKeepsake } from './keepsake-story.data';
+import { KeepsakeService } from './keepsake.service';
 import { NAME_PART, WAKING_SCENE, laterScene } from './waking-scene.data';
 import { WakingCircles } from './waking-circles';
 import { WakingService } from './waking.service';
@@ -77,12 +79,14 @@ import { WakingService } from './waking.service';
 export class WakingScene {
   protected readonly waking = inject(WakingService);
   private readonly divinity = inject(DivinityService);
+  private readonly keepsake = inject(KeepsakeService);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly index = signal(0);
   /** From the second book on, the player isn't alone on the hill. */
   private readonly parts = computed(() => {
     const newest = this.divinity.joined().at(-1);
-    return newest ? laterScene(this.divinity.nameOf(newest)) : WAKING_SCENE;
+    const scene = newest ? laterScene(this.divinity.nameOf(newest)) : WAKING_SCENE;
+    return scene.map((text) => tellKeepsake(text, this.keepsake));
   });
   protected readonly part = computed(() => this.parts()[this.index()]);
   protected readonly isLast = computed(() => this.index() === WAKING_SCENE.length - 1);

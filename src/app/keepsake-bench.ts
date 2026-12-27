@@ -8,11 +8,13 @@ import { GameService } from './game.service';
 import { FIELD_STEP, FormId, GENERAL_STEP, MOST_STEPS, SIGN_BOOST } from './keepsake.data';
 import { keepsakeDrawings } from './keepsake-drawings.data';
 import { EACH_SIGN, awakeNote, signOf } from './keepsake-signs.data';
+import { KEEPSAKE_AFTER } from './keepsake-story.data';
 import { KeepsakePicture } from './keepsake-picture';
 import { KeepsakeService, LONGEST_KEEPSAKE_NAME } from './keepsake.service';
 import { FORMS, Form, MARKS, Mark, STEP_NOTES } from './keepsake-texts.data';
 import { SEAT_DRAWINGS } from './lodge-drawings.data';
 import { PictureComponent } from './picture';
+import { WakingService } from './waking.service';
 
 /** The Keepsake area of the Character screen: what it is, and everything the player can do with it. */
 @Component({
@@ -354,6 +356,7 @@ import { PictureComponent } from './picture';
 export class KeepsakeBench {
   protected readonly game = inject(GameService);
   protected readonly keepsake = inject(KeepsakeService);
+  private readonly waking = inject(WakingService);
   protected readonly divinity = inject(DivinityService);
   protected readonly forms = FORMS;
   protected readonly emblems = SEAT_DRAWINGS;
@@ -373,7 +376,9 @@ export class KeepsakeBench {
   );
   protected readonly note = computed(() => {
     const { steps, signs, isAwake, form } = this.keepsake;
-    return isAwake() && form() ? awakeNote(signs().length) : STEP_NOTES[steps()];
+    if (!isAwake() || !form()) return STEP_NOTES[steps()];
+    const ending = this.waking.bestEnding();
+    return (ending && KEEPSAKE_AFTER[ending]) ?? awakeNote(signs().length);
   });
   protected readonly form = computed<Form | null>(
     () => FORMS.find(({ id }) => id === this.keepsake.form()) ?? null,

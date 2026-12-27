@@ -18,7 +18,7 @@ export type PotionKind = FamilyId | 'all';
 export type StepChoice = '1' | '2' | '3' | '4' | '5';
 export type ExploreArea = 'dig' | 'trips' | 'quests' | 'guilds' | 'dreams' | 'festival';
 export type GatherArea = 'gather' | 'garden';
-export type CharacterArea = 'you' | 'book';
+export type CharacterArea = 'you' | 'keepsake' | 'book';
 export type ResearchArea = 'research' | 'apprentice';
 /** The lines of buildings, and the stores beside them. */
 export type BuildingArea = BuildingLineId | 'stores';
@@ -155,7 +155,11 @@ export class ViewState {
     'stores',
   ]);
   readonly gatherArea = this.remember<GatherArea>('gatherArea', ['gather', 'garden']);
-  readonly characterArea = this.remember<CharacterArea>('characterArea', ['you', 'book']);
+  readonly characterArea = this.remember<CharacterArea>('characterArea', [
+    'you',
+    'keepsake',
+    'book',
+  ]);
   readonly researchArea = this.remember<ResearchArea>('researchArea', ['research', 'apprentice']);
   readonly equipmentArea = this.remember<EquipmentArea>('equipmentArea', [
     'wearing',

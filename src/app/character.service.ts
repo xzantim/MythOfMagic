@@ -2,6 +2,8 @@ import { Injectable, computed, inject } from '@angular/core';
 import { formatAmount } from './amount.pipe';
 import { BonusId, EXTRA_PER_PROCESSING_LEVEL, MAX_DISCOUNT } from './game.data';
 import { GameService } from './game.service';
+import { POCKET_SPACE } from './keepsake.data';
+import { KeepsakeService } from './keepsake.service';
 import { MasteryService } from './mastery.service';
 import { Effects } from './paths.data';
 import { PerkService } from './perk.service';
@@ -121,6 +123,7 @@ export class CharacterService {
   private readonly game = inject(GameService);
   private readonly prestige = inject(PrestigeService);
   private readonly mastery = inject(MasteryService);
+  private readonly keepsake = inject(KeepsakeService);
   private readonly perks = inject(PerkService);
   private readonly storage = inject(StorageService);
 
@@ -217,6 +220,8 @@ export class CharacterService {
     if (bonuses.includes('storage')) {
       const shelves = this.perks.has('fullShelves') ? SHELF_SPACE : 1;
       factors.push({ name: 'Full shelves perk', factor: shelves });
+      const pocket = this.keepsake.has('pocket') ? POCKET_SPACE : 1;
+      factors.push({ name: 'Deep pocket (keepsake)', factor: pocket });
       const warded = this.storage.wardFactor() === WARD_FACTOR;
       factors.push({ name: 'Ward', factor: warded ? WARD_FACTOR : 1 });
     }

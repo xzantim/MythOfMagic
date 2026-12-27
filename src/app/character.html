@@ -1,13 +1,21 @@
 <app-switch
   areas
-  label="Your character or your collection book"
-  [options]="areas"
+  label="Your character, your keepsake or your collection book"
+  [options]="areas()"
   [(value)]="view.characterArea"
 />
 @if (view.characterArea() === 'book') {
   <!-- The browser fetches this part the first time that the player opens the book. -->
   @defer (on immediate) {
     <app-collection-book />
+  } @placeholder {
+    <p class="hint">Loading…</p>
+  } @error {
+    <p class="hint">This part didn’t load. Reload the page and try again.</p>
+  }
+} @else if (view.characterArea() === 'keepsake' && hasKeepsake()) {
+  @defer (on immediate) {
+    <app-keepsake-bench />
   } @placeholder {
     <p class="hint">Loading…</p>
   } @error {

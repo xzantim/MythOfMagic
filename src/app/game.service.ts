@@ -45,6 +45,17 @@ import { DREAMS, DREAM_BOTTLES, FIRST_DREAM, isValleyDream, keepsakeText } from 
 import { FeedbackService } from './feedback.service';
 import { FestivalData, FestivalService } from './festival.service';
 import { GuildData, GuildService } from './guild.service';
+import {
+  FormId,
+  HAND_SPEED,
+  MOST_STEPS,
+  MarkId,
+  NEST_SPEED,
+  POCKET_SPACE,
+  SATCHEL,
+  stepCost,
+} from './keepsake.data';
+import { KeepsakeData, KeepsakeService } from './keepsake.service';
 import { StrayText } from './lore.data';
 import { LoreData, LoreService } from './lore.service';
 import {
@@ -291,6 +302,7 @@ interface SaveData {
   spells: SpellData;
   dreams: DreamData;
   divinity: DivinityData;
+  keepsake: KeepsakeData;
   interludes: InterludeData;
   apprentice: ApprenticeData;
   outfits: OutfitData;
@@ -509,6 +521,7 @@ export class GameService {
   private readonly spells = inject(SpellService);
   private readonly dreams = inject(DreamService);
   private readonly divinity = inject(DivinityService);
+  private readonly keepsake = inject(KeepsakeService);
   private readonly interludes = inject(InterludeService);
   private readonly apprentice = inject(ApprenticeService);
   private readonly outfits = inject(OutfitService);
@@ -887,7 +900,8 @@ export class GameService {
     () =>
       this.multipliers().storage *
       (this.perks.has('fullShelves') ? SHELF_SPACE : 1) *
-      (this.divinity.has('hearth') ? DEEP_SHELVES : 1),
+      (this.divinity.has('hearth') ? DEEP_SHELVES : 1) *
+      (this.keepsake.has('pocket') ? POCKET_SPACE : 1),
   );
   /**
    * The most of each resource that fits. Nothing that the player makes, finds or is given goes over
@@ -1059,6 +1073,7 @@ export class GameService {
       spells: this.spells.save(),
       dreams: this.dreams.save(),
       divinity: this.divinity.save(),
+      keepsake: this.keepsake.save(),
       interludes: this.interludes.save(),
       apprentice: this.apprentice.save(),
       outfits: this.outfits.save(),
@@ -1192,6 +1207,7 @@ export class GameService {
     // In a later book the player has had both of those from the start.
     if (!this.divinity.isLater()) {
       if (sealsBefore === 0 && this.sidePlaces() > 0) this.tellOfSideTask();
+      if (sealsBefore === 0 && opened > 0) this.tellOfStick();
       if (opened > 0) this.tellOfApprentice(sealsBefore === 0);
     } else if (opened > 0) {
       const title = opened === 1 ? 'The seal has a gift for you' : 'The seals have gifts for you';
@@ -1210,6 +1226,7 @@ export class GameService {
     this.festivals.startTelling();
     this.apprentice.startTelling();
     this.outfits.startTelling();
+    this.keepsake.startTelling();
     this.perks.canForget.set(true);
   }
 
@@ -1272,6 +1289,42 @@ export class GameService {
     this.save();
   }
 
+  /** How many times the player may have worked on the keepsake by now: once for each seal, for good. */
+  readonly keepsakeSteps = computed(() =>
+    this.waking.hasWoken() ? MOST_STEPS : Math.min(this.prestige.seals(), MOST_STEPS),
+  );
+  /** What working on the keepsake costs, or null while there is nothing to do on it. */
+  readonly keepsakeCost = computed(() => {
+    const steps = this.keepsake.steps();
+    return steps < this.keepsakeSteps() ? stepCost(steps) : null;
+  });
+
+  /** Works on the keepsake with some of the best materials, which makes it stronger. */
+  workOnKeepsake(): void {
+    const cost = this.keepsakeCost();
+    if (!cost || !this.pay(cost)) return;
+    this.keepsake.workOn();
+    this.feedback.gained('Stronger');
+    this.addLog(`You work on ${this.keepsake.called()}. All your work gets a little better.`);
+    this.save();
+  }
+
+  /** Gives the keepsake a form. `text` says what it is now, for the log. */
+  shapeKeepsake(form: FormId, text: string): void {
+    if (!this.keepsake.shape(form)) return;
+    this.feedback.gained(text);
+    this.addLog(`You make ${text} out of ${this.keepsake.called()}.`);
+    this.save();
+  }
+
+  /** Puts one of the marks on offer on the keepsake. */
+  markKeepsake(id: MarkId, name: string, gives: string): void {
+    if (!this.keepsake.choose(id)) return;
+    this.feedback.gained(name);
+    this.addLog(`A new mark on ${this.keepsake.called()}: ${name}. ${gives}.`);
+    this.save();
+  }
+
   /** Brings a wisp for a quest that the player has just finished, if they have the gift for that. */
   thankWithWisp(): void {
     if (!this.divinity.hasGift('openDoor') || !this.wisps.hasRoom()) return;
@@ -1284,6 +1337,13 @@ export class GameService {
     const text = 'You can run a second task alongside the first now. Tap Side on the Gather tab.';
     this.addLog(text);
     this.celebrate('side', 'Two tasks at once', text, true);
+  }
+
+  /** Tells the player that the burnt stick from the first circle has stayed. */
+  private tellOfStick(): void {
+    const text = 'Nothing else you made is left. See Keepsake on the Character tab.';
+    this.addLog(`The burnt stick from your first circle is still here. ${text}`);
+    this.celebrate('keepsake', 'The burnt stick is still here', text, true);
   }
 
   /** Tells the player that the apprentice is there, or can do another job. */
@@ -1377,6 +1437,7 @@ export class GameService {
         const known = MATERIALS.filter((id) => this.mastery.level(id) >= SHELF_MASTERY);
         this.add(Object.fromEntries(known.map((id) => [id, SHELF_AMOUNT])));
       }
+      if (this.keepsake.has('satchel')) this.receive(SATCHEL);
     };
   }
 
@@ -1384,6 +1445,7 @@ export class GameService {
   private clear(): void {
     this.loads.update((loads) => loads + 1);
     this.divinity.load(null);
+    this.keepsake.load(null);
     this.prestige.load(null); // before the run, because it decides what that starts with
     this.mastery.load(null);
     this.perks.load(null);
@@ -3265,7 +3327,9 @@ export class GameService {
 
   /** How fast a side task goes. Only the first one gets quicker with the perk. */
   private sideSpeed(place: number): number {
-    const extra = this.divinity.has('shadow') ? EXTRA_HANDS : 0;
+    const extra =
+      (this.divinity.has('shadow') ? EXTRA_HANDS : 0) +
+      (this.keepsake.has('hand') ? HAND_SPEED : 0);
     if (this.prestige.maker() === 'mill') return MILL_SIDE_SPEED + extra;
     return (place === 0 && this.perks.has('sideWork') ? SIDE_WORK_SPEED : SIDE_SPEED) + extra;
   }
@@ -3499,6 +3563,7 @@ export class GameService {
     this.divinity.load(data.divinity, feats);
     this.prestige.settleBoosts();
     this.divinity.drawGifts(this.prestige.seals());
+    this.keepsake.load(data.keepsake, this.keepsakeSteps());
     this.mastery.load(data.mastery);
     this.perks.load(data.perks); // mastery pays for them, so after that
     this.wisps.load(data.wisps);
@@ -3915,7 +3980,7 @@ export class GameService {
     this.unfinished = null;
     this.catchUp.set(null);
     this.tellOfGarden(this.garden.pass(seconds, wasForaging));
-    if (this.eggs.pass(seconds) > 0) {
+    if (this.eggs.pass(seconds * (this.keepsake.has('nest') ? NEST_SPEED : 1)) > 0) {
       this.addLog('An egg is ready to hatch. See Familiars on the Equipment tab.');
       this.celebrate('egg', 'An egg is ready to hatch', 'See Familiars on the Equipment tab.');
     }

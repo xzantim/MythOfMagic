@@ -658,11 +658,12 @@ function xpPerTier(first: number[], seconds: PerTier<number>, extraSeconds = 0):
 /**
  * How much longer everything of a tier takes than the numbers in this file say: tasks, buildings and
  * Magic. It makes the whole game about 30% longer without changing what anything costs or teaches.
- * The first two tiers keep their speed, so that a new player doesn't have to wait.
+ * The first two tiers keep their speed, so that a new player doesn't have to wait. From tier 9 on, it
+ * also makes up for what the keepsake adds after each seal (keepsake.data.ts).
  */
 const PACE: PerTier<number> = [
-  1, 1, 1.06, 1.13, 1.21, 1.3, 1.39, 1.48, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57,
-  1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57, 1.57,
+  1, 1, 1.06, 1.13, 1.21, 1.3, 1.39, 1.48, 1.6, 1.6, 1.65, 1.65, 1.7, 1.7, 1.73, 1.73, 1.73, 1.77,
+  1.77, 1.77, 1.81, 1.81, 1.81, 1.85, 1.85, 1.85, 1.85,
 ];
 /** The seconds that a task of this tier really takes, with one decimal. */
 const paced = (seconds: number, tier: Tier): number =>

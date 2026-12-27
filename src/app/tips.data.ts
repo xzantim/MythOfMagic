@@ -1140,6 +1140,16 @@ const CHARACTER: Guide = {
           ],
           target: () => 'area.book',
         },
+        {
+          id: 'character.keepsake',
+          title: 'A burnt stick',
+          text: () => [
+            'The stick that you drew your first circle with has stayed with you. Tap Keepsake to have a look at it.',
+            'You can make something out of it, and work on it again after each new seal. You keep it when you rewrite.',
+          ],
+          target: () => 'area.keepsake',
+          when: ({ game }) => game.keepsakeSteps() > 0,
+        },
       ],
     },
   ],

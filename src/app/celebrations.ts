@@ -30,6 +30,7 @@ const PICTURES: Record<string, PictureId> = {
   spell: 'words',
   dream: 'thirdEye',
   apprentice: 'learning',
+  keepsake: 'staff1',
   seeds: 'garden1',
   plant: 'garden1',
   egg: 'worldEgg',

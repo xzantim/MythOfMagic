@@ -91,6 +91,6 @@ export const ARTEFACT_NOTES: Record<string, string> = {
   broom:
     'The handle is worn thin in two places where somebody held it. They’re low down and close together. Whoever woke the world was quite small.',
   stick:
-    'You recognise the knot in the wood. This is the stick that you burned on your own stove to draw your first circle. You have no idea how it can have been buried here since before the hill was made.',
+    'You recognise the knot in the wood. This is the stick that you burned on your own stove to draw your first circle. But that one is with you, and this one has been buried here since before the hill was made.',
   book: 'There’s a space for the owner’s name on the inside. Many names have been written there, one on top of another, and the last one is still wet. It’s yours.',
 };

@@ -58,7 +58,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
     'You have, and you don’t know the answer. While you’re both looking at the book, a new line appears on the page: “So the maker learned that what has been unwritten can be written again.” The Unwriter reads it twice. Then it puts the knife away and leaves, and it hasn’t scraped out a single word.',
   ],
   'The second telling': [
-    'To get further, you’ve had to start the Myth again from its first word, and that has taken you back to the beginning as well. The workshop is empty, the lanterns are gone, and you’ve forgotten most of your skills. Only the circles are still there, burned into the floor.',
+    'To get further, you’ve had to start the Myth again from its first word, and that has taken you back to the beginning as well. The workshop is empty, the lanterns are gone, and you’ve forgotten most of your skills. Only the circles are still there, burned into the floor, and next to the stove lies the burnt stick that you drew them with. You can’t explain why it hasn’t gone with everything else.',
     'But some of it has stayed with you. You make yourself a new staff, and your hands find the balance of it at once, because they’ve done this before. You’ll learn everything faster this time.',
     'Nobody else remembers the first telling. Hester comes up the hill and warms her hands at your fire, just as she did the first time. Then she frowns at you. “Have we met?” she asks. You tell her that you have, and that it’s a long story. She sits down to hear it.',
     'There’s one more change. The note in the margin used to say “Not again. Please.” The word “please” has been crossed out, and beside it, in the same handwriting, it now says: “Go on.”',

@@ -138,6 +138,9 @@
           <li>Glyphs, boosts and what’s in your valley</li>
           <li>Folios, footnotes, the Index and studies</li>
           <li>Your Crafting level, but not what you’ve made</li>
+          @if (keepsake.steps() > 0) {
+            <li>{{ keepsake.name() || 'Your keepsake' }}, with its marks</li>
+          }
           <li>Deeds, mastery, wisdom, familiars and Wayfaring</li>
           <li>Your titles, and the bonuses from every guild</li>
           @if (divinity.has('bones')) {

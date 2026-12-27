@@ -19,6 +19,15 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-27',
+    about: 'This version is about what comes after the Waking.',
+    changes: [
+      'If you’ve performed the Waking and started again, there’s more to find: new pages on the Story tab, new events, and something new in the picture of your valley. Some people and some things have more to say as well.',
+      'If you look at your older chapters again, you may find a note in the margin.',
+    ],
+  },
+  {
+    version: '0.18.0',
+    date: '2026-12-27',
     about: 'This version is about the story up to the Waking.',
     changes: [
       'The book, the tutorial and many of the chapters say more clearly why you want to perform the Waking, and why you have to become stronger first.',

@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { CHAPTER_PAINTINGS } from './chapter-paintings.data';
+import { GOD_PAINTINGS } from './god-paintings.data';
 import { PaintingComponent } from './painting';
 
 /**
@@ -16,7 +17,9 @@ import { PaintingComponent } from './painting';
   `,
 })
 export class ChapterPainting {
-  /** The title of the chapter, without its number. */
+  /** The title of the chapter, without its number, or the seat of the god who wrote the page. */
   readonly of = input.required<string>();
-  protected readonly painting = computed(() => CHAPTER_PAINTINGS[this.of()]?.());
+  protected readonly painting = computed(() =>
+    (CHAPTER_PAINTINGS[this.of()] ?? GOD_PAINTINGS[this.of()])?.(),
+  );
 }

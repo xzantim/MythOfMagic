@@ -312,12 +312,13 @@ describe('Links between the systems', () => {
     expect(game.pushed()).toBeNull();
   });
 
-  it('should have something to happen for every familiar and every ruin', () => {
+  it('should have something to happen for every familiar and every ruin', async () => {
     expect(COMPANION_MOMENTS.map((each) => each.familiar)).toEqual(FAMILIARS.map(({ id }) => id));
     expect(RUIN_MOMENTS.map((each) => each.ruin)).toEqual(RUINS.map(({ id }) => id));
     const ids = [...MOMENTS, ...COMPANION_MOMENTS, ...RUIN_MOMENTS].map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
     const moments = TestBed.inject(MomentService);
+    await moments.fetchNear();
     vi.spyOn(Math, 'random').mockReturnValue(0); // always lucky
     for (const moment of [...COMPANION_MOMENTS, ...RUIN_MOMENTS]) {
       for (const [index, choice] of moment.choices.entries()) {
@@ -329,8 +330,9 @@ describe('Links between the systems', () => {
     }
   });
 
-  it('should let things happen with the companion and at the last ruin', () => {
+  it('should let things happen with the companion and at the last ruin', async () => {
     const moments = TestBed.inject(MomentService);
+    await moments.fetchNear();
     vi.spyOn(Math, 'random').mockReturnValue(0);
     moments.load({ secondsToNext: 1 });
     moments.pass(2, 'mining');

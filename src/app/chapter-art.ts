@@ -1,4 +1,6 @@
 import { Component, computed, input } from '@angular/core';
+import type { SeatId } from './divinity.data';
+import { SEAT_DRAWINGS } from './lodge-drawings.data';
 import { dot } from './night-scene';
 import { Drawing, PictureComponent } from './picture';
 import { Part, PictureId } from './pictures.data';
@@ -267,7 +269,9 @@ function quill(tint: string): Drawing {
   template: `<app-picture class="round" [of]="picture()" />`,
 })
 export class ChapterArt {
-  /** The title of the chapter, without its number. */
+  /** The title of the chapter, without its number, or the seat of the god who wrote the page. */
   readonly of = input.required<string>();
-  protected readonly picture = computed(() => CHAPTER_ART[this.of()] ?? 'leads');
+  protected readonly picture = computed(
+    () => CHAPTER_ART[this.of()] ?? SEAT_DRAWINGS[this.of() as SeatId] ?? 'leads',
+  );
 }

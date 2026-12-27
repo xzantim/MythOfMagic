@@ -1,4 +1,5 @@
 import type { RuinId } from './archaeology.data';
+import type { SeatId } from './divinity.data';
 import type { FamiliarId } from './familiars.data';
 import { SkillId } from './game.data';
 
@@ -26,6 +27,8 @@ export interface Moment {
   familiar?: FamiliarId;
   /** Only happens to a player who dug here last. */
   ruin?: RuinId;
+  /** Only happens once all of these gods are in the lodge. */
+  gods?: SeatId[];
   title: string;
   text: string;
   choices: [MomentChoice, MomentChoice];

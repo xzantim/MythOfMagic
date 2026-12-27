@@ -228,3 +228,7 @@ export const FAMILIARS: Familiar[] = [
     ],
   },
 ];
+
+/** The familiar's name in the middle of a sentence, such as "the bat". */
+export const familiarInText = (id: FamiliarId): string =>
+  `the ${FAMILIARS.find((each) => each.id === id)!.name.toLowerCase()}`;

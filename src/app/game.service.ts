@@ -53,6 +53,7 @@ import {
   FamiliarId,
   MAX_FAMILIAR_LEVEL,
   SECOND_TRAIT_LEVEL,
+  familiarInText,
 } from './familiars.data';
 import {
   FOURTH_RUNES,
@@ -222,7 +223,6 @@ import { CROSSES, Plant, SEEDS, SEED_LEVEL, plantText } from './garden.data';
 import { MomentumData, MomentumService } from './momentum.service';
 import { MOMENT_LUCK, MOMENT_SECONDS, Moment, MomentChoice, MomentReward } from './moments.data';
 import { MomentData, MomentService } from './moment.service';
-import { familiarInText } from './near-moments.data';
 import { TitleData, TitleService } from './title.service';
 import { TitleState, VISIT_TITLES } from './titles.data';
 import { BookState } from './book.data';

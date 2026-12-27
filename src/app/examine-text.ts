@@ -1,4 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { DivinityService } from './divinity.service';
 import { EXAMINE_NOTES } from './examine.data';
 import { BONUS_NAMES, FAMILIES, FamilyId, TIERS, Tier, WORDS, runeId } from './game.data';
 import { GameService } from './game.service';
@@ -14,6 +15,7 @@ import {
 } from './potions.data';
 import { PotionService } from './potion.service';
 import { PrestigeService } from './prestige.service';
+import { godNote } from './god-texts.data';
 import { formatTime } from './time.pipe';
 import { useOf } from './uses.data';
 
@@ -33,6 +35,9 @@ const percent = (share: number): string => `${Math.round(share * 1_000) / 10}%`;
   template: `
     @if (text(); as text) {
       <p>{{ text }}</p>
+    }
+    @if (saying(); as saying) {
+      <p class="saying">{{ saying }}</p>
     }
     @if (use(); as use) {
       <p class="use"><strong>What it’s for:</strong> {{ use }}</p>
@@ -56,6 +61,9 @@ const percent = (share: number): string => `${Math.round(share * 1_000) / 10}%`;
       font-size: 1.125rem;
       line-height: 1.5;
     }
+    .saying {
+      margin-top: 0.75rem;
+    }
     .use {
       margin-top: 0.75rem;
       font-family: inherit;
@@ -73,9 +81,12 @@ const percent = (share: number): string => `${Math.round(share * 1_000) / 10}%`;
 export class ExamineText {
   readonly of = input.required<string>();
   private readonly game = inject(GameService);
+  private readonly divinity = inject(DivinityService);
   private readonly potions = inject(PotionService);
   private readonly prestige = inject(PrestigeService);
   protected readonly text = computed(() => EXAMINE_NOTES[this.of()]);
+  /** What people say about it because of one of the gods, if there is anything. */
+  protected readonly saying = computed(() => godNote(this.of(), this.divinity));
   protected readonly use = computed(() => useOf(this.of()));
   /** The exact numbers, for a potion or a rune. */
   protected readonly details = computed(() => {

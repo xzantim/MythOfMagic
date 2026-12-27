@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { DivinityService } from './divinity.service';
 import { InterludeService } from './interlude.service';
 import { CHAPTERS, Goal } from './story.data';
 import { TotalsService } from './totals.service';
@@ -23,6 +24,7 @@ export class StoryService {
   private readonly totals = inject(TotalsService).totals;
   private readonly waking = inject(WakingService);
   private readonly interludes = inject(InterludeService);
+  private readonly divinity = inject(DivinityService);
 
   /** Everything that a chapter's goal can ask for. */
   private readonly counts = computed<Record<Goal['total'], number>>(() => ({
@@ -79,11 +81,14 @@ export class StoryService {
 
   /** How many finished chapters the player has seen on the Story tab. This is saved. */
   readonly read = signal(0);
-  readonly hasNew = computed(() => this.finished() > this.read() || this.interludes.hasNew());
+  readonly hasNew = computed(
+    () => this.finished() > this.read() || this.interludes.hasNew() || this.divinity.hasNewPage(),
+  );
 
   /** The player has the story open in front of them. */
   markRead(): void {
     this.read.set(this.finished());
     this.interludes.markRead();
+    this.divinity.pagesRead.set(this.divinity.joined().length);
   }
 }

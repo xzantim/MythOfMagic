@@ -415,7 +415,7 @@ const chair = (): Strokes => [
 ];
 
 /** What each god has brought with them, in its own place in the room. */
-const PLACES: Record<SeatId, () => Strokes> = {
+export const PLACES: Record<SeatId, () => Strokes> = {
   // Knitting that nobody has taught them.
   breath: () =>
     put(

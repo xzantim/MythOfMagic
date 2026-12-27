@@ -1,10 +1,21 @@
 import { Component, computed, inject } from '@angular/core';
 import { BuildingLineId, Tier } from './game.data';
+import { DivinityService } from './divinity.service';
 import { GameService } from './game.service';
 import { NightScene, Scene, dot } from './night-scene';
 import { pictureOf } from './pictures.data';
 import { DECORATIONS, DecorationId } from './valley.data';
-import { GROUND, MEADOW, Place, RIVER, VALLEY_DRAWINGS } from './valley-drawings';
+import {
+  FRONT,
+  FRONT_RIVER,
+  FRONT_ROW,
+  GROUND,
+  MEADOW,
+  Place,
+  RIVER,
+  VALLEY_DRAWINGS,
+  shrine,
+} from './valley-drawings';
 import { ValleyService } from './valley.service';
 
 /** The colour of a building's own material at night. The higher the share, the more light is on it. */
@@ -131,6 +142,7 @@ const PAINTED: DecorationId[] = [
 export class ValleyView {
   private readonly game = inject(GameService);
   private readonly valley = inject(ValleyService);
+  private readonly divinity = inject(DivinityService);
   /** What the player has put there, in the order that it is painted in. */
   private readonly decorations = computed(() => {
     const shown = this.valley.shown();
@@ -166,17 +178,27 @@ export class ValleyView {
     const shown = this.valley.shown();
     const hasRiver = shown.includes('bridge') || shown.includes('mill');
     const meadow = this.strokesIn('meadow');
+    const gods = this.divinity.joined();
     return {
       body: '',
       tints: [
         ...this.strokesIn('behind'),
         ...tints,
-        ...(meadow.length ? [...GROUND, ...(hasRiver ? RIVER : []), ...meadow] : []),
+        ...(meadow.length || gods.length
+          ? [
+              ...GROUND,
+              ...(gods.length ? FRONT_ROW : []),
+              ...(hasRiver ? RIVER : []),
+              ...(hasRiver && gods.length ? [FRONT_RIVER] : []),
+              ...meadow,
+            ]
+          : []),
+        ...gods.flatMap(shrine),
       ],
       light: this.decorations()
         .map(({ light }) => light ?? '')
         .join(''),
-      front: meadow.length ? MEADOW : 0,
+      front: gods.length ? FRONT : meadow.length ? MEADOW : 0,
     };
   });
 

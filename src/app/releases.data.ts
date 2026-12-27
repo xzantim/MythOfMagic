@@ -19,6 +19,16 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-27',
+    about: 'This version gives you more to do with your keepsake after the Waking.',
+    changes: [
+      'Your keepsake gets stronger when you perform the Waking, and has room for one more mark.',
+      'If you’ve started again after the Waking, there’s something new to add to it, once in each book. You can also choose all its marks again. You’ll find both under Keepsake on the Character tab.',
+      'Some of what makes your later books faster comes from your keepsake now. They take as long as before, and you have everything for the books that you’ve finished already.',
+    ],
+  },
+  {
+    version: '0.21.0',
+    date: '2026-12-27',
     about: 'This version is about something you keep.',
     changes: [
       'One thing you’ve made stays with you now when you rewrite the myth. You can work on it once more after each seal, and it gets stronger every time. Look for Keepsake on the Character tab after your first rewrite.',

@@ -112,6 +112,8 @@ export class WaitingService {
     const { game, keepsake } = this;
     if (keepsake.steps() > 0 && !keepsake.form()) return 'You can choose a form for your keepsake';
     if (keepsake.offer().length > 0) return 'Your keepsake has room for a mark';
+    const sign = game.signCost();
+    if (sign && game.canAfford(sign)) return 'You can put a new sign on your keepsake';
     const cost = game.keepsakeCost();
     if (!cost || !game.canAfford(cost)) return null;
     return keepsake.steps() === 0

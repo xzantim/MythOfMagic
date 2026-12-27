@@ -426,8 +426,9 @@ export class PrestigeService {
   private readonly keepsakeEffects = computed<{ name: string; effects: Partial<Effects> }[]>(() => {
     if (this.keepsake.steps() === 0) return [];
     const name = this.keepsake.name() || 'Your keepsake';
-    const trips = this.keepsake.has('compass') ? { trips: COMPASS_SPEED } : {};
-    return [{ name, effects: { ...this.keepsake.effects(), ...trips } }];
+    const effects = this.keepsake.effects();
+    const trips = (effects.trips ?? 1) * (this.keepsake.has('compass') ? COMPASS_SPEED : 1);
+    return [{ name, effects: { ...effects, trips } }];
   });
 
   /** The familiars on a trip, as one text. Like activeRituals, it stays the same while they walk. */

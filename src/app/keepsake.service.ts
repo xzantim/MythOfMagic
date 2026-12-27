@@ -1,4 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { SEAT_IDS, SeatId } from './divinity.data';
 import type { Tier } from './game.data';
 import {
   FORM_IDS,
@@ -22,7 +23,19 @@ export interface KeepsakeData {
   metal: Tier;
   marks: MarkId[];
   canReshape: boolean;
+  /** The gods whose sign is on it, the oldest first. */
+  signs: SeatId[];
+  /** Whether the player can choose all the marks again in this book. */
+  canRemark: boolean;
 }
+
+/** What the player has earned for it, for saves that say nothing about it. */
+interface Earned {
+  steps: number;
+  isAwake: boolean;
+  signs: SeatId[];
+}
+const NOTHING: Earned = { steps: 0, isAwake: false, signs: [] };
 
 export const LONGEST_KEEPSAKE_NAME = 24;
 
@@ -44,17 +57,27 @@ export class KeepsakeService {
   readonly marks = signal<MarkId[]>([]);
   /** Whether they can still give it another form in this telling. */
   readonly canReshape = signal(true);
+  /** Whether it has woken up, which happens in the player's first Waking. */
+  readonly isAwake = signal(false);
+  readonly signs = signal<SeatId[]>([]);
+  readonly canRemark = signal(false);
 
   readonly isFinished = computed(() => this.steps() >= MOST_STEPS);
   /** The best tier of wood and metal that they can choose for it. */
   readonly bestLook = computed(() => bestLook(this.steps()));
+  /** How many steps its strength and its marks count for. The Waking is one more. */
+  readonly power = computed(() =>
+    this.steps() > 0 && this.isAwake() ? this.steps() + 1 : this.steps(),
+  );
   /** The marks to choose from now. Empty while every step has its mark. */
   readonly offer = computed<MarkId[]>(() =>
-    this.marks().length < this.steps()
+    this.marks().length < this.power()
       ? MARK_IDS.filter((id) => !this.has(id)).slice(0, MARKS_TO_CHOOSE)
       : [],
   );
-  readonly effects = computed<Partial<Effects>>(() => keepsakeEffects(this.steps(), this.form()));
+  readonly effects = computed<Partial<Effects>>(() =>
+    keepsakeEffects(this.power(), this.form(), this.signs()),
+  );
 
   has(id: MarkId): boolean {
     return this.marks().includes(id);
@@ -94,8 +117,25 @@ export class KeepsakeService {
     return true;
   }
 
+  /** Puts the sign of a god on it, which stays there. */
+  addSign(seat: SeatId): void {
+    if (!this.signs().includes(seat)) this.signs.update((signs) => [...signs, seat]);
+  }
+
+  /** Takes all the marks off, so that the player can choose them again. That works once in each book. */
+  clearMarks(): boolean {
+    if (!this.canRemark() || this.marks().length === 0) return false;
+    this.marks.set([]);
+    this.canRemark.set(false);
+    return true;
+  }
+
   startTelling(): void {
     this.canReshape.set(true);
+  }
+
+  startBook(): void {
+    this.canRemark.set(true);
   }
 
   save(): KeepsakeData {
@@ -107,15 +147,26 @@ export class KeepsakeService {
       metal: this.metal(),
       marks: this.marks(),
       canReshape: this.canReshape(),
+      signs: this.signs(),
+      canRemark: this.canRemark(),
     };
   }
 
   /**
    * Reads a save. One from before there was a keepsake gets the steps of the seals that are open there,
-   * and the player only has to choose the form and the marks.
+   * and the player only has to choose the form and the marks. One from before there were signs gets
+   * those of all its gods.
    */
-  load(saved: Partial<KeepsakeData> | null | undefined, earned = 0): void {
-    const steps = saved ? saved.steps : earned;
+  load(saved: Partial<KeepsakeData> | null | undefined, earned: Earned = NOTHING): void {
+    const steps = saved ? saved.steps : earned.steps;
+    this.isAwake.set(earned.isAwake);
+    const signs: unknown[] = Array.isArray(saved?.signs) ? saved.signs : earned.signs;
+    this.signs.set(
+      [...new Set(signs)].filter((id): id is SeatId =>
+        (SEAT_IDS as readonly unknown[]).includes(id),
+      ),
+    );
+    this.canRemark.set(saved?.canRemark === true);
     this.steps.set(whole(steps, 0, MOST_STEPS));
     this.name.set(
       typeof saved?.name === 'string' ? saved.name.slice(0, LONGEST_KEEPSAKE_NAME) : '',
@@ -128,7 +179,7 @@ export class KeepsakeService {
     this.marks.set(
       [...new Set(marks)]
         .filter((id): id is MarkId => (MARK_IDS as readonly unknown[]).includes(id))
-        .slice(0, this.steps()),
+        .slice(0, this.power()),
     );
     this.canReshape.set(saved?.canReshape !== false);
   }

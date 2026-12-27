@@ -1,3 +1,4 @@
+import { SEAT_COLOURS } from './seat-colours.data';
 import type { BookProgress, SeatId } from './divinity.data';
 import { dot, dots } from './night-scene';
 import type { Drawing } from './picture';
@@ -122,19 +123,19 @@ const medal = (tint: string, ...symbol: Drawing['parts']): Drawing => ({
 /** The emblem of each seat in the lodge. */
 export const SEAT_DRAWINGS: Record<SeatId, Drawing> = {
   // A breath of wind.
-  breath: medal('#8fd0d8', [
+  breath: medal(SEAT_COLOURS.breath, [
     'tint line',
     'M10 20h17a4.500 4.500 0 1 0-4.500-4.500M9 26h24a4.500 4.500 0 1 1-4.500 4.500M13 32h9a3.500 3.500 0 1 1-3.500 3.500',
   ]),
   // Somebody, and the shadow that walks off without them.
   shadow: medal(
-    '#9a8fd8',
+    SEAT_COLOURS.shadow,
     ['tint', `${dot(31, 18, 4.2)}M24 36c0-8 2.500-12 7-12s7 4 7 12z`],
     ['light', `${dot(19, 16, 4.6)}M11 36c0-9 3-14 8-14s8 5 8 14z`],
   ),
   // An open book with a word in it.
   names: medal(
-    '#d9605a',
+    SEAT_COLOURS.names,
     ['tint', 'M9 15c6-2 11-1.500 15 1 4-2.500 9-3 15-1v19c-6-2-11-1.500-15 1-4-2.500-9-3-15-1z'],
     [
       'paper',
@@ -144,7 +145,7 @@ export const SEAT_DRAWINGS: Record<SeatId, Drawing> = {
   ),
   // The fire in the stove.
   hearth: medal(
-    '#f08a4a',
+    SEAT_COLOURS.hearth,
     [
       'tint',
       'M24 8c9 8 12 13 10.500 20C33 34 29 37 24 37s-9-3-10.500-9c-1-5 1-8 4-11 .7 3 2 4 3.500 4 2-4 3-8 3-13z',
@@ -153,20 +154,20 @@ export const SEAT_DRAWINGS: Record<SeatId, Drawing> = {
   ),
   // Sun and rain at once.
   weather: medal(
-    '#7fb4ec',
+    SEAT_COLOURS.weather,
     ['gold', dot(31, 17, 6)],
     ['tint', 'M14 28a5.500 5.500 0 0 1 1-11 8 8 0 0 1 15 1.500 4.800 4.800 0 0 1 1 9.500z'],
     ['light line', 'M16 32l-2 4M23 32l-2 5M30 32l-2 4'],
   ),
   // Stones that stand on each other.
   bones: medal(
-    '#c9bfa8',
+    SEAT_COLOURS.bones,
     ['tint', 'M10 37l1-6h26l1 6zM13 17l1-5h20l1 5z'],
     ['light', 'M14 31V17h5v14zM29 31V17h5v14z'],
   ),
   // A door that stands open, with light behind it.
   doors: medal(
-    '#6fae7a',
+    SEAT_COLOURS.doors,
     ['wood', 'M14 37V18a10 10 0 0 1 20 0v19z'],
     ['light', 'M17 37V18a7 7 0 0 1 14 0v19z'],
     ['tint', 'M17 37V18c0-3 1.500-5 3.500-6L27 16v24z'],
@@ -174,7 +175,7 @@ export const SEAT_DRAWINGS: Record<SeatId, Drawing> = {
   ),
   // The moon, with two stars.
   sleep: medal(
-    '#a9b4f0',
+    SEAT_COLOURS.sleep,
     ['tint', 'M29 10a14.500 14.500 0 1 0 8 21A13 13 0 0 1 29 10z'],
     [
       'gold',
@@ -183,7 +184,7 @@ export const SEAT_DRAWINGS: Record<SeatId, Drawing> = {
   ),
   // A candle in a window, for somebody who needs it.
   name: medal(
-    '#f4bd58',
+    SEAT_COLOURS.name,
     ['paper', 'M20 24h8v12h-8z'],
     [
       'tint',

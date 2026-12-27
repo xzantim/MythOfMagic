@@ -1,6 +1,7 @@
 import { Component, computed, inject, model } from '@angular/core';
 import { SeatId } from './divinity.data';
 import { DivinityService, LONGEST_GOD } from './divinity.service';
+import { signOf } from './keepsake-signs.data';
 import { SEAT_DRAWINGS } from './lodge-drawings.data';
 import { SEATS, godName, seatOf } from './pantheon.data';
 import { PictureComponent } from './picture';
@@ -64,6 +65,10 @@ import { PictureComponent } from './picture';
           <span class="gives">
             <span class="caption">Permanently</span>
             <span>{{ each.gives }}</span>
+            @if (!divinity.has(each.id)) {
+              <span class="caption">With their sign on your keepsake</span>
+              <span>{{ signOf(each.id).gives }}</span>
+            }
           </span>
         </button>
       }
@@ -84,11 +89,12 @@ import { PictureComponent } from './picture';
   `,
 })
 export class SeatChoice {
-  private readonly divinity = inject(DivinityService);
+  protected readonly divinity = inject(DivinityService);
   readonly seat = model.required<SeatId | null>();
   readonly name = model.required<string>();
   protected readonly longest = LONGEST_GOD;
   protected readonly drawings = SEAT_DRAWINGS;
+  protected readonly signOf = signOf;
   protected readonly seats = computed(() => SEATS.filter(({ id }) => this.divinity.canTake(id)));
   /** A god who is there already keeps their name. */
   protected readonly asksName = computed(() => {

@@ -98,8 +98,11 @@ export const GOD_OF: Record<SeatId, string> = {
 export const STRENGTH_NEEDED = 585;
 /** From this many gods on, the player can read what the tenth circle needs. */
 export const GODS_TO_READ = 3;
-/** What each god multiplies the speed of a book by. */
-export const BOOST_PER_GOD = 1.3;
+/**
+ * What each god multiplies the speed of a book by. Their sign on the keepsake adds the rest
+ * (keepsake.data.ts), so that a god with a sign makes a book about 1.3 times as fast.
+ */
+export const BOOST_PER_GOD = 1.23;
 
 /** How many times as many folios and footnotes a rewrite gives with the god of Names. */
 export const MARKED_PAGES = 2;

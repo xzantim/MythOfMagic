@@ -14,7 +14,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   ),
   // Moonpetals
   notes(
-    'Pale flowers that open in the moonlight and close by day. People plant them along the path, so they can find their way home at night.',
+    'Pale flowers that open in the moonlight and close by day. People say that the first seeds came from Moonwell Pass, in the pocket of somebody who never found the way back there.',
     'Blue berries that only ripen where dew has lain on them all night. If you eat one before bed, you’ll remember your dreams.',
     'A soft white cloth that shines faintly in the dark. It’s often used for wedding dresses.',
     'A silvery essence that gets brighter when the moon is up.',

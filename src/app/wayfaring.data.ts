@@ -15,7 +15,8 @@ export type PlaceId =
   | 'well'
   | 'scriptorium'
   | 'library'
-  | 'garden';
+  | 'garden'
+  | 'moonwell';
 
 /** What a familiar looks for in a place. */
 export type Goal =
@@ -23,6 +24,8 @@ export type Goal =
   | { kind: 'rares' }
   | { kind: 'candles' }
   | { kind: 'mana' }
+  /** Half plants, half mana. */
+  | { kind: 'herbsAndMana' }
   | { kind: 'footnotes' };
 
 /** Somewhere that a familiar can go. */
@@ -164,7 +167,7 @@ export const PLACES: Place[] = [
     level: 12,
     likedBy: ['cat', 'squirrel'],
     notes: [
-      'Four roads meet here, but there are five arms on the signpost. The pedlar says that the fifth road is only there on some days.',
+      'Four roads meet here, but there are five arms on the signpost. The pedlar says that the fifth one points to Moonwell Pass, and that the road is only there on some nights.',
       'The pedlar offered to buy me for a bag of amber. I said no.',
       'I swapped a button for three gems. The pedlar looked so pleased that I’m worried about that button now.',
     ],
@@ -275,6 +278,22 @@ export const PLACES: Place[] = [
       'There’s a label beside every plant, with its name and what it’s good for. One of them only says “Don’t touch”.',
       'The gardener has taught her moonpetals to open by day. It took her thirty years.',
       'Something with a very long name stung me. I’ve written it down for you, in case the swelling doesn’t go away.',
+    ],
+  },
+  {
+    id: 'moonwell',
+    name: 'Moonwell Pass',
+    brings: 'Plants and mana',
+    goal: { kind: 'herbsAndMana' },
+    level: 56,
+    likedBy: ['moth', 'toad'],
+    notes: [
+      'So it’s real. There’s snow on both sides, and a well in the middle with the moon in it. I looked up to compare, and there wasn’t a moon in the sky.',
+      'I counted three hundred kinds of herbs round the well before it got dark. Eleven of them glow, so I went on counting.',
+      'Moonbells grow here with sunflowers all round them. In between there’s a flower that opens a new bell every hour. You could try that in your garden.',
+      'Somebody has cut four runes into the edge of the well: plant, metal, plant, plant. When I read them out, all your potions at home lasted longer.',
+      'Each herb has a flat stone next to it with the name of a valley on it. I know the names of our nine, and none of them is here.',
+      'If you put your ear to the water, you can hear somebody breathing, very slowly and a long way down. I said good night to them.',
     ],
   },
 ];

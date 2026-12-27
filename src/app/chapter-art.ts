@@ -182,6 +182,14 @@ export const CHAPTER_ART: Record<string, PictureId | Drawing> = {
     ['light', 'M4 25h40v3.5H4z'],
   ),
   'Nine lamps': 'candleCrown',
+  'Moonwell Pass': drawing(
+    '#7f9ad0',
+    ['tint', 'M1 34L13 8l8 12 3-4 3 4 8-12 12 26z'],
+    ['paper', 'M13 8l5 8-3 2-2-2-2 3-2-3zM35 8l5 9-3 1-2-2-2 3-3-3z'],
+    ['wood', 'M11 32h26v5H11zM13 37h22v8H13z'],
+    ['dark', 'M27 37h8v8h-8z'],
+    ['light', 'M15 32a9 4 0 0 1 18 0z' + dot(24, 22, 2) + dot(20, 14, 1.2) + dot(28, 11, 1.2)],
+  ),
   'A night of yours': 'paperMoon',
   'Whose dream it is': 'sleepingGiant',
   Practice: drawing(

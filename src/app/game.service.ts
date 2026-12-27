@@ -2006,6 +2006,12 @@ export class GameService {
   private findsOf({ goal }: Pick<Place, 'goal'>, hours: number): Amounts {
     const seconds = hours * 3_600;
     if (goal.kind === 'candles' || goal.kind === 'footnotes') return {};
+    if (goal.kind === 'herbsAndMana') {
+      return {
+        ...this.findsOf({ goal: { kind: 'mana' } }, hours / 2),
+        ...this.findsOf({ goal: { kind: 'materials', family: 'plants' } }, hours / 2),
+      };
+    }
     if (goal.kind === 'mana') return { mana: Math.ceil(this.rate('mana') * seconds * MANA_SHARE) };
 
     // The best four tasks of a family, or for the market the best one of each family.

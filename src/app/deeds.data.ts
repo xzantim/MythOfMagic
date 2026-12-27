@@ -428,7 +428,7 @@ export const DEEDS: Deed[] = [
   {
     id: 'notes42',
     name: 'Everything the road said',
-    description: 'Collect all 42 notes from the road',
+    description: 'Collect 42 notes from the road',
     folios: 2,
     goal: 42,
     have: ({ notes }) => notes,

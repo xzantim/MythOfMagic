@@ -215,7 +215,7 @@ export const STANDINGS: string[] = [
   'As heavy as a hill',
   'Someone who can be in three places',
   'Someone who never sleeps',
-  'Almost more than a person',
+  'Someone people lower their voices for',
 ];
 export const AWAKE_STANDING = 'Awake, and holding up the world';
 
@@ -302,7 +302,11 @@ export const OMENS: Omen[] = [
   },
   {
     level: 178,
-    text: 'A stranger in the next valley prayed for rain. You’d sent it before you had time to think about it.',
+    text: 'A farmer in the next valley was hoping for rain. It started before you’d finished thinking about it.',
+  },
+  {
+    level: 180,
+    text: 'You laid the table for supper without thinking about it. When you looked, you’d put out nine plates.',
   },
   {
     level: 183,
@@ -310,7 +314,7 @@ export const OMENS: Omen[] = [
   },
   {
     level: 187,
-    text: 'You can feel the weight of the whole world now, and you can feel that whoever is holding it is close to letting go.',
+    text: 'All the lamps in your house went dim at the same moment tonight. You held out your hand, and they got bright again.',
   },
   {
     level: 194,

@@ -19,6 +19,17 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-27',
+    about: 'This version is about the story up to the Waking.',
+    changes: [
+      'The book, the tutorial and many of the chapters say more clearly why you want to perform the Waking, and why you have to become stronger first.',
+      'People have started to talk about Moonwell Pass, where every herb in the world is said to grow. There’s a new scene about it, for players who have drawn seven circles.',
+      'Your familiars can go on trips to one more place, from Wayfaring level 56. There are six new notes to bring home.',
+      'You can read all your older chapters again on the Story tab, with their new words.',
+    ],
+  },
+  {
+    version: '0.17.0',
+    date: '2026-12-27',
     about: 'This version is about the very end of the story.',
     changes: [
       'The story can end in four ways now, and what you’ve done decides which one you get. If you’ve seen the last ending already, that still counts.',

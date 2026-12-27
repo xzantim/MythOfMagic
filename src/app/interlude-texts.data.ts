@@ -32,4 +32,11 @@ export const INTERLUDE_TEXTS: Record<InterludeId, string[]> = {
     'So you write it a third time. Beside the notebook you put a cup of tea and two biscuits. Whoever it is, you’d rather talk to them than fight them.',
     'In the morning the tea is gone, and the cup has been washed up. This time your line is still there. Under it is an answer, in small, neat handwriting: “They all failed.”',
   ],
+  moonwell: [
+    'You’ve known the stories about Moonwell Pass all your life, and you never thought that it was a real place. But since the Circle of Doors, you can leave a room by ways that nobody else can see. One evening you take one that smells of snow and thyme, and you come out on a mountain pass between two white peaks.',
+    'There’s a round well in the middle, with a low stone wall. The sky is cloudy, but the moon is shining at the bottom of the water. A warm mist comes up from it. When you put your hand in, you can feel what it is. It’s pure mana, and it’s rising from somewhere far below the valleys. You’ve seen this well before. It’s the one next to the candle, in the drawing of the Moonwell ritual.',
+    'Herbs grow all round the well, hundreds of kinds, and the snow doesn’t harm them. You ask for their names. You know some of them from your own hills, and some from dry crumbs in the ruins. But most of them come from valleys that aren’t in any of the eight tellings. The pass is so high that the earth has never covered it.',
+    '“Which valley are you from?” you ask a small grey sage. “It’s gone,” it says. “It was a long way under the ones that you know. Everybody there fell asleep, and nobody came to wake them. After a very long time they stopped breathing.”',
+    'You look at all the hundreds of herbs, and you understand that each of them is the last thing left of a whole valley. The people in your eight are still breathing, and so is Wilf. The sage lets you take one leaf. You put it between the pages of your book, go home, and start work before it’s light.',
+  ],
 };

@@ -257,7 +257,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
         'Things to bring: chalk, a broom, sandwiches.',
         'What it’s for:',
       ],
-      note: 'The rest has been torn off. You and Crewe go through the whole layer twice, and you don’t find it. “Five practice circles,” says Crewe. “Nobody needs to draw a circle five times to get it right. They were practising for something else, something that comes after the Waking.”',
+      note: 'The rest has been torn off. You and Crewe go through the whole layer twice, and you don’t find it. “Five practice circles,” says Crewe. “Nobody needs to draw a circle five times to get it right. They were practising for something else, something that takes much longer.”',
     },
     {
       title: 'Under Professor Crewe’s chair',
@@ -281,7 +281,7 @@ export const ALL_GUILDS_STORY: Story = {
     'Stay awake. It helps if somebody sits with you.',
     'Light the next one while you’re still burning, and then you can go out.',
   ],
-  note: 'All five guild leaders have come to supper, and each has brought the words from their own circle. Crewe copies them out on the tablecloth, one under the other. “That’s not how you do the Waking,” says Osric. “It’s what you do afterwards.” Then Marge understands it. “Whoever woke the world has been looking after it ever since,” she says, “and they’re getting tired.” Nobody says anything for a while. They all look at you.',
+  note: 'All five guild leaders have come to supper, and each has brought the words from their own circle. Crewe copies them out on the tablecloth, one under the other. “That’s not how you do the Waking,” says Osric. “It’s how you look after something.” Then Marge understands it. “Whoever woke the world has been looking after it ever since,” she says, “and they’re getting tired.” Nobody says anything for a while. Then Marge gets up and lays one more place at the table.',
 };
 
 /**
@@ -305,9 +305,9 @@ export const GUILD_ANSWERS: Record<GuildId, Record<string, string>> = {
     teasel:
       '“The weavers never said a bad word about her,” says Osric. “She went out into the yard every morning and apologised to the sky, and it never answered. I’ve thought about that a lot. If I’d made a mistake like that, I’d want somebody to come and stand next to me.” It starts to rain, and he goes to put the bowl out.',
     floorboards:
-      '“I heard about it,” says Osric. “You’ve gone through two floorboards and a flagstone.” It’s true. You carry part of the world’s weight now, and your floor wasn’t made for it. He gives you a square of oak to put under your chair. “How much more are you going to take on?” he says. You tell him, and he goes and fetches three more squares.',
+      '“I heard about it,” says Osric. “You’ve gone through two floorboards and a flagstone.” It’s true. You’re as heavy as a hill now, and your floor wasn’t made for that. He gives you a square of oak to put under your chair. “How many more circles are there?” he says. You tell him, and he goes and fetches three more squares.',
     keeper:
-      '“One person,” says Osric, “has been holding up the whole world.” He has to sit down on a bucket. Then he shows you how builders swap a support, with a plank and two apprentices. “The new one gets their shoulder under it before the old one lets go. For a moment you’re both holding it. Then you count to three, out loud. Take your time over it, and nothing will fall.”',
+      '“One person,” says Osric, “has been holding up the whole world.” He has to sit down on a bucket. Then he shows you how builders help a wall that’s leaning over, with a plank and two apprentices. “You get your shoulder under it, and you don’t push. You hold it where it is until it has settled. Take your time over it, and nothing will fall.”',
     awake:
       'Osric puts a marble down in the middle of the bridge, and it stays there. “It’s level!” he shouts up at the sky, because he knows that you can hear him. “The river used to go up and down all night, and now it’s still!” He has started on his own roof at last. You keep the rain off until he’s finished.',
   },

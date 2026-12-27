@@ -2205,6 +2205,111 @@ export const CHAPTER_PAINTINGS: Record<string, () => Painting> = {
       grass(0, 320, 160, 8, '#0c1219', 4),
     ]),
 
+  'Moonwell Pass': () =>
+    paint(
+      [
+        sky('#0c1838', '#5a6ea8'),
+        stars(18, 12, 60),
+        glow('#c4dcff', 176, 70, 150, 0.6, 90),
+        // Clouds, because the moon isn't up there.
+        cloud(60, 24, 1.3, '#8a9cc8', 0.5),
+        cloud(170, 14, 1.5, '#8a9cc8', 0.4),
+        cloud(276, 26, 1.1, '#8a9cc8', 0.5),
+        // The two white peaks.
+        fade('#7486b4', '#33426e', 'M-20 134L24 74 40 82 84 24 112 62 122 56 158 134z'),
+        fade('#6c7eac', '#2f3d68', 'M190 134L222 72 232 78 262 18 292 66 304 60 344 134z'),
+        fill(
+          '#1d2950',
+          'M84 24L112 62 122 56 158 134H116L96 84zM262 18L292 66 304 60 344 134H300L272 80z',
+          0.4,
+        ),
+        fade(
+          '#ffffff',
+          '#b9c9ea',
+          'M84 24L112 62 104 66 98 58 92 72 84 56 74 68 68 58 56 64zM262 18L292 66 282 68 274 56 268 74 258 58 250 66 244 56z',
+        ),
+        fill(
+          '#6f86bc',
+          'M84 24L112 62 104 66 98 58 92 72zM262 18L292 66 282 68 274 56 268 74z',
+          0.35,
+        ),
+        fade(
+          '#e6eefc',
+          '#8fa3cc',
+          'M24 74L40 82 34 90 26 86 18 92 12 90zM222 72L232 78 226 88 220 84 214 88z',
+          0.9,
+        ),
+        mist(118, '#cfe0ff', 0.4),
+        // Snow on the pass, and a bare ring round the well where everything grows.
+        fade('#e2ebfa', '#8398c4', 'M0 126Q60 112 176 118T320 122V160H0z'),
+        fade('#6f9a68', '#2f5240', oval(180, 142, 104, 19)),
+        dabs('#cfe6a8', 0.35, 70, 6, (a, b) => {
+          const angle = a * Math.PI * 2;
+          return [
+            180 + Math.cos(angle) * 100 * Math.sqrt(b),
+            142 + Math.sin(angle) * 17 * Math.sqrt(b),
+            4,
+            0.7,
+            -80 + a * 30,
+          ];
+        }),
+        // The light of the moon, out of the water.
+        fade('#dceaff00', '#dceaff88', 'M152 118L126 0H234L208 118z'),
+        fade('#f4f9ff00', '#f4f9ff99', 'M162 118L150 20H210L198 118z'),
+        fade('#a9b4cc', '#4a5678', 'M146 118v20q34 13 68 0v-20z'),
+        line(
+          '#38425f',
+          0.8,
+          'M146 126q34 13 68 0M146 133q34 13 68 0M160 124v7M180 127v7M200 124v7M170 133v8M190 133v8',
+          0.7,
+        ),
+        fade('#d3dcec', '#8c98b4', oval(180, 118, 37, 9)),
+        fill('#14305c', oval(180, 118, 29, 6.2)),
+        glow('#ffffff', 180, 118, 34, 0.9, 10),
+        fill('#fffbe8', oval(180, 118.5, 12, 3.4)),
+        fill('#d9d3b8', oval(176, 118, 2.4, 0.7) + oval(184, 119.4, 1.7, 0.5), 0.8),
+        ['M166 110c-8-12 6-20-2-36', 'M180 108c6-14-6-24 2-42', 'M195 110c8-12-6-22 2-34'].map(
+          (d) => whisper('#e6f0ff', 1.5, d, 0.7),
+        ),
+        motes(180, 66, 60, 80, 34, '#e6f0ff', 5),
+        // Herbs of every kind.
+        [
+          [92, 146, '#cfd4f2'],
+          [106, 137, '#e2743c'],
+          [112, 151, '#f5d75a'],
+          [128, 143, '#d777c4'],
+          [138, 154, '#a9c8ff'],
+          [158, 151, '#f0f4ff'],
+          [180, 156, '#e2743c'],
+          [202, 151, '#cfd4f2'],
+          [222, 154, '#f5d75a'],
+          [230, 141, '#d777c4'],
+          [246, 150, '#a9c8ff'],
+          [256, 138, '#f0f4ff'],
+          [268, 146, '#e2743c'],
+        ].map(([x, y, colour], n) =>
+          put(
+            x as number,
+            y as number,
+            1.1 + (n % 3) * 0.18,
+            line(
+              '#24482f',
+              0.9,
+              'M0 0q-1-5 0-10M0-2q-4-2-5-6M0-2q4-2 5-6M0-1q-5 0-8-3M0-1q5 0 8-3',
+            ),
+            fill('#7fb878', 'M0-3q-5-1-7-4 6-1 7 4zM0-3q5-1 7-4-6-1-7 4z'),
+            fill(
+              colour as string,
+              dot(0, -11, 1.9) + dot(-5, -8.5, 1.5) + dot(5, -8.5, 1.5) + dot(-2.4, -9.6, 1.2),
+            ),
+            fill('#fff', dot(-0.6, -11.6, 0.6), 0.7),
+          ),
+        ),
+        put(60, 150, 1.35, maker({ arms: 'out', shine: 0.5 })),
+      ],
+      wisp(92, 104, 18),
+    ),
+
   'A night of yours': () =>
     paint(
       [

@@ -24,14 +24,14 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
   book: {
     title: 'How it starts',
     text: [
-      'Your valley has been getting darker for years. The river runs slow, bread doesn’t rise the way it used to, and nobody knows why.',
+      'Your valley has been getting darker for years. Since the spring, some people have gone to bed and can’t be woken, and nobody knows why.',
       'Then you found an old book. The pages are blank, except for two with a ritual on them, called the Waking. You can read here how it happened, and new chapters appear as you play.',
     ],
   },
   waking: {
     title: 'Your goal',
     text: [
-      `You don’t know what the Waking does, but you’ve decided to perform it. That’s the goal of the game. It takes ${COUNTS[CIRCLES.length]} circles and then ${COUNTS[GIFTS.length]} gifts, so you’ll be busy for a long time.`,
+      `The Waking might help the people who are asleep. The goal of the game is to become strong enough to perform it. It takes ${COUNTS[CIRCLES.length]} circles and then ${COUNTS[GIFTS.length]} gifts, so you’ll be busy for a long time.`,
       `For the first circle, you need level ${CIRCLES[0].level} in every skill. This always shows how far you are.`,
     ],
   },

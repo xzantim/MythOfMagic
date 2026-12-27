@@ -19,6 +19,17 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-27',
+    about: 'This version is about something you keep.',
+    changes: [
+      'One thing you’ve made stays with you now when you rewrite the myth. You can work on it once more after each seal, and it gets stronger every time. Look for Keepsake on the Character tab after your first rewrite.',
+      'You choose its name, its colours, one of six forms and a mark for each seal. The forms are good at different things, and each mark changes a rule of the game.',
+      'If you’ve opened seals already, your keepsake is as strong as if you’d had it all along. You only have to choose its form and its marks.',
+      'From the ninth tier on, tasks take 2% to 18% longer, and buildings and Magic make less each second. That makes up for what the keepsake adds, so a whole game is as long as before.',
+    ],
+  },
+  {
+    version: '0.20.0',
+    date: '2026-12-27',
     about: 'This version gives the story more time.',
     changes: [
       'The whole game takes about 30% longer. From the third tier on, tasks take longer, and buildings and Magic make less each second. The first two tiers are as quick as before.',

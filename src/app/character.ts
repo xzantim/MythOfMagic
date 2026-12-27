@@ -6,6 +6,8 @@ import { CraftingService } from './crafting.service';
 import { CharacterService, percentText } from './character.service';
 import { BONUS_NAMES, RESOURCE_NAMES, Upgrade } from './game.data';
 import { GameService } from './game.service';
+import { KeepsakeBench } from './keepsake-bench';
+import { KeepsakeService } from './keepsake.service';
 import { CollectionBook } from './collection-book';
 import { Switch } from './switch';
 import { CharacterArea, ViewState } from './view-state';
@@ -17,7 +19,16 @@ import { PictureComponent } from './picture';
 
 /** The Character screen: levels, equipment, every bonus with its sources, and what the player owns. */
 @Component({
-  imports: [About, AmountPipe, CollectionBook, Mirror, PictureComponent, Switch, VisitWeek],
+  imports: [
+    About,
+    AmountPipe,
+    CollectionBook,
+    KeepsakeBench,
+    Mirror,
+    PictureComponent,
+    Switch,
+    VisitWeek,
+  ],
   selector: 'app-character',
   styleUrl: './character.css',
   templateUrl: './character.html',
@@ -30,10 +41,16 @@ export class Character {
   protected readonly archaeology = inject(ArchaeologyService);
   protected readonly crafting = inject(CraftingService);
   protected readonly view = inject(ViewState);
-  protected readonly areas: { id: CharacterArea; name: string }[] = [
+  protected readonly keepsake = inject(KeepsakeService);
+  /** The keepsake is a surprise until the first rewrite. */
+  protected readonly hasKeepsake = computed(
+    () => this.keepsake.steps() + this.game.keepsakeSteps() > 0,
+  );
+  protected readonly areas = computed<{ id: CharacterArea; name: string }[]>(() => [
     { id: 'you', name: 'Character' },
+    ...(this.hasKeepsake() ? [{ id: 'keepsake' as const, name: 'Keepsake' }] : []),
     { id: 'book', name: 'Collection book' },
-  ];
+  ]);
   protected readonly bonusNames = BONUS_NAMES;
   protected readonly names = RESOURCE_NAMES;
   protected readonly percent = percentText;

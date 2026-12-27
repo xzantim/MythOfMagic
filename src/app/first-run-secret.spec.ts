@@ -1,5 +1,6 @@
 import { CHAPTER_TEXTS } from './chapter-texts.data';
 import { ALL_GUILDS_STORY, GUILD_ANSWERS, GUILD_STORIES } from './guild-stories.data';
+import * as KEEPSAKE from './keepsake-texts.data';
 import { INTERLUDE_TEXTS } from './interlude-texts.data';
 import { RELEASES } from './releases.data';
 import { CHAPTERS, PROLOGUE } from './story.data';
@@ -32,6 +33,7 @@ describe('the first run', () => {
       'the answers in the guilds',
       Object.values(GUILD_ANSWERS).map((answers) => ({ ...answers, awake: '' })),
     ],
+    ['the keepsake', [KEEPSAKE.FORMS, KEEPSAKE.MARKS, KEEPSAKE.STEP_NOTES]],
     ['the news', RELEASES],
   ])('should not give away in %s what the Waking does', (_, text) => {
     expect(JSON.stringify(text).replace(HINT, '')).not.toMatch(TOO_MUCH);

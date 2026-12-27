@@ -10,6 +10,7 @@ import { FestivalService } from './festival.service';
 import { GameService } from './game.service';
 import { GardenService } from './garden.service';
 import { GuildPlanner } from './guild-planner.service';
+import { KeepsakeService } from './keepsake.service';
 import { PrestigeService } from './prestige.service';
 import { QuestPlanner } from './quest-planner.service';
 import type { Tab } from './tab-icon';
@@ -47,6 +48,7 @@ export class WaitingService {
   private readonly festivalPlanner = inject(FestivalPlanner);
   private readonly garden = inject(GardenService);
   private readonly guildPlanner = inject(GuildPlanner);
+  private readonly keepsake = inject(KeepsakeService);
   private readonly prestige = inject(PrestigeService);
   private readonly quests = inject(QuestPlanner);
   private readonly view = inject(ViewState);
@@ -93,7 +95,28 @@ export class WaitingService {
       });
     }
     if (this.prestige.canTurn(game.lowestLevel())) add('turn', 'Your path splits', 'rewrite');
+    const work = this.keepsakeWork();
+    if (work) {
+      things.push({
+        id: 'keepsake',
+        text: work,
+        tab: 'Character',
+        open: () => view.characterArea.set('keepsake'),
+      });
+    }
     return things;
+  }
+
+  /** What the player can do with their keepsake now, if anything. */
+  private keepsakeWork(): string | null {
+    const { game, keepsake } = this;
+    if (keepsake.steps() > 0 && !keepsake.form()) return 'You can choose a form for your keepsake';
+    if (keepsake.offer().length > 0) return 'Your keepsake has room for a mark';
+    const cost = game.keepsakeCost();
+    if (!cost || !game.canAfford(cost)) return null;
+    return keepsake.steps() === 0
+      ? 'You can make something of the burnt stick'
+      : 'You can work on your keepsake';
   }
 
   /** The animals, the garden and the apprentice. */

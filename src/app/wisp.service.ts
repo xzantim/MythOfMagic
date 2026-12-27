@@ -1,6 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { DivinityService } from './divinity.service';
 import { ResourceId } from './game.data';
+import { PERCH_SPEED } from './keepsake.data';
+import { KeepsakeService } from './keepsake.service';
 import { PerkService } from './perk.service';
 import { LURE_FACTOR, LURE_WISPS } from './perks.data';
 import { WISPS_TOGETHER } from './seal-gifts.data';
@@ -44,6 +46,7 @@ export class WispService {
   private readonly totals = inject(TotalsService).totals;
   private readonly perks = inject(PerkService);
   private readonly divinity = inject(DivinityService);
+  private readonly keepsake = inject(KeepsakeService);
   private readonly brighter = computed(() => this.perks.has('brighterLure'));
   /** How many can wait. */
   private readonly most = computed(() => MAX_WISPS + (this.brighter() ? LURE_WISPS : 0));
@@ -61,7 +64,7 @@ export class WispService {
       this.secondsToNext = Math.max(AFTER_TUTORIAL_SECONDS, this.secondsToNext - seconds);
       return;
     }
-    this.secondsToNext -= seconds;
+    this.secondsToNext -= seconds * (this.keepsake.has('perch') ? PERCH_SPEED : 1);
     const together = this.divinity.hasGift('wispPairs') ? WISPS_TOGETHER : 1;
     while (this.secondsToNext <= 0 && this.waiting() < this.most()) {
       this.waiting.update((waiting) => Math.min(this.most(), waiting + together));

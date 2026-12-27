@@ -1,6 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { EggService } from './egg.service';
 import { FamiliarService } from './familiar.service';
+import { KEEPSAKE_LIGHT, keepsakeDrawings } from './keepsake-drawings.data';
+import { KeepsakeService } from './keepsake.service';
 import { Item, ItemLineId } from './game.data';
 import { dot } from './night-scene';
 import { Drawing, PictureComponent } from './picture';
@@ -353,14 +355,18 @@ const CIRCLES = 9;
       <app-picture class="layer" box="0 0 200 240" [of]="layer" />
     }
     <svg viewBox="0 0 200 240" aria-hidden="true">
-      <!-- The light in the player's hand. -->
-      <circle cx="153" cy="126" r="30" fill="url(#mirror-light)" />
-      <circle cx="153" cy="126" r="14" fill="url(#mirror-light)" />
-      <path
-        class="ray"
-        d="M153 106v8M153 138v-4M133 126h8M165 126h8M139 112l5 5M167 112l-5 5M139 140l4-4M167 140l-4-4"
-      />
-      <circle cx="153" cy="126" r="5" fill="#fff8e6" />
+      <!-- The light in the player's hand, or on the keepsake if they hold that. -->
+      <g [attr.transform]="'translate(0 ' + lift() + ')'">
+        <circle cx="153" cy="126" r="30" fill="url(#mirror-light)" />
+        @if (lift() === 0) {
+          <circle cx="153" cy="126" r="14" fill="url(#mirror-light)" />
+          <path
+            class="ray"
+            d="M153 106v8M153 138v-4M133 126h8M165 126h8M139 112l5 5M167 112l-5 5M139 140l4-4M167 140l-4-4"
+          />
+          <circle cx="153" cy="126" r="5" fill="#fff8e6" />
+        }
+      </g>
       <path class="frame" [attr.d]="arch" />
       <path class="edge" [attr.d]="arch" />
       <path class="glint" [attr.d]="arch" />
@@ -392,6 +398,7 @@ export class Mirror {
   protected readonly waking = inject(WakingService);
   protected readonly familiars = inject(FamiliarService);
   protected readonly eggs = inject(EggService);
+  private readonly keepsake = inject(KeepsakeService);
 
   protected readonly arch = 'M9 97a91 91 0 0 1 182 0v128q0 9-9 9H18q-9 0-9-9z';
   protected readonly sockets = SOCKETS;
@@ -403,6 +410,12 @@ export class Mirror {
       .filter(({ slot }) => slot === 'finger')
       .map(({ id }) => pictureOf(id).tint),
   );
+
+  /** How far up the light is, from the player's hand to the top of the keepsake. */
+  protected readonly lift = computed(() => {
+    const form = this.keepsake.form();
+    return form ? KEEPSAKE_LIGHT[form] : 0;
+  });
 
   /** From the back to the front. What isn't there is plain wool, or nothing at all. */
   protected readonly layers = computed<Drawing[]>(() => {
@@ -423,11 +436,13 @@ export class Mirror {
     });
     const body = this.worn().find(({ slot }) => slot === 'body');
     const cloth = body?.line === 'robe' ? pictureOf(body.id).tint : WOOL;
+    const { form, steps, wood, metal } = this.keepsake;
     return [
       drawn('feet') ?? plain([['bark', SHOES]]),
       ...(body?.line === 'robe' ? [] : [plain(PLAIN_ROBE)]),
       drawn('body'),
       drawn('hand'),
+      ...(form() ? keepsakeDrawings(form(), steps(), wood(), metal()) : []),
       { ...plain(ARMS), tint: cloth },
       plain(PLAIN_COWL),
       drawn('charm'),

@@ -13,6 +13,7 @@ import { DivinityService } from './divinity.service';
 import { ItemId } from './game.data';
 import { GameService } from './game.service';
 import { GuildService } from './guild.service';
+import { KeepsakeService } from './keepsake.service';
 import { PARTS } from './guilds.data';
 import { ItemQuality } from './item-quality';
 import { MAKER_LEVEL, MakerId } from './makers.data';
@@ -54,6 +55,7 @@ export class Rewrite {
   protected readonly game = inject(GameService);
   protected readonly prestige = inject(PrestigeService);
   protected readonly divinity = inject(DivinityService);
+  protected readonly keepsake = inject(KeepsakeService);
   protected readonly story = inject(StoryService);
   protected readonly perks = inject(PerkService);
   protected readonly guilds = inject(GuildService);

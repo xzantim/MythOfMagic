@@ -71,9 +71,10 @@ const KEPT: Row[] = [
   { picture: 'buildings', text: 'Linnet’s book and your valley' },
   {
     picture: SCORE_DRAWINGS.dreams,
-    text: 'Keepsakes from bad dreams. The dreams themselves come back, as weak as they were at first.',
+    text: 'What the bad dreams left you. The dreams themselves come back, as weak as they were at first.',
   },
   { picture: 'foraging', text: 'Your garden, spells and outfits' },
+  { picture: 'staff5', text: 'Your keepsake, with its marks' },
   { picture: 'taskSpeed', text: 'Your apprentice, with every job, and your extra tasks' },
 ];
 

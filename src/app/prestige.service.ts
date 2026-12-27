@@ -10,6 +10,8 @@ import { EggService } from './egg.service';
 import { GardenService } from './garden.service';
 import { MARKED_PAGES } from './divinity.data';
 import { DivinityService } from './divinity.service';
+import { COMPASS_SPEED, CORNER_FOLIOS, KEEPSAKE_WICK_SECONDS } from './keepsake.data';
+import { KeepsakeService } from './keepsake.service';
 import { DreamService } from './dream.service';
 import { FamiliarService } from './familiar.service';
 import { FeedbackService } from './feedback.service';
@@ -194,6 +196,7 @@ export class PrestigeService {
   private readonly titles = inject(TitleService);
   private readonly visits = inject(VisitService);
   private readonly divinity = inject(DivinityService);
+  private readonly keepsake = inject(KeepsakeService);
 
   /** How many times the player has started again. */
   readonly rewrites = signal(0);
@@ -419,6 +422,14 @@ export class PrestigeService {
     };
   });
 
+  /** What the keepsake does, with its name for the Character screen. */
+  private readonly keepsakeEffects = computed<{ name: string; effects: Partial<Effects> }[]>(() => {
+    if (this.keepsake.steps() === 0) return [];
+    const name = this.keepsake.name() || 'Your keepsake';
+    const trips = this.keepsake.has('compass') ? { trips: COMPASS_SPEED } : {};
+    return [{ name, effects: { ...this.keepsake.effects(), ...trips } }];
+  });
+
   /** The familiars on a trip, as one text. Like activeRituals, it stays the same while they walk. */
   private readonly away = computed(() =>
     this.wayfaring
@@ -477,6 +488,7 @@ export class PrestigeService {
       ...this.book.effectSources(),
       ...this.festivals.effectSources(),
       ...this.divinity.effectSources(),
+      ...this.keepsakeEffects(),
       ...PATHS.filter(({ id }) => this.pathsDone().includes(id)).map(({ name, reward }) => ({
         name: `${name} path, finished`,
         effects: reward,
@@ -563,11 +575,12 @@ export class PrestigeService {
   /** Shares the words of a telling out: folios up to the limit, and footnotes for the rest. */
   shareWords(xp: number): { folios: number; footnotes: number } {
     const factor = this.divinity.has('names') ? MARKED_PAGES : 1;
-    const words = factor * wordsFor(xp);
+    const corner = this.keepsake.has('corner') ? CORNER_FOLIOS : 0;
+    const words = factor * wordsFor(xp) + corner;
     // Once the player has enough folios for the whole Index, the rest are worth more as footnotes.
     const folios = Math.min(
       words,
-      factor * this.foliosKept(),
+      factor * this.foliosKept() + corner,
       Math.max(0, INDEX_COST - this.foliosEarned()),
     );
     return { folios, footnotes: words - folios };
@@ -817,8 +830,9 @@ export class PrestigeService {
   readonly ritualLength = computed(
     () =>
       RITUAL_SECONDS *
-      (this.perks.has('slowWax') ? WAX_FACTOR : 1) *
-      (this.maker() === 'weaver' ? WEAVER_RITUALS : 1),
+        (this.perks.has('slowWax') ? WAX_FACTOR : 1) *
+        (this.maker() === 'weaver' ? WEAVER_RITUALS : 1) +
+      (this.keepsake.has('wick') ? KEEPSAKE_WICK_SECONDS : 0),
   );
 
   burnCandle(): void {

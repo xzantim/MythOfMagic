@@ -98,9 +98,7 @@ import { PictureComponent } from './picture';
               You sometimes get {{ also.name }} too. See what that’s for
             </button>
           }
-          <button type="button" (click)="examine.close()">
-            {{ has() ? 'Put it back' : 'Close' }}
-          </button>
+          <button type="button" (click)="examine.close()">Close</button>
         </div>
       }
     </dialog>
@@ -114,11 +112,6 @@ export class ExamineCard {
   protected readonly resource = computed(
     () => RESOURCES.find(({ id }) => id === this.examine.shown()?.id) ?? null,
   );
-  /** Whether the player is holding it. They can also look at what they are about to make. */
-  protected readonly has = computed(() => {
-    const resource = this.resource();
-    return !resource || this.game.amounts()[resource.id] >= 1;
-  });
   protected readonly floor = Math.floor;
 
   constructor() {

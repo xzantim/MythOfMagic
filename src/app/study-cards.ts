@@ -40,7 +40,7 @@ import { Price } from './price';
       </p>
     } @else {
       <p class="hint">
-        Study levels are permanent, but after a rewrite you recall them one at a time. You have
+        You keep your study levels when you rewrite, but you recall them one at a time. You have
         recalled up to level {{ prestige.recalled() }}.
         @if (minutesToRecall(); as minutes) {
           Level {{ prestige.recalled() + 1 }} comes back to you in {{ minutes | number: '1.0-0' }}m.

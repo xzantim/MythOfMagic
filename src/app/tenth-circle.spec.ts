@@ -202,7 +202,7 @@ describe('The tenth circle', () => {
     expect(waking.drawn()).toBe(9);
     expect(game.amounts().oil21).toBe(1e5 - TENTH_CIRCLE.cost.oil21!);
     expect(drawing.page.textContent).toContain(TENTH_CIRCLE.sign);
-    expect(drawing.page.textContent).not.toContain('permanently');
+    expect(drawing.page.textContent).not.toContain('kept through');
     expect(game.toDraw()).toBeNull();
 
     expect(dreams.open()).toContain(FIRST_DREAM);

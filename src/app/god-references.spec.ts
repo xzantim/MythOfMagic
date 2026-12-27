@@ -20,6 +20,8 @@ import { Story } from './story';
 import { StoryService } from './story.service';
 import { UPGRADE_NOTES, UpgradeNote } from './upgrade-note';
 import { ValleyView } from './valley-view';
+import { WAKING_SCENE } from './waking-scene.data';
+import { WakingScene } from './waking-scene';
 import { WakingService } from './waking.service';
 
 /** The small places where a god turns up in the books after their own. */
@@ -251,5 +253,26 @@ describe('References to the gods', () => {
     moments.load({ waiting: 'god.gone' });
     expect(moments.hasRoom()).toBe(false);
     await vi.waitFor(() => expect(moments.hasRoom()).toBe(true));
+  });
+
+  it('should not leave the player alone at a later Waking', () => {
+    const waking = TestBed.inject(WakingService);
+    const read = () => {
+      waking.sceneOpen.set(true);
+      const fixture = TestBed.createComponent(WakingScene);
+      const parts = WAKING_SCENE.map(() => {
+        const text = textOf(fixture);
+        (fixture.nativeElement as HTMLElement)
+          .querySelector<HTMLButtonElement>('.special')!
+          .click();
+        return text;
+      });
+      return parts.join(' ');
+    };
+    expect(read()).toContain('there’s nobody else to catch it');
+    seat(['hearth', 'Maren'], ['sleep', '']);
+    const later = read();
+    expect(later).not.toContain('there’s nobody else');
+    expect(later).toContain('the god of dreams has got hold of the other end');
   });
 });

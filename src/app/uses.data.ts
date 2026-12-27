@@ -69,7 +69,7 @@ export const REWARDS = [
     id: 'footnotes',
     name: 'Footnote',
     names: ['footnotes', 'footnote'],
-    use: 'Spend footnotes on studies, which give you permanent bonuses. You find Studies on the Story tab.',
+    use: 'Spend footnotes on studies. You keep their bonuses when you rewrite. You find Studies on the Story tab.',
   },
   {
     id: 'page',

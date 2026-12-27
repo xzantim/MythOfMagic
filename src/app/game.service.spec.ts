@@ -16,6 +16,8 @@ import {
   ITEM_LINES,
   ItemId,
   MAGIC_UPGRADES,
+  TASKS,
+  TIERS,
   ResourceId,
   SECOND_LEVELS,
   TIER_LEVELS,
@@ -2517,6 +2519,17 @@ describe('GameService', () => {
     goesUp(TIER_LEVELS);
     goesUp(MAGIC_UPGRADES.map(({ baseCost }) => baseCost.mana!));
     goesUp(MAGIC_UPGRADES.map(({ perSecond }) => perSecond));
+    // Slower tasks at a higher tier still teach the player more for each second.
+    for (const start of [
+      'gather.plant',
+      'gather.berry',
+      'refine.log',
+      'process.ore',
+      'brew.plant',
+    ]) {
+      const tasks = TIERS.map((tier) => TASKS.find(({ id }) => id === `${start}${tier}`)!);
+      goesUp(tasks.map(({ xp, seconds }) => xp / seconds));
+    }
     const changing = ['band', 'signet']; // their trait changes from tier to tier
     for (const line of ITEM_LINES.filter((each) => !changing.includes(each))) {
       const items = ITEMS.filter((each) => each.line === line);

@@ -19,6 +19,17 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-27',
+    about: 'This version gives the story more time.',
+    changes: [
+      'The whole game takes about 30% longer. From the third tier on, tasks take longer, and buildings and Magic make less each second. The first two tiers are as quick as before.',
+      'Prices, XP and everything you have already are the same as before.',
+      'The title Quicker Than Ink gives you 5 hours now instead of 4.',
+      'Some texts say more exactly what you keep when you rewrite the myth.',
+    ],
+  },
+  {
+    version: '0.19.0',
+    date: '2026-12-27',
     about: 'This version is about what comes after the Waking.',
     changes: [
       'If you’ve performed the Waking and started again, there’s more to find: new pages on the Story tab, new events, and something new in the picture of your valley. Some people and some things have more to say as well.',

@@ -1,5 +1,6 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { NAME_PART, WAKING_SCENE } from './waking-scene.data';
+import { DivinityService } from './divinity.service';
+import { NAME_PART, WAKING_SCENE, laterScene } from './waking-scene.data';
 import { WakingCircles } from './waking-circles';
 import { WakingService } from './waking.service';
 
@@ -75,9 +76,15 @@ import { WakingService } from './waking.service';
 })
 export class WakingScene {
   protected readonly waking = inject(WakingService);
+  private readonly divinity = inject(DivinityService);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly index = signal(0);
-  protected readonly part = computed(() => WAKING_SCENE[this.index()]);
+  /** From the second book on, the player isn't alone on the hill. */
+  private readonly parts = computed(() => {
+    const newest = this.divinity.joined().at(-1);
+    return newest ? laterScene(this.divinity.nameOf(newest)) : WAKING_SCENE;
+  });
+  protected readonly part = computed(() => this.parts()[this.index()]);
   protected readonly isLast = computed(() => this.index() === WAKING_SCENE.length - 1);
 
   /** Before the last part the player says their name, if they wrote one in the last circle. */

@@ -18,6 +18,14 @@ export interface Release {
 export const RELEASES: Release[] = [
   {
     version: VERSION,
+    date: '2026-12-28',
+    about: 'This version lets you consume every plant that you have.',
+    changes: [
+      'You can now consume a plant as soon as you have one, even if your Foraging level is too low to forage it. The same goes for channelling essence.',
+    ],
+  },
+  {
+    version: '0.90.1',
     date: '2026-12-27',
     about: 'This version fixes the last few mistakes from another check of every text and picture.',
     changes: [

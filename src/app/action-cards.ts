@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
 import { Action, RESOURCE_NAMES, ResourceId } from './game.data';
@@ -69,17 +69,29 @@ export class ActionCards {
   protected readonly times = computed(() =>
     this.view.batch() === 'max' ? Infinity : Number(this.view.batch()),
   );
-  /** Leaves out actions for materials that the player can't gather yet. */
-  protected readonly unlocked = computed(() =>
-    this.actions().filter((action) => this.game.isMet(action.raw)),
-  );
+  /**
+   * The actions for plants that the player can forage, and for whatever they got in another way,
+   * such as from a dig or the garden. A card stays until the player leaves this screen, even if they
+   * use up the last plant, so that the other cards don't move under their finger. That's why this is
+   * a linkedSignal: it works like computed(), but it also knows its previous answer.
+   */
+  protected readonly unlocked = linkedSignal<Action[], Action[]>({
+    source: () =>
+      this.actions().filter(
+        (action) => this.game.isMet(action.raw) || this.game.isShown({ id: this.used(action) }),
+      ),
+    computation: (now, previous) =>
+      this.actions().filter((action) => now.includes(action) || previous?.value.includes(action)),
+    // The amounts change all the time, but this list seldom does. Then the page can stay as it is.
+    equal: (a, b) => a.length === b.length && a.every((action, index) => action === b[index]),
+  });
   /** Plants to eat, and then essence. In each group the lowest tier comes first. */
   protected readonly groups = computed(() => {
     const unlocked = this.unlocked();
     return [
       {
         name: 'Consume plants',
-        hint: 'Eat the plants you’ve foraged. This is the quickest way to get mana.',
+        hint: 'Eat your plants. This is the quickest way to get mana.',
         actions: unlocked.filter(({ id }) => id.startsWith('consume.')),
       },
       {

@@ -171,6 +171,36 @@ describe('App', () => {
     expect(names).toContain('Channel herb essence');
   });
 
+  it('should let the player consume a plant that they can’t forage yet', async () => {
+    const fixture = TestBed.createComponent(App);
+    const game = TestBed.inject(GameService);
+    const view = TestBed.inject(ViewState);
+    view.activeTab.set('Magic');
+    view.magicArea.set('actions');
+    await fixture.whenStable();
+    const page: HTMLElement = fixture.nativeElement;
+    const card = (id: string) => page.querySelector<HTMLButtonElement>(`[data-tour="${id}"]`);
+    expect(card('consume.plant4')).toBeNull();
+
+    game.amounts.update((amounts) => ({ ...amounts, plant4: 1 })); // such as from a dig
+    await fixture.whenStable();
+    expect(card('consume.plant3')).toBeNull();
+    expect(card('channel.plantEssence4')).toBeNull();
+    card('consume.plant4')!.click();
+    await fixture.whenStable();
+    expect(game.amounts().plant4).toBe(0);
+    expect(game.amounts().mana).toBeGreaterThan(0);
+    // It stays while the player is here, so that no other card moves under their finger.
+    expect(card('consume.plant4')?.disabled).toBe(true);
+
+    view.magicArea.set('upgrades');
+    await fixture.whenStable();
+    view.magicArea.set('actions');
+    await fixture.whenStable();
+    expect(card('consume.plant4')).toBeNull();
+    expect(card('consume.plant1')).not.toBeNull();
+  });
+
   it('should always open on the story, and remember what the player chose on the other tabs', async () => {
     let fixture = TestBed.createComponent(App);
     const main = () => (fixture.nativeElement as HTMLElement).querySelector('main')?.textContent;

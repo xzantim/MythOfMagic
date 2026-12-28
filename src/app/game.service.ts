@@ -2577,7 +2577,7 @@ export class GameService {
   }
 
   /** The resource list shows what the player can get by now, even at 0, and whatever they have. */
-  isShown({ id }: Resource): boolean {
+  isShown({ id }: Pick<Resource, 'id'>): boolean {
     // The quickest question first, because the inventory asks this for everything ten times a second.
     if (this.withinReach().has(id) || this.amounts()[id] >= 1) return true;
     if (this.upgradeRates()[id]) return true;

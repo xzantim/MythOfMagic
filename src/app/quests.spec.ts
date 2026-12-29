@@ -34,6 +34,9 @@ import { ActiveQuest, QUESTS, QuestService, questOf } from './quest.service';
 import { ENDLESS_TITLES } from './endless-quests.data';
 import { makeUp } from './endless-quests';
 import { endlessText } from './endless-texts.data';
+import { QuestChainService } from './quest-chain.service';
+import { CHAIN_TEXTS } from './quest-chain-texts.data';
+import { CHAINS, CHAIN_QUESTS, questIn } from './quest-chains.data';
 import { PEOPLE } from './quest-list.data';
 import {
   BOONS,
@@ -551,7 +554,7 @@ describe('Quests', () => {
     const prestige = TestBed.inject(PrestigeService);
     const before = prestige.effects().gathering;
     for (let count = 0; count < 40; count++)
-      quests.addBoon('gathering', quests.boonStep('gathering', 2));
+      quests.addBoon('gathering', quests.boonStep('gathering', 0.12));
     expect(quests.boons().gathering).toBe(MOST_BOON);
     expect(prestige.effects().gathering).toBeCloseTo(before * (1 + MOST_BOON));
     expect(prestige.effectSources().map(({ name }) => name)).toContain('Quests');
@@ -689,6 +692,231 @@ describe('Quests', () => {
     expect(quests.active().length).toBe(1);
     press('Give up, and lose progress');
     expect(quests.active()).toEqual([]);
+  });
+
+  describe('with the numbers that they ask for', () => {
+    /** Makes the player's tasks give this many times as much. */
+    function strengthen(times: number): void {
+      const before = game.taskYield.bind(game);
+      vi.spyOn(game, 'taskYield').mockImplementation((task) => before(task) * times);
+    }
+
+    it('should grow more slowly than what the player makes', () => {
+      reach(14, 3);
+      const { needs } = questOf('loom1');
+      const amounts = () => planner.questGoals(needs).map(({ amount }) => amount);
+      const before = amounts();
+      const full = planner.goalsOf({ needs }).map(({ amount }) => amount);
+      strengthen(8);
+      const after = amounts();
+      const fullAfter = planner.goalsOf({ needs }).map(({ amount }) => amount);
+      after.forEach((amount, index) => {
+        expect(amount).toBeGreaterThan(before[index]);
+        expect(amount / before[index]).toBeLessThan((fullAfter[index] / full[index]) * 0.75);
+      });
+      expect(Math.max(...after)).toBeLessThan(150);
+    });
+
+    it('should ask for older materials after the first ones', () => {
+      reach(60, 1);
+      const tiers = (id: string) =>
+        planner
+          .questGoals(questOf(id).needs)
+          .flatMap(({ resource }) => (resource ? [Number(/\d+$/.exec(resource)![0])] : []));
+      const [first, second, third] = tiers('harvest9');
+      expect(second).toBe(first - 1);
+      expect(third).toBe(first - 2);
+      // There is nothing below the first tier.
+      reach(1, 1);
+      expect(tiers('fence10')).toEqual([1, 1]);
+    });
+
+    it('should give more for a longer quest, and leave the festivals as they were', () => {
+      reach(45, 1);
+      const idea = (minutes: number) => ({
+        title: '',
+        reward: 'boon.gathering' as const,
+        needs: [{ kind: 'work', skill: 'foraging', family: 'plants', minutes } as Need],
+      });
+      expect(planner.rewardFor(idea(10)).text).toMatch(/^\+4% /);
+      expect(planner.rewardFor(idea(20)).text).toMatch(/^\+7% /);
+      expect(planner.rewardFor(idea(40)).text).toMatch(/^\+12% .*; \+.* Foraging XP$/);
+      expect(planner.festivalRewardFor(idea(40)).text).toMatch(/^\+8% [^;]*$/);
+    });
+  });
+
+  describe('in a chain', () => {
+    let chains: QuestChainService;
+
+    beforeEach(() => {
+      chains = TestBed.inject(QuestChainService);
+    });
+
+    /** Does everything that a quest asks for at once, and hands it in. */
+    function hurry(id: string) {
+      planner.accept(id);
+      quests.active.update((active) =>
+        active.map((each) =>
+          each.id === id
+            ? { ...each, goals: each.goals.map((goal) => ({ ...goal, amount: 0 })) }
+            : each,
+        ),
+      );
+      const done = planner.finish(id);
+      expect(done, id).not.toBeNull();
+      return done!;
+    }
+    const begin = (id: string) =>
+      chains.load({ going: [{ id, parts: 0, isDue: true, waited: 0 }] });
+    const offered = () => planner.chainOffers().map(({ quest }) => quest.id);
+
+    it('should have words for each of the five to ten quests, and an ending', () => {
+      expect(new Set(CHAINS.map(({ form }) => form)).size).toBe(2);
+      expect(Object.keys(CHAIN_TEXTS).sort()).toEqual(CHAINS.map(({ id }) => id).sort());
+      const others = [...Object.values(ENDLESS_TITLES).flat(), ...QUESTS.map(({ title }) => title)];
+      const titles = [...others, ...CHAIN_QUESTS.map(({ title }) => title)];
+      expect(new Set(titles).size).toBe(titles.length);
+      for (const { id, person, quests: parts, form } of CHAINS) {
+        expect(PEOPLE.some((each) => each.id === person)).toBe(true);
+        expect(parts.length, id).toBeGreaterThanOrEqual(5);
+        expect(parts.length, id).toBeLessThanOrEqual(10);
+        expect(CHAIN_TEXTS[id].quests.length, id).toBe(parts.length);
+        expect(CHAIN_TEXTS[id].ending.length, id).toBeGreaterThan(1);
+        if (form === 'wandering') continue;
+        // The next one has to be there every time, so nothing in it can be out of reach for a while.
+        const always = 'give work train mana dig sweep wisps buy drink'.split(' ');
+        for (const { needs } of parts) {
+          for (const { kind } of needs) expect(always, id).toContain(kind);
+        }
+      }
+    });
+
+    it('should only ask for what the player can do', () => {
+      reach(45, 1);
+      const start = game.backup();
+      for (const { id, needs } of CHAIN_QUESTS) {
+        game.restore(start);
+        expect(planner.isPossible(questOf(id)), id).toBe(true);
+        take(id);
+        needs.forEach((need, index) => {
+          const isDone = () =>
+            planner.have(need, answer(id).goals[index]) >= answer(id).goals[index].amount;
+          doIt(need, isDone);
+          expect(isDone(), `${id}: ${JSON.stringify(need)}`).toBe(true);
+        });
+        stock();
+        expect(planner.finish(id)?.gained, id).toMatch(/\d|hour/);
+      }
+    }, 60_000);
+
+    it('should always have the next quest of a steady chain ready, up to the ending', () => {
+      reach(45, 1);
+      begin('bread');
+      const { quests: parts } = CHAINS.find(({ id }) => id === 'bread')!;
+      const before = TestBed.inject(PrestigeService).effects().alchemy;
+      parts.forEach((_, index) => {
+        const id = questIn('bread', index);
+        expect(offered()).toContain(id);
+        // The first one can go away, and the others can't.
+        if (index > 0) planner.postpone(CHAINS.find((each) => each.id === 'bread')!);
+        expect(offered()).toContain(id);
+        const { ending } = hurry(id);
+        if (index < parts.length - 1) return expect(ending).toBeUndefined();
+        expect(ending?.chain.id).toBe('bread');
+        expect(ending?.gained).toMatch(/^\+\d.*permanently$/);
+      });
+      expect(chains.told()).toEqual(['bread']);
+      expect(chains.going().some(({ id }) => id === 'bread')).toBe(false);
+      expect(quests.done()).toEqual([]);
+      expect(TestBed.inject(PrestigeService).effects().alchemy).toBeCloseTo(before * 1.04);
+      // The memento stays through a rewrite, and comes only once.
+      game.rewrite();
+      expect(chains.effects().gathering).toBeCloseTo(1.04);
+      const again = planner.chainRewardFor(CHAINS.find(({ id }) => id === 'bread')!);
+      expect(again.text).not.toContain('permanently');
+    });
+
+    it('should bring the next quest of a wandering chain after some others', () => {
+      reach(45, 1);
+      begin('pause');
+      const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+      hurry(questIn('pause', 0));
+      expect(offered()).toEqual([]);
+      expect(chains.quiet().map(({ chain, parts }) => [chain.id, parts])).toEqual([['pause', 1]]);
+      // The chance is 20%, then 35%, then 50%, then 65%.
+      for (let count = 0; count < 3; count++) {
+        hurry(quests.board()[0]);
+        expect(offered()).toEqual([]);
+      }
+      hurry(quests.board()[0]);
+      expect(offered()).toEqual([questIn('pause', 1)]);
+      expect(game.log().join()).toContain('The story goes on: The clock that waits.');
+      planner.postpone(CHAINS.find(({ id }) => id === 'pause')!);
+      expect(offered()).toEqual([]);
+      expect(chains.quiet().length).toBe(1);
+      random.mockRestore();
+    });
+
+    it('should begin a chain now and then, one of each kind at most', () => {
+      reach(60, 1);
+      const begun: number[] = [];
+      for (let count = 1; count <= 120; count++) {
+        const before = chains.going().length;
+        hurry(quests.board()[0]);
+        if (chains.going().length > before) begun.push(count);
+        expect(quests.board().length).toBe(OFFERS);
+      }
+      expect(begun.length).toBe(2);
+      expect(begun[0]).toBeGreaterThanOrEqual(5);
+      const forms = chains.going().map(({ id }) => CHAINS.find((each) => each.id === id)!.form);
+      expect([...forms].sort()).toEqual(['steady', 'wandering']);
+    });
+
+    it('should give a quest back after giving up, and keep the place in a save', () => {
+      reach(45, 1);
+      chains.load({ going: [{ id: 'lamp', parts: 3, isDue: true, waited: 0 }], told: ['bread'] });
+      const id = questIn('lamp', 3);
+      planner.accept(id);
+      expect(offered()).toEqual([]);
+      const saved = JSON.parse(JSON.stringify(quests.save()));
+      quests.load(null);
+      expect(chains.going()).toEqual([]);
+      quests.load(saved);
+      expect(quests.save()).toEqual(saved);
+      expect(quests.active()[0].id).toBe(id);
+      planner.giveUp(id);
+      expect(offered()).toEqual([id]);
+      quests.load({
+        chains: { going: [{ id: 'lamp', parts: 99 }, null, { id: 'x' }], told: 'lamp' } as never,
+      });
+      expect(chains.going()).toEqual([]);
+      expect(chains.told()).toEqual([]);
+    });
+
+    it('should show the story on the board, and its ending', () => {
+      reach(45, 1);
+      chains.load({ going: [{ id: 'bread', parts: 4, isDue: true, waited: 0 }] });
+      const board = TestBed.createComponent(QuestBoard);
+      const page: HTMLElement = board.nativeElement;
+      board.detectChanges();
+      expect(page.textContent).toContain('The flat loaves, part 5 of 5');
+      expect(page.textContent).toContain('At the end of the story');
+      planner.accept(questIn('bread', 4));
+      quests.active.update((active) =>
+        active.map((each) => ({
+          ...each,
+          goals: each.goals.map((goal) => ({ ...goal, amount: 0 })),
+        })),
+      );
+      board.detectChanges();
+      const buttons = [...page.querySelectorAll('button')];
+      buttons.find((each) => each.textContent?.includes('Hand it in'))!.click();
+      board.detectChanges();
+      for (const paragraph of CHAIN_TEXTS['bread'].ending) {
+        expect(page.textContent).toContain(paragraph);
+      }
+      expect(page.textContent).toContain('Stories that you’ve finished (1 of 6)');
+    });
   });
 
   // The guilds ask for the same kinds of things, so their tests are here, with what plays those.

@@ -410,7 +410,7 @@ describe('New player screens', () => {
 
     TestBed.inject(TotalsService).count('helped');
     const [next] = planner.offers();
-    expect(next.goals).toEqual(planner.goalsOf(next.quest));
+    expect(next.goals).toEqual(planner.questGoals(next.quest.needs));
   });
 
   it('should show what a tap used and gave, unless that is off', async () => {

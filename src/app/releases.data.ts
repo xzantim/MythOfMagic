@@ -19,6 +19,21 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-29',
+    about: 'This version has something to build that goes on through the whole game.',
+    changes: [
+      'You know the heap of stones on the hill behind your workshop, where the sheep like to sit? Once you’re a little way into the story, you can find out what it used to be, and build it up again. It’s on the Buildings tab.',
+      'You build it in a hundred small stages. Each one is a few small jobs and gives you a small, permanent bonus.',
+      'It never starts again. Whatever you’ve built there stays, also when you rewrite the myth.',
+      'There’s a new story to go with it, with someone to talk to, old papers to find and a few choices that are only about how you’d like things to look.',
+      'Some of the jobs are new: you listen to walls, fill the gaps in damaged pages, look for lost things in the ruins and decide where they go. If you don’t enjoy one of them, somebody can do it for you.',
+      'You can see it in the picture of the valley, and it grows with everything that you do there.',
+      'People have noticed too. There are new events, more to hear on the quest board, something new to ask the guild leaders, and new lines in several chapters.',
+      'There are two new titles, and tips for the new area.',
+    ],
+  },
+  {
+    version: '0.94.0',
+    date: '2026-12-29',
     about: 'This version has somewhere new to explore, and a new way to get stronger for it.',
     changes: [
       'There’s a new area on the Explore tab. Once you’re far enough into the story, one of your digs shows you the way. You go down floor by floor, cast spells at what waits there, and learn new ones on the way.',

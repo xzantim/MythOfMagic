@@ -4,6 +4,7 @@ import { DivinityService } from './divinity.service';
 import { tellKeepsake } from './keepsake-story.data';
 import { KeepsakeService } from './keepsake.service';
 import { LAST_ENDINGS, LAST_WORDS } from './last-ending.data';
+import { ListeningService } from './listening.service';
 import { PaintingComponent } from './painting';
 import { ViewState } from './view-state';
 import { WakingService } from './waking.service';
@@ -47,6 +48,7 @@ export class LastEnding {
   private readonly index = signal(0);
   private readonly divinity = inject(DivinityService);
   private readonly keepsake = inject(KeepsakeService);
+  private readonly temple = inject(ListeningService);
   private readonly view = inject(ViewState);
   private readonly parts = computed(() => {
     const gods = this.divinity.gods();
@@ -54,6 +56,7 @@ export class LastEnding {
       people: gods.length + (this.divinity.isFull() ? 0 : 1),
       gods: gods.map(({ seat }) => seat),
       name: gods.find(({ name }) => name)?.name ?? '',
+      isTempleWhole: this.temple.isWhole(),
     };
     return LAST_ENDINGS[this.waking.ending()](night, this.keepsake.look()).map((part) => ({
       ...part,

@@ -15,6 +15,8 @@ export interface TitleState extends DeedState {
   mostDays: number;
   /** 1 once they have seen off the First Dream. */
   endings: EndingId[];
+  /** How many stages of the Listening Temple are finished. */
+  templeStages: number;
 }
 
 /**
@@ -308,8 +310,9 @@ const endingTitle = (id: string, ending: EndingId, name: string, description: st
 });
 
 /**
- * One for each way that the last ritual can end, and one from the bottom of the Long Stair. They aren't in the list above, so the collection book is
- * full without them, and the list on the Story tab only shows them once they're there.
+ * One for each way that the last ritual can end, one from the bottom of the Long Stair, and two from the
+ * Listening Temple. They aren't in the list above, so the collection book is full without them, and the
+ * list on the Story tab only shows them once they're there.
  */
 export const LAST_TITLES: Title[] = [
   endingTitle('lastAwake', 'disaster', 'The Last One Awake', 'See the tenth circle break'),
@@ -334,6 +337,24 @@ export const LAST_TITLES: Title[] = [
     rewardText: 'A name to go by',
     goal: 1,
     have: ({ stairEnded }) => stairEnded,
+  },
+  {
+    id: 'secondChair',
+    name: 'Kettle for Two',
+    description: 'Finish half of the Listening Temple',
+    effects: {},
+    rewardText: 'A name to go by',
+    goal: 50,
+    have: ({ templeStages }) => templeStages,
+  },
+  {
+    id: 'answered',
+    name: 'Somebody Who Answered',
+    description: 'Finish the Listening Temple, and light the great lamp',
+    effects: {},
+    rewardText: 'A name to go by',
+    goal: 100,
+    have: ({ templeStages }) => templeStages,
   },
 ];
 export const ALL_TITLES: Title[] = [...TITLES, ...LAST_TITLES];

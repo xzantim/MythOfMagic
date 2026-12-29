@@ -3,6 +3,7 @@ import type { EndingId } from './endings.data';
 import type { KeepsakeLook } from './keepsake.data';
 import { BURNT_STICK, greatTree, keepsake, youngTree } from './keepsake-props';
 import { fence, lodge, smallDream, starless } from './hill-props';
+import { templeGood, templeModerate, templeUtopian } from './listening-ending.data';
 import { kitchen, lodgeRoom } from './lodge-paintings.data';
 import { dot } from './night-scene';
 import { Painting } from './painting';
@@ -387,6 +388,8 @@ export interface LastNight {
   gods: SeatId[];
   /** One of the gods who has a name, if there is one. */
   name: string;
+  /** Whether the whole Listening Temple is standing. No ending needs it, but it adds to three of them. */
+  isTempleWhole?: boolean;
 }
 
 const CHAIRS = 9;
@@ -507,6 +510,7 @@ const moderate = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
       text: 'So you write a list and pin it to the wall, over the old one. Every night another one of you will sit up with it. It’ll be a long watch, and there may never be a last night. But nobody will have to do it alone, and whoever’s turn it is will hold {keepsake}. The dream likes the light of it.',
       painting: later,
     },
+    ...(night.isTempleWhole ? [templeModerate(look)] : []),
     {
       text: 'The first turn is yours. You put the kettle on, sit down beside the stove with {keepsake} across your knees, and tell the dream a story, about a maker who drew a circle on the floor with a burnt stick. “And what happened then?” it asks. “Then somebody came,” you say.',
       painting: watch,
@@ -543,6 +547,7 @@ const good = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
   return [
     ...openGate(night, look),
     ...letGo(look, painting),
+    ...(night.isTempleWhole ? templeGood() : []),
     {
       text: 'The two pages in the middle of your book are blank. Nobody will have to find it at the bottom of a crate again, and nobody will have to be the next god. People can get on with their own lives now, and so can you.',
       painting,
@@ -580,6 +585,7 @@ const utopian = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
       text: 'By the evening there are tables all the way down the hill. There still aren’t enough chairs, so people sit on the grass. The First Dream goes from one table to the next, and at every one of them somebody moves up a little to make room.',
       painting: tables,
     },
+    ...(night.isTempleWhole ? templeUtopian(look) : []),
     {
       text: 'One twig on the tree has a knot in it that you know very well. You break it off and burn the end of it on the stove. The lodge can send things back to an earlier day, as it does with your book. So you send the stick back as far as you can, to a dark room before the first morning, where somebody is all alone and has nothing to draw with.',
       painting: tables,

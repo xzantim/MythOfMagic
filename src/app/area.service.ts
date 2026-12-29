@@ -45,7 +45,7 @@ const LATER = {
   improve: { tab: 'Crafting', under: 'equipment', name: 'Improve' },
   enchant: { tab: 'Crafting', under: 'equipment', name: 'Enchant' },
   write: { tab: 'Crafting', under: 'equipment', name: 'Write' },
-  listening: { tab: 'Buildings', name: 'The House' },
+  listening: { tab: 'Buildings', name: 'The Temple' },
 } satisfies Record<string, Later>;
 type LaterId = keyof typeof LATER;
 const LATER_IDS = Object.keys(LATER) as LaterId[];

@@ -8,6 +8,8 @@ import { FamiliarService } from './familiar.service';
 import { GameService } from './game.service';
 import { GuildPlanner } from './guild-planner.service';
 import { GuildService } from './guild.service';
+import { ListeningPlanner } from './listening-planner.service';
+import { ListeningService } from './listening.service';
 import { MomentService } from './moment.service';
 import { GUIDES, Guide, Tip, TipContext } from './tips.data';
 import { PerkService } from './perk.service';
@@ -44,6 +46,8 @@ export class TipService {
     shaping: inject(ShapingService),
     storage: inject(StorageService),
     story: inject(StoryService),
+    temple: inject(ListeningService),
+    templePlanner: inject(ListeningPlanner),
     wisps: inject(WispService),
   };
 

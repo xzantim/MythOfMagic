@@ -12,7 +12,6 @@ import {
   HouseTimes,
   ROOM_BONUSES,
   STAGE_BONUSES,
-  STAGES_READY,
   STAGE_COUNT,
   houseEffects,
   isStageOpen,
@@ -28,7 +27,7 @@ import { MORNING } from './test-time';
 import { GIFTS, WAKING_LEVEL } from './waking.data';
 import { WakingService } from './waking.service';
 
-/** Somebody who has just found out what the House is. */
+/** Somebody who has just found out what the Temple is. */
 const START: HouseTimes = { chapters: HOUSE_CHAPTER, booksPassed: 0, seals: 0, woken: false };
 /** How many stages a player at this point could have finished. */
 const mostStages = (times: HouseTimes): number => {
@@ -110,7 +109,7 @@ describe('When a stage opens', () => {
   });
 });
 
-describe('What the House gives', () => {
+describe('What the Temple gives', () => {
   it('should give nothing before the first stage', () => {
     expect(houseEffects(0)).toEqual({});
   });
@@ -132,7 +131,7 @@ describe('What the House gives', () => {
   });
 });
 
-describe('The Listening House', () => {
+describe('The Listening Temple', () => {
   let game: GameService;
   let house: ListeningService;
   let planner: ListeningPlanner;
@@ -201,7 +200,7 @@ describe('The Listening House', () => {
     expect(house.rooms()).toBe(2);
   });
 
-  it('should read saves without a House, and broken ones', () => {
+  it('should read saves without a Temple, and broken ones', () => {
     for (const saved of [null, undefined, {}, { finished: -3 }, { finished: NaN }]) {
       house.load(saved);
       expect(house.finished()).toBe(0);
@@ -244,16 +243,17 @@ describe('The Listening House', () => {
     expect(house.finished()).toBe(18);
     expect(planner.stage()).toBe(18);
     expect(planner.share()).toBe(CATCH_UP_SHARE);
+    // The rest of the first room, and what is open in the second one from the start.
     build();
-    expect(house.finished()).toBe(20);
+    expect(house.finished()).toBe(22);
   });
 
-  it('should only go as far as there is something to read, even with nine gods', () => {
+  it('should be possible to finish for somebody who had nine gods before there was a Temple', () => {
     story.load(28);
     const past = SEAT_IDS.map(() => ({ name: '', score: FULL_SCORE, seat: null }));
     TestBed.inject(DivinityService).past.set(past);
     build();
-    expect(house.finished()).toBe(STAGES_READY);
+    expect(house.finished()).toBe(STAGE_COUNT);
     expect(planner.hasNews()).toBe(false);
     expect(planner.isReady()).toBe(false);
   });

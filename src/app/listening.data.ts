@@ -1,7 +1,7 @@
 import type { Effects } from './paths.data';
 
 /**
- * The Listening House: a ruin that the player rebuilds in a hundred small stages, over nine books. It
+ * The Listening Temple: a ruin that the player rebuilds in a hundred small stages, over nine books. It
  * never starts again. These are only the numbers and the rules, because the first download has them.
  * What the stages are called and ask for is in listening-stages.data.ts, which loads late.
  */
@@ -84,13 +84,10 @@ export const ROOM_BONUSES: StageBonus[][] = [
 export const STAGE_BONUSES = ROOM_BONUSES.flat();
 export const STAGE_COUNT = STAGE_BONUSES.length;
 
-/**
- * How many stages the player can play so far. The rest have no texts and no pictures yet, so the
- * House waits there.
- */
-export const STAGES_READY = 20;
+/** How long El takes for a job that the player would rather not do, in seconds. */
+export const EL_SECONDS = { listen: 180, find: 600 };
 
-/** The House opens once this many chapters are finished: the one in which essence brings writing back. */
+/** The Temple opens once this many chapters are finished: the one in which essence brings writing back. */
 export const HOUSE_CHAPTER = 6;
 /** A book has this many tellings, and its stages are spread over them. */
 const TELLINGS_PER_BOOK = 8;

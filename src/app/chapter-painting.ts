@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { CHAPTER_PAINTINGS } from './chapter-paintings.data';
 import { GOD_PAINTINGS } from './god-paintings.data';
 import { KeepsakeService } from './keepsake.service';
+import { templePainting } from './listening-props';
 import { PaintingComponent } from './painting';
 import { WakingService } from './waking.service';
 
@@ -21,11 +22,17 @@ import { WakingService } from './waking.service';
 export class ChapterPainting {
   private readonly keepsake = inject(KeepsakeService);
   private readonly waking = inject(WakingService);
-  /** The title of the chapter, without its number, or the seat of the god who wrote the page. */
+  /**
+   * The title of the chapter, without its number, or the seat of the god who wrote the page. A page about
+   * the Temple is called "temple.0", "temple.1" and so on.
+   */
   readonly of = input.required<string>();
-  protected readonly painting = computed(
-    () =>
+  protected readonly painting = computed(() => {
+    const [name, page] = this.of().split('.');
+    if (name === 'temple') return templePainting(Number(page));
+    return (
       CHAPTER_PAINTINGS[this.of()]?.(this.keepsake.look(), this.waking.bestEnding()) ??
-      GOD_PAINTINGS[this.of()]?.(),
-  );
+      GOD_PAINTINGS[this.of()]?.()
+    );
+  });
 }

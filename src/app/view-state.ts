@@ -68,6 +68,7 @@ export const GUIDE_NAMES = {
   lodge: 'The lodge',
   character: 'Character',
   stair: 'The Stair',
+  temple: 'The Temple',
 };
 export type GuideId = keyof typeof GUIDE_NAMES;
 export const GUIDE_IDS = Object.keys(GUIDE_NAMES) as GuideId[];
@@ -254,6 +255,7 @@ export class ViewState {
     lodge: this.remember('guide.lodge', ['new', 'on', 'off']),
     character: this.remember('guide.character', ['new', 'on', 'off']),
     stair: this.remember('guide.stair', ['new', 'on', 'off']),
+    temple: this.remember('guide.temple', ['new', 'on', 'off']),
   };
   /** The tips that the player has read. */
   readonly seenTips = this.rememberList('seenTips');
@@ -376,6 +378,10 @@ export class ViewState {
       case 'character':
         this.characterArea.set('you');
         this.activeTab.set('Character');
+        break;
+      case 'temple':
+        this.buildingLine.set('listening');
+        this.activeTab.set('Buildings');
     }
   }
 }

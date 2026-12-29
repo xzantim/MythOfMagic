@@ -1,6 +1,6 @@
-# The Listening House: design and build plan
+# The Listening Temple: design and build plan
 
-A plan only. Nothing is built yet. Branch: `listening-house`. **It gives the whole story away**, and so does
+All six steps of section 8 are built. Branch: `listening-house`. The code still says "house" in its own names. **It gives the whole story away**, and so does
 its companion, [listening-house-story.md](listening-house-story.md), which has the lore and drafted text.
 
 ## 1. The short version
@@ -15,31 +15,31 @@ its companion, [listening-house-story.md](listening-house-story.md), which has t
 - The guide is **El**, a living shadow. She’s the last of **a world that has already fallen**, and she lets slip, bit by
   bit, that it’s happening to other worlds too.
 - Room by room, the Society's papers hint at something very old outside reality: **the Onlooker**.
-- **It’s half of the salvation.** The keepsake’s tree holds up this world. The House takes the weight off it, and its lamp
-  reaches all the other worlds. With the House at 100%, the utopian ending gets six more scenes.
+- **It’s half of the salvation.** The keepsake’s tree holds up this world. The Temple takes the weight off it, and its lamp
+  reaches all the other worlds. With the Temple at 100%, the utopian ending gets six more scenes.
 - No ending is ever locked behind it.
 
 ## 2. Why it fits this story
 
-| Already in the game                                                                | What the House makes of it                                             |
+| Already in the game                                                                | What the Temple makes of it                                            |
 | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | The book was in "a crate of unsold almanacs". Nobody ever looks at the almanacs    | They're the Society's records in disguise. One of them brings you here |
 | Each valley was buried "in a single season", and nobody knows why (chapter 14)     | Something tucked them in. The sixth room answers it                    |
-| The first workshop sounds hollow underneath (chapter 30), and this is left open    | It's the oldest cellar of the House                                    |
+| The first workshop sounds hollow underneath (chapter 30), and this is left open    | It's the oldest cellar of the Temple                                   |
 | Every world before this one fell asleep (the lodge)                                | El comes from one of them, and others are falling now                  |
 | The First Dream is the maker's dream that nobody would ever come                   | Why they dreamed _that_: something just as lonely was leaning close    |
 | Each valley had people who saw what was happening and didn’t step in               | One in each valley was a member. "We don’t knock" was their rule       |
 | After the first Waking, the chapters are finished and later books have little plot | One room, one member and one scene with El in each later book          |
 
 The last row matters most. `passOn()` keeps the finished chapters, so today books 2 to 9 only bring a page by the
-new god and a short text in the lodge. **That's about three quarters of the playing time**, and the House fills it.
+new god and a short text in the lodge. **That's about three quarters of the playing time**, and the Temple fills it.
 
 **The one rule for the lore:** the First Dream stays exactly what it is, lonely and forgiven. The Onlooker is the layer
 behind it, not a replacement. It isn't evil, and nobody fights it.
 
 ### How big it is
 
-The heap of stones where the sheep sit is the top of a buried gate, and **the hill is the House**. The stages stay small,
+The heap of stones where the sheep sit is the top of a buried gate, and **the hill is the Temple**. The stages stay small,
 because each is the player’s own part in it. The crews from the valleys do the rest: forty people after the first room,
 thousands by the last.
 
@@ -55,7 +55,7 @@ thousands by the last.
 | Night Ward    | A thousand beds under a dome of glass                                                 |
 | Round Room    | A thousand steps up. A lamp as tall as a mill, and a window that other worlds can see |
 
-It’s called a house because El’s people didn’t like to boast.
+It’s called a temple, although nobody ever prayed there. They only listened.
 
 ## 3. Pacing
 
@@ -63,18 +63,18 @@ The hours come from `PACES` in `guilds.data.ts` (51 hours for a first book), and
 1.3 times as fast (`divinity.data.ts`). Those are the numbers for a perfect player without breaks, so real
 players take longer, but the shares stay the same.
 
-| Book | Hours | Room              | Stages | House at the end | Minutes per stage |
-| ---- | ----- | ----------------- | ------ | ---------------- | ----------------- |
-| 1    | 51.1  | The Threshold     | 20     | 20%              | 153               |
-| 2    | 39.3  | The Sundial Court | 14     | 34%              | 168               |
-| 3    | 30.2  | The Almanac Room  | 12     | 46%              | 151               |
-| 4    | 23.3  | The Kitchen       | 11     | 57%              | 127               |
-| 5    | 17.9  | The Rain Loft     | 10     | 67%              | 107               |
-| 6    | 13.8  | The Undercroft    | 9      | 76%              | 92                |
-| 7    | 10.6  | The Crossing      | 8      | 84%              | 79                |
-| 8    | 8.1   | The Night Ward    | 8      | 92%              | 61                |
-| 9    | 6.3   | The Round Room    | 8      | 100%             | 47                |
-|      | 201   |                   | 100    |                  |                   |
+| Book | Hours | Room              | Stages | Temple at the end | Minutes per stage |
+| ---- | ----- | ----------------- | ------ | ----------------- | ----------------- |
+| 1    | 51.1  | The Threshold     | 20     | 20%               | 153               |
+| 2    | 39.3  | The Sundial Court | 14     | 34%               | 168               |
+| 3    | 30.2  | The Almanac Room  | 12     | 46%               | 151               |
+| 4    | 23.3  | The Kitchen       | 11     | 57%               | 127               |
+| 5    | 17.9  | The Rain Loft     | 10     | 67%               | 107               |
+| 6    | 13.8  | The Undercroft    | 9      | 76%               | 92                |
+| 7    | 10.6  | The Crossing      | 8      | 84%               | 79                |
+| 8    | 8.1   | The Night Ward    | 8      | 92%               | 61                |
+| 9    | 6.3   | The Round Room    | 8      | 100%              | 47                |
+|      | 201   |                   | 100    |                   |                   |
 
 **When a stage opens.** Room _b_ opens once _b_ − 1 books are passed on. Stage _i_ of the _k_ in a room, counted
 from 0, opens at `floor(8 × i / k)` open seals. One formula spreads every room over the eight tellings of a book.
@@ -85,7 +85,7 @@ still 810 of 900 strength, so it takes nine people: eight gods in the lodge and 
 Room nine opens in that same book.
 
 - **Somebody who ends the game with six gods** has at most 76%. Their ending works as it does now. They can pass
-  the book on, finish the House, and read the new scenes with "Read … again".
+  the book on, finish the Temple, and read the new scenes with "Read … again".
 - **Somebody who already has many books** finds several rooms open at once. Stages from earlier books ask for 40%
   as much, so they catch up in hours, not weeks.
 
@@ -116,7 +116,7 @@ of the whole playing time**.
 - Every job that a telling can make impossible (resting familiars, events switched off) has another one instead,
   as guilds do.
 - After a rewrite the goals are worked out again and the finished share stays, as `regrade()` does for quests.
-- The House doesn't use up one of the three places for quests.
+- The Temple doesn't use up one of the three places for quests.
 
 ## 5. The hundred stages
 
@@ -262,7 +262,7 @@ help with everything.
 | 93  | The last of the rubble      | Clear, mine                                          | +1% materials    |
 | 94  | A wall without corners      | Bring stone, bring bars                              | +1% buildings    |
 | 95  | Nine names in the floor     | Carve runes, place them                              | +1% runes        |
-| 96  | The other House             | Listen, decode                                       | +0.5% XP         |
+| 96  | The other Temple            | Listen, decode                                       | +0.5% XP         |
 | 97  | The hole in the roof        | Bring essence, bring planks                          | +1% magic        |
 | 98  | A wick as thick as a tree   | Bring cloth, bring oil                               | +1% herb mana    |
 | 99  | Crossing out the rule       | Place: what stands over the door instead             | +0.5% task speed |
@@ -288,9 +288,9 @@ Stage 50 and the last stage of each room get a painting and a scene. The other s
 
 **Rules**
 
-1. No seal, circle, chapter or ending ever waits for the House.
+1. No seal, circle, chapter or ending ever waits for the Temple.
 2. One effect never gets more than 8% from it in all, and nothing more than 2% in the first book.
-3. A test like the one in `delve.spec.ts` guards both. It should also multiply the House with the Stair and the
+3. A test like the one in `delve.spec.ts` guards both. It should also multiply the Temple with the Stair and the
    attributes, because players will have all three.
 4. The pantheon score doesn't change. It adds up to exactly 100, and the tenth circle depends on that.
 5. **Readiness doesn't change either.** New deeds and titles have to be left out of it, as `FROM_THE_STAIR` does in
@@ -298,18 +298,28 @@ Stage 50 and the last stage of each room get a painting and a scene. The other s
 
 ## 7. How the story mentions it
 
-| Where                          | What happens                                                                                                       |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Six chapters of the first book | An extra paragraph once the House is far enough, added as `withLegend()` does                                      |
-| The start of each later book   | A page "From the House", beside the page by the new god                                                            |
-| The lodge                      | One more sentence in each of the `TIMES` texts                                                                     |
-| Quest board                    | "Heard in the valley" about the House, in five versions from 0% to 100%                                            |
-| Events                         | Eight small events that only happen with certain rooms                                                             |
-| Guild leaders                  | One new topic for each guild, about "the house on the hill"                                                        |
-| Lost texts                     | Eight members’ papers, one for each room from the second on                                                        |
-| Valley picture                 | The House grows in ten steps, from a heap of stones until it fills the skyline and goes off the top of the picture |
-| Endings                        | One paragraph in the moderate one, two scenes in the good one, six in the utopian one                              |
-| Epilogue                       | One paragraph in "What everybody knows"                                                                            |
+| Where                          | What happens                                                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Six chapters of the first book | An extra paragraph once the Temple is far enough, added as `withLegend()` does                                      |
+| The start of each later book   | A page "From the Temple", beside the page by the new god                                                            |
+| The lodge                      | One more sentence in each of the `TIMES` texts                                                                      |
+| Quest board                    | "Heard in the valley" about the Temple, in five versions from 0% to 100%                                            |
+| Events                         | Eight small events that only happen with certain rooms                                                              |
+| Guild leaders                  | One new topic for each guild, about "the temple on the hill"                                                        |
+| Lost texts                     | Eight members’ papers, one for each room from the second on                                                         |
+| Valley picture                 | The Temple grows in ten steps, from a heap of stones until it fills the skyline and goes off the top of the picture |
+| Endings                        | One paragraph in the moderate one, two scenes in the good one, six in the utopian one                               |
+| Epilogue                       | One paragraph in "What everybody knows"                                                                             |
+
+**As built.** All of the words are in `listening-world.data.ts`, `listening-moments.data.ts` and
+`listening-ending.data.ts`. Section 7 is there in full, with these details:
+
+- A page "From the Temple" needs the rooms of all the earlier books. It stands below the page by the newest god.
+- The lodge line for each time needs one more room, and the one after the ending needs the whole Temple.
+- The papers are with the lost texts, but the collection book doesn't count them. Otherwise they'd change how ready the
+  player is for the end.
+- Two titles, for half of the Temple and for all of it, are among those that nobody needs.
+- The utopian ending has six scenes in seven paragraphs, because El's name and the coats on the hooks each got a picture.
 
 Percentages never appear in story text. People say "the roof’s on" or "there’s smoke from the chimney", and the screen
 shows the number.
@@ -325,15 +335,15 @@ valley picture is already there, and Explore has seven areas. Room pictures, job
   and fails at 950. Texts, stage lists and drawings must load late with `@defer`. Only the small service may load first.
 - `PrestigeService` collects all bonuses, so the new service may not depend on `GameService`. A planner connects the
   two, as `guild-planner.service.ts` does.
-- `passOn()` and `startTelling()` in `game.service.ts` list what starts again. The House isn't cleared in either. It
+- `passOn()` and `startTelling()` in `game.service.ts` list what starts again. The Temple isn't cleared in either. It
   only marks its goals as stale.
 - The save gets one new optional part. Older saves load without a conversion.
 - The id `house` is taken by Nan’s turf house (`RuinId`), so everything here is called `listening`.
-- `LastNight` in `last-ending.data.ts` gets one more field, `isHouseWhole`. Without it, the endings stay word for word
+- `LastNight` in `last-ending.data.ts` gets one more field, `isTempleWhole`. Without it, the endings stay word for word
   as they are.
 
 - A wonder of the world needs pictures to match. Each finished room gets a painting with tiny people in it for scale, and
-  the screen of the House scrolls upwards from the gate to the lamp.
+  the screen of the Temple scrolls upwards from the gate to the lamp.
 
 **In six steps**, each one something that could go live:
 
@@ -343,7 +353,7 @@ valley picture is already there, and Explore has seven areas. Room pictures, job
 | 2. The Threshold         | Screen, Bring, Make and Clear, discovery scene, first drawings, stages 1–20               | The first room is fun and never in the way                   |
 | 3. The site’s own jobs   | Listen, Decode, Find, Place, each with an easy way                                        | All of it works by keyboard and without quick reactions      |
 | 4. Rooms two to five     | Stages 21–67, four members, El up to the vote, hints 2 to 5, her slips about other worlds | A save in book 5 catches up smoothly                         |
-| 5. Rooms six to nine     | Stages 68–100, four more members, the other House                                         | Stage 100 can't come before the ninth Waking                 |
+| 5. Rooms six to nine     | Stages 68–100, four more members, the other Temple                                        | Stage 100 can't come before the ninth Waking                 |
 | 6. The rest of the world | Section 7, endings, epilogue, tips, titles, release notes                                 | Random play finds nothing impossible, readiness is the same  |
 
 The ending is in step 6, but nobody can reach 100% before step 5. If steps go live one by one, a room that isn’t
@@ -351,7 +361,7 @@ there yet says "El is still looking for the way in".
 
 **Files:** `listening.data.ts` (stages and numbers), `listening.service.ts`, `listening-planner.service.ts`,
 `listening-house.ts` (screen), `listening-jobs.ts` (listen, decode, place), `listening-texts.data.ts`,
-`listening-papers.data.ts`, `listening-drawings.data.ts`, `listening-paintings.data.ts`, `listening.spec.ts`.
+`listening-papers.ts`, `listening-drawings.data.ts`, `listening-props.ts`, `listening-world.spec.ts`, `listening.spec.ts`.
 Changes in `game.service.ts`, `prestige.service.ts`, `last-ending.data.ts`, `last-ending.ts`, `story.ts`, `lodge.ts`,
 `buildings.ts`, `valley-view.ts`, `area.service.ts`, `waiting.service.ts` and `random-play.spec.ts`.
 
@@ -363,7 +373,7 @@ Dream, the Onlooker or the lodge before the player can know about them.
 
 In the order in which I'd do them. The first three are part of the plan above, and the others are separate.
 
-1. **The Society has the same flaw as the makers.** They knew everything and helped nobody. Rebuilding the House means
+1. **The Society has the same flaw as the makers.** They knew everything and helped nobody. Rebuilding the Temple means
    changing its rule from "We don’t knock" to an open door.
 2. **A real disagreement.** The Shutters wanted to put out every lamp, so that there’d be nothing to look at. The
    Lamps wanted a window. The player casts the last vote, 800 years late.
@@ -372,7 +382,7 @@ In the order in which I'd do them. The first three are part of the plan above, a
 4. **El and your own shadow.** Since the second circle, it walks about by itself. It could turn out that they’ve been
    friends the whole time.
 5. **Isaura and Una Reed.** One hid from the evening down a staircase, and one stood outside a door with broth. A
-   letter between them would tie the Stair to the House.
+   letter between them would tie the Stair to the Temple.
 6. **Wilf’s dream.** He slept through the whole first book. He could be the only person who saw the Onlooker, and
    thought that it was rather polite.
 7. **A letter from another world.** After stage 100, the fifth door in the Crossing could bring short notes from
@@ -385,8 +395,8 @@ In the order in which I'd do them. The first three are part of the plan above, a
 **Settled**
 
 1. **El comes from a fallen world**, and the same thing is happening to other worlds.
-2. **The House is monumental**, a wonder of the world and part of its salvation.
+2. **The Temple is monumental**, a wonder of the world and part of its salvation.
 3. **The Onlooker is lonely, not evil.**
-4. **100 stages in nine rooms**, and the House opens after chapter 6.
-5. **The utopian ending doesn’t need the House**, it only gets better with it. Making it a condition would take that
+4. **100 stages in nine rooms**, and the Temple opens after chapter 6.
+5. **The utopian ending doesn’t need the Temple**, it only gets better with it. Making it a condition would take that
    ending away from players who are ready for it now.

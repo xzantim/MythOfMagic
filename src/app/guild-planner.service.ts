@@ -13,6 +13,7 @@ import {
   guildOf,
   paceFor,
 } from './guilds.data';
+import { ListeningService } from './listening.service';
 import { LoreService } from './lore.service';
 import { MomentumService } from './momentum.service';
 import { PrestigeService } from './prestige.service';
@@ -49,6 +50,7 @@ export class GuildPlanner {
   private readonly feedback = inject(FeedbackService);
   private readonly lore = inject(LoreService);
   private readonly story = inject(StoryService);
+  private readonly temple = inject(ListeningService);
   private readonly waking = inject(WakingService);
 
   /** The levels of all the player's skills together. */
@@ -119,6 +121,7 @@ export class GuildPlanner {
   private knows(key: TopicKey): boolean {
     if (key === 'woken') return this.waking.hasWoken();
     if ('ruin' in key) return this.lore.missing(key.ruin) === 0;
+    if ('stages' in key) return this.temple.finished() >= key.stages;
     if ('circles' in key) return this.waking.hasWoken() || this.waking.drawn() >= key.circles;
     return CHAPTERS.slice(0, this.story.finished()).some(({ title }) => title === key.chapter);
   }

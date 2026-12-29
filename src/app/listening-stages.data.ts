@@ -21,7 +21,7 @@ import {
   wisps,
 } from './quests.data';
 
-/** Something that the player can only do at the Listening House, or for it. */
+/** Something that the player can only do at the Listening Temple, or for it. */
 export type SiteJob =
   /** A shift on the site that runs beside other work, in minutes. */
   | { site: 'clear'; minutes: number }
@@ -273,7 +273,7 @@ export const ROOMS: Room[] = [
       stage('The last of the rubble', clear(8), mine(5)),
       stage('A wall without corners', give('metals', 'second', 5), give('metals', 'made', 5)),
       stage('Nine names in the floor', carve('plants', 5), place('names')),
-      stage('The other House', listen(), decode()),
+      stage('The other Temple', listen(), decode()),
       stage('The hole in the roof', give('plants', 'essence', 5), give('wood', 'made', 5)),
       stage('A wick as thick as a tree', give('plants', 'made', 5), give('wood', 'potion', 5)),
       stage('Crossing out the rule', place('motto')),

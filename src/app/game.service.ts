@@ -768,6 +768,7 @@ export class GameService {
     guildLines: this.guilds.lines(),
     mostDays: this.visits.best(),
     endings: this.waking.endings(),
+    templeStages: this.listening.finished(),
   }));
   /** What the collection book looks at. */
   readonly bookState = computed<BookState>(() => ({
@@ -4470,7 +4471,8 @@ export class GameService {
       // After the work, because a familiar on a trip helps an Explorer until it is home.
       this.passOutside(step);
       this.storage.pass(step);
-      if (this.listening.pass(step)) this.addLog('The rubble at the Listening House is cleared.');
+      const fromTheHouse = this.listening.pass(step);
+      if (fromTheHouse) this.addLog(fromTheHouse);
       this.shaping.pass(step);
       if (!this.delve.isFighting()) this.attributes.rest(step);
       if (!isStill) this.potions.pass(step);
@@ -4894,7 +4896,9 @@ export class GameService {
     this.quests.count(done, amount);
     this.guilds.count(done, amount);
     this.festivals.count(done, amount);
-    this.listening.count(done, amount);
+    if (this.listening.count(done, amount)) {
+      this.addLog('You’ve finished a job for the Listening Temple.');
+    }
   }
 
   private countMade(made: Amounts): void {

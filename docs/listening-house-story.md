@@ -1,4 +1,4 @@
-# The Listening House: story and drafted text
+# The Listening Temple: story and drafted text
 
 The companion to [listening-house-plan.md](listening-house-plan.md). **It gives everything away**, the ending too.
 Text in quote blocks is a first draft in the voice of the game, ready to edit. The rest is for us, not for players.
@@ -13,7 +13,7 @@ Only we know all of this. The player gets it in pieces, and El says at the end t
    them. It’s so large that being looked at by it is like a weight.
 3. When a world gets tired, its lights grow fewer, and it leans closer to see the last ones. It doesn’t know that
    this is what puts them out. **It has happened to many worlds, and it’s happening to others right now.**
-4. **El’s world was one of them.** Her people understood what was coming. They built a Listening House, the greatest
+4. **El’s world was one of them.** Her people understood what was coming. They built a Listening Temple, the greatest
    thing that they ever made, with a lamp at the top to call for help. It was one room short: they had no window for
    the Onlooker to look through. El lit the lamp anyway. It was the brightest light in the dark, and it came.
 5. Her world fell asleep in one evening. She was standing in front of the lamp, so what was left of her was her shadow.
@@ -23,14 +23,14 @@ Only we know all of this. The player gets it in pieces, and El says at the end t
    as if it were their own. **That dream is the First Dream.**
 8. When everybody in a valley lies still, the Onlooker does what it once saw somebody do. It **tucks them in**. That’s the
    earth that comes down in a single season.
-9. El had the House built again here, eight times, once in each valley’s days. She founded the Society to study what was
+9. El had the Temple built again here, eight times, once in each valley’s days. She founded the Society to study what was
    coming, and gave it one rule, out of fear of what her lamp had done: **we don’t knock**.
 
 **What this doesn’t change:** the maker’s tiredness is still why the valleys sleep. They’re tired _because_ something
 is leaning on what they hold up. The First Dream still pushes, still only wants company, and is still let in. The tree
 still holds up this world by itself.
 
-**What the House adds:** the tree saves this world from falling. The House takes the weight off it, and shows every
+**What the Temple adds:** the tree saves this world from falling. The Temple takes the weight off it, and shows every
 other world that it can be done. So it’s half of the salvation, and the only half that reaches anybody else.
 
 ## 2. El
@@ -42,11 +42,11 @@ other world that it can be done. So it’s half of the salvation, and the only h
   stroke and one along the ground, a person and their shadow, and the Society used that as its mark. The rest of the name
   comes back in the ending: **Elspeth**.
 - **How she talks:** short, dry and exact. She never says "I remember". She says "There was".
-- **What she wants:** to finish the House before she tells you why it was needed.
+- **What she wants:** to finish the Temple before she tells you why it was needed.
 - **What she hides:** that she isn’t from here, and that she lit the lamp. She lets you think that she’s only the
   caretaker, but she makes small mistakes. She asks which of the moons is up.
 
-| House  | How she looks                                               | How she is                             |
+| Temple | How she looks                                               | How she is                             |
 | ------ | ----------------------------------------------------------- | -------------------------------------- |
 | 0–19%  | An edge on the wall that moves when you don’t               | A few words, mostly instructions       |
 | 20–45% | An outline with a coat and hair                             | Dry, helpful, changes the subject      |
@@ -69,7 +69,7 @@ other world that it can be done. So it’s half of the salvation, and the only h
 | 8    | She counts the lights that she can see from the window at night. There are fewer than last week                                                     |
 | 9    | She tells you all of it                                                                                                                             |
 
-She never resets. A rewrite starts the Myth again, and nobody ever wrote the House or El into it. That’s why the
+She never resets. A rewrite starts the Myth again, and nobody ever wrote the Temple or El into it. That’s why the
 Society kept no name in any book, and why Arden, who read them all, had never heard of it.
 
 ## 3. The Society of the Open Question
@@ -95,7 +95,7 @@ last Asker, and she isn’t sure whether that’s still a society.
 
 **The Shutters and the Lamps.** In the end the Society was divided. The Shutters wanted to cover every window, until there
 was nothing left to look at. The Lamps wanted one great window, where it could look in without having to lean. The Shutters
-pulled the House down. They weren’t bad people. They had children in the valleys.
+pulled the Temple down. They weren’t bad people. They had children in the valleys.
 
 ## 4. The nine hints
 
@@ -146,12 +146,12 @@ After stage 11, "Sweeping, properly", you find out how big it is:
 > You’ve swept the step, and the one below it, and the one below that. You stop at the fortieth. Then you climb up to
 > where the sheep sit, to look at it from above, and you see that the stones up there are in a ring.
 >
-> “El,” you say, “how much of this hill is the House?” The shadow looks along the ridge, from one end to the other. “Oh,”
+> “El,” you say, “how much of this hill is the Temple?” The shadow looks along the ridge, from one end to the other. “Oh,”
 > she says. “I thought you knew. There isn’t a hill.”
 
 After stage 3, the first lamp:
 
-> “What was this place?” you ask. She thinks about it. “A house where people listened,” she says. “To what?” The shadow
+> “What was this place?” you ask. She thinks about it. “A temple, for people who listened,” she says. “To what?” The shadow
 > turns her head towards the north, where the hills end. “That was the question,” she says.
 >
 > She tells you that you can call her El. It isn’t quite an answer either.
@@ -159,14 +159,19 @@ After stage 3, the first lamp:
 After the first rewrite, when everything else is gone:
 
 > You climb the hill to see what’s left. The lamp is burning, and the door that you hung still shuts. It’s all exactly as
-> you left it. “Of course it is,” says El. “You went back to the first word of the story. Nobody ever wrote this house
+> you left it. “Of course it is,” says El. “You went back to the first word of the story. Nobody ever wrote this temple
 > into it.”
 >
 > “So you remember me?” you ask. “You owe me a boot scraper,” says El.
 
 ## 6. The members’ papers
 
-One for each room, in the style of the lost texts, with what the player makes of it.
+One for each room, in the style of the lost texts, with what the player makes of it. All
+of them are in the game: rooms two to five in `listening-rooms.data.ts`, and six to nine in `listening-last-rooms.data.ts`.
+
+Some things were added there. **You quarrel with El** in room seven, about the rule, and she promises to explain. **Mrs Merrow
+comes up** in room nine, to read her own name in the floor. **Rosa did go back** with the cup and a label that says "This is the best one", but Corin had
+already fallen asleep. **Gwenna took her letters to the hall herself**, and then she didn't knock.
 
 **Hob Tansley, in the lid of a tool box**
 
@@ -297,10 +302,10 @@ loom, puts the socks underneath, and puts the blanket back._
 > You’ve seen that before, but not on a trench. You’ve seen it on every bed that Hester has ever made. “El,” you say,
 > “something tucked them in.” There’s nobody on the wall. She comes back after two days, and doesn’t say where she’s been.
 
-**Stage 96, the other House.** She tells you.
+**Stage 96, the other Temple.** She tells you.
 
 > “It had two moons,” says El. “I should have told you that first. We had two moons and a river, and it got dark there
-> too. We worked out why. So we built a House, bigger than this one, with a lamp on top that you could see from anywhere.
+> too. We worked out why. So we built a Temple, bigger than this one, with a lamp on top that you could see from anywhere.
 > We thought that if there was anybody else out there, they’d come and help.”
 >
 > “It wasn’t finished. There was still a window to put in. I said that we couldn’t wait, and I went up and lit it.” She’s
@@ -316,7 +321,7 @@ loom, puts the socks underneath, and puts the blanket back._
 > took a while for somebody to answer.”
 
 **Stage 99, crossing out the rule.** The player chooses what to put over the door: "Come in", "Ask us anything", or
-"Knock loudly, we’re listening". The House keeps it in the picture and in the ending ({door} below).
+"Knock loudly, we’re listening". The Temple keeps it in the picture and in the ending ({door} below).
 
 **Stage 100, somebody to answer the door.**
 
@@ -335,7 +340,10 @@ loom, puts the socks underneath, and puts the blanket back._
 
 ## 8. What the chapters say about it
 
-Extra paragraphs for the first book, only for players whose House is far enough. The numbers fit what can be open by then.
+These are the drafts. The final words are in `listening-world.data.ts`, `listening-moments.data.ts` and
+`listening-ending.data.ts`, and a few of them changed to fit the rest of the story.
+
+Extra paragraphs for the first book, only for players whose Temple is far enough. The numbers fit what can be open by then.
 
 | Chapter                     | From stage | Paragraph                                                                                                                                                                                                                               |
 | --------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -346,13 +354,13 @@ Extra paragraphs for the first book, only for players whose House is far enough.
 | 30 The bottom of the trench | 16         | “When you tell El that the floor sounds hollow, she drops something. You didn’t know that she could hold things.”                                                                                                                       |
 | 35 The night before         | 18         | “There’s one light on the other hill as well. Arden asks who lives up there. ‘A friend,’ you say. The light goes out for a moment and comes back, and you’re fairly sure that it was a wave.”                                           |
 
-**From the House.** One page at the start of each later book, beside the page by the new god. Two examples:
+**From the Temple.** One page at the start of each later book, beside the page by the new god. Two examples:
 
 > **Book 2.** You don’t remember the way, but your feet do. There’s a gate at the top of the hill, as high as a
 > church, with three lamps over it. One half of it opens before you’ve touched it. “You’re early,” says a voice from the wall. “Last time you’d learned to
 > make tea by now. Wipe your boots. You made the scraper yourself.”
 
-> **Book 7.** You can see the House from all nine valleys now. When clouds come in from the west, they have to go round it.
+> **Book 7.** You can see the Temple from all nine valleys now. When clouds come in from the west, they have to go round it.
 > People think that it’s always been there, and in a way they’re right. Hester sends you up with a cake for “the lady on the wall”. El looks at it for some time. “How did she know that
 > I like ginger?” she asks. “Did you tell her?” “No,” you say. “You did. She remembers more than she thinks.”
 
@@ -361,7 +369,7 @@ longer than you have, and she doesn’t use her hands. She looks at which way he
 
 **Heard in the valley**
 
-| House  | What somebody says                                                                                                                                                           |
+| Temple | What somebody says                                                                                                                                                           |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1–19%  | “There’s a light in the sheep stones at night. I’m not saying that it’s a ghost. I’m saying that there’s a gate up there now, and it’s taller than the church.”              |
 | 20–45% | “My grandfather always said there was a school up there. He didn’t say that it was _the hill_. I’ve been grazing sheep on somebody’s roof.”                                  |
@@ -375,12 +383,12 @@ sheep want their stones back. Somebody has laid thirteen places for supper, and 
 
 ## 9. The endings
 
-### Utopian, with the whole House
+### Utopian, with the whole Temple
 
 All six scenes come after the tables on the hill and before the twig with the knot. So nothing in the old ending has to
 change.
 
-> It’s nearly dark when a bell rings on the other hill. Everybody looks up. The Listening House stands over the valleys with a
+> It’s nearly dark when a bell rings on the other hill. Everybody looks up. The Listening Temple stands over the valleys with a
 > light in every one of its windows, and now the great lamp at the top comes on. People who have slept for a thousand years
 > put down their spoons. Nobody in any world has ever built anything like it.
 
@@ -394,34 +402,34 @@ change.
 
 > Then the others come on. There’s one light beyond the tenth valley, and then twenty, and then more than you can count.
 > “They’re worlds,” says El. She’s standing at the edge of the lamplight in her long coat. “They were all going out. They
-> can feel it too. It’s stopped leaning.” One after another they blink at the House, and the House blinks back. It takes
+> can feel it too. It’s stopped leaning.” One after another they blink at the Temple, and the Temple blinks back. It takes
 > all night, because nobody wants to leave anybody out.
 
 > You ask her which of them is hers. “It isn’t up there,” she says. “It went out a long time ago.” Behind her, people are still
 > coming up the path from the tenth valley. There are thirty-nine of them in this group, all in long coats, and they’ve
-> stopped to stare at the House. “She’s put the window in,” says one of them. “I told her that it needed a window.”
+> stopped to stare at the Temple. “She’s put the window in,” says one of them. “I told her that it needed a window.”
 
 > El doesn’t turn round. You don’t think that she dares to. “Elspeth,” says an old man, and you see the whole of her name
 > arrive in her face. “We’ve been asleep. Did anybody come?” She looks at you, and at the tables, and at all the lights in
-> the sky. “Yes,” she says. “Everybody did.” Later that night you walk past the gate of the House. There are forty hooks
+> the sky. “Yes,” she says. “Everybody did.” Later that night you walk past the gate of the Temple. There are forty hooks
 > inside it, and for the first time there’s a coat on every one.
 
 **What this closes:** El’s lamp did bring help in the end. Her people are among those from "every world that ever fell
 asleep", whom the ending already brings back. The thing outside gets what it wanted all along. And the saving doesn’t stop
 at this one world.
 
-### Good, with the whole House
+### Good, with the whole Temple
 
 Two scenes, after the morning at the gate and before the boots.
 
-> The great lamp has been on all night, above the clouds, at the top of the House. The new stars are fading. “A few of those
+> The great lamp has been on all night, above the clouds, at the top of the Temple. The new stars are fading. “A few of those
 > are lamps,” says El. “They’re other worlds. They’ve seen that somebody’s still up.” You wave. It’s a silly thing to do. One
 > of them goes out, and comes on again.
 
 > You ask if one of them is hers. She shakes her head. “But somebody might know the way,” she says. She has packed a bag, and
 > a lamp. This time she’s going to knock.
 
-### Moderate, with the whole House
+### Moderate, with the whole Temple
 
 > On bad nights, El sits up with the dream as well. She brings a lamp, stands it in the window, and tells the dark outside
 > what’s going on in here. It isn’t cured. But it leans a little less when somebody talks to it, and some nights another
@@ -429,10 +437,12 @@ Two scenes, after the morning at the gate and before the boots.
 
 ### Epilogue, "What everybody knows"
 
-> People come from all over to see the Listening House, and some of them come from other worlds, by the fifth door. There’s a
+> People come from all over to see the Listening Temple, and some of them come from other worlds, by the fifth door. There’s a
 > school in it now. Anybody can go. Over the door it still
 > says {door}. Linnet taught there for years. She says that the best questions always come from the back of the room, where a
 > tall woman sits in the lamplight and puts up her hand like everybody else.
+
+After the good ending, El has left by the fifth door, so there she only sits in the lamplight “whenever she’s home”.
 
 ## 10. Checks before any of this goes in
 

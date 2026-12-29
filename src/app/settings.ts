@@ -6,6 +6,7 @@ import { BackupService } from './backup.service';
 import { GameService } from './game.service';
 import { InstallService } from './install.service';
 import { unpack } from './pack';
+import { ListeningPlanner } from './listening-planner.service';
 import { SaveCopy, SaveService } from './save.service';
 import { SoundService } from './sound.service';
 import { Switch } from './switch';
@@ -38,10 +39,13 @@ export class Settings {
   protected readonly tutorial = inject(TutorialService);
   private readonly waking = inject(WakingService);
   private readonly attributes = inject(AttributeService);
-  /** Nobody should read about the lodge before the Waking, or about the Stair before they find it. */
+  private readonly temple = inject(ListeningPlanner);
+  /** Nobody should read about the lodge, the Stair or the Temple before they find it. */
   protected readonly guides = GUIDE_IDS.filter(
     (id) =>
-      (id !== 'lodge' || this.waking.hasWoken()) && (id !== 'stair' || this.attributes.isOpen()),
+      (id !== 'lodge' || this.waking.hasWoken()) &&
+      (id !== 'stair' || this.attributes.isOpen()) &&
+      (id !== 'temple' || this.temple.isOpen()),
   ).map((id) => ({ id, name: GUIDE_NAMES[id] }));
   protected readonly backups = inject(BackupService);
   protected readonly canSend = this.backups.canSend();

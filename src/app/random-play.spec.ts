@@ -369,7 +369,7 @@ describe('Random play', () => {
         () => random() < 0.3 && withAny(quests.board(), (id) => planner.turnAway(id)),
         () => random() < 0.1 && withAny(quests.active(), ({ id }) => planner.giveUp(id)),
         () => {
-          // At the Listening House. What doesn't fit the job does nothing.
+          // At the Listening Temple. What doesn't fit the job does nothing.
           const site = TestBed.inject(ListeningSite);
           site.update();
           const scene = site.scene();
@@ -377,7 +377,8 @@ describe('Random play', () => {
           for (const index of [0, 1, 2, 3]) {
             site.bring(index);
             site.clear(index);
-            site.attend(index);
+            if (random() < 0.5) site.ask(index);
+            else site.attend(index);
             site.place(index, 'last');
           }
           site.finish();
@@ -433,7 +434,7 @@ describe('Random play', () => {
           check(Number.isFinite(amount) && amount > -1e-6, `${id} is ${amount}`);
         }
         for (const { amount, done } of TestBed.inject(ListeningService).work()?.goals ?? []) {
-          check(amount > 0 && done >= 0 && done <= amount, `the House has ${done} of ${amount}`);
+          check(amount > 0 && done >= 0 && done <= amount, `the Temple has ${done} of ${amount}`);
         }
         for (const [key, count] of Object.entries(TestBed.inject(PotionService).bottles())) {
           check(count >= 1 && count <= MOST_BOTTLES, `${count} bottles of ${key}`);

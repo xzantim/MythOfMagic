@@ -235,7 +235,7 @@ export class ValleyView {
         .concat(house.light)
         .concat(isGreat ? treeLights : '')
         .join(''),
-      above: isGreat ? GREAT_TREE_SKY : 0,
+      above: Math.max(isGreat ? GREAT_TREE_SKY : 0, house.above),
       front: gods.length ? FRONT : meadow.length ? MEADOW : 0,
     };
   });

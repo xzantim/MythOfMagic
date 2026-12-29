@@ -1,27 +1,34 @@
-import { Scene, dot, dots } from './night-scene';
+import { dots } from './night-scene';
 
 /*
- * The pictures of the Listening House: the hill in the valley picture, and the gate on its own screen.
- * Both grow with the stages. The grid is the one of night-scene.ts, where the ground is at 84.
+ * The hill in the picture of the valley, with the Listening Temple on it, which grows with the stages.
+ * This is in the first download. The rooms are in listening-scenes.data.ts, which loads late.
  */
 
-type Painted = [string, string];
+/** A colour, and the shape that has it. */
+export type Painted = [string, string];
 
-const STONE = '#8b949b';
-const LIT_STONE = '#a9b1b5';
-const DARK_STONE = '#4c565f';
-const HILL = 'color-mix(in srgb, var(--sky) 34%, #16222c)';
-const WOOD = '#6b4a2f';
-const DARK_WOOD = '#3f2b1d';
-const NETTLE = '#4c7a55';
-const COAT = '#8c4a3c';
-const UMBRELLA = '#3f6f86';
-const SHADOW = '#0b131d';
-const LAMP = '#ffdf95';
+export const STONE = '#8b949b';
+export const LIT_STONE = '#a9b1b5';
+export const DARK_STONE = '#4c565f';
+export const HILL = 'color-mix(in srgb, var(--sky) 34%, #16222c)';
+export const WOOD = '#6b4a2f';
+export const DARK_WOOD = '#3f2b1d';
+export const LAMP = '#ffdf95';
 
 /** The hill in the picture of the whole valley, behind the towers. There are stones on it from the start. */
-export function houseInValley(finished: number): { strokes: Painted[]; light: string } {
-  const hill: Painted = [HILL, 'M0 80Q50 58 76 46q22-9 44 0 30 14 70 34z'];
+export function houseInValley(finished: number): {
+  strokes: Painted[];
+  light: string;
+  /** How much more sky the picture needs, so that the top of it fits in. */
+  above: number;
+} {
+  // There is more of the hill to see once the walls beside the gate are free.
+  const ground =
+    finished > 20
+      ? 'M-24 84Q26 62 54 48q46-9 92 0 28 14 68 36z'
+      : 'M0 80Q50 58 76 46q22-9 44 0 30 14 70 34z';
+  const hill: Painted = [HILL, ground];
   if (finished === 0) {
     return {
       strokes: [
@@ -30,6 +37,7 @@ export function houseInValley(finished: number): { strokes: Painted[]; light: st
         [DARK_STONE, 'M91 44v-6l2-1 1 7zM108 44V34.500l1-.5 1 10z'],
       ],
       light: '',
+      above: 0,
     };
   }
   // The gate grows out of the ground, up to twice as high as any tower.
@@ -49,192 +57,89 @@ export function houseInValley(finished: number): { strokes: Painted[]; light: st
   }
   if (finished >= 14) strokes.push([WOOD, `M80 ${top - 2}L99 ${top - 11} 118 ${top - 2}z`]);
   if (finished >= 20) strokes.push([LAMP, `M98 45V${top + 5}h2v40z`]);
+  // The court, the tower of almanacs, the kitchen and the loft, each beside or behind the gate.
+  const part = (from: number, to: number) => Math.min(1, (finished - from) / (to - from));
+  const behind: Painted[] = [];
+  if (finished > 20) {
+    const wide = Math.round(22 * part(20, 34));
+    behind.push(
+      [DARK_STONE, `M${84 - wide} 50v-9h${32 + wide * 2}v9z`],
+      [STONE, `M${83 - wide} 41v-2h${34 + wide * 2}v2z`],
+    );
+  }
+  if (finished > 34) {
+    const high = Math.round(8 + 30 * part(34, 46));
+    behind.push(
+      [STONE, `M118 45v-${high}h13v${high}z`],
+      [DARK_STONE, `M127 45v-${high}h4v${high}zM116 ${45 - high}l8.500-7 8.500 7z`],
+    );
+  }
+  if (finished > 46) {
+    const high = Math.round(6 + 16 * part(46, 57));
+    behind.push(
+      [STONE, `M66 45v-${high}h18v${high}zM70 ${45 - high}v-9h4v9z`],
+      [WOOD, `M64 ${45 - high}l11-7 11 7z`],
+    );
+  }
+  if (finished > 57) {
+    const high = Math.round(14 * part(57, 67));
+    behind.push(
+      [STONE, 'M84 45V12h32v33z'],
+      [DARK_WOOD, `M80 13L100 ${10 - high} 120 13z`],
+      [LAMP, dots(finished >= 66 ? 2.2 : 0, [100, 8])],
+    );
+  }
+  if (finished > 76) {
+    const wide = Math.round(20 * part(76, 84));
+    behind.push([STONE, `M${62 - wide} 55v-9h${wide + 2}v9zM136 55v-9h${wide + 2}v9z`]);
+  }
+  if (finished > 84) {
+    const high = Math.round(20 * part(84, 92));
+    behind.unshift([STONE, `M88 14V${10 - high}h24v${4 + high}z`]);
+  }
+  if (finished > 92) {
+    const high = Math.round(12 * part(92, 98));
+    behind.unshift(
+      [LIT_STONE, `M84-10v-${high}h32v${high}z`],
+      [LAMP, finished >= 100 ? 'M93-22v-14h14v14z' : ''],
+    );
+  }
+  strokes.splice(1, 0, ...behind);
   const lamps: [number, number][] = [
+    ...(finished >= 31
+      ? ([
+          [66, 45],
+          [134, 45],
+        ] as [number, number][])
+      : []),
+    ...(finished >= 43
+      ? ([
+          [123, 14],
+          [123, 24],
+          [123, 34],
+        ] as [number, number][])
+      : []),
+    ...(finished >= 52
+      ? ([
+          [72, 34],
+          [79, 34],
+        ] as [number, number][])
+      : []),
+    ...(finished >= 90 ? [[100, -4] as [number, number]] : []),
+    ...(finished >= 100
+      ? ([
+          [96, -29],
+          [100, -31],
+          [104, -29],
+        ] as [number, number][])
+      : []),
     ...(finished >= 3 ? [[88.5, top + 9] as [number, number]] : []),
     ...(finished >= 12 ? [[109.5, top + 9] as [number, number]] : []),
     ...(finished >= 20 ? [[99, top - 5] as [number, number]] : []),
   ];
-  return { strokes, light: dots(finished >= 20 ? 1.7 : 1.2, ...lamps) };
-}
-
-/** Where the coat hangs, for each hook that the player can choose. */
-const COAT_AT: Record<string, number> = { first: 212, worn: 230, last: 248 };
-
-const nettles = (...at: [number, number][]): string =>
-  at
-    .map(
-      ([x, tall]) =>
-        `M${x} 86v-${tall}h.9v${tall}zM${x - 3} ${86 - tall * 0.8}l3.500 2 3.500-2-3.500 4zM${x - 3.5} ${86 - tall * 0.5}l4 2 4-2-4 4z`,
-    )
-    .join('');
-
-const lampOn = (x: number, y: number): Painted[] => [
-  [
-    DARK_WOOD,
-    `M${x - 5} ${y - 7}h10v2h-10zM${x - 4} ${y + 6}h8v2h-8zM${x - 0.6} ${y - 12}h1.200v5h-1.200z`,
-  ],
-  [LAMP, `M${x - 3.5} ${y - 5}h7v11h-7z`],
-];
-
-/** Somebody next to it, to show how big it is. */
-const PLAYER: Painted[] = [
-  [COAT, 'M141 88l1.200-6h2.600l1.200 6z'],
-  ['#e8c9a0', dot(143.5, 80.6, 1.4)],
-];
-
-/** The gate, as the player sees it on the screen of the House. */
-export function gateScene(finished: number, choices: Record<string, string>): Scene {
-  const has = (stage: number) => finished >= stage;
-  const strokes: Painted[] = [];
-  const add = (...more: Painted[]) => strokes.push(...more);
-
-  add([HILL, 'M-60 90Q60 30 160 18q90 8 230 72z']);
-  // The walls on both sides, which come out of the hill as it's cleared away.
-  const wall = has(16) ? 6 : has(11) ? 22 : has(4) ? 40 : 58;
-  add(
-    [
-      DARK_STONE,
-      `M70 88V${wall + 6}l8-3 9 2 10-4 12 3 11-2V88zM200 88V${wall + 1}l12 2 12-3 11 4 15-1 6 5V88z`,
-    ],
-    [
-      STONE,
-      `M70 ${wall + 9}l8-3 9 2 10-4 12 3 11-2v2l-11 2-12-3-10 4-9-2-8 3zM200 ${wall + 4}l12 2 12-3 11 4 15-1 6 5v2l-6-5-15 1-11-4-12 3-12-2z`,
-    ],
-  );
-  // The gate itself. One side broke off lower down than the other.
-  const [left, right] = has(4) ? [-10, -10] : [22, 40];
-  add(
-    [STONE, `M118 88V${left}h16v${88 - left}zM186 88V${right}h16v${88 - right}z`],
-    [LIT_STONE, `M118 88V${left}h4v${88 - left}zM186 88V${right}h4v${88 - right}z`],
-    [DARK_STONE, `M130 88V${left}h4v${88 - left}zM198 88V${right}h4v${88 - right}z`],
-  );
-  if (!has(4)) {
-    add([STONE, 'M206 88l3-9 26-6 5 8-4 7z'], [DARK_STONE, 'M214 88l24-8 2 1-4 7z']);
-  }
-  if (has(5)) {
-    add(
-      [SHADOW, 'M134 88V2h52v86z'],
-      [WOOD, 'M134 88V2l14 6v80zM186 88V2l-14 6v80z'],
-      [DARK_WOOD, 'M138 88V4h1v84zM143 88V6h1v82zM181 88V4h1v84zM176 88V6h1v82z'],
-    );
-  } else {
-    add([SHADOW, has(4) ? 'M134 88V2h52v86z' : 'M134 88V46l52 12v30z']);
-  }
-  if (has(4)) {
-    add(
-      [STONE, 'M112-10v-14h96v14z'],
-      [LIT_STONE, 'M112-22v-2h96v2z'],
-      [DARK_STONE, 'M112-10v-2h96v2z'],
-    );
-  }
-  if (has(2) && !has(14))
-    add([WOOD, 'M84 66l30-6v2l-30 6z'], ['#b9a77f', 'M84 68l30-6v5q-15 6-30 6z']);
-  if (has(14))
-    add([DARK_WOOD, 'M100-24L160-48l60 24z'], [WOOD, 'M96-22L160-50l64 28-4 1-60-25-60 25z']);
-  if (has(15)) add(['#c9a45a', 'M154-24q1-10 6-10t6 10l2 3h-16z'], [DARK_WOOD, dot(160, -20, 1.6)]);
-  if (has(17)) {
-    add([
-      '#9ff0dc',
-      Array.from(
-        { length: 15 },
-        (_, i) =>
-          `M${121 + i * 5.3}-14v-${i % 3 ? 5 : 6}l2 ${i % 2 ? 2 : -1}v1l-1 1v${i % 3 ? 3 : 4}z`,
-      ).join(''),
-    ]);
-  }
-  if (has(6) && !has(16)) add([NETTLE, dots(2.4, [76, 60], [92, 57], [208, 62], [240, 60])]);
-  if (has(16)) add([NETTLE, dots(1.8, [74, 20], [90, 17], [246, 18], [252, 24])]);
-  if (has(8)) {
-    const hooks = Array.from({ length: 20 }, (_, i) => `M${208 + i * 2.2} 64h.8v3h-.8z`).join('');
-    add([LIT_STONE, hooks]);
-    const at = COAT_AT[choices['coat']];
-    if (at)
-      add([COAT, `M${at - 3} 67l3-2 3 2 1.500 13h-9z`], [DARK_WOOD, `M${at - 0.3} 67h.6v12h-.6z`]);
-  }
-  if (has(13)) {
-    const coat = COAT_AT[choices['coat']] ?? 212;
-    const umbrella: Record<string, Painted[]> = {
-      door: [
-        [UMBRELLA, 'M190 88l-1.500-14 1.500-2 1.500 2z'],
-        [DARK_WOOD, 'M189.700 74v-5h.8v5z'],
-      ],
-      open: [
-        [
-          UMBRELLA,
-          'M88 66q10-13 20 0l-3.300-1.500-3.400 1.500-3.300-1.500-3.300 1.500-3.400-1.500z',
-        ],
-        [DARK_WOOD, 'M97.600 65h.8v15h-.8z'],
-      ],
-      hook: [[UMBRELLA, `M${coat + 7} 82l-1.500-13 1.500-3 1.500 3z`]],
-    };
-    add(...(umbrella[choices['umbrella']] ?? []));
-  }
-  if (has(9))
-    add([WOOD, 'M92 88l1-8h10l1 8h-2l-1-6h-6l-1 6z'], ['#e9dfc4', 'M92 80l6-1.500 6 1.500-6 .8z']);
-  if (has(18)) add([WOOD, 'M72 80h16v2H72zM74 82h2v6h-2zM84 82h2v6h-2z']);
-  if (has(19)) {
-    add([
-      LAMP,
-      dots(1.1, ...Array.from({ length: 9 }, (_, i): [number, number] => [206 + i * 5.5, 56])),
-    ]);
-  }
-  if (has(3)) add(...lampOn(126, 22));
-  if (has(12)) add(...lampOn(194, 22));
-  if (has(20)) add(...lampOn(160, 14));
-  // El, who only has an edge at first.
-  if (has(20)) {
-    add(
-      [SHADOW, 'M104 88l2-26q-1-6 2-8-2-6 2-8 4-1 4 4l-1 4q4 2 3 8l3 26z'],
-      [SHADOW, dot(110.5, 45.5, 2)],
-    );
-  } else {
-    add(['#0b131d99', 'M106 88q3-22 2-34 1-7 4-8-2 6-1 10 1 14-1 32z']);
-  }
-  if (has(11)) {
-    add(
-      [STONE, 'M100 88h120l4 3H96zM92 92h136l4 3H88z'],
-      [DARK_STONE, 'M96 91h128v1H96zM88 95h144v1H88z'],
-    );
-  }
-  add(...PLAYER);
-  const wild: [number, number][] = [
-    ...(has(1)
-      ? []
-      : ([
-          [126, 16],
-          [150, 13],
-          [158, 18],
-          [168, 14],
-          [178, 17],
-        ] as [number, number][])),
-    ...(has(6)
-      ? []
-      : ([
-          [84, 14],
-          [92, 18],
-          [214, 15],
-          [224, 18],
-        ] as [number, number][])),
-    ...(has(16)
-      ? []
-      : ([
-          [76, 11],
-          [246, 13],
-        ] as [number, number][])),
-  ];
-  if (wild.length) add([NETTLE, nettles(...wild)]);
-
-  const lights: [number, number][] = [
-    ...(has(3) ? [[126, 22] as [number, number]] : []),
-    ...(has(12) ? [[194, 22] as [number, number]] : []),
-    ...(has(20) ? [[160, 14] as [number, number]] : []),
-  ];
   return {
-    body: '',
-    tints: strokes,
-    light: dots(3, ...lights),
-    above: 56,
-    front: 10,
-    isMoonless: true,
+    strokes,
+    light: dots(finished >= 20 ? 1.7 : 1.2, ...lamps),
+    above: finished > 84 ? 42 : 0,
   };
 }

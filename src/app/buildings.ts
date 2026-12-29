@@ -77,7 +77,7 @@ export class Buildings {
   private readonly areas: { id: BuildingArea; name: string }[] = [
     ...this.game.buildingLines,
     { id: 'stores', name: 'Stores' },
-    { id: 'listening', name: 'The House' },
+    { id: 'listening', name: 'The Temple' },
   ];
   protected readonly shown = computed(() =>
     this.opened.shown(this.areas, this.view.buildingLine()),

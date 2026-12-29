@@ -295,6 +295,8 @@ export const GUILD_ANSWERS: Record<GuildId, Record<string, string>> = {
     mill: '“So eleven of them stayed,” says Marge. “We never knew how many. It’s easy to be angry with the ones who left, and I’m angry too. But all forty thought that somebody better than them ought to do it, and they sat there and waited for that person to speak up. If I’m ever at a meeting like that, I’ll give them my own name.”',
     weather:
       '“Was that you?” says Marge. “It rained on every field in the valley except mine, and I’d just cut the hay.” You tell her that you asked the weather nicely, and it listened. “Then thank you very much,” she says. “And would you ask it for a wet April? But do say please. It’s a lot older than you.”',
+    temple:
+      '“I sent them a ham,” says Marge. You tell her that nobody lives up there. “Somebody lit that lamp,” she says. “When I’m up with a calf at three in the morning, there’s one other light on in the whole valley. You don’t know what that’s worth.” The next day the plate is back on her step. It’s been washed, and nobody saw who brought it.',
     keeper:
       '“They’ve been looking after the world on their own?” says Marge. “Since the first morning? Has anybody brought them something to eat?” You explain that they’re about as big as the sky. “I didn’t ask how big they were,” says Marge. When you leave, there’s a basket by the door for you to take with you. There’s enough in it for two.',
     awake:
@@ -306,6 +308,8 @@ export const GUILD_ANSWERS: Record<GuildId, Record<string, string>> = {
       '“The weavers never said a bad word about her,” says Osric. “She went out into the yard every morning and apologised to the sky, and it never answered. I’ve thought about that a lot. If I’d made a mistake like that, I’d want somebody to come and stand next to me.” It starts to rain, and he goes to put the bowl out.',
     floorboards:
       '“I heard about it,” says Osric. “You’ve gone through two floorboards and a flagstone.” It’s true. You’re as heavy as a hill now, and your floor wasn’t made for that. He gives you a square of oak to put under your chair. “How many more circles are there?” he says. You tell him, and he goes and fetches three more squares.',
+    temple:
+      '“I’ve been round that gate three times,” says Osric, “and I can’t find out what’s holding it up.” He’s measured the doorstep, too. It’s worn down by the width of a hand, and that takes a thousand years of boots. “And last spring it was a heap of stones,” he says. He thinks about it for a while. Then he asks if you need any help with the roof. He’s very good at other people’s roofs.',
     keeper:
       '“One person,” says Osric, “has been holding up the whole world.” He has to sit down on a bucket. Then he shows you how builders help a wall that’s leaning over, with a plank and two apprentices. “You get your shoulder under it, and you don’t push. You hold it where it is until it has settled. Take your time over it, and nothing will fall.”',
     awake:
@@ -318,6 +322,8 @@ export const GUILD_ANSWERS: Record<GuildId, Record<string, string>> = {
       '“When I was new, they told us about the shepherd as a warning,” says Wren. “He had seven circles finished, and he could have saved everybody, but he stayed at home with his sick son.” Wren puts another log on the fire. “I don’t think he did anything wrong. All he needed was for somebody to come and say: you go to bed, and I’ll sit with him.”',
     doors:
       '“You were here on Thursday,” says Wren. “You were also at the jetty on Thursday, because my cousin saw you there.” Wren knows what that means, because P. Holloway could do it too, and she got lost. So Wren opens the patrol book and makes every one of you sign it. Then you get a bowl of soup, and Wren doesn’t leave until you’ve finished it.',
+    temple:
+      'Wren gets out the first map of the boundary. Where the hill ought to be, somebody has drawn a roof, and beside it there’s one line standing up and one lying down. “We always thought that it meant a good place to rest,” says Wren. “Every new ranger spends a night up there. None of them can tell you what happened. They only say that they didn’t feel alone.”',
     keeper:
       '“I’ve done a double watch,” says Wren, “and I know what it’s like. At four in the morning you can hardly keep your eyes open. The only thing that helps is knowing when the next person will come.” Wren looks at the wisp on your shoulder. “So go and tell them that you’re coming. Tell them when. Even if it’s a long time from now, they’ll be able to wait for it.”',
     awake:
@@ -330,6 +336,8 @@ export const GUILD_ANSWERS: Record<GuildId, Record<string, string>> = {
       '“Every lamp in the east wing lit up when you walked past,” says Sarn, and writes it down. There’s so much mana in you now that you’re as warm as a stove, and lamps and candles notice it. “Look at the candle stub,” says Sarn. “Its flame leans towards you. It has never done that for anybody else.”',
     sleep:
       '“How long is it since you slept?” says Sarn. You say that you don’t need to any more, and that you’ve got used to it. “I’m sure you have,” says Sarn. “But that’s how it started for the other one, too.” Sarn has begun to take two cups of tea up to the quiet room in the evenings. The second one is for you.',
+    temple:
+      '“That lamp of yours burns the wrong way,” says Sarn. “I’ve been watching it for a week. There isn’t any wind, and the flame still leans to the north, as if somebody were breathing in.” You ask what that means. “I don’t know,” says Sarn. “But I’ve moved the first-years’ beds away from the north windows. I can’t give you a reason. I’d just like somebody to know that I’ve noticed.”',
     keeper:
       '“So the one who woke the world has been drinking our tea,” says Sarn, and sits down on the stairs. “I thought it was a ghost.” After a while Sarn gets up again, finds an old piece of homework about wisps, and crosses out “four out of ten”. “Dilly Marsh had it exactly right,” says Sarn. “I’m going to tell her so.”',
     awake:
@@ -341,6 +349,8 @@ export const GUILD_ANSWERS: Record<GuildId, Record<string, string>> = {
       '“Lamp oil, and something for supper,” says Crewe. “It’s a list of things to do. I’ve told my students for forty years that a king must have woken the world, and Pell said that it was a giant. And it was somebody ordinary, who’d run out of lamp oil.” The old broom from the first workshop is leaning against the desk. Crewe picks it up and puts it in your hands. “It isn’t a find,” says Crewe. “They left it for the next person. That’s you.”',
     names:
       '“You’re telling me,” says Crewe, “that you can hear the true names of things now, and that thyme isn’t called thyme.” Crewe looks along the shelves. “I’ve labelled four thousand objects.” So you go along the shelves together. You read out the true name of each one, and Crewe writes it on the back of the label. It takes you three days.',
+    temple:
+      '“Forty hooks,” says Crewe, “and the only coat on them is yours. When people mean to come back, they leave something behind. These people took everything with them. They knew.” Crewe has read the whole visitors’ book as well. “It’s all about soup. They met every Thursday for a thousand years, and nobody ever wrote down what for. You’re only that careful if you’re ashamed of something, or if you’re afraid of being heard.”',
     keeper:
       'Crewe doesn’t say anything for some time. “I never found one broken cup,” says Crewe in the end. “Whole towns fell asleep in one evening, and nobody dropped anything. I could never explain it.” Now you both know why. The one who looks after the world was half asleep too, and still put every one of those people down gently.',
     awake:

@@ -1,14 +1,14 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { DivinityService } from './divinity.service';
 import { GameService } from './game.service';
-import { HouseTimes, STAGES_READY, isHouseOpen, isStageOpen, shareOf } from './listening.data';
+import { HouseTimes, isHouseOpen, isStageOpen, shareOf } from './listening.data';
 import { ListeningService } from './listening.service';
 import { PrestigeService } from './prestige.service';
 import { StoryService } from './story.service';
 import { WakingService } from './waking.service';
 
 /**
- * Knows when each stage of the Listening House opens. ListeningService only keeps count. What a stage
+ * Knows when each stage of the Listening Temple opens. ListeningService only keeps count. What a stage
  * asks for is in ListeningSite, which loads late. This is in the first download, so it stays small.
  */
 @Injectable({ providedIn: 'root' })
@@ -31,7 +31,7 @@ export class ListeningPlanner {
   /** The stage that the player can work on, counted from 0, or null while they have to wait. */
   readonly stage = computed(() => {
     const next = this.house.next();
-    if (next === null || next >= STAGES_READY) return null;
+    if (next === null) return null;
     return isStageOpen(next, this.times()) ? next : null;
   });
   /** Whether El has something that the player hasn't seen yet. Its goals only count from then on. */

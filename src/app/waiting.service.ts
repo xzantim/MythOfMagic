@@ -184,8 +184,8 @@ export class WaitingService {
       things.push({
         id: 'listening',
         text: this.listening.isReady()
-          ? 'You can finish something at the House on the hill'
-          : 'There’s something to do at the House on the hill',
+          ? 'You can finish something at the Temple on the hill'
+          : 'There’s something to do at the Temple on the hill',
         tab: 'Buildings',
         open: () => view.buildingLine.set('listening'),
       });

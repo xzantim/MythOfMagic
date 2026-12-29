@@ -36,6 +36,8 @@ export interface Scene {
   above?: number;
   /** Whether the clouds hide the moon. */
   isMoonless?: boolean;
+  /** Whether it's a room, where no grass grows. */
+  isIndoors?: boolean;
 }
 
 /** A round shape. */
@@ -527,8 +529,10 @@ const FIREFLIES = [
         </g>
         <path class="rim" [attr.d]="scene().rim" />
         <path class="lines" [attr.d]="scene().lines" />
-        <path class="grass" [attr.d]="grass" />
-        <path class="near" [attr.d]="near" [attr.transform]="'translate(0 ' + front() + ')'" />
+        @if (!scene().isIndoors) {
+          <path class="grass" [attr.d]="grass" />
+          <path class="near" [attr.d]="near" [attr.transform]="'translate(0 ' + front() + ')'" />
+        }
       </svg>
     </div>
     @if (scene().light) {
@@ -541,7 +545,7 @@ const FIREFLIES = [
         <path [attr.d]="scene().light" />
       </svg>
     }
-    @for (each of fireflies; track each.left) {
+    @for (each of fireflies(); track each.left) {
       <span
         class="firefly"
         [style.left.%]="each.left"
@@ -577,7 +581,7 @@ export class NightScene {
   protected readonly rough = GRAINS.stone;
   protected readonly grain = computed(() => GRAINS[this.scene().grain ?? 'stone']);
   protected readonly near = NEAR;
-  protected readonly fireflies = FIREFLIES;
+  protected readonly fireflies = computed(() => (this.scene().isIndoors ? [] : FIREFLIES));
   protected readonly front = computed(() => this.scene().front ?? 0);
   protected readonly above = computed(() => this.scene().above ?? 0);
   protected readonly box = computed(

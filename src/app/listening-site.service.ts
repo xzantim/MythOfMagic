@@ -5,7 +5,7 @@ import { GameService } from './game.service';
 import { ListeningPlanner } from './listening-planner.service';
 import { Job, STAGES } from './listening-stages.data';
 import { GREETING, SCENES, greet } from './listening-texts.data';
-import { STAGE_BONUSES, stepOf } from './listening.data';
+import { EL_SECONDS, STAGE_BONUSES, stepOf } from './listening.data';
 import { ListeningService, Met, StageWork } from './listening.service';
 import { QuestPlanner } from './quest-planner.service';
 import type { Goal } from './quest.service';
@@ -15,18 +15,21 @@ import { TotalsService } from './totals.service';
 /** What somebody is looking for turns up within this many digs. */
 const MOST_DIGS = 3;
 
-/** Something to read at the House. */
+/** Something to read at the Temple. */
 export interface Scene {
   /** null for a greeting, which only fits the moment. */
   id: string | null;
   title: string;
   text: string[];
+  /** Whether somebody wrote it down, and what the player makes of it. */
+  isPaper?: boolean;
+  note?: string;
   close: string;
 }
 
 /**
- * Works out what a stage of the Listening House asks for, and does what the player taps there. It
- * needs all the stages and texts, so it only loads with the screen of the House.
+ * Works out what a stage of the Listening Temple asks for, and does what the player taps there. It
+ * needs all the stages and texts, so it only loads with the screen of the Temple.
  */
 @Injectable({ providedIn: 'root' })
 export class ListeningSite {
@@ -83,12 +86,25 @@ export class ListeningSite {
   update(): void {
     const stage = this.planner.stage();
     if (stage === null) return;
-    const { jobs } = STAGES[stage];
     const work = this.house.work();
-    const old = work?.stage === stage && work.goals.length === jobs.length ? work : null;
+    const old = work && this.fits(work) ? work : null;
     if (old && !this.house.isStale()) return;
     this.house.work.set(this.workOn(stage, old));
     this.house.isStale.set(false);
+  }
+
+  /** Whether this work belongs to the jobs that its stage has now. A save can be older than those. */
+  fits({ stage, needs, goals }: StageWork): boolean {
+    const { jobs } = STAGES[stage];
+    return (
+      goals.length === jobs.length &&
+      jobs.every((job, index) => {
+        const need = needs[index];
+        // The share only changes how much it is.
+        const asked = [false, true].map((isInstead) => needOf(job, isInstead, 1));
+        return asked.some((each) => (each && need ? isSameKind(each, need) : each === need));
+      })
+    );
   }
 
   /** What a stage asks for now. What the player has already done for it stays done. */
@@ -108,9 +124,18 @@ export class ListeningSite {
       const { amount, done } = old.goals[index];
       // Where it turns up was decided when the stage opened.
       if ('site' in job && job.site === 'find') return { amount, done };
-      return { ...goal, done: Math.floor((goal.amount * done) / amount) };
+      // With huge numbers, the share of a finished job can come out just below all of it.
+      const isDone = done >= amount;
+      return { ...goal, done: isDone ? goal.amount : Math.floor((goal.amount * done) / amount) };
     });
-    return { stage, needs, instead, goals, clearing: old?.clearing ?? null };
+    return {
+      stage,
+      needs,
+      instead,
+      goals,
+      clearing: old?.clearing ?? null,
+      helper: old?.helper ?? null,
+    };
   }
 
   /** Hands over as much as the player has. */
@@ -134,6 +159,15 @@ export class ListeningSite {
   attend(index: number): void {
     if (!['listen', 'decode', 'light'].some((site) => this.jobAt(index, site))) return;
     this.house.advance(index, 1);
+    this.game.save();
+  }
+
+  /** Leaves something to El, who takes longer. */
+  ask(index: number): void {
+    if (this.house.work()?.helper) return;
+    for (const site of ['listen', 'find'] as const) {
+      if (this.jobAt(index, site)) this.house.askEl(index, EL_SECONDS[site]);
+    }
     this.game.save();
   }
 
@@ -162,7 +196,7 @@ export class ListeningSite {
     if (stage === null) return null;
     const gained = bonusText(stage);
     this.feedback.gained(gained);
-    this.game.addLog(`The Listening House: ${STAGES[stage].title}. ${gained}.`);
+    this.game.addLog(`The Listening Temple: ${STAGES[stage].title}. ${gained}.`);
     this.update();
     this.game.save();
     return stage;
@@ -175,12 +209,23 @@ export const bonusText = (stage: number): string => {
   return `${boonText(bonus, stepOf(bonus))}, permanently`;
 };
 
-/** What counts for a job, or null for one that the player does at the House. */
+/** What counts for a job, or null for one that the player does at the Temple. */
 function needOf(job: Job, isInstead: boolean, share: number): Need | null {
   if ('site' in job) return job.site === 'find' ? dig(digsFor(share), job.ruin) : null;
-  const need = isInstead ? job.instead! : job.need;
+  const need = (isInstead && job.instead) || job.need;
   if ('minutes' in need) return { ...need, minutes: need.minutes * share };
   return 'count' in need ? { ...need, count: Math.max(1, Math.round(need.count * share)) } : need;
+}
+
+/** Whether two needs ask for the same thing, however much of it. */
+function isSameKind(one: Need, other: Need): boolean {
+  const kindOf = (need: Need) =>
+    Object.entries(need)
+      .filter(([key, value]) => key !== 'minutes' && key !== 'count' && value !== undefined)
+      .map((entry) => entry.join())
+      .sort()
+      .join(' ');
+  return kindOf(one) === kindOf(other);
 }
 
 const digsFor = (share: number): number =>

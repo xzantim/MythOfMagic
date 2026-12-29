@@ -73,8 +73,9 @@ export interface Topic {
   stories: number;
 }
 
-/** Every text from a ruin, a number of circles, a finished chapter or the Waking itself. */
-export type TopicKey = { ruin: RuinId } | { circles: number } | { chapter: string } | 'woken';
+/** Every text from a ruin, a number of circles, stages of the Temple, a finished chapter or the Waking. */
+export type TopicKey =
+  { ruin: RuinId } | { circles: number } | { stages: number } | { chapter: string } | 'woken';
 
 /** How often the bonus of the same part adds up, over several tellings. */
 export const MOST_PART_RANKS = 3;
@@ -130,6 +131,8 @@ const topic = (id: string, about: string, after: TopicKey, stories = 0): Topic =
 /** Every guild has something to say about these two. */
 const aboutKeeper = (stories: number): Topic =>
   topic('keeper', 'the one who did the Waking before', { chapter: 'Whose dream it is' }, stories);
+/** Once there's a second lamp in the gate, people start to talk about it. */
+const aboutTemple = topic('temple', 'the temple on the hill', { stages: 12 });
 const aboutNow = (stories: number): Topic => topic('awake', 'how things are now', 'woken', stories);
 const plus = (id: Gift['id'], percent: number): Gift => ({ id, amount: percent / 100 });
 
@@ -170,6 +173,7 @@ export const GUILDS: Guild[] = [
       topic('aldery', 'Nan Aldery', { ruin: 'house' }, 2),
       topic('mill', 'the Mill Company', { ruin: 'mill' }, 3),
       topic('weather', 'the rain', { circles: 5 }),
+      aboutTemple,
       aboutKeeper(0),
       aboutNow(0),
     ],
@@ -210,6 +214,7 @@ export const GUILDS: Guild[] = [
       topic('vell', 'Corin Vell', { ruin: 'kilns' }, 1),
       topic('teasel', 'Orla Teasel', { ruin: 'hall' }, 5),
       topic('floorboards', 'your floorboards', { circles: 6 }),
+      aboutTemple,
       aboutKeeper(0),
       aboutNow(6),
     ],
@@ -245,6 +250,7 @@ export const GUILDS: Guild[] = [
       topic('holloway', 'Perrin Holloway', { ruin: 'milestone' }, 3),
       topic('marrin', 'Hale Marrin', { ruin: 'barrow' }, 5),
       topic('doors', 'being in three places', { circles: 7 }),
+      aboutTemple,
       aboutKeeper(4),
       aboutNow(6),
     ],
@@ -290,6 +296,7 @@ export const GUILDS: Guild[] = [
       topic('finch', 'Aldous Finch', { ruin: 'observatory' }, 2),
       topic('hearth', 'the lamps', { circles: 4 }, 1),
       topic('sleep', 'not sleeping', { circles: 8 }, 5),
+      aboutTemple,
       aboutKeeper(5),
       aboutNow(5),
     ],
@@ -330,6 +337,7 @@ export const GUILDS: Guild[] = [
       topic('list', 'the list in the archive', { ruin: 'archive' }, 3),
       topic('workshop', 'the first workshop', { ruin: 'workshop' }),
       topic('names', 'what things are called', { circles: 3 }),
+      aboutTemple,
       aboutKeeper(2),
       aboutNow(2),
     ],

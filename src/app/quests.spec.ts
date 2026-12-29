@@ -43,7 +43,8 @@ import {
   BoonId,
   GIFTS,
   GIFT_EVERY,
-  MOST_BOON,
+  BOON_CAP,
+  boonStrength,
   MOST_QUESTS,
   Need,
   OFFERS,
@@ -549,17 +550,25 @@ describe('Quests', () => {
     expect(planner.have(questOf('geese9').needs[need], answer('geese9').goals[need])).toBe(rank);
   });
 
-  it('should add boons to the bonuses until the myth is rewritten, but only so many', () => {
+  it('should add boons to the bonuses until the myth is rewritten, but less and less past the cap', () => {
     reach(45, 0);
     const prestige = TestBed.inject(PrestigeService);
     const before = prestige.effects().gathering;
-    for (let count = 0; count < 40; count++)
+    quests.addBoon('gathering', BOON_CAP);
+    expect(prestige.effects().gathering).toBeCloseTo(before * (1 + BOON_CAP));
+    let last = Infinity;
+    for (let count = 0; count < 40; count++) {
+      const gain = quests.boonGain('gathering', 0.12);
+      expect(gain).toBeGreaterThan(0);
+      expect(gain).toBeLessThan(Math.min(0.12, last));
+      last = gain;
       quests.addBoon('gathering', quests.boonStep('gathering', 0.12));
-    expect(quests.boons().gathering).toBe(MOST_BOON);
-    expect(prestige.effects().gathering).toBeCloseTo(before * (1 + MOST_BOON));
+    }
+    expect(quests.boons().gathering).toBeCloseTo(5.2);
+    expect(prestige.effects().gathering).toBeCloseTo(before * (1 + boonStrength('gathering', 5.2)));
     expect(prestige.effectSources().map(({ name }) => name)).toContain('Quests');
-    // After that they teach the player something instead.
-    expect(planner.rewardFor(questOf('geese2')).text).toMatch(/XP$/);
+    // The board says what the player really gets, and not what it would have been.
+    expect(planner.rewardFor(questOf('geese2')).text).toMatch(/^\+0\.\d% materials gathered/);
     quests.addBoon('itemCost', 0.05);
     expect(quests.effects().itemCost).toBeCloseTo(0.95);
     game.rewrite();
@@ -625,7 +634,7 @@ describe('Quests', () => {
     quests.load(broken);
     expect(quests.active().map(({ id }) => id)).toEqual(['geese1']);
     expect(quests.board()).toEqual(['well1']);
-    expect(quests.boons()).toEqual({ gathering: MOST_BOON });
+    expect(quests.boons()).toEqual({ gathering: 99 });
   });
 
   it('should turn the requests of an older save into quests', () => {

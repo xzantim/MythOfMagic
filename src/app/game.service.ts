@@ -252,6 +252,8 @@ import {
   SealGiftId,
 } from './seal-gifts.data';
 import { SecretData, SecretService } from './secret.service';
+import { shapingSeconds, shapingText } from './shaping.data';
+import { ShapingData, ShapingRun, ShapingService } from './shaping.service';
 import { SpellData, SpellService } from './spell.service';
 import { START_TOTALS, TotalId, Totals, TotalsService, totalOf } from './totals.service';
 import { GIFT_DAYS, VisitData, VisitService } from './visit.service';
@@ -302,6 +304,7 @@ interface SaveData {
   quests: QuestData;
   guilds: GuildData;
   spells: SpellData;
+  shaping: ShapingData;
   dreams: DreamData;
   divinity: DivinityData;
   keepsake: KeepsakeData;
@@ -521,6 +524,7 @@ export class GameService {
   private readonly lore = inject(LoreService);
   private readonly moments = inject(MomentService);
   private readonly spells = inject(SpellService);
+  private readonly shaping = inject(ShapingService);
   private readonly dreams = inject(DreamService);
   private readonly divinity = inject(DivinityService);
   private readonly keepsake = inject(KeepsakeService);
@@ -1073,6 +1077,7 @@ export class GameService {
       visits: this.visits.save(),
       momentum: this.momentum.left(),
       spells: this.spells.save(),
+      shaping: this.shaping.save(),
       dreams: this.dreams.save(),
       divinity: this.divinity.save(),
       keepsake: this.keepsake.save(),
@@ -1223,6 +1228,7 @@ export class GameService {
   /** Clears the run, and tells everything that goes by tellings that a new one starts. */
   private startTelling(): void {
     this.clearRun();
+    this.shaping.startTelling();
     this.quests.startTelling();
     this.guilds.startTelling();
     this.festivals.startTelling();
@@ -1310,6 +1316,22 @@ export class GameService {
     this.feedback.gained('Stronger');
     this.addLog(`You work on ${this.keepsake.called()}. All your work gets a little better.`);
     this.save();
+  }
+
+  /**
+   * Ends the shaping that the player is busy with, and gives them what it's worth. Returns how it
+   * went, or null if there was none.
+   */
+  settleShaping(): ShapingRun | null {
+    const run = this.shaping.settle();
+    if (!run || run.rounds === 0) return run;
+    const { shaping, rounds } = run;
+    const time = formatTime(shapingSeconds(rounds));
+    this.addLog(
+      `You shape your mana into ${shaping.name}: ${shapingText(shaping, rounds)} for ${time}.`,
+    );
+    this.save();
+    return run;
   }
 
   /** Gives the keepsake a form. `text` says what it is now, for the log. */
@@ -1493,6 +1515,7 @@ export class GameService {
     this.visits.load(null);
     this.momentum.load(null);
     this.spells.load(null);
+    this.shaping.load(null);
     this.dreams.load(null);
     this.interludes.load(null);
     this.apprentice.load(null);
@@ -2702,7 +2725,9 @@ export class GameService {
 
   /** What the finished ranks of a research add together. */
   researchBonus({ id, bonus }: Research): Bonus {
-    return { ...bonus, amount: bonus.amount * this.ranks()[id] };
+    // Shaping leaves the stores alone, or what is in them wouldn't fit any more once it ends.
+    const strength = bonus.id === 'storage' ? 1 : this.shaping.extra('research');
+    return { ...bonus, amount: bonus.amount * this.ranks()[id] * strength };
   }
 
   /** The cost of the next rank, or null if there are no more or a seal is still in the way. */
@@ -3622,6 +3647,7 @@ export class GameService {
     this.visits.load(data.visits);
     this.momentum.load(data.momentum);
     this.spells.load(data.spells);
+    this.shaping.load(data.shaping);
     this.dreams.load(data.dreams);
     // There used to be one ending, which was most like the good one of the four.
     if (data.waking && !data.waking.endings && this.dreams.isFirstBeaten()) {
@@ -4249,8 +4275,8 @@ export class GameService {
   );
 
   /**
-   * Stops whenever something ends that changes how the work goes: a ritual, a potion, the ward, or a
-   * trip that helps an Explorer. While the game was closed, buildings, Magic and tasks work more
+   * Stops whenever something ends that changes how the work goes: a ritual, a potion, a shaping, the
+   * ward, or a trip that helps an Explorer. While the game was closed, buildings, Magic and tasks work more
    * slowly, and only for the first hours. Everything else goes by the clock.
    */
   private *playThrough(seconds: number, wasClosed: boolean): Generator<number> {
@@ -4267,6 +4293,7 @@ export class GameService {
       const change = Math.min(
         this.prestige.secondsToChange(),
         this.storage.secondsToChange(),
+        this.shaping.secondsToChange(),
         isStill ? Infinity : this.potions.secondsToChange(),
         this.prestige.path() === 'explorer'
           ? this.wayfaring.secondsToChange() / this.tripSpeed()
@@ -4295,6 +4322,7 @@ export class GameService {
       // After the work, because a familiar on a trip helps an Explorer until it is home.
       this.passOutside(step);
       this.storage.pass(step);
+      this.shaping.pass(step);
       if (!isStill) this.potions.pass(step);
       this.prestige.pass(step, isCarver && working > 0 ? CARVING_CANDLES : 1);
       left -= step;
@@ -4514,7 +4542,7 @@ export class GameService {
     const before = this.mastery.level(id);
     const wisdom = this.perks.earned();
     // Loops that failed teach as much as the others.
-    this.mastery.practise(id, loops * task.seconds);
+    this.mastery.practise(id, loops * task.seconds * this.shaping.extra('mastery'));
     const after = this.mastery.level(id);
     if (this.perks.earned() > wisdom) {
       const text = `You have ${this.perks.wisdom()} wisdom to spend on perks, under Mastery on the Gather tab.`;

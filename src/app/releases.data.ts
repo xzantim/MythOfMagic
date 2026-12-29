@@ -19,6 +19,16 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-29',
+    about: 'This version brings Mana shaping, a game on a star chart that gives you a bonus.',
+    changes: [
+      'There’s a new area on the Magic tab: Mana shaping. It opens once you’ve carved your first rune. The sections of a star chart light up, and you repeat the pattern. Each round adds one more, and the further you get, the stronger your bonus is and the longer it lasts.',
+      'You choose what the bonus is for. There are twelve paths, such as faster tasks, more from quests, or research that does more. After a game you need to rest for 15 minutes, and a new bonus takes the place of the old one.',
+      'The bonuses from quests that last until you rewrite the myth have no limit any more. Past 40%, or 20% for task speed and skill XP, more of the same still helps, but less and less.',
+    ],
+  },
+  {
+    version: '0.91.0',
+    date: '2026-12-29',
     about:
       'This version is about quests: they’re shorter, they give you more, and some of them tell a longer story.',
     changes: [

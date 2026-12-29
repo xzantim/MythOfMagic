@@ -31,7 +31,13 @@ export type SoundId =
   | 'block'
   | 'cast'
   | 'won'
-  | 'lost';
+  | 'lost'
+  | StarSound
+  | 'aligned'
+  | 'faded';
+
+/** The tone of each section of the star chart. */
+export type StarSound = `star${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
 
 /** Whoever makes the sounds. */
 export interface SoundListener {

@@ -35,6 +35,8 @@ import { CONCENTRATIONS, POTIONS, stepLevel } from './potions.data';
 import { SEALS, SEALS_FOR } from './prestige.data';
 import type { PrestigeService } from './prestige.service';
 import { CANDLE_SECONDS, RITUAL_SECONDS } from './rituals.data';
+import { SHAPING_REST } from './shaping.data';
+import type { ShapingService } from './shaping.service';
 import type { StoryService } from './story.service';
 import { STORES, Store, storeOf } from './storage.data';
 import type { StorageService } from './storage.service';
@@ -55,6 +57,7 @@ export interface TipContext {
   moments: MomentService;
   perks: PerkService;
   prestige: PrestigeService;
+  shaping: ShapingService;
   storage: StorageService;
   story: StoryService;
   wisps: WispService;
@@ -910,6 +913,63 @@ const BREWING: Guide = {
   ],
 };
 
+// --- Mana shaping --------------------------------------------------------------------------------
+
+/** Walks the player through their first game, and then says what they got for it. */
+const SHAPING_GUIDE: Guide = {
+  id: 'shaping',
+  isHere: (view) => view.activeTab() === 'Magic' && view.magicArea() === 'shaping',
+  // It came later than the rest, so nobody knows it yet.
+  isKnown: () => false,
+  groups: [
+    {
+      // Nobody wants to read while they have to remember something.
+      isHere: ({ shaping }) => !shaping.run(),
+      tips: [
+        {
+          id: 'shaping.chart',
+          title: 'Shape your mana',
+          text: () => [
+            'This star chart shapes your mana into a bonus. Its sections light up in a pattern, and you repeat it.',
+            'Every round adds one more. The further you get, the stronger your bonus is and the longer it lasts.',
+          ],
+          target: () => 'shaping-chart',
+        },
+        {
+          id: 'shaping.goal',
+          title: 'Choose a path',
+          text: () => [
+            'Each path is a different bonus. Choose what would help you most right now.',
+          ],
+          target: () => 'shaping-goals',
+          when: ({ shaping }) => shaping.isRested(),
+        },
+        {
+          id: 'shaping.start',
+          title: 'Ready?',
+          text: () => [
+            'Tap here and watch the chart. There’s no hurry once it’s your turn.',
+            'A mistake ends the game, but you keep what you’ve reached. You can also stop after any round.',
+          ],
+          target: () => 'shaping-start',
+          when: ({ shaping }) => shaping.isRested(),
+          isDone: ({ shaping }) => !!shaping.run(),
+        },
+        {
+          id: 'shaping.bonus',
+          title: 'Your bonus',
+          text: () => [
+            'This is what you’ve shaped, and how long it lasts. You can also see it beside your rituals, on every tab.',
+            `You can shape again after ${SHAPING_REST / 60} minutes. A new bonus takes the place of the old one, even if it’s weaker.`,
+          ],
+          target: () => 'shaping-bonus',
+          when: ({ shaping }) => !!shaping.active(),
+        },
+      ],
+    },
+  ],
+};
+
 // --- Potions, and making them stronger ----------------------------------------------------------
 
 /** The weakest potion of the kind that the player is looking at. */
@@ -1173,6 +1233,7 @@ export const GUIDES: Guide[] = [
   GUILDS,
   BREWING,
   POTION_GUIDE,
+  SHAPING_GUIDE,
   MASTERY,
   STORY,
   LODGE,

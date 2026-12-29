@@ -97,7 +97,7 @@ export class FestivalPlanner {
   finish(index: number): string | null {
     if (!this.ready()[index]) return null;
     const quest = this.festivals.current()!.festival.quests[index];
-    const reward = this.planner.festivalRewardFor(quest);
+    const reward = this.planner.festivalRewardFor(quest, true);
     const gained = this.planner.textNow(reward);
     this.festivals.finish(index);
     reward.take();

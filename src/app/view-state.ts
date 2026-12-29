@@ -6,7 +6,7 @@ import { POTIONS } from './potions.data';
 import { Tab } from './tab-icon';
 import { TUTORIAL } from './tutorial.data';
 
-export type MagicArea = 'actions' | 'upgrades' | 'potions' | 'spells';
+export type MagicArea = 'actions' | 'upgrades' | 'potions' | 'spells' | 'shaping';
 export type CraftingArea = 'processing' | 'alchemy' | 'carve' | 'equipment';
 export type ProcessingArea = 'process' | 'refine';
 export type AlchemyArea = 'brew' | 'concentrate';
@@ -59,6 +59,7 @@ export const GUIDE_NAMES = {
   guilds: 'Guilds',
   brewing: 'Alchemy and runes',
   potions: 'Potions and concentrating',
+  shaping: 'Mana shaping',
   mastery: 'Mastery',
   story: 'Story',
   lodge: 'The lodge',
@@ -98,6 +99,7 @@ export class ViewState {
     'upgrades',
     'potions',
     'spells',
+    'shaping',
   ]);
   readonly craftingArea = this.remember<CraftingArea>('craftingArea', [
     'processing',
@@ -237,6 +239,7 @@ export class ViewState {
     guilds: this.remember('guide.guilds', ['new', 'on', 'off']),
     brewing: this.remember('guide.brewing', ['new', 'on', 'off']),
     potions: this.remember('guide.potions', ['new', 'on', 'off']),
+    shaping: this.remember('guide.shaping', ['new', 'on', 'off']),
     mastery: this.remember('guide.mastery', ['new', 'on', 'off']),
     story: this.remember('guide.story', ['new', 'on', 'off']),
     lodge: this.remember('guide.lodge', ['new', 'on', 'off']),
@@ -330,6 +333,10 @@ export class ViewState {
         this.craftingArea.set('alchemy');
         this.alchemyArea.set('concentrate');
         this.activeTab.set('Crafting');
+        break;
+      case 'shaping':
+        this.magicArea.set('shaping');
+        this.activeTab.set('Magic');
         break;
       case 'mastery':
         this.gatherArea.set('gather');

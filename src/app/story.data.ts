@@ -57,7 +57,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'Lights on the hill',
-    goal: { total: 'bought', amount: 110 },
+    goal: { total: 'bought', amount: 75 },
     goalBefore: { total: 'bought', amount: 75 },
   },
   {
@@ -66,12 +66,12 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'What the fire leaves',
-    goal: { total: 'refined', amount: 200 },
+    goal: { total: 'refined', amount: 140 },
     goalBefore: { total: 'refined', amount: 100 },
   },
   {
     title: 'The kitchen shelf',
-    goal: { total: 'brewed', amount: 200 },
+    goal: { total: 'brewed', amount: 170 },
     goalBefore: { total: 'brewed', amount: 60 },
   },
   {
@@ -80,7 +80,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'The Unwriter',
-    goal: { total: 'refined', amount: 400 },
+    goal: { total: 'refined', amount: 320 },
     goalBefore: { total: 'bought', amount: 250 },
   },
   // The second telling.

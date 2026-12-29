@@ -112,7 +112,7 @@ export class NextSteps {
 
   protected readonly steps = computed<NextStep[]>(() => {
     const { game, view } = this;
-    const { crafted, dug, empowered } = game.deedState().totals;
+    const { crafted, empowered, helped, researched } = game.deedState().totals;
     const wisps = Math.min(WISPS, game.owned().wisp);
     const level = Math.min(...FAMILIES.map(({ skill }) => game.levels()[skill].level));
     return [
@@ -124,10 +124,22 @@ export class NextSteps {
         open: () => view.magicArea.set('upgrades'),
       },
       {
-        text: 'Build a Copper mine',
-        isDone: game.owned().mine1 > 0,
+        text: 'Learn Herb lore, for more mana from your herbs',
+        isDone: researched > 0,
+        tab: 'Research',
+        open: () => view.researchArea.set('research'),
+      },
+      {
+        text: 'Help somebody with a quest',
+        isDone: helped > 0,
+        tab: 'Explore',
+        open: () => view.exploreArea.set('quests'),
+      },
+      {
+        text: 'Mine some copper, smelt a bar, and build a Pine camp',
+        isDone: game.owned().camp1 > 0,
         tab: 'Buildings',
-        open: () => view.buildingLine.set('mine'),
+        open: () => view.buildingLine.set('camp'),
       },
       {
         text: 'Make your first item, such as a Pine staff',
@@ -136,15 +148,6 @@ export class NextSteps {
         open: () => {
           view.craftingArea.set('equipment');
           view.benchArea.set('make');
-        },
-      },
-      {
-        text: 'Finish your first dig',
-        isDone: dug > 0,
-        tab: 'Explore',
-        open: () => {
-          view.exploreArea.set('dig');
-          view.digArea.set('site');
         },
       },
       {

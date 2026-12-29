@@ -4,6 +4,7 @@ import { GardenService } from './garden.service';
 import { TotalsService } from './totals.service';
 import { Advice, Place, TUTORIAL, TUTORIAL_PARTS, TutorialPart } from './tutorial.data';
 import { ViewState } from './view-state';
+import { WispService } from './wisp.service';
 
 /** What the buttons are called that lead to a place, by the value that they choose. */
 const AREA_NAMES: Record<string, string> = {
@@ -14,6 +15,7 @@ const AREA_NAMES: Record<string, string> = {
   plants: 'Plants',
   wood: 'Wood',
   metals: 'Metals',
+  dig: 'Dig',
   garden: 'Gardens',
   camp: 'Camps',
   chapters: 'Story',
@@ -29,6 +31,7 @@ export class TutorialService {
   private readonly garden = inject(GardenService);
   private readonly view = inject(ViewState);
   private readonly totals = inject(TotalsService).totals;
+  private readonly wisps = inject(WispService);
 
   readonly count = TUTORIAL.length;
   readonly index = computed(() =>
@@ -87,6 +90,11 @@ export class TutorialService {
       last = now;
       if (finished) untracked(() => this.next());
     });
+    // The step about wandering wisps doesn't have to wait for one.
+    effect(() => {
+      if (!this.step().bringsWisp || !this.view.inTutorial() || this.hasDone()) return;
+      if (this.wisps.waiting() === 0) untracked(() => this.wisps.call());
+    });
   }
 
   start(part: TutorialPart = TUTORIAL_PARTS[0]): void {
@@ -106,7 +114,11 @@ export class TutorialService {
   }
 
   next(): void {
-    const next = TUTORIAL.at(this.index() + 1);
+    const { teaches = [] } = this.step();
+    if (this.hasDone()) {
+      this.view.seenTips.update((seen) => [...new Set([...seen, ...teaches])]);
+    }
+    const next = TUTORIAL.slice(this.index() + 1).find((step) => !step.isSkipped?.(this.game));
     if (next) this.view.tutorialStep.set(next.id);
     else this.finish();
   }
@@ -116,18 +128,14 @@ export class TutorialService {
     this.stop();
     if (this.totals().rewritten > 0) return;
     this.view.nextSteps.set('on');
+    this.view.holdNews();
     // On a phone, the list is in the part that folds away.
     this.view.panelOpen.set(true);
   }
 
-  /** Folds the card away at the end of a part. It opens again at the start of the next one. */
-  takeBreak(): void {
-    this.next();
-    this.view.tutorialHidden.set(true);
-  }
-
   back(): void {
-    this.view.tutorialStep.set(TUTORIAL[Math.max(0, this.index() - 1)].id);
+    const before = TUTORIAL.slice(0, this.index()).filter((step) => !step.isSkipped?.(this.game));
+    this.view.tutorialStep.set((before.at(-1) ?? TUTORIAL[0]).id);
   }
 
   /** Points at the tab or button that leads to the place, if the player isn't there yet. */

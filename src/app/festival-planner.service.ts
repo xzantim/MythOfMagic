@@ -63,7 +63,8 @@ export class FestivalPlanner {
     const round = this.festivals.round();
     if (!round || round.isStale) this.open(festival, key);
     // The tutorial goes first. After that the player still hears about it.
-    if (this.festivals.heard() === key || this.view.inTutorial()) return;
+    const isBusy = this.view.inTutorial() || this.view.waitingNews() !== 'none';
+    if (this.festivals.heard() === key || isBusy) return;
     this.festivals.heard.set(key);
     const text = 'See Festival on the Explore tab.';
     this.game.addLog(`The valley is celebrating: ${festival.name}. ${text}`);

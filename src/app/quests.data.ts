@@ -83,7 +83,7 @@ export const MOST_QUESTS = 3;
 export const FIRST_MINUTES = 2;
 /**
  * What the board has until the player has finished a quest. These only ask for things that the
- * tutorial shows, and each is the first story of its person.
+ * player gets to see, and each is the first story of its person.
  */
 export const FIRST_QUESTS = ['signpost1', 'harvest1', 'loom1', 'moon1', 'cistern1', 'post1'];
 /** How many wait on the board for the player to choose from. */

@@ -18,6 +18,7 @@ import type { DreamService } from './dream.service';
 import type { FamiliarService } from './familiar.service';
 import {
   Amounts,
+  FAMILIES,
   MAX_IMPROVEMENTS,
   RESOURCE_NAMES,
   ResourceId,
@@ -115,6 +116,14 @@ function fullStore({ game }: TipContext): { store: Store; id: ResourceId } | und
   return undefined;
 }
 const isQueuePaused = ({ game }: TipContext) => game.queuePaused() && game.queue().length > 0;
+/** For what a new player needs to know soon, but not in the first moments after the tutorial. */
+const isCalm = ({ view }: TipContext) => view.waitingNews() !== 'all';
+/** The highest level in gathering. */
+const gatherLevel = ({ game }: TipContext) =>
+  Math.max(...FAMILIES.map(({ skill }) => game.levels()[skill].level));
+/** From this level on, the player has seen how levels work. */
+const KNOWS_LEVELS = 10;
+const herbLore = ({ game }: TipContext) => game.research.find(({ id }) => id === 'herbLore')!;
 const hasEmpowered = ({ game }: TipContext) => game.deedState().totals.empowered > 0;
 
 /** What matters on every tab, or comes too early for a guide of its own. Each has its own moment. */
@@ -186,6 +195,104 @@ const BASICS: Guide = {
           target: () => 'inventory',
           when: (now) => !!fullStore(now),
           isDone: ({ storage }) => STORES.some(({ id }) => storage.levels()[id] > 0),
+        },
+        {
+          id: 'basics.chance',
+          title: 'It can go wrong',
+          text: () => [
+            'This doesn’t work every time, and then you get nothing for it. You still learn something, and the higher your level, the less often it happens.',
+          ],
+          target: () => 'active-task',
+          when: (now) =>
+            isCalm(now) &&
+            now.game.activeTask()?.successChance !== undefined &&
+            gatherLevel(now) < KNOWS_LEVELS,
+        },
+        {
+          id: 'basics.research',
+          title: 'Something to learn',
+          text: () => [
+            'You have what you need to learn Herb lore. It gives you a lot more mana from the herbs that you consume.',
+            'Research makes you better at things for good, until you rewrite the myth.',
+          ],
+          target: () => 'tab.Research',
+          when: (now) => {
+            const cost = now.game.researchCost(herbLore(now));
+            const isThere = now.view.activeTab() === 'Research';
+            return isCalm(now) && !isThere && !!cost && now.game.canAfford(cost);
+          },
+          isDone: ({ game }) => game.ranks().herbLore > 0,
+        },
+      ],
+    },
+    {
+      isHere: ({ view }) => view.activeTab() === 'Gather' && view.gatherArea() === 'gather',
+      tips: [
+        {
+          id: 'basics.levels',
+          title: 'You’re getting better',
+          text: () => [
+            'Every task trains a skill, and here you can see how far you are from the next level. With a higher level you can work with better materials.',
+          ],
+          target: () => 'skill',
+          when: (now) => isCalm(now) && gatherLevel(now) > 1 && gatherLevel(now) < KNOWS_LEVELS,
+        },
+        {
+          id: 'basics.lineUp',
+          title: 'One task after another',
+          text: () => [
+            'If you tap a card, that task starts straight away. If you tap + Queue, it waits for its turn.',
+            'The queue goes on while the game is closed, so fill it before you leave.',
+          ],
+          target: ({ view }) =>
+            `queue.gather.${FAMILIES.find(({ id }) => id === view.family())!.raw}1`,
+          when: (now) =>
+            isCalm(now) &&
+            now.game.owned().garden1 > 0 &&
+            !!now.game.activeTask() &&
+            now.game.queue().length === 0,
+          isDone: ({ game }) => game.queue().length > 0,
+        },
+      ],
+    },
+    {
+      isHere: ({ view }) => view.activeTab() === 'Buildings',
+      tips: [
+        {
+          id: 'basics.inventory',
+          title: 'What you have',
+          text: () => [
+            'Each card shows what a building costs, and how much of that you have. Everything you own is here too.',
+            'Tap something to see what it’s for.',
+          ],
+          target: () => 'inventory',
+          when: (now) =>
+            isCalm(now) && now.game.owned().garden1 > 0 && now.game.owned().camp1 === 0,
+        },
+      ],
+    },
+    {
+      isHere: ({ view }) => view.activeTab() === 'Explore' && view.exploreArea() === 'quests',
+      tips: [
+        {
+          id: 'basics.quests',
+          title: 'People need your help',
+          text: () => [
+            'Each quest shows what somebody needs, and what you get for it. Pick one and tap Take it on.',
+            'There’s no time limit.',
+          ],
+          target: () => 'quest-offers',
+          when: ({ game }) => !game.hasTakenQuest(),
+          isDone: ({ game }) => game.hasTakenQuest(),
+        },
+        {
+          id: 'basics.yourQuest',
+          title: 'Your quest',
+          text: () => [
+            'What you do from now on counts towards this. Once it’s ready, come back here and hand it in.',
+          ],
+          target: () => 'your-quests',
+          when: ({ game }) => game.hasTakenQuest() && game.deedState().totals.helped === 0,
         },
       ],
     },
@@ -1096,7 +1203,7 @@ const STORY: Guide = {
           ],
           target: () => 'story-areas',
           // There's enough to read here before the first chapter.
-          when: ({ story }) => story.finished() > 0,
+          when: (now) => isCalm(now) && now.story.finished() > 0,
         },
       ],
     },

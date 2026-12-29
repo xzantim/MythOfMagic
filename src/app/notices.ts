@@ -81,7 +81,11 @@ export class Notices {
   private readonly tutorial = inject(TutorialService);
   /** Asks once, because nobody likes a page that starts to make noise by itself. */
   protected readonly asksForSound = computed(
-    () => this.view.sound() === 'new' && !this.tutorial.isOn() && !this.tutorial.isOffered(),
+    () =>
+      this.view.sound() === 'new' &&
+      this.view.waitingNews() !== 'all' &&
+      !this.tutorial.isOn() &&
+      !this.tutorial.isOffered(),
   );
   protected readonly version = VERSION;
   protected readonly seenId = SEEN_VERSION + VERSION;

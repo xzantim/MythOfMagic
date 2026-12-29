@@ -59,9 +59,9 @@ describe('Feedback from testers', () => {
 
       tutorial.start();
       tutorial.next();
-      expect(fact('Tutorial')).toBe('Now at part 1, step 2 (waking)');
+      expect(fact('Tutorial')).toBe('Now at part 1, step 2 (mana)');
       tutorial.stop();
-      expect(fact('Tutorial')).toBe('Stopped at part 1, step 2 (waking)');
+      expect(fact('Tutorial')).toBe('Stopped at part 1, step 2 (mana)');
       tutorial.offer();
       tutorial.stop();
       expect(fact('Tutorial')).toBe('Skipped');
@@ -70,7 +70,7 @@ describe('Feedback from testers', () => {
       while (tutorial.isOn()) tutorial.next();
       expect(fact('Tutorial')).toBe('Finished');
 
-      TestBed.inject(TotalsService).count('gathered', 50);
+      TestBed.inject(TotalsService).count('gathered', 10);
       expect(fact('Chapter')).toBe('1, 50% done');
       vi.advanceTimersByTime(125.5 * 60_000);
       expect(fact('Time played')).toBe('2h 5m since 10 March 2027');

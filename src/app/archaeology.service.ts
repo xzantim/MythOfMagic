@@ -37,6 +37,7 @@ import {
   Helper,
   Tool,
   createDig,
+  createFirstDig,
   digByCrew,
   helpWith,
   isOver,
@@ -50,6 +51,7 @@ import {
 import { LostText } from './lore.data';
 import { LoreService } from './lore.service';
 import { Effects } from './paths.data';
+import { ViewState } from './view-state';
 
 /** What one or more digs brought. GameService hands out the shards and what is in the caches. */
 export interface Haul {
@@ -97,6 +99,7 @@ export type DigHelp = Pick<DigPlan, 'helper' | 'second' | 'lit' | 'shown' | 'tra
 @Injectable({ providedIn: 'root' })
 export class ArchaeologyService {
   private readonly lore = inject(LoreService);
+  private readonly view = inject(ViewState);
   private readonly xp = signal(0);
   readonly level = computed(() => archaeologyLevel(this.xp()));
   /** How far the player is towards the next level, from 0 to 1. */
@@ -322,6 +325,9 @@ export class ArchaeologyService {
   }
 
   private plan(ruin: Ruin, rich: boolean, luck: number, help: DigHelp = {}): Dig {
+    // The tutorial leads the way through the first dig, so it has to know what is down there.
+    const isFirst = this.view.tutorialStep() === 'dig' && this.view.inTutorial();
+    if (isFirst && !rich && this.xp() === 0) return createFirstDig();
     return createDig(ruin.id, {
       ...help,
       level: this.level(),

@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { AttributeService } from './attribute.service';
 import { AboutGame } from './about-game';
 import { BackupService } from './backup.service';
 import { GameService } from './game.service';
@@ -36,9 +37,11 @@ export class Settings {
   ];
   protected readonly tutorial = inject(TutorialService);
   private readonly waking = inject(WakingService);
-  /** Nobody should read about the lodge before the Waking. */
+  private readonly attributes = inject(AttributeService);
+  /** Nobody should read about the lodge before the Waking, or about the Stair before they find it. */
   protected readonly guides = GUIDE_IDS.filter(
-    (id) => id !== 'lodge' || this.waking.hasWoken(),
+    (id) =>
+      (id !== 'lodge' || this.waking.hasWoken()) && (id !== 'stair' || this.attributes.isOpen()),
   ).map((id) => ({ id, name: GUIDE_NAMES[id] }));
   protected readonly backups = inject(BackupService);
   protected readonly canSend = this.backups.canSend();

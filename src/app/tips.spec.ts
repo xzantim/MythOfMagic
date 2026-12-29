@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { AttributeService } from './attribute.service';
 import { App } from './app';
 import { createDig, findAt, hintAt, wholeFinds } from './dig';
 import { GameService } from './game.service';
@@ -224,6 +225,7 @@ describe('Tips', () => {
     const { fixture, view, tips } = await open();
     TestBed.inject(TotalsService).count('gathered', 100);
     TestBed.inject(WakingService).wakings.set(1); // the lodge is only there after the Waking
+    TestBed.inject(AttributeService).isOpen.set(true); // and the Stair once the player has the map
     for (const guide of GUIDE_IDS) {
       view.guides[guide].set('off');
       view.showTips(guide);

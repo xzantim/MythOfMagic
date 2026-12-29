@@ -258,6 +258,24 @@ export const COMPANION_MOMENTS: Moment[] = [
       },
     ],
   },
+  {
+    id: 'with.beetle',
+    familiar: 'beetle',
+    title: 'A light under the floor',
+    text: 'The lamp beetle has gone under the floorboards, and you can see its light moving from one crack to the next.',
+    choices: [
+      {
+        name: 'Follow the light',
+        reward: 'lead',
+        text: 'It stops under the window. There’s a tin box between the beams, and somebody has drawn a map on the inside of the lid.',
+      },
+      {
+        name: 'Leave it a crumb',
+        reward: 'learn',
+        text: 'It comes up for the crumb, and shines very brightly for a moment. You think that it was saying thank you.',
+      },
+    ],
+  },
 ];
 
 /** Things that have to do with the ruin where the player dug last. */

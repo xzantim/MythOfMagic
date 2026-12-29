@@ -1,11 +1,14 @@
 import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
+import { ATTRIBUTE_OF } from './attributes.data';
+import { AttributeService } from './attribute.service';
 import { AmountPipe } from './amount.pipe';
 import { AreaService } from './area.service';
 import { Cost } from './cost';
 import { craftingXp, enchantingXp } from './crafting.data';
 import { CraftingService } from './crafting.service';
 import {
+  Enchantment,
   BONUS_NAMES,
   FAMILIES,
   FOURTH_RUNES,
@@ -34,6 +37,7 @@ import { scrollToCard } from './jump-down';
 })
 export class Workbench {
   protected readonly game = inject(GameService);
+  private readonly attributes = inject(AttributeService);
   protected readonly divinity = inject(DivinityService);
   private readonly prestige = inject(PrestigeService);
   protected readonly view = inject(ViewState);
@@ -114,6 +118,12 @@ export class Workbench {
   protected readonly hasShards = computed(
     () => this.game.amounts().shards >= 1 || this.game.deedState().totals.dug > 0,
   );
+
+  /** Depth is only for the attributes, which not every item has, and not every player. */
+  protected enchantmentsFor({ line }: Item): Enchantment[] {
+    const hasPoints = this.attributes.isOpen() && !!ATTRIBUTE_OF[line];
+    return this.game.enchantments.filter(({ id }) => id !== 'depth' || hasPoints);
+  }
 
   /** What the item's enchantment would give after one more push. */
   protected pushedAmount(item: Item): number {

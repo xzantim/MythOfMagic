@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { DelveService } from './delve.service';
 import { DivinityService } from './divinity.service';
 import { GROOVE_REST } from './keepsake.data';
 import { KeepsakeService } from './keepsake.service';
@@ -28,6 +29,7 @@ export interface SpellData {
  */
 @Injectable({ providedIn: 'root' })
 export class SpellService {
+  private readonly delve = inject(DelveService);
   private readonly divinity = inject(DivinityService);
   private readonly keepsake = inject(KeepsakeService);
   private readonly knownIds = signal<SpellId[]>([]);
@@ -40,7 +42,8 @@ export class SpellService {
     () =>
       SPELL_REST *
       (this.divinity.hasGift('chalk') ? CHALK_REST : 1) *
-      (this.keepsake.has('groove') ? GROOVE_REST : 1),
+      (this.keepsake.has('groove') ? GROOVE_REST : 1) *
+      (1 - this.delve.note('chalk')),
   );
   /** Unlike rest(), this only changes when a rest starts or ends. */
   readonly isRested = computed(() => this.rest() <= 0);

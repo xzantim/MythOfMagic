@@ -1378,6 +1378,7 @@ const SINGLES: Record<
   runecrafting: ['rune', '#8fa8ff'],
   refineSuccess: ['flame', '#ff9a5c'],
   steadiness: ['anvil', '#f2b84b'],
+  attributes: ['anvil', '#8fe3c4'],
   itemDiscount: ['coin', '#f0c040'],
   researchDiscount: ['book', '#5fa8d8'],
   storage: ['chest', '#b8c4cc'],

@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { DelveService } from './delve.service';
 import { AmountPipe } from './amount.pipe';
 import {
   ALL_ARTEFACTS,
@@ -73,6 +74,7 @@ import { WayfaringService } from './wayfaring.service';
   templateUrl: './dig-site.html',
 })
 export class DigSite {
+  private readonly delve = inject(DelveService);
   protected readonly game = inject(GameService);
   protected readonly archaeology = inject(ArchaeologyService);
   protected readonly view = inject(ViewState);
@@ -201,6 +203,8 @@ export class DigSite {
     }),
   );
 
+  /** Whoever has been down the Long Stair knows what is under the cistern. */
+  protected readonly knowsStair = computed(() => this.delve.best() > 0);
   protected readonly maxLevel = MAX_ARCHAEOLOGY;
   protected readonly mostSweeps = MOST_SWEEPS;
   protected readonly trailLuck = TRAIL_LUCK;

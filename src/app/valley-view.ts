@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { AttributeService } from './attribute.service';
 import { BuildingLineId, Tier } from './game.data';
 import { DivinityService } from './divinity.service';
 import { GameService } from './game.service';
@@ -107,6 +108,13 @@ const RIDGES: Partial<Record<BuildingLineId, Painted>> = {
   ],
 };
 
+/** The way down to the Long Stair: a low doorway in the hill, with a lamp in it. */
+const STAIR_DOOR: Painted[] = [
+  ['#4d5a5e', 'M205 88v-9q0-6 6-6t6 6v9z'],
+  ['#0a131c', 'M207 88v-8q0-5 4-5t4 5v8z'],
+  [LAMP, `${dot(211, 80, 1.3)}M208.4 88l.8-2h3.6l.8 2z`],
+];
+
 /** The colour of the sky, unless the player has chosen another. */
 const EVENING = '#b0694a';
 
@@ -153,6 +161,7 @@ const PAINTED: DecorationId[] = [
 })
 export class ValleyView {
   private readonly game = inject(GameService);
+  private readonly attributes = inject(AttributeService);
   private readonly valley = inject(ValleyService);
   private readonly divinity = inject(DivinityService);
   private readonly keepsake = inject(KeepsakeService);
@@ -202,6 +211,7 @@ export class ValleyView {
         ...this.strokesIn('behind'),
         ...(isGreat ? treeInValley(look, true, GREAT_TREE) : []),
         ...tints,
+        ...(this.attributes.isOpen() ? STAIR_DOOR : []),
         ...(ending === 'good' ? treeInValley(look, false, YOUNG_TREE) : []),
         ...(meadow.length || gods.length
           ? [

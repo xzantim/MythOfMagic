@@ -5,6 +5,7 @@ import { AreaService } from './area.service';
 import { DigSite } from './dig-site';
 import { DreamService } from './dream.service';
 import { DreamWatch } from './dream-watch';
+import { DelveWatch } from './delve-watch';
 import { FamiliarService } from './familiar.service';
 import { FestivalGround } from './festival-ground';
 import { FestivalPlanner } from './festival-planner.service';
@@ -18,9 +19,10 @@ import { ExploreArea, ViewState } from './view-state';
 import { WayfaringPanel } from './wayfaring-panel';
 import { WayfaringService } from './wayfaring.service';
 
-/** The Explore tab: dig in the ruins, send familiars on trips, help the people of the valleys, join a guild, face the bad dreams, or celebrate. */
+/** The Explore tab: dig in the ruins, send familiars on trips, help the people of the valleys, join a guild, face the bad dreams, go down the Long Stair, or celebrate. */
 @Component({
   imports: [
+    DelveWatch,
     DigSite,
     DreamWatch,
     FestivalGround,
@@ -34,7 +36,7 @@ import { WayfaringService } from './wayfaring.service';
   template: `
     <app-switch
       areas
-      label="Dig, trips, quests, guilds, bad dreams or the festival"
+      label="Dig, trips, quests, guilds, bad dreams, the Stair or the festival"
       [options]="areas()"
       [(value)]="view.exploreArea"
     />
@@ -66,6 +68,14 @@ import { WayfaringService } from './wayfaring.service';
     } @else if (view.exploreArea() === 'dreams') {
       @defer (on immediate) {
         <app-dream-watch />
+      } @placeholder {
+        <p class="hint">Loading…</p>
+      } @error {
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
+      }
+    } @else if (view.exploreArea() === 'stair') {
+      @defer (on immediate) {
+        <app-delve-watch />
       } @placeholder {
         <p class="hint">Loading…</p>
       } @error {
@@ -123,6 +133,7 @@ export class Explore {
           name: this.guildPlanner.canJoin() || this.guildPlanner.isReady() ? 'Guilds •' : 'Guilds',
         },
         { id: 'dreams', name: this.dreams.hasNew() ? 'Dreams •' : 'Dreams' },
+        { id: 'stair', name: 'The Stair' },
         { id: 'festival', name: this.festivals.hasNew() ? 'Festival •' : 'Festival' },
       ],
       this.view.exploreArea(),

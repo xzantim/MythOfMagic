@@ -42,6 +42,11 @@ import { EggService } from './egg.service';
 import { GardenService } from './garden.service';
 import { SecretService } from './secret.service';
 import { OutfitService } from './outfit.service';
+import { AttributeService } from './attribute.service';
+import { ATTRIBUTE_IDS } from './attributes.data';
+import { DelveFighter } from './delve-fighter.service';
+import { NOTE_STEPS, NoteId } from './delve.data';
+import { DelveService } from './delve.service';
 import { DreamFighter } from './dream-fighter.service';
 import { DreamService } from './dream.service';
 import { SpellCaster } from './spell-caster.service';
@@ -204,6 +209,10 @@ describe('Random play', () => {
       const garden = TestBed.inject(GardenService);
       const eggs = TestBed.inject(EggService);
       const fighter = TestBed.inject(DreamFighter);
+      const attributes = TestBed.inject(AttributeService);
+      const delve = TestBed.inject(DelveService);
+      const stairs = TestBed.inject(DelveFighter);
+      attributes.isOpen.set(true);
       const spells = TestBed.inject(SpellService);
       const prestige = TestBed.inject(PrestigeService);
       const quests = TestBed.inject(QuestService);
@@ -302,6 +311,24 @@ describe('Random play', () => {
           dreams.cast(pick(['shield', 'strike', 'calm']));
           // A fight only goes on while the game is open.
           for (let second = 0; second < 5; second++) vi.advanceTimersByTime(1_000);
+        },
+        () => attributes.choose(pick(ATTRIBUTE_IDS)),
+        () => game.pushTraining(),
+        () => {
+          delve.isAuto.set(random() < 0.7);
+          if (delve.descent()?.phase === 'lost' || random() < 0.2) delve.leave();
+          if (!stairs.goDown()) stairs.start(pick(delve.starts()));
+          for (let second = 0; second < 30; second++) {
+            withAny(stairs.prepared(), (spell) => stairs.cast(spell));
+            vi.advanceTimersByTime(1_000);
+          }
+          stairs.drink(pick(['plants', 'wood', 'metals'] as const));
+          stairs.letGo();
+          delve.isBare.set(random() < 0.2);
+          stairs.hearScouts();
+          delve.improve(pick(Object.keys(NOTE_STEPS) as NoteId[]), 5);
+          stairs.tryRunes(pick(['PWPM', 'MMWW', 'PPPP', 'WWWW']), {});
+          stairs.finishPage('it’s time for supper');
         },
         () => {
           apprentice.toggle(pick(JOBS).id);
@@ -448,6 +475,8 @@ describe('Random play', () => {
         'archaeology',
         'spells',
         'dreams',
+        'attributes',
+        'delve',
         'apprentice',
         'outfits',
         'garden',

@@ -8,6 +8,7 @@ import {
   dig,
   drink,
   empower,
+  floors,
   enchant,
   events,
   forage,
@@ -782,6 +783,7 @@ export const PEOPLE: Person[] = [
         buy(20),
         empower(1),
       ),
+      quest('The sixty-first step', 'boon.digLuck', floors(3), give('metals', 'made', 9)),
     ],
   },
   {

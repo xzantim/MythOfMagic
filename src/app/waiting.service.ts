@@ -1,4 +1,8 @@
 import { Injectable, computed, inject } from '@angular/core';
+import { StoryService } from './story.service';
+import { DelveService } from './delve.service';
+import { MAP_CHAPTER } from './delve.data';
+import { AttributeService } from './attribute.service';
 import { ApprenticeService } from './apprentice.service';
 import { MOST_LEADS } from './archaeology.data';
 import { ArchaeologyService } from './archaeology.service';
@@ -41,6 +45,9 @@ export class WaitingService {
   private readonly game = inject(GameService);
   private readonly apprentice = inject(ApprenticeService);
   private readonly archaeology = inject(ArchaeologyService);
+  private readonly attributes = inject(AttributeService);
+  private readonly chapters = inject(StoryService);
+  private readonly delve = inject(DelveService);
   private readonly book = inject(BookService);
   private readonly divinity = inject(DivinityService);
   private readonly eggs = inject(EggService);
@@ -81,6 +88,26 @@ export class WaitingService {
       things.push({ id, text, tab: 'Story', open: () => view.storyArea.set(area) });
     if (game.canWake()) add('wake', 'You can perform the Waking', 'waking');
     if (game.canDraw()) add('circle', `You can draw the ${game.toDraw()!.name}`, 'waking');
+    // Nobody would guess that a dig is what brings them the map.
+    if (!this.attributes.isOpen() && this.chapters.finished() >= MAP_CHAPTER) {
+      things.push({
+        id: 'map',
+        text: 'There’s something new in the ground. Go on a dig',
+        tab: 'Explore',
+        open: () => {
+          view.exploreArea.set('dig');
+          view.digArea.set('site');
+        },
+      });
+    }
+    if (this.attributes.isOpen() && !this.delve.hasSeen()) {
+      things.push({
+        id: 'stair',
+        text: 'You’ve found the way to a staircase under the hill',
+        tab: 'Explore',
+        open: () => view.exploreArea.set('stair'),
+      });
+    }
     if (GIFTS.some((gift) => game.canGive(gift))) {
       add('gift', 'You can give a gift for the Waking', 'waking');
     }

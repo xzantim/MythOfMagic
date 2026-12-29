@@ -23,6 +23,7 @@ import {
   shapingText,
 } from './shaping.data';
 import { SHAPING_CARDS, paceOf } from './shaping-cards.data';
+import { AttributeService } from './attribute.service';
 import { ShapingService } from './shaping.service';
 import { SoundService, StarSound } from './sound.service';
 import { Burst, StarWheel, WheelPhase } from './star-wheel';
@@ -315,6 +316,7 @@ interface Result {
 export class ManaShaping {
   protected readonly game = inject(GameService);
   protected readonly shaping = inject(ShapingService);
+  private readonly attributes = inject(AttributeService);
   protected readonly prestige = inject(PrestigeService);
   protected readonly view = inject(ViewState);
   private readonly familiars = inject(FamiliarService);
@@ -323,7 +325,9 @@ export class ManaShaping {
   private readonly chart = viewChild.required<ElementRef<HTMLElement>>('chart');
 
   protected readonly cards = SHAPING_CARDS;
-  protected readonly describe = shapingText;
+  protected describe(shaping: Shaping, rounds: number): string {
+    return shapingText(shaping, rounds, this.shaping.strength());
+  }
   protected readonly secondsOf = shapingSeconds;
   protected readonly restLength = SHAPING_REST;
 
@@ -332,6 +336,7 @@ export class ManaShaping {
     SHAPINGS.filter(({ id }) => {
       if (id === 'wick') return this.prestige.hasRituals();
       if (id === 'road') return this.familiars.found().length > 0;
+      if (id === 'back') return this.attributes.isOpen();
       if (id === 'valley') return this.planner.isOpen();
       return true;
     }),
@@ -368,7 +373,7 @@ export class ManaShaping {
     if (!result) return '';
     const { shaping, rounds } = result;
     if (rounds === 0) return 'The light slips away';
-    return `${shapingText(shaping, rounds)} for ${formatTime(shapingSeconds(rounds))}`;
+    return `${this.describe(shaping, rounds)} for ${formatTime(shapingSeconds(rounds))}`;
   });
 
   protected readonly status = computed(() => {

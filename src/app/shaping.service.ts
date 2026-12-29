@@ -1,4 +1,5 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { DelveService } from './delve.service';
 import { Effects } from './paths.data';
 import {
   FIRST_PATTERN,
@@ -49,6 +50,10 @@ export type Press = 'right' | 'round' | 'wrong';
  */
 @Injectable({ providedIn: 'root' })
 export class ShapingService {
+  private readonly delve = inject(DelveService);
+  /** What the tenth star in the margin multiplies a shaping by. */
+  readonly strength = computed(() => 1 + this.delve.note('star'));
+
   /** Unlike secondsLeft(), this only changes when a shaping starts or ends. */
   readonly active = signal<ActiveShaping | null>(null);
   readonly secondsLeft = signal(0);
@@ -67,15 +72,24 @@ export class ShapingService {
     if (!active || !('effect' in active.shaping.changes)) return [];
     const { shaping, rounds } = active;
     const { effect } = active.shaping.changes;
-    return [{ name: shaping.name, effects: { [effect]: shapingFactor(shaping, rounds) } }];
+    return [
+      {
+        name: shaping.name,
+        effects: { [effect]: shapingFactor(shaping, rounds, this.strength()) },
+      },
+    ];
   });
 
   /** What the bonus does to something that isn't in Effects. */
   private readonly extras = computed<Record<ShapingExtra, number>>(() => {
-    const extras = { mastery: 1, quests: 1, research: 1 };
+    const extras = { mastery: 1, quests: 1, research: 1, attributes: 1 };
     const active = this.active();
     if (active && 'extra' in active.shaping.changes) {
-      extras[active.shaping.changes.extra] = shapingFactor(active.shaping, active.rounds);
+      extras[active.shaping.changes.extra] = shapingFactor(
+        active.shaping,
+        active.rounds,
+        this.strength(),
+      );
     }
     return extras;
   });

@@ -15,7 +15,8 @@ export type KnackId =
   | 'underSlabs'
   | 'xp'
   | 'shards'
-  | 'strokeBack';
+  | 'strokeBack'
+  | 'light';
 
 export interface Knack {
   id: KnackId;
@@ -114,6 +115,11 @@ export const KNACKS: Record<FamiliarId, Knack> = {
     amount: steps(2, 10),
     text: (finds) =>
       `Gives a stroke back for each of the first ${finds} finds you uncover completely`,
+  },
+  beetle: {
+    id: 'light',
+    amount: steps(3, 5),
+    text: (tiles) => `Lights up ${tiles} tiles, whatever is in them`,
   },
 };
 

@@ -23,7 +23,8 @@ export type CountKind =
   | 'store'
   | 'empower'
   | 'research'
-  | 'drink';
+  | 'drink'
+  | 'floors';
 
 /**
  * One thing that a quest asks for. `minutes` is how long it takes the player, with everything that
@@ -130,6 +131,7 @@ export const store = times('store');
 export const empower = times('empower');
 export const research = times('research');
 export const drink = times('drink');
+export const floors = times('floors');
 
 export const quest = (title: string, reward: QuestReward, ...needs: Need[]): QuestIdea => ({
   title,
@@ -156,6 +158,7 @@ const MINUTES_EACH: Record<CountKind | 'dig' | 'trip' | 'ritual' | 'learn', numb
   research: 3,
   learn: 4,
   drink: 1,
+  floors: 1,
 };
 /** Mana comes by itself, so waiting for it is hardly any work. */
 const MANA_SHARE = 0.4;

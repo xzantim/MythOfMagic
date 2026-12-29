@@ -360,7 +360,7 @@
     }
     <app-switch label="How many levels" [options]="levelAmounts" [(value)]="view.levelAmount" />
     <div class="cards">
-      @for (enchantment of game.enchantments; track enchantment.id) {
+      @for (enchantment of enchantmentsFor(item); track enchantment.id) {
         @let isCurrent = game.enchanted()[item.id]?.id === enchantment.id;
         @let plan = game.planEnchantment(item, enchantment, wantedLevels());
         @let level = game.nextEnchantmentLevel(item, enchantment) + (plan ? plan.count - 1 : 0);

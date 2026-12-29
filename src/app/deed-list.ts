@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject } from '@angular/core';
+import { AttributeService } from './attribute.service';
 import { About } from './about';
 import { AmountPipe } from './amount.pipe';
 import { DEEDS, Deed } from './deeds.data';
@@ -120,6 +121,7 @@ import { PrestigeService } from './prestige.service';
 export class DeedList {
   private readonly game = inject(GameService);
   protected readonly prestige = inject(PrestigeService);
+  private readonly attributes = inject(AttributeService);
   /** Opens the list of done deeds for a player who came to see a new one. */
   protected readonly showDone = this.prestige.hasNewDeeds();
 
@@ -131,7 +133,9 @@ export class DeedList {
   protected readonly toDo = computed(() =>
     DEEDS.filter(
       ({ id, bonus }) =>
-        !this.prestige.deedsDone().includes(id) && (bonus || this.prestige.rewrites() > 0),
+        !this.prestige.deedsDone().includes(id) &&
+        (bonus || this.prestige.rewrites() > 0) &&
+        (this.attributes.isOpen() || !id.startsWith('stair')),
     ),
   );
 

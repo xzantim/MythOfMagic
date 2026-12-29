@@ -1,4 +1,6 @@
 import { Component, DestroyRef, effect, inject } from '@angular/core';
+import { LUCK_FOR_WONDERS } from './attributes.data';
+import { AttributeService } from './attribute.service';
 import { ArchaeologyService } from './archaeology.service';
 import { DreamService } from './dream.service';
 import { EggService } from './egg.service';
@@ -33,6 +35,7 @@ const OTHER_TABS: Tab[] = ['Character', 'Log', 'Settings'];
 export class SecretWatcher {
   private readonly game = inject(GameService);
   private readonly secrets = inject(SecretService);
+  private readonly attributes = inject(AttributeService);
   private readonly archaeology = inject(ArchaeologyService);
   private readonly dreams = inject(DreamService);
   private readonly eggs = inject(EggService);
@@ -82,6 +85,7 @@ export class SecretWatcher {
       this.held.set(secret.id, held);
       if (held < (secret.seconds ?? 0)) continue;
       this.secrets.find(secret.id);
+      if (this.secrets.found().length === 1) this.attributes.bringLuck(LUCK_FOR_WONDERS);
       this.game.addLog(`You found a secret on the Story tab: “${secret.title}”`);
       this.game.celebrate(
         'secret',

@@ -11,6 +11,7 @@ import {
   empower,
   enchant,
   events,
+  floors,
   forage,
   give,
   improve,
@@ -195,7 +196,7 @@ export const GUILDS: Guild[] = [
         'Snags',
         plus('processing', 3),
         or(improve(8), process('wood', 5)),
-        process('plants', 7),
+        or(floors(3), process('plants', 7)),
       ),
       part(
         'Opening day',

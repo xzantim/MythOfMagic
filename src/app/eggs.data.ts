@@ -37,6 +37,7 @@ export const RARE_COLOURS: RareColour[] = [
   rare('bee', 'Copper bee', '#e07f4e', 'taskSpeed', 1.01, '+1% task speed'),
   rare('toad', 'Blue toad', '#4f92e6', 'alchemy', 1.02, '+2% potions brewed'),
   rare('badger', 'Honey badger', '#e8ab3f', 'runecrafting', 1.02, '+2% runes carved'),
+  rare('beetle', 'Rose beetle', '#ef7fa6', 'digLuck', 1.02, '+2% luck in digs'),
 ];
 export const RARE_COLOUR_OF = new Map(RARE_COLOURS.map((each) => [each.familiar, each]));
 

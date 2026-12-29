@@ -5,6 +5,7 @@ import { AWAY_SPEED } from './away.data';
 import { CelebrationService } from './celebration.service';
 import { ChallengeService } from './challenge.service';
 import { CHALLENGES, MAX_CHALLENGE_RANK, WISDOM_PER_RANK } from './challenges.data';
+import { DelveService } from './delve.service';
 import { DEEDS } from './deeds.data';
 import { FAMILIARS, MAX_FAMILIAR_LEVEL, familiarLevel, travelForLevel } from './familiars.data';
 import { FamiliarService } from './familiar.service';
@@ -2584,6 +2585,7 @@ describe('GameService', () => {
 
   it('should bring something useful from every place', () => {
     findFamiliars();
+    TestBed.inject(DelveService).load({ best: 1 });
     prestige().rewrites.set(1);
     game.owned.update((owned) => ({ ...owned, wisp: 2 }));
     wayfaring().load({
@@ -2601,7 +2603,7 @@ describe('GameService', () => {
     vi.advanceTimersByTime(1_000);
     expect(prestige().candles()).toBeCloseTo(candles + 2 * 8 * 0.19 * 1.59);
     expect(prestige().footnotesEarned()).toBeCloseTo(2 * 8 * 0.75 * 1.59);
-    expect(wayfaring().noteCount()).toBe(PLACES.length);
+    expect(wayfaring().noteCount()).toBe(PLACES.filter(({ notes }) => notes.length > 0).length);
   });
 
   it('should go on with a trip through a rewrite, and forget it after a reset', () => {
@@ -2719,6 +2721,11 @@ describe('GameService', () => {
       blueprints: 10,
       wonders: 1,
       sweeps: 3,
+      stairFloor: 100,
+      monstersKnown: 30,
+      cleanLandings: 1,
+      stairEnded: 1,
+      laurels: 10,
       runSeconds: 0,
     };
     for (const deed of DEEDS) expect(deed.have(everything)).toBeGreaterThanOrEqual(deed.goal);

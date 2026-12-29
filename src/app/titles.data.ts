@@ -308,7 +308,7 @@ const endingTitle = (id: string, ending: EndingId, name: string, description: st
 });
 
 /**
- * One for each way that the last ritual can end. They aren't in the list above, so the collection book is
+ * One for each way that the last ritual can end, and one from the bottom of the Long Stair. They aren't in the list above, so the collection book is
  * full without them, and the list on the Story tab only shows them once they're there.
  */
 export const LAST_TITLES: Title[] = [
@@ -326,5 +326,14 @@ export const LAST_TITLES: Title[] = [
     'Room for Everyone',
     'Let the First Dream in, and wake everybody who ever lived',
   ),
+  {
+    id: 'strongEnough',
+    name: 'Strong Enough',
+    description: 'Write the end of Isaura’s last page',
+    effects: {},
+    rewardText: 'A name to go by',
+    goal: 1,
+    have: ({ stairEnded }) => stairEnded,
+  },
 ];
 export const ALL_TITLES: Title[] = [...TITLES, ...LAST_TITLES];

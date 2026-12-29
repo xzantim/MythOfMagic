@@ -564,6 +564,10 @@ const DOING: Record<CountKind, string | { one: string; more: string }> = {
     more: 'empower your upgrades or buildings # times',
   },
   research: 'get on with some research',
+  floors: {
+    one: 'clear a floor of the Long Stair, and tell {me} who was in',
+    more: 'clear # floors of the Long Stair, and tell {me} who was in',
+  },
   drink: {
     one: 'drink a potion, and tell {me} what it’s like',
     more: 'drink # potions, and tell {me} what they’re like',

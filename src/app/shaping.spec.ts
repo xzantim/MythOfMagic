@@ -82,8 +82,8 @@ describe('Mana shaping', () => {
   };
 
   it('should have a card, a picture and a light for each of the twelve paths', () => {
-    expect(SHAPINGS.length).toBe(12);
-    expect(new Set(SHAPINGS.map(({ name }) => name)).size).toBe(12);
+    expect(SHAPINGS.length).toBe(13);
+    expect(new Set(SHAPINGS.map(({ name }) => name)).size).toBe(13);
     for (const { id, light } of SHAPINGS) {
       expect(pictureOf(SHAPING_CARDS[id].picture)).toBeTruthy();
       expect(light).toMatch(/^#[0-9a-f]{6}$/);

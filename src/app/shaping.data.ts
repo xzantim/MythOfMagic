@@ -2,7 +2,7 @@ import { Effects } from './paths.data';
 import { softCappedDiscount } from './soft-cap';
 
 /** What can only be shaped, and not changed by a path, a potion or anything else in Effects. */
-export type ShapingExtra = 'mastery' | 'quests' | 'research';
+export type ShapingExtra = 'mastery' | 'quests' | 'research' | 'attributes';
 
 /** Something that the player can shape their mana towards. */
 export interface Shaping {
@@ -31,7 +31,8 @@ export type ShapingId =
   | 'page'
   | 'ink'
   | 'road'
-  | 'wick';
+  | 'wick'
+  | 'back';
 
 export const SHAPINGS: Shaping[] = [
   {
@@ -121,6 +122,14 @@ export const SHAPINGS: Shaping[] = [
     light: '#ffc46b',
     changes: { effect: 'candles' },
   },
+  {
+    id: 'back',
+    name: 'The Straight Back',
+    text: 'all five attributes',
+    light: '#8fe3c4',
+    changes: { extra: 'attributes' },
+    isStrong: true,
+  },
 ];
 
 /** The chart has this many sections, each with a constellation. */
@@ -140,24 +149,24 @@ const LENGTH_STEP = 5 * 60;
 /** Nobody can remember more rounds than this. It only keeps a broken save within reason. */
 export const MOST_ROUNDS = 200;
 
-/** How strong a shaping is after some rounds: 0.12 means 12%. */
-export function shapingPower({ isStrong, isCost }: Shaping, rounds: number): number {
+/** How strong a shaping is after some rounds: 0.12 means 12%. Something else can make it stronger. */
+export function shapingPower({ isStrong, isCost }: Shaping, rounds: number, more = 1): number {
   const full = Math.min(rounds, FULL_ROUNDS);
-  const power = full * ROUND_STEP + (rounds - full) * LATER_STEP;
+  const power = (full * ROUND_STEP + (rounds - full) * LATER_STEP) * more;
   if (isCost) return softCappedDiscount(power, FULL_ROUNDS * ROUND_STEP);
   return isStrong ? power * STRONG_SHARE : power;
 }
 
 /** What a shaping multiplies by. */
-export const shapingFactor = (shaping: Shaping, rounds: number): number =>
-  1 + (shaping.isCost ? -1 : 1) * shapingPower(shaping, rounds);
+export const shapingFactor = (shaping: Shaping, rounds: number, more = 1): number =>
+  1 + (shaping.isCost ? -1 : 1) * shapingPower(shaping, rounds, more);
 
 /** How long a shaping lasts, in seconds. */
 export const shapingSeconds = (rounds: number): number =>
   rounds > 0 ? LENGTH_STEP * (1 + rounds) : 0;
 
 /** What a shaping does, such as "+12% materials gathered". */
-export function shapingText(shaping: Shaping, rounds: number): string {
-  const percent = Math.round(shapingPower(shaping, rounds) * 1_000) / 10;
+export function shapingText(shaping: Shaping, rounds: number, more = 1): string {
+  const percent = Math.round(shapingPower(shaping, rounds, more) * 1_000) / 10;
   return `${shaping.isCost ? '−' : '+'}${percent}% ${shaping.text}`;
 }

@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { AttributeService } from './attribute.service';
 import { About } from './about';
 import { ChallengeService } from './challenge.service';
 import { PerkService } from './perk.service';
@@ -75,7 +76,10 @@ import { Price } from './price';
 export class PerkList {
   protected readonly perks = inject(PerkService);
   protected readonly challenges = inject(ChallengeService);
-  protected readonly all = PERKS;
+  /** The one for the Long Stair waits until the player has found that. */
+  protected readonly all = PERKS.filter(
+    ({ id }) => id !== 'fifthSpell' || inject(AttributeService).isOpen(),
+  );
   protected readonly levels = LEVELS_PER_WISDOM;
   /** True after the first tap, because choosing again works only once in each telling. */
   protected readonly confirming = signal(false);

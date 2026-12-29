@@ -198,6 +198,7 @@ describe('Saved outfits', () => {
         { id: 2, name: 'A', items: ['staff1'], skills: [], isFresh: false },
       ],
       forDreams: null,
+      forStair: null,
     });
   });
 

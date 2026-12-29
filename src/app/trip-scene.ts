@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { NightScene, Scene, clumps, dot, dots } from './night-scene';
+import { RUIN_SCENES } from './ruin-scene';
 import { Place, PlaceId } from './wayfaring.data';
 
 /** The leaves of a round tree. */
@@ -331,6 +332,8 @@ export const TRIP_SCENES: Record<PlaceId, Scene> = {
     light:
       dot(206, 62, 3) + dot(222, 50, 2.4) + dots(1.3, [112, 60], [128, 52], [146, 62], [76, 58]),
   },
+  // The first steps of the Long Stair are under the black cistern.
+  stair: RUIN_SCENES.cistern,
   // Two white peaks, and between them a well with the moon in it. There is none in the sky.
   moonwell: {
     isMoonless: true,
@@ -374,6 +377,7 @@ export const TRIP_SKIES: Record<PlaceId, string> = {
   scriptorium: '#a0744a',
   library: '#84569a',
   garden: '#5ca070',
+  stair: '#2b3560',
   moonwell: '#6a80c4',
 };
 

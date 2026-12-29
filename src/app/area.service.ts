@@ -1,4 +1,5 @@
 import { Injectable, computed, effect, inject, untracked } from '@angular/core';
+import { AttributeService } from './attribute.service';
 import { DreamService } from './dream.service';
 import { EggService } from './egg.service';
 import { FamiliarService } from './familiar.service';
@@ -35,6 +36,7 @@ const LATER = {
   quests: { tab: 'Explore', name: 'Quests' },
   guilds: { tab: 'Explore', name: 'Guilds' },
   dreams: { tab: 'Explore', name: 'Dreams' },
+  stair: { tab: 'Explore', name: 'The Stair' },
   festival: { tab: 'Explore', name: 'Festival' },
   blueprints: { tab: 'Explore', name: 'Blueprints' },
   finds: { tab: 'Explore', name: 'Finds' },
@@ -65,6 +67,7 @@ const CONCENTRATE_LEVEL = Math.min(...POTIONS.map((potion) => stepLevel(potion, 
 export class AreaService {
   private readonly game = inject(GameService);
   private readonly view = inject(ViewState);
+  private readonly attributes = inject(AttributeService);
   private readonly dreams = inject(DreamService);
   private readonly eggs = inject(EggService);
   private readonly familiars = inject(FamiliarService);
@@ -94,6 +97,7 @@ export class AreaService {
         quests: this.quests.isOpen(),
         guilds: this.guilds.isOpen(),
         dreams: this.dreams.open().length > 0 || this.dreams.beaten().length > 0,
+        stair: this.attributes.isOpen(),
         festival: isBack || (this.quests.isOpen() && !!this.festivals.current()),
         blueprints: isBack || dug > 0,
         finds: isBack || dug > 0,

@@ -14,7 +14,8 @@ export type PerkId =
   | 'goodCorks'
   | 'slowSimmer'
   | 'fineFilter'
-  | 'doubleMeaning';
+  | 'doubleMeaning'
+  | 'fifthSpell';
 
 /** Something to learn with wisdom. A perk changes a rule of the game, and stays for ever. */
 export interface Perk {
@@ -105,6 +106,13 @@ export const PERKS: Perk[] = [
     picture: 'tincture4',
     description: 'Concentrating a potion takes about 30% fewer bottles',
     cost: 5,
+  },
+  {
+    id: 'fifthSpell',
+    name: 'Five on one hand',
+    picture: 'words',
+    description: 'Bring a fifth spell on the Long Stair',
+    cost: 6,
   },
   {
     id: 'slowWax',

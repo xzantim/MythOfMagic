@@ -1018,7 +1018,7 @@ export class PrestigeService {
     this.familiars.resting.set(this.maker() === 'beekeeper');
     this.makersDone.set(readIds(MAKERS, saved?.makersDone));
     this.telling.set(TELLINGS.find(({ id }) => id === saved?.telling)?.id ?? null);
-    this.tellingsDone.set(readIds(TELLINGS, saved?.tellingsDone));
+    this.tellingsDone.set(readIdsInOrder(TELLINGS, saved?.tellingsDone));
     this.tellingsSeen.set(readCount(saved?.tellingsSeen, TELLINGS.length + 1));
     this.challenge.set(CHALLENGES.find(({ id }) => id === saved?.challenge)?.id ?? null);
     this.challenges.load(saved);
@@ -1040,7 +1040,7 @@ export class PrestigeService {
     this.ritualSeconds.set(rituals);
     this.sharedCandle.set(RITUALS.find(({ id }) => id === saved?.sharedCandle)?.id ?? null);
     this.pairsFound.set(readIds(RITUAL_PAIRS, saved?.pairsFound));
-    this.deedsDone.set(readIds(DEEDS, saved?.deedsDone));
+    this.deedsDone.set(readIdsInOrder(DEEDS, saved?.deedsDone));
     // Older saves didn't keep this, so there it counts every deed as seen.
     this.deedsSeen.set(readCount(saved?.deedsSeen ?? this.deedsDone().length));
     this.knowsRunStart.set(saved?.knowsRunStart === true);
@@ -1096,4 +1096,10 @@ function readSeconds(value: unknown, fallback = 0): number {
 export function readIds<K extends string>(list: { id: K }[], saved: unknown): K[] {
   if (!Array.isArray(saved)) return [];
   return list.map(({ id }) => id).filter((id) => saved.includes(id));
+}
+
+/** The same, but in the order of the save, for lists where the newest one comes last. */
+function readIdsInOrder<K extends string>(list: { id: K }[], saved: unknown): K[] {
+  const known = readIds(list, saved);
+  return Array.isArray(saved) ? [...new Set<K>(saved)].filter((id) => known.includes(id)) : [];
 }

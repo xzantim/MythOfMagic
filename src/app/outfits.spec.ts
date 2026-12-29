@@ -171,6 +171,19 @@ describe('Saved outfits', () => {
     expect(strength()).toBe(0);
   });
 
+  it('should not link a new outfit to the bad dreams or the Stair in place of a deleted one', () => {
+    make('staff1');
+    outfits.add(game.wornIds());
+    outfits.add(game.wornIds());
+    const last = outfits.outfits()[1];
+    outfits.wearInDreams(last.id);
+    outfits.wearOnStair(last.id);
+    outfits.remove(last);
+    outfits.add(game.wornIds());
+    expect(outfits.forDreams()).toBeNull();
+    expect(outfits.forStair()).toBeNull();
+  });
+
   it('should save the outfits, and survive a bad save', () => {
     make('staff1', 'ring1');
     for (let count = 0; count < MOST_OUTFITS + 2; count++) outfits.add(game.wornIds());

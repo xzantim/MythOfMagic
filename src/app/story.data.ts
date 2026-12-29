@@ -114,7 +114,7 @@ export const CHAPTERS: Chapter[] = [
   // The third telling.
   {
     title: 'A thistle that dreams',
-    goal: { total: 'gathered', amount: 2_500_000 },
+    goal: { total: 'gathered', amount: 800_000 },
     goalBefore: { total: 'gathered', amount: 1_000_000 },
   },
   {
@@ -144,7 +144,7 @@ export const CHAPTERS: Chapter[] = [
   // The fifth telling.
   {
     title: 'Mythwood',
-    goal: { total: 'gathered', amount: 120_000_000 },
+    goal: { total: 'gathered', amount: 55_000_000 },
     goalBefore: { total: 'gathered', amount: 15_000_000 },
   },
   {

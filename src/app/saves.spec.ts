@@ -3,15 +3,19 @@ import { TestBed } from '@angular/core/testing';
 import { SwUpdate } from '@angular/service-worker';
 import { Subject } from 'rxjs';
 import { BACKUP_KEY, BackupService } from './backup.service';
+import { DEEDS } from './deeds.data';
 import { xpForLevel } from './game.data';
 import { GameService } from './game.service';
 import { InstallService } from './install.service';
 import { Notices } from './notices';
 import { COPIES_KEY, MOST_COPIES, SAVE_KEY, SaveService } from './save.service';
 import { Settings } from './settings';
+import { PrestigeService } from './prestige.service';
+import { TELLINGS } from './tellings.data';
 import { MORNING } from './test-time';
 import { UpdateService } from './update.service';
 import { ViewState } from './view-state';
+import { MAX_WISPS, WispService } from './wisp.service';
 
 const DAY_MS = 24 * 3_600_000;
 
@@ -68,6 +72,25 @@ describe('Protecting the save', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it('should keep the deeds and tellings in the order that the player did them', () => {
+    const prestige = () => TestBed.inject(PrestigeService);
+    const deeds = [DEEDS[5].id, DEEDS[0].id, DEEDS[3].id];
+    const tellings = [TELLINGS[2].id, TELLINGS[0].id];
+    prestige().deedsDone.set(deeds);
+    prestige().tellingsDone.set(tellings);
+    game.save();
+    start();
+    expect(prestige().deedsDone().slice(0, 3)).toEqual(deeds);
+    expect(prestige().tellingsDone()).toEqual(tellings);
+  });
+
+  it('should keep the wisps that already wait, also without the perk that made room for them', () => {
+    TestBed.inject(WispService).waiting.set(MAX_WISPS + 1);
+    game.save();
+    start();
+    expect(TestBed.inject(WispService).waiting()).toBe(MAX_WISPS + 1);
   });
 
   it('should not write over a game that began in another tab after this one opened', () => {

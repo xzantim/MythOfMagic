@@ -971,9 +971,9 @@ export class GameService {
     return rates;
   });
 
-  /** What the last familiar brought home, to show on the Familiars screen. */
   /** What came out of the last egg, in words. */
   readonly lastHatched = signal<(Hatched & { title: string; reward: string }) | null>(null);
+  /** What the last familiar brought home, to show on the Familiars screen. */
   readonly lastTrip = signal<{
     name: string;
     finds: string;

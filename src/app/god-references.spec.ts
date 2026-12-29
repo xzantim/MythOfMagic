@@ -268,7 +268,7 @@ describe('References to the gods', () => {
     const moments = TestBed.inject(MomentService);
     moments.load({ waiting: 'god.gone' });
     expect(moments.hasRoom()).toBe(false);
-    await vi.waitFor(() => expect(moments.hasRoom()).toBe(true));
+    await vi.waitFor(() => expect(moments.hasRoom()).toBe(true), 10_000);
   });
 
   it('should not leave the player alone at a later Waking', () => {

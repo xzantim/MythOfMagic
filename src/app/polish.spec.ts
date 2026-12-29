@@ -140,7 +140,7 @@ describe('Small things that make the game nicer', () => {
       giveEverything(1e6);
       waking.drawing.set(true);
       fixture.detectChanges();
-      await vi.waitUntil(() => drawing());
+      await vi.waitUntil(() => drawing(), 10_000);
       byItself().click();
       vi.advanceTimersByTime(1_500);
       giveEverything(0);

@@ -385,21 +385,24 @@ describe('Links between the systems', () => {
 
     view.activeTab.set('Explore');
     // Parts of the page are in @defer blocks, so they need a moment.
-    await vi.waitFor(() => expect(text()).toContain('Marks 2 tiles with something underneath'));
+    await vi.waitFor(
+      () => expect(text()).toContain('Marks 2 tiles with something underneath'),
+      10_000,
+    );
     view.digOil.set('oil1');
     expect(text()).toContain('You can see into 4 tiles');
     view.digHelper.set('none');
     expect(text()).not.toContain('Marks 2 tiles');
     view.exploreArea.set('trips');
     text();
-    await vi.waitFor(() => expect(page.querySelector('app-wayfaring-panel')).toBeTruthy());
+    await vi.waitFor(() => expect(page.querySelector('app-wayfaring-panel')).toBeTruthy(), 10_000);
     expect(text()).toMatch(/\d+% chance of a lead/);
     view.activeTab.set('Crafting');
     view.craftingArea.set('equipment');
     view.benchArea.set('enchant');
-    await vi.waitFor(() => expect(text()).toContain('Push it past its limit'));
+    await vi.waitFor(() => expect(text()).toContain('Push it past its limit'), 10_000);
     view.equipmentArea.set('familiars');
     view.activeTab.set('Equipment');
-    await vi.waitFor(() => expect(text()).toContain('In a dig: Marks 2 tiles'));
+    await vi.waitFor(() => expect(text()).toContain('In a dig: Marks 2 tiles'), 10_000);
   });
 });

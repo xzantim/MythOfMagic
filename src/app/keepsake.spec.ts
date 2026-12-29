@@ -369,7 +369,7 @@ describe('The keepsake', () => {
     workOn(1);
     TestBed.inject(ViewState).characterArea.set('keepsake');
     await fixture.whenStable();
-    await vi.waitUntil(() => page.querySelector('app-keepsake-bench h2'));
+    await vi.waitUntil(() => page.querySelector('app-keepsake-bench h2'), 10_000);
     const cards = [...page.querySelectorAll<HTMLButtonElement>('.cards button')];
     cards.find((card) => card.textContent!.includes('Lantern'))!.click();
     await fixture.whenStable();

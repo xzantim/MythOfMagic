@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { About } from './about';
 import { AmountPipe } from './amount.pipe';
@@ -9,10 +10,13 @@ import { PORTRAITS, portraitOf } from './portraits.data';
 import { QuestNeeds } from './quest-needs';
 import { FinishedQuest, QuestPlanner } from './quest-planner.service';
 import { endlessText } from './endless-texts.data';
+import { QuestChainService } from './quest-chain.service';
+import { CHAIN_TEXTS } from './quest-chain-texts.data';
+import { CHAINS, QuestChain, chainOf, mementoText, partOf } from './quest-chains.data';
 import { PEOPLE } from './quest-list.data';
 import { QUEST_TEXTS, QuestText } from './quest-texts.data';
 import { QUESTS, QuestService, questOf } from './quest.service';
-import { GIFT_EVERY, MOST_QUESTS, Quest, boonText } from './quests.data';
+import { GIFT_EVERY, MOST_QUESTS, Quest, SIZE_NAMES, boonText, sizeOf } from './quests.data';
 import { QuietPlaceComponent } from './quiet-place';
 
 /**
@@ -20,7 +24,15 @@ import { QuietPlaceComponent } from './quiet-place';
  * words that come with it are a big file, so Explore only loads this inside @defer.
  */
 @Component({
-  imports: [About, AmountPipe, GainText, Portrait, QuestNeeds, QuietPlaceComponent],
+  imports: [
+    About,
+    AmountPipe,
+    GainText,
+    NgTemplateOutlet,
+    Portrait,
+    QuestNeeds,
+    QuietPlaceComponent,
+  ],
   selector: 'app-quest-board',
   styles: `
     :host {
@@ -72,6 +84,14 @@ import { QuietPlaceComponent } from './quiet-place';
     }
     blockquote {
       color: var(--paper);
+      font-family: var(--story-font);
+      font-size: 1.0625rem;
+      line-height: 1.45;
+    }
+    .ending {
+      display: grid;
+      gap: 0.625rem;
+      max-width: 34.5rem;
       font-family: var(--story-font);
       font-size: 1.0625rem;
       line-height: 1.45;
@@ -128,7 +148,8 @@ import { QuietPlaceComponent } from './quiet-place';
         asks for it. Research that you know already counts too. Quests have no time limit, and they
         stay with you when you rewrite the myth. You have done {{ quests.done().length }} of the
         {{ all }} stories from the valleys. When there are none left that you can do, people come
-        with other jobs, and those never run out.
+        with other jobs, and those never run out. Now and then somebody has a longer story, told in
+        five to ten quests, with more for you at the end of it.
       </app-about>
       @if (last(); as finished) {
         <article class="ready thanks" role="status">
@@ -141,6 +162,15 @@ import { QuietPlaceComponent } from './quiet-place';
           </div>
           <blockquote>“{{ textOf(finished.quest).thanks }}”</blockquote>
           <p class="bonus"><app-gain-text [text]="finished.gained" /></p>
+          @if (finished.ending; as ending) {
+            <h4>{{ ending.chain.title }}</h4>
+            <div class="ending">
+              @for (paragraph of endingOf(ending.chain); track $index) {
+                <p>{{ paragraph }}</p>
+              }
+            </div>
+            <p class="bonus"><app-gain-text [text]="ending.gained" /></p>
+          }
           <div class="buttons">
             <button type="button" (click)="last.set(null)">You’re welcome</button>
           </div>
@@ -172,6 +202,7 @@ import { QuietPlaceComponent } from './quiet-place';
               <div>
                 <h4>{{ each.quest.title }}</h4>
                 <p class="who">{{ each.quest.person.name }}, {{ each.quest.person.about }}</p>
+                <p class="who">{{ kindOf(each.quest) }}</p>
               </div>
             </div>
             <blockquote>“{{ textOf(each.quest).ask }}”</blockquote>
@@ -226,6 +257,21 @@ import { QuietPlaceComponent } from './quiet-place';
         }
       </section>
 
+      @if (planner.chainOffers().length + chains.quiet().length > 0) {
+        <h3>Longer stories</h3>
+        @for (each of chains.quiet(); track each.chain.id) {
+          <p class="hint">
+            {{ each.chain.title }}: {{ each.parts }} of {{ each.chain.quests.length }} parts done.
+            You’ll hear more when you’ve helped some other people.
+          </p>
+        }
+        <div class="quests">
+          @for (each of planner.chainOffers(); track each.quest.id) {
+            <ng-container *ngTemplateOutlet="offer; context: { $implicit: each }" />
+          }
+        </div>
+      }
+
       <h3>People who need help</h3>
       @if (planner.isFirst()) {
         <p class="hint">
@@ -234,43 +280,82 @@ import { QuietPlaceComponent } from './quiet-place';
       }
       <div class="quests" data-tour="quest-offers">
         @for (each of planner.offers(); track each.quest.id) {
-          <article>
-            <div class="card-top">
-              <app-portrait [of]="faceOf(each.quest.person.id)" />
-              <div>
-                <h4>{{ each.quest.title }}</h4>
-                <p class="who">{{ each.quest.person.name }}, {{ each.quest.person.about }}</p>
-              </div>
-            </div>
-            <blockquote>“{{ textOf(each.quest).ask }}”</blockquote>
-            <app-quest-needs [quest]="each.quest" [goals]="each.goals" />
-            <div class="gives">
-              <span class="caption">You get</span>
-              <app-gain-text [text]="each.reward" />
-            </div>
-            <div class="buttons">
-              <button
-                type="button"
-                [disabled]="quests.isFull()"
-                (click)="planner.accept(each.quest.id)"
-              >
-                {{ quests.isFull() ? 'You’re on three already' : 'Take it on' }}
-              </button>
-              <button type="button" (click)="planner.turnAway(each.quest.id)">Not now</button>
-            </div>
-          </article>
+          <ng-container *ngTemplateOutlet="offer; context: { $implicit: each }" />
         }
       </div>
+
+      @if (chains.finished().length > 0) {
+        <section class="gift">
+          <h3>Stories that you’ve finished ({{ chains.finished().length }} of {{ allChains }})</h3>
+          @for (chain of chains.finished(); track chain.id) {
+            <details>
+              <summary>{{ chain.title }}</summary>
+              <div class="ending">
+                @for (paragraph of endingOf(chain); track $index) {
+                  <p>{{ paragraph }}</p>
+                }
+              </div>
+              <p class="bonus">{{ chain.memento.name }}: {{ mementoText(chain.memento) }}</p>
+            </details>
+          }
+        </section>
+      }
     }
+
+    <ng-template #offer let-each>
+      <article>
+        <div class="card-top">
+          <app-portrait [of]="faceOf(each.quest.person.id)" />
+          <div>
+            <h4>{{ each.quest.title }}</h4>
+            <p class="who">{{ each.quest.person.name }}, {{ each.quest.person.about }}</p>
+            <p class="who">{{ kindOf(each.quest) }}</p>
+          </div>
+        </div>
+        <blockquote>“{{ textOf(each.quest).ask }}”</blockquote>
+        <app-quest-needs [quest]="each.quest" [goals]="each.goals" />
+        <div class="gives">
+          <span class="caption">You get</span>
+          <app-gain-text [text]="each.reward" />
+        </div>
+        @if (chainOf(each.quest.id); as chain) {
+          <div class="gives">
+            <span class="caption">At the end of the story</span>
+            <app-gain-text [text]="planner.chainRewardFor(chain).text" />
+          </div>
+        }
+        <div class="buttons">
+          <button
+            type="button"
+            [disabled]="quests.isFull()"
+            (click)="planner.accept(each.quest.id)"
+          >
+            {{ quests.isFull() ? 'You’re on three already' : 'Take it on' }}
+          </button>
+          @if (chainOf(each.quest.id); as chain) {
+            @if (partOf(each.quest.id) === 1 || chain.form === 'wandering') {
+              <button type="button" (click)="planner.postpone(chain)">Not now</button>
+            }
+          } @else {
+            <button type="button" (click)="planner.turnAway(each.quest.id)">Not now</button>
+          }
+        </div>
+      </article>
+    </ng-template>
   `,
 })
 export class QuestBoard {
   protected readonly planner = inject(QuestPlanner);
   protected readonly quests = inject(QuestService);
+  protected readonly chains = inject(QuestChainService);
   private readonly divinity = inject(DivinityService);
   protected readonly most = MOST_QUESTS;
   protected readonly all = QUESTS.length;
+  protected readonly allChains = CHAINS.length;
   protected readonly giftEvery = GIFT_EVERY;
+  protected readonly chainOf = chainOf;
+  protected readonly partOf = partOf;
+  protected readonly mementoText = mementoText;
   /** The quest that the player has just handed in, until they say goodbye. */
   protected readonly last = signal<FinishedQuest | null>(null);
   /** The quest that the player may want to give up. They have to say so twice. */
@@ -312,7 +397,21 @@ export class QuestBoard {
   );
 
   protected textOf(quest: Quest): QuestText {
+    const chain = chainOf(quest.id);
+    if (chain) return CHAIN_TEXTS[chain.id].quests[partOf(quest.id) - 1];
     return QUEST_TEXTS[quest.id] ?? endlessText(quest);
+  }
+
+  /** How long a quest is, and its place in a longer story: "Standard quest, part 2 of 5 of ...". */
+  protected kindOf(quest: Quest): string {
+    const size = `${SIZE_NAMES[sizeOf(quest)]} quest`;
+    const chain = chainOf(quest.id);
+    if (!chain) return size;
+    return `${size} · ${chain.title}, part ${partOf(quest.id)} of ${chain.quests.length}`;
+  }
+
+  protected endingOf({ id }: QuestChain): string[] {
+    return CHAIN_TEXTS[id].ending;
   }
 
   protected finish(id: string): void {

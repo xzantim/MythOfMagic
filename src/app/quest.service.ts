@@ -2,10 +2,11 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { RESOURCES, ResourceId, SkillId } from './game.data';
 import { makeUp, readEndless } from './endless-quests';
 import type { Effects } from './paths.data';
+import { QuestChainData, QuestChainService } from './quest-chain.service';
+import { CHAIN_QUESTS } from './quest-chains.data';
 import { PEOPLE } from './quest-list.data';
 import {
   BOONS,
-  BOON_STEPS,
   BoonId,
   CountKind,
   GIFTS,
@@ -17,7 +18,6 @@ import {
   OFFERS,
   Person,
   Quest,
-  QuestSize,
   STRONG_SHARE,
   boonFactor,
   isAtLeast,
@@ -47,6 +47,8 @@ export interface QuestData {
   done: string[];
   boons: Partial<Record<BoonId, number>>;
   isStale: boolean;
+  /** Older saves have no chains. */
+  chains?: QuestChainData;
 }
 
 /** What a save had before there were quests: people whom the player was helping. */
@@ -68,8 +70,10 @@ export const QUESTS: Quest[] = PEOPLE.flatMap((person) =>
   person.quests.map((each, index) => ({ ...each, id: `${person.id}${index + 1}`, person })),
 );
 const QUEST_BY_ID = new Map(QUESTS.map((quest) => [quest.id, quest]));
-const findQuest = (id: string): Quest | undefined => QUEST_BY_ID.get(id) ?? readEndless(id);
-/** A written quest, or one that the game has made up. */
+const CHAIN_QUEST_BY_ID = new Map(CHAIN_QUESTS.map((quest) => [quest.id, quest]));
+const findQuest = (id: string): Quest | undefined =>
+  QUEST_BY_ID.get(id) ?? CHAIN_QUEST_BY_ID.get(id) ?? readEndless(id);
+/** A written quest, one from a chain, or one that the game has made up. */
 export const questOf = (id: string): Quest => findQuest(id)!;
 
 /** The old requests that didn't become somebody's first quest. */
@@ -135,6 +139,7 @@ const isWanted = (made: ResourceId, wanted: ResourceId | undefined): boolean =>
 @Injectable({ providedIn: 'root' })
 export class QuestService {
   private readonly totals = inject(TotalsService);
+  private readonly chains = inject(QuestChainService);
 
   readonly active = signal<ActiveQuest[]>([]);
   /** The ids of the quests that the player can choose from. */
@@ -244,9 +249,10 @@ export class QuestService {
     return undefined;
   }
 
-  /** Takes a quest from the board, with what it asks for. */
+  /** Takes a quest from the board, or the next one of a chain, with what it asks for. */
   accept(id: string, goals: Goal[]): void {
-    if (this.isFull() || !this.board().includes(id)) return;
+    if (this.isFull() || this.active().some((each) => each.id === id)) return;
+    if (!this.board().includes(id) && !this.chains.offers().includes(id)) return;
     this.board.update((board) => board.filter((each) => each !== id));
     this.active.update((active) => [...active, { id, goals }]);
   }
@@ -266,6 +272,7 @@ export class QuestService {
   finish(id: string): void {
     this.active.update((active) => active.filter((each) => each.id !== id));
     this.remember(id);
+    this.chains.finish(id);
     if (QUEST_BY_ID.has(id))
       this.done.update((done) => [...done.filter((each) => each !== id), id]);
   }
@@ -276,12 +283,12 @@ export class QuestService {
     this.recent = [...others, questOf(id).person.id].slice(-Math.floor(PEOPLE.length / 2));
   }
 
-  /** How much bigger a boon would get, or 0 when the player has the most already. */
-  boonStep(id: BoonId, size: QuestSize): number {
+  /** How much bigger a boon would get with this step, or 0 when the player has the most already. */
+  boonStep(id: BoonId, step: number): number {
     const share = BOONS[id].isStrong ? STRONG_SHARE : 1;
     const room = MOST_BOON * share - (this.boons()[id] ?? 0);
     // Rounded, because 0.1 + 0.2 isn't quite 0.3 for a computer.
-    return Math.max(0, Math.round(Math.min(room, BOON_STEPS[size] * share) * 1_000) / 1_000);
+    return Math.max(0, Math.round(Math.min(room, step * share) * 1_000) / 1_000);
   }
 
   addBoon(id: BoonId, amount: number): void {
@@ -294,6 +301,7 @@ export class QuestService {
   /** Starts a new telling: the boons end, and the goals have to be worked out again. */
   startTelling(): void {
     this.boons.set({});
+    this.chains.startTelling();
     this.isStale.set(true);
   }
 
@@ -304,11 +312,13 @@ export class QuestService {
       done: this.done(),
       boons: this.boons(),
       isStale: this.isStale(),
+      chains: this.chains.save(),
     };
   }
 
   load(saved: Partial<QuestData> | null | undefined, old?: OldRequestData | null): void {
     this.recent = [];
+    this.chains.load(saved?.chains);
     const active = saved ? readList(saved.active).flatMap(readActive) : readOld(old);
     this.active.set(active.slice(0, MOST_QUESTS));
     const isOpen = (id: string) => this.active().some((each) => each.id === id);

@@ -18,6 +18,20 @@ export interface Release {
 export const RELEASES: Release[] = [
   {
     version: VERSION,
+    date: '2026-12-29',
+    about:
+      'This version is about quests: they’re shorter, they give you more, and some of them tell a longer story.',
+    changes: [
+      'Some people have a longer story for you now, told in five to ten quests. There are six of these stories, and they turn up now and then once you’ve finished a few quests. At the end of each you get a large reward, and the first time also a memento with a small permanent bonus.',
+      'Quests ask for much less when you have strong bonuses, so a better workshop makes them quicker. A quest that asks for several kinds of goods wants some from older tiers too.',
+      'The board shows whether a quest is quick, standard or long. Standard and long quests give bigger rewards than before, and long ones also teach you a skill.',
+      'The bonuses from quests that last until you rewrite the myth can add up to 40% now instead of 25%. For task speed and skill XP it’s 20%.',
+      'Quests that you’re on already ask for the same as before, until you rewrite the myth.',
+      'Tasks, upgrades and actions show how much you have of what they make, and how much fits.',
+    ],
+  },
+  {
+    version: '0.90.2',
     date: '2026-12-28',
     about: 'This version lets you consume every plant that you have.',
     changes: [

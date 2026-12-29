@@ -26,7 +26,8 @@ export type CountKind =
 
 /**
  * One thing that a quest asks for. `minutes` is how long it takes the player, with everything that
- * they need to make for it. So a quest asks for more of something better as the player grows.
+ * they need to make for it, before the board makes it easier: see SIZE_SHARES and SOFTNESS. So a
+ * quest asks for something better as the player grows, and only for a little more of it.
  */
 export type Need =
   | { kind: 'give'; family: FamilyId; form: GoodsForm; minutes: number }
@@ -165,30 +166,98 @@ export function effortOf(need: Need): number {
   return MINUTES_EACH[need.kind] * ('count' in need ? need.count : 1);
 }
 
-/** A short, a middling or a long quest. That alone decides how much of its reward it gives. */
+/** A short, a middling or a long quest. That decides how much it asks for, and how much it gives. */
 export type QuestSize = 0 | 1 | 2;
 /** From this many minutes on, a quest is middling, and from the second one on, it's long. */
 const SIZE_MINUTES = [16, 30];
 
-export function sizeOf({ needs }: QuestIdea): QuestSize {
+export function sizeOf({ needs }: Pick<QuestIdea, 'needs'>): QuestSize {
   const minutes = needs.reduce((sum, need) => sum + effortOf(need), 0);
   return SIZE_MINUTES.filter((least) => minutes >= least).length as QuestSize;
 }
 
-// What each kind of reward gives for a short, a middling and a long quest.
-type PerSize = readonly [number, number, number];
-export const REWARD_LEADS: PerSize = [2, 3, 4];
-export const REWARD_CANDLES: PerSize = [2, 3, 4];
-export const REWARD_FOOTNOTES: PerSize = [2, 3, 5];
-/** What a familiar learns, in seconds of work. */
-export const REWARD_LEARNING: PerSize = [3_600, 2 * 3_600, 4 * 3_600];
-/** What the player's upgrades make in this many seconds. */
-export const REWARD_MANA_SECONDS: PerSize = [15 * 60, 30 * 60, 60 * 60];
-/** What the player could gather, or learn, in this many seconds. */
-export const REWARD_GOODS_SECONDS: PerSize = [8 * 60, 15 * 60, 25 * 60];
-export const REWARD_XP_SECONDS: PerSize = [5 * 60, 10 * 60, 18 * 60];
-/** The shards of this many pots from the newest ruin. */
-export const REWARD_POTS: PerSize = [3, 6, 10];
+/** How the board calls each size. */
+export const SIZE_NAMES = ['Quick', 'Standard', 'Long'] as const;
+
+/**
+ * The share of its written minutes that a quest of each size takes a player without any bonuses.
+ * Everybody else is quicker, because of SOFTNESS.
+ */
+export const SIZE_SHARES = [0.6, 0.7, 0.9] as const;
+/** All the gathering and making in a quest never takes more minutes than this together. */
+export const MOST_MINUTES = 25;
+/**
+ * How much of the player's bonuses goes into what a quest asks for. With 1, a player who makes eight
+ * times as much has to bring eight times as much, and a better workshop is no help at all. With 0
+ * the numbers never grow. At 0.7 they bring about four times as much, in half of the time.
+ */
+export const SOFTNESS = 0.7;
+/** The second kind of goods in a quest is this many tiers below the best, and any others are two. */
+export const MOST_TIERS_BELOW = 2;
+
+/** What each kind of reward gives for one size of quest. */
+export interface RewardSize {
+  leads: number;
+  candles: number;
+  footnotes: number;
+  /** The shards of this many pots from the newest ruin. */
+  pots: number;
+  /** The step of a bonus for the rest of the telling. */
+  boon: number;
+  /** What a familiar learns, in seconds of work, and in words. */
+  learning: number;
+  learningText: string;
+  /** What the player's upgrades make in this many seconds. */
+  mana: number;
+  /** What the player could gather, or learn, in this many seconds. */
+  goods: number;
+  xp: number;
+}
+type PerSize = readonly [RewardSize, RewardSize, RewardSize];
+
+const HOUR = 3_600;
+// Each line has the leads, candles, footnotes, pots, boon, hours of learning, and then the minutes
+// of mana, goods and XP.
+const LEARNING_TEXTS: Record<number, string> = {
+  1: 'An hour’s',
+  2: 'Two hours’',
+  4: 'Four hours’',
+  6: 'Six hours’',
+  12: 'Twelve hours’',
+};
+const rewardSize = (
+  [leads, candles, footnotes, pots]: number[],
+  boon: number,
+  hours: number,
+  [mana, goods, xp]: number[],
+): RewardSize => ({
+  leads,
+  candles,
+  footnotes,
+  pots,
+  boon,
+  learning: hours * HOUR,
+  learningText: LEARNING_TEXTS[hours],
+  mana: mana * 60,
+  goods: goods * 60,
+  xp: xp * 60,
+});
+
+export const QUEST_REWARDS: PerSize = [
+  rewardSize([2, 2, 2, 3], 0.04, 1, [15, 8, 5]),
+  rewardSize([3, 3, 3, 6], 0.07, 2, [35, 18, 12]),
+  rewardSize([5, 5, 6, 14], 0.12, 6, [90, 40, 30]),
+];
+/** Festivals ask for as much as they always have, so they give as much as well. */
+export const FESTIVAL_REWARDS: PerSize = [
+  rewardSize([2, 2, 2, 3], 0.03, 1, [15, 8, 5]),
+  rewardSize([3, 3, 3, 6], 0.05, 2, [30, 15, 10]),
+  rewardSize([4, 4, 5, 10], 0.08, 4, [60, 25, 18]),
+];
+/** For the end of a whole chain of quests, for each of its two rewards. */
+export const CHAIN_REWARD = rewardSize([10, 8, 10, 30], 0.2, 12, [180, 90, 60]);
+/** A long quest also teaches the player this many seconds' worth of a skill that it used. */
+export const LONG_LESSON_SECONDS = 5 * 60;
 
 /** A bonus that lasts until the player rewrites the myth. */
 export interface Boon {
@@ -201,9 +270,8 @@ export interface Boon {
   /** For the start of "... 2% faster" instead. */
   isFaster?: boolean;
 }
-export const BOON_STEPS: PerSize = [0.03, 0.05, 0.08];
 /** The most that quests can add to one thing in a telling. After that they teach a skill instead. */
-export const MOST_BOON = 0.25;
+export const MOST_BOON = 0.4;
 export const STRONG_SHARE = 0.5;
 
 export const BOONS: Record<BoonId, Boon> = {

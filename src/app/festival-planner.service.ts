@@ -89,7 +89,7 @@ export class FestivalPlanner {
 
   /** What a quest would give now. Once it's ready, that says what there is no room for as well. */
   rewardText(quest: QuestIdea, isReady: boolean): string {
-    const reward = this.planner.rewardFor(quest);
+    const reward = this.planner.festivalRewardFor(quest);
     return isReady ? this.planner.textNow(reward) : reward.text;
   }
 
@@ -97,7 +97,7 @@ export class FestivalPlanner {
   finish(index: number): string | null {
     if (!this.ready()[index]) return null;
     const quest = this.festivals.current()!.festival.quests[index];
-    const reward = this.planner.rewardFor(quest);
+    const reward = this.planner.festivalRewardFor(quest);
     const gained = this.planner.textNow(reward);
     this.festivals.finish(index);
     reward.take();

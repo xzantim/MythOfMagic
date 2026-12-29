@@ -36,6 +36,7 @@ import { ValleyService } from './valley.service';
 import { PerkService } from './perk.service';
 import { PotionService } from './potion.service';
 import { MOST_PLACES, POTION_PLACES } from './potions.data';
+import { QuestChainService } from './quest-chain.service';
 import { QuestService } from './quest.service';
 import { WAX_FACTOR } from './perks.data';
 import { SKILLS, xpForLevel } from './game.data';
@@ -192,6 +193,7 @@ export class PrestigeService {
   private readonly momentum = inject(MomentumService);
   private readonly lore = inject(LoreService);
   private readonly quests = inject(QuestService);
+  private readonly chains = inject(QuestChainService);
   private readonly guilds = inject(GuildService);
   private readonly titles = inject(TitleService);
   private readonly visits = inject(VisitService);
@@ -470,6 +472,7 @@ export class PrestigeService {
       { name: 'Coming back every day', effects: this.visits.effects() },
       { name: 'Quests', effects: this.quests.effects() },
       { name: 'Thanks from the valleys', effects: this.quests.giftEffects() },
+      { name: 'Mementos', effects: this.chains.effects() },
       {
         name: 'Wide arms',
         effects: { gathering: 1 + GATHERING_PER_ARMS * this.unlocks().wideArms },

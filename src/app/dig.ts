@@ -284,6 +284,33 @@ export function createDig(ruin: RuinId, plan: DigPlan, random: () => number = Ma
   return prepare({ ...ground, strokesLeft: strokes, strokes }, plan, random);
 }
 
+/**
+ * The dig of the tutorial, which is always the same. The wisp shows two tiles of the hearthstone with
+ * the nine circles, so that every new player finds something that belongs to the story. The cache is
+ * right beside it, because its materials bring the first chapter closer.
+ */
+export function createFirstDig(): Dig {
+  const strokes = strokesFor(1, false) + 1; // the stone is a big artefact
+  return {
+    ruin: 'house',
+    rich: false,
+    strokesLeft: strokes,
+    strokes,
+    finds: [
+      { kind: 'artefact', artefact: 'hearthstone', tiles: [13, 19, 20, 21, 22], chipped: false },
+      { kind: 'shards', tiles: [9, 10], chipped: false },
+      { kind: 'cache', tiles: [14, 15, 16], chipped: false },
+      { kind: 'shards', tiles: [24, 30], chipped: false },
+    ],
+    slabs: [0, 5, 35],
+    open: [],
+    known: [20, 21],
+    helper: null,
+    second: null,
+    lightPicks: 0,
+  };
+}
+
 /** The find that a tile belongs to, whether the player knows it or not. */
 export const findAt = (dig: Dig, tile: number): Find | undefined =>
   dig.finds.find(({ tiles }) => tiles.includes(tile));

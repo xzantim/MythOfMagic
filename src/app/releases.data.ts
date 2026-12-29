@@ -19,6 +19,20 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-29',
+    about: 'This version has a new, much shorter tutorial that gets you to the fun sooner.',
+    changes: [
+      'The tutorial has 12 steps instead of 30 and takes about five minutes. Nearly every step is something to do, and it takes you to your first dig, your first wandering wisp and the first chapter of the story.',
+      'What the tutorial no longer explains has tips now, such as levels, the queue, research and quests. They appear when you first need them.',
+      'The first dig in the tutorial always has something special in it, and your wisp shows you where to start.',
+      'The first chapter of the story comes after 20 materials instead of 100.',
+      'On a phone, the tutorial’s card gets out of the way when there’s something to tap.',
+      'Good news now pops up during the tutorial too. The question about sound and the news about festivals come a little after it, one at a time.',
+      'The list of things to do after the tutorial has new entries, such as your first quest.',
+    ],
+  },
+  {
+    version: '0.92.0',
+    date: '2026-12-29',
     about: 'This version brings Mana shaping, a game on a star chart that gives you a bonus.',
     changes: [
       'There’s a new area on the Magic tab: Mana shaping. It opens once you’ve carved your first rune. The sections of a star chart light up, and you repeat the pattern. Each round adds one more, and the further you get, the stronger your bonus is and the longer it lasts.',

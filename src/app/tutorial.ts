@@ -81,6 +81,9 @@ const LOOK_MS = 200;
       border-color: var(--accent);
       background: var(--surface);
     }
+    .skip {
+      display: none;
+    }
     /* Above the tabs on a phone. */
     @media (max-width: 600px) {
       section {
@@ -94,6 +97,19 @@ const LOOK_MS = 200;
         width: auto;
         padding: 0;
       }
+      /* The player has read it and has something to tap, which the card mustn't cover. */
+      .brief .words,
+      .brief .buttons,
+      .brief .leave {
+        display: none;
+      }
+      .brief .skip {
+        display: inline-block;
+      }
+      .brief {
+        gap: 0.25rem;
+        padding-bottom: 0.5rem;
+      }
     }
   `,
   template: `
@@ -101,17 +117,11 @@ const LOOK_MS = 200;
       <section aria-label="Tutorial">
         <h2>Welcome to Myth of Magic</h2>
         <p>
-          People in your valley are falling asleep, and nobody can wake them. An old book has a
-          ritual that might help. To become strong enough for it, you’ll gather materials, make
-          magic, build, craft and explore old ruins.
+          People in your valley are falling asleep, and nobody can wake them. All you have is an old
+          book with a forgotten ritual in it, and the small, bright wisp that slept between its
+          pages.
         </p>
-        <p>
-          The tutorial shows you the basics while you play, and tips explain the rest when you get
-          to it. It has
-          {{ tutorial.parts.length }} short parts, about 10 to 15 minutes in all, and you can take a
-          break after each one.
-        </p>
-        <p>You can also skip it, and start it later from Settings.</p>
+        <p>The wisp can show you around. It takes about five minutes.</p>
         <div class="buttons">
           <button type="button" (click)="tutorial.stop()">Skip</button>
           <button type="button" class="special" (click)="tutorial.start()">Show me around</button>
@@ -120,22 +130,19 @@ const LOOK_MS = 200;
     } @else if (tutorial.isOn() && view.tutorialHidden()) {
       <section class="small" aria-label="Tutorial">
         <button type="button" (click)="view.tutorialHidden.set(false)">
-          Tutorial: {{ tutorial.indexInPart() === 0 ? tutorial.part().name : text().title }}
+          Tutorial: {{ text().title }}
         </button>
       </section>
     } @else if (tutorial.isOn()) {
-      @let step = tutorial.step();
       @let advice = tutorial.advice();
-      <section aria-label="Tutorial">
+      <section aria-label="Tutorial" [class.brief]="isBrief()">
         <div class="top">
-          <span>
-            Part {{ tutorial.partIndex() + 1 }} of {{ tutorial.parts.length }}, step
-            {{ tutorial.indexInPart() + 1 }} of {{ tutorial.part().steps.length }}
-          </span>
+          <span>Step {{ tutorial.index() + 1 }} of {{ tutorial.count }}</span>
+          <button type="button" class="skip" (click)="tutorial.next()">Skip step</button>
           <button type="button" (click)="view.tutorialHidden.set(true)">Hide</button>
-          <button type="button" (click)="tutorial.stop()">Skip all</button>
+          <button type="button" class="leave" (click)="tutorial.stop()">Skip all</button>
         </div>
-        <div aria-live="polite">
+        <div class="words" aria-live="polite">
           <h2>{{ text().title }}</h2>
           @for (paragraph of text().text; track paragraph) {
             <p>{{ paragraph }}</p>
@@ -157,18 +164,13 @@ const LOOK_MS = 200;
           @if (tutorial.index() > 0) {
             <button type="button" (click)="tutorial.back()">Back</button>
           }
-          @if (step.isRest) {
-            <button type="button" (click)="tutorial.takeBreak()">Take a break</button>
-          }
           <button type="button" [class.special]="tutorial.isDone()" (click)="tutorial.next()">
             {{
               tutorial.index() === tutorial.count - 1
                 ? 'Finish'
-                : step.isRest
-                  ? 'Carry on'
-                  : tutorial.isDone()
-                    ? 'Next'
-                    : 'Skip this step'
+                : tutorial.isDone()
+                  ? 'Next'
+                  : 'Skip this step'
             }}
           </button>
         </div>
@@ -180,6 +182,11 @@ export class Tutorial {
   protected readonly tutorial = inject(TutorialService);
   protected readonly view = inject(ViewState);
   protected readonly text = computed(() => TUTORIAL_TEXTS[this.tutorial.step().id]);
+  /** Whether a phone only shows what to do now. The words are there until the player has got to the place. */
+  protected readonly isBrief = computed(() => {
+    const { text, target } = this.tutorial.advice() ?? {};
+    return !!text && !!target && !/^(tab|area)\./.test(target);
+  });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private target: Element | null = null;
   private wasShown = false;
@@ -218,8 +225,8 @@ export class Tutorial {
     removeRing(this.target);
     addRing(target);
     this.target = target;
-    // The bar at the top and the tabs are always in view.
-    if (target?.closest('.top-bar')) return;
+    // The bar at the top and the tabs are always in view, and a dig moves into view by itself.
+    if (target?.closest('.top-bar, app-dig-ground')) return;
     // Only scrolls if the player can't see it. The tests have no real screen to scroll.
     target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   }

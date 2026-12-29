@@ -42,7 +42,9 @@ export const CHAPTERS: Chapter[] = [
   // The first telling.
   {
     title: 'The first word',
-    goal: { total: 'gathered', amount: 100 },
+    // Low enough to come at the end of the tutorial.
+    goal: { total: 'gathered', amount: 20 },
+    goalBefore: { total: 'gathered', amount: 100 },
   },
   {
     title: 'Cloth, plank and bar',

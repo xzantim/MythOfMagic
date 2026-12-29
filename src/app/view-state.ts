@@ -4,7 +4,7 @@ import { FAMILIARS, FamiliarId } from './familiars.data';
 import { BuildingLineId, FamilyId, Item, PotionId } from './game.data';
 import { POTIONS } from './potions.data';
 import { Tab } from './tab-icon';
-import { TUTORIAL } from './tutorial.data';
+import { OLD_FIRST_STEPS, TUTORIAL } from './tutorial.data';
 
 export type MagicArea = 'actions' | 'upgrades' | 'potions' | 'spells' | 'shaping';
 export type CraftingArea = 'processing' | 'alchemy' | 'carve' | 'equipment';
@@ -45,6 +45,9 @@ export type Loudness = 'off' | 'quiet' | 'medium' | 'loud';
 /** 'new' means that the game hasn't asked yet. */
 export type SoundChoice = 'new' | Loudness;
 const LOUDNESS: Loudness[] = ['medium', 'off', 'quiet', 'loud'];
+/** How long after the tutorial the game waits with its question about sound, and then with other news. */
+const SOUND_WAIT_MS = 45_000;
+const NEWS_WAIT_MS = 105_000;
 export type CelebrationChoice = 'all' | 'big' | 'off';
 /** How many loops a task in the queue does, or until its store is full. */
 export type QueueLoops = '10' | '100' | '1000' | 'full';
@@ -228,6 +231,8 @@ export class ViewState {
   readonly tutorialHidden = this.remember('tutorialHidden', [false, true]);
   /** Whether the tutorial's card is open. Other news waits for that, so that it covers nothing. */
   readonly inTutorial = computed(() => this.tutorial() === 'on' && !this.tutorialHidden());
+  /** What still waits after the tutorial, so that not everything comes at once. Not remembered. */
+  readonly waitingNews = signal<'none' | 'some' | 'all'>('none');
   /** Whether to show the list of what to do after the tutorial. */
   readonly nextSteps = this.remember<'off' | 'on'>('nextSteps', ['off', 'on']);
 
@@ -253,7 +258,9 @@ export class ViewState {
   constructor() {
     // Whoever was at a step that has gone since then has seen everything before it.
     const step = this.saved['tutorialStep'];
-    if (step && step !== this.tutorialStep()) this.tutorialStep.set(TUTORIAL.at(-1)!.id);
+    if (step && step !== this.tutorialStep() && !OLD_FIRST_STEPS.includes(String(step))) {
+      this.tutorialStep.set(TUTORIAL.at(-1)!.id);
+    }
     // An effect runs again whenever a signal that it reads changes, so this saves every change.
     effect(() => {
       const values = Object.entries(this.remembered).map(([name, value]) => [name, value()]);
@@ -263,6 +270,13 @@ export class ViewState {
         // The browser blocks saving. Then the next visit starts from the first tab again.
       }
     });
+  }
+
+  /** Gives the player some quiet after the tutorial, before the rest of the news comes. */
+  holdNews(): void {
+    this.waitingNews.set('all');
+    setTimeout(() => this.waitingNews.set('some'), SOUND_WAIT_MS);
+    setTimeout(() => this.waitingNews.set('none'), NEWS_WAIT_MS);
   }
 
   markSeen(topic: string): void {

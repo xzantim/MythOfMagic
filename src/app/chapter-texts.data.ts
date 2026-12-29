@@ -14,8 +14,8 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
     'More of the Myth has come back too. “Once there was a maker, and what the maker made stayed made. The maker drew a circle on the floor.” You always thought it was only a story. But that is the first step of your ritual. Someone has done this before.',
   ],
   'Under the washing': [
-    'There’s a grassy mound behind your kiln, and for years you’ve hung your washing over it. One windy morning the washing pole sinks straight through the turf. The mound is hollow. It’s the roof of a buried house.',
-    'You dig your way in. It was a small house, with one room and one table. A circle has been burned into the table top, and it’s the same as the first circle in your book.',
+    'For years you hung your washing over the grassy mound behind your kiln, until the pole sank straight through the turf into the roof of a buried house. You’ve been digging there ever since, and one windy morning you finally get through to the floor.',
+    'You climb in. It was a small house, with one room and one table. A circle has been burned into the table top, and it’s the same as the first circle in your book.',
     'The wisp won’t come in. When you lift the lamp you see that someone has painted a wisp on the wall, and scratched a date underneath. You work it out on your fingers. The painting is three hundred years old.',
     'So somebody else owned the book once, and tried to perform the Waking in this room. You don’t know who they were or what happened to them. There may be more places like this under the hills, and it would be worth digging for them.',
   ],

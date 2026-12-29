@@ -10,6 +10,7 @@ import { MasteryService } from './mastery.service';
 import { LEVELS_PER_WISDOM } from './perks.data';
 import { PrestigeService } from './prestige.service';
 import { MomentService } from './moment.service';
+import { QuestPlanner } from './quest-planner.service';
 import { MOMENTS } from './moments.data';
 import { TotalsService } from './totals.service';
 import { TutorialService } from './tutorial.service';
@@ -232,6 +233,33 @@ describe('Tips', () => {
     }
   });
 
+  it('should explain what the shorter tutorial leaves out, each at its own moment', async () => {
+    const { fixture, view, game, readAll } = await open();
+    game.owned.update((owned) => ({ ...owned, garden1: 1 }));
+    view.activeTab.set('Buildings');
+    await vi.waitUntil(() => fixture.nativeElement.querySelector('app-buildings'), 10_000);
+    expect(await readAll()).toEqual(['basics.inventory']);
+
+    view.activeTab.set('Gather');
+    expect(await readAll()).toEqual([]);
+    game.xp.update((xp) => ({ ...xp, foraging: 100 }));
+    game.toggleTask(game.tasks[0]);
+    expect(await readAll()).toEqual(['basics.levels', 'basics.lineUp']);
+    game.toggleTask(game.tasks.find(({ id: task }) => task === 'gather.ore1')!);
+    expect(await readAll()).toEqual(['basics.chance']);
+
+    game.amounts.update((amounts) => ({ ...amounts, mana: 150, plant1: 10 }));
+    expect(await readAll()).toEqual(['basics.research']);
+
+    const planner = TestBed.inject(QuestPlanner);
+    planner.update();
+    view.exploreArea.set('quests');
+    view.activeTab.set('Explore');
+    expect(await readAll()).toEqual(['basics.quests']);
+    planner.accept(planner.offers()[0].quest.id);
+    expect(await readAll()).toEqual(['basics.yourQuest']);
+  });
+
   it('should leave players alone who know the screen or don’t want tips', async () => {
     const { fixture, view, tips, id } = await open();
     view.activeTab.set('Equipment');
@@ -293,6 +321,8 @@ describe('Tips', () => {
     expect(page.querySelector('[data-tour="queue"]')!.textContent).toContain('Carry on');
     game.startQueue();
     await fixture.whenStable();
+    expect(id()).toBe('basics.chance'); // mining can go wrong
+    tips.next();
 
     game.amounts.update((amounts) => ({ ...amounts, log1: game.caps().log1 }));
     await fixture.whenStable();

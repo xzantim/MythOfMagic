@@ -1,5 +1,7 @@
+import { isOver, wholeFinds } from './dig';
 import { Amounts, RESOURCE_NAMES, ResourceId, TASKS } from './game.data';
 import type { GameService } from './game.service';
+import { CHAPTERS } from './story.data';
 import { Tab } from './tab-icon';
 import type { ViewState } from './view-state';
 
@@ -39,11 +41,15 @@ export interface TutorialStep {
   /** Whether the player has done it. A step without this only explains something. */
   isDone?: (game: GameService) => boolean;
   advice?: (game: GameService) => Advice;
-  /** Whether this is the end of a part, where the player can take a break. */
-  isRest?: boolean;
+  /** Whether there is nothing to do or to see here now, so that the tutorial goes past it. */
+  isSkipped?: (game: GameService) => boolean;
+  /** Whether a wandering wisp has to come for this. */
+  bringsWisp?: boolean;
+  /** The tips of tips.data.ts that say the same. Whoever has done this step doesn't need them. */
+  teaches?: string[];
 }
 
-/** A few steps that belong together. The player can stop after each part and carry on later. */
+/** A few steps that belong together. The player can start with any part from Settings. */
 export interface TutorialPart {
   id: string;
   name: string;
@@ -55,10 +61,11 @@ const show =
   (target: string, place?: Place): (() => Advice) =>
   () => ({ text: '', place, target });
 
-export const WISPS = 5;
 /** What the first wisp costs, and what one herb gives. */
 export const FIRST_MANA = 15;
 export const MANA_PER_HERB = 5;
+/** What the first chapter of the story asks for. */
+const FIRST_WORD = CHAPTERS[0].goal.amount;
 const FORAGE: Advice = {
   text: 'Tap Forage herbs.',
   place: { tab: 'Gather', areas: { gatherArea: 'gather', family: 'plants' } },
@@ -71,20 +78,12 @@ const CHOP: Advice = {
   target: 'gather.log1',
 };
 
-/** The upgrades and items that the tutorial works towards. */
+/** The building that the tutorial works towards. */
 const garden = (game: GameService) =>
   game.buildingLines.find(({ id }) => id === 'garden')!.tiers[0];
-const camp = (game: GameService) => game.buildingLines.find(({ id }) => id === 'camp')!.tiers[0];
 const wisps = (game: GameService) => game.owned().wisp;
 const hasGarden = (game: GameService) => game.owned().garden1 > 0;
-const hasCamp = (game: GameService) => game.owned().camp1 > 0;
-
-const herbLore = (game: GameService) => game.research.find(({ id }) => id === 'herbLore')!;
-/** People only bring quests to someone who has put something up, or is known for other things. */
-const hasQuests = (game: GameService) => {
-  const { crafted, dug, rewritten } = game.deedState().totals;
-  return hasGarden(game) || hasCamp(game) || crafted + dug + rewritten > 0;
-};
+const totals = (game: GameService) => game.deedState().totals;
 
 /** Whether the player has all of something that a cost asks for. */
 const has = (game: GameService, cost: Amounts, id: ResourceId) =>
@@ -142,8 +141,13 @@ function makeGoods(game: GameService, id: ResourceId, need: number): Advice {
   const rawHave = Math.floor(game.amounts()[raw]);
   const areas = { family: process.family, tapMode: 'start' };
 
+  // The first time that something goes wrong is the moment to say why.
+  const oops =
+    game.lastResult() === 'failed'
+      ? 'That one went wrong. It happens less often as your level goes up. '
+      : '';
   if (game.activeTaskId() === process.id) {
-    return { text: `${process.name}: ${have} of ${need} made.`, progress: { have, need } };
+    return { text: `${oops}${have} of ${need} made.`, progress: { have, need } };
   }
   if (rawHave < rawNeed) {
     const progress = { have: rawHave, need: rawNeed };
@@ -169,97 +173,66 @@ function makeGoods(game: GameService, id: ResourceId, need: number): Advice {
   };
 }
 
-/** How to line up a task behind the one that is going on. */
-function lineUp(game: GameService): Advice {
-  // With nothing going on, the task would start straight away and the player would see no queue.
-  if (!game.activeTask()) return FORAGE;
-  const isChopping = game.activeTaskId() === 'gather.log1';
-  const task = isChopping ? 'gather.ore1' : 'gather.log1';
-  return {
-    text: `Tap + Queue below ${isChopping ? 'Mine copper' : 'Chop pine'}.`,
-    place: {
-      tab: 'Gather',
-      areas: { gatherArea: 'gather', family: isChopping ? 'metals' : 'wood', tapMode: 'start' },
-    },
-    target: `queue.${task}`,
-  };
-}
-
-/** Points at the queue. If the player has emptied it, there is nothing to see until they fill it. */
-const showQueue = (game: GameService): Advice =>
-  game.queue().length > 0 ? { text: '', target: 'queue' } : lineUp(game);
-
-/** How to pick enough herbs, for something that uses the herbs themselves. */
-function pickHerbs(game: GameService, need: number): Advice {
-  const have = Math.floor(game.amounts().plant1);
-  const progress = { have, need };
-  if (game.activeTaskId() !== 'gather.plant1') {
-    return { ...FORAGE, text: `You need ${need} herbs. Tap Forage herbs.`, progress };
+/** The first dig. It says one thing at a time, because the tips wait until the tutorial is over. */
+function digUp(game: GameService): Advice {
+  const place: Place = { tab: 'Explore', areas: { exploreArea: 'dig' } };
+  const dig = game.dig();
+  if (!dig || isOver(dig)) return { text: 'Tap Dig. It’s free.', place, target: 'start-dig' };
+  const lit = dig.known.find((tile) => !dig.open.includes(tile));
+  if (lit !== undefined) {
+    return {
+      text: 'Your wisp can see something down there. Tap the tile with the ◆.',
+      place,
+      target: `tile.${lit}`,
+    };
   }
-  return { text: `Forage herbs: ${have} of ${need} so far.`, progress };
+  const { strokesLeft } = dig;
+  const strokes = `You have ${strokesLeft} ${strokesLeft === 1 ? 'stroke' : 'strokes'} left.`;
+  let text = 'Tap a tile somewhere near the middle.';
+  if (wholeFinds(dig).length > 0) {
+    text =
+      'The gold line means it’s yours. A number tells you how many of the tiles around it hide something, so dig there.';
+  } else if (dig.open.length > 0) {
+    text = 'There’s more of it. Open the tiles next to it until all of it is out.';
+  }
+  return { text: `${text} ${strokes}`, place, target: 'dig-ground' };
 }
 
-/** Waits for the mana, if the player should hold on to their herbs. */
-function saveMana(game: GameService, need: number): Advice {
-  if (wisps(game) === 0) return getMana(game, need);
-  const have = Math.floor(game.amounts().mana);
-  return {
-    text: `You have ${have} of ${need} mana. Your Wisps are making more.`,
-    progress: { have, need },
-  };
+/** Whatever is still missing for the first chapter. */
+function gatherMore(game: GameService): Advice {
+  const have = Math.floor(totals(game).gathered);
+  const text = `You’ve gathered ${have} of ${FIRST_WORD} materials.`;
+  const progress = { have, need: FIRST_WORD };
+  if (game.activeTaskId()?.startsWith('gather.')) return { text, target: 'active-task', progress };
+  return { ...FORAGE, text: `${text} Tap Forage herbs.`, progress };
 }
 
 /**
- * The main tutorial: the story and the goal, then gathering, mana, the first two buildings, the
- * queue, research and the first quest. Testers found it too fast once, so each step is about one
- * thing, and what the player does comes between what they read. It only shows what they can use
- * straight away. Everything that comes later has tips of its own, in tips.data.ts, for when it first
- * matters. A new feature that the player has to know about needs a place in one of the two.
+ * The tutorial. It has to get a new player to the fun quickly, so nearly every step is something to
+ * do, and it takes about five minutes: the first mana and the first Wisp, a dig while the wood comes
+ * in, a building, and then the first chapter of the story. Everything else has tips of its own, in
+ * tips.data.ts, for when it first matters. A new feature that the player has to know about belongs
+ * there, unless nobody can play without it.
  */
 export const TUTORIAL_PARTS: TutorialPart[] = [
   {
-    id: 'book',
-    name: 'The book and your first herbs',
+    id: 'wisp',
+    name: 'The wisp wakes',
     steps: [
-      {
-        id: 'book',
-        advice: show('chapter', { tab: 'Story', areas: { storyArea: 'chapters' } }),
-      },
-      {
-        id: 'waking',
-        advice: show('waking', { tab: 'Story', areas: { storyArea: 'chapters' } }),
-      },
-      {
-        id: 'tabs',
-        advice: show('tabs'),
-      },
       {
         id: 'forage',
-        isDone: (game) => game.activeTaskId() === 'gather.plant1' || wisps(game) > 0,
-        advice: () => ({
-          ...FORAGE,
-          place: { ...FORAGE.place!, areas: { ...FORAGE.place!.areas, tapMode: 'start' } },
-        }),
+        isDone: (game) =>
+          wisps(game) > 0 ||
+          game.amounts().mana + game.amounts().plant1 * MANA_PER_HERB >= FIRST_MANA,
+        advice: (game) => {
+          const advice = getFirstMana(game);
+          if (advice.target !== FORAGE.target) return advice;
+          return {
+            ...advice,
+            place: { ...FORAGE.place!, areas: { ...FORAGE.place!.areas, tapMode: 'start' } },
+          };
+        },
       },
-      {
-        id: 'task',
-        advice: show('active-task'),
-      },
-      {
-        id: 'levels',
-        advice: show('skill', { tab: 'Gather', areas: { gatherArea: 'gather' } }),
-      },
-      {
-        id: 'inventory',
-        advice: show('inventory'),
-      },
-      { id: 'restBook', isRest: true },
-    ],
-  },
-  {
-    id: 'building',
-    name: 'Mana and your first building',
-    steps: [
       {
         id: 'mana',
         isDone: (game) => game.amounts().mana >= FIRST_MANA || wisps(game) > 0,
@@ -278,30 +251,53 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
                 target: 'wisp',
               },
       },
-      {
-        id: 'rate',
-        advice: show('inventory'),
-      },
+    ],
+  },
+  {
+    id: 'house',
+    name: 'The house under the hill',
+    steps: [
+      // The wood comes in while the player digs, so that they never have to sit and wait for it.
       {
         id: 'chop',
         isDone: (game) =>
-          game.activeTaskId() === 'gather.log1' || game.amounts().log1 >= 10 || hasGarden(game),
+          game.activeTaskId() === 'gather.log1' || game.amounts().log1 >= 6 || hasGarden(game),
         advice: () => CHOP,
       },
       {
-        id: 'wisps',
-        isDone: (game) => wisps(game) >= WISPS,
-        advice: (game) => ({
-          text: `You have ${wisps(game)} of ${WISPS} Wisps.`,
-          place: { tab: 'Magic', areas: { magicArea: 'upgrades' } },
-          target: 'wisp',
-          progress: { have: wisps(game), need: WISPS },
-        }),
+        id: 'dig',
+        isDone: (game) => totals(game).dug > 0,
+        advice: digUp,
+        teaches: ['ruin', 'start', 'ground', 'strokes', 'first', 'part', 'whole', 'number'].map(
+          (id) => `archaeology.${id}`,
+        ),
       },
+      {
+        id: 'haul',
+        isSkipped: (game) => totals(game).dug === 0,
+        advice: show('haul', { tab: 'Explore', areas: { exploreArea: 'dig' } }),
+      },
+    ],
+  },
+  {
+    id: 'garden',
+    name: 'Something of your own',
+    steps: [
       {
         id: 'planks',
         isDone: (game) => hasGarden(game) || has(game, game.cost(garden(game)), 'plank1'),
         advice: (game) => makeGoods(game, 'plank1', game.cost(garden(game)).plank1!),
+      },
+      {
+        id: 'light',
+        isDone: (game) => totals(game).caught > 0,
+        isSkipped: (game) => totals(game).caught > 0,
+        advice: () => ({
+          text: 'Tap the wandering light. It brings you a present.',
+          target: 'wandering-wisp',
+        }),
+        bringsWisp: true,
+        teaches: ['basics.wisp'],
       },
       {
         id: 'garden',
@@ -317,110 +313,35 @@ export const TUTORIAL_PARTS: TutorialPart[] = [
           };
         },
       },
-      // The player reads the next steps while the wood for the second building comes in.
-      {
-        id: 'pine',
-        isDone: (game) =>
-          game.activeTaskId() === 'gather.log1' ||
-          hasCamp(game) ||
-          has(game, game.cost(camp(game)), 'plank1'),
-        advice: () => CHOP,
-      },
-      { id: 'restBuilding', isRest: true },
     ],
   },
   {
-    id: 'camp',
-    name: 'A second building',
+    id: 'word',
+    name: 'The first word',
     steps: [
       {
-        id: 'plan',
-        advice: show('camp1', { tab: 'Buildings', areas: { buildingLine: 'camp' } }),
-      },
-      { id: 'progress', advice: show('progress') },
-      {
-        id: 'morePlanks',
-        isDone: (game) => hasCamp(game) || has(game, game.cost(camp(game)), 'plank1'),
-        advice: (game) => makeGoods(game, 'plank1', game.cost(camp(game)).plank1!),
+        id: 'gather',
+        isDone: (game) => totals(game).gathered >= FIRST_WORD,
+        isSkipped: (game) => totals(game).gathered >= FIRST_WORD,
+        advice: gatherMore,
       },
       {
-        id: 'bar',
-        isDone: (game) => hasCamp(game) || has(game, game.cost(camp(game)), 'bar1'),
-        advice: (game) => makeGoods(game, 'bar1', game.cost(camp(game)).bar1!),
+        id: 'word',
+        advice: show('chapter', { tab: 'Story', areas: { storyArea: 'chapters' } }),
       },
-      {
-        id: 'camp',
-        isDone: hasCamp,
-        advice: (game) => {
-          const cost = game.cost(camp(game));
-          if (!has(game, cost, 'bar1')) return makeGoods(game, 'bar1', cost.bar1!);
-          if (!has(game, cost, 'plank1')) return makeGoods(game, 'plank1', cost.plank1!);
-          if (!has(game, cost, 'mana')) return getMana(game, cost.mana!);
-          return {
-            text: 'Buy a Pine camp.',
-            place: { tab: 'Buildings', areas: { buildingLine: 'camp' } },
-            target: 'camp1',
-          };
-        },
-      },
-      { id: 'restCamp', isRest: true },
-    ],
-  },
-  {
-    id: 'queue',
-    name: 'Lining up tasks',
-    steps: [
-      {
-        id: 'lineUp',
-        // The first task may have started already. The one before it then waits to come back.
-        isDone: (game) => game.queue().length > 0,
-        advice: lineUp,
-      },
-      { id: 'queueNext', advice: showQueue },
-      { id: 'restQueue', isRest: true },
-    ],
-  },
-  {
-    id: 'stronger',
-    name: 'Research and quests',
-    steps: [
-      {
-        id: 'research',
-        isDone: (game) => game.ranks().herbLore > 0,
-        advice: (game) => {
-          const cost = game.researchCost(herbLore(game));
-          if (cost && !has(game, cost, 'plant1')) return pickHerbs(game, cost.plant1!);
-          if (cost && !has(game, cost, 'mana')) return saveMana(game, cost.mana!);
-          return { text: 'Learn Herb lore.', place: { tab: 'Research' }, target: 'herbLore' };
-        },
-      },
-      {
-        id: 'quests',
-        isDone: (game) => game.hasTakenQuest(),
-        // Without a building, nobody comes, and the Explore tab doesn't show the area yet.
-        advice: (game) =>
-          hasQuests(game)
-            ? {
-                text: 'Pick a quest and tap Take it on.',
-                place: { tab: 'Explore', areas: { exploreArea: 'quests' } },
-                target: 'quest-offers',
-              }
-            : { text: 'The first quests come once you have a building.' },
-      },
-      {
-        id: 'questGoing',
-        advice: (game) =>
-          hasQuests(game)
-            ? {
-                text: '',
-                place: { tab: 'Explore', areas: { exploreArea: 'quests' } },
-                target: 'your-quests',
-              }
-            : { text: '' },
-      },
-      { id: 'ready', advice: show('progress') },
+      { id: 'goal', advice: show('waking', { tab: 'Story', areas: { storyArea: 'chapters' } }) },
     ],
   },
 ];
 
 export const TUTORIAL: TutorialStep[] = TUTORIAL_PARTS.flatMap(({ steps }) => steps);
+/** Steps from the very beginning of the longer tutorial that this one took the place of. */
+export const OLD_FIRST_STEPS = [
+  'book',
+  'waking',
+  'tabs',
+  'task',
+  'levels',
+  'inventory',
+  'restBook',
+];

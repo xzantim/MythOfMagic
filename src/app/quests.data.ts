@@ -3,6 +3,7 @@ import type { FamilyId, ResearchId, ResourceId, SkillId } from './game.data';
 import type { Effects } from './paths.data';
 import type { PictureId } from './pictures.data';
 import type { RitualId } from './rituals.data';
+import { softCapped, softCappedDiscount } from './soft-cap';
 import type { PlaceId } from './wayfaring.data';
 
 /** Which goods someone wants. */
@@ -270,8 +271,11 @@ export interface Boon {
   /** For the start of "... 2% faster" instead. */
   isFaster?: boolean;
 }
-/** The most that quests can add to one thing in a telling. After that they teach a skill instead. */
-export const MOST_BOON = 0.4;
+/**
+ * Up to here, everything that quests add to one thing in a telling counts in full. After that, more
+ * still helps, but less and less.
+ */
+export const BOON_CAP = 0.4;
 export const STRONG_SHARE = 0.5;
 
 export const BOONS: Record<BoonId, Boon> = {
@@ -301,6 +305,13 @@ export const BOONS: Record<BoonId, Boon> = {
 };
 
 /** The effect of each boon with this size, ready to multiply. */
+/** What the player really gets from all the boons of a kind that they have earned together. */
+export function boonStrength(id: BoonId, earned: number): number {
+  const { isStrong, isCost } = BOONS[id];
+  const cap = BOON_CAP * (isStrong ? STRONG_SHARE : 1);
+  return isCost ? softCappedDiscount(earned, cap) : softCapped(earned, cap);
+}
+
 export const boonFactor = (id: BoonId, amount: number): number =>
   BOONS[id].isCost ? 1 - amount : 1 + amount;
 

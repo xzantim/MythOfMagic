@@ -10,6 +10,7 @@ import { MomentService } from './moment.service';
 import { GUIDES, Guide, Tip, TipContext } from './tips.data';
 import { PerkService } from './perk.service';
 import { PrestigeService } from './prestige.service';
+import { ShapingService } from './shaping.service';
 import { StorageService } from './storage.service';
 import { StoryService } from './story.service';
 import { TutorialService } from './tutorial.service';
@@ -36,6 +37,7 @@ export class TipService {
     moments: inject(MomentService),
     perks: inject(PerkService),
     prestige: inject(PrestigeService),
+    shaping: inject(ShapingService),
     storage: inject(StorageService),
     story: inject(StoryService),
     wisps: inject(WispService),

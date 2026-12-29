@@ -12,7 +12,6 @@ import {
   GIFTS,
   GIFT_EVERY,
   Gift,
-  MOST_BOON,
   MOST_QUESTS,
   Need,
   OFFERS,
@@ -20,6 +19,7 @@ import {
   Quest,
   STRONG_SHARE,
   boonFactor,
+  boonStrength,
   isAtLeast,
 } from './quests.data';
 import { TotalsService } from './totals.service';
@@ -177,7 +177,10 @@ export class QuestService {
   /** For the player's bonuses, and for the Character screen. */
   readonly effects = computed<Partial<Effects>>(() =>
     Object.fromEntries(
-      Object.entries(this.boons()).map(([id, amount]) => [id, boonFactor(id as BoonId, amount)]),
+      Object.entries(this.boons()).map(([id, amount]) => [
+        id,
+        boonFactor(id as BoonId, boonStrength(id as BoonId, amount)),
+      ]),
     ),
   );
 
@@ -283,12 +286,16 @@ export class QuestService {
     this.recent = [...others, questOf(id).person.id].slice(-Math.floor(PEOPLE.length / 2));
   }
 
-  /** How much bigger a boon would get with this step, or 0 when the player has the most already. */
+  /** What a step of this size counts for in a boon. */
   boonStep(id: BoonId, step: number): number {
-    const share = BOONS[id].isStrong ? STRONG_SHARE : 1;
-    const room = MOST_BOON * share - (this.boons()[id] ?? 0);
     // Rounded, because 0.1 + 0.2 isn't quite 0.3 for a computer.
-    return Math.max(0, Math.round(Math.min(room, step * share) * 1_000) / 1_000);
+    return Math.round(step * (BOONS[id].isStrong ? STRONG_SHARE : 1) * 1_000) / 1_000;
+  }
+
+  /** How much more the player would get with that. Past the cap, this is less than the step. */
+  boonGain(id: BoonId, step: number): number {
+    const earned = this.boons()[id] ?? 0;
+    return boonStrength(id, earned + step) - boonStrength(id, earned);
   }
 
   addBoon(id: BoonId, amount: number): void {
@@ -331,7 +338,7 @@ export class QuestService {
     const boons: Partial<Record<BoonId, number>> = {};
     for (const id of Object.keys(BOONS) as BoonId[]) {
       const amount = Number(saved?.boons?.[id]);
-      if (amount > 0) boons[id] = Math.min(amount, MOST_BOON);
+      if (amount > 0 && Number.isFinite(amount)) boons[id] = amount;
     }
     this.boons.set(boons);
     // An old save has no goals yet either.

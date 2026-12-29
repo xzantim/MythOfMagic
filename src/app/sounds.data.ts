@@ -176,6 +176,17 @@ export interface Recipe {
   isBig?: boolean;
 }
 
+/** A star in the chart: a glass tone with some breath around it. Together they are a scale of five notes. */
+const star = (note: string): Recipe => ({
+  layers: [
+    ...notes('glass', note, 0, 1.5),
+    { kind: 'struck', of: 'tine', pitch: pitchOf(note), lasts: 0.9, loud: 0.7 },
+    { kind: 'air', from: 2600, to: 4200, narrow: 0.6, rise: 0.03, lasts: 0.22, loud: 0.12 },
+  ],
+  loud: 0.05,
+  echo: 0.5,
+});
+
 export const SOUNDS: Record<SoundId, Recipe> = {
   // A fingertip on wood. Every button that has no sound of its own has this one.
   tap: {
@@ -555,6 +566,34 @@ export const SOUNDS: Record<SoundId, Recipe> = {
     varies: 0.06,
   },
   // The dream is over, and it's still dark outside.
+  star1: star('D4'),
+  star2: star('E4'),
+  star3: star('G4'),
+  star4: star('A4'),
+  star5: star('B4'),
+  star6: star('D5'),
+  star7: star('E5'),
+  star8: star('G5'),
+  star9: star('A5'),
+  // The player has repeated the whole pattern.
+  aligned: {
+    layers: [
+      ...notes('glass', 'G4 B4 D5 G5', 0.07, 1.8, 0.12),
+      { kind: 'air', from: 900, to: 4200, narrow: 0.9, rise: 0.25, lasts: 0.8, loud: 0.3 },
+    ],
+    loud: 0.045,
+    echo: 0.6,
+  },
+  // The light goes out.
+  faded: {
+    layers: [
+      { kind: 'thump', from: 130, to: 55, lasts: 0.5, loud: 0.7 },
+      ...notes('bowl', 'E4 C4', 0.18, 2.2, 0, 0.8),
+      { kind: 'air', from: 1500, to: 240, narrow: 1.1, rise: 0.05, lasts: 1.1, loud: 0.5 },
+    ],
+    loud: 0.05,
+    echo: 0.6,
+  },
   won: {
     layers: [
       ...notes('string', 'E4 A4 B4 E5 A5', 0.12, 3),

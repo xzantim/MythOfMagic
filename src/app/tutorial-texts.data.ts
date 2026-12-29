@@ -233,7 +233,7 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
   ready: {
     title: 'You’re ready',
     text: [
-      'That’s all you need to know for now. The rest has tips, which appear when you first need them. New areas appear on the tabs as you get further, with a dot to show you where.',
+      'That’s all you need for now. The rest has tips, and new areas appear on the tabs with a dot. One is Mana shaping on the Magic tab: once you’ve carved a rune, you can play a game there for a bonus.',
       'When you tap Finish, you get a list here of things to do next.',
     ],
   },

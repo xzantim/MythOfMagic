@@ -50,6 +50,7 @@ import {
   boonText,
   sizeOf,
 } from './quests.data';
+import { ShapingService } from './shaping.service';
 import { STORES } from './storage.data';
 import { TotalsService } from './totals.service';
 import { ViewState } from './view-state';
@@ -107,6 +108,7 @@ export class QuestPlanner {
   private readonly totals = inject(TotalsService);
   private readonly momentum = inject(MomentumService);
   private readonly feedback = inject(FeedbackService);
+  private readonly shaping = inject(ShapingService);
   private readonly view = inject(ViewState);
 
   /** The quests that were ready the last time, so that each one makes the news once. */
@@ -609,7 +611,7 @@ export class QuestPlanner {
     const quest = questOf(id);
     if (!active || !this.canFinish(active)) return null;
     if (!this.game.pay(this.goodsOf(quest.needs, active.goals))) return null;
-    const reward = this.rewardFor(quest);
+    const reward = this.rewardFor(quest, true);
     const gained = this.textNow(reward);
     const chain = this.chains.endingWith(id);
     const isNew = !!chain && !this.chains.told().includes(chain.id);
@@ -631,7 +633,7 @@ export class QuestPlanner {
 
   /** Gives the player what they get for a whole chain. */
   private endChain(chain: QuestChain, isNew: boolean): string {
-    const reward = this.chainRewardFor(chain, isNew);
+    const reward = this.chainRewardFor(chain, isNew, true);
     const gained = this.textNow(reward);
     reward.take();
     this.feedback.gained(gained);
@@ -662,59 +664,66 @@ export class QuestPlanner {
 
   // --- What the player gets ----------------------------------------------------------------------
 
-  /** What a quest gives now. A long one gives more than a short one. */
-  rewardFor(quest: QuestIdea): Reward {
+  /**
+   * What a quest gives now. A long one gives more than a short one. With `isTaken` the player gets it
+   * now, so it says exactly how many leads there are, and not what the chance of another one is.
+   */
+  rewardFor(quest: QuestIdea, isTaken = false): Reward {
     const size = sizeOf(quest);
-    const reward = this.rewardOf(quest.reward, QUEST_REWARDS[size]);
+    const reward = this.rewardOf(quest.reward, QUEST_REWARDS[size], isTaken);
     if (size < 2) return reward;
-    return both([reward, this.lesson(LONG_LESSON_SECONDS, skillIn(quest.needs))]);
+    const seconds = LONG_LESSON_SECONDS * this.shaping.extra('quests');
+    return both([reward, this.lesson(seconds, skillIn(quest.needs))]);
   }
 
-  festivalRewardFor(quest: QuestIdea): Reward {
-    return this.rewardOf(quest.reward, FESTIVAL_REWARDS[sizeOf(quest)]);
+  festivalRewardFor(quest: QuestIdea, isTaken = false): Reward {
+    return this.rewardOf(quest.reward, FESTIVAL_REWARDS[sizeOf(quest)], isTaken);
   }
 
   /** What the end of a chain gives, apart from what its last quest gives. */
   chainRewardFor(
     { id, rewards, memento }: QuestChain,
     isNew = !this.chains.told().includes(id),
+    isTaken = false,
   ): Reward {
-    const given = rewards.map((reward) => this.rewardOf(reward, CHAIN_REWARD));
+    const given = rewards.map((reward) => this.rewardOf(reward, CHAIN_REWARD, isTaken));
     if (!isNew) return both(given);
     const text = `${memento.name}: ${mementoText(memento)}, permanently`;
     // Finishing the chain is what brings the memento, so there is nothing to take here.
     return both([...given, { text, take: () => undefined }]);
   }
 
-  private rewardOf(reward: QuestReward, size: RewardSize): Reward {
+  private rewardOf(reward: QuestReward, usual: RewardSize, isTaken: boolean): Reward {
     const [kind, detail] = reward.split('.');
+    const more = this.shaping.extra('quests');
+    const size = larger(usual, more);
     switch (kind) {
       case 'leads': {
-        const leads = size.leads;
+        const { count: leads, text } = pieces(size.leads, 'lead', isTaken);
         return {
-          text: leads === 1 ? '+1 lead' : `+${leads} leads`,
+          text,
           take: () => {
             for (let count = 0; count < leads; count++) this.archaeology.bringLead();
           },
         };
       }
       case 'candles': {
-        const candles = size.candles;
+        const { count, text } = pieces(size.candles, 'candle', isTaken);
         return {
-          text: candles === 1 ? '+1 candle' : `+${candles} candles`,
-          take: () => this.prestige.bringCandles(candles),
+          text,
+          take: () => this.prestige.bringCandles(count),
         };
       }
       case 'footnotes': {
-        const footnotes = size.footnotes;
+        const { count, text } = pieces(size.footnotes, 'footnote', isTaken);
         return {
-          text: footnotes === 1 ? '+1 footnote' : `+${footnotes} footnotes`,
-          take: () => this.prestige.bringFootnotes(footnotes),
+          text,
+          take: () => this.prestige.bringFootnotes(count),
         };
       }
       case 'shards': {
         const newest = RUINS.indexOf(this.archaeology.ruins().at(-1)!);
-        return this.goods({ shards: size.pots * potShards(newest) });
+        return this.goods({ shards: Math.round(size.pots * potShards(newest)) });
       }
       case 'mana':
         return this.goods({ mana: roundUp(this.manaRate() * size.mana) });
@@ -726,9 +735,9 @@ export class QuestPlanner {
       case 'boon': {
         const id = detail as BoonId;
         const step = this.quests.boonStep(id, size.boon);
-        if (step === 0) break;
+        const gain = this.quests.boonGain(id, step);
         return {
-          text: `${boonText(id, step)}, until you rewrite the myth`,
+          text: `${boonText(id, gain)}, until you rewrite the myth`,
           take: () => this.quests.addBoon(id, step),
         };
       }
@@ -738,12 +747,14 @@ export class QuestPlanner {
           .find(({ familiar }) => this.familiars.level(familiar.id) < MAX_FAMILIAR_LEVEL)?.familiar;
         if (!learner) break;
         return {
-          text: `${size.learningText} worth of experience for ${inText(learner.name)}`,
+          text: `${size.learningText} worth of experience for ${inText(learner.name)}${
+            more > 1 ? `, and ${Math.round((more - 1) * 100)}% more` : ''
+          }`,
           take: () => this.familiars.learn(learner.id, size.learning),
         };
       }
     }
-    // Also for whoever has the most of a bonus already, or no familiar left to teach.
+    // Also for whoever has no familiar left to teach.
     return this.lesson(size.xp);
   }
 
@@ -782,6 +793,35 @@ export class QuestPlanner {
 /** Between what somebody makes with all their bonuses, and what they would make without any. */
 const soften = (now: number, plain: number): number =>
   now > plain ? plain * (now / plain) ** SOFTNESS : now;
+
+/** The same reward, with this many times as much of everything. */
+const larger = (size: RewardSize, times: number): RewardSize =>
+  times === 1
+    ? size
+    : {
+        leads: size.leads * times,
+        candles: size.candles * times,
+        footnotes: size.footnotes * times,
+        pots: size.pots * times,
+        boon: size.boon * times,
+        learning: size.learning * times,
+        learningText: size.learningText,
+        mana: size.mana * times,
+        goods: size.goods * times,
+        xp: size.xp * times,
+      };
+
+/** Things that only come whole. What is left over is the chance of another one: 2.8 is 2 and 80%. */
+function pieces(amount: number, name: string, isTaken: boolean): { count: number; text: string } {
+  const sure = Math.floor(amount + 1e-9);
+  const chance = Math.round((amount - sure) * 100);
+  const count = sure + (isTaken && Math.random() * 100 < chance ? 1 : 0);
+  const text = count === 1 ? `+1 ${name}` : `+${count} ${name}s`;
+  return {
+    count,
+    text: isTaken || chance === 0 ? text : `${text} (${chance}% chance of one more)`,
+  };
+}
 
 /** Several rewards at once. */
 const both = (parts: Reward[]): Reward => ({

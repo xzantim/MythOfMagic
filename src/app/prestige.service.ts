@@ -98,6 +98,7 @@ import {
   WICK_SECONDS,
   XP_PER_TITLE,
 } from './seal-gifts.data';
+import { ShapingService } from './shaping.service';
 import { StoryService } from './story.service';
 import { TELLINGS, TELLINGS_AT_ONCE, TELLING_LEVEL } from './tellings.data';
 import { TitleService } from './title.service';
@@ -191,6 +192,7 @@ export class PrestigeService {
   private readonly wayfaring = inject(WayfaringService);
   private readonly crafting = inject(CraftingService);
   private readonly momentum = inject(MomentumService);
+  private readonly shaping = inject(ShapingService);
   private readonly lore = inject(LoreService);
   private readonly quests = inject(QuestService);
   private readonly chains = inject(QuestChainService);
@@ -470,6 +472,7 @@ export class PrestigeService {
       ...this.activePairs(),
       { name: 'Momentum', effects: this.momentum.effects() },
       { name: 'Coming back every day', effects: this.visits.effects() },
+      ...this.shaping.effectSources(),
       { name: 'Quests', effects: this.quests.effects() },
       { name: 'Thanks from the valleys', effects: this.quests.giftEffects() },
       { name: 'Mementos', effects: this.chains.effects() },

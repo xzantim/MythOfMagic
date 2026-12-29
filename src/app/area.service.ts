@@ -27,6 +27,7 @@ interface Later {
 const LATER = {
   potions: { tab: 'Magic', name: 'Potions' },
   spells: { tab: 'Magic', name: 'Spells' },
+  shaping: { tab: 'Magic', name: 'Mana shaping' },
   alchemy: { tab: 'Crafting', name: 'Alchemy' },
   concentrate: { tab: 'Crafting', under: 'alchemy', name: 'Concentrate' },
   carve: { tab: 'Crafting', name: 'Runecrafting' },
@@ -85,6 +86,7 @@ export class AreaService {
       const isOpen: Record<LaterId, boolean> = {
         potions: isBack || brewed > 0,
         spells: isBack || carved > 0,
+        shaping: isBack || carved > 0,
         alchemy: isBack || brewed > 0 || canGatherSecond,
         concentrate: isBack || this.potions.alchemyLevel() >= CONCENTRATE_LEVEL,
         carve: isBack || carved > 0 || refined > 0,

@@ -934,7 +934,7 @@ describe('GameService', () => {
     const save = { version: 5, savedAt: Date.now(), amounts: {}, totals, waking, chaptersRead: 4 };
     expect(game.restore(JSON.stringify(save))).toBe(true);
     const story = TestBed.inject(StoryService);
-    expect(story.finished()).toBe(4); // it takes 110 purchases now, and it was 75
+    expect(story.finished()).toBe(4); // the fourth takes 75 purchases
     expect(story.next()?.number).toBe(5);
 
     game.save();

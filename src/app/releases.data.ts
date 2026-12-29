@@ -19,6 +19,19 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-29',
+    about: 'This version has more story, from the first evening to the last.',
+    changes: [
+      'There are five new scenes between the chapters, each with a painting of its own. If you’re past one of them already, you’ll find it in its place on the Story tab.',
+      'Many of the chapters are longer. Keep an eye on the north.',
+      'Some of the people that you know from the ruins turn up again, and a few old questions have an answer now.',
+      'If you’ve finished one of the longer quests or the Long Stair, some of the chapters remember it.',
+      'There’s more to read in some of the lost texts, and in every ending.',
+      'All of the text in the game has been checked again, and a few things that didn’t fit together have been put right.',
+    ],
+  },
+  {
+    version: '0.95.0',
+    date: '2026-12-29',
     about: 'This version has something to build that goes on through the whole game.',
     changes: [
       'You know the heap of stones on the hill behind your workshop, where the sheep like to sit? Once you’re a little way into the story, you can find out what it used to be, and build it up again. It’s on the Buildings tab.',

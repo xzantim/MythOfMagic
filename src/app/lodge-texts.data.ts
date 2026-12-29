@@ -12,10 +12,10 @@ export const LODGE_OPENS: LodgeText = {
   title: 'The lodge on the hill',
   text: [
     'Since the Waking, there’s been a lodge at the top of the hill. Nobody built it. There’s a long table inside, a stove and nine chairs. You try one of them, and it’s exactly your size. So are the other eight.',
-    'On the wall there’s a very long list in the old maker’s handwriting. This isn’t the first world. Every world before it had one god to look after it, and every one of them grew tired. Then everything fell asleep and died, and a new world was made, with just enough trouble in it that somebody would grow strong enough to be the next god. The last name on the list is yours.',
+    'On the wall there’s a very long list in the old maker’s handwriting. This isn’t the first world. Every world before it had one god to look after it, and every one of them grew tired. Then everything fell asleep and died, and a new world was made, with just enough trouble in it that somebody would grow strong enough to be the next god. The last name on the list is yours. You think of the herbs at Moonwell Pass, and of the valley that the grey sage came from, a long way under the ones that you know. Now you can see how far down it goes.',
     'You’ve seen how tired the old maker was. If you do this alone, it will end in the same way. Nobody on the list ever had any help. The other eight chairs have never been used.',
-    'But you’ve got your book. All its pages are blank again, except for the two in the middle, just as they were when you found it in a crate of unsold almanacs. You never discovered who had put it there. Now you understand that it was you. You can sit down here, and leave the book for your younger self to find. When they’ve performed the Waking, they’ll climb the hill and take the next chair, and then there will be two of you.',
-    'You’d be glad of the help. On quiet nights you can feel something pushing against the ninth circle from the outside. It hasn’t got in yet, but it’s heavy, and it never stops.',
+    'But you’ve got your book. All its pages are blank again, except for the two in the middle, just as they were when you found it in a crate of unsold almanacs. You never discovered who had put it there. Now you understand that it was you. You can sit down here, and leave the book for your younger self to find. When they’ve performed the Waking, they’ll climb the hill and take the next chair, and then there will be two of you. It’s also how your name could be in the Myth before you’d written it there.',
+    'You’d be glad of the help. On quiet nights you can feel something pushing against the ninth circle from the outside. It hasn’t got in yet, but it’s heavy, and it never stops. And a long way behind it, low in the north, there’s still that patch of sky without any stars. It’s there at the end of every world on the list. Nobody has written down what it is.',
   ],
 };
 
@@ -68,7 +68,7 @@ export const CYCLE_OVER: LodgeText = {
   title: 'A quiet hill',
   text: [
     'Nothing is pushing against the circle any more. In the evenings there’s a light in every window of the lodge, and if you stand in your kitchen with the door open you can hear them up there, arguing about whose turn it is to do the washing-up.',
-    'Nobody has to find the book any more, and nobody has to be the next name on the list. The First Dream has its own cushion beside the stove. It still can’t believe how many of you there are.',
+    'Nobody has to find the book any more, and nobody has to be the next name on the list. The First Dream has its own cushion beside the stove. It still can’t believe how many of you there are. On some nights you can feel that something is looking in, from much further away. Nobody gets heavy any more when it does. One of you always waves.',
     'You can pass the book on again if you’d like to. This time it isn’t for the sake of the world. You just liked the beginning so much.',
   ],
 };

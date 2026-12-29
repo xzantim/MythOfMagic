@@ -469,7 +469,7 @@ export const LAST_SCENES: SceneText[] = [
     after: 95,
     text: ({ choices }) => [
       `Somebody is standing on the stairs, out of breath, with a bag of onions. It’s the woman from the market who can never sell her almanacs. “They tell me that I’m in the floor,” she says. ${nameLine[choices['names']] ?? 'She reads all nine of the names.'} “Mrs Merrow,” she reads. “Well. I’m not dead, you know.”`,
-      'She had the crate from her mother, and her mother had it from hers. “I’m the last one,” she says. “I was never sure if that’s still a society. I wasn’t allowed to tell you anything. So I put them out every week, right at the front, and hoped that somebody would spill something on them.”',
+      'She had the crate from her mother, and her mother had it from hers. “I’m the last one,” she says. “I was never sure if that’s still a society. I wasn’t allowed to tell you anything. So I put them out every week, right at the front, and hoped that somebody would spill something on them.” You ask her about the book that was at the bottom of the crate. “I packed thirty-one almanacs,” says Mrs Merrow. “I’ve never put a book in there in my life.” You tell her that it’s all right, and that you know who it was.',
       'El has come down the wall as far as the floor. “We used to meet on Thursdays,” she says. Mrs Merrow looks at the shadow, and at the empty place in front of it. She doesn’t seem to be surprised at all. “I know,” she says. “I’ve always kept them free.”',
     ],
     close: 'Find out what day it is',

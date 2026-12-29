@@ -122,7 +122,7 @@ export const LAST_PAGE_FLOOR = 100;
 export const LAST_PAGE = {
   lines: [
     '“I know that somebody’s coming down. I’ve heard you on the stairs, a floor at a time. You stop to rest, and then you come on. I used to do one more instead of resting, and it never got me anywhere sooner.”',
-    '“I went up again last night, and this time I opened the door. They were all asleep, the whole valley, and somebody had put a blanket over my mother. It had snow on it. I was in time to tuck it in. That’s all that I was in time for.”',
+    '“I went up again last night, and this time I opened the door. They were all asleep, the whole valley, and somebody had put a blanket over my mother. There was earth on it, as fine as flour. I was in time to brush it off, and to tuck her in again. That’s all that I was in time for.”',
     '“I came back for my coat, and to finish this page, because I don’t want anybody else to stand down here and wonder. I’ve got as far as this:”',
   ],
   start: 'You are strong enough when',

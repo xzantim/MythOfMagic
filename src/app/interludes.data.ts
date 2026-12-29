@@ -1,4 +1,15 @@
-export type InterludeId = 'bees' | 'broom' | 'candles' | 'river' | 'line' | 'moonwell';
+export type InterludeId =
+  | 'bees'
+  | 'broom'
+  | 'candles'
+  | 'river'
+  | 'line'
+  | 'stars'
+  | 'evening'
+  | 'market'
+  | 'north'
+  | 'moonwell'
+  | 'watch';
 
 /**
  * A short scene between two chapters of the story. Unlike a chapter it has no number and nothing
@@ -19,9 +30,10 @@ export interface Interlude {
 
 /**
  * The first telling has two long waits in its story: before chapter 5, which needs every skill at
- * level 15, and before chapter 8, which needs every skill at level 35. The first five share them out,
- * and the last one comes while the player works towards the eighth circle, in chapter 27. So keep
- * `level` below 7 times that, or one could come too late. The words are in interlude-texts.data.ts.
+ * level 15, and before chapter 8, which needs every skill at level 35. The first five share them out.
+ * After that there is one before each circle from the third to the ninth. All of those but Moonwell
+ * Pass are about what is in the north, which nobody there has a name for. Keep `level` below 7 times
+ * what the circle needs, or one could come too late. The words are in interlude-texts.data.ts.
  */
 export const INTERLUDES: Interlude[] = [
   {
@@ -43,5 +55,10 @@ export const INTERLUDES: Interlude[] = [
   },
   { id: 'river', title: 'The river at a walk', after: 6, before: 8, level: 200 },
   { id: 'line', title: 'A line missing', after: 6, before: 8, level: 240 },
+  { id: 'stars', title: 'A gap in the stars', after: 10, before: 11, level: 320 },
+  { id: 'evening', title: 'The last evening', after: 14, before: 15, level: 460 },
+  { id: 'market', title: 'Market day', after: 18, before: 20, level: 780 },
+  { id: 'north', title: 'Ten past three', after: 21, before: 24, level: 900 },
   { id: 'moonwell', title: 'Moonwell Pass', after: 24, before: 27, level: 1_000 },
+  { id: 'watch', title: 'The north window', after: 28, before: 31, level: 1_120 },
 ];

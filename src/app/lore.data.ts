@@ -101,6 +101,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
         lines: [
           'The fifth circle is finished. The meeting voted on what to say to the rain, and it stopped.',
           'For the sixth circle, one person has to lie down in the middle and take the weight of the whole hill. The meeting asked if forty people could do it for a short time each. It was tried, and it doesn’t work.',
+          'It was noted that the weathercock has pointed north since Easter, whatever the wind does. No action was taken.',
           'The chairman asked who would be willing to do it. Nobody spoke for a long time. It was agreed to discuss it again next week.',
           'Present: eleven.',
         ],
@@ -172,7 +173,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
         id: 'milestone3',
         title: 'The toll book, last page',
         lines: [
-          'A great many people on the road today with all their belongings. They say it’s getting dark where they live, and they’re looking for somewhere with more light. P. Holloway was on the crossing, trying to give them directions. I counted thirty of her, and they all pointed in different directions.',
+          'A great many people on the road today with all their belongings. They say it’s getting dark where they live, and they’re looking for somewhere with more light. P. Holloway was on the crossing, trying to give them directions. I counted thirty of her, and they all pointed in different directions. Not one of them pointed north.',
           'She still has to draw the eighth circle. She told me that it needs one whole person, and she’s been trying since spring to get herself back together.',
           'I haven’t taken any tolls today. The last one of her was so tired that I gave her my chair.',
         ],
@@ -210,7 +211,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
         title: 'Pinned to the back of the cloth',
         lines: [
           'Dear Mam,',
-          'We’ve stopped working on the circles. The lights in the valley are going out, and Mistress Teasel wants us to weave all of them into the big cloth, each lamp in the right window, so that they won’t be forgotten. We do one row every night. There are fewer lamps each time.',
+          'We’ve stopped working on the circles. The lights in the valley are going out, and Mistress Teasel wants us to weave all of them into the big cloth, each lamp in the right window, so that they won’t be forgotten. We do one row every night. There are fewer lamps each time. There’s one corner of the sky where she won’t let us put any stars, because she says that there weren’t any.',
           'She says that it’s her fault. She told the rain to stop, and it never listened to her again. She’s fallen asleep at the loom now, and I can’t wake her, so I’ve put a blanket round her. I’ll finish this row, and then I’ll write you a proper letter.',
         ],
         note: 'It isn’t signed. The needle is still in the cloth.',
@@ -267,6 +268,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
           'Beside the ninth: “Worse.”',
           'Beside the twentieth: “He wanted the story about the horse twice.”',
           'Beside the forty-fourth: “The river has stopped. I’ll see to it when he’s well.”',
+          'Beside the fifty-second: “He asked me who was looking in. I’ve hung a blanket over the door.”',
           'Beside the sixtieth: “He was asleep before I got to the horse.”',
         ],
       },
@@ -300,6 +302,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
         title: 'Observing log, volume 19',
         lines: [
           'The table is now correct to a quarter of an hour. The next favourable night will be in forty-one years. I can wait.',
+          'Three stars are missing in the north. I have cleaned the lens.',
           'Cloudy.',
         ],
         note: 'In green: “You said that at our wedding too. It’s stew tonight. You didn’t come up, so I’ve brought it down to you. I.”',
@@ -382,6 +385,7 @@ export const RUIN_TEXTS: RuinTexts[] = [
           'To whoever’s next.',
           'You probably think that you have to be clever, or brave, or chosen for this. I wasn’t. I was up early, it was dark, and somebody had to do something about it.',
           'Your circles don’t have to be perfect, and any night will do. If somebody knocks on your door, let them in. If they call you for supper, go. You can’t do this all by yourself.',
+          'Put a lamp in the north window. There’s something out there, and I never dared to look at it properly. I think that was a mistake.',
           'I’ve left you the broom. If you’re reading this, I’ve probably fallen asleep. Please come and wake me.',
         ],
         note: 'You read it twice, sitting on the floor. Every one of the eight makers needed this letter, and it was here all the time. Then you get up, take the broom and sweep.',
@@ -490,7 +494,7 @@ export const STRAY_TEXTS: StrayText[] = [
   },
   {
     id: 'candles',
-    title: 'A candle-maker’s bill',
+    title: 'A candlemaker’s bill',
     goal: { total: 'performed', amount: 20 },
     lines: [
       'To A. Finch, at the observatory: 14,965 candles, for use at night, over forty-one years.',

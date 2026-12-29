@@ -7,6 +7,7 @@ import { FestivalService } from './festival.service';
 import { FAMILIES, SECOND_LEVELS } from './game.data';
 import { GameService } from './game.service';
 import { GuildPlanner } from './guild-planner.service';
+import { ListeningPlanner } from './listening-planner.service';
 import { PotionService } from './potion.service';
 import { POTIONS, stepLevel } from './potions.data';
 import { QuestPlanner } from './quest-planner.service';
@@ -44,6 +45,7 @@ const LATER = {
   improve: { tab: 'Crafting', under: 'equipment', name: 'Improve' },
   enchant: { tab: 'Crafting', under: 'equipment', name: 'Enchant' },
   write: { tab: 'Crafting', under: 'equipment', name: 'Write' },
+  listening: { tab: 'Buildings', name: 'The House' },
 } satisfies Record<string, Later>;
 type LaterId = keyof typeof LATER;
 const LATER_IDS = Object.keys(LATER) as LaterId[];
@@ -73,6 +75,7 @@ export class AreaService {
   private readonly familiars = inject(FamiliarService);
   private readonly festivals = inject(FestivalService);
   private readonly guilds = inject(GuildPlanner);
+  private readonly listening = inject(ListeningPlanner);
   private readonly potions = inject(PotionService);
   private readonly quests = inject(QuestPlanner);
   private readonly totals = inject(TotalsService).totals;
@@ -105,6 +108,7 @@ export class AreaService {
         improve: isBack || crafted > 0,
         enchant: isBack || crafted > 0,
         write: isBack || crafted > 0,
+        listening: this.listening.isOpen(),
       };
       return LATER_IDS.filter((id) => isOpen[id]);
     },
@@ -181,6 +185,8 @@ export class AreaService {
         );
       case 'Explore':
         return view.exploreArea() === id || (view.exploreArea() === 'dig' && view.digArea() === id);
+      case 'Buildings':
+        return view.buildingLine() === id;
       default:
         return view.equipmentArea() === id;
     }

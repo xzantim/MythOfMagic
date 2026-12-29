@@ -106,7 +106,7 @@ export class QuestNeeds {
 }
 
 /** What to do, in words, without the number. */
-function describe(need: Need, { resource }: Goal): string {
+export function describe(need: Need, { resource }: Goal): string {
   switch (need.kind) {
     case 'give':
       return `Hand over ${RESOURCES.find(({ id }) => id === resource)!.name}`;

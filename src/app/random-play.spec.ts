@@ -20,6 +20,8 @@ import {
   xpForLevel,
 } from './game.data';
 import { GameService } from './game.service';
+import { ListeningSite } from './listening-site.service';
+import { ListeningService } from './listening.service';
 import { MATERIALS } from './mastery.service';
 import { MomentService } from './moment.service';
 import { PATHS } from './paths.data';
@@ -366,6 +368,20 @@ describe('Random play', () => {
         () => withAny(planner.ready(), (id) => planner.finish(id)),
         () => random() < 0.3 && withAny(quests.board(), (id) => planner.turnAway(id)),
         () => random() < 0.1 && withAny(quests.active(), ({ id }) => planner.giveUp(id)),
+        () => {
+          // At the Listening House. What doesn't fit the job does nothing.
+          const site = TestBed.inject(ListeningSite);
+          site.update();
+          const scene = site.scene();
+          if (scene) site.close(scene);
+          for (const index of [0, 1, 2, 3]) {
+            site.bring(index);
+            site.clear(index);
+            site.attend(index);
+            site.place(index, 'last');
+          }
+          site.finish();
+        },
         () => prestige.raise(pick(STUDIES)),
         () => prestige.makePact(pick(SCHOOLS).id),
         () => perks.learn(pick(PERKS)),
@@ -415,6 +431,9 @@ describe('Random play', () => {
         const check = (isRight: boolean, what: string) => isRight || wrong.push(what);
         for (const [id, amount] of Object.entries(game.amounts())) {
           check(Number.isFinite(amount) && amount > -1e-6, `${id} is ${amount}`);
+        }
+        for (const { amount, done } of TestBed.inject(ListeningService).work()?.goals ?? []) {
+          check(amount > 0 && done >= 0 && done <= amount, `the House has ${done} of ${amount}`);
         }
         for (const [key, count] of Object.entries(TestBed.inject(PotionService).bottles())) {
           check(count >= 1 && count <= MOST_BOTTLES, `${count} bottles of ${key}`);

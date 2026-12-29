@@ -21,7 +21,7 @@ export type GatherArea = 'gather' | 'garden';
 export type CharacterArea = 'you' | 'training' | 'keepsake' | 'book';
 export type ResearchArea = 'research' | 'apprentice';
 /** The lines of buildings, and the stores beside them. */
-export type BuildingArea = BuildingLineId | 'stores';
+export type BuildingArea = BuildingLineId | 'stores' | 'listening';
 export type EquipmentArea = 'wearing' | 'outfits' | 'familiars';
 export type StoryArea =
   | 'chapters'
@@ -160,6 +160,7 @@ export class ViewState {
     'mine',
     'tower',
     'stores',
+    'listening',
   ]);
   readonly gatherArea = this.remember<GatherArea>('gatherArea', ['gather', 'garden']);
   readonly characterArea = this.remember<CharacterArea>('characterArea', [

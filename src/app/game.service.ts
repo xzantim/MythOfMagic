@@ -26,6 +26,7 @@ import {
 } from './attributes.data';
 import { MAP_CHAPTER, HOURS_PER_SCOUT, scoutedLampblack } from './delve.data';
 import { DelveData, DelveService } from './delve.service';
+import { ListeningData, ListeningService } from './listening.service';
 import { CelebrationService } from './celebration.service';
 import { ChallengeService } from './challenge.service';
 import {
@@ -327,6 +328,7 @@ interface SaveData {
   dreams: DreamData;
   attributes: AttributeData;
   delve: DelveData;
+  listening: ListeningData;
   divinity: DivinityData;
   keepsake: KeepsakeData;
   interludes: InterludeData;
@@ -549,6 +551,7 @@ export class GameService {
   private readonly dreams = inject(DreamService);
   private readonly attributes = inject(AttributeService);
   private readonly delve = inject(DelveService);
+  private readonly listening = inject(ListeningService);
   private readonly divinity = inject(DivinityService);
   private readonly keepsake = inject(KeepsakeService);
   private readonly interludes = inject(InterludeService);
@@ -1164,6 +1167,7 @@ export class GameService {
       dreams: this.dreams.save(),
       attributes: this.attributes.save(),
       delve: this.delve.save(),
+      listening: this.listening.save(),
       divinity: this.divinity.save(),
       keepsake: this.keepsake.save(),
       interludes: this.interludes.save(),
@@ -1322,6 +1326,7 @@ export class GameService {
     this.apprentice.startTelling();
     this.outfits.startTelling();
     this.keepsake.startTelling();
+    this.listening.startTelling();
     this.perks.canForget.set(true);
   }
 
@@ -1607,6 +1612,7 @@ export class GameService {
     this.dreams.load(null);
     this.attributes.load(null);
     this.delve.load(null);
+    this.listening.load(null);
     this.interludes.load(null);
     this.apprentice.load(null);
     this.outfits.load(null);
@@ -3761,6 +3767,7 @@ export class GameService {
     this.dreams.load(data.dreams);
     this.attributes.load(data.attributes);
     this.delve.load(data.delve);
+    this.listening.load(data.listening);
     // There used to be one ending, which was most like the good one of the four.
     if (data.waking && !data.waking.endings && this.dreams.isFirstBeaten()) {
       this.waking.endings.set(['good']);
@@ -4463,6 +4470,7 @@ export class GameService {
       // After the work, because a familiar on a trip helps an Explorer until it is home.
       this.passOutside(step);
       this.storage.pass(step);
+      if (this.listening.pass(step)) this.addLog('The rubble at the Listening House is cleared.');
       this.shaping.pass(step);
       if (!this.delve.isFighting()) this.attributes.rest(step);
       if (!isStill) this.potions.pass(step);
@@ -4886,6 +4894,7 @@ export class GameService {
     this.quests.count(done, amount);
     this.guilds.count(done, amount);
     this.festivals.count(done, amount);
+    this.listening.count(done, amount);
   }
 
   private countMade(made: Amounts): void {

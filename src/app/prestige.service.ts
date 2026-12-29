@@ -101,6 +101,7 @@ import {
 import { ShapingService } from './shaping.service';
 import { AttributeService } from './attribute.service';
 import { DelveService } from './delve.service';
+import { ListeningService } from './listening.service';
 import { StoryService } from './story.service';
 import { TELLINGS, TELLINGS_AT_ONCE, TELLING_LEVEL } from './tellings.data';
 import { TitleService } from './title.service';
@@ -188,6 +189,7 @@ export class PrestigeService {
   private readonly dreams = inject(DreamService);
   private readonly attributes = inject(AttributeService);
   private readonly delve = inject(DelveService);
+  private readonly listening = inject(ListeningService);
   private readonly interludes = inject(InterludeService);
   private readonly garden = inject(GardenService);
   private readonly eggs = inject(EggService);
@@ -496,6 +498,7 @@ export class PrestigeService {
       ...this.dreams.effectSources(),
       ...this.attributes.effectSources(),
       ...this.delve.effectSources(),
+      ...this.listening.effectSources(),
       ...this.garden.effectSources(),
       ...this.eggs.effectSources(),
       ...this.book.effectSources(),

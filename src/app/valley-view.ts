@@ -5,6 +5,8 @@ import { DivinityService } from './divinity.service';
 import { GameService } from './game.service';
 import { KeepsakeService } from './keepsake.service';
 import { TREE_LANTERNS, treeInValley } from './keepsake-props';
+import { houseInValley } from './listening-drawings.data';
+import { ListeningService } from './listening.service';
 import { NightScene, Scene, dot } from './night-scene';
 import { pictureOf } from './pictures.data';
 import { DECORATIONS, DecorationId } from './valley.data';
@@ -165,6 +167,7 @@ export class ValleyView {
   private readonly valley = inject(ValleyService);
   private readonly divinity = inject(DivinityService);
   private readonly keepsake = inject(KeepsakeService);
+  private readonly house = inject(ListeningService);
   private readonly waking = inject(WakingService);
   /** What the player has put there, in the order that it is painted in. */
   private readonly decorations = computed(() => {
@@ -205,10 +208,12 @@ export class ValleyView {
     const ending = this.waking.bestEnding();
     const isGreat = ending === 'utopian';
     const look = this.keepsake.look();
+    const house = houseInValley(this.house.finished());
     return {
       body: '',
       tints: [
         ...this.strokesIn('behind'),
+        ...house.strokes,
         ...(isGreat ? treeInValley(look, true, GREAT_TREE) : []),
         ...tints,
         ...(this.attributes.isOpen() ? STAIR_DOOR : []),
@@ -227,9 +232,10 @@ export class ValleyView {
       ],
       light: this.decorations()
         .map(({ light }) => light ?? '')
+        .concat(house.light)
         .concat(isGreat ? treeLights : '')
         .join(''),
-      above: isGreat ? GREAT_TREE_SKY : 0,
+      above: Math.max(isGreat ? GREAT_TREE_SKY : 0, house.above),
       front: gods.length ? FRONT : meadow.length ? MEADOW : 0,
     };
   });

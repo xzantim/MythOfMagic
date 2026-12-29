@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, booleanAttribute, inject, input } from '@angular/core';
 import { LostText } from './lore.data';
 import { LoreService } from './lore.service';
 
@@ -64,7 +64,7 @@ import { LoreService } from './lore.service';
     <details (toggle)="opened($event)">
       <summary>
         {{ text().title }}
-        @if (lore.isNew(text())) {
+        @if (!isKnown() && lore.isNew(text())) {
           <span class="new">New</span>
         }
       </summary>
@@ -84,8 +84,11 @@ import { LoreService } from './lore.service';
 export class LostTextView {
   protected readonly lore = inject(LoreService);
   readonly text = input.required<LostText>();
+  /** Whether the player has read it somewhere else already, so that it can't be new here. */
+  readonly isKnown = input(false, { transform: booleanAttribute });
 
   protected opened(event: Event): void {
-    if ((event.target as HTMLDetailsElement).open) this.lore.markRead(this.text());
+    if (!this.isKnown() && (event.target as HTMLDetailsElement).open)
+      this.lore.markRead(this.text());
   }
 }

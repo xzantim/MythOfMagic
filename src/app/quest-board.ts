@@ -5,6 +5,8 @@ import { AmountPipe } from './amount.pipe';
 import { DivinityService } from './divinity.service';
 import { GainText } from './gain-text';
 import { GOD_TEXTS } from './god-texts.data';
+import { rumourAt } from './listening-world.data';
+import { ListeningService } from './listening.service';
 import { Portrait } from './portrait';
 import { PORTRAITS, portraitOf } from './portraits.data';
 import { QuestNeeds } from './quest-needs';
@@ -349,6 +351,7 @@ export class QuestBoard {
   protected readonly quests = inject(QuestService);
   protected readonly chains = inject(QuestChainService);
   private readonly divinity = inject(DivinityService);
+  private readonly temple = inject(ListeningService);
   protected readonly most = MOST_QUESTS;
   protected readonly all = QUESTS.length;
   protected readonly allChains = CHAINS.length;
@@ -363,13 +366,19 @@ export class QuestBoard {
 
   protected readonly faceOf = (id: string) => portraitOf(PORTRAITS[id]);
 
-  /** What somebody says about one of the gods. After each quest, it's about another one. */
+  /** What somebody says about a god or the Temple. After each quest, it's about another one. */
   protected readonly hearsay = computed(() => {
-    const seats = this.divinity.joined();
-    if (seats.length === 0) return null;
-    // The newest god comes first.
-    const { person, text } =
-      GOD_TEXTS[seats.at(-1 - (this.quests.finished() % seats.length))!].hearsay;
+    const rumour = rumourAt(this.temple.finished());
+    // The newest god comes first, and the Temple last.
+    const all = [
+      ...this.divinity
+        .joined()
+        .map((seat) => GOD_TEXTS[seat].hearsay)
+        .reverse(),
+      ...(rumour ? [rumour] : []),
+    ];
+    if (all.length === 0) return null;
+    const { person, text } = all[this.quests.finished() % all.length];
     return { person: PEOPLE.find(({ id }) => id === person)!, text: this.divinity.tell(text) };
   });
 

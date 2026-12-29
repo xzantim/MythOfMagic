@@ -7,6 +7,8 @@ import { INTERLUDE_TEXTS } from './interlude-texts.data';
 import type { InterludeId } from './interludes.data';
 import { tellKeepsake, withLegend } from './keepsake-story.data';
 import { KeepsakeService } from './keepsake.service';
+import { TEMPLE_PAGES, withTemple } from './listening-world.data';
+import { ListeningService } from './listening.service';
 import { CHAPTERS } from './story.data';
 import { WakingService } from './waking.service';
 
@@ -42,8 +44,11 @@ export class PageText {
   readonly interlude = input<InterludeId>();
   /** Which god wrote it, if one did. */
   readonly seat = input<SeatId>();
+  /** Which page about the Listening Temple it is, counted from 0, if it's one of those. */
+  readonly templePage = input<number>();
   private readonly divinity = inject(DivinityService);
   private readonly keepsake = inject(KeepsakeService);
+  private readonly temple = inject(ListeningService);
   private readonly waking = inject(WakingService);
   protected readonly text = computed(() => {
     const seat = this.seat();
@@ -51,8 +56,17 @@ export class PageText {
 
     const interlude = this.interlude();
     if (interlude) return INTERLUDE_TEXTS[interlude];
+    const templePage = this.templePage();
+    if (templePage !== undefined) return TEMPLE_PAGES[templePage];
     const title = this.of();
-    return withLegend(title, CHAPTER_TEXTS[title], this.waking.bestEnding()).map((paragraph) =>
+    const text = withTemple(
+      title,
+      CHAPTER_TEXTS[title],
+      this.temple.finished(),
+      this.temple.choices(),
+      this.waking.bestEnding(),
+    );
+    return withLegend(title, text, this.waking.bestEnding()).map((paragraph) =>
       tellKeepsake(paragraph, this.keepsake),
     );
   });

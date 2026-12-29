@@ -44,6 +44,8 @@ import type { StoryService } from './story.service';
 import { STORES, Store, storeOf } from './storage.data';
 import type { StorageService } from './storage.service';
 import type { GuideId, ViewState } from './view-state';
+import type { ListeningPlanner } from './listening-planner.service';
+import type { ListeningService } from './listening.service';
 import type { MomentService } from './moment.service';
 import type { WispService } from './wisp.service';
 
@@ -65,6 +67,8 @@ export interface TipContext {
   shaping: ShapingService;
   storage: StorageService;
   story: StoryService;
+  temple: ListeningService;
+  templePlanner: ListeningPlanner;
   wisps: WispService;
 }
 
@@ -1432,6 +1436,56 @@ const STAIR: Guide = {
   ],
 };
 
+const TEMPLE: Guide = {
+  id: 'temple',
+  isHere: (view) => view.activeTab() === 'Buildings' && view.buildingLine() === 'listening',
+  isKnown: ({ temple }) => temple.finished() > 3,
+  groups: [
+    {
+      // Before that, there's only a heap of stones, and nothing to point at.
+      isHere: ({ templePlanner }) => templePlanner.isOpen(),
+      tips: [
+        {
+          id: 'temple.stages',
+          title: 'A hundred small things',
+          text: () => [
+            'You rebuild this place in a hundred stages, and each one is only a few small jobs. Every stage makes something a little better for good.',
+            'Nothing here ever starts again, whatever happens to the rest of your work.',
+          ],
+          target: () => 'temple-progress',
+        },
+        {
+          id: 'temple.jobs',
+          title: 'What it takes',
+          text: () => [
+            'Some things you bring here. You can hand them over bit by bit. Other things you do anywhere in the game, and they count as you go along.',
+            'If there’s a job that you don’t enjoy, look for a button that lets El do it. It only takes her longer.',
+          ],
+          target: () => 'temple-jobs',
+          when: ({ temple }) => temple.finished() > 0,
+        },
+        {
+          id: 'temple.rooms',
+          title: 'More than one room',
+          text: () => [
+            'Tap a room to see what you’ve made of it. The view of the valley on the Buildings tab shows the whole of it.',
+          ],
+          target: () => 'temple-rooms',
+          when: ({ temple }) => temple.rooms() > 0,
+        },
+        {
+          id: 'temple.papers',
+          title: 'Something to keep',
+          text: () => ['You can read this again whenever you like. It’s with your lost texts now.'],
+          target: () => 'temple-progress',
+          // The thatcher's papers are the first ones that the player finds.
+          when: ({ temple }) => temple.heard().includes('hob'),
+        },
+      ],
+    },
+  ],
+};
+
 export const GUIDES: Guide[] = [
   BASICS,
   ARCHAEOLOGY,
@@ -1445,4 +1499,5 @@ export const GUIDES: Guide[] = [
   LODGE,
   CHARACTER,
   STAIR,
+  TEMPLE,
 ];

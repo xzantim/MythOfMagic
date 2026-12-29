@@ -2,6 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import { About } from './about';
 import { RUINS } from './archaeology.data';
 import { inText } from './archaeology.service';
+import { ListeningPapers } from './listening-papers';
+import { ListeningService } from './listening.service';
 import { LostText, RUIN_TEXTS, RUNE_TEXTS, STRAY_TEXTS } from './lore.data';
 import { LoreService } from './lore.service';
 import { MAKERS } from './makers.data';
@@ -11,7 +13,7 @@ import { LostTextView } from './lost-text-view';
 
 /** Everything that the player has found of those who tried the Waking before them. */
 @Component({
-  imports: [About, GuildStories, LostTextView],
+  imports: [About, GuildStories, ListeningPapers, LostTextView],
   selector: 'app-lost-texts',
   styles: `
     section {
@@ -62,6 +64,15 @@ import { LostTextView } from './lost-text-view';
         }
       </section>
     }
+    @if (temple.rooms() > 0) {
+      @defer (on immediate) {
+        <app-listening-papers />
+      } @placeholder {
+        <p class="hint">Loading…</p>
+      } @error {
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
+      }
+    }
     @if (lore.guildStories().length > 0) {
       <!-- The browser fetches this part, with all its words, the first time that it is needed. -->
       @defer (on immediate) {
@@ -77,6 +88,7 @@ import { LostTextView } from './lost-text-view';
 export class LostTexts {
   protected readonly lore = inject(LoreService);
   private readonly prestige = inject(PrestigeService);
+  protected readonly temple = inject(ListeningService);
 
   /** The last page that the player added to a maker's story, if they have. */
   private pageOf(ruin: string): LostText | null {

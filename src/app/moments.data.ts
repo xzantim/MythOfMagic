@@ -29,6 +29,10 @@ export interface Moment {
   ruin?: RuinId;
   /** Only happens once all of these gods are in the lodge. */
   gods?: SeatId[];
+  /** Only happens once so many stages of the Listening Temple are finished. */
+  stages?: number;
+  /** Only happens once so many circles are drawn in this book. */
+  circles?: number;
   /** Whether the player sleeps in it, so that it can't happen after the Circle of Sleep. */
   hasSleep?: boolean;
   title: string;

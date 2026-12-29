@@ -234,6 +234,15 @@ export const CHAPTER_ART: Record<string, PictureId | Drawing> = {
   'What everybody knows': 'mythHeart',
 };
 
+/** The gate with its three lamps, for the pages about the Listening Temple. */
+const TEMPLE_ART = drawing(
+  '#7f8fc0',
+  ['dark', 'M4 44V26h40v18zM9 26V14h30v12z'],
+  ['tint', 'M6 44V28h34v16zM11 26V16h24v10zM6 14L24 3l18 11z'],
+  ['light', 'M16 44V33a8 8 0 0 1 16 0v11z'],
+  ['gold', dot(10, 32, 2) + dot(24, 20, 2.5) + dot(38, 32, 2)],
+);
+
 function quill(tint: string): Drawing {
   return drawing(
     tint,
@@ -272,6 +281,9 @@ export class ChapterArt {
   /** The title of the chapter, without its number, or the seat of the god who wrote the page. */
   readonly of = input.required<string>();
   protected readonly picture = computed(
-    () => CHAPTER_ART[this.of()] ?? SEAT_DRAWINGS[this.of() as SeatId] ?? 'leads',
+    () =>
+      (this.of().startsWith('temple.') ? TEMPLE_ART : CHAPTER_ART[this.of()]) ??
+      SEAT_DRAWINGS[this.of() as SeatId] ??
+      'leads',
   );
 }

@@ -1,8 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
+import { AreaService } from './area.service';
 import { DivinityService } from './divinity.service';
 import { KeepsakeService } from './keepsake.service';
 import { WakingService } from './waking.service';
 import { GameService } from './game.service';
+import { ListeningHouse } from './listening-house';
 import { StoreCards } from './store-cards';
 import { Switch } from './switch';
 import { UpgradeCards } from './upgrade-cards';
@@ -11,7 +13,7 @@ import { BuildingArea, ViewState } from './view-state';
 
 /** The Buildings tab. It shows one line of buildings at a time, or the stores. */
 @Component({
-  imports: [StoreCards, Switch, UpgradeCards, ValleyView],
+  imports: [ListeningHouse, StoreCards, Switch, UpgradeCards, ValleyView],
   selector: 'app-buildings',
   styles: `
     /* It keeps its height while the picture loads, so that the cards don't jump. */
@@ -27,7 +29,7 @@ import { BuildingArea, ViewState } from './view-state';
     }
   `,
   template: `
-    <app-switch areas label="Kind of building" [options]="areas" [(value)]="view.buildingLine" />
+    <app-switch areas label="Kind of building" [options]="shown()" [(value)]="view.buildingLine" />
     <div class="valley">
       @defer (on immediate) {
         <app-valley-view />
@@ -41,6 +43,10 @@ import { BuildingArea, ViewState } from './view-state';
     }
     @if (view.buildingLine() === 'stores') {
       <app-store-cards />
+    } @else if (view.buildingLine() === 'listening') {
+      @defer (on immediate) {
+        <app-listening-house />
+      }
     } @else {
       <app-upgrade-cards [upgrades]="tiers()" />
     }
@@ -49,6 +55,7 @@ import { BuildingArea, ViewState } from './view-state';
 export class Buildings {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
+  private readonly opened = inject(AreaService);
   private readonly divinity = inject(DivinityService);
   private readonly keepsake = inject(KeepsakeService);
   private readonly waking = inject(WakingService);
@@ -67,10 +74,14 @@ export class Buildings {
       : `The young tree on the hill grew out of ${called()}. It holds up the world.`;
   });
   // The three dots copy the lines of buildings into a new list, with the stores after them.
-  protected readonly areas: { id: BuildingArea; name: string }[] = [
+  private readonly areas: { id: BuildingArea; name: string }[] = [
     ...this.game.buildingLines,
     { id: 'stores', name: 'Stores' },
+    { id: 'listening', name: 'The Temple' },
   ];
+  protected readonly shown = computed(() =>
+    this.opened.shown(this.areas, this.view.buildingLine()),
+  );
   protected readonly tiers = computed(
     () => this.game.buildingLines.find(({ id }) => id === this.view.buildingLine())?.tiers ?? [],
   );

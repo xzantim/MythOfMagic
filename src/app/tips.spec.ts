@@ -19,6 +19,10 @@ import { GUIDE_IDS, ViewState } from './view-state';
 import { DivinityService } from './divinity.service';
 import { WakingService } from './waking.service';
 import { WispService } from './wisp.service';
+import { HOUSE_CHAPTER } from './listening.data';
+import { SCENES } from './listening-texts.data';
+import { ListeningService } from './listening.service';
+import { StoryService } from './story.service';
 
 describe('Tips', () => {
   beforeEach(() => localStorage.clear());
@@ -233,6 +237,31 @@ describe('Tips', () => {
       expect(tips.guides().map(({ id }) => id)).toContain(guide);
       expect(view.guides[guide]()).toBe('on');
     }
+  });
+
+  it('should explain the Temple once it’s open, and not to somebody who knows it', async () => {
+    const { fixture, view, id, readAll } = await open();
+    const temple = TestBed.inject(ListeningService);
+    view.buildingLine.set('listening');
+    view.activeTab.set('Buildings');
+    await vi.waitUntil(() => fixture.nativeElement.querySelector('app-listening-house'), 10_000);
+    await fixture.whenStable();
+    // Until then there's only a heap of stones.
+    expect(id()?.startsWith('temple.') ?? false).toBe(false);
+    TestBed.inject(StoryService).load(HOUSE_CHAPTER);
+    const ofTemple = async () => (await readAll()).filter((each) => each.startsWith('temple.'));
+    expect(await ofTemple()).toEqual(['temple.stages']);
+    temple.hear(SCENES[0].id);
+    temple.finishStage();
+    expect(await ofTemple()).toEqual(['temple.jobs']);
+    while (temple.finished() < 30) temple.finishStage();
+    expect(await ofTemple()).toEqual(['temple.rooms']);
+    temple.hear('hob');
+    expect(await ofTemple()).toEqual(['temple.papers']);
+
+    view.guides.temple.set('new');
+    await fixture.whenStable();
+    expect(view.guides.temple()).toBe('off');
   });
 
   it('should explain what the shorter tutorial leaves out, each at its own moment', async () => {

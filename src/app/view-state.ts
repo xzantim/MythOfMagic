@@ -21,7 +21,7 @@ export type GatherArea = 'gather' | 'garden';
 export type CharacterArea = 'you' | 'training' | 'keepsake' | 'book';
 export type ResearchArea = 'research' | 'apprentice';
 /** The lines of buildings, and the stores beside them. */
-export type BuildingArea = BuildingLineId | 'stores';
+export type BuildingArea = BuildingLineId | 'stores' | 'listening';
 export type EquipmentArea = 'wearing' | 'outfits' | 'familiars';
 export type StoryArea =
   | 'chapters'
@@ -68,6 +68,7 @@ export const GUIDE_NAMES = {
   lodge: 'The lodge',
   character: 'Character',
   stair: 'The Stair',
+  temple: 'The Temple',
 };
 export type GuideId = keyof typeof GUIDE_NAMES;
 export const GUIDE_IDS = Object.keys(GUIDE_NAMES) as GuideId[];
@@ -160,6 +161,7 @@ export class ViewState {
     'mine',
     'tower',
     'stores',
+    'listening',
   ]);
   readonly gatherArea = this.remember<GatherArea>('gatherArea', ['gather', 'garden']);
   readonly characterArea = this.remember<CharacterArea>('characterArea', [
@@ -253,6 +255,7 @@ export class ViewState {
     lodge: this.remember('guide.lodge', ['new', 'on', 'off']),
     character: this.remember('guide.character', ['new', 'on', 'off']),
     stair: this.remember('guide.stair', ['new', 'on', 'off']),
+    temple: this.remember('guide.temple', ['new', 'on', 'off']),
   };
   /** The tips that the player has read. */
   readonly seenTips = this.rememberList('seenTips');
@@ -375,6 +378,10 @@ export class ViewState {
       case 'character':
         this.characterArea.set('you');
         this.activeTab.set('Character');
+        break;
+      case 'temple':
+        this.buildingLine.set('listening');
+        this.activeTab.set('Buildings');
     }
   }
 }

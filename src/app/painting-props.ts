@@ -1214,6 +1214,8 @@ export interface Look {
   style: 'bun' | 'short' | 'long' | 'cap' | 'hat';
   /** A long skirt or coat instead of legs. */
   long?: boolean;
+  /** Wears a coat with buttons, also with a bun. Everybody else with one wears an apron. */
+  isInCoat?: boolean;
 }
 
 /** Everyone who comes back in the story. */
@@ -1274,7 +1276,8 @@ interface PersonPose {
 
 /** Somebody from the valleys. */
 export function person(look: Look, { back, arm, sit, asleep }: PersonPose = {}): Stroke[] {
-  const { coat, dark, skin, hair, style, long } = look;
+  const { coat, dark, skin, hair, style, long, isInCoat } = look;
+  const isInApron = style === 'bun' && !isInCoat;
   const down = sit ? 11 : 0;
   const body = sit
     ? 'M-5-19C-9-14-9-5-9 0H10C10-6 9-14 5-19 2-20.5-2-20.5-5-19z'
@@ -1353,7 +1356,7 @@ export function person(look: Look, { back, arm, sit, asleep }: PersonPose = {}):
         : drape(-29, -10.6, 4, 7.8, 5, 8)),
     fill('#000', shade, 0.15),
     // Buttons, a scarf, and a stitched hem.
-    ...(back || style === 'hat' || style === 'bun'
+    ...(back || style === 'hat' || isInApron
       ? []
       : [fill('#ffe2b0', dot(0, -26, 0.45) + dot(0, -23, 0.45) + dot(0, -20, 0.45), 0.75)]),
     ...(long && !sit
@@ -1368,7 +1371,7 @@ export function person(look: Look, { back, arm, sit, asleep }: PersonPose = {}):
         ]
       : []),
     // An apron for the ones who came straight from the kitchen.
-    ...(style === 'bun' && !back && !sit
+    ...(isInApron && !back && !sit
       ? [
           fade(
             '#f4ead2',

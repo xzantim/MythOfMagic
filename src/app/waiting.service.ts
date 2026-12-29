@@ -15,6 +15,7 @@ import { GameService } from './game.service';
 import { GardenService } from './garden.service';
 import { GuildPlanner } from './guild-planner.service';
 import { KeepsakeService } from './keepsake.service';
+import { ListeningPlanner } from './listening-planner.service';
 import { PrestigeService } from './prestige.service';
 import { QuestPlanner } from './quest-planner.service';
 import type { Tab } from './tab-icon';
@@ -56,6 +57,7 @@ export class WaitingService {
   private readonly garden = inject(GardenService);
   private readonly guildPlanner = inject(GuildPlanner);
   private readonly keepsake = inject(KeepsakeService);
+  private readonly listening = inject(ListeningPlanner);
   private readonly prestige = inject(PrestigeService);
   private readonly quests = inject(QuestPlanner);
   private readonly view = inject(ViewState);
@@ -176,6 +178,16 @@ export class WaitingService {
         text: 'There’s something new in your garden',
         tab: 'Gather',
         open: () => view.gatherArea.set('garden'),
+      });
+    }
+    if (this.listening.hasNews() || this.listening.isReady()) {
+      things.push({
+        id: 'listening',
+        text: this.listening.isReady()
+          ? 'You can finish something at the Temple on the hill'
+          : 'There’s something to do at the Temple on the hill',
+        tab: 'Buildings',
+        open: () => view.buildingLine.set('listening'),
       });
     }
     if (this.apprentice.hasTime()) {

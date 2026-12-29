@@ -11,6 +11,7 @@ import { InterludeService } from './interlude.service';
 import type { InterludeId } from './interludes.data';
 import { LinnetBook } from './linnet-book';
 import { Lodge } from './lodge';
+import { ListeningService } from './listening.service';
 import { LoreService } from './lore.service';
 import { LostTexts } from './lost-texts';
 import { PageText } from './page-text';
@@ -29,7 +30,7 @@ import { WakingPanel } from './waking-panel';
 import { WakingSummary } from './waking-summary';
 import { WakingService } from './waking.service';
 
-/** A chapter, something between two chapters, or a page that one of the gods has written. */
+/** A chapter, something between two chapters, or a page about the gods or the Temple in a later book. */
 interface Page {
   /** Its picture and its illustration are under this name. */
   name: string;
@@ -39,6 +40,8 @@ interface Page {
   interlude?: InterludeId;
   /** The seat of the god who wrote it. */
   seat?: SeatId;
+  /** Which page about the Listening Temple it is, counted from 0. */
+  templePage?: number;
   /** Whether somebody has written in the margin. */
   hasNote?: boolean;
 }
@@ -255,6 +258,7 @@ const WAKING_CHAPTER = 'The Waking';
                 [of]="newest.name"
                 [interlude]="newest.interlude"
                 [seat]="newest.seat"
+                [templePage]="newest.templePage"
               />
             } @placeholder {
               <div class="words"></div>
@@ -291,6 +295,7 @@ const WAKING_CHAPTER = 'The Waking';
                         [of]="chapter.name"
                         [interlude]="chapter.interlude"
                         [seat]="chapter.seat"
+                        [templePage]="chapter.templePage"
                       />
                     } @error {
                       <p class="hint">This part didn’t load. Reload the page and try again.</p>
@@ -319,6 +324,7 @@ export class Story {
   protected readonly view = inject(ViewState);
   private readonly prestige = inject(PrestigeService);
   private readonly lore = inject(LoreService);
+  private readonly temple = inject(ListeningService);
   private readonly titles = inject(TitleService);
   private readonly secrets = inject(SecretService);
   private readonly waking = inject(WakingService);
@@ -347,7 +353,8 @@ export class Story {
     ...(this.prestige.tellingsOpen() > 0
       ? [{ id: 'linnet' as const, name: this.prestige.hasNewPages() ? 'Linnet •' : 'Linnet' }]
       : []),
-    ...(this.lore.count() > 0
+    // The papers from the Temple are here too, and somebody can have those before any others.
+    ...(this.lore.count() > 0 || this.temple.rooms() > 0
       ? [{ id: 'lore' as const, name: this.lore.hasNew() ? 'Lost texts •' : 'Lost texts' }]
       : []),
     ...(this.secrets.found().length > 0
@@ -365,8 +372,9 @@ export class Story {
 
   /**
    * What the player can read, newest first. The last one is how the book came to them. A god writes a
-   * page for the next book, so those come first, until the player has performed the Waking again. From
-   * then on they are in their own place, between that chapter and what comes after it.
+   * page for the next book, and so does the Temple once its rooms are standing. Those come first, until
+   * the player has performed the Waking again. From then on they are in their own place, between that
+   * chapter and what comes after it.
    */
   protected readonly chapters = computed<Page[]>(() => {
     const pages: Page[] = [
@@ -380,13 +388,27 @@ export class Story {
         ...this.interludesAfter(index + 1),
       ]),
     ];
-    const ofGods = this.divinity.joined().map((seat) => ({
-      name: seat,
-      title: `A word from ${this.divinity.nameOf(seat)}`,
-      seat,
-    }));
+    const gods = this.divinity.joined();
+    const booksPassed = this.divinity.past().length;
+    const templePages = Math.min(booksPassed, this.temple.rooms());
+    const later = Array.from({ length: Math.max(gods.length, templePages) }, (_, index): Page[] => [
+      ...(index < templePages
+        ? [
+            {
+              name: `temple.${index}`,
+              title: `From the Temple, book ${index + 2}`,
+              templePage: index,
+            },
+          ]
+        : []),
+      ...gods.slice(index, index + 1).map((seat) => ({
+        name: seat,
+        title: `A word from ${this.divinity.nameOf(seat)}`,
+        seat,
+      })),
+    ]).flat();
     const waking = pages.findIndex(({ name }) => name === WAKING_CHAPTER);
-    pages.splice(this.waking.woken() && waking > 0 ? waking + 1 : pages.length, 0, ...ofGods);
+    pages.splice(this.waking.woken() && waking > 0 ? waking + 1 : pages.length, 0, ...later);
     return pages.reverse();
   });
 

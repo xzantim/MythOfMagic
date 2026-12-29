@@ -4,6 +4,7 @@ import type { KeepsakeLook } from './keepsake.data';
 import { BURNT_STICK, greatTree, keepsake, youngTree } from './keepsake-props';
 import { fence, lodge, smallDream, starless } from './hill-props';
 import { kitchen, lodgeRoom } from './lodge-paintings.data';
+import { dot } from './night-scene';
 import { Painting } from './painting';
 import {
   LOOKS,
@@ -150,10 +151,19 @@ const planting = (look: KeepsakeLook): Painting =>
 const morning = (look: KeepsakeLook, isBest: boolean, isLater = false): Painting =>
   paint(
     [
-      sky('#1c2a63', '#f0b18a'),
-      stars(120, 47, 88),
-      stars(40, 5, 60),
-      glow('#ffd9a0', 206, 96, 170, 0.8, 38),
+      // The best morning goes on until the sun is up. The other one is still before that.
+      isBest
+        ? [
+            sky('#4f86c8', '#ffd9a0'),
+            glow('#fff3c8', 214, 84, 150, 1, 80),
+            fill('#fffbe6', dot(214, 82, 12)),
+          ]
+        : [
+            sky('#1c2a63', '#f0b18a'),
+            stars(120, 47, 88),
+            stars(40, 5, 60),
+            glow('#ffd9a0', 206, 96, 170, 0.8, 38),
+          ],
       hills(92, 12, 2, '#6a6796', '#565a88'),
       mist(98, '#ffe2c4', 0.4),
       hills(104, 9, 5, '#4c6478', '#3a5268'),

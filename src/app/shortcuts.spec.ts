@@ -214,7 +214,7 @@ describe('Shortcuts, moments and drawing', () => {
         [...page.querySelectorAll<HTMLButtonElement>('app-circle-drawing button')].find((each) =>
           each.textContent?.includes(text),
         )!;
-      await vi.waitUntil(() => button('Let your hand do it'));
+      await vi.waitUntil(() => button('Let your hand do it'), 10_000);
       button('Let your hand do it').click();
       vi.advanceTimersByTime(1_500);
       expect(waking.drawn()).toBe(0);

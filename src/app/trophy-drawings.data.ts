@@ -87,7 +87,7 @@ export const TROPHY_DRAWINGS: Record<number, Drawing> = {
       ['shine', 'M22.3 28h.9v14h-.9z' + disc(20, 6.5, 1.3)],
     ],
   },
-  // The view in it is the gallery at night, with one lamp lit.
+  // There is nothing in it but the dark board at the back.
   40: {
     tint: '#dba84a',
     finish: 'metal',
@@ -97,12 +97,7 @@ export const TROPHY_DRAWINGS: Record<number, Drawing> = {
       ['tint', 'M3 3h40v41H3z'],
       ['gold-dark', 'M8 8h30v31H8z'],
       ['tint', 'M9.5 9.500h27v28h-27z'],
-      ['plan', 'M12 12h22v23H12z'],
-      ['dusk', 'M12 28q5-6 9-3 4-6 13-2v12H12z'],
-      ['soot', 'M12 32q8-4 13-1 5-3 9-1v5H12z'],
-      ['light', disc(28.5, 17, 3)],
-      ['light', beads(0.5, [15, 15], [19, 18.5], [22, 14], [32, 23], [16.5, 22])],
-      ['amber', 'M18 27.500h2.500v3.500H18z'],
+      ['soot', 'M12 12h22v23H12z'],
       ['tint', petals(3.5, 3.5, 8, 5, 1.6) + petals(42.5, 3.5, 8, 5, 1.6)],
       ['tint', petals(3.5, 43.5, 8, 5, 1.6) + petals(42.5, 43.5, 8, 5, 1.6)],
       ['ruby', beads(1.5, [3.5, 3.5], [42.5, 3.5], [3.5, 43.5], [42.5, 43.5])],

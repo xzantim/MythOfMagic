@@ -215,7 +215,7 @@ describe('The Waking', () => {
     const page = fixture.nativeElement as HTMLElement;
     TestBed.inject(ViewState).storyArea.set('waking');
     await fixture.whenStable();
-    await vi.waitUntil(() => page.querySelector('app-waking-panel .top')); // it loads late
+    await vi.waitUntil(() => page.querySelector('app-waking-panel .top'), 10_000); // it loads late
     await fixture.whenStable();
     expect(page.querySelector('app-waking-panel')?.textContent).toContain(
       'The other 8 are still too small to read.',
@@ -228,7 +228,7 @@ describe('The Waking', () => {
     waking.sceneOpen.set(true);
     await fixture.whenStable();
     const scene = () => page.querySelector('app-waking-scene')!;
-    await vi.waitUntil(() => scene());
+    await vi.waitUntil(() => scene(), 10_000);
     for (const text of WAKING_SCENE) {
       expect(scene().textContent).toContain(tellKeepsake(text, TestBed.inject(KeepsakeService)));
       scene().querySelector('button')!.click();

@@ -22,6 +22,8 @@ interface Face {
   /** The lines around the eyes of somebody who has laughed for years. */
   old?: boolean;
   mouth?: 'smile' | 'grin' | 'flat' | 'worried';
+  /** Only the eyes and a smile show under the hood. */
+  isShadowed?: boolean;
   /** Something they always have with them. It goes on top. */
   extra?: Stroke[];
 }
@@ -145,24 +147,12 @@ const HATS: Record<NonNullable<Face['hat']>, (colour: string) => Strokes[]> = {
 const HEAD =
   'M18 22C18 12 24 8 32 8s14 4 14 14c0 3.500 0 6.500-.6 9.500C44 38 39 43.700 32 43.900 25 43.700 20 38 18.600 31.500 18 28.500 18 25.500 18 22z';
 
-/** The two lips, and the line between them. */
-const MOUTHS: Record<NonNullable<Face['mouth']>, [lips: string, line: string]> = {
-  smile: [
-    'M26.500 36.300q3-.9 5.500-.2 2.500-.7 5.500.2-2 3.300-5.500 3.300t-5.500-3.300z',
-    'M25.700 36q6.300 3.600 12.600 0',
-  ],
-  grin: [
-    'M25.600 35.500q6.400-1.500 12.800 0-1.400 5.500-6.400 5.500t-6.400-5.500z',
-    'M25 35.200q.6.600 1 .6M39 35.200q-.6.6-1 .6',
-  ],
-  flat: [
-    'M27.500 37.200q2.500-1.100 4.500-.4 2-.7 4.500.4-2 1.900-4.500 1.900t-4.500-1.900z',
-    'M27 37.300q5 .7 10 0',
-  ],
-  worried: [
-    'M27.500 38.300q2.500-1.800 4.500-1.300 2-.5 4.500 1.300-2 1.400-4.500 1.300t-4.500-1.300z',
-    'M27 38.800q5-2.600 10 0',
-  ],
+/** The line of the mouth. A grin is open, so it's a shape. */
+const MOUTHS: Record<NonNullable<Face['mouth']>, string> = {
+  smile: 'M27.500 36.300q4.500 3.600 9 0',
+  grin: 'M26.500 35.500q5.500 1.300 11 0-.7 5.700-5.500 5.700t-5.500-5.700z',
+  flat: 'M28.500 37.300q3.500.6 7 0',
+  worried: 'M28.300 38.300q3.700-2.400 7.400 0',
 };
 
 /** Hairs that follow the shape of the head, from the parting down. */
@@ -178,34 +168,16 @@ function bust({ mouth = 'smile', ...face }: Face): Strokes[] {
   const warm = '#5a1a24';
   // The same person always has the same eyes.
   const iris = EYES[(parseInt(skin.slice(3), 16) + parseInt(hair.slice(3), 16)) % EYES.length];
-  const eye = (x: number, way: number): Strokes[] => [
-    fill(warm, oval(x, 27.2, 4.3, 2.8), 0.16),
-    fill(
-      '#fbf3e6',
-      `M${x - 3.3} 27.900Q${x - 0.3} 24.500 ${x + 3.3} 27.700Q${x} 30.300 ${x - 3.3} 27.900z`,
-    ),
-    fill(
-      '#3a1a24',
-      `M${x - 3.3} 27.900Q${x - 0.3} 24.500 ${x + 3.3} 27.700Q${x} 26.200 ${x - 3.3} 27.900z`,
-      0.28,
-    ),
-    fill(iris, dot(x, 27.5, 1.75)),
-    line(dark, 0.35, dot(x, 27.5, 1.7), 0.6),
-    fill(dark, dot(x, 27.5, 0.85)),
-    fill('#fff', dot(x - 0.6, 26.8, 0.5) + dot(x + 0.7, 28.2, 0.22)),
-    line(dark, 0.85, `M${x - 3.4} 27.900Q${x - 0.3} 24.400 ${x + 3.4} 27.700`),
-    line(dark, 0.5, `M${x + way * 3.2} 27.700l${way * 1.1}-.9`),
-    line(
-      warm,
-      0.35,
-      `M${x - 2.6} 28.800Q${x} 30.500 ${x + 2.6} 28.700M${x - 3} 25.400Q${x} 23.300 ${x + 3} 25.300`,
-      0.45,
-    ),
+  // Simple and round, like everybody in the paintings: a face with only a few lines is a friendly one.
+  const eye = (x: number): Strokes[] => [
+    fill(dark, oval(x, 27.7, 1.75, 2.25)),
+    fill(iris, oval(x, 28.6, 1.15, 1.05), 0.75),
+    fill('#fff', dot(x - 0.55, 26.8, 0.6) + dot(x + 0.6, 28.7, 0.28), 0.95),
   ];
   const brow = (x: number, way: number) =>
     mouth === 'worried'
-      ? `M${x + way * 3.6} 24.200Q${x + way} 22 ${x - way * 3} 21.200Q${x + way} 21.200 ${x + way * 3.6} 24.200z`
-      : `M${x - way * 3.2} 23.300Q${x + way} 20.600 ${x + way * 4} 23.300Q${x + way} 21.900 ${x - way * 3} 24.100z`;
+      ? `M${x + way * 2.8} 23.600Q${x} 22.600 ${x - way * 2.2} 21.400`
+      : `M${x - way * 2.4} 22.900Q${x + way * 0.4} 21.300 ${x + way * 2.9} 23.200`;
   return [
     style in BACK
       ? [
@@ -273,16 +245,16 @@ function bust({ mouth = 'smile', ...face }: Face): Strokes[] {
     fill(
       warm,
       'M39 10.500c4.500 2.500 7.200 6.500 7.200 12.500 0 9-4.500 20-14.200 20.700 7-4 10.500-10.500 10.300-18.700C42.200 19 41.500 14 39 10.500z',
-      0.2,
+      0.12,
     ),
     fill(
       warm,
       'M18.500 30q1.500 8 7 11.500 6 4 12.500.5 6-3.500 7.500-11.500-.5 11-13.500 13.200Q20 42 18.500 30z',
       0.13,
     ),
-    glow('#e8503f', 22.8, 33, 5.5, 0.34),
-    glow('#e8503f', 41.2, 33, 5.5, 0.34),
-    fill('#fff', oval(22.6, 31.2, 1.9, 0.9), 0.14),
+    face.isShadowed
+      ? []
+      : [glow('#e8604f', 22.8, 33, 4.6, 0.3), glow('#e8604f', 41.2, 33, 4.6, 0.3)],
     face.freckles
       ? fill(
           '#8a4a2c',
@@ -307,8 +279,8 @@ function bust({ mouth = 'smile', ...face }: Face): Strokes[] {
       ? line(
           warm,
           0.5,
-          'M20.800 29.500l-2 .9M21 31l-1.800 1.500M43.200 29.500l2 .9M43 31l1.800 1.500M27.500 15.500q4.500-1 9 0M26.800 18q5.200-1.200 10.400 0M24.300 34q-1.500 2.500-.6 4.700M39.700 34q1.500 2.500.6 4.700M23.500 31q2.500 1.300 4.800.2M40.500 31q-2.500 1.300-4.800.2',
-          0.42,
+          'M21.800 29l-1.600.5M21.900 30.300l-1.400 1M42.200 29l1.600.5M42.100 30.300l1.400 1M28.500 16.500q3.500-.8 7 0M24.700 35q-.9 1.500-.3 2.900M39.300 35q.9 1.500.3 2.900',
+          0.38,
         )
       : [],
     face.beard
@@ -331,19 +303,12 @@ function bust({ mouth = 'smile', ...face }: Face): Strokes[] {
           ),
         ]
       : [],
-    eye(26.2, -1),
-    eye(37.8, 1),
-    fill(style === 'none' || face.old ? '#a39a94' : hair, brow(26.2, -1) + brow(37.8, 1)),
-    // The nose, with light down the front of it.
-    fill(
-      warm,
-      'M33.500 25c.6 3 1.800 5 2 7-1 1.500-2.500 1.500-3.500 1 1.500-2 1.700-5 1.500-8z',
-      0.2,
-    ),
-    line(warm, 0.6, 'M29.300 32.300q-.6 1.300.8 1.400 1.900.9 3.800 0 1.400-.1.800-1.400', 0.55),
-    fill(warm, oval(30.7, 33.6, 0.6, 0.35) + oval(33.3, 33.6, 0.6, 0.35), 0.5),
-    fill('#fff', 'M31.500 24.500q.8 3.500.4 7.300-1.300-3.500-.4-7.300z', 0.3),
-    fill('#fff', dot(31.6, 32, 0.6), 0.4),
+    eye(26.2),
+    eye(37.8),
+    line(style === 'none' || face.old ? '#a39a94' : hair, 1.1, brow(26.2, -1) + brow(37.8, 1), 0.9),
+    // The nose is one small curve.
+    line(warm, 0.8, 'M30.600 32.300q1.400 1.300 2.800 0', 0.45),
+    fill('#fff', dot(31.6, 31.1, 0.6), 0.22),
     face.moustache
       ? [
           fill(
@@ -358,18 +323,19 @@ function bust({ mouth = 'smile', ...face }: Face): Strokes[] {
           ),
         ]
       : [],
-    fill('#a83f3a', MOUTHS[mouth][0], mouth === 'grin' ? 1 : 0.5),
     mouth === 'grin'
       ? [
-          fill('#5a1a22', 'M26.500 35.900q5.500-1 11 0-1.300 4.100-5.500 4.100t-5.500-4.100z'),
+          fill('#6a2430', MOUTHS.grin),
+          fill(
+            '#e07a78',
+            'M28.900 39.900q3.100-2.200 6.200 0-1.200 1.300-3.100 1.300t-3.100-1.300z',
+          ),
           fill(
             '#fff8ec',
-            'M26.800 35.900q5.200-.9 10.400 0-.4 1.500-1 2-4.200.7-8.400 0-.6-.5-1-2z',
+            'M27.300 35.700q4.700 1 9.400 0-.1.900-.4 1.500-4.300.8-8.600 0-.300-.6-.4-1.500z',
           ),
         ]
-      : [],
-    line('#5a1a22', 0.6, MOUTHS[mouth][1], 0.8),
-    fill('#fff', oval(31.3, 38.9, 1.6, 0.4), mouth === 'grin' ? 0 : 0.22),
+      : line(face.isShadowed ? '#8ff0d0' : '#5a1a22', 0.95, MOUTHS[mouth], 0.8),
     style === 'curls'
       ? [
           fill(hair, CURLS.map(([x, y]) => dot(x, y, 5)).join('')),
@@ -572,16 +538,22 @@ export const PORTRAITS: Record<string, () => Painting> = {
   well: together(
     '#4f8a86',
     [
-      -7,
-      14,
-      0.8,
+      -12,
+      6,
+      0.66,
       { skin: '#c9946c', hair: '#3a241c', style: 'plaits', coat: '#c9574a', mouth: 'grin' },
     ],
     [
-      23,
-      10,
-      0.86,
+      32,
+      6,
+      0.66,
       { skin: '#c9946c', hair: '#3a241c', style: 'bun', coat: '#e0a840', mouth: 'flat' },
+    ],
+    [
+      10,
+      20,
+      0.7,
+      { skin: '#c9946c', hair: '#3a241c', style: 'long', coat: '#5a86b8', mouth: 'smile' },
     ],
   ),
   cough: one({
@@ -700,6 +672,7 @@ export const PORTRAITS: Record<string, () => Painting> = {
     loupe: true,
     moustache: true,
     coat: '#3f4a5f',
+    old: true,
     mouth: 'flat',
     extra: [
       line('#e9b64c', 1, 'M20 56q8 6 18 2'),
@@ -739,6 +712,7 @@ export const PORTRAITS: Record<string, () => Painting> = {
     hat: 'scarf',
     hatColour: '#e6e2f0',
     coat: '#7a8fc4',
+    old: true,
     mouth: 'smile',
     extra: [fill('#fff3d6', 'M55 8a8 8 0 1 0 5 13 9 9 0 0 1-5-13z')],
   }),
@@ -751,6 +725,7 @@ export const PORTRAITS: Record<string, () => Painting> = {
     hatColour: '#5a3f7a',
     coat: '#3a2a52',
     mouth: 'smile',
+    isShadowed: true,
     extra: [
       glow('#8ff0d0', 26, 27, 7, 0.9),
       glow('#8ff0d0', 38, 27, 7, 0.9),

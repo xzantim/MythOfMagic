@@ -349,8 +349,8 @@ export const QUIET_PAINTINGS: Record<QuietPlace, () => Painting> = {
           'M168 104c9 10 9 22 0 23-10-1-9-11-4-15 1 3 2 3 2.500 2 1-4-.500-6 1.500-10z',
         ),
         fill('#fff0b0', 'M168 115c4 6 3 11 0 11s-4-5 0-11z'),
-        put(148, 134, 0.5, person(LOOKS.child, { arm: 'M4-28L15-38' })),
-        put(190, 134, 0.52, person(LOOKS.farmer, { arm: 'M-4-28L-15-38' })),
+        put(148, 134, 0.5, person(LOOKS.child, { arm: 'M4-28q7-3 11-10' })),
+        put(190, 134, 0.52, person(LOOKS.farmer, { arm: 'M-4-28q-7-3-11-10' })),
         put(212, 136, 0.52, person(LOOKS.sister)),
         put(124, 136, 0.52, person(LOOKS.smith)),
         string([

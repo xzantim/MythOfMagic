@@ -697,6 +697,31 @@ export const candle = (): Stroke[] => [
 ];
 
 /** A fire of two logs. It is about 48 wide. */
+/** A stove with a kettle on it, by the middle of its foot. The pipe goes up through any ceiling. */
+export const stove = (): Stroke[] =>
+  put(
+    -272,
+    -117,
+    1,
+    glow('#ffa85a', 272, 98, 90, 0.7, 64),
+    fill('#15161c', 'M268-60h8v124h-8z'),
+    fade('#4a5262', '#171a24', 'M250 64h44v48h-44z'),
+    fill('#667184', 'M247 61h50v5h-50z'),
+    fill('#ff9d3f', 'M258 76h28v20h-28z'),
+    fill('#ffe08a', 'M262 96c0-9 6-8 9-16 4 7 11 8 11 16z'),
+    line('#171a24', 1.5, 'M265 76v20M272 76v20M279 76v20'),
+    fill('#171a24', 'M253 112h5v5h-5zM286 112h5v5h-5z'),
+    // The kettle is always on.
+    put(
+      262,
+      61,
+      0.9,
+      fade('#d99a5a', '#7a4a2c', 'M-6 0C-8-8-4-10 0-10S8-8 6 0zM5-5l6-4 1 1-6 6z'),
+      line('#3a241c', 1.1, 'M-4-9q4-7 8 0'),
+      line('#fff', 1.1, 'M12-10q3-4 0-8t2-7', 0.35),
+    ),
+  );
+
 export const fire = (): Stroke[] => [
   fade(
     '#e0552a',
@@ -972,14 +997,37 @@ export function maker({ pose = 'stand', back, arms, shine = 0 }: MakerPose = {})
     line('#2b3548', 0.5, fold, 0.45),
     line('#e6eefb', 0.45, d.slice(0, d.indexOf('l')), 0.4),
   ];
+  // A small hand, so that a sleeve doesn't end in nothing. It points along the arm.
+  const hand = (x: number, y: number, degrees: number, way = 1): Stroke[] =>
+    put(
+      x,
+      y,
+      way,
+      tilt(
+        degrees,
+        fade(
+          '#e0b692',
+          '#b98d6c',
+          'M-1.800 1.500C-2.400-1-2-3.600 0-3.800 2-3.600 2.300-1 1.700 1.500z',
+        ),
+        fade(
+          '#e0b692',
+          '#b98d6c',
+          'M-1.500 1C-3.200.3-3.600-1.300-2.900-1.900-2.100-2.200-1.600-1.200-1-.600z',
+        ),
+      ),
+    );
   return [
     SHADOW,
     ...(shine ? [glow('#ffe3a0', 0, -20 + down / 2, 34 + shine * 22, Math.min(0.85, shine))] : []),
     ...(arms === 'both'
-      ? sleeve(
-          `M-4-${27 - down}C-10-${29 - down}-14-${33 - down}-17-${39.5 - down}l-5 2.500C-19-${30 - down}-13-${23 - down}-6-${19 - down}z`,
-          `M-19.500-${37.5 - down}q4 9 11 14`,
-        )
+      ? [
+          ...hand(-19.8, down - 39, 26, -1),
+          ...sleeve(
+            `M-4-${27 - down}C-10-${29 - down}-14-${33 - down}-17-${39.5 - down}l-5 2.500C-19-${30 - down}-13-${23 - down}-6-${19 - down}z`,
+            `M-19.500-${37.5 - down}q4 9 11 14`,
+          ),
+        ]
       : []),
     fade('#9aa9be', '#455268', body),
     line('#2b3548', 0.8, folds, 0.12),
@@ -1033,15 +1081,21 @@ export function maker({ pose = 'stand', back, arms, shine = 0 }: MakerPose = {})
         ]
       : []),
     ...(arms === 'up' || arms === 'both'
-      ? sleeve(
-          `M4-${27 - down}C10-${29 - down} 14-${33 - down} 17-${39.5 - down}l5 2.500C19-${30 - down} 13-${23 - down} 6-${19 - down}z`,
-          `M19.500-${37.5 - down}q-4 9-11 14`,
-        )
+      ? [
+          ...hand(19.8, down - 39, 26),
+          ...sleeve(
+            `M4-${27 - down}C10-${29 - down} 14-${33 - down} 17-${39.5 - down}l5 2.500C19-${30 - down} 13-${23 - down} 6-${19 - down}z`,
+            `M19.500-${37.5 - down}q-4 9-11 14`,
+          ),
+        ]
       : arms === 'out'
-        ? sleeve(
-            `M2-${27 - down}C8-${26 - down} 13-${24 - down} 17-${23.5 - down}l1 5.500C12-${16 - down} 7-${15 - down} 2-${17.5 - down}z`,
-            `M16-${21 - down}q-6 0-11-1`,
-          )
+        ? [
+            ...hand(18, down - 20.8, 82),
+            ...sleeve(
+              `M2-${27 - down}C8-${26 - down} 13-${24 - down} 17-${23.5 - down}l1 5.500C12-${16 - down} 7-${15 - down} 2-${17.5 - down}z`,
+              `M16-${21 - down}q-6 0-11-1`,
+            ),
+          ]
         : []),
     ...put(
       0,
@@ -1240,11 +1294,31 @@ export function person(look: Look, { back, arm, sit, asleep }: PersonPose = {}):
           'M-5-30C-8-26-8.500-17-8.500-10.300',
         ];
   // A sleeve ends in a hand, so the path has to say where that is: M x y q cx cy x y.
-  const hands = [...(arm ?? '').matchAll(/M([^q]*)q([^M]*)/g)].map(([, from, bend]) => {
-    const [x, y] = numbers(from);
-    const [, , toX, toY] = numbers(bend);
-    return dot(round(x + toX), round(y + toY), 1.7);
-  });
+  const sleeves = (path: string): Stroke[] => {
+    const hands = [...path.matchAll(/M([^q]*)q([^M]*)/g)].map(([, from, bend]) => {
+      const [x, y] = numbers(from);
+      const [, , toX, toY] = numbers(bend);
+      return dot(round(x + toX), round(y + toY), 1.7);
+    });
+    return [
+      fill(skin, hands.join('')),
+      line('#000', 3.7, path, 0.16),
+      line(coat, 3.3, path),
+      { ...line(dark, 1.3, path, 0.35), at: 'translate(.3 .9)' },
+      line('#fff', 0.7, path, 0.16),
+      fill(skin, hands.join('')),
+    ];
+  };
+  // An arm that does nothing hangs down, or lies in the lap of somebody who sits.
+  const busy: number[] = [...(arm ?? '').matchAll(/M(-?)/g)].map(([, sign]) => (sign ? -1 : 1));
+  const idle = [-1, 1]
+    .filter((side) => !busy.includes(side) && !(sit && back))
+    .map((side) =>
+      sit
+        ? `M${side * 5.5}-25q${side * 4} 6 ${side * -2.5} 9.500`
+        : `M${side * 5.2}-26.500q${side * 4} 5 ${side * (long ? 4.6 : 3.8)} 12.500`,
+    )
+    .join('');
   const folds = sit
     ? 'M-3-13Q-5-7-5-1M1-13Q1.500-7 1.500-1M5-12Q6.500-6 6.500-1'
     : long
@@ -1320,6 +1394,7 @@ export function person(look: Look, { back, arm, sit, asleep }: PersonPose = {}):
             long ? 'M-7.300-18.500Q0-16.300 7.300-18.500' : 'M-8-17.500Q0-15.500 8-17.500',
           ),
         ]),
+    ...(idle ? put(0, down, 1, sleeves(idle)) : []),
     ...put(
       0,
       down,
@@ -1373,15 +1448,7 @@ export function person(look: Look, { back, arm, sit, asleep }: PersonPose = {}):
               ),
             ]),
       fill('#fff', 'M-3.900-38.300q1.200-2.500 3.700-2.700-2 1.200-2.700 3.300z', 0.25),
-      ...(arm
-        ? [
-            line('#000', 3.7, arm, 0.16),
-            line(coat, 3.3, arm),
-            { ...line(dark, 1.3, arm, 0.35), at: 'translate(.3 .9)' },
-            line('#fff', 0.7, arm, 0.16),
-            fill(skin, hands.join('')),
-          ]
-        : []),
+      ...(arm ? sleeves(arm) : []),
     ),
   ];
 }
@@ -1421,6 +1488,12 @@ export const unwriter = (knife = false): Stroke[] => [
     ? [
         line('#1a2336', 4, 'M-5-34q-6 4-10 5'),
         line('#9db5e6', 0.5, 'M-5-36q-6 4-10 5', 0.5),
+        // A grey glove.
+        fade(
+          '#a9b0bd',
+          '#5f6675',
+          'M-12.500-31.800q-3-1.600-4.600.4-1 2 .4 3.400 2.200 1 4.800-.8z',
+        ),
         fade('#f4f8ff', '#8fa3c2', 'M-15-30.500l-9-7 1.500-1 9 5.500z'),
       ]
     : []),

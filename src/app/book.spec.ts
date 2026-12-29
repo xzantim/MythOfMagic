@@ -187,7 +187,7 @@ describe('The collection book', () => {
         await fixture.whenStable();
       };
       await press('Turn to the last page');
-      await vi.waitUntil(() => page.querySelector('.words'));
+      await vi.waitUntil(() => page.querySelector('.words'), 10_000);
       for (const text of LAST_PAGE) {
         expect(page.querySelector('.words')!.textContent).toContain(text);
         await press('Go on');

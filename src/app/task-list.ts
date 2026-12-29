@@ -18,6 +18,7 @@ import { JumpDown } from './jump-down';
 import { MAX_MASTERY, materialOf } from './mastery.data';
 import { MasteryService } from './mastery.service';
 import { PictureComponent } from './picture';
+import { Stock } from './stock';
 import { Switch } from './switch';
 import { LOOP_CHOICES, readChoice } from './queue-entries';
 import { TapGuard } from './tap-guard';
@@ -36,6 +37,7 @@ export type TaskArea = 'gather' | 'process' | 'refine' | 'brew' | 'carve';
     JumpDown,
     PercentPipe,
     PictureComponent,
+    Stock,
     Switch,
   ],
   selector: 'app-task-list',

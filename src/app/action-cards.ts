@@ -4,13 +4,14 @@ import { Cost } from './cost';
 import { Action, RESOURCE_NAMES, ResourceId } from './game.data';
 import { GameService } from './game.service';
 import { JumpDown } from './jump-down';
+import { Stock } from './stock';
 import { Switch } from './switch';
 import { Batch, ViewState } from './view-state';
 import { PictureComponent } from './picture';
 
 /** A card for each action in a list. The Magic tab uses it. */
 @Component({
-  imports: [AmountPipe, Cost, JumpDown, PictureComponent, Switch],
+  imports: [AmountPipe, Cost, JumpDown, PictureComponent, Stock, Switch],
   selector: 'app-action-cards',
   template: `
     <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
@@ -35,7 +36,10 @@ import { PictureComponent } from './picture';
             </span>
             <span class="gives">
               <span class="caption">You get</span>
-              <span>+{{ plan.output | amount }} {{ names[action.produces] }}</span>
+              <span>
+                +{{ plan.output | amount }} {{ names[action.produces] }}
+                <app-stock [of]="action.produces" />
+              </span>
             </span>
             @if (game.isFull(action.produces)) {
               <span class="risky"

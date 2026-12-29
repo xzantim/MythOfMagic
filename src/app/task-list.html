@@ -105,12 +105,14 @@
           <span>
             +{{ game.taskYield(task) | amount }}
             {{ nameFor(names[task.produces], game.taskYield(task)) }}
+            <app-stock [of]="task.produces" />
           </span>
           <span>+{{ game.taskXp(task) | amount }} XP</span>
           @if (task.rare; as rare) {
             <span class="now">
               {{ game.rareChance(task) | percent: '1.0-1' }} chance of
               {{ game.rareAmount() > 1 ? game.rareAmount() + ' ' : '' }}{{ names[rare.id] }}
+              <app-stock [of]="rare.id" />
             </span>
           }
         </span>

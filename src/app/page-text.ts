@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { CHAPTER_TEXTS } from './chapter-texts.data';
 import { SEAT_IDS, SeatId } from './divinity.data';
+import { DelveService } from './delve.service';
 import { DivinityService } from './divinity.service';
 import { GOD_TEXTS } from './god-texts.data';
 import { INTERLUDE_TEXTS } from './interlude-texts.data';
@@ -9,6 +10,8 @@ import { tellKeepsake, withLegend } from './keepsake-story.data';
 import { KeepsakeService } from './keepsake.service';
 import { TEMPLE_PAGES, withTemple } from './listening-world.data';
 import { ListeningService } from './listening.service';
+import { QuestChainService } from './quest-chain.service';
+import { SideStoryId, withSideStories } from './side-stories.data';
 import { CHAPTERS } from './story.data';
 import { WakingService } from './waking.service';
 
@@ -46,10 +49,17 @@ export class PageText {
   readonly seat = input<SeatId>();
   /** Which page about the Listening Temple it is, counted from 0, if it's one of those. */
   readonly templePage = input<number>();
+  private readonly chains = inject(QuestChainService);
+  private readonly delve = inject(DelveService);
   private readonly divinity = inject(DivinityService);
   private readonly keepsake = inject(KeepsakeService);
   private readonly temple = inject(ListeningService);
   private readonly waking = inject(WakingService);
+  /** The side stories that the player has finished in any telling. */
+  private readonly sideStories = computed<SideStoryId[]>(() => [
+    ...this.chains.finished().map(({ id }) => id),
+    ...(this.delve.ending() ? ['stair'] : []),
+  ]);
   protected readonly text = computed(() => {
     const seat = this.seat();
     if (seat) return GOD_TEXTS[seat].page.map((paragraph) => this.divinity.tell(paragraph));
@@ -61,7 +71,7 @@ export class PageText {
     const title = this.of();
     const text = withTemple(
       title,
-      CHAPTER_TEXTS[title],
+      withSideStories(title, CHAPTER_TEXTS[title], this.sideStories()),
       this.temple.finished(),
       this.temple.choices(),
       this.waking.bestEnding(),

@@ -66,7 +66,7 @@ describe('The scenes between the chapters', () => {
     expect(interludes.hasNew()).toBe(true);
 
     interludes.load(null);
-    expect(interludes.notice(30, 7)).toEqual([]);
+    expect(interludes.notice(31, 7)).toEqual([]);
     expect(ids()).toHaveLength(INTERLUDES.length);
     expect(interludes.hasNew()).toBe(false);
   });

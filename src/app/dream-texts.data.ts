@@ -148,7 +148,7 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   },
   first: {
     looks:
-      'A patch of night without any stars, as big as the sky and bitterly cold. It’s the first dream that anybody ever had, and it has been pushing against the nine circles from the outside since the very first night.',
+      'A darkness as high as the sky, and bitterly cold. From here you can’t tell where it ends, and where the patch without any stars begins behind it. It’s the first dream that anybody ever had, and it has been pushing against the nine circles from the outside since the very first night.',
     hints: {
       potion: 'You’ve got a row of lamps to keep burning out here, and they need oil.',
       word: 'It never moves from its place, so you’ll have to stay in yours. Hale Marrin had a word for that.',

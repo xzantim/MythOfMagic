@@ -444,7 +444,52 @@ Two scenes, after the morning at the gate and before the boots.
 
 After the good ending, El has left by the fifth door, so there she only sits in the lamplight “whenever she’s home”.
 
-## 10. Checks before any of this goes in
+## 10. The thread in the main story
+
+The Temple is optional, so the main story shows the Onlooker as well, but **never by its name** and never with an
+explanation before the endings. It's "the piece of sky without any stars", "the dark" or "it".
+
+| Where                                | What the player sees                                                                                     |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| Chapter 4                            | A piece of sky in the north without a star. They take it for a cloud.                                    |
+| Chapter 9                            | The Unwriter draws the curtain on the north window.                                                      |
+| Scene after 10, "A gap in the stars" | A whole constellation, the Goose, has gone.                                                              |
+| Chapter 14                           | The earth over the valleys was laid neatly, as if somebody had tucked them in.                           |
+| Scene after 14, "The last evening"   | How the first valley fell. The stars went out from the north.                                            |
+| Scene after 18, "Market day"         | Everybody gets heavy for a minute. It goes when they all talk.                                           |
+| Chapter 21                           | Something bends over the page. The curtain has come open.                                                |
+| Scene after 21, "Ten past three"     | The sleepers turn their faces to the north. "It's looking in."                                           |
+| Chapter 28                           | The old maker: "Don't let it see that there's only one."                                                 |
+| Chapter 29                           | It wasn't Arden's fault. Hester lights a second lamp.                                                    |
+| Scene after 28, "The north window"   | The old maker has their back to it. Arden opens the curtain.                                             |
+| Chapters 32, 34                      | The world is running down: the sun comes up late, there are stars at noon and the river stops.           |
+| Chapters 31, 33, 35, 36              | It hears the name. The primordium remembers it. It hangs over the hill, and then it looks at the player. |
+| The gate, in three endings           | The First Dream points at it. You can't fight it, but you can stop being the last light.                 |
+| After the endings                    | It's still there and still looks. In the two best ones, nobody gets heavy.                               |
+
+What this settles:
+
+- **Every world's maker had the First Dream** on their first night, because the Onlooker leaned close to each of them. That's
+  how it could end the worlds before this one.
+- **The two pages that can't be cut** were written by the old maker, in the ink from the first workshop. The pull of the book is
+  their call for help.
+- **Arden was awake when the first valley fell** because the eighth circle had already taken their sleep.
+- **People remember the telling before** once somebody starts to tell it to them. The Unwriter doesn't need that.
+- **Lamps lean to the north**, towards it. The old maker isn't the one who pulls at them.
+- **People fall asleep because they're looked at**, and it's heavy. The old maker keeps most of that off them, and that's
+  what wears the old maker out. So both explanations are true.
+- **It laid the earth over the valleys.** It saw that everybody was asleep, and thought that they'd be cold. The First Dream
+  says so at the gate.
+- **Arden went to each valley once**, to put labels on everything, before the earth came.
+- **The book can't be got rid of.** Arden has burned it twice. The player's name is in the Myth before they write it, because
+  they send the book back themselves.
+- **The burnt stick goes round in a circle.** The player sends it back to the old maker, who leaves it in the firewood, where
+  the player finds it. Only the best ending says so.
+- **A few people always got away** before a valley fell asleep. The next valley's people came from them.
+- **Every maker has an ending**: Nan, Joss and the mill in chapter 26, the others in chapter 36.
+- **Finished side stories come back** in `side-stories.data.ts`: Bettany's lamp, Sorrel's blanket, Edda's club and Isaura.
+
+## 11. Checks before any of this goes in
 
 - **Spoilers.** Nothing before chapter 13 calls the Unwriter one of the makers. Nothing before chapter 25 says "Arden".
   Nothing outside the lodge mentions the gods in a first book. "The Onlooker" comes in room eight or later.

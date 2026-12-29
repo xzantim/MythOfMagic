@@ -1,6 +1,7 @@
 import type { EndingId } from './endings.data';
 import type { KeepsakeLook } from './keepsake.data';
 import { BURNT_STICK, greatTree, keepsake, youngTree } from './keepsake-props';
+import { starless } from './hill-props';
 import { Light, Painting, Stroke } from './painting';
 import {
   LOOKS,
@@ -1166,6 +1167,54 @@ export const CHAPTER_PAINTINGS: Record<
       wisp(150, 78, 22),
     ),
 
+  'A gap in the stars': () =>
+    paint(
+      [
+        sky('#0a1230', '#46589a'),
+        line('#a9bfff', 24, 'M-10 84Q90 20 200 -10', 0.06),
+        stars(120, 27, 92),
+        starless(232, 44, 58),
+        // The Ladle and the Heron, the way that a child draws them in the air.
+        line('#cfdcff', 0.6, 'M34 40l16-7 15 3 13 9 5 13 19 0 3-14-22 1', 0.5),
+        line('#cfdcff', 0.6, 'M118 22l10 8-3 14 14 9 12-3M125 44l-5 15M139 53l1 14', 0.5),
+        fill(
+          '#fff8e0',
+          [
+            [34, 40],
+            [50, 33],
+            [65, 36],
+            [78, 45],
+            [83, 58],
+            [102, 58],
+            [105, 44],
+            [118, 22],
+            [128, 30],
+            [125, 44],
+            [139, 53],
+            [151, 50],
+            [120, 59],
+            [140, 67],
+          ]
+            .map(([x, y]) => dot(x, y, 1.3))
+            .join(''),
+        ),
+        hills(104, 10, 6, '#27335f', '#3c4c80'),
+        mist(116, '#cfdcff', 0.25),
+        firs(256, 320, 126, 16, '#141d3a', 6),
+        fade('#3d5a52', '#101b1c', 'M0 128C70 112 190 114 320 132V160H0z'),
+        // The blanket, and the flask.
+        fade('#b5564a', '#6a2f3a', 'M92 143l74-3 18 13-104 3z'),
+        line('#e8b48a', 1, 'M98 146l74-3M92 151l86-3', 0.7),
+        put(122, 149, 1.35, maker({ pose: 'sit', back: true, shine: 0.3 })),
+        // She has nothing to point at.
+        put(154, 149, 1.2, person(LOOKS.child, { sit: true, back: true, arm: 'M4-22q8-5 13-12' })),
+        put(186, 150, 1, bottle('#8fb0a0')),
+        put(76, 151, 1, lantern()),
+        grass(0, 320, 160, 9, '#0c1618', 6),
+      ],
+      wisp(100, 118, 14),
+    ),
+
   'Even the ants': () =>
     paint(
       [
@@ -1533,6 +1582,40 @@ export const CHAPTER_PAINTINGS: Record<
       wisp(212, 92, 24),
     ),
 
+  'The last evening': () =>
+    paint([
+      sky('#080c20', '#2f3560'),
+      stars(44, 9, 96),
+      // It leans over the whole valley.
+      starless(176, 26, 104),
+      hills(100, 12, 3, '#1b2140', '#262c50'),
+      [
+        [34, 118, 1.1],
+        [84, 114, 0.9],
+        [244, 115, 0.95],
+        [292, 119, 1.1],
+      ].map(([x, y, size]) => put(x, y, size, house('#4a4a62', '#2c2a40', '#1a1c30'))),
+      fade('#2a3a3a', '#0b1214', 'M0 116Q160 108 320 118V160H0z'),
+      // Earth has begun to lie against the doors.
+      fade(
+        '#5a4a42',
+        '#2a2220',
+        'M8 124q26-10 52 0zM64 119q20-8 42 0zM224 120q20-8 42 0zM266 125q26-10 52 0z',
+      ),
+      glow('#ffc977', 160, 142, 56, 0.55, 28),
+      // The well, and the only one who is still awake.
+      fill('#000', oval(160, 150, 34, 4), 0.35),
+      fade('#7a7f94', '#34384c', 'M132 132h56v17q-28 7-56 0z'),
+      fill('#a3a8bc', oval(160, 132, 28, 4.5)),
+      fill('#0b0e18', oval(160, 132, 22, 3)),
+      line('#23263a', 0.8, 'M132 140q28 7 56 0M146 136v8M160 138v7M174 136v8', 0.6),
+      line('#4a3a30', 2.2, 'M134 131v-32M186 131v-32M130 99h60'),
+      line('#8a7a60', 0.7, 'M160 99v18'),
+      put(160, 134, 1.45, person(LOOKS.firstMaker, { sit: true, back: true })),
+      put(178, 133, 0.9, lantern('#e0a04c')),
+      grass(0, 320, 160, 8, '#070c0e', 3),
+    ]),
+
   'Something like a cat': () =>
     paint(
       [
@@ -1774,6 +1857,57 @@ export const CHAPTER_PAINTINGS: Record<
       put(234, 157, 1.25, person(LOOKS.boy)),
       put(44, 158, 1.3, person(LOOKS.weaver)),
       put(272, 159, 1.3, person(LOOKS.smith)),
+    ]),
+
+  'Market day': () =>
+    paint([
+      sky('#5a5a78', '#c9a884'),
+      glow('#10121f', 250, 0, 190, 0.75, 90),
+      hills(74, 9, 4, '#7f7080', '#94868c'),
+      put(26, 104, 1.5, house('#a8927a', '#7a4438', '#5a4a4a')),
+      put(292, 104, 1.6, house('#a08a72', '#6b3c3a', '#5a4a4a')),
+      put(164, 96, 1.05, house('#a48e78', '#74483e', '#5a4a4a')),
+      fade('#a88e6e', '#5a4636', 'M0 104H320V160H0z'),
+      line(
+        '#5a4636',
+        0.8,
+        'M0 116h320M0 130h320M0 146h320M40 104l-10 12M110 104l-6 12M210 104l5 12M280 104l12 12M70 116l-10 14M160 116v14M250 116l9 14',
+        0.4,
+      ),
+      // The lantern over the baker’s door. Its flame lies on its side.
+      line('#2a1f1c', 1.6, 'M50 62h16'),
+      put(
+        66,
+        80,
+        1.6,
+        fill('#33261c', 'M-4-10h8v1.500h-8zM-4-1.500h8V0h-8z'),
+        fill('#fff1c9', 'M-3.300-8.500h6.600v7h-6.600z', 0.35),
+        glow('#ffb85a', 4, -4, 18, 0.7),
+        fill('#ffb84a', 'M-2-2.500q1-3 5-3 6-.5 11-3-4 6-10 6.500-4 .5-6-.5z'),
+      ),
+      put(
+        214,
+        122,
+        1.25,
+        line('#53341b', 1.8, 'M-24 0v-46M24 0v-46'),
+        fade('#8a6038', '#53341b', 'M-28-18h56V0h-56z'),
+        fill(
+          '#e8dcc4',
+          dot(-18, -20, 2.6) + dot(-11, -20, 2.6) + dot(-4, -20, 2.6) + dot(3, -20, 2.6),
+        ),
+        [0, 1, 2, 3, 4, 5].map((n) =>
+          fill(n % 2 ? '#d9cab0' : '#8f4a44', `M${-30 + n * 10}-46l2-10h9l1 10q-5 6-10 0z`),
+        ),
+      ),
+      // They aren't asleep. They're only so heavy.
+      put(196, 148, 1.2, person(LOOKS.weaver, { sit: true, asleep: true })),
+      put(242, 150, 1.2, person(LOOKS.farmer, { sit: true, asleep: true })),
+      put(276, 154, 1.2, person(LOOKS.boy, { sit: true, asleep: true })),
+      put(86, 152, 1.25, person(LOOKS.oldWoman, { sit: true, asleep: true })),
+      // The buns.
+      fade('#8a6a4a', '#53341b', 'M44 151l24-3 6 5-26 3z'),
+      fill('#d99a4a', oval(40, 156, 4, 2.4) + oval(56, 150, 4, 2.4) + oval(70, 158, 4, 2.4)),
+      put(142, 154, 1.45, maker({ arms: 'both', shine: 0.5 })),
     ]),
 
   Floorboards: () =>
@@ -2058,6 +2192,39 @@ export const CHAPTER_PAINTINGS: Record<
       wisp(176, 60, 14),
       wisp(134, 48, 12),
     ),
+
+  'Ten past three': () =>
+    paint([
+      room(238, '#33303f'),
+      glow('#04070d', 268, 50, 130, 0.45, 70),
+      // The clock on the wall.
+      fade('#8a6548', '#4a3224', dot(152, 52, 13)),
+      fill('#f4e8cc', dot(152, 52, 10.5)),
+      line('#3a2a20', 1.3, 'M152 52l6.300 1'),
+      line('#3a2a20', 0.9, 'M152 52l7.400-4.500'),
+      fill('#3a2a20', dot(152, 52, 1.1)),
+      glow('#ffc977', 116, 116, 110, 0.6, 62),
+      // The bed. He has turned his face to the window.
+      fill('#000', oval(206, 151, 72, 5), 0.4),
+      fade('#8a5b38', '#3e2519', 'M136 104h6v46h-6zM268 92h7v58h-7z'),
+      fade('#6b4530', '#3a241a', 'M140 134h130v11H140z'),
+      fade('#e6e2dc', '#a9a6b4', 'M226 118q20-8 42 0v14h-42z'),
+      fade('#5a7a9c', '#2f4463', 'M142 134q4-16 32-17 34-4 58 4l2 14z'),
+      line('#8fb0cc', 0.8, 'M150 132q8-10 26-11M172 133q12-11 34-10M200 134q10-9 26-8', 0.5),
+      put(
+        242,
+        119,
+        1.5,
+        fill('#d9a886', oval(0, 0, 6, 5.4)),
+        fill('#d9a886', 'M5-1.500l3.200 1.700-3 1.300z'),
+        fill('#b9b2a8', 'M-6 0C-7-6-2-7 1-5.600-2-4-3-1-3.500 3-5 3-6 2-6 0z'),
+        line('#5a3a2c', 0.7, 'M1.600-1q1.200.9 2.400 0'),
+      ),
+      // Somebody sits up with him.
+      put(110, 152, 1.45, maker({ pose: 'sit', arms: 'out', shine: 0.4 })),
+      put(78, 140, 1, table(26)),
+      put(78, 113, 1.3, lantern()),
+    ]),
 
   'More than two sides': () =>
     paint(
@@ -2567,6 +2734,53 @@ export const CHAPTER_PAINTINGS: Record<
         put(194, 116, 0.8, lantern()),
       ],
       wisp(150, 104, 18),
+    ),
+
+  'The north window': () =>
+    paint(
+      [
+        room(null, '#3a2e38'),
+        // The window, and nothing in it.
+        fade('#0d1330', '#2c3866', 'M176 20h84v76h-84z'),
+        fill(
+          '#fff',
+          [
+            [184, 28],
+            [190, 60],
+            [250, 86],
+            [188, 84],
+            [254, 30],
+          ]
+            .map(([x, y]) => dot(x, y, 0.8))
+            .join(''),
+        ),
+        starless(220, 50, 27),
+        fill('#1c2748', 'M176 88q20-8 42-3t42-4v15h-84z'),
+        line('#1a1112', 3.6, 'M176 20h84v76h-84z'),
+        line('#1a1112', 2.2, 'M218 20v76M176 58h84'),
+        fade('#6b4a34', '#2a1a16', 'M168 97h100v5H168z'),
+        fill('#ffe2b0', 'M168 97h100v1H168z', 0.5),
+        // The curtain is open for the first time.
+        line('#2a1a14', 2.6, 'M160 14h118'),
+        fill('#d9a860', dot(159, 14, 2.4) + dot(279, 14, 2.4)),
+        fade('#5a6a94', '#2a3354', 'M162 14h20q4 40-4 96h-18q6-50 2-96z'),
+        fade('#5a6a94', '#2a3354', 'M256 14h20q-3 46 4 96h-20q-6-52-4-96z'),
+        line(
+          '#1c2340',
+          1,
+          'M168 16q4 46-2 92M175 16q4 44-3 92M263 16q-2 46 4 92M270 16q-2 46 4 92',
+          0.5,
+        ),
+        glow('#ffd98a', 206, 88, 84, 0.75, 60),
+        put(206, 97, 1.9, lantern()),
+        put(150, 152, 1.6, person(LOOKS.firstMaker, { back: true, arm: 'M4-27q9-3 13-11' })),
+        put(96, 154, 1.5, maker({ back: true, shine: 0.45 })),
+        // A second one is ready for the next window.
+        put(52, 146, 1.15, table(44)),
+        put(42, 116, 1.2, lantern()),
+        put(62, 116, 1.2, lantern()),
+      ],
+      wisp(118, 90, 16),
     ),
 
   'The Circle of the Name': () =>

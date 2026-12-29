@@ -101,6 +101,14 @@ export const CHAPTER_ART: Record<string, PictureId | Drawing> = {
   // Nothing but a hood in the lamplight.
   'The Unwriter': 'hood16',
   'The second telling': 'leads',
+  'A gap in the stars': drawing(
+    '#5a6fb8',
+    ['dark', dot(24, 24, 21)],
+    ['tint', dot(23, 23, 18.5)],
+    ['night', dot(30, 17, 9.5)],
+    ['light', dot(12, 16, 1.6) + dot(9, 25, 1.3) + dot(15, 33, 1.7) + dot(25, 37, 1.4)],
+    ['light', dot(34, 33, 1.7) + dot(17, 24, 1.2) + dot(18, 9, 1.3) + dot(38, 28, 1.1)],
+  ),
   'Even the ants': drawing(
     '#b5603c',
     [
@@ -126,6 +134,16 @@ export const CHAPTER_ART: Record<string, PictureId | Drawing> = {
     ['bark', 'M29 15h2.5v13H29zM33 15h2.5v13H33zM37 15h2.5v13H37zM40.5 15H43v13h-2.5z'],
     ['dark line', 'M42 34c-6-2-4 6-10 4'],
   ),
+  'The last evening': drawing(
+    '#7a86a8',
+    ['bark', 'M9 8h4v24H9zM35 8h4v24h-4zM5 5h38v4H5z'],
+    ['dark', 'M6 28h36v15q-18 5-36 0z'],
+    ['tint', 'M6 28h30v16q-16 2-30-1z'],
+    ['night', 'M10 28a14 3.500 0 0 1 28 0z'],
+    ['bark line', 'M24 9v10'],
+    ['light', 'M20 18h8v9h-8z'],
+    ['dark line', 'M6 36q18 4 36 0'],
+  ),
   'Something like a cat': 'cat',
   'A thistle that dreams': 'plant12',
   'A word with the rain': drawing(
@@ -149,6 +167,14 @@ export const CHAPTER_ART: Record<string, PictureId | Drawing> = {
     ['bark line', 'M17.5 29v8M13 33h9'],
   ),
   'What people keep': 'researchCost',
+  'Market day': drawing(
+    '#c9574a',
+    ['wood', 'M7 18h3v27H7zM38 18h3v27h-3z'],
+    ['bark', 'M4 31h40v5H4z'],
+    ['tint', 'M8 6h32l5 13H3z'],
+    ['light', 'M15 6h6l-1 13h-8zM27 6h6l3 13h-8z'],
+    ['paper', dot(15, 28, 3) + dot(22, 28, 3) + dot(29, 28, 3)],
+  ),
   Floorboards: 'foraging',
   'The eight': drawing(
     '#8fb8d8',
@@ -173,6 +199,14 @@ export const CHAPTER_ART: Record<string, PictureId | Drawing> = {
     ['tint', 'M22 30l2-12 2 12zM14 29l-5-9 8 7zM34 29l5-9-8 7z'],
     ['wood', 'M37 3l3 1.5-9 21-3-1.5z'],
     ['steel', 'M25 22l9 4-5 11q-7-2-6-9z'],
+  ),
+  'Ten past three': drawing(
+    '#c9a86a',
+    ['dark', dot(24, 24, 21)],
+    ['tint', dot(23, 23, 18.5)],
+    ['paper', dot(24, 24, 15)],
+    ['ink line', 'M24 24l8 1.500M24 24l11-6.500'],
+    ['dark', dot(24, 24, 2) + dot(24, 12, 1.2) + dot(24, 36, 1.2) + dot(12, 24, 1.2)],
   ),
   'More than two sides': 'astralGate',
   'The missing chapter': drawing(
@@ -205,6 +239,16 @@ export const CHAPTER_ART: Record<string, PictureId | Drawing> = {
     ['night', dot(14.5, 13, 1.5)],
   ),
   'The bottom of the trench': 'runeCircle',
+  'The north window': drawing(
+    '#5f73a8',
+    ['wood', 'M7 4h34v36H7z'],
+    ['night', 'M10 7h28v30H10z'],
+    ['bark', 'M22.500 7h3v30h-3zM10 20h28v3H10z'],
+    ['tint', 'M4 3h9q2 18-3 36H4zM44 3h-9q-2 18 3 36h6z'],
+    ['bark', 'M3 39h42v5H3z'],
+    ['light', 'M19 28h10v11H19z'],
+    ['gold', 'M18 26h12v3H18z'],
+  ),
   'The Circle of the Name': 'nameWell',
   'Good advice': drawing(
     '#d98a6a',

@@ -247,7 +247,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
   tools8: {
     ask: 'I’m going to mend the roof of the bell tower, and it’s the highest one in the valley. I need a lot of planks, and metal bars to hold them. The scaffolding has to stand on firm ground, so do some digs for me and find out what’s down there.',
     thanks:
-      'It’s finished, and it’ll last for a hundred years. You can see three valleys from up there. I’ve drawn you a map of all the places that look as if there were once a building on them.',
+      'It’s finished, and it’ll last for a hundred years. You can see three valleys from up there. I’ve drawn you a map of all the places that look as if there had once been a building on them.',
   },
   tools9: {
     ask: 'The guild’s going to decide if I can call myself a master, and they’ll want to see your work too, because you’ve taught me so much. So make a couple of new things, and improve what you’ve got. I need metal essence to decorate my best hammer. And read some more about Thrift. They always ask what everything cost.',

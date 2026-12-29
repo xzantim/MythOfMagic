@@ -110,7 +110,7 @@ export const TELLING_TEXTS: Record<string, TellingText> = {
     pitch: '“You tell this one. I’ll just sit here.”',
     page: [
       'I’m awake at all hours these days. It isn’t magic, it’s my knees. So I put on a shawl and walk round the lamps, and you come with me. We don’t need to talk much.',
-      'Last night I asked you to tell me a story, for a change. You told me the one about the shepherd who sat up alone for so long that he forgot you can take turns. You even did the voices of the sheep. You can hold up the whole world, but you’re terrible at sheep.',
+      'Last night I asked you to tell me a story, for a change. You told me the one about the shepherd who sat up alone for so long that he forgot you can take turns. You even did the voices of the sheep. You know how to hold up a whole world, but you’re terrible at sheep.',
       'Then you said that it was getting cold, and that I should go to bed, and you’d finish the lamps for me. So I let you, and I slept until noon.',
     ],
   },

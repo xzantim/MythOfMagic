@@ -439,7 +439,7 @@ const disaster = (_: LastNight, look = BURNT_STICK): EndingPart[] => {
       painting: BURIED_PAINTING,
     },
     {
-      text: 'You’re the last one awake, and you’re very tired. You hold up what’s left of the world all by yourself, just as the old maker did. You manage it for one night.',
+      text: 'You’re the last one awake, and you’re very tired. You hold up what’s left of the world all by yourself, just as the old maker did. You manage it for one night. The patch without stars comes right down over the hill, to have a closer look at the last lamp. It isn’t angry with you. That’s the worst thing about it. It’s only curious, and it’s so heavy.',
       painting: BURIED_PAINTING,
     },
     {
@@ -473,11 +473,23 @@ const openGate = (night: LastNight, look: KeepsakeLook): EndingPart[] => {
       painting: hill,
     },
     {
-      text: 'They were ashamed of it and never told anyone. They drew nine circles to shut it out. But whenever a god grew tired, the dream pushed a little harder, and in the end it always got in. That’s how every world before this one fell asleep.',
+      text: 'They were ashamed of it and never told anyone. They drew nine circles to shut it out, and that was what woke the world. But you’ve read the list in the lodge, and it was the same in every world on it. Each of them began with one maker alone in the dark, and each of those makers had this dream on the first night. Whenever a god grew tired, it pushed a little harder, and in the end it always got in.',
       painting: hill,
     },
     {
       text: 'You ask the dream why it did that. It hasn’t talked to anybody for a very long time, and it takes a while to find the words. It could hear voices in here, it says. It didn’t want to break anything. It was lonely, and it wanted to know who was inside.',
+      painting: hill,
+    },
+    {
+      text: 'There’s one thing that you still don’t understand. If all of those makers had the same dream, then who was dreaming it before the first of them? The dream turns round and points up, at the patch of sky without any stars. “That one,” it says. Nobody moves. It’s so large that you can’t see where it ends, and it’s looking at a fence, a few lamps, and all of you.',
+      painting: hill,
+    },
+    {
+      text: 'So that’s what has been there at the end of every world. It never pushed, and it never hated anybody. It comes closer to see the last few lights, and they go out under the weight of it, and then it’s alone in the dark again. “It covered them up,” says the dream. “They’d all gone to sleep, and it thought that they’d be cold.” You think of the earth in the trench, as fine as flour, and of all those straight beds.',
+      painting: hill,
+    },
+    {
+      text: 'You can’t fight something like that. But you can stop being the last light. You all hold up your lamps, so that it can see how many there are.',
       painting: hill,
     },
     {
@@ -503,7 +515,7 @@ const moderate = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
   return [
     ...openGate(night, look),
     {
-      text: 'The two pages in the middle of your book are blank now, because nobody will need the ritual again. The world won’t end. But it isn’t healed yet either. The dream still wakes up at night and forgets where it is. When that happens the lamps in all the valleys go dim, and the patch of sky beyond the ninth valley is as black as it ever was.',
+      text: 'The two pages in the middle of your book are blank now, because nobody will need the ritual again. The world won’t end. But it isn’t healed yet either. The dream still wakes up at night and forgets where it is. When that happens the lamps in all the valleys go dim, and the patch of sky beyond the ninth valley is as black as it ever was. Whatever is up there, it’s still leaning in to look.',
       painting: room,
     },
     {
@@ -529,7 +541,7 @@ const letGo = (look: KeepsakeLook, painting: Painting): EndingPart[] => [
     painting: planting(look),
   },
   {
-    text: 'In the morning the two of them are asleep side by side on the doorstep. The empty patch of sky outside the gate is full of stars, and they’re only just fading.',
+    text: 'In the morning the two of them are asleep side by side on the doorstep. The empty patch of sky outside the gate is full of stars, and they’re only just fading. What was in front of them has taken a step back. It hasn’t gone away. You can feel it looking at the leaves, and at the two on the doorstep, for a long time. Nobody gets heavy.',
     painting,
   },
   {
@@ -537,7 +549,7 @@ const letGo = (look: KeepsakeLook, painting: Painting): EndingPart[] => [
     painting,
   },
   {
-    text: 'You go down to the gate to see why. {Keepsake} has taken root. There are green leaves on it, and when you put your hand on the wood you can feel how far down it goes, below the ninth valley and the first workshop. It’s holding up everything. It won’t get tired as a god does, so no world has to fall asleep again. The cycle is over.',
+    text: 'You go down to the gate to see why. {Keepsake} has taken root. There are green leaves on it, and when you put your hand on the wood you can feel how far down it goes, below the ninth valley and the first workshop. It’s holding up everything. It won’t get tired as a god does, however long anybody looks at it, so this world never has to fall asleep. The cycle is over.',
     painting,
   },
 ];
@@ -585,13 +597,17 @@ const utopian = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
       text: 'By the evening there are tables all the way down the hill. There still aren’t enough chairs, so people sit on the grass. The First Dream goes from one table to the next, and at every one of them somebody moves up a little to make room.',
       painting: tables,
     },
+    {
+      text: 'Hester has carried one lamp out past the last table, to the north side of the hill, where nobody is sitting. She lays a place beside it. “That’s for the one up there,” she says. “I know that it can’t come in. But nobody ought to have to look on from outside without being asked.” The flame leans over a little, and stands up straight again. It looks very like a nod.',
+      painting: tables,
+    },
     ...(night.isTempleWhole ? templeUtopian(look) : []),
     {
       text: 'One twig on the tree has a knot in it that you know very well. You break it off and burn the end of it on the stove. The lodge can send things back to an earlier day, as it does with your book. So you send the stick back as far as you can, to a dark room before the first morning, where somebody is all alone and has nothing to draw with.',
       painting: tables,
     },
     {
-      text: 'When you sit down again, the old maker is looking at your hands, which are black with soot. “There was a stick on the floor,” they say slowly. “When I woke up from that dream. I drew the first circle with it, and I never knew where it had come from.” They start to laugh. “So it was you. I thought that nobody would ever come, and somebody had already been.”',
+      text: 'When you sit down again, the old maker is looking at your hands, which are black with soot. “There was a stick on the floor,” they say slowly. “When I woke up from that dream. I drew the first circle with it, and I never knew where it had come from.” They start to laugh. “So it was you. I thought that nobody would ever come, and somebody had already been.” They tell you that they put it in with the firewood when they’d finished, in case anybody else needed it. That’s where you found it, on the day when you drew your own first circle.',
       painting: tables,
     },
     {

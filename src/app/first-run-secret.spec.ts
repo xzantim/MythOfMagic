@@ -39,6 +39,12 @@ describe('the first run', () => {
     expect(JSON.stringify(text).replace(HINT, '')).not.toMatch(TOO_MUCH);
   });
 
+  it('should show what is in the north, but leave its name to the Temple', () => {
+    const story = JSON.stringify([PROLOGUE, CHAPTER_TEXTS, INTERLUDE_TEXTS]);
+    expect(story).toContain('Don’t let it see');
+    expect(story).not.toMatch(/onlooker/i);
+  });
+
   it('should say it once the player has performed the Waking', () => {
     expect(CHAPTER_TEXTS['The Waking'].join()).toMatch(TOO_MUCH);
   });

@@ -4,6 +4,7 @@ import { Cost } from './cost';
 import { RESOURCE_NAMES, Upgrade } from './game.data';
 import { GameService, describeAmounts } from './game.service';
 import { JumpDown } from './jump-down';
+import { Stock } from './stock';
 import { Switch } from './switch';
 import { BuyAmount, ViewState } from './view-state';
 import { PictureComponent } from './picture';
@@ -14,7 +15,7 @@ const READY_SHOWN = 4;
 
 /** A card for each upgrade in a list, and for each one that is ready to empower. The Magic and Buildings tabs both use it. */
 @Component({
-  imports: [AmountPipe, Cost, JumpDown, PictureComponent, Switch, UpgradeNote],
+  imports: [AmountPipe, Cost, JumpDown, PictureComponent, Stock, Switch, UpgradeNote],
   selector: 'app-upgrade-cards',
   styles: `
     /* It keeps room for the words while they load, so that the cards don't jump. */
@@ -70,6 +71,7 @@ const READY_SHOWN = 4;
               <span>
                 +{{ game.output(upgrade) * game.owned()[upgrade.id] | amount }}
                 {{ names[upgrade.produces] }}/s
+                <app-stock [of]="upgrade.produces" />
               </span>
             </span>
             <span>All {{ game.owned()[upgrade.id] }} make twice as much</span>
@@ -106,6 +108,7 @@ const READY_SHOWN = 4;
             <span class="caption">You get</span>
             <span>
               +{{ game.output(upgrade) * plan.count | amount }} {{ names[upgrade.produces] }}/s
+              <app-stock [of]="upgrade.produces" />
             </span>
           </span>
           @if (view.buyAmount() !== '1') {

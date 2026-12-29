@@ -959,6 +959,11 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
     thanks:
       'We went down into the cistern ourselves for the first time, and it’s beautiful! So we’ve decided not to retire after all. We’ve connected your land to the main pipe, and your buildings will do better with it.',
   },
+  cistern11: {
+    ask: 'There are sixty steps in the black cistern. We’ve counted them again, and now there are more. It isn’t in the manual. Would you clear three floors down there, and tell us if we have to send somebody a bill? And we need metal bars for a handrail.',
+    thanks:
+      'Nobody down there can pay, you say, and one of them is a cheese. We’ve written “see over” on the plan, and left the other side blank. Thank you. We’ll put up the handrail as far as we dare.',
+  },
   stars1: {
     ask: 'I want a rock from space, and my brother says that you can’t get one. Can you do some mining and look for one? Or do a dig, in case it fell down a long time ago? I think it’ll be black. I’ve got fourpence.',
     thanks:

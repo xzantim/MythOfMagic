@@ -125,7 +125,8 @@ export type EnchantmentId =
   | 'scholar'
   | 'holding'
   | 'ferment'
-  | 'lettering';
+  | 'lettering'
+  | 'depth';
 export type WordId = 'wend' | 'ken' | 'reap' | 'glow' | 'stead' | 'temper' | 'wright' | 'steep';
 
 /** The things that equipment, enchantments and research can improve. */
@@ -142,7 +143,8 @@ export type BonusId =
   | 'steadiness'
   | 'itemDiscount'
   | 'researchDiscount'
-  | 'storage';
+  | 'storage'
+  | 'attributes'; // the points that one item gives, for the Long Stair
 
 /**
  * What a drawback can take from. These work as one total that a share can be taken off. Discounts
@@ -615,6 +617,7 @@ export const BONUS_NAMES: Record<BonusId, string> = {
   itemDiscount: 'discount on items',
   researchDiscount: 'discount on research',
   storage: 'storage space',
+  attributes: 'attribute points from this item',
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -1833,6 +1836,14 @@ export const ENCHANTMENTS: Enchantment[] = [
     'Your handwriting is much neater when you wear it.',
     { id: 'runecrafting', amount: 0.08 },
     [WOOD],
+  ),
+  // Only for players who have the map, and not for rings.
+  enchantment(
+    'depth',
+    'Depth',
+    'It’s a little cold, and you can hear water dripping somewhere behind it.',
+    { id: 'attributes', amount: 0.04 },
+    [PLANTS, METALS],
   ),
 ];
 

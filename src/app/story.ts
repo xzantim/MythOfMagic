@@ -124,6 +124,10 @@ const WAKING_CHAPTER = 'The Waking';
       font-size: 1.125rem;
       cursor: pointer;
     }
+    /* The summary of the Waking loads late, so this keeps room for it. */
+    .summary {
+      min-height: 9.75rem;
+    }
     .totals {
       margin-top: 1.5rem;
     }
@@ -228,7 +232,11 @@ const WAKING_CHAPTER = 'The Waking';
       }
     } @else {
       <div class="halves">
-        <app-waking-summary data-tour="waking" />
+        <div class="summary" data-tour="waking">
+          @defer (on immediate) {
+            <app-waking-summary />
+          }
+        </div>
         @let newest = chapters()[0];
         <article class="page framed" data-tour="chapter">
           <div class="painting">

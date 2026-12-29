@@ -12,6 +12,7 @@ import { Equipment } from './equipment';
 import { ExamineCard } from './examine-card';
 import { Explore } from './explore';
 import { DivinityService } from './divinity.service';
+import { DelveService } from './delve.service';
 import { DreamService } from './dream.service';
 import { FamiliarService } from './familiar.service';
 import { FestivalDecorations } from './festival-decorations';
@@ -119,7 +120,12 @@ export class App {
   private readonly prestige = inject(PrestigeService);
   private readonly familiars = inject(FamiliarService);
   protected readonly tutorial = inject(TutorialService);
-  protected readonly dreams = inject(DreamService);
+  private readonly dreams = inject(DreamService);
+  private readonly delve = inject(DelveService);
+  /** Whether every second counts, against a bad dream or on the Long Stair. */
+  protected readonly isFighting = computed(
+    () => this.dreams.isFighting() || this.delve.isFighting(),
+  );
   protected readonly waking = inject(WakingService);
   private readonly divinity = inject(DivinityService);
   private readonly apprentice = inject(ApprenticeService);

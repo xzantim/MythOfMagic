@@ -16,9 +16,9 @@ export type BenchArea = 'make' | 'improve' | 'enchant' | 'write';
 export type PotionKind = FamilyId | 'all';
 /** How far the player wants to concentrate a potion: a step of potions.data.ts. */
 export type StepChoice = '1' | '2' | '3' | '4' | '5';
-export type ExploreArea = 'dig' | 'trips' | 'quests' | 'guilds' | 'dreams' | 'festival';
+export type ExploreArea = 'dig' | 'trips' | 'quests' | 'guilds' | 'dreams' | 'stair' | 'festival';
 export type GatherArea = 'gather' | 'garden';
-export type CharacterArea = 'you' | 'keepsake' | 'book';
+export type CharacterArea = 'you' | 'training' | 'keepsake' | 'book';
 export type ResearchArea = 'research' | 'apprentice';
 /** The lines of buildings, and the stores beside them. */
 export type BuildingArea = BuildingLineId | 'stores';
@@ -67,6 +67,7 @@ export const GUIDE_NAMES = {
   story: 'Story',
   lodge: 'The lodge',
   character: 'Character',
+  stair: 'The Stair',
 };
 export type GuideId = keyof typeof GUIDE_NAMES;
 export const GUIDE_IDS = Object.keys(GUIDE_NAMES) as GuideId[];
@@ -131,6 +132,7 @@ export class ViewState {
     'quests',
     'guilds',
     'dreams',
+    'stair',
     'festival',
   ]);
   /** The bad dream that the player is getting ready for. */
@@ -162,6 +164,7 @@ export class ViewState {
   readonly gatherArea = this.remember<GatherArea>('gatherArea', ['gather', 'garden']);
   readonly characterArea = this.remember<CharacterArea>('characterArea', [
     'you',
+    'training',
     'keepsake',
     'book',
   ]);
@@ -249,6 +252,7 @@ export class ViewState {
     story: this.remember('guide.story', ['new', 'on', 'off']),
     lodge: this.remember('guide.lodge', ['new', 'on', 'off']),
     character: this.remember('guide.character', ['new', 'on', 'off']),
+    stair: this.remember('guide.stair', ['new', 'on', 'off']),
   };
   /** The tips that the player has read. */
   readonly seenTips = this.rememberList('seenTips');
@@ -336,6 +340,10 @@ export class ViewState {
       case 'guilds':
         this.exploreArea.set(guide === 'guilds' ? 'guilds' : 'dig');
         this.digArea.set('site');
+        this.activeTab.set('Explore');
+        break;
+      case 'stair':
+        this.exploreArea.set('stair');
         this.activeTab.set('Explore');
         break;
       case 'brewing':

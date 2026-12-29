@@ -99,6 +99,8 @@ import {
   XP_PER_TITLE,
 } from './seal-gifts.data';
 import { ShapingService } from './shaping.service';
+import { AttributeService } from './attribute.service';
+import { DelveService } from './delve.service';
 import { StoryService } from './story.service';
 import { TELLINGS, TELLINGS_AT_ONCE, TELLING_LEVEL } from './tellings.data';
 import { TitleService } from './title.service';
@@ -184,6 +186,8 @@ export class PrestigeService {
   private readonly potions = inject(PotionService);
   private readonly archaeology = inject(ArchaeologyService);
   private readonly dreams = inject(DreamService);
+  private readonly attributes = inject(AttributeService);
+  private readonly delve = inject(DelveService);
   private readonly interludes = inject(InterludeService);
   private readonly garden = inject(GardenService);
   private readonly eggs = inject(EggService);
@@ -490,6 +494,8 @@ export class PrestigeService {
       ...this.waking.effectSources(),
       ...this.archaeology.effectSources(),
       ...this.dreams.effectSources(),
+      ...this.attributes.effectSources(),
+      ...this.delve.effectSources(),
       ...this.garden.effectSources(),
       ...this.eggs.effectSources(),
       ...this.book.effectSources(),
@@ -839,7 +845,8 @@ export class PrestigeService {
       RITUAL_SECONDS *
         (this.perks.has('slowWax') ? WAX_FACTOR : 1) *
         (this.maker() === 'weaver' ? WEAVER_RITUALS : 1) +
-      (this.keepsake.has('wick') ? KEEPSAKE_WICK_SECONDS : 0),
+      (this.keepsake.has('wick') ? KEEPSAKE_WICK_SECONDS : 0) +
+      this.delve.note('wicks'),
   );
 
   burnCandle(): void {

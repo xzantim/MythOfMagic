@@ -1,5 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { About } from './about';
+import { AttributeService } from './attribute.service';
+import { TrainingPanel } from './training-panel';
 import { AmountPipe } from './amount.pipe';
 import { ArchaeologyService } from './archaeology.service';
 import { CraftingService } from './crafting.service';
@@ -27,6 +29,7 @@ import { PictureComponent } from './picture';
     Mirror,
     PictureComponent,
     Switch,
+    TrainingPanel,
     VisitWeek,
   ],
   selector: 'app-character',
@@ -42,12 +45,15 @@ export class Character {
   protected readonly crafting = inject(CraftingService);
   protected readonly view = inject(ViewState);
   protected readonly keepsake = inject(KeepsakeService);
+  private readonly attributes = inject(AttributeService);
+  protected readonly canTrain = this.attributes.isOpen;
   /** The keepsake is a surprise until the first rewrite. */
   protected readonly hasKeepsake = computed(
     () => this.keepsake.steps() + this.game.keepsakeSteps() > 0,
   );
   protected readonly areas = computed<{ id: CharacterArea; name: string }[]>(() => [
     { id: 'you', name: 'Character' },
+    ...(this.attributes.isOpen() ? [{ id: 'training' as const, name: 'Training' }] : []),
     ...(this.hasKeepsake() ? [{ id: 'keepsake' as const, name: 'Keepsake' }] : []),
     { id: 'book', name: 'Collection book' },
   ]);

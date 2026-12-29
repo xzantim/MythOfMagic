@@ -249,6 +249,8 @@ export const SPELL_STRENGTH = 0.01;
 /** What each tier of equipment counts for, and each level of the familiar. A skill level counts for 1. */
 export const TIER_STRENGTH = 2;
 export const FAMILIAR_STRENGTH = 0.5;
+/** What each point of Will counts for. Not against the First Dream, where the gods decide. */
+export const WILL_STRENGTH = 0.2;
 
 /** How long an even fight takes to win and to lose without casting, in seconds. */
 export const WIN_SECONDS = 48;

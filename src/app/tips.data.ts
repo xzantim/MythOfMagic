@@ -14,6 +14,8 @@ import {
 } from './dig';
 import { GODS_TO_READ, SCORE_LINES, STRENGTH_NEEDED } from './divinity.data';
 import type { DivinityService } from './divinity.service';
+import type { AttributeService } from './attribute.service';
+import type { DelveService } from './delve.service';
 import type { DreamService } from './dream.service';
 import type { FamiliarService } from './familiar.service';
 import {
@@ -50,6 +52,8 @@ export interface TipContext {
   game: GameService;
   view: ViewState;
   archaeology: ArchaeologyService;
+  attributes: AttributeService;
+  delve: DelveService;
   divinity: DivinityService;
   dreams: DreamService;
   familiars: FamiliarService;
@@ -207,6 +211,18 @@ const BASICS: Guide = {
             isCalm(now) &&
             now.game.activeTask()?.successChance !== undefined &&
             gatherLevel(now) < KNOWS_LEVELS,
+        },
+        {
+          id: 'basics.stair',
+          title: 'A staircase under the hill',
+          text: () => [
+            'The map that you dug up shows a way down. You’ll find it here, under The Stair.',
+            'Monsters wait on it, and you fight them with spells. You can’t lose anything there, and what you win helps everywhere else.',
+          ],
+          target: () => 'tab.Explore',
+          when: ({ attributes, delve, view }) =>
+            attributes.isOpen() && !delve.hasSeen() && view.activeTab() !== 'Explore',
+          isDone: ({ delve }) => delve.hasSeen(),
         },
         {
           id: 'basics.research',
@@ -1309,6 +1325,15 @@ const CHARACTER: Guide = {
           target: () => 'area.book',
         },
         {
+          id: 'character.training',
+          title: 'You can train now',
+          text: () => [
+            'Tap Training to choose what you want to be better at. It goes on beside your tasks, also while the game is closed.',
+          ],
+          target: () => 'area.training',
+          when: ({ attributes }) => attributes.isOpen(),
+        },
+        {
           id: 'character.keepsake',
           title: 'A burnt stick',
           text: () => [
@@ -1330,6 +1355,80 @@ const CHARACTER: Guide = {
         },
       ],
     },
+    {
+      isHere: ({ view }) => view.characterArea() === 'training',
+      tips: [
+        {
+          id: 'character.regimen',
+          title: 'Five things to be good at',
+          text: () => [
+            'Might hits harder, and Wits makes your spells stronger. With more Grit you can take more, and with Will and Grace you can cast more often.',
+            'If you can’t decide, Grit and Wits are a good start for the Stair.',
+          ],
+          target: () => 'regimens',
+        },
+      ],
+    },
+  ],
+};
+
+const STAIR: Guide = {
+  id: 'stair',
+  isHere: (view) => view.activeTab() === 'Explore' && view.exploreArea() === 'stair',
+  // It came later than the rest, so nobody knows it yet.
+  isKnown: () => false,
+  groups: [
+    {
+      // Nobody wants to read during a fight.
+      isHere: ({ delve }) => !delve.descent(),
+      tips: [
+        {
+          id: 'stair.start',
+          title: 'The way down',
+          text: () => [
+            'Each floor has a few monsters, and each fight is about half a minute. You lose nothing if one of them beats you.',
+            'The first time that a monster shows a move, everything waits until you’ve cast the spell that stops it. So go down and try.',
+          ],
+          target: () => 'stair-start',
+        },
+        {
+          id: 'stair.spells',
+          title: 'What to bring',
+          text: () => [
+            'Every monster has one kind of spell that it can’t stand, and you find out which by trying. That’s why it’s good to bring different kinds.',
+          ],
+          target: () => 'stair-spells',
+        },
+        {
+          id: 'stair.margins',
+          title: 'Something to write with',
+          text: () => [
+            'The monsters leave lampblack behind. Tap Margins to spend it on small improvements for the rest of the game. You keep them in every book.',
+          ],
+          target: () => 'stair-parts',
+          when: ({ delve }) => delve.lampblack() >= 5,
+        },
+        {
+          id: 'stair.trophies',
+          title: 'Something for the shelf',
+          text: () => [
+            'Every tenth floor has a trophy, and each one is a strong bonus for the whole game. Tap Trophies to see yours.',
+            'You can also go down with empty hands. If you clear the floor of a trophy like that, it gets a laurel and becomes half as strong again.',
+          ],
+          target: () => 'stair-parts',
+          when: ({ delve }) => delve.best() >= 10,
+        },
+        {
+          id: 'stair.wiped',
+          title: 'Something was written here',
+          text: () => [
+            'She wiped two spells off the wall again. Tap Her writing if you’d like to find out what they were.',
+          ],
+          target: () => 'stair-parts',
+          when: ({ delve }) => delve.best() >= 12,
+        },
+      ],
+    },
   ],
 };
 
@@ -1345,4 +1444,5 @@ export const GUIDES: Guide[] = [
   STORY,
   LODGE,
   CHARACTER,
+  STAIR,
 ];

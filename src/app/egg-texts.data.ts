@@ -23,6 +23,8 @@ export const YOUNG_NOTES: Record<FamiliarId, string> = {
   toad: 'It licks the shell, the nest and your thumb. Your toad stops it before it can get to the bottles.',
   badger:
     'It has started to dig a hole before it’s completely out of the shell. Your badger helps it.',
+  beetle:
+    'Its light is no bigger than a grain of rice. Your beetle walks slowly in front of it, so that it can see where the floor ends.',
 };
 
 /** What the player reads when a familiar in a rare colour climbs out. */
@@ -43,6 +45,8 @@ export const RARE_NOTES: Record<FamiliarId, string> = {
   toad: 'Your own toad turns blue when it tastes the wrong thing. This one is always blue, and it’s perfectly healthy.',
   badger:
     'Its fur is the colour of honey. It’s very fond of honey too, and you’ve had to put a lock on the cupboard.',
+  beetle:
+    'Its wings are pink, and so is its light. Everybody looks well in it, and nobody wants to go to bed.',
 };
 
 export const EGG_DRAWING: Drawing = {

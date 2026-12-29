@@ -1,4 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { DelveFighter } from './delve-fighter.service';
+import { DelveService } from './delve.service';
+import { AttributeService } from './attribute.service';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RUINS } from './archaeology.data';
 import { ArchaeologyService } from './archaeology.service';
@@ -104,6 +107,7 @@ describe('Quests', () => {
       wardSeconds: 0,
     };
     for (const upgrade of UPGRADES) if (upgrade.tier <= tier) save.owned[upgrade.id] = 9;
+    save.attributes = { isOpen: level > 40 };
     expect(game.restore(JSON.stringify(save))).toBe(true);
     stock();
     for (const item of game.nextItems()) game.craft(item);
@@ -175,6 +179,15 @@ describe('Quests', () => {
           if (next && upgrade.tier <= game.maxTier()) game.buy(upgrade);
           if (game.canEmpower(upgrade)) return;
         }
+      },
+      floors: () => {
+        const stairs = TestBed.inject(DelveFighter);
+        if (!stairs.goDown()) stairs.start(1);
+        TestBed.inject(DelveService).descent.update(
+          (at) =>
+            at && { ...at, coming: [], fight: { ...at.fight!, life: 0.001, isScared: false } },
+        );
+        stairs.pass(0.1);
       },
       drink: () => {
         const potion = POTIONS.find(({ id }) => game.amounts()[id] >= 1)!;

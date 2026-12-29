@@ -2,7 +2,7 @@ import { Injectable, computed, inject } from '@angular/core';
 import { BOOK_PAGES } from './book.data';
 import { ChallengeService } from './challenge.service';
 import { CHALLENGES, MAX_CHALLENGE_RANK } from './challenges.data';
-import { DEEDS } from './deeds.data';
+import { DEEDS, isOnStair } from './deeds.data';
 import { DivinityService } from './divinity.service';
 import { DreamService } from './dream.service';
 import { FIRST_DREAM } from './dreams.data';
@@ -23,6 +23,17 @@ export interface Lasting {
   have: number;
   goal: number;
 }
+
+/**
+ * What came with the Long Stair. It counts, but nobody needs it to be ready: whoever had everything before
+ * there was a Stair still has everything.
+ */
+const FROM_THE_STAIR: Record<string, number> = {
+  Familiars: 1,
+  'Rare colours': 1,
+  Deeds: DEEDS.filter(isOnStair).length,
+  Perks: 1,
+};
 
 /**
  * How ready the player is for the last ritual, which decides how it ends. Half of that is the strength of
@@ -58,7 +69,10 @@ export class ReadinessService {
       },
       { name: 'Perks', have: this.perks.learned().length, goal: PERKS.length },
       { name: 'Things in your valley', have: this.valley.owned().length, goal: DECORATIONS.length },
-    ].map((each) => ({ ...each, have: Math.min(each.have, each.goal) }));
+    ].map(({ name, have, goal }) => {
+      const needed = goal - (FROM_THE_STAIR[name] ?? 0);
+      return { name, have: Math.min(have, needed), goal: needed };
+    });
   });
   /** How much of it the player has, from 0 to 1. Each kind counts for as much as the others. */
   private readonly lastingShare = computed(() => {

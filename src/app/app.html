@@ -63,7 +63,7 @@
 }
 <!-- Not during a fight, where every second counts. -->
 @defer (on idle) {
-  @if (!dreams.isFighting()) {
+  @if (!isFighting()) {
     <app-notices />
   }
 }
@@ -188,7 +188,7 @@
 
 <app-celebrations />
 <!-- These could cover the buttons of a fight, where every second counts. -->
-@if (!dreams.isFighting()) {
+@if (!isFighting()) {
   <app-wandering-wisp />
   <app-moment-card />
 }

@@ -202,6 +202,6 @@ describe('Eggs', () => {
     page.querySelector<HTMLButtonElement>('button.special')!.click();
     fixture.detectChanges();
     expect(page.querySelector('.hatched')!.textContent).toContain('Silver hedgehog');
-    expect(page.textContent).toContain('Rare colours: 1 of 14');
+    expect(page.textContent).toContain('Rare colours: 1 of 15');
   });
 });

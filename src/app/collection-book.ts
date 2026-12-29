@@ -304,7 +304,7 @@ export class CollectionBook {
         );
       }),
     notes: () =>
-      PLACES.map((place) =>
+      PLACES.filter(({ notes }) => notes.length > 0).map((place) =>
         this.part(
           this.game.canVisit(place) ? place.name : null,
           this.wayfaring.notes()[place.id] ?? 0,

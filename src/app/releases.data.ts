@@ -19,6 +19,23 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-29',
+    about: 'This version has somewhere new to explore, and a new way to get stronger for it.',
+    changes: [
+      'There’s a new area on the Explore tab. Once you’re far enough into the story, one of your digs shows you the way. You go down floor by floor, cast spells at what waits there, and learn new ones on the way.',
+      'You can train now, in a new area on the Character tab that opens at the same time. There are five attributes. Training goes on beside your tasks and while you’re away, and it helps a little with everything else too.',
+      'It goes on for as long as you like, and it gets harder all the way down. You’ll find 30 different monsters there, more powerful versions of them further down, and something to keep from every tenth floor. Some floors have a rule of their own.',
+      'Monsters show what they’re about to do, and each move has a spell that stops it. You can also let the fights go on by themselves, but you get further and find more if you play them yourself.',
+      'What you keep from there stands in a room of its own, and each piece is a strong, permanent bonus. It gets better when you win it again further down, or when you go there with empty hands.',
+      'What you find there also makes small, permanent improvements to things that you already do, such as spells, rituals and potions.',
+      'What you wear adds to your attributes, and you can choose one of your outfits for the new area. Two of the words and one of the rituals help as well.',
+      'The game shows you where to go: the “Waiting for you” list tells you when there’s something new in the ground, and the first fights wait for you while you learn them.',
+      'Familiars can go there on trips too, and tell you what waits further down. A new enchantment makes an item better for your attributes.',
+      'There’s also a new familiar, a new path for Mana shaping, a perk, a few deeds, and a quest from the water board.',
+    ],
+  },
+  {
+    version: '0.93.0',
+    date: '2026-12-29',
     about: 'This version has a new, much shorter tutorial that gets you to the fun sooner.',
     changes: [
       'The tutorial has 12 steps instead of 30 and takes about five minutes. Nearly every step is something to do, and it takes you to your first dig, your first wandering wisp and the first chapter of the story.',

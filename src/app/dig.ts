@@ -220,7 +220,7 @@ function prepare(dig: Dig, { lit = 0, shown = 0 }: DigPlan, random: () => number
   const dark = Array.from({ length: TILES }, (_, tile) => tile).filter(
     (tile) => !dig.open.includes(tile) && !dig.known.includes(tile),
   );
-  return { ...dig, known: [...dig.known, ...draw(dark, lit, random)] };
+  return { ...dig, known: [...dig.known, ...draw(dark, lit + helpWith(dig, 'light'), random)] };
 }
 
 /**

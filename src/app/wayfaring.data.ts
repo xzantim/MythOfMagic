@@ -16,7 +16,8 @@ export type PlaceId =
   | 'scriptorium'
   | 'library'
   | 'garden'
-  | 'moonwell';
+  | 'moonwell'
+  | 'stair';
 
 /** What a familiar looks for in a place. */
 export type Goal =
@@ -26,7 +27,9 @@ export type Goal =
   | { kind: 'mana' }
   /** Half plants, half mana. */
   | { kind: 'herbsAndMana' }
-  | { kind: 'footnotes' };
+  | { kind: 'footnotes' }
+  /** Lampblack, and what the monsters on the Long Stair can't stand. */
+  | { kind: 'scouting' };
 
 /** Somewhere that a familiar can go. */
 export interface Place {
@@ -39,6 +42,8 @@ export interface Place {
   level: number;
   /** The places with candles and footnotes wait for the first rewrite. */
   needsRewrite?: boolean;
+  /** The Long Stair waits until the player has been down there themselves. */
+  needsStair?: boolean;
   /** These familiars know the way, and bring more. */
   likedBy: FamiliarId[];
   /** Each trip brings one of these back, until the player has them all. */
@@ -192,7 +197,7 @@ export const PLACES: Place[] = [
     goal: { kind: 'candles' },
     level: 20,
     needsRewrite: true,
-    likedBy: ['moth'],
+    likedBy: ['moth', 'beetle'],
     notes: [
       'The cellar is cold, so the candles don’t melt. I had to borrow a sock.',
       'The candles are sorted by how long they burn. The one at the very end has been lit since before the house was built.',
@@ -295,6 +300,17 @@ export const PLACES: Place[] = [
       'Each herb has a flat stone next to it with the name of a valley on it. I know the names of our nine, and none of them is here.',
       'If you put your ear to the water, you can hear somebody breathing, very slowly and a long way down. I said good night to them.',
     ],
+  },
+  {
+    id: 'stair',
+    name: 'The Long Stair',
+    brings: 'Lampblack, and news about what waits further down',
+    goal: { kind: 'scouting' },
+    level: 1,
+    needsStair: true,
+    likedBy: ['beetle'],
+    // The player writes about this place themselves.
+    notes: [],
   },
 ];
 

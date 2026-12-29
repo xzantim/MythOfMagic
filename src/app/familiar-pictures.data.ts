@@ -416,6 +416,31 @@ export const FAMILIAR_DRAWINGS: Record<FamiliarId, Part[]> = {
     ['shine', disc(22.3, 37.3, 1.2, 0.7)],
     ['night fine', 'M24 42.5v1.5M21 44.5q1.5 1 3-.5 1.5 1.5 3 .5'],
   ],
+  // The lamp is at its back end, so it shines through the wings.
+  beetle: [
+    ['haze', disc(24, 35, 22, 13)],
+    [
+      'night line',
+      'M12 23L4 19 2 24M10 30l-8 1-1 6M13 38l-6 4 1 4M36 23l8-4 2 5M38 30l8 1 1 6M35 38l6 4-1 4',
+    ],
+    ['night fine', 'M19 8Q15 1 9 3M29 8Q33 1 39 3'],
+    ['dark', disc(24, 31, 15, 15.5)],
+    ['gold', disc(24, 38, 9, 7.5)],
+    [
+      'tint',
+      'M23.4 18C13 18 9.5 25 9.5 31c0 7 4 12 9 14 0-5 2-8 4.9-10zM24.6 18C35 18 38.5 25 38.5 31c0 7-4 12-9 14 0-5-2-8-4.9-10z',
+    ],
+    ['light', disc(24, 40, 4.5, 3.8)],
+    ['light fine', 'M13 27q1.5-5 7-6.5M28 20.5q4 .7 6 3.5'],
+    [
+      'dark',
+      disc(15.5, 32, 1.7) + disc(32.5, 32, 1.7) + disc(18.5, 26.5, 1.3) + disc(29.5, 26.5, 1.3),
+    ],
+    ['dark', disc(24, 14, 10, 7.8)],
+    ['tint', disc(24, 13.5, 9, 6.8)],
+    ...eyes(19, 29, 12.8, 3),
+    ['night fine', 'M21.5 17.6q2.5 1.6 5 0'],
+  ],
 };
 
 /** The colour of each one's coat. */
@@ -434,4 +459,5 @@ export const FAMILIAR_TINTS: Record<FamiliarId, string> = {
   bee: '#e9b23c',
   toad: '#93b552',
   badger: '#93a1b3',
+  beetle: '#3f8f86',
 };

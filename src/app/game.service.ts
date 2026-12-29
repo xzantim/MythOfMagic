@@ -14,6 +14,18 @@ import {
 } from './archaeology.data';
 import { ApprenticeData, ApprenticeService } from './apprentice.service';
 import { ArchaeologyData, ArchaeologyService, Haul, inText } from './archaeology.service';
+import { AttributeData, AttributeService } from './attribute.service';
+import {
+  ATTRIBUTE_FROM,
+  ATTRIBUTE_OF,
+  Attribute,
+  HOURGLASS_TRAINING,
+  LUCKY_KINDS,
+  LUCK_FOR_WONDERS,
+  POINTS_PER_TIER,
+} from './attributes.data';
+import { MAP_CHAPTER, HOURS_PER_SCOUT, scoutedLampblack } from './delve.data';
+import { DelveData, DelveService } from './delve.service';
 import { CelebrationService } from './celebration.service';
 import { ChallengeService } from './challenge.service';
 import {
@@ -41,7 +53,14 @@ import {
   scoreOf,
 } from './divinity.data';
 import { DivinityData, DivinityService } from './divinity.service';
-import { DREAMS, DREAM_BOTTLES, FIRST_DREAM, isValleyDream, keepsakeText } from './dreams.data';
+import {
+  DREAMS,
+  DREAM_BOTTLES,
+  FIRST_DREAM,
+  TIER_STRENGTH,
+  isValleyDream,
+  keepsakeText,
+} from './dreams.data';
 import { FeedbackService } from './feedback.service';
 import { FestivalData, FestivalService } from './festival.service';
 import { GuildData, GuildService } from './guild.service';
@@ -306,6 +325,8 @@ interface SaveData {
   spells: SpellData;
   shaping: ShapingData;
   dreams: DreamData;
+  attributes: AttributeData;
+  delve: DelveData;
   divinity: DivinityData;
   keepsake: KeepsakeData;
   interludes: InterludeData;
@@ -526,6 +547,8 @@ export class GameService {
   private readonly spells = inject(SpellService);
   private readonly shaping = inject(ShapingService);
   private readonly dreams = inject(DreamService);
+  private readonly attributes = inject(AttributeService);
+  private readonly delve = inject(DelveService);
   private readonly divinity = inject(DivinityService);
   private readonly keepsake = inject(KeepsakeService);
   private readonly interludes = inject(InterludeService);
@@ -727,6 +750,11 @@ export class GameService {
       sweeps: this.archaeology.sweeps(),
       circles: this.waking.drawn(),
       woken: this.waking.hasWoken() ? 1 : 0,
+      stairFloor: this.delve.best(),
+      monstersKnown: this.delve.wellKnown(),
+      cleanLandings: this.delve.hasCleanLanding() ? 1 : 0,
+      stairEnded: this.delve.ending() ? 1 : 0,
+      laurels: this.delve.laurels().length,
       runSeconds: this.prestige.knowsRunStart() ? this.prestige.runSeconds() : Infinity,
     };
   });
@@ -877,6 +905,7 @@ export class GameService {
       itemDiscount: 1,
       researchDiscount: 1,
       storage: 1,
+      attributes: 1,
     };
     for (const { bonus } of this.bonusSources()) totals[bonus.id] += bonus.amount;
     for (const ring of this.wornRings()) {
@@ -1002,6 +1031,32 @@ export class GameService {
 
   constructor() {
     this.potions.alchemyLevel = computed(() => this.levels().alchemy.level);
+    this.attributes.seals = this.prestige.seals;
+    this.attributes.worn = computed(() => {
+      const points = { might: 0, grit: 0, wits: 0, will: 0, grace: 0 };
+      for (const item of this.fightClothes()) {
+        const id = ATTRIBUTE_OF[item.line];
+        if (id)
+          points[id] +=
+            Math.ceil(POINTS_PER_TIER * this.strengthInFight(item)) * this.depthOf(item);
+      }
+      return points;
+    });
+    this.attributes.others = computed(() =>
+      [
+        ...(this.delve.isThere() && this.delve.isBare() ? [] : this.workingWords()).map(
+          ({ word }) => word,
+        ),
+        ...this.waking.effectSources(),
+      ].flatMap(({ name }) => (ATTRIBUTE_FROM[name] ? [{ name, id: ATTRIBUTE_FROM[name] }] : [])),
+    );
+    this.attributes.wornStrength = computed(() => {
+      const sum = this.fightClothes().reduce(
+        (total, item) => total + this.strengthInFight(item),
+        0,
+      );
+      return (TIER_STRENGTH * sum) / this.slots.length;
+    });
     this.load();
 
     const ticker = setInterval(() => this.tick(), TICK_MS);
@@ -1027,6 +1082,34 @@ export class GameService {
       clearInterval(autosave);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     });
+  }
+
+  /** What the player wears, without the rings. */
+  private readonly wornInSlots = computed(() =>
+    this.items.filter((item) => item.slot !== 'finger' && this.isEquipped(item)),
+  );
+  /** An outfit, and what the player has on where it has nothing. */
+  clothesFor(outfit: Outfit | null): Item[] {
+    const chosen = outfit ? this.outfitItems(outfit) : [];
+    const isIn = (slot: SlotId) => (item: Item) => item.slot === slot;
+    return this.slots.flatMap(
+      ({ id }) => chosen.find(isIn(id)) ?? this.wornInSlots().find(isIn(id)) ?? [],
+    );
+  }
+  /** What counts for the attributes: on the Long Stair, that is the outfit for it, or nothing at all. */
+  private readonly fightClothes = computed(() => {
+    if (!this.delve.isThere()) return this.wornInSlots();
+    return this.delve.isBare() ? [] : this.clothesFor(this.outfits.forStair());
+  });
+  /** How much more an item adds to its attribute with an enchantment for that. */
+  private depthOf(item: Item): number {
+    // Look at the kind first: how strong the other enchantments are depends on the attributes.
+    if (this.enchanted()[item.id]?.id !== 'depth') return 1;
+    return 1 + this.enchantmentBonus(item)!.amount;
+  }
+  /** What an item is worth on the Long Stair: its tier, and more for a better quality. */
+  private strengthInFight(item: Item): number {
+    return item.tier * (this.itemQuality(item)?.strength ?? 1);
   }
 
   /** Everything that a save holds. */
@@ -1079,6 +1162,8 @@ export class GameService {
       spells: this.spells.save(),
       shaping: this.shaping.save(),
       dreams: this.dreams.save(),
+      attributes: this.attributes.save(),
+      delve: this.delve.save(),
       divinity: this.divinity.save(),
       keepsake: this.keepsake.save(),
       interludes: this.interludes.save(),
@@ -1229,6 +1314,8 @@ export class GameService {
   private startTelling(): void {
     this.clearRun();
     this.shaping.startTelling();
+    this.attributes.startTelling();
+    this.delve.leave();
     this.quests.startTelling();
     this.guilds.startTelling();
     this.festivals.startTelling();
@@ -1272,6 +1359,7 @@ export class GameService {
     const { shards } = this.amounts();
     this.startTelling();
     this.keepsake.startBook();
+    this.attributes.startBook();
     this.add({ shards });
     const text = `Your pantheon has ${countOf(this.divinity.gods().length, 'god')} now.`;
     this.addLog(
@@ -1328,7 +1416,7 @@ export class GameService {
     const { shaping, rounds } = run;
     const time = formatTime(shapingSeconds(rounds));
     this.addLog(
-      `You shape your mana into ${shaping.name}: ${shapingText(shaping, rounds)} for ${time}.`,
+      `You shape your mana into ${shaping.name}: ${shapingText(shaping, rounds, this.shaping.strength())} for ${time}.`,
     );
     this.save();
     return run;
@@ -1517,6 +1605,8 @@ export class GameService {
     this.spells.load(null);
     this.shaping.load(null);
     this.dreams.load(null);
+    this.attributes.load(null);
+    this.delve.load(null);
     this.interludes.load(null);
     this.apprentice.load(null);
     this.outfits.load(null);
@@ -1830,8 +1920,12 @@ export class GameService {
   }
 
   /** Whether familiars can go to a place yet. */
-  canVisit({ level, needsRewrite }: Place): boolean {
-    return this.wayfaring.level() >= level && (!needsRewrite || this.prestige.rewrites() > 0);
+  canVisit({ level, needsRewrite, needsStair }: Place): boolean {
+    return (
+      this.wayfaring.level() >= level &&
+      (!needsRewrite || this.prestige.rewrites() > 0) &&
+      (!needsStair || this.delve.best() > 0)
+    );
   }
 
   /** How many times as fast as usual familiars travel now. */
@@ -1969,7 +2063,7 @@ export class GameService {
   ): void {
     if (!this.archaeology.canStart(ruin, withLead && !onTrail)) return;
     if (onTrail && this.archaeology.trail() !== 'found') return;
-    this.archaeology.extraLuck.set(this.prestige.effects().digLuck);
+    this.archaeology.extraLuck.set(this.prestige.effects().digLuck * this.attributes.luck());
     if (oil && !this.pay({ [oil.id]: 1 })) return;
     const helper = this.asHelper(familiar);
     const isPair = this.prestige.hasRule('secondHelper') && second !== familiar;
@@ -2050,6 +2144,7 @@ export class GameService {
   /** Gives the player what a dig brought, and tells them about the best of it. */
   private bringHome(haul: Haul, levelBefore: number, cacheHours: number, byCrew: boolean): void {
     this.totals.count('dug', haul.digs);
+    this.findMap();
     this.receive({ shards: haul.shards });
     const family = FAMILIES[Math.floor(Math.random() * FAMILIES.length)].id;
     const materials =
@@ -2058,6 +2153,10 @@ export class GameService {
         : '';
     this.lastHaul.set({ haul, materials, byCrew });
 
+    // The very first one is lucky.
+    if (haul.wonders.length > 0 && this.archaeology.wonders().length === haul.wonders.length) {
+      this.attributes.bringLuck(LUCK_FOR_WONDERS);
+    }
     for (const { wonder } of haul.wonders) {
       this.addLog(`A wonder! ${wonder.name}: ${wonder.rewardText}, permanently.`);
       this.celebrate('wonder', wonder.name, `${wonder.rewardText}, permanently.`, true);
@@ -2097,10 +2196,15 @@ export class GameService {
    * Gives the player what a trip found, and describes it. `hours` has the bonuses in it already.
    * Like the gifts of wisps, it grows with what the player can do now.
    */
-  private takeFinds(place: Pick<Place, 'goal'>, hours: number): string {
+  takeFinds(place: Pick<Place, 'goal'>, hours: number): string {
     const { kind } = place.goal;
     if (kind === 'candles') this.prestige.bringCandles(hours * CANDLES_PER_HOUR);
     if (kind === 'footnotes') this.prestige.bringFootnotes(hours * FOOTNOTES_PER_HOUR);
+    if (kind === 'scouting') {
+      const lampblack = scoutedLampblack(this.delve.best(), hours);
+      this.delve.lampblack.update((had) => had + lampblack);
+      this.delve.scouts.update((news) => news + Math.ceil(hours / HOURS_PER_SCOUT));
+    }
     const finds = this.findsOf(place, hours);
     const text = this.describeFinds(place, hours) + this.roomNote(finds);
     this.receive(finds);
@@ -2118,6 +2222,9 @@ export class GameService {
       const candles = hours * CANDLES_PER_HOUR;
       return `${formatAmount(candles)} ${candles === 1 ? 'candle' : 'candles'}`;
     }
+    if (kind === 'scouting') {
+      return `${scoutedLampblack(this.delve.best(), hours)} lampblack`;
+    }
     if (kind === 'footnotes') {
       const footnotes = hours * FOOTNOTES_PER_HOUR;
       if (footnotes < 1) return 'part of a footnote';
@@ -2129,7 +2236,7 @@ export class GameService {
   /** The mana or the materials from a trip. It has nothing in it for candles and footnotes. */
   private findsOf({ goal }: Pick<Place, 'goal'>, hours: number): Amounts {
     const seconds = hours * 3_600;
-    if (goal.kind === 'candles' || goal.kind === 'footnotes') return {};
+    if (['candles', 'footnotes', 'scouting'].includes(goal.kind)) return {};
     if (goal.kind === 'herbsAndMana') {
       return {
         ...this.findsOf({ goal: { kind: 'mana' } }, hours / 2),
@@ -2717,7 +2824,8 @@ export class GameService {
 
   /** The chance of a rare material in each loop that works. It can't pass 100%. */
   rareChance({ rare }: Task): number {
-    return rare ? Math.min(1, rare.chance * this.multipliers().rareFinds) : 0;
+    const chance = this.multipliers().rareFinds * this.attributes.luck();
+    return rare ? Math.min(1, rare.chance * chance) : 0;
   }
 
   /** How many of a rare material the player finds at a time. */
@@ -3080,7 +3188,9 @@ export class GameService {
   /** How strong an enchantment is on this item at a level. Rings hold only a part of it. */
   enchantmentAmount({ slot }: Item, { bonus }: Enchantment, level: number): number {
     const share = slot === 'finger' ? RING_ENCHANTMENT : 1;
-    return bonus.amount * level * share * this.prestige.effects().enchanting;
+    // The attributes are part of the effects themselves, so nothing else can make this one stronger.
+    const factor = bonus.id === 'attributes' ? 1 : this.prestige.effects().enchanting;
+    return bonus.amount * level * share * factor;
   }
 
   /** The name and level of the item's enchantment, such as "Power 2", or null if it has none. */
@@ -3649,6 +3759,8 @@ export class GameService {
     this.spells.load(data.spells);
     this.shaping.load(data.shaping);
     this.dreams.load(data.dreams);
+    this.attributes.load(data.attributes);
+    this.delve.load(data.delve);
     // There used to be one ending, which was most like the good one of the four.
     if (data.waking && !data.waking.endings && this.dreams.isFirstBeaten()) {
       this.waking.endings.set(['good']);
@@ -4060,6 +4172,10 @@ export class GameService {
       // A fight stands still while nobody is looking.
       const ended = this.dreams.pass(seconds);
       if (ended) this.endFight(ended);
+      this.delve.pass(seconds);
+      if (Object.keys(this.momentum.left()).length >= LUCKY_KINDS) {
+        this.attributes.bringLuck(seconds);
+      }
     }
     // While the page is hidden each tick counts as away, so leave it on until the player looks.
     if (document.visibilityState === 'visible') this.momentum.isAway.set(false);
@@ -4149,6 +4265,26 @@ export class GameService {
       this.addLog(`You’ve seen off ${dream.name}. ${count}. ${name} is yours (${reward}).`);
     }
     this.celebrate('dream', `You’ve seen off ${dream.name}`, `${name}: ${reward}.`, true);
+  }
+
+  /** Trains with all the stamina that the player has. */
+  pushTraining(): void {
+    this.tellOfTraining(this.attributes.push());
+  }
+  private tellOfTraining(better: Attribute[]): void {
+    for (const { id, name } of better) {
+      this.addLog(`${name} is now ${this.attributes.levels()[id]}.`);
+    }
+  }
+
+  /** Lets the first dig after chapter 5 of the story turn up the map to the Long Stair. */
+  private findMap(): void {
+    if (this.attributes.isOpen() || this.story.finished() < MAP_CHAPTER) return;
+    this.attributes.isOpen.set(true);
+    this.addLog(
+      'There’s an old map among the things that you dug up. It shows a staircase under the hill, and it’s much too long. See The Stair on the Explore tab. You can train for it on the Character tab.',
+    );
+    this.celebrate('map', 'A map to the Long Stair', 'See The Stair on the Explore tab.', true);
   }
 
   /** Tells the player about the scenes that have just turned up between two chapters. */
@@ -4315,6 +4451,11 @@ export class GameService {
           this.workAside(task, worked, this.sideSpeed(place)),
         );
         this.putAway(produced);
+        this.tellOfTraining(
+          this.attributes.train(
+            worked * (this.prestige.ritualSeconds().hourglass > 0 ? HOURGLASS_TRAINING : 1),
+          ),
+        );
       } else {
         this.hasStopped = true;
         if (!this.activeTask()) this.idleSeconds += step;
@@ -4323,6 +4464,7 @@ export class GameService {
       this.passOutside(step);
       this.storage.pass(step);
       this.shaping.pass(step);
+      if (!this.delve.isFighting()) this.attributes.rest(step);
       if (!isStill) this.potions.pass(step);
       this.prestige.pass(step, isCarver && working > 0 ? CARVING_CANDLES : 1);
       left -= step;
@@ -4333,7 +4475,7 @@ export class GameService {
   /** Brings the next lead and the familiars on trips closer. Rituals change how fast that goes. */
   private passOutside(seconds: number): void {
     const { leads, digLuck } = this.prestige.effects();
-    this.archaeology.extraLuck.set(digLuck);
+    this.archaeology.extraLuck.set(digLuck * this.attributes.luck());
     this.archaeology.pass(seconds * leads);
     this.passTrips(seconds * this.tripSpeed());
   }
@@ -4740,7 +4882,7 @@ export class GameService {
   }
 
   /** Counts something that the player has done for their quests and for their guild. */
-  private note(done: Doing, amount?: number): void {
+  note(done: Doing, amount?: number): void {
     this.quests.count(done, amount);
     this.guilds.count(done, amount);
     this.festivals.count(done, amount);

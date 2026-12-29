@@ -152,6 +152,8 @@ function describe(need: Need, { resource }: Goal): string {
       return 'Empower an upgrade or a building';
     case 'research':
       return 'Finish ranks of any research';
+    case 'floors':
+      return 'Clear floors of the Long Stair, new ones or old ones';
     case 'drink':
       return 'Use bottles of any potion';
   }

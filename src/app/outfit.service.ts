@@ -21,6 +21,8 @@ export interface OutfitData {
   outfits: Outfit[];
   /** The id of the outfit for bad dreams. */
   forDreams: number | null;
+  /** The id of the outfit for the Long Stair. */
+  forStair: number | null;
 }
 
 export const MOST_OUTFITS = 6;
@@ -42,6 +44,12 @@ export class OutfitService {
   /** The outfit that the player wears in bad dreams, or null for what they have on anyway. */
   readonly forDreams = computed(
     () => this.outfits().find(({ id }) => id === this.forDreamsId()) ?? null,
+  );
+
+  private readonly forStairId = signal<number | null>(null);
+  /** The same for the Long Stair. */
+  readonly forStair = computed(
+    () => this.outfits().find(({ id }) => id === this.forStairId()) ?? null,
   );
 
   add(items: ItemId[]): void {
@@ -97,13 +105,21 @@ export class OutfitService {
     this.forDreamsId.set(id);
   }
 
+  wearOnStair(id: number | null): void {
+    this.forStairId.set(id);
+  }
+
   /** After a rewrite, only the kinds of the items count. */
   startTelling(): void {
     this.outfits.update((all) => all.map((outfit) => ({ ...outfit, isFresh: false })));
   }
 
   save(): OutfitData {
-    return { outfits: this.outfits(), forDreams: this.forDreams()?.id ?? null };
+    return {
+      outfits: this.outfits(),
+      forDreams: this.forDreams()?.id ?? null,
+      forStair: this.forStair()?.id ?? null,
+    };
   }
 
   /** Reads a save, without anything that isn't right in it. Older ones have nothing here. */
@@ -133,5 +149,6 @@ export class OutfitService {
       this.outfits.update((all) => [...all, outfit]);
     }
     this.forDreamsId.set(typeof saved?.forDreams === 'number' ? saved.forDreams : null);
+    this.forStairId.set(typeof saved?.forStair === 'number' ? saved.forStair : null);
   }
 }

@@ -59,6 +59,14 @@ export interface DeedState {
   /** How many circles of the Waking the player has drawn, and 1 once they have performed it. */
   circles: number;
   woken: number;
+  /** The deepest floor of the Long Stair that the player has cleared, and how many monsters they know. */
+  stairFloor: number;
+  monstersKnown: number;
+  /** 1 once they cleared a landing without being hit, and 1 once they wrote the end of the last page. */
+  cleanLandings: number;
+  stairEnded: number;
+  /** How many trophies have a laurel. */
+  laurels: number;
   /** How long this run has lasted, or Infinity if that isn't known. */
   runSeconds: number;
 }
@@ -507,4 +515,56 @@ export const DEEDS: Deed[] = [
     goal: 240,
     have: ({ studyLevels }) => studyLevels,
   },
+  {
+    id: 'stair10',
+    name: 'Mind the step',
+    description: 'Clear floor 10 of the Long Stair',
+    folios: 2,
+    goal: 10,
+    have: ({ stairFloor }) => stairFloor,
+  },
+  {
+    id: 'stair50',
+    name: 'One more',
+    description: 'Clear floor 50 of the Long Stair',
+    folios: 5,
+    goal: 50,
+    have: ({ stairFloor }) => stairFloor,
+  },
+  {
+    id: 'stair100',
+    name: 'The bottom, more or less',
+    description: 'Clear floor 100 of the Long Stair',
+    folios: 10,
+    goal: 100,
+    have: ({ stairFloor }) => stairFloor,
+  },
+  {
+    id: 'stairKnown',
+    name: 'On first-name terms',
+    description: 'Know everything about all 30 monsters on the Long Stair',
+    folios: 5,
+    goal: 30,
+    have: ({ monstersKnown }) => monstersKnown,
+  },
+  {
+    id: 'stairClean',
+    name: 'Not a scratch',
+    description: 'Clear a landing of the Long Stair, on any tenth floor, without being hit',
+    folios: 3,
+    goal: 1,
+    have: ({ cleanLandings }) => cleanLandings,
+  },
+  {
+    id: 'stairBare',
+    name: 'With nothing up your sleeve',
+    description:
+      'Win a laurel for five of your trophies, by clearing their floors with empty hands',
+    folios: 6,
+    goal: 5,
+    have: ({ laurels }) => laurels,
+  },
 ];
+
+/** The deeds on the Long Stair, which only players who have found it get to see. */
+export const isOnStair = ({ id }: Deed): boolean => id.startsWith('stair');

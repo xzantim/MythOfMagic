@@ -1,4 +1,6 @@
 import { DestroyRef, Injectable, computed, inject } from '@angular/core';
+import { AttributeService } from './attribute.service';
+import { DelveService } from './delve.service';
 import { formatAmount } from './amount.pipe';
 import { RUINS, potShards } from './archaeology.data';
 import { ArchaeologyService, inText } from './archaeology.service';
@@ -98,8 +100,10 @@ const MAKING_SKILLS: Partial<Record<GoodsForm, SkillId>> = {
  */
 @Injectable({ providedIn: 'root' })
 export class QuestPlanner {
+  private readonly delve = inject(DelveService);
   private readonly game = inject(GameService);
   private readonly quests = inject(QuestService);
+  private readonly attributes = inject(AttributeService);
   private readonly chains = inject(QuestChainService);
   private readonly prestige = inject(PrestigeService);
   private readonly familiars = inject(FamiliarService);
@@ -263,6 +267,8 @@ export class QuestPlanner {
         return this.empowermentsInReach() >= need.count;
       case 'store':
         return STORES.some((store) => this.canPay(this.game.storeCost(store)));
+      case 'floors':
+        return this.attributes.isOpen();
       case 'drink':
         return FAMILIES.some(({ id }) => this.bestGoods(id, 'potion') !== null);
       // The player can do these at any time.
@@ -672,7 +678,7 @@ export class QuestPlanner {
     const size = sizeOf(quest);
     const reward = this.rewardOf(quest.reward, QUEST_REWARDS[size], isTaken);
     if (size < 2) return reward;
-    const seconds = LONG_LESSON_SECONDS * this.shaping.extra('quests');
+    const seconds = LONG_LESSON_SECONDS * this.more();
     return both([reward, this.lesson(seconds, skillIn(quest.needs))]);
   }
 
@@ -693,9 +699,14 @@ export class QuestPlanner {
     return both([...given, { text, take: () => undefined }]);
   }
 
+  /** What makes every reward larger. */
+  private readonly more = computed(
+    () => this.shaping.extra('quests') * (1 + this.delve.note('ledger')),
+  );
+
   private rewardOf(reward: QuestReward, usual: RewardSize, isTaken: boolean): Reward {
     const [kind, detail] = reward.split('.');
-    const more = this.shaping.extra('quests');
+    const more = this.more();
     const size = larger(usual, more);
     switch (kind) {
       case 'leads': {

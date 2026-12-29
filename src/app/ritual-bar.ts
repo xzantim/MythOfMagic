@@ -5,7 +5,7 @@ import { PrestigeService } from './prestige.service';
 import { RITUALS, RITUAL_PAIRS, RitualPair } from './rituals.data';
 import { PictureComponent } from './picture';
 import { shapingText } from './shaping.data';
-import { ShapingService } from './shaping.service';
+import { ActiveShaping, ShapingService } from './shaping.service';
 
 /** The rituals, on every tab once the player knows them. Tapping one burns a candle. */
 @Component({
@@ -66,8 +66,8 @@ import { ShapingService } from './shaping.service';
     <!-- What the player has shaped helps on every tab, so it says so on every tab. -->
     @if (shaping.active(); as active) {
       <p class="bonus">
-        {{ active.shaping.name }}: {{ describe(active.shaping, active.rounds) }},
-        {{ minutes(shaping.secondsLeft()) }}m left
+        {{ active.shaping.name }}: {{ describe(active) }}, {{ minutes(shaping.secondsLeft()) }}m
+        left
       </p>
     }
     @if (prestige.hasRituals()) {
@@ -128,7 +128,9 @@ export class RitualBar {
   protected readonly prestige = inject(PrestigeService);
   protected readonly divinity = inject(DivinityService);
   protected readonly shaping = inject(ShapingService);
-  protected readonly describe = shapingText;
+  protected describe({ shaping, rounds }: ActiveShaping): string {
+    return shapingText(shaping, rounds, this.shaping.strength());
+  }
   protected readonly rituals = RITUALS;
   protected readonly candles = computed(() => Math.floor(this.prestige.candles()));
   /** Whole minutes until the next candle, or null if the player can't hold more. */

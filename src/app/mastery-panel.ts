@@ -1,5 +1,5 @@
 import { DecimalPipe, PercentPipe, formatPercent } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import {
   EXTRA_MASTERY,
   MASTERY_EXTRA,
@@ -40,7 +40,7 @@ import { MATERIALS, MasteryService } from './mastery.service';
     }
   `,
   template: `
-    <details data-tour="mastery">
+    <details data-tour="mastery" #all (toggle)="wasOpened.set(wasOpened() || all.open)">
       <summary>
         Mastery: {{ mastery.total() | number }} of {{ materials * max | number }} levels{{
           bonuses()
@@ -58,13 +58,21 @@ import { MATERIALS, MasteryService } from './mastery.service';
         <li>Level {{ xpLevel }}: +{{ xp | percent }} XP in every skill.</li>
         <li>Level {{ max }}: +{{ speed | percent }} speed for every task.</li>
       </ul>
-      <app-perk-list />
+      @defer (when wasOpened()) {
+        <app-perk-list />
+      } @placeholder {
+        <p>Loading…</p>
+      } @error {
+        <p>This part didn’t load. Reload the page and try again.</p>
+      }
     </details>
   `,
 })
 export class MasteryPanel {
   protected readonly mastery = inject(MasteryService);
   protected readonly perks = inject(PerkService);
+  /** The perks only load once the player opens this. */
+  protected readonly wasOpened = signal(false);
   /** Such as ", +12% XP, +3% speed", or nothing while there are none. */
   protected readonly bonuses = computed(() => {
     const parts = [

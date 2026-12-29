@@ -16,7 +16,8 @@ export type FamiliarId =
   | 'snake'
   | 'bee'
   | 'toad'
-  | 'badger';
+  | 'badger'
+  | 'beetle';
 
 /** One thing that a familiar helps with. */
 export interface Trait {
@@ -225,6 +226,17 @@ export const FAMILIARS: Familiar[] = [
     traits: [
       { effect: 'runecrafting', perLevel: 0.01, text: 'runes carved' },
       { effect: 'enchanting', perLevel: 0.005, text: 'enchantment strength' },
+    ],
+  },
+  {
+    id: 'beetle',
+    name: 'Lamp beetle',
+    description: 'Carries its own light, and walks in front of you wherever it’s dark.',
+    clue: 'There’s a small light on a staircase, further down than most people go.',
+    comes: ({ stairFloor }) => stairFloor >= 25,
+    traits: [
+      { effect: 'digLuck', perLevel: 0.01, text: 'luck in digs' },
+      { effect: 'refining', perLevel: 0.005, text: 'essence refined' },
     ],
   },
 ];

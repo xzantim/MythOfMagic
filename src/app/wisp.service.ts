@@ -95,11 +95,12 @@ export class WispService {
     return { waiting: this.waiting(), secondsToNext: this.secondsToNext };
   }
 
-  /** Reads a save, or starts again if there is nothing sensible in it. The perks come first. */
+  /** Reads a save, or starts again if there is nothing sensible in it. */
   load(saved: Partial<WispData> | null | undefined): void {
     const { waiting, secondsToNext } = saved ?? {};
     const isCount = typeof waiting === 'number' && waiting >= 0;
-    this.waiting.set(isCount ? Math.min(Math.floor(waiting), this.most()) : 0);
+    // One that came while the player had the perk for it stays, also after they forget the perk.
+    this.waiting.set(isCount ? Math.min(Math.floor(waiting), MAX_WISPS + LURE_WISPS) : 0);
     const isTime = typeof secondsToNext === 'number' && secondsToNext >= 0;
     this.secondsToNext = isTime ? Math.min(secondsToNext, LONGEST_GAP) : FIRST_WISP_SECONDS;
   }

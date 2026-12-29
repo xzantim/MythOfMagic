@@ -81,6 +81,9 @@ export class OutfitService {
 
   remove(outfit: Outfit): void {
     this.outfits.update((all) => all.filter(({ id }) => id !== outfit.id));
+    // The next outfit can get the same id, and nobody chose that one for a fight.
+    if (this.forDreamsId() === outfit.id) this.forDreamsId.set(null);
+    if (this.forStairId() === outfit.id) this.forStairId.set(null);
   }
 
   /** Links an outfit to a kind of task, or stops that. It takes the task from any other outfit. */

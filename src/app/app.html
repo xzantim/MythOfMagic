@@ -109,14 +109,33 @@
   </aside>
 
   <main #main>
+    <!-- Most tabs load late, so that the game itself starts sooner. -->
     @if (activeTab() === 'Magic') {
-      <app-magic />
+      @defer (on immediate) {
+        <app-magic />
+      } @placeholder {
+        <p class="hint">Loading…</p>
+      } @error {
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
+      }
     } @else if (activeTab() === 'Gather') {
       <app-gather />
     } @else if (activeTab() === 'Crafting') {
-      <app-crafting />
+      @defer (on immediate) {
+        <app-crafting />
+      } @placeholder {
+        <p class="hint">Loading…</p>
+      } @error {
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
+      }
     } @else if (activeTab() === 'Explore') {
-      <app-explore />
+      @defer (on immediate) {
+        <app-explore />
+      } @placeholder {
+        <p class="hint">Loading…</p>
+      } @error {
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
+      }
     } @else if (activeTab() === 'Buildings') {
       @defer (on immediate) {
         <app-buildings />
@@ -144,7 +163,6 @@
     } @else if (activeTab() === 'Story') {
       <app-story />
     } @else if (activeTab() === 'Character') {
-      <!-- Loads late, so that the game itself starts sooner. -->
       @defer (on immediate) {
         <app-character />
       } @placeholder {

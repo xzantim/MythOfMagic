@@ -919,7 +919,7 @@ describe('GameService', () => {
     counts.count('gathered', 100);
     vi.advanceTimersByTime(200);
     expect(story.finished()).toBe(2);
-    expect(game.log()[0]).toContain('Chapter 2');
+    expect(game.log().some((line) => line.includes('Chapter 2'))).toBe(true);
 
     story.read.set(2);
     game.save();

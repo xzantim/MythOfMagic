@@ -6,6 +6,7 @@ import { RITUALS, RITUAL_PAIRS, RitualPair } from './rituals.data';
 import { PictureComponent } from './picture';
 import { shapingText } from './shaping.data';
 import { ActiveShaping, ShapingService } from './shaping.service';
+import { VoidService } from './void.service';
 
 /** The rituals, on every tab once the player knows them. Tapping one burns a candle. */
 @Component({
@@ -95,7 +96,13 @@ import { ActiveShaping, ShapingService } from './shaping.service';
           >
             <app-picture [of]="ritual.id" />
             {{ ritual.name }}
-            <small>{{ left > 0 ? minutes(left) + 'm left' : ritual.text }}</small>
+            <small>{{
+              isAlwaysLit()
+                ? 'Lit until you rewrite'
+                : left > 0
+                  ? minutes(left) + 'm left'
+                  : ritual.text
+            }}</small>
             @if (ritual.also) {
               <small>{{ ritual.also }}</small>
             }
@@ -128,6 +135,8 @@ export class RitualBar {
   protected readonly prestige = inject(PrestigeService);
   protected readonly divinity = inject(DivinityService);
   protected readonly shaping = inject(ShapingService);
+  /** With the flame from the void, none of them goes out. */
+  protected readonly isAlwaysLit = inject(VoidService).hasFlame;
   protected describe({ shaping, rounds }: ActiveShaping): string {
     return shapingText(shaping, rounds, this.shaping.strength());
   }

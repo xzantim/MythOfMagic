@@ -6,6 +6,7 @@ import { BackupService } from './backup.service';
 import { GameService } from './game.service';
 import { InstallService } from './install.service';
 import { unpack } from './pack';
+import { countOf } from './prestige.service';
 import { ListeningPlanner } from './listening-planner.service';
 import { SaveCopy, SaveService } from './save.service';
 import { SoundService } from './sound.service';
@@ -19,6 +20,7 @@ import {
   Loudness,
   ViewState,
 } from './view-state';
+import { VoidService } from './void.service';
 import { WakingService } from './waking.service';
 
 /** The Settings tab. Angular creates it when the tab opens and destroys it when the tab closes. */
@@ -40,6 +42,7 @@ export class Settings {
   private readonly waking = inject(WakingService);
   private readonly attributes = inject(AttributeService);
   private readonly temple = inject(ListeningPlanner);
+  private readonly void = inject(VoidService);
   /** Nobody should read about the lodge, the Stair or the Temple before they find it. */
   protected readonly guides = GUIDE_IDS.filter(
     (id) =>
@@ -77,6 +80,37 @@ export class Settings {
   /** An earlier copy that the player tapped but hasn't agreed to load yet. */
   protected readonly pickedCopy = signal<SaveCopy | null>(null);
   protected readonly copyMessage = signal('');
+
+  /** What the last code word did. */
+  protected readonly codeMessage = signal('');
+  protected readonly isReading = signal(false);
+
+  protected async redeem(input: HTMLInputElement): Promise<void> {
+    const word = input.value;
+    if (!word.trim() || this.isReading()) return;
+    this.isReading.set(true);
+    this.codeMessage.set('Reading it…');
+    try {
+      const { openWord } = await import('./void-words');
+      const gift = await openWord(word);
+      if (!gift) this.codeMessage.set('That word does nothing.');
+      else if (!this.void.redeem(gift)) {
+        this.codeMessage.set('You’ve used that one in this game already.');
+      } else {
+        const what = gift.pages ? countOf(gift.pages, 'loose page') : 'One boat of each colour';
+        const where = this.void.isOpen()
+          ? 'See The void on the Magic tab.'
+          : 'You’ll find out what to do with that after the first chapter.';
+        this.codeMessage.set(`${what}. ${where}`);
+        input.value = '';
+        this.game.save();
+      }
+    } catch {
+      this.codeMessage.set('The word couldn’t be read. Check your connection, and try again.');
+    } finally {
+      this.isReading.set(false);
+    }
+  }
 
   /** What the browser said to keeping the data. */
   protected readonly keepMessage = signal('');
@@ -136,6 +170,8 @@ export class Settings {
     this.game.reset();
     this.tutorial.offer();
     this.view.resetTips();
+    // Nobody should see the void before it opens, and an area that's open stays open.
+    if (this.view.magicArea() === 'void') this.view.magicArea.set('actions');
     this.confirmingReset.set(false);
   }
 }

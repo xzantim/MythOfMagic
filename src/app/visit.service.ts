@@ -4,13 +4,15 @@ import type { Effects } from './paths.data';
 /** Each day in a row after the first adds this much task speed, up to the most. */
 export const VISIT_STEP = 0.02;
 export const MOST_VISIT_BONUS = 0.12;
-/** There's a gift each time the player has come back for this many days in a row. */
+/** Each day brings something else, and the last of this many days brings a gift. Then it begins again. */
 export const GIFT_DAYS = 7;
 
 export interface VisitData {
   day: number | null;
   streak: number;
   best: number;
+  /** All the days that the player has ever been here. */
+  days: number;
 }
 
 /**
@@ -33,12 +35,15 @@ export class VisitService {
   /** The most that this has ever been, for the titles. */
   readonly best = signal(0);
 
+  /** All the days that the player has been here. The rewards go by these, so missing one is no loss. */
+  readonly days = signal(0);
+
   readonly bonus = computed(() => bonusFor(this.streak()));
   readonly nextBonus = computed(() => bonusFor(this.streak() + 1));
   readonly effects = computed<Partial<Effects>>(() => ({ taskSpeed: 1 + this.bonus() }));
-  /** How many days of this week the player has: from 1 up to GIFT_DAYS, and then from 1 again. */
+  /** How far the player is in the week of rewards: from 1 up to GIFT_DAYS, and then from 1 again. */
   readonly dayOfWeek = computed(() =>
-    this.streak() === 0 ? 0 : ((this.streak() - 1) % GIFT_DAYS) + 1,
+    this.days() === 0 ? 0 : ((this.days() - 1) % GIFT_DAYS) + 1,
   );
 
   /** Counts today, if that hasn't happened yet. Returns whether it did. */
@@ -52,11 +57,12 @@ export class VisitService {
     if (last !== null && today < last) return false;
     this.streak.update((streak) => (last !== null && today === last + 1 ? streak + 1 : 1));
     this.best.update((best) => Math.max(best, this.streak()));
+    this.days.update((days) => days + 1);
     return true;
   }
 
   save(): VisitData {
-    return { day: this.day(), streak: this.streak(), best: this.best() };
+    return { day: this.day(), streak: this.streak(), best: this.best(), days: this.days() };
   }
 
   load(saved: Partial<VisitData> | null | undefined): void {
@@ -65,6 +71,8 @@ export class VisitService {
     this.day.set(isKnown ? day : null);
     this.streak.set(isKnown ? readDays(saved?.streak) : 0);
     this.best.set(Math.max(this.streak(), readDays(saved?.best)));
+    // Older saves only have the days in a row, and those are where their week had got to.
+    this.days.set(readDays(saved?.days) || this.streak());
   }
 }
 

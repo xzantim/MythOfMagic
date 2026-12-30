@@ -106,6 +106,7 @@ import { StoryService } from './story.service';
 import { TELLINGS, TELLINGS_AT_ONCE, TELLING_LEVEL } from './tellings.data';
 import { TitleService } from './title.service';
 import { VisitService } from './visit.service';
+import { VoidService } from './void.service';
 import { TotalsService } from './totals.service';
 import { FAMILIARS } from './familiars.data';
 import { WAKING_LEVEL } from './waking.data';
@@ -117,6 +118,7 @@ export interface PrestigeData {
   rewrites: number;
   seals: number;
   glyphsEarned: number;
+  glyphsGiven: number;
   boosts: Record<BoostId, number>;
   path: PathId | null;
   /** Which of the path's two turns the player took: 0, 1, or null while they haven't. */
@@ -153,6 +155,9 @@ export interface PrestigeData {
 
 /** When a run first reached each tier, in seconds from its start. The names are the tiers. */
 export type Splits = Record<number, number>;
+
+/** How long the rituals still burn after a rewrite takes the flame from the void away. */
+const FLAME_SECONDS = 3_600;
 
 /** What every rank of every unlock costs together. */
 const INDEX_COST = UNLOCKS.flatMap(({ costs }) => costs).reduce((sum, cost) => sum + cost, 0);
@@ -205,6 +210,7 @@ export class PrestigeService {
   private readonly guilds = inject(GuildService);
   private readonly titles = inject(TitleService);
   private readonly visits = inject(VisitService);
+  private readonly void = inject(VoidService);
   private readonly divinity = inject(DivinityService);
   private readonly keepsake = inject(KeepsakeService);
 
@@ -214,6 +220,8 @@ export class PrestigeService {
   readonly seals = signal(0);
   /** All the glyphs from every rewriting so far, spent or not. */
   readonly glyphsEarned = signal(0);
+  /** The glyphs that came from the void. They don't count towards what the next rewrite gives. */
+  readonly glyphsGiven = signal(0);
   /** How many ranks of each boost the player has bought. */
   readonly boosts = signal(START_BOOSTS);
 
@@ -478,6 +486,7 @@ export class PrestigeService {
       ...this.activePairs(),
       { name: 'Momentum', effects: this.momentum.effects() },
       { name: 'Coming back every day', effects: this.visits.effects() },
+      ...this.void.effectSources(),
       ...this.shaping.effectSources(),
       { name: 'Quests', effects: this.quests.effects() },
       { name: 'Thanks from the valleys', effects: this.quests.giftEffects() },
@@ -536,7 +545,8 @@ export class PrestigeService {
       for (let rank = 0; rank < ranks[id]; rank++) spent += boostCost(rank);
     }
     // What the valley cost in an earlier book was paid for there.
-    return this.glyphsEarned() - spent - (this.valley.spent() - this.divinity.start().valley);
+    const all = this.glyphsEarned() + this.glyphsGiven();
+    return all - spent - (this.valley.spent() - this.divinity.start().valley);
   });
   private readonly boostsFull = computed(() =>
     BOOSTS.every(({ id }) => this.boosts()[id] >= MAX_BOOST_RANK),
@@ -633,6 +643,7 @@ export class PrestigeService {
       ...this.save(),
       seals: 0,
       glyphsEarned: 0,
+      glyphsGiven: 0,
       boosts: START_BOOSTS,
       path: null,
       maker: null,
@@ -807,7 +818,9 @@ export class PrestigeService {
     if (this.activeRituals()) {
       this.ritualSeconds.update((rituals) => {
         const next = { ...rituals };
-        for (const { id } of RITUALS) next[id] = Math.max(0, rituals[id] - seconds);
+        // The flame from the void keeps them all alight. Without it, they have an hour left.
+        const least = this.void.hasFlame() ? FLAME_SECONDS : 0;
+        for (const { id } of RITUALS) next[id] = Math.max(least, rituals[id] - seconds);
         return next;
       });
     }
@@ -823,6 +836,24 @@ export class PrestigeService {
   /** Adds candles from a trip, also past what the player can hold. */
   bringCandles(candles: number): void {
     this.candles.update((have) => have + candles);
+  }
+
+  /** Adds folios, or footnotes for what the Index doesn't need any more. Says what it was. */
+  bringFolios(words: number): string {
+    const folios = Math.min(words, Math.max(0, INDEX_COST - this.foliosEarned()));
+    this.foliosEarned.update((earned) => earned + folios);
+    this.bringFootnotes(words - folios);
+    return [
+      folios > 0 ? `+${countOf(folios, 'folio')}` : '',
+      words > folios ? `+${countOf(words - folios, 'footnote')}` : '',
+    ]
+      .filter(Boolean)
+      .join(', ');
+  }
+
+  /** Lets a ritual burn for a while without a candle. */
+  burnFor(id: RitualId, seconds: number): void {
+    this.ritualSeconds.update((rituals) => ({ ...rituals, [id]: rituals[id] + seconds }));
   }
 
   bringFootnotes(footnotes: number): void {
@@ -970,6 +1001,7 @@ export class PrestigeService {
       rewrites: this.rewrites(),
       seals: this.seals(),
       glyphsEarned: this.glyphsEarned(),
+      glyphsGiven: this.glyphsGiven(),
       boosts: this.boosts(),
       path: this.path(),
       turn: this.turn(),
@@ -1007,6 +1039,7 @@ export class PrestigeService {
     this.rewrites.set(readCount(saved?.rewrites));
     this.seals.set(readCount(saved?.seals, SEALS.length));
     this.glyphsEarned.set(readCount(saved?.glyphsEarned));
+    this.glyphsGiven.set(readCount(saved?.glyphsGiven));
     const boosts = { ...START_BOOSTS };
     for (const { id } of BOOSTS) boosts[id] = readCount(saved?.boosts?.[id], MAX_BOOST_RANK);
     this.boosts.set(boosts);

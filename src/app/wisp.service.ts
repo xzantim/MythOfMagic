@@ -30,6 +30,8 @@ const SHORTEST_GAP = 5 * 60;
 const LONGEST_GAP = 15 * 60;
 /** This many wait for the player. More don't come, so there is no reason to keep watching. */
 export const MAX_WISPS = 3;
+/** But the void can bring more than that. */
+const MOST_WAITING = 50;
 
 /** A wisp brings as much mana as the player makes in this time, and at least a little. */
 export const WISP_MANA_SECONDS = 3 * 60;
@@ -84,6 +86,11 @@ export class WispService {
     if (this.hasRoom()) this.waiting.update((waiting) => waiting + 1);
   }
 
+  /** Brings some that came along with a boat. They stay, also where there's no room for more. */
+  bring(count: number): void {
+    this.waiting.update((waiting) => Math.min(MOST_WAITING, waiting + count));
+  }
+
   /** Takes one wisp away. Returns false if there was none. */
   take(): boolean {
     if (this.waiting() === 0) return false;
@@ -99,8 +106,8 @@ export class WispService {
   load(saved: Partial<WispData> | null | undefined): void {
     const { waiting, secondsToNext } = saved ?? {};
     const isCount = typeof waiting === 'number' && waiting >= 0;
-    // One that came while the player had the perk for it stays, also after they forget the perk.
-    this.waiting.set(isCount ? Math.min(Math.floor(waiting), MAX_WISPS + LURE_WISPS) : 0);
+    // One that came while the player had the perk for it, or with a boat, stays.
+    this.waiting.set(isCount ? Math.min(Math.floor(waiting), MOST_WAITING) : 0);
     const isTime = typeof secondsToNext === 'number' && secondsToNext >= 0;
     this.secondsToNext = isTime ? Math.min(secondsToNext, LONGEST_GAP) : FIRST_WISP_SECONDS;
   }

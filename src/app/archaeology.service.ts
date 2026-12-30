@@ -4,6 +4,7 @@ import {
   AncientLineId,
   Artefact,
   BlueprintId,
+  COPIES_FOR_RANK,
   DEVICES,
   DEVICE_RANKS,
   Device,
@@ -52,10 +53,13 @@ import { LostTitle } from './lore.data';
 import { LoreService } from './lore.service';
 import { Effects } from './paths.data';
 import { ViewState } from './view-state';
+import { VoidService } from './void.service';
 
 /** This old broom makes animated tools need less mana. */
 const BROOM = 'broom';
 const BROOM_SHARE = 0.92;
+/** How much more likely a wonder is in a dig with the spade from the void. */
+export const SPADE_LUCK = 50;
 
 /** What one or more digs brought. GameService hands out the shards and what is in the caches. */
 export interface Haul {
@@ -104,6 +108,7 @@ export type DigHelp = Pick<DigPlan, 'helper' | 'second' | 'lit' | 'shown' | 'tra
 export class ArchaeologyService {
   private readonly lore = inject(LoreService);
   private readonly view = inject(ViewState);
+  private readonly void = inject(VoidService);
   private readonly xp = signal(0);
   readonly level = computed(() => archaeologyLevel(this.xp()));
   /** How far the player is towards the next level, from 0 to 1. */
@@ -304,7 +309,7 @@ export class ArchaeologyService {
     const hauls: Haul[] = [];
     // One after another, so that a wonder or the last page can't turn up twice.
     for (let each = 0; each < leads; each++) {
-      hauls.push(this.collect(digByCrew(this.plan(ruin, true, luck)), luck));
+      hauls.push(this.collect(digByCrew(this.plan(ruin, true, luck, {}, true)), luck));
     }
     return hauls.reduce((sum, haul) => ({
       digs: sum.digs + haul.digs,
@@ -330,16 +335,19 @@ export class ArchaeologyService {
     return true;
   }
 
-  private plan(ruin: Ruin, rich: boolean, luck: number, help: DigHelp = {}): Dig {
+  private plan(ruin: Ruin, rich: boolean, luck: number, help: DigHelp = {}, byCrew = false): Dig {
     // The tutorial leads the way through the first dig, so it has to know what is down there.
     const isFirst = this.view.tutorialStep() === 'dig' && this.view.inTutorial();
     if (isFirst && !rich && this.xp() === 0) return createFirstDig();
+    const isMissing = !this.wonders().includes(ruin.id);
+    const spade = isMissing && !byCrew && this.void.spade() ? SPADE_LUCK : 1;
+    if (spade > 1) this.void.spade.set(false);
     return createDig(ruin.id, {
       ...help,
       level: this.level(),
       rich,
       hasPages: !this.hasBlueprint(ruin),
-      hasWonder: !this.wonders().includes(ruin.id) && Math.random() < luck / WONDER_ODDS,
+      hasWonder: isMissing && Math.random() < (spade * luck) / WONDER_ODDS,
       luck,
     });
   }
@@ -412,6 +420,46 @@ export class ArchaeologyService {
   /** Gives the player a lead that they came across. Like the ones from a dig, it can go over the most. */
   bringLead(): void {
     this.leadsAndPart.update((leads) => leads + 1);
+  }
+
+  /** The oldest ruin whose blueprint still misses a page, or null. */
+  nextPage(): Ruin | null {
+    return this.ruins().find((ruin) => !this.hasBlueprint(ruin)) ?? null;
+  }
+
+  /** Gives the player a page of a blueprint that they didn't have to dig for. */
+  bringPage({ blueprint, pages }: Ruin): void {
+    this.pages.update((all) => ({
+      ...all,
+      [blueprint]: Math.min(pages, (all[blueprint] ?? 0) + 1),
+    }));
+  }
+
+  /** The ruins that the player has found, but not the wonder in them. */
+  missingWonders(): Ruin[] {
+    return this.ruins().filter(({ id }) => !this.wonders().includes(id));
+  }
+
+  bringWonder({ id }: Ruin): void {
+    if (!this.wonders().includes(id)) this.wonders.update((ids) => [...ids, id]);
+  }
+
+  /** The artefacts that the player has, but that more copies would still make better. */
+  canRaise(): Artefact[] {
+    return ALL_ARTEFACTS.filter(({ id }) => {
+      const copies = this.copies()[id] ?? 0;
+      return copies > 0 && copies < COPIES_FOR_RANK.at(-1)!;
+    });
+  }
+
+  /** Raises one of those by a rank, the one with the lowest rank first. Returns it. */
+  raiseArtefact(): Artefact | null {
+    const rank = ({ id }: Artefact) => artefactRank(this.copies()[id] ?? 0);
+    const [artefact] = this.canRaise().sort((a, b) => rank(a) - rank(b));
+    if (!artefact) return null;
+    const copies = COPIES_FOR_RANK[rank(artefact)];
+    this.copies.update((all) => ({ ...all, [artefact.id]: copies }));
+    return artefact;
   }
 
   /** Whether another scrap of map would make the next ruin easier to find. */

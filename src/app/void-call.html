@@ -1,0 +1,168 @@
+@if (scene(); as scene) {
+  <section class="panel">
+    <h2>{{ scene.title }}</h2>
+    @for (paragraph of scene.text; track $index) {
+      <p class="story">{{ paragraph }}</p>
+    }
+    <button type="button" (click)="closeScene(scene)">
+      {{ scene.button }}{{ scene.id === 'step' && scenesSeen().length === 0 ? ' (1 page)' : '' }}
+    </button>
+  </section>
+} @else {
+  <app-void-water
+    [glow]="glow()"
+    [light]="light()"
+    [isRite]="phase() === 'rite'"
+    [isDawn]="phase() === 'dawn' || mustChoose()"
+    [isChosen]="isChosen()"
+    [isLampOut]="isLampOut()"
+    [hasPage]="phase() === 'rite' || (tide.pages() > 0 && !isLampOut())"
+    [asked]="tide.asked()"
+    (click)="skip()"
+  >
+    <app-void-paints />
+    <div
+      class="track"
+      #track
+      [class.chosen]="isChosen()"
+      [class.idle]="!isBusy() && !isChosen()"
+      [style.transform]="shift()"
+    >
+      @for (boat of boats(); track $index) {
+        <app-void-boat
+          [tier]="boat.tier"
+          [picture]="boat.picture"
+          [class.hit]="$index === middle()"
+          [class.live]="$index === middle() && isChosen()"
+          [class.racing]="phase() === 'run'"
+          [class.gone]="phase() === 'push'"
+        />
+      }
+    </div>
+  </app-void-water>
+
+  <div
+    class="panel"
+    #panel
+    role="status"
+    [class.lit]="!!landed()"
+    [style.--boat]="landed() ? colours[landed()!.tier] : null"
+  >
+    @switch (phase()) {
+      @case ('rite') {
+        <p class="plea">{{ plea() }}</p>
+        <p class="whisper">
+          You blow out the lamp and draw a ring on the page in mana. You don’t close it.
+        </p>
+      }
+      @case ('run') {
+        <p class="whisper">Small lights come in out of the dark, one after the other.</p>
+      }
+      @case ('climb') {
+        <p class="whisper">One of them stops.</p>
+      }
+      @case ('dawn') {
+        <p class="plea">It’s getting light.</p>
+      }
+      @case ('push') {
+        <p class="whisper">You give it a push with one finger. The light gets smaller.</p>
+      }
+      @default {
+        @if (landed(); as landed) {
+          @if (landed.tier === 5) {
+            <span class="kind">{{ landed.kind.name }}</span>
+            <p class="plea">It opens. You can keep one of these:</p>
+            @for (prize of landed.prizes; track prize.id) {
+              <button type="button" class="gold prize" (click)="keep(prize.id)">
+                <app-picture [of]="prize.picture" />
+                <span>
+                  <strong>{{ prize.name }}</strong><br />{{ prize.text }}.
+                </span>
+              </button>
+            }
+          } @else {
+            @let prize = landed.prizes[0];
+            <div class="prize">
+              <app-picture [of]="prize.picture" />
+              <div>
+                <span class="kind">{{ landed.kind.name }}</span>
+                <h3>{{ prize.name }}</h3>
+              </div>
+            </div>
+            <p class="bonus">{{ prize.text }}.</p>
+            <p class="whisper">{{ prize.note }}</p>
+            <div class="buttons">
+              <button type="button" (click)="keep(prize.id)">Keep it</button>
+              <button type="button" (click)="push()">Push it back out</button>
+            </div>
+            <p class="hint">
+              If you push it, there’s a {{ landed.kind.push }}% chance that it comes back as
+              {{ landed.next.one }}. Otherwise it’s gone. If you call again, you keep this one.
+            </p>
+          }
+          @if (landed.answer) {
+            <p class="whisper">{{ landed.answer }}</p>
+          }
+        } @else if (outcome(); as outcome) {
+          <h3>{{ outcome.title }}</h3>
+          <p class="bonus">{{ outcome.text }}{{ outcome.text.endsWith('.') ? '' : '.' }}</p>
+          <p class="whisper">{{ outcome.note }}</p>
+        } @else if (kept().length === 0) {
+          <p class="mood">{{ mood() }}</p>
+        }
+      }
+    }
+    @if (!isBusy() && kept().length > 0) {
+      <p>You kept everything that came in:</p>
+      <ul class="ten">
+        @for (each of kept(); track $index) {
+          <li [style.--boat]="colours[each.prize.tier]">
+            <strong>{{ each.prize.name }}</strong><br />{{ each.text }}.
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <div class="buttons">
+    @if (isBusy()) {
+      <button type="button" (click)="skip()">Skip</button>
+    } @else {
+      <button type="button" [disabled]="tide.pages() === 0 || mustChoose()" (click)="call()">
+        {{ callText() }}
+      </button>
+      @if (tide.pages() >= atOnce) {
+        <button type="button" [disabled]="mustChoose()" (click)="callTen()">
+          Call {{ atOnce }} times, and keep everything ({{ atOnce }} pages)
+        </button>
+      }
+    }
+  </div>
+  @if (tide.choices().length > 0) {
+    <p>Your code word lets you call one boat of each of these colours:</p>
+    <div class="buttons">
+      @for (tier of tide.choices(); track tier) {
+        <button type="button" [disabled]="isBusy() || mustChoose()" (click)="choose(tier)">
+          {{ kinds[tier].name }}
+        </button>
+      }
+    </div>
+  }
+  <p>
+    You have {{ tide.pages() }} {{ tide.pages() === 1 ? 'page' : 'pages' }}. One comes loose from
+    the unsold almanacs every day, and up to {{ mostDaily }} of those wait for you. You get one for
+    a rewrite too, once a day, and sometimes one turns up with a wisp, a small event, a dig or a
+    familiar.
+  </p>
+  @if (tide.hasMoored()) {
+    <p class="hint">Moored at the step, until your stores have room: {{ moored() }}.</p>
+  }
+  <app-void-odds />
+  @if (scenesSeen().length > 0 && !isBusy() && !tide.landed()) {
+    <div class="buttons">
+      @for (each of scenesSeen(); track each.id) {
+        <button type="button" (click)="read(each)">Read “{{ each.title }}” again</button>
+      }
+    </div>
+  }
+}

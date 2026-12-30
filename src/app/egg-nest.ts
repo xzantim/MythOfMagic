@@ -99,7 +99,10 @@ import { PLACES } from './wayfaring.data';
     }
   `,
   template: `
-    <h2>Nest: {{ eggs.nest().length }} of {{ size }} eggs</h2>
+    <h2>
+      Nest:
+      {{ eggs.nest().length > size ? eggs.nest().length : eggs.nest().length + ' of ' + size }} eggs
+    </h2>
     <app-about topic="nest">
       Familiars sometimes bring an egg home from a trip. The longer the trip, the better the chance.
       Most eggs hold a familiar you know, but a few hold one in a rare colour.

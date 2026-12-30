@@ -15,6 +15,7 @@ import { QuestPlanner } from './quest-planner.service';
 import type { Tab } from './tab-icon';
 import { TotalsService } from './totals.service';
 import { ViewState } from './view-state';
+import { VoidService } from './void.service';
 
 /** The areas of the Crafting tab that have areas of their own. */
 const PARENT_NAMES = { processing: 'Processing', alchemy: 'Alchemy', equipment: 'Equipment' };
@@ -31,6 +32,7 @@ const LATER = {
   potions: { tab: 'Magic', name: 'Potions' },
   spells: { tab: 'Magic', name: 'Spells' },
   shaping: { tab: 'Magic', name: 'Mana shaping' },
+  void: { tab: 'Magic', name: 'The void' },
   tools: { tab: 'Crafting', under: 'processing', name: 'Tools' },
   alchemy: { tab: 'Crafting', name: 'Alchemy' },
   concentrate: { tab: 'Crafting', under: 'alchemy', name: 'Concentrate' },
@@ -81,6 +83,7 @@ export class AreaService {
   private readonly listening = inject(ListeningPlanner);
   private readonly potions = inject(PotionService);
   private readonly quests = inject(QuestPlanner);
+  private readonly void = inject(VoidService);
   private readonly totals = inject(TotalsService).totals;
 
   /** `equal` leaves the page alone while the player's numbers change and the areas don't. */
@@ -96,6 +99,7 @@ export class AreaService {
         potions: isBack || brewed > 0,
         spells: isBack || carved > 0,
         shaping: isBack || carved > 0,
+        void: this.void.isOpen(),
         tools: this.animation.isOpen(),
         alchemy: isBack || brewed > 0 || canGatherSecond,
         concentrate: isBack || this.potions.alchemyLevel() >= CONCENTRATE_LEVEL,

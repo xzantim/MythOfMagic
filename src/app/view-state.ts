@@ -6,7 +6,7 @@ import { POTIONS } from './potions.data';
 import { Tab } from './tab-icon';
 import { OLD_FIRST_STEPS, TUTORIAL } from './tutorial.data';
 
-export type MagicArea = 'actions' | 'upgrades' | 'potions' | 'spells' | 'shaping';
+export type MagicArea = 'actions' | 'upgrades' | 'potions' | 'spells' | 'shaping' | 'void';
 export type CraftingArea = 'processing' | 'alchemy' | 'carve' | 'equipment';
 export type ProcessingArea = 'process' | 'refine' | 'tools';
 export type AlchemyArea = 'brew' | 'concentrate';
@@ -105,6 +105,7 @@ export class ViewState {
     'potions',
     'spells',
     'shaping',
+    'void',
   ]);
   readonly craftingArea = this.remember<CraftingArea>('craftingArea', [
     'processing',

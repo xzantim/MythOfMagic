@@ -20,6 +20,8 @@ export interface Egg {
   place: PlaceId;
   /** How long until it can hatch. At 0 it waits for the player. */
   secondsLeft: number;
+  /** Whether it's sure to hold a rare colour. Only the void has eggs like that. */
+  rare?: true;
 }
 
 /** What came out of an egg. */
@@ -70,6 +72,13 @@ export class EggService {
     this.rare().map(({ name, effects }) => ({ name, effects })),
   );
 
+  /** How many of the familiars that the player knows have no rare colour yet. */
+  readonly missingRare = computed(
+    () => this.familiars.found().filter((id) => !this.rareIds().includes(id)).length,
+  );
+  /** How many eggs in the nest are sure to hold one. */
+  readonly sureEggs = computed(() => this.nest().filter(({ rare }) => rare).length);
+
   /** How a familiar looks: its own picture, or the rare colour if the player has it and likes it. */
   look(id: FamiliarId): FamiliarId | Picture {
     const isRare = this.rareIds().includes(id) && !this.plainIds().includes(id);
@@ -90,9 +99,11 @@ export class EggService {
     );
   }
 
-  add(place: PlaceId): void {
-    if (this.hasRoom())
-      this.nest.update((nest) => [...nest, { place, secondsLeft: HATCH_SECONDS }]);
+  /** Puts an egg in the nest. The ones from the void lie close together, so they always fit. */
+  add(place: PlaceId, rare = false): void {
+    if (!rare && !this.hasRoom()) return;
+    const egg: Egg = { place, secondsLeft: HATCH_SECONDS, ...(rare ? { rare } : {}) };
+    this.nest.update((nest) => [...nest, egg]);
   }
 
   /** Keeps the eggs warm for a while. Returns how many can hatch now that couldn't before. */
@@ -113,7 +124,8 @@ export class EggService {
     const place = PLACES.find(({ id }) => id === egg.place)!;
     const missing = met.filter((id) => !this.rareIds().includes(id));
     const isRare =
-      missing.length > 0 && (Math.random() < RARE_CHANCE || this.sinceRare() + 1 >= SURE_RARE);
+      missing.length > 0 &&
+      (egg.rare === true || Math.random() < RARE_CHANCE || this.sinceRare() + 1 >= SURE_RARE);
     const familiar = pickFamiliar(isRare ? missing : met, place, Math.random(), Math.random())!;
     this.nest.update((nest) => nest.filter((each) => each !== egg));
     this.hatched.update((hatched) => hatched + 1);
@@ -147,8 +159,10 @@ export class EggService {
     this.nest.set(
       nest
         .filter((egg) => PLACES.some(({ id }) => id === egg?.place))
-        .slice(0, NEST_SIZE)
-        .map(({ place, secondsLeft }) => ({
+        // Only the sure ones can go over what fits.
+        .filter((egg, at) => at < NEST_SIZE || egg.rare === true)
+        .map(({ place, secondsLeft, rare }) => ({
+          ...(rare === true ? { rare } : {}),
           place: place!,
           secondsLeft:
             typeof secondsLeft === 'number' && secondsLeft >= 0

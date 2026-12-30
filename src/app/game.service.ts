@@ -193,13 +193,14 @@ import {
   QUALITIES,
   Qualities,
   Quality,
+  QualityId,
   inSentence,
   pickQuality,
 } from './qualities.data';
 import { convertSave } from './save-conversion';
 import { SaveService } from './save.service';
 import { Doing, OldRequestData, QuestData, QuestService } from './quest.service';
-import { MOONWELL_TRIPS, Ritual, THIRD_EYE_TILES } from './rituals.data';
+import { MOONWELL_TRIPS, RITUALS, Ritual, RitualId, THIRD_EYE_TILES } from './rituals.data';
 import {
   LEVELS_PER_FOUNDATION,
   PLACES_FOR,
@@ -280,7 +281,9 @@ import { shapingSeconds, shapingText } from './shaping.data';
 import { ShapingData, ShapingRun, ShapingService } from './shaping.service';
 import { SpellData, SpellService } from './spell.service';
 import { START_TOTALS, TotalId, Totals, TotalsService, totalOf } from './totals.service';
-import { GIFT_DAYS, VisitData, VisitService } from './visit.service';
+import { VisitData, VisitService, dayNumber } from './visit.service';
+import { DAY_REWARDS, PageSource, REFINING_MINUTES } from './void.data';
+import { VoidData, VoidService } from './void.service';
 
 /** The level that opens the second tier of materials. The list of first things to do ends with it. */
 export const STARTER_LEVEL = TASKS.find(({ id }) => id === 'gather.log2')!.level;
@@ -358,6 +361,7 @@ interface SaveData {
   playTime: PlayTimeData;
   titles: TitleData;
   visits: VisitData;
+  void: VoidData;
   /** From before there were quests. */
   requests?: OldRequestData;
   momentum: MomentumData;
@@ -380,8 +384,10 @@ export interface QueuedTask {
 
 /** What the first visit of a day brings, besides more speed. */
 export interface Visit {
-  /** The gift for a whole week, in words. */
+  /** The gift at the end of a week of rewards, in words. */
   gift: string | null;
+  /** What this day of the week of rewards brings, in words, if it isn't the gift. */
+  reward: string | null;
   /** The title for this many days in a row, the first time that the player gets that far. */
   title: { name: string; rewardText: string } | null;
 }
@@ -555,6 +561,7 @@ export class GameService {
   private readonly guilds = inject(GuildService);
   private readonly titles = inject(TitleService);
   private readonly visits = inject(VisitService);
+  private readonly void = inject(VoidService);
   private readonly momentum = inject(MomentumService);
   private readonly storage = inject(StorageService);
   private readonly challenges = inject(ChallengeService);
@@ -649,7 +656,8 @@ export class GameService {
     () =>
       (this.prestige.hasRule('sideTask') ? 1 : 0) +
       (this.waking.thirdSide() ? 1 : 0) +
-      (this.prestige.maker() === 'surveyor' ? 1 : 0),
+      (this.prestige.maker() === 'surveyor' ? 1 : 0) +
+      this.void.hands(),
   );
   private readonly chosenSideIds = signal<TaskId[]>([]);
   /** The tasks beside the active one. Each waits when it has to. */
@@ -983,7 +991,8 @@ export class GameService {
       this.multipliers().storage *
       (this.perks.has('fullShelves') ? SHELF_SPACE : 1) *
       (this.divinity.has('hearth') ? DEEP_SHELVES : 1) *
-      (this.keepsake.has('pocket') ? POCKET_SPACE : 1),
+      (this.keepsake.has('pocket') ? POCKET_SPACE : 1) *
+      this.void.space(),
   );
   /**
    * The most of each resource that fits. Nothing that the player makes, finds or is given goes over
@@ -1206,6 +1215,7 @@ export class GameService {
       guilds: this.guilds.save(),
       titles: this.titles.save(),
       visits: this.visits.save(),
+      void: this.void.save(),
       momentum: this.momentum.left(),
       spells: this.spells.save(),
       shaping: this.shaping.save(),
@@ -1317,8 +1327,11 @@ export class GameService {
     this.prestige.pickMaker(maker);
     if (telling) this.prestige.pickTelling(telling);
     const keep = this.pickKept(heirloom);
+    const keepSafe = this.pickSafe();
     this.startTelling();
+    const hasPage = this.void.rewrite(dayNumber(Date.now()));
     keep();
+    keepSafe();
     const opened = this.prestige.seals() - sealsBefore;
     const gained = [
       countOf(glyphs, 'glyph'),
@@ -1328,6 +1341,7 @@ export class GameService {
     if (opened > 0) gained.push(opened === 1 ? 'a seal' : `${opened} seals`);
     const gains = `${gained.slice(0, -1).join(', ')} and ${gained.at(-1)}`;
     this.addLog(`You rewrite the myth and gain ${gains}.`);
+    if (hasPage) this.addLog('A page has come loose from one of the almanacs.');
     this.celebrate('rewrite', 'You rewrite the myth', `You gain ${gains}.`, true);
     if (tried && this.challenges.total() > ranksBefore) {
       const title = `${tried.name}: rank ${tried.rank} done`;
@@ -1411,6 +1425,10 @@ export class GameService {
     this.story.load(chapters); // the Waking is to do again, but its chapters are written
     const { shards } = this.amounts();
     this.startTelling();
+    if (this.void.rewrite(dayNumber(Date.now()))) {
+      this.addLog('A page has come loose from one of the almanacs.');
+    }
+    this.void.keepsafe.set(null); // a new book can't hold equipment of that tier yet
     this.keepsake.startBook();
     this.attributes.startBook();
     this.add({ shards });
@@ -1533,6 +1551,13 @@ export class GameService {
     this.celebrate('side', 'Two tasks at once', text, true);
   }
 
+  /** Tells the player about the two pairs of hands from the void. */
+  tellOfHands(): void {
+    const text = 'You can run two more tasks alongside your own now. Tap Side on the Gather tab.';
+    this.addLog(text);
+    this.celebrate('side', 'Two more pairs of hands', text, true);
+  }
+
   /** Tells the player that the burnt stick from the first circle has stayed. */
   private tellOfStick(): void {
     const text = 'You can’t explain why it hasn’t gone. See Keepsake on the Character tab.';
@@ -1641,6 +1666,7 @@ export class GameService {
   /** Sets everything back to how a new game starts, for ever. */
   private clear(): void {
     this.loads.update((loads) => loads + 1);
+    this.void.load(null);
     this.divinity.load(null);
     this.keepsake.load(null);
     this.prestige.load(null); // before the run, because it decides what that starts with
@@ -1788,6 +1814,11 @@ export class GameService {
     this.momentum.add('ritual');
     this.feedback.gained(ritual.text, 'ritual');
     this.addLog(`You perform the ${ritual.name} ritual. ${ritual.text}.`);
+    this.tellOfPairs();
+  }
+
+  /** Tells the player about two rituals that do something more together. */
+  private tellOfPairs(): void {
     for (const { name, text } of this.prestige.findPairs()) {
       this.addLog(`Your two rituals run together: ${name}. ${text} while both are on.`);
       this.celebrate('pair', name, `${text} while both rituals are on.`, true);
@@ -1805,6 +1836,7 @@ export class GameService {
     this.addLog(`A wandering wisp brings you ${text}.`);
     this.momentum.add('wisp');
     this.leaveTrail();
+    this.lookForPage('wisp');
     return text;
   }
 
@@ -1948,6 +1980,7 @@ export class GameService {
     // Only now, so that the player gets what the buttons said.
     this.momentum.add('moment');
     this.note({ kind: 'events' });
+    this.lookForPage('moment');
     if (!other) return { text, gained };
     return { text, gained: [gained, other.gained].filter(Boolean).join(', ') || null };
   }
@@ -2087,6 +2120,7 @@ export class GameService {
     this.totals.count('trips');
     this.note({ kind: 'trip', place: place.id });
     this.momentum.add('trip');
+    this.lookForPage('trip');
     this.followTrail(familiar);
     this.lastTrip.set({ name: familiar.name, finds, extra, note });
     this.addLog([`${familiar.name} brought ${finds}.`, extra].filter(Boolean).join(' '));
@@ -2165,6 +2199,7 @@ export class GameService {
     }
     this.bringHome(haul, levelBefore, dig?.rich ? LEAD_CACHE_HOURS : CACHE_HOURS, false);
     this.momentum.add('dig');
+    this.lookForPage('dig');
     if (dig) this.note({ kind: 'dig', ruin: dig.ruin });
     if (haul.swept) this.note({ kind: 'sweep' });
     if (dig?.rich && this.prestige.path() === 'archaeologist') this.buildFromFinds();
@@ -2294,7 +2329,7 @@ export class GameService {
   }
 
   /** The mana or the materials from a trip. It has nothing in it for candles and footnotes. */
-  private findsOf({ goal }: Pick<Place, 'goal'>, hours: number): Amounts {
+  findsOf({ goal }: Pick<Place, 'goal'>, hours: number): Amounts {
     const seconds = hours * 3_600;
     if (['candles', 'footnotes', 'scouting'].includes(goal.kind)) return {};
     if (goal.kind === 'herbsAndMana') {
@@ -3639,6 +3674,9 @@ export class GameService {
 
   /** How fast a side task goes. Only the first one gets quicker with the perk. */
   private sideSpeed(place: number): number {
+    // The hands from the void take the first places, because they're the fastest.
+    if (place < this.void.hands()) return 1;
+    place -= this.void.hands();
     const extra =
       (this.divinity.has('shadow') ? EXTRA_HANDS : 0) +
       (this.keepsake.has('hand') ? HAND_SPEED : 0);
@@ -3918,6 +3956,7 @@ export class GameService {
     this.prestige.load(data.prestige); // first, because it decides how high levels can go
     this.waking.load(data.waking, this.prestige.sealLevel());
     const feats = this.challenges.total() + this.prestige.makersDone().length;
+    this.void.load(data.void);
     this.divinity.load(data.divinity, feats);
     this.prestige.settleBoosts();
     this.divinity.drawGifts(this.prestige.seals());
@@ -4238,18 +4277,23 @@ export class GameService {
     const days = this.visits.streak();
     const isRecord = days > bestBefore;
     const title = (isRecord && VISIT_TITLES.find(({ goal }) => goal === days)) || null;
-    const gift = days % GIFT_DAYS === 0 ? this.takeWeekGift() : null;
+    // Nobody needs a reward for opening a new game.
+    const today = this.visits.days() > 1 ? DAY_REWARDS[this.visits.dayOfWeek() - 1] : null;
+    const gift = today?.gives === 'gift' ? this.takeWeekGift() : null;
+    const reward = today && !gift ? this.takeDayReward(today.gives) : null;
     if (days > 1) this.addLog(`Day ${days} in a row: ${this.visitBonusText()}.`);
-    if (gift) this.addLog(`A gift for ${days} days in a row: ${gift}.`);
-    return { gift, title };
+    if (gift) this.addLog(`A gift for coming back seven times: ${gift}.`);
+    if (reward) this.addLog(`For coming back today: ${reward}.`);
+    return { gift, reward, title };
   }
 
   /** Shows a new day to someone who was playing already when it began. */
-  private celebrateVisit({ gift }: Visit): void {
+  private celebrateVisit({ gift, reward }: Visit): void {
     const days = this.visits.streak();
-    if (days === 1) return; // nothing to celebrate yet
-    const text = gift ? `Your gift: ${gift}.` : `${this.visitBonusText()}.`;
-    this.celebrate('visit', `Day ${days} in a row`, text, !!gift);
+    if (days === 1 && !gift && !reward) return; // nothing to celebrate yet
+    const bonus = days > 1 ? `${this.visitBonusText()}. ` : '';
+    const text = gift ? `Your gift: ${gift}.` : `${bonus}Today’s reward: ${reward}.`;
+    this.celebrate('visit', days === 1 ? 'A new day' : `Day ${days} in a row`, text, !!gift);
   }
 
   private visitBonusText(): string {
@@ -4264,15 +4308,160 @@ export class GameService {
       shards: GIFT_POTS * potShards(newest),
     };
     const text = describeAmounts(goods) + this.roomNote(goods);
-    const kept = this.receive(goods);
-    // The away dialog names the gift, so it shouldn't count it again as something the player made.
-    if (this.departure) {
-      const amounts = { ...this.departure.amounts };
-      for (const { id, amount } of listAmounts(kept)) amounts[id] += amount;
-      this.departure.amounts = amounts;
-    }
+    this.receiveGift(goods);
+    this.void.addPages(1);
     for (let count = 0; count < GIFT_LEADS; count++) this.archaeology.bringLead();
-    return `${text} and ${GIFT_LEADS} leads`;
+    const page = this.void.isOpen() ? ' and a loose page for the void' : '';
+    return `${text}${page ? ',' : ' and'} ${GIFT_LEADS} leads${page}`;
+  }
+
+  /** The away dialog names a gift, so it shouldn't count it again as something the player made. */
+  private receiveGift(goods: Amounts): void {
+    const kept = this.receive(goods);
+    if (!this.departure) return;
+    const amounts = { ...this.departure.amounts };
+    for (const { id, amount } of listAmounts(kept)) amounts[id] += amount;
+    this.departure.amounts = amounts;
+  }
+
+  /** Gives the player what a day of the week brings, and describes it. */
+  private takeDayReward(gives: (typeof DAY_REWARDS)[number]['gives']): string | null {
+    if (gives === 'gift') return null;
+    if (gives !== 'refining' && gives.kind === 'xp') {
+      return this.teachLowest(gives.skills, gives.minutes * 60);
+    }
+    const minutes = gives === 'refining' ? REFINING_MINUTES : gives.minutes;
+    const skills: SkillId[] =
+      gives === 'refining'
+        ? ['refining']
+        : gives.in === 'processing'
+          ? ['processing']
+          : ['foraging', 'woodcutting', 'mining'];
+    const goods: Amounts = {};
+    for (const skill of skills) {
+      const { made } = this.workFor(skill, (minutes * 60) / skills.length);
+      for (const { id, amount } of listAmounts(made)) goods[id] = (goods[id] ?? 0) + amount;
+    }
+    const text = `+${describeAmounts(goods)}${this.roomNote(goods)}`;
+    this.receiveGift(goods);
+    return text;
+  }
+
+  /** What some work is worth without doing it: the goods and the XP, but no costs. */
+  workFor(skill: SkillId | null, seconds: number): { made: Amounts; xp: number; skill: SkillId } {
+    const known = this.tasks.filter((task) => this.isUnlocked(task));
+    const best = (tasks: Task[]) => tasks.reduce((a, b) => (b.level > a.level ? b : a));
+    const task = skill
+      ? best(known.filter((each) => each.skill === skill))
+      : (this.activeTask() ?? this.lastTask() ?? best(known.filter(({ cost }) => !cost)));
+    const loops = Math.max(1, (seconds / this.loopSeconds(task)) * this.successChance(task));
+    const made: Amounts = { [task.produces]: Math.ceil(loops * this.taskYield(task)) };
+    const rares = Math.floor(loops * this.rareChance(task) * this.rareAmount());
+    if (task.rare && rares > 0) made[task.rare.id] = rares;
+    return { made, xp: Math.ceil(loops * this.taskXp(task)), skill: task.skill };
+  }
+
+  /** Gives some time's worth of XP to each of the skills with the lowest levels. Says how much. */
+  teachLowest(count: number, seconds: number): string {
+    const levels = this.levels();
+    const lowest = [...this.skills]
+      .sort((a, b) => levels[a.id].level - levels[b.id].level)
+      .slice(0, count);
+    return lowest
+      .map(({ id, name }) => {
+        const { xp } = this.workFor(id, seconds);
+        this.addXp(id, xp);
+        return `+${formatAmount(xp)} ${name} XP`;
+      })
+      .join(', ');
+  }
+
+  /** The skill with the lowest level, or the first of them. */
+  lowestSkill(): SkillId {
+    return this.skills.find(({ id }) => this.levels()[id].level === this.lowestLevel())!.id;
+  }
+
+  /** Raises a skill to a level, if it isn't there yet. */
+  raiseTo(skill: SkillId, level: number): void {
+    const missing = xpForLevel(level) - this.xp()[skill];
+    if (missing > 0) this.addXp(skill, missing);
+  }
+
+  /** Takes in as much of a gift as fits, and leaves the rest at the step. Returns what fitted. */
+  receiveOrMoor(goods: Amounts): Amounts {
+    const kept = this.receive(this.fitting(goods));
+    const rest: Amounts = {};
+    for (const { id, amount } of listAmounts(goods)) rest[id] = amount - (kept[id] ?? 0);
+    this.void.moor(rest);
+    return kept;
+  }
+
+  /** Carries in what's moored at the step, as far as there's room now. */
+  private unload(): void {
+    if (!this.void.hasMoored()) return;
+    const goods = this.fitting(this.void.moored());
+    if (listAmounts(goods).every(({ amount }) => amount < 1)) return;
+    this.receive(goods);
+    this.void.unmoor(goods);
+  }
+
+  /** Lets a loose page turn up by chance, and tells the player. */
+  private lookForPage(source: PageSource): void {
+    if (!this.void.findPage(source, this.attributes.luckShare())) return;
+    this.addLog('A loose page from one of the almanacs turns up. It’s good for one more call.');
+    this.celebrate('page', 'A loose page', 'It’s good for one more call to the void.', true);
+  }
+
+  /** Lets a ritual burn for a while without a candle. */
+  burnFor(id: RitualId, seconds: number): void {
+    this.prestige.burnFor(id, seconds);
+    if (id === 'thirdEye') this.archaeology.showFinds(THIRD_EYE_TILES);
+    this.tellOfPairs();
+  }
+
+  /** Lights every ritual at once. The flame from the void keeps them burning. */
+  lightAll(): void {
+    for (const { id } of RITUALS) this.burnFor(id, 3_600);
+  }
+
+  /** Gives the player wonders that they haven't dug up. Says which. */
+  bringWonders(count: number): string {
+    const ruins = this.archaeology.missingWonders().slice(0, count);
+    for (const ruin of ruins) {
+      const { wonder } = ruin;
+      this.archaeology.bringWonder(ruin);
+      this.addLog(`A wonder! ${wonder.name}: ${wonder.rewardText}, permanently.`);
+    }
+    return ruins.map(({ wonder }) => `${wonder.name} (${wonder.rewardText})`).join(' and ');
+  }
+
+  /** Makes an item better than it turned out. Says what it is now. */
+  improveQuality(item: Item, toLegendary = false): string {
+    const now = this.qualities()[item.id];
+    const next: QualityId = toLegendary || now === 'superb' ? 'legendary' : now ? 'superb' : 'fine';
+    this.qualities.update((all) => ({ ...all, [item.id]: next }));
+    if (next === 'legendary') this.book.addLegend(item.line);
+    return `${this.itemName(item)} is ${QUALITIES[next].text} now`;
+  }
+
+  /** Remembers the item that stays with the player for good. Returns a function that gives it back. */
+  private pickSafe(): () => void {
+    const item = this.items.find(({ id }) => id === this.void.keepsafe());
+    if (!item || !this.isCrafted(item)) return () => {};
+    const improvements = this.improvements()[item.id];
+    const enchanted = this.enchanted()[item.id];
+    const written = this.written()[item.id];
+    return () => {
+      if (!this.isCrafted(item)) this.crafted.update((ids) => [...ids, item.id]);
+      this.qualities.update((all) => ({ ...all, [item.id]: 'legendary' }));
+      if (!this.isEquipped(item) && this.hasRoomFor(item)) this.putOn(item);
+      this.improvements.update((all) => ({
+        ...all,
+        [item.id]: Math.min(improvements, this.maxImprovements()),
+      }));
+      if (enchanted) this.enchanted.update((all) => ({ ...all, [item.id]: enchanted }));
+      if (written) this.written.update((all) => ({ ...all, [item.id]: written }));
+    };
   }
 
   /**
@@ -4402,6 +4591,12 @@ export class GameService {
       this.celebrate('chapter', title, text, true);
     }
     this.tellInterludes();
+    if (this.void.pass(dayNumber(now))) {
+      const text = 'See The void on the Magic tab.';
+      this.addLog('It’s very dark outside your door tonight.');
+      this.celebrate('void', 'Something is out there', text, true);
+    }
+    this.unload();
     this.findStrays();
     if (this.crafting.level() > this.craftingSeen) {
       this.craftingSeen = this.crafting.level();

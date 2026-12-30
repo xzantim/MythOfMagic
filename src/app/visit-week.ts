@@ -1,9 +1,11 @@
 import { PercentPipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { PictureComponent } from './picture';
-import { GIFT_DAYS, MOST_VISIT_BONUS, VisitService } from './visit.service';
+import { MOST_VISIT_BONUS, VisitService } from './visit.service';
+import { DAY_REWARDS } from './void.data';
+import { VoidService } from './void.service';
 
-/** The days in a row that the player has come back: a lamp for each day of the week, and the bonus. */
+/** The days in a row that the player has come back: what each day of the week brings, and the bonus. */
 @Component({
   imports: [PercentPipe, PictureComponent],
   selector: 'app-visit-week',
@@ -25,7 +27,7 @@ import { GIFT_DAYS, MOST_VISIT_BONUS, VisitService } from './visit.service';
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 0.25rem;
-      max-width: 24rem;
+      max-width: 36rem;
       margin: 0;
       padding: 0;
       list-style: none;
@@ -39,7 +41,12 @@ import { GIFT_DAYS, MOST_VISIT_BONUS, VisitService } from './visit.service';
       border-radius: 8px;
       background: var(--well);
       color: var(--muted);
-      font-size: 0.8125rem;
+      font-size: 0.75rem;
+    }
+    @media (max-width: 30rem) {
+      ol {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
     li app-picture {
       width: 1.75rem;
@@ -60,10 +67,10 @@ import { GIFT_DAYS, MOST_VISIT_BONUS, VisitService } from './visit.service';
   template: `
     <strong>{{ streak() === 1 ? 'Day 1' : 'Day ' + streak() + ' in a row' }}</strong>
     <ol [attr.aria-label]="visits.dayOfWeek() + ' of 7 days until the next gift'">
-      @for (day of days; track day) {
-        <li [class.lit]="day <= visits.dayOfWeek()">
-          <app-picture [of]="day === days.length ? 'storage' : 'candles'" />
-          {{ firstDay() + day }}
+      @for (day of days; track $index) {
+        <li [class.lit]="$index < visits.dayOfWeek()">
+          <app-picture [of]="day.picture" />
+          {{ day.name }}
         </li>
       }
     </ol>
@@ -78,8 +85,9 @@ import { GIFT_DAYS, MOST_VISIT_BONUS, VisitService } from './visit.service';
       }
     </p>
     <p class="hint">
-      There’s a gift of rare things every {{ days.length }} days. If you miss a day, you start again
-      from day 1.
+      Each day brings a reward, and the seventh brings a gift of rare things{{
+        tide.isOpen() ? ' and a page for the void' : ''
+      }}. If you miss a day, only the extra task speed starts again.
     </p>
   `,
 })
@@ -87,7 +95,6 @@ export class VisitWeek {
   protected readonly visits = inject(VisitService);
   protected readonly streak = this.visits.streak;
   protected readonly most = MOST_VISIT_BONUS;
-  protected readonly days = Array.from({ length: GIFT_DAYS }, (_, index) => index + 1);
-  /** The number of the day before this week began. */
-  protected readonly firstDay = computed(() => this.streak() - this.visits.dayOfWeek());
+  protected readonly days = DAY_REWARDS;
+  protected readonly tide = inject(VoidService);
 }

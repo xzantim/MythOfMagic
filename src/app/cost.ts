@@ -4,6 +4,7 @@ import { Amounts, listAmounts, nameFor } from './game.data';
 import { GameService } from './game.service';
 import { TimePipe } from './time.pipe';
 import { PictureComponent } from './picture';
+import { Stock } from './stock';
 
 /** Longer lists than this are cut short. */
 const LINES_SHOWN = 5;
@@ -11,11 +12,12 @@ const LINES_SHOWN = 5;
 const LONGEST_WAIT = 10 * 24 * 3_600;
 
 /**
- * Shows a cost under a label, one resource per line. A resource that the player is short of is marked, and shows
- * how much they have: 3 / 20 Oak planks. It also says so when the price doesn't fit in their store. A long list keeps only the first few and what is short.
+ * Shows a cost under a label, one resource per line, with how much the player has and how much fits:
+ * 20 Oak planks (3/500). A resource that they are short of is marked. It also says so when the price
+ * doesn't fit in their store. A long list keeps only the first few and what is short.
  */
 @Component({
-  imports: [AmountPipe, PictureComponent, TimePipe],
+  imports: [AmountPipe, PictureComponent, Stock, TimePipe],
   selector: 'app-cost',
   styles: `
     :host {
@@ -50,7 +52,12 @@ const LONGEST_WAIT = 10 * 24 * 3_600;
     .wait {
       color: var(--muted);
     }
-    .short {
+    /* A full store is no problem here, so only a shortage is marked. */
+    .line app-stock {
+      color: var(--muted);
+    }
+    .short,
+    .short app-stock {
       color: var(--warning);
     }
     /* Along the bottom edge: how close the player is to paying. */
@@ -70,10 +77,10 @@ const LONGEST_WAIT = 10 * 24 * 3_600;
       <span class="line" [class.short]="have < line.amount">
         <app-picture [of]="line.id" />
         <span>
-          {{ have < line.amount ? (have | amount) + ' / ' : '' }}{{ line.amount | amount: 'round' }}
-          {{ nameFor(line.name, line.amount) }}
+          {{ line.amount | amount: 'round' }} {{ nameFor(line.name, line.amount) }}
+          <app-stock [of]="line.id" />
           @if (have < line.amount && line.amount > game.caps()[line.id]) {
-            <small>Needs a bigger store (holds {{ game.caps()[line.id] | amount }})</small>
+            <small>Needs a bigger store</small>
           }
         </span>
       </span>

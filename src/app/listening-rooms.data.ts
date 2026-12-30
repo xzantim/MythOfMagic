@@ -389,7 +389,7 @@ export const ROOM_PLACES: Record<string, PlaceText> = {
       {
         id: 'wall',
         name: 'By the warm wall',
-        text: 'The stones are still warm long after sunset. You find out how long by staying there until they’ve gone cold, and it’s nearly midnight by then.',
+        text: 'The stones are still warm long after sunset. You stay there until they’ve gone cold, and by then it’s nearly midnight.',
       },
       {
         id: 'dial',

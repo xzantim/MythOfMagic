@@ -695,7 +695,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'You found it, and it still works! He was so happy that he cried. These old shards were lying next to it, and I believe you collect them.',
   },
   clock8: {
-    ask: 'Every night at two o’clock I hear a coach and horses go past, and there’s no road behind my shop. I think it’s a ghost. If you made a great deal of mana, I might be able to see it. Catch some wisps for me, so I’m not alone in the dark. And do a couple of digs, in case there’s an old road under the ground.',
+    ask: 'Every night at two o’clock I hear a coach and horses go past behind my shop, and there’s no road there. I think it’s a ghost. If you made a great deal of mana, I might be able to see it. Catch some wisps for me, so I’m not alone in the dark. And do a couple of digs, in case there’s an old road under the ground.',
     thanks:
       'There is an old road, and I saw the coach! It’s a ghost coach, and it still stops at all the old inns. I’ve written down where they were, so you can dig there.',
   },
@@ -1037,7 +1037,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
   post5: {
     ask: 'There’s a drawer in the post office with letters that nobody could deliver, and I’d like to try again. I need some cloth to clean them. Please catch a couple of wisps, so I can read the old ink. And would you do some research, and find out where these people lived?',
     thanks:
-      'We’ve delivered all but one of them, and some of those people had been waiting for years. That one’s for a house that isn’t there any more. I’ve marked the place on your map.',
+      'We’ve delivered all but one of them, and some of those people had been waiting for years. The last one’s for a house that isn’t there any more. I’ve marked the place on your map.',
   },
   post6: {
     ask: 'People ask me how I get round the whole valley in one morning. I never do one thing at a time, that’s all. I’ll teach you, but you’ve got to do a bit of everything: saw some planks, refine some plants, and go out picking.',

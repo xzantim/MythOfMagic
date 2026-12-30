@@ -607,7 +607,7 @@ const utopian = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
       painting: tables,
     },
     {
-      text: 'When you sit down again, the old maker is looking at your hands, which are black with soot. “There was a stick on the floor,” they say slowly. “When I woke up from that dream. I drew the first circle with it, and I never knew where it had come from.” They start to laugh. “So it was you. I thought that nobody would ever come, and somebody had already been.” They tell you they left it on the floor when they’d finished, in case anybody else needed it. So that’s the one that lay buried under your trench. But yours came out of your own firewood basket, so you go down to the tree again and break off one more twig.',
+      text: 'When you sit down again, the old maker is looking at your hands, which are black with soot. “There was a stick on the floor,” they say slowly. “When I woke up from that dream. I drew the first circle with it, and I never knew where it had come from.” They start to laugh. “So it was you. I thought that nobody would ever come, and somebody had already been.” They tell you they left it on the floor when they’d finished, in case anybody else needed it. That’s the stick that was buried under your trench. But the one you drew your own first circle with came out of your firewood basket. So you go down to the tree again, and break off one more twig.',
       painting: tables,
     },
     {

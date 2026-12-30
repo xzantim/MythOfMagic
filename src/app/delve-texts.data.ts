@@ -124,7 +124,7 @@ export const STAIR_NOTES: StairNote[] = [
 export const LAST_PAGE_FLOOR = 100;
 export const LAST_PAGE = {
   lines: [
-    '“I don’t think time gets down this far. I’ve worn out four pairs of boots, and my hair hasn’t grown at all. But now somebody’s coming. I’ve heard you on the stairs, a floor at a time. You stop to rest, and then you carry on. I never stopped. I always did one more floor instead, and it didn’t get me here any sooner.”',
+    '“I don’t think time passes down here. I’ve worn out four pairs of boots, and my hair hasn’t grown at all. But now somebody’s coming. I’ve heard you on the stairs, a floor at a time. You stop to rest, and then you carry on. I never stopped. I always did one more floor instead, and it didn’t get me here any sooner.”',
     '“So I went up again, and this time I opened the door. They were all asleep, the whole valley. Somebody had put a blanket over my mother, and it was covered in earth as fine as flour. I brushed it off and tucked her in again. I was too late to do anything else.”',
     '“I came back for my coat, and to finish this page. I don’t want anybody else to stand down here and wonder, like I did. This is as far as I’ve got:”',
   ],

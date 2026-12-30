@@ -41,5 +41,5 @@ export const ENDLESS_TITLES: Record<Person['id'], string[]> = {
   cistern: ['A very long form', 'A leak', 'The annual report', 'Staff outing'],
   stars: ['My homework', 'The tallest tree', 'My club', 'Rain at the weekend'],
   post: ['A letter with no address', 'New boots', 'Letters for the dance', 'The dog at number six'],
-  books: ['Silence week', 'A borrowed ladder', 'Someone’s drawn in it', 'The reading group'],
+  books: ['A lost voice', 'A borrowed ladder', 'Someone’s drawn in it', 'The reading group'],
 };

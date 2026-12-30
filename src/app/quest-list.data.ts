@@ -877,7 +877,7 @@ export const PEOPLE: Person[] = [
   },
   {
     id: 'books',
-    name: 'Brother Corwin',
+    name: 'Lowen Tregear',
     about: 'who looks after the library',
     picture: 'researchCost',
     quests: [

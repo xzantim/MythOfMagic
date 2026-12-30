@@ -118,7 +118,7 @@ export const STAGE_TEXTS: StageText[] = [
   },
   {
     ask: 'A bench, for anybody who comes too early.',
-    done: 'You sit down on it to see if it holds, and close your eyes for a minute. When you open them again, there’s a blanket round your shoulders, and nobody’s on the wall.',
+    done: 'You sit down on it to see if it holds, and close your eyes for a minute. When you open them again, there’s a blanket round your shoulders, and there’s nobody on the wall.',
   },
   {
     ask: 'Nine pegs beside the door, for nine lanterns. One for each valley. They always came.',

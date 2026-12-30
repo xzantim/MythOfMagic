@@ -294,7 +294,7 @@ export const PLACES: Place[] = [
     likedBy: ['moth', 'toad'],
     notes: [
       'So it’s real. There’s snow on both sides, and a well in the middle with the moon in it. I looked up to compare, and there wasn’t a moon in the sky.',
-      'I counted three hundred kinds of herbs round the well before it got dark. Some of them glow, so I went on counting.',
+      'I counted three hundred kinds of herbs round the well before it got dark. Some of them glow, so I could go on counting after that.',
       'Moonbells grow here with sunflowers all round them. In between there’s a flower that opens a new bell every hour. You could try that in your garden.',
       'Somebody has cut four runes into the edge of the well: plant, metal, plant, plant. When I read them out, all your potions at home lasted longer.',
       'Each herb has a flat stone next to it with the name of a valley on it. I know the names of our nine, and none of them is here.',

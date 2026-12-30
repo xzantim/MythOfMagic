@@ -1,6 +1,6 @@
 {
   "name": "myth-of-magic",
-  "version": "0.97.3",
+  "version": "0.98.0",
   "license": "MIT",
   "scripts": {
     "ng": "ng",

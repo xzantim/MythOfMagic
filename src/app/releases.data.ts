@@ -19,6 +19,20 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-30',
+    about: 'This version has something new on the Magic tab. It’s very dark out there.',
+    changes: [
+      'After the first chapter, you can call to the void. You need a loose page from an almanac for it, and each time a paper boat comes in with something on board.',
+      'You can keep what it brings, or push it back out and hope for something better. It may not come back at all.',
+      'There are six colours of boat. The rarest comes once in 1,000 calls, and the game shows you all the chances.',
+      'You get a new page every day, and one for a rewrite, once a day. Now and then one turns up while you’re doing something else.',
+      'Every day you come back brings a reward now, and the seventh brings a gift. If you miss a day, only the extra task speed starts again.',
+      'There’s a place for code words in Settings.',
+      'The whole game has been read and tested again. A few lines are clearer, two deeds no longer have the same name, and enormous numbers are easier to read.',
+    ],
+  },
+  {
+    version: '0.97.3',
+    date: '2026-12-30',
     about: 'The whole game has been played from beginning to end to look for mistakes.',
     changes: [
       'A quest that you’ve already done part of keeps that progress, even if you rewrite and can’t work on it for a while.',

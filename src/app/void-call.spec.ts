@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameService } from './game.service';
+import { fixChance } from './test-chance';
 import { MORNING } from './test-time';
 import { TotalsService } from './totals.service';
 import { VoidCall } from './void-call';
@@ -15,13 +16,17 @@ describe('VoidCall', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.useFakeTimers({ now: MORNING });
+    fixChance();
     TestBed.inject(GameService);
     tide = TestBed.inject(VoidService);
     TestBed.inject(TotalsService).count('gathered', 100);
     vi.advanceTimersByTime(200);
   });
 
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   function show(): void {
     screen = TestBed.createComponent(VoidCall);

@@ -8,7 +8,7 @@ import { OLD_FIRST_STEPS, TUTORIAL } from './tutorial.data';
 
 export type MagicArea = 'actions' | 'upgrades' | 'potions' | 'spells' | 'shaping';
 export type CraftingArea = 'processing' | 'alchemy' | 'carve' | 'equipment';
-export type ProcessingArea = 'process' | 'refine';
+export type ProcessingArea = 'process' | 'refine' | 'tools';
 export type AlchemyArea = 'brew' | 'concentrate';
 /** What the player can do with equipment on the Crafting tab. */
 export type BenchArea = 'make' | 'improve' | 'enchant' | 'write';
@@ -40,7 +40,7 @@ export type Batch = '1' | '10' | 'max';
 /** How many upgrades one tap buys. 'double' buys up to the next empowerment. */
 export type BuyAmount = '1' | '10' | 'double' | 'max';
 export type LevelAmount = '1' | 'max';
-export type TapMode = 'start' | 'side';
+export type TapMode = 'start' | 'side' | 'tool';
 export type Loudness = 'off' | 'quiet' | 'medium' | 'loud';
 /** 'new' means that the game hasn't asked yet. */
 export type SoundChoice = 'new' | Loudness;
@@ -112,7 +112,11 @@ export class ViewState {
     'carve',
     'equipment',
   ]);
-  readonly processingArea = this.remember<ProcessingArea>('processingArea', ['process', 'refine']);
+  readonly processingArea = this.remember<ProcessingArea>('processingArea', [
+    'process',
+    'refine',
+    'tools',
+  ]);
   readonly alchemyArea = this.remember<AlchemyArea>('alchemyArea', ['brew', 'concentrate']);
   readonly benchArea = this.remember<BenchArea>('benchArea', [
     'make',
@@ -178,7 +182,7 @@ export class ViewState {
   ]);
   /** The slot that the player wants to make something for, so that the list scrolls there. */
   readonly makeFor = signal<Item['slot'] | null>(null);
-  /** Whether the next tap on a task starts it now or makes it the side task. Not remembered. */
+  /** Whether the next tap on a task starts it, makes it a side task or gives it to a tool. Not remembered. */
   readonly tapMode = signal<TapMode>('start');
   /** What a task gets when the player adds it to the queue. They can change it there. */
   readonly queueLoops = this.remember<QueueLoops>('queueLoops', ['100', '10', '1000', 'full']);

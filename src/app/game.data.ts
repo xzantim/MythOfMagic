@@ -82,6 +82,7 @@ export type ResearchId =
   | 'treasureSense'
   | 'greenThumb'
   | 'forestry'
+  | 'lightHands'
   | 'geology'
   | 'baskets'
   | 'distillation'
@@ -144,7 +145,8 @@ export type BonusId =
   | 'itemDiscount'
   | 'researchDiscount'
   | 'storage'
-  | 'attributes'; // the points that one item gives, for the Long Stair
+  | 'attributes' // the points that one item gives, for the Long Stair
+  | 'toolUpkeep'; // taken off the mana that animated tools need
 
 /**
  * What a drawback can take from. These work as one total that a share can be taken off. Discounts
@@ -618,6 +620,7 @@ export const BONUS_NAMES: Record<BonusId, string> = {
   researchDiscount: 'discount on research',
   storage: 'storage space',
   attributes: 'attribute points from this item',
+  toolUpkeep: 'discount on mana for your tools',
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -1255,6 +1258,17 @@ export const RESEARCH: Research[] = [
       mana: manaPrice(1_200, 6, tier),
       [processedId(PLANTS, tier)]: 4 + 2 * tier,
       [processedId(METALS, tier)]: 2 + tier,
+    })),
+  },
+  {
+    id: 'lightHands',
+    name: 'Light hands',
+    text: 'You learn to hold a tool as if it might wake up.',
+    bonus: { id: 'toolUpkeep', amount: 0.015 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(1_500, 6, tier),
+      [essenceId(WOOD, tier)]: 3 + 2 * tier,
+      [processedId(METALS, tier)]: 3 + tier,
     })),
   },
 ];

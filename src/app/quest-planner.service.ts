@@ -228,7 +228,8 @@ export class QuestPlanner {
       }
       case 'research':
         return (
-          this.game.research.reduce((sum, each) => sum + this.ranksInReach(each), 0) >= need.count
+          this.game.openResearch().reduce((sum, each) => sum + this.ranksInReach(each), 0) >=
+          need.count
         );
       case 'dig':
         return !need.ruin || this.archaeology.ruins().some(({ id }) => id === need.ruin);

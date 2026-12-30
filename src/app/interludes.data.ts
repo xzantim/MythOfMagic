@@ -9,7 +9,9 @@ export type InterludeId =
   | 'market'
   | 'north'
   | 'moonwell'
-  | 'watch';
+  | 'watch'
+  | 'tools'
+  | 'hook';
 
 /**
  * A short scene between two chapters of the story. Unlike a chapter it has no number and nothing
@@ -24,6 +26,10 @@ export interface Interlude {
   before: number;
   /** The levels that all skills need together. */
   level: number;
+  /** Whether it also waits for something that only GameService can see. */
+  asks?: true;
+  /** The chapter that it comes after for somebody who is past it, if that isn't `after`. */
+  place?: number;
   /** What the player can do from then on, for the message about it. */
   opens?: string;
 }
@@ -34,6 +40,9 @@ export interface Interlude {
  * After that there is one before each circle from the third to the ninth. All of those but Moonwell
  * Pass are about what is in the north, which nobody there has a name for. Keep `level` below 7 times
  * what the circle needs, or one could come too late. The words are in interlude-texts.data.ts.
+ *
+ * The two at the end are about the animated tools, and wait for other things: see tellInterludes() in
+ * game.service.ts.
  */
 export const INTERLUDES: Interlude[] = [
   {
@@ -61,4 +70,15 @@ export const INTERLUDES: Interlude[] = [
   { id: 'north', title: 'Ten past three', after: 21, before: 24, level: 900 },
   { id: 'moonwell', title: 'Moonwell Pass', after: 24, before: 27, level: 1_000 },
   { id: 'watch', title: 'The north window', after: 28, before: 31, level: 1_120 },
+  {
+    id: 'tools',
+    title: 'A spare pair of hands',
+    after: 1,
+    before: 9,
+    place: 4,
+    level: 0,
+    asks: true,
+    opens: 'You can wake a tool now, under Processing on the Crafting tab.',
+  },
+  { id: 'hook', title: 'The hook by the window', after: 28, before: 31, level: 0, asks: true },
 ];

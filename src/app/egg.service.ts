@@ -9,12 +9,10 @@ import {
   SURE_RARE,
   pickFamiliar,
 } from './eggs.data';
-import { FAMILIAR_DRAWINGS } from './familiar-pictures.data';
 import { FAMILIARS, FamiliarId } from './familiars.data';
 import { FamiliarService } from './familiar.service';
 import { Effects } from './paths.data';
-import type { Drawing } from './picture';
-import { finishOf } from './pictures.data';
+import type { Picture } from './pictures.data';
 import { PLACES, PlaceId } from './wayfaring.data';
 
 export interface Egg {
@@ -73,13 +71,13 @@ export class EggService {
   );
 
   /** How a familiar looks: its own picture, or the rare colour if the player has it and likes it. */
-  look(id: FamiliarId): FamiliarId | Drawing {
+  look(id: FamiliarId): FamiliarId | Picture {
     const isRare = this.rareIds().includes(id) && !this.plainIds().includes(id);
     return isRare ? this.drawingOf(RARE_COLOUR_OF.get(id)!) : id;
   }
 
-  drawingOf({ familiar, tint }: RareColour): Drawing {
-    return { tint, parts: FAMILIAR_DRAWINGS[familiar], finish: finishOf(familiar) };
+  drawingOf({ familiar, tint }: RareColour): Picture {
+    return { shape: familiar, tint };
   }
 
   isShown(id: FamiliarId): boolean {

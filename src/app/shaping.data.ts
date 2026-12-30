@@ -13,7 +13,7 @@ export interface Shaping {
   /** The colour of the light in the chart. */
   light: string;
   changes: { effect: keyof Effects } | { extra: ShapingExtra };
-  /** Speed and XP help with everything, so they get half as much. */
+  /** Speed and XP help with everything, so they get half as much. So does the mana for the tools. */
   isStrong?: boolean;
   /** The number goes down instead of up. */
   isCost?: boolean;
@@ -32,7 +32,8 @@ export type ShapingId =
   | 'ink'
   | 'road'
   | 'wick'
-  | 'back';
+  | 'back'
+  | 'helper';
 
 export const SHAPINGS: Shaping[] = [
   {
@@ -130,6 +131,15 @@ export const SHAPINGS: Shaping[] = [
     changes: { extra: 'attributes' },
     isStrong: true,
   },
+  {
+    id: 'helper',
+    name: 'The Willing Hand',
+    text: 'mana for your tools',
+    light: '#a9b9ff',
+    changes: { effect: 'toolUpkeep' },
+    isStrong: true,
+    isCost: true,
+  },
 ];
 
 /** The chart has this many sections, each with a constellation. */
@@ -152,8 +162,8 @@ export const MOST_ROUNDS = 200;
 /** How strong a shaping is after some rounds: 0.12 means 12%. Something else can make it stronger. */
 export function shapingPower({ isStrong, isCost }: Shaping, rounds: number, more = 1): number {
   const full = Math.min(rounds, FULL_ROUNDS);
-  const power = (full * ROUND_STEP + (rounds - full) * LATER_STEP) * more;
-  if (isCost) return softCappedDiscount(power, FULL_ROUNDS * ROUND_STEP);
+  const sum = (full * ROUND_STEP + (rounds - full) * LATER_STEP) * more;
+  const power = isCost ? softCappedDiscount(sum, FULL_ROUNDS * ROUND_STEP) : sum;
   return isStrong ? power * STRONG_SHARE : power;
 }
 

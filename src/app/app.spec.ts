@@ -237,6 +237,7 @@ describe('App', () => {
       materials: [],
       visit: null,
       hadSideTask: false,
+      tools: [],
       task: null,
     });
     await fixture.whenStable();

@@ -216,7 +216,7 @@ export const ROOMS: Room[] = [
       stage('Props', chop(5), give('wood', 'made', 5)),
       stage('Broth on the doorstep', give('plants', 'potion', 5), find('bowl', 'barrow')),
       stage('Earth from nowhere', dig(2), decode()),
-      stage('The folded edge', listen(), dig(1)),
+      stage('The straight edge', listen(), dig(1)),
       stage('A lamp for the deep end', give('wood', 'potion', 5), give('plants', 'rune', 5)),
       stage('The underside of the floor', clear(8), place('trowel')),
       stage('Pillars', mine(5), refine('metals', 5)),

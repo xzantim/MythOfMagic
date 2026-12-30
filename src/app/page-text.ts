@@ -4,7 +4,8 @@ import { SEAT_IDS, SeatId } from './divinity.data';
 import { DelveService } from './delve.service';
 import { DivinityService } from './divinity.service';
 import { GOD_TEXTS } from './god-texts.data';
-import { INTERLUDE_TEXTS } from './interlude-texts.data';
+import { INTERLUDE_TEXTS, PLANE_WITH_BROOM } from './interlude-texts.data';
+import { InterludeService } from './interlude.service';
 import type { InterludeId } from './interludes.data';
 import { tellKeepsake, withLegend } from './keepsake-story.data';
 import { KeepsakeService } from './keepsake.service';
@@ -13,6 +14,7 @@ import { ListeningService } from './listening.service';
 import { QuestChainService } from './quest-chain.service';
 import { SideStoryId, withSideStories } from './side-stories.data';
 import { CHAPTERS } from './story.data';
+import { TotalsService } from './totals.service';
 import { WakingService } from './waking.service';
 
 /** The words of a chapter, of a scene between two, or of a page by one of the gods. The Story tab loads this component inside @defer. */
@@ -52,19 +54,29 @@ export class PageText {
   private readonly chains = inject(QuestChainService);
   private readonly delve = inject(DelveService);
   private readonly divinity = inject(DivinityService);
+  private readonly interludes = inject(InterludeService);
   private readonly keepsake = inject(KeepsakeService);
   private readonly temple = inject(ListeningService);
   private readonly waking = inject(WakingService);
+  private readonly totals = inject(TotalsService).totals;
+  /** The totals change ten times a second, but this changes once. */
+  private readonly hasUsedTools = computed(() => this.totals().animated > 0);
   /** The side stories that the player has finished in any telling. */
   private readonly sideStories = computed<SideStoryId[]>(() => [
     ...this.chains.finished().map(({ id }) => id),
     ...(this.delve.ending() ? ['stair'] : []),
+    ...(this.hasUsedTools() ? ['tools'] : []),
   ]);
   protected readonly text = computed(() => {
     const seat = this.seat();
     if (seat) return GOD_TEXTS[seat].page.map((paragraph) => this.divinity.tell(paragraph));
 
     const interlude = this.interlude();
+    if (interlude === 'broom' && this.interludes.cameBefore('tools', 'broom')) {
+      return INTERLUDE_TEXTS.broom.flatMap((paragraph, index) =>
+        index === PLANE_WITH_BROOM.at ? [PLANE_WITH_BROOM.text, paragraph] : [paragraph],
+      );
+    }
     if (interlude) return INTERLUDE_TEXTS[interlude];
     const templePage = this.templePage();
     if (templePage !== undefined) return TEMPLE_PAGES[templePage];

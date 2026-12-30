@@ -4,7 +4,8 @@ import { RUINS } from './archaeology.data';
 import { inText } from './archaeology.service';
 import { ListeningPapers } from './listening-papers';
 import { ListeningService } from './listening.service';
-import { LostText, RUIN_TEXTS, RUNE_TEXTS, STRAY_TEXTS } from './lore.data';
+import { LostText, RUIN_TEXTS, RUNE_TEXTS, STRAY_TEXTS, TOOL_TEXTS } from './lore.data';
+import { ENDINGS, withWords } from './lore-words.data';
 import { LoreService } from './lore.service';
 import { MAKERS } from './makers.data';
 import { PrestigeService } from './prestige.service';
@@ -93,29 +94,30 @@ export class LostTexts {
   /** The last page that the player added to a maker's story, if they have. */
   private pageOf(ruin: string): LostText | null {
     const maker = MAKERS.find((each) => each.ruin === ruin);
-    return maker && this.prestige.makersDone().includes(maker.id) ? maker.page : null;
+    return maker && this.prestige.makersDone().includes(maker.id) ? withWords(maker.page) : null;
   }
 
   /** The places where the player has found something. */
   protected readonly places = computed(() => {
     const strays = this.lore.strays();
     return [
-      ...RUIN_TEXTS.map(({ ruin, ending }) => {
+      ...RUIN_TEXTS.map(({ ruin }) => {
         const { name } = RUINS.find(({ id }) => id === ruin)!;
         return {
           name,
-          texts: this.lore.from(ruin),
+          texts: this.lore.from(ruin).map(withWords),
           missing: this.lore.missing(ruin),
           where: `by digging in ${inText(name)}`,
-          ending,
+          ending: ENDINGS[ruin],
           page: this.pageOf(ruin),
         };
       }),
       ...[
         { name: 'On the runes', all: RUNE_TEXTS, where: 'by carving runes' },
         { name: 'Here and there', all: STRAY_TEXTS, where: 'as you go about your work' },
+        { name: 'Around the workshop', all: TOOL_TEXTS, where: 'while your tools work' },
       ].map(({ name, all, where }) => {
-        const texts = all.filter((text) => strays.includes(text));
+        const texts = all.filter((text) => strays.includes(text)).map(withWords);
         return { name, texts, missing: all.length - texts.length, where, ending: null, page: null };
       }),
     ].filter(({ texts }) => texts.length > 0);

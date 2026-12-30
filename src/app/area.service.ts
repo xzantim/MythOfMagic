@@ -1,4 +1,5 @@
 import { Injectable, computed, effect, inject, untracked } from '@angular/core';
+import { AnimationService } from './animation.service';
 import { AttributeService } from './attribute.service';
 import { DreamService } from './dream.service';
 import { EggService } from './egg.service';
@@ -16,7 +17,7 @@ import { TotalsService } from './totals.service';
 import { ViewState } from './view-state';
 
 /** The areas of the Crafting tab that have areas of their own. */
-const PARENT_NAMES = { alchemy: 'Alchemy', equipment: 'Equipment' };
+const PARENT_NAMES = { processing: 'Processing', alchemy: 'Alchemy', equipment: 'Equipment' };
 
 interface Later {
   tab: Tab;
@@ -30,6 +31,7 @@ const LATER = {
   potions: { tab: 'Magic', name: 'Potions' },
   spells: { tab: 'Magic', name: 'Spells' },
   shaping: { tab: 'Magic', name: 'Mana shaping' },
+  tools: { tab: 'Crafting', under: 'processing', name: 'Tools' },
   alchemy: { tab: 'Crafting', name: 'Alchemy' },
   concentrate: { tab: 'Crafting', under: 'alchemy', name: 'Concentrate' },
   carve: { tab: 'Crafting', name: 'Runecrafting' },
@@ -68,6 +70,7 @@ const CONCENTRATE_LEVEL = Math.min(...POTIONS.map((potion) => stepLevel(potion, 
 @Injectable({ providedIn: 'root' })
 export class AreaService {
   private readonly game = inject(GameService);
+  private readonly animation = inject(AnimationService);
   private readonly view = inject(ViewState);
   private readonly attributes = inject(AttributeService);
   private readonly dreams = inject(DreamService);
@@ -93,6 +96,7 @@ export class AreaService {
         potions: isBack || brewed > 0,
         spells: isBack || carved > 0,
         shaping: isBack || carved > 0,
+        tools: this.animation.isOpen(),
         alchemy: isBack || brewed > 0 || canGatherSecond,
         concentrate: isBack || this.potions.alchemyLevel() >= CONCENTRATE_LEVEL,
         carve: isBack || carved > 0 || refined > 0,
@@ -180,6 +184,7 @@ export class AreaService {
       case 'Crafting':
         return (
           view.craftingArea() === id ||
+          (view.craftingArea() === 'processing' && view.processingArea() === id) ||
           (view.craftingArea() === 'alchemy' && view.alchemyArea() === id) ||
           (view.craftingArea() === 'equipment' && view.benchArea() === id)
         );

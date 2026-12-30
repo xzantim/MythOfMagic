@@ -7,22 +7,16 @@ Text in quote blocks is a first draft in the voice of the game, ready to edit. T
 
 Only we know all of this. The player gets it in pieces, and El says at the end that it’s "as near as I can get".
 
-1. Before anything, there was **the Onlooker**. It’s older than any world, and it isn’t in any place. It had never had
-   anything to look at.
-2. Then there were worlds, **a great many of them**, each a small light in the dark. It leans close to the lights to see
-   them. It’s so large that being looked at by it is like a weight.
-3. When a world gets tired, its lights grow fewer, and it leans closer to see the last ones. It doesn’t know that
-   this is what puts them out. **It has happened to many worlds, and it’s happening to others right now.**
+1. Before anything, there was **the Onlooker**. It’s older than any world, and it isn’t in any place. It harvests light. **Nobody ever finds out what for**, and that includes us.
+2. Then there were worlds, **a great many of them**, each a small light in the dark. It comes for them, one after another. It’s so large that being near it is like a weight.
+3. When a world gets tired, its lights grow fewer, and nobody holds on to the last ones. It takes them and goes on to the next world. If it ever notices that anybody is there, it doesn’t care, and nobody can tell which it is. It isn’t angry, curious, lonely or shy. **It has happened to many worlds, and it’s happening to others right now.**
 4. **El’s world was one of them.** Her people understood what was coming. They built a Listening Temple, the greatest
-   thing that they ever made, with a lamp at the top to call for help. It was one room short: they had no window for
-   the Onlooker to look through. El lit the lamp anyway. It was the brightest light in the dark, and it came.
+   thing that they ever made, with a lamp at the top to call for help. It was one room short: it had no great window for the light to shine out of. El lit the lamp anyway, alone, with nobody to help her hold on to it. It was the brightest light in the dark, and it came.
 5. Her world fell asleep in one evening. She was standing in front of the lamp, so what was left of her was her shadow.
 6. She went from one light to the next, and each of them went out. Then somebody in the dark drew a circle with a burnt
    stick. That was the old maker, and **this** world. She came in with the first morning.
-7. The old maker fell asleep for a minute on the first night, with the Onlooker leaning close, and dreamed its loneliness
-   as if it were their own. **That dream is the First Dream.**
-8. When everybody in a valley lies still, the Onlooker does what it once saw somebody do. It **tucks them in**. That’s the
-   earth that comes down in a single season.
+7. The old maker fell asleep for a minute on the first night, and dreamed that they would always be alone. **That dream is the First Dream.** It’s the maker’s own loneliness, not a piece of the Onlooker, but it has been outside with it ever since.
+8. The earth over the valleys came down in a single season. It’s **what was left over** when the light had been taken, like sawdust. Nobody was tucked in.
 9. El had the Temple built again here, eight times, once in each valley’s days. She founded the Society to study what was
    coming, and gave it one rule, out of fear of what her lamp had done: **we don’t knock**.
 
@@ -30,8 +24,7 @@ Only we know all of this. The player gets it in pieces, and El says at the end t
 is leaning on what they hold up. The First Dream still pushes, still only wants company, and is still let in. The tree
 still holds up this world by itself.
 
-**What the Temple adds:** the tree saves this world from falling. The Temple takes the weight off it, and shows every
-other world that it can be done. So it’s half of the salvation, and the only half that reaches anybody else.
+**What the Temple adds:** the tree saves this world from falling. The Temple is where people hold on together, and it shows every other world that it can be done. The Onlooker is **held off, not beaten**. It will try again, and it doesn’t care who’s there. The people do, and that’s why it can’t have the light. So it’s half of the salvation, and the only half that reaches anybody else.
 
 ## 2. El
 
@@ -93,25 +86,24 @@ people that the player already knows from the ruins.
 Mrs Merrow is the woman at the market in "The fourth time", who lets you have the book for nothing. She’s the
 last Asker, and she isn’t sure whether that’s still a society.
 
-**The Shutters and the Lamps.** In the end the Society was divided. The Shutters wanted to cover every window, until there
-was nothing left to look at. The Lamps wanted one great window, where it could look in without having to lean. The Shutters
+**The Shutters and the Lamps.** In the end the Society was divided. The Shutters wanted to cover every window, until there was no light for it to find. The Lamps wanted one great window, and a light in it that everybody would look after, because they thought that it could be held off. The Shutters
 pulled the Temple down. They weren’t bad people. They had children in the valleys.
 
 ## 4. The nine hints
 
 Each room ends with one discovery. Until the eighth, there’s always an ordinary explanation as well.
 
-| Room | What the papers show                                                              | What people think it means                    |
-| ---- | --------------------------------------------------------------------------------- | --------------------------------------------- |
-| 1    | Every almanac lists one star that opens and closes                                | A misprint                                    |
-| 2    | At noon, all shadows are a finger’s width wrong, and always in the same direction | A crooked sundial                             |
-| 3    | No valley ended in fire or flood. The last word in each log is "heavy"            | They were tired                               |
-| 4    | The frost on the last evening was on the inside of the glass, like breath         | A cold night                                  |
-| 5    | Rain falls round something up there, as it does round a hat                       | Wind                                          |
-| 6    | The earth over the valleys has no seeds in it and no worms. Its edge is folded    | Nobody has an explanation. El leaves the room |
-| 7    | Perrin measured how far away it is. The answer is nought, in every direction      | She’d mixed up her selves                     |
-| 8    | It doesn’t make anybody sleep. People sleep where it looks                        | Ilse has it right                             |
-| 9    | It leans on every light there is, and it doesn’t know what that does              | El tells you                                  |
+| Room | What the papers show                                                                       | What people think it means                    |
+| ---- | ------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| 1    | Every almanac lists one star that opens and closes                                         | A misprint                                    |
+| 2    | At noon, all shadows are a finger’s width wrong, and always in the same direction          | A crooked sundial                             |
+| 3    | No valley ended in fire or flood. The last word in each log is "heavy"                     | They were tired                               |
+| 4    | The frost on the last evening was on the inside of the glass, like breath                  | A cold night                                  |
+| 5    | Rain falls round something up there, as it does round a hat                                | Wind                                          |
+| 6    | The earth over the valleys has no seeds in it and no worms. Its edge is perfectly straight | Nobody has an explanation. El leaves the room |
+| 7    | Perrin measured how far away it is. The answer is nought, in every direction               | She’d mixed up her selves                     |
+| 8    | It takes the light, and people can’t stay awake without it                                 | Ilse has it right                             |
+| 9    | It takes every light there is. Nobody knows what for, and it doesn’t care who’s there      | El tells you                                  |
 
 **Its name.** The papers say "the weather", "the weight" and "the draught". Ilse is the first to write **the
 Onlooker**, in green, in room eight. Nothing in the game may use that word earlier.
@@ -231,8 +223,8 @@ loom, puts the socks underneath, and puts the blanket back._
 > I’ve checked Aldous’s first page, and there’s a nought missing. I know the rule. I’m going to tell him at supper, and
 > then I’m going to tell him about you.
 >
-> And you’ve all been asking the wrong question. It isn’t making us sleep. We fall asleep because it’s looking at
-> us, and it’s much too big to look at anybody gently. I’d call it an onlooker. I don’t think that it knows.
+> And you’ve all been asking the wrong question. It isn’t making us sleep. It takes the light, and we’re only what the light was for. I’d call it an onlooker, because we
+> have to call it something. If it has ever seen us, I don’t think that it cared.
 >
 > I’ll just sit down for a minute until he comes.
 
@@ -293,14 +285,14 @@ loom, puts the socks underneath, and puts the blanket back._
 > the shadow of a person kneeling. There’s only the outline. “They were about your size,” says El. “I’d come a long
 > way, and theirs was the only light that was still on.” You ask where she’d come from. She says that it’s late.
 
-**Stage 76, the folded edge.**
+**Stage 76, the straight edge.**
 
 > At the end of the cellar you can see the earth that covered the oldest valley. You run your trowel along it. There
-> are no roots and no stones, and it’s as fine as flour. At the bottom it isn’t torn or broken off. It’s been turned
-> under, all the way along, and pressed flat.
+> are no roots and no stones, and it’s as fine as flour. It doesn’t thin out towards the end. It stops, in a line
+> as straight as a ruler, as if something had been lying there and had been picked up afterwards.
 >
-> You’ve seen that before, but not on a trench. You’ve seen it on every bed that Hester has ever made. “El,” you say,
-> “something tucked them in.” There’s nobody on the wall. She comes back after two days, and doesn’t say where she’s been.
+> You’ve seen that before, but not in a trench. You’ve seen it on your own floor, under the bench, every time that you’ve
+> sawn a plank. “El,” you say, “I don’t think that anybody buried them. I think that this is the sawdust.” There’s nobody on the wall. She comes back after two days, and doesn’t say where she’s been.
 
 **Stage 96, the other Temple.** She tells you.
 
@@ -392,17 +384,17 @@ change.
 > light in every one of its windows, and now the great lamp at the top comes on. People who have slept for a thousand years
 > put down their spoons. Nobody in any world has ever built anything like it.
 
-> “It wants to know if it’s allowed to look,” says the First Dream. It has climbed onto a bench so that it can see.
-> “It’s a friend of mine. I think I’m a bit of it. It never meant to lean on anybody. It just couldn’t see from where it
-> was.” You ask what it would like to look at. The dream listens for a moment. “This,” it says.
+> “It doesn’t care that we’re having a party,” says the First Dream. “It’ll come all the same.” And it does. The stars go
+> out from the north, and all the lamps on the tables begin to lean. Then Hester picks up the lamp in front of her, and
+> holds it in both hands, and so does everybody else.
 
-> So nobody stands up straight or makes a speech. People pass the butter. A child falls off the end of a bench and gets
-> back on. High up in the dark, two very large stars close slowly, both at the same time, and open again. Nobody falls
-> asleep, apart from Wilf, who does it on purpose.
+> Nobody runs away, and nobody makes a speech. The great lamp sinks to a spark. Then it comes up again, until you can see
+> every face on the hill. The dark pulls for as long as it takes to count to a hundred, and then it goes. Nobody has
+> fallen asleep, apart from Wilf, who did it on purpose. Una passes the butter.
 
 > Then the others come on. There’s one light beyond the tenth valley, and then twenty, and then more than you can count.
-> “They’re worlds,” says El. She’s standing at the edge of the lamplight in her long coat. “They were all going out. They
-> can feel it too. It’s stopped leaning.” One after another they blink at the Temple, and the Temple blinks back. It takes
+> “They’re worlds,” says El. She’s standing at the edge of the lamplight in her long coat. “They were going out, one after another,
+> each of them alone. Now they’ve seen that somebody held on.” One after another they blink at the Temple, and the Temple blinks back. It takes
 > all night, because nobody wants to leave anybody out.
 
 > You ask her which of them is hers. “It isn’t up there,” she says. “It went out a long time ago.” Behind her, people are still
@@ -415,7 +407,7 @@ change.
 > inside it, and for the first time there’s a coat on every one.
 
 **What this closes:** El’s lamp did bring help in the end. Her people are among those from "every world that ever fell
-asleep", whom the ending already brings back. The thing outside gets what it wanted all along. And the saving doesn’t stop
+asleep", whom the ending already brings back. The thing outside goes away without the light, and it will be back. And the saving doesn’t stop
 at this one world.
 
 ### Good, with the whole Temple
@@ -432,8 +424,8 @@ Two scenes, after the morning at the gate and before the boots.
 ### Moderate, with the whole Temple
 
 > On bad nights, El sits up with the dream as well. She brings a lamp, stands it in the window, and tells the dark outside
-> what’s going on in here. It isn’t cured. But it leans a little less when somebody talks to it, and some nights another
-> world answers.
+> what’s going on in here. That doesn’t cure anything, and it has never answered. But on
+> some nights another world does.
 
 ### Epilogue, "What everybody knows"
 
@@ -449,37 +441,37 @@ After the good ending, El has left by the fifth door, so there she only sits in 
 The Temple is optional, so the main story shows the Onlooker as well, but **never by its name** and never with an
 explanation before the endings. It's "the piece of sky without any stars", "the dark" or "it".
 
-| Where                                | What the player sees                                                                                     |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| Chapter 4                            | A piece of sky in the north without a star. They take it for a cloud.                                    |
-| Chapter 9                            | The Unwriter draws the curtain on the north window.                                                      |
-| Scene after 10, "A gap in the stars" | A whole constellation, the Goose, has gone.                                                              |
-| Chapter 14                           | The earth over the valleys was laid neatly, as if somebody had tucked them in.                           |
-| Scene after 14, "The last evening"   | How the first valley fell. The stars went out from the north.                                            |
-| Scene after 18, "Market day"         | Everybody gets heavy for a minute. It goes when they all talk.                                           |
-| Chapter 21                           | Something bends over the page. The curtain has come open.                                                |
-| Scene after 21, "Ten past three"     | The sleepers turn their faces to the north. "It's looking in."                                           |
-| Chapter 28                           | The old maker: "Don't let it see that there's only one."                                                 |
-| Chapter 29                           | It wasn't Arden's fault. Hester lights a second lamp.                                                    |
-| Scene after 28, "The north window"   | The old maker has their back to it. Arden opens the curtain.                                             |
-| Chapters 32, 34                      | The world is running down: the sun comes up late, there are stars at noon and the river stops.           |
-| Chapters 31, 33, 35, 36              | It hears the name. The primordium remembers it. It hangs over the hill, and then it looks at the player. |
-| The gate, in three endings           | The First Dream points at it. You can't fight it, but you can stop being the last light.                 |
-| After the endings                    | It's still there and still looks. In the two best ones, nobody gets heavy.                               |
+| Where                                | What the player sees                                                                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Chapter 4                            | A piece of sky in the north without a star. They take it for a cloud.                                               |
+| Chapter 9                            | The Unwriter draws the curtain on the north window.                                                                 |
+| Scene after 10, "A gap in the stars" | A whole constellation, the Goose, has gone.                                                                         |
+| Chapter 14                           | The earth over the valleys was laid neatly, as if somebody had tucked them in.                                      |
+| Scene after 14, "The last evening"   | How the first valley fell. The stars went out from the north.                                                       |
+| Scene after 18, "Market day"         | Everybody gets heavy for a minute. It goes when they all talk.                                                      |
+| Chapter 21                           | Something bends over the page. The curtain has come open.                                                           |
+| Scene after 21, "Ten past three"     | The sleepers turn their faces to the north. "It's looking in."                                                      |
+| Chapter 28                           | The old maker: "Don't let it see that there's only one."                                                            |
+| Chapter 29                           | It wasn't Arden's fault. Hester lights a second lamp.                                                               |
+| Scene after 28, "The north window"   | The old maker has their back to it. Arden opens the curtain.                                                        |
+| Chapters 32, 34                      | The world is running down: the sun comes up late, there are stars at noon and the river stops.                      |
+| Chapters 31, 33, 35, 36              | The lamps lean over for the name. The primordium remembers it. It hangs over the hill, and then it pulls, and the player holds on. |
+| The gate, in three endings           | The First Dream points at it. You can't hurt it, but you can stop being the last light, and it's held off.          |
+| After the endings                    | It's still there and still comes. In the two best ones it's held off, and nobody gets heavy.                        |
 
 What this settles:
 
-- **Every world's maker had the First Dream** on their first night, because the Onlooker leaned close to each of them. That's
+- **Every world's maker had the First Dream** on their first night, because each of them began alone. That's
   how it could end the worlds before this one.
 - **The two pages that can't be cut** were written by the old maker, in the ink from the first workshop. The pull of the book is
   their call for help.
 - **Arden was awake when the first valley fell** because the eighth circle had already taken their sleep.
 - **People remember the telling before** once somebody starts to tell it to them. The Unwriter doesn't need that.
 - **Lamps lean to the north**, towards it. The old maker isn't the one who pulls at them.
-- **People fall asleep because they're looked at**, and it's heavy. The old maker keeps most of that off them, and that's
+- **People fall asleep because the light is taken**, and its pull is heavy. The old maker keeps most of that off them, and that's
   what wears the old maker out. So both explanations are true.
-- **It laid the earth over the valleys.** It saw that everybody was asleep, and thought that they'd be cold. The First Dream
-  says so at the gate.
+- **The earth over the valleys is what it left over.** "Tucked in" in chapter 14 is a kind guess, and the gate puts it
+  right. "Looking in" is only how it seems to people. Nobody ever finds out if it sees them.
 - **Arden went to each valley once**, to put labels on everything, before the earth came.
 - **The book can't be got rid of.** Arden has burned it twice. The player's name is in the Myth before they write it, because
   they send the book back themselves.

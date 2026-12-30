@@ -8,6 +8,7 @@ import { ExamineService, Examined } from './examine.service';
 import { FindPicture } from './find-picture';
 import { GainText } from './gain-text';
 import { GameService } from './game.service';
+import { withWords } from './lore-words.data';
 import { LostTextView } from './lost-text-view';
 
 /** One line of the haul. */
@@ -211,7 +212,7 @@ const count = (amount: number, one: string, more: string) =>
           }
         </ul>
       }
-      @for (text of last().haul.texts; track text.id) {
+      @for (text of texts(); track text.id) {
         <app-lost-text [text]="text" />
       }
       @if (!last().byCrew && !last().haul.swept) {
@@ -230,6 +231,7 @@ export class DigHaul {
 
   readonly last = input.required<{ haul: Haul; materials: string; byCrew: boolean }>();
   protected readonly rarities = RARITIES;
+  protected readonly texts = computed(() => this.last().haul.texts.map(withWords));
   /** The next line for each dig, so that it never says the same twice in a row. */
   protected readonly missed = computed(
     () => MISSED[this.game.deedState().totals.dug % MISSED.length],

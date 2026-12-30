@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
-import { AmountPipe } from './amount.pipe';
+import { AmountPipe, formatRate } from './amount.pipe';
 import { ExamineText } from './examine-text';
 import { ExamineService } from './examine.service';
 import { RESOURCES } from './game.data';
@@ -90,6 +90,18 @@ import { PictureComponent } from './picture';
           } @error {
             <p class="known">This part didn’t load. Reload the page and try again.</p>
           }
+          @if (shown.id === 'mana' && game.manaIncome() > 0) {
+            <!-- Where the mana that comes in by itself goes. -->
+            <p class="have">
+              Magic and towers {{ formatRate(game.manaIncome()) }}
+              @if (game.toolDrain(); as drain) {
+                · Your tools {{ formatRate(-drain) }}
+              }
+              @if (others(); as rate) {
+                · Your tasks {{ formatRate(rate) }}
+              }
+            </p>
+          }
           @if (shown.bonus) {
             <p class="bonus">{{ shown.bonus }}</p>
           }
@@ -112,6 +124,13 @@ export class ExamineCard {
   protected readonly resource = computed(
     () => RESOURCES.find(({ id }) => id === this.examine.shown()?.id) ?? null,
   );
+  protected readonly formatRate = formatRate;
+  /** What the player's own tasks add to the mana or take away, or 0 if that's next to nothing. */
+  protected readonly others = computed(() => {
+    const { game } = this;
+    const rate = game.balance('mana') - game.manaIncome() + game.toolDrain();
+    return Math.abs(rate) < 0.001 ? 0 : rate;
+  });
   protected readonly floor = Math.floor;
 
   constructor() {

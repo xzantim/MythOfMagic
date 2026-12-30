@@ -16,6 +16,7 @@ export const SHAPING_CARDS: Record<ShapingId, { about: string; picture: PictureI
   road: { about: 'Familiars come home sooner', picture: 'trips' },
   wick: { about: 'New candles come faster', picture: 'candles' },
   back: { about: 'You’re better at everything on the Stair', picture: 'tools1' },
+  helper: { about: 'Tools that need less of your mana', picture: 'toolUpkeep' },
 };
 
 /** How long a section stays lit while the chart shows the pattern, and how long it's dark, in ms. */

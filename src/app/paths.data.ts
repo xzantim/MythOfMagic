@@ -40,6 +40,8 @@ export interface Effects {
   digLuck: number;
   /** How fast the familiars that travel along learn. */
   learning: number;
+  /** The share of the mana income that an animated tool takes. */
+  toolUpkeep: number;
 }
 
 export const NO_EFFECTS: Effects = {
@@ -66,6 +68,7 @@ export const NO_EFFECTS: Effects = {
   candles: 1,
   digLuck: 1,
   learning: 1,
+  toolUpkeep: 1,
 };
 
 // The older ids have older names, because saves hold them.

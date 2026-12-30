@@ -50,13 +50,16 @@ const WORLDS = Array.from({ length: 90 }, (_, n) => {
 interface NightOptions {
   /** How many other worlds have a light on. */
   worlds?: number;
-  /** The two very large stars that are looking down. */
-  eyes?: 'open' | 'closing';
+  /** Whether the dark is coming down over the hill from the north. */
+  isDark?: boolean;
   front: Strokes[];
 }
 
 /** The evening under the great tree, with the lamp of the Temple over everything. */
-const lampNight = (look: KeepsakeLook, { worlds = 0, eyes, front }: NightOptions): Painting => {
+const lampNight = (
+  look: KeepsakeLook,
+  { worlds = 0, isDark = false, front }: NightOptions,
+): Painting => {
   const lit = WORLDS.slice(0, worlds);
   const blinking: Light[] = lit
     .filter((_, n) => n % 7 === 0)
@@ -69,18 +72,12 @@ const lampNight = (look: KeepsakeLook, { worlds = 0, eyes, front }: NightOptions
         glow('#ffd98a', x, y, 9, 0.5),
         fill('#fff3cf', dot(x, y, n % 5 ? 0.9 : 1.4)),
       ]),
-      eyes === 'open'
-        ? [104, 138].flatMap((x) => [
-            glow('#c9d8ff', x, 30, 46, 0.7),
-            fill('#fff', `M${x - 9} 30q9-1.500 9-9 0 7.500 9 9-9 1.500-9 9 0-7.500-9-9z`),
-            fill('#fff', dot(x, 30, 3)),
-          ])
-        : [],
-      eyes === 'closing'
-        ? [104, 138].flatMap((x) => [
-            glow('#c9d8ff', x, 30, 40, 0.45),
-            line('#fff', 1.6, `M${x - 7} 29q7 5 14 0`),
-          ])
+      isDark
+        ? [
+            glow('#05060f', 118, 20, 130, 1, 84),
+            glow('#05060f', 160, 8, 110, 1, 60),
+            glow('#05060f', 74, 6, 90, 1, 56),
+          ]
         : [],
       hills(100, 12, 2, '#343a68', '#2c3158'),
       mist(106, '#ffd9b0', 0.25),
@@ -210,15 +207,15 @@ export const templeUtopian = (look: KeepsakeLook): TemplePart[] => {
       painting: night,
     },
     {
-      text: '“It wants to know if it’s allowed to look,” says the First Dream. It has climbed onto a bench so that it can see over the hedge. “The one outside. It’s a friend of mine. I think I’m a bit of it. It’s been standing by your big window all this time, and it didn’t like to ask.” You say that of course it is, and what would it like to look at? The dream listens for a moment. “This,” it says.',
-      painting: lampNight(look, { eyes: 'open', front: [onABench(), supper()] }),
+      text: '“It doesn’t care that we’re having a party,” says the First Dream. It has climbed onto a bench so that it can see over the hedge. “It’ll come all the same.” And it does. The stars go out from the north, and all the lamps on the tables begin to lean. For a moment nobody says a word. Then Hester picks up the lamp in front of her, and holds it in both hands, and so does everybody else.',
+      painting: lampNight(look, { isDark: true, front: [onABench(), supper()] }),
     },
     {
-      text: 'So nobody stands up straight or makes a speech. People pass the butter. A woman called Una puts down a bowl of broth in front of a shepherd and his boy, and this time she sits down with them. High up in the dark, two very large stars close slowly, both at once, and open again. Nobody falls asleep, apart from Wilf, who does it on purpose.',
-      painting: lampNight(look, { eyes: 'closing', front: [supper(), onABench()] }),
+      text: 'Nobody runs away, and nobody makes a speech. A woman called Una is sitting between a shepherd and his boy, and the three of them have got hold of one lamp. The great lamp sinks to a spark. Then it comes up again, and it goes on coming up until you can see every face on the hill. The dark pulls for as long as it takes to count to a hundred, and then it goes. Nobody has fallen asleep, apart from Wilf, who did it on purpose. Una passes the butter.',
+      painting: lampNight(look, { front: [supper(), onABench()] }),
     },
     {
-      text: 'Then the others come on. There’s one light beyond the tenth valley, and then twenty, and then more than you can count. “I’ve never seen so many,” says El. She’s standing at the edge of the lamplight in her long coat. “They were all going out. They can feel it too. It’s stopped leaning.” One after another they blink at the Temple, and the Temple blinks back. It takes half the night, because nobody wants to leave anybody out.',
+      text: 'Then the others come on. There’s one light beyond the tenth valley, and then twenty, and then more than you can count. “I’ve never seen so many,” says El. She’s standing at the edge of the lamplight in her long coat. “They were going out, one after another, each of them alone. Now they’ve seen that somebody held on.” One after another they blink at the Temple, and the Temple blinks back. It takes half the night, because nobody wants to leave anybody out.',
       painting: answers,
     },
     {
@@ -295,7 +292,7 @@ export const templeGood = (): TemplePart[] => [
 
 /** The one with the long watch. */
 export const templeModerate = (look: KeepsakeLook): TemplePart => ({
-  text: 'On bad nights, El sits up with the dream as well. She brings a lamp, puts it in the window, and tells the dark outside what’s going on in here. That doesn’t cure anything. But it leans a little less when somebody talks to it, and on some nights another world answers.',
+  text: 'On bad nights, El sits up with the dream as well. She brings a lamp, puts it in the window, and tells the dark outside what’s going on in here. That doesn’t cure anything. It has never answered, and she says that she isn’t doing it for the dark. But on some nights another world does.',
   painting: {
     strokes: flat([
       room(236, '#574058'),

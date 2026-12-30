@@ -68,7 +68,7 @@ export const CYCLE_OVER: LodgeText = {
   title: 'A quiet hill',
   text: [
     'Nothing is pushing against the circle any more. In the evenings there’s a light in every window of the lodge, and if you stand in your kitchen with the door open you can hear them up there, arguing about whose turn it is to do the washing-up.',
-    'Nobody has to find the book any more, and nobody has to be the next name on the list. The First Dream has its own cushion beside the stove. It still can’t believe how many of you there are. On some nights you can feel that something is looking in, from much further away. Nobody gets heavy any more when it does. One of you always waves.',
+    'Nobody has to find the book any more, and nobody has to be the next name on the list. The First Dream has its own cushion beside the stove. It still can’t believe how many of you there are. On some nights something takes hold of all the lamps at once, from a long way off, and pulls. Whoever’s turn it is gets up and holds on, and nobody gets heavy. After a while it lets go. It’ll be back, and there’ll be somebody up.',
     'You can pass the book on again if you’d like to. This time it isn’t for the sake of the world. You just liked the beginning so much.',
   ],
 };

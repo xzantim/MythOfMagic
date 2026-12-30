@@ -150,6 +150,11 @@ const MATERIALS_SHOWN = 4;
               Familiars on the Equipment tab.
             </p>
           }
+          @for (each of report.tools; track each.name) {
+            <p class="bonus">
+              Your tools made {{ each.made | amount }} {{ each.name.toLowerCase() }}.
+            </p>
+          }
           @for (name of report.travellers; track name) {
             <p class="bonus">{{ name }} is back from a trip and waiting on the Explore tab.</p>
           }
@@ -207,7 +212,7 @@ const MATERIALS_SHOWN = 4;
                 been idle since.
               </p>
             }
-          } @else if (!report.hadSideTask) {
+          } @else if (!report.hadSideTask && report.tools.length === 0) {
             <p class="hint">
               You left without a task. If you start one before you go, it carries on while you are
               away.

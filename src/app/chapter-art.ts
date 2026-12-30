@@ -4,6 +4,7 @@ import { SEAT_DRAWINGS } from './lodge-drawings.data';
 import { dot } from './night-scene';
 import { Drawing, PictureComponent } from './picture';
 import { Part, PictureId } from './pictures.data';
+import { TOOL_DRAWINGS } from './tool-drawings.data';
 
 const drawing = (tint: string, ...parts: Part[]): Drawing => ({ tint, parts });
 
@@ -99,6 +100,7 @@ export const CHAPTER_ART: Record<string, PictureId | Drawing> = {
     ['shine', dot(19, 19, 3.5)],
   ),
   // Nothing but a hood in the lamplight.
+  'A spare pair of hands': TOOL_DRAWINGS.wood,
   'The Unwriter': 'hood16',
   'The second telling': 'leads',
   'A gap in the stars': drawing(
@@ -248,6 +250,16 @@ export const CHAPTER_ART: Record<string, PictureId | Drawing> = {
     ['bark', 'M3 39h42v5H3z'],
     ['light', 'M19 28h10v11H19z'],
     ['gold', 'M18 26h12v3H18z'],
+  ),
+  'The hook by the window': drawing(
+    '#c89255',
+    ['night', 'M3 4h18v22H3z'],
+    ['bark', 'M1 26h22v3H1zM11 4h2v22h-2z'],
+    ['iron line', 'M34 4v6q0 4 4 3'],
+    ['wood', 'M29 11h4v22h-4z'],
+    ['dark', 'M27 30h16v11H27z'],
+    ['tint', 'M27 30h12v11H27z'],
+    ['steel', 'M42 29h3v13h-3z'],
   ),
   'The Circle of the Name': 'nameWell',
   'Good advice': drawing(

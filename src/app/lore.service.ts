@@ -4,11 +4,12 @@ import { GuildService } from './guild.service';
 import { ALL_GUILDS_STORY_ID, GUILDS, storyId, topicId } from './guilds.data';
 import {
   DIGS_PER_TEXT,
-  LostText,
+  LostTitle,
   RUIN_TEXTS,
   RUNE_TEXTS,
   STRAY_TEXTS,
   StrayText,
+  TOOL_TEXTS,
 } from './lore.data';
 import { MAKERS } from './makers.data';
 import { TotalsService } from './totals.service';
@@ -19,7 +20,8 @@ export interface LoreData {
   read: string[];
 }
 
-const ALL_STRAYS = [...RUNE_TEXTS, ...STRAY_TEXTS];
+const COUNTED_STRAYS = [...RUNE_TEXTS, ...STRAY_TEXTS];
+const ALL_STRAYS = [...COUNTED_STRAYS, ...TOOL_TEXTS];
 const DUG_TEXTS = RUIN_TEXTS.flatMap(({ texts }) => texts);
 /** One story for each part of a guild's quest line, and one for the player who has finished them all. */
 const GUILD_STORY_IDS = [
@@ -27,8 +29,8 @@ const GUILD_STORY_IDS = [
   ALL_GUILDS_STORY_ID,
 ];
 export const GUILD_STORY_COUNT = GUILD_STORY_IDS.length;
-/** How many texts there are to find, in the ruins and everywhere else. */
-export const TEXT_COUNT = DUG_TEXTS.length + ALL_STRAYS.length + GUILD_STORY_COUNT;
+/** How many texts the collection book wants, from the ruins and everywhere else. */
+export const TEXT_COUNT = DUG_TEXTS.length + COUNTED_STRAYS.length + GUILD_STORY_COUNT;
 /** Everything that a save can say the player has read. */
 const READABLE_IDS = [
   ...[...DUG_TEXTS, ...ALL_STRAYS, ...MAKERS.map(({ page }) => page)].map(({ id }) => id),
@@ -54,7 +56,7 @@ export class LoreService {
     { equal: (before, after) => before.length === after.length },
   );
   /** Every text that one of the makers left, from the ruins and elsewhere. */
-  readonly found = computed<LostText[]>(() => [
+  readonly found = computed<LostTitle[]>(() => [
     ...RUIN_TEXTS.flatMap(({ ruin }) => this.from(ruin)),
     ...this.strays(),
   ]);
@@ -72,7 +74,12 @@ export class LoreService {
       ...(isAllDone ? [ALL_GUILDS_STORY_ID] : []),
     ];
   });
-  readonly count = computed(() => this.found().length + this.guildStories().length);
+  /** How many of those that the collection book wants the player has. */
+  readonly count = computed(
+    () =>
+      this.found().filter((text) => !TOOL_TEXTS.some(({ id }) => id === text.id)).length +
+      this.guildStories().length,
+  );
   readonly hasNew = computed(
     () =>
       this.found().some((text) => this.isNew(text)) ||
@@ -80,7 +87,7 @@ export class LoreService {
   );
 
   /** The texts that the player has from one ruin. */
-  from(ruin: RuinId): LostText[] {
+  from(ruin: RuinId): LostTitle[] {
     const { texts } = RUIN_TEXTS.find((each) => each.ruin === ruin)!;
     return texts.slice(0, this.dug()[ruin] ?? 0);
   }
@@ -97,7 +104,7 @@ export class LoreService {
    * Looks for a text in a dig. Once a ruin has no more, the crew goes back over what came out of the
    * older ones, so nobody has to return to a ruin that they have finished with.
    */
-  dig(ruin: RuinId, ruins: Ruin[]): LostText | null {
+  dig(ruin: RuinId, ruins: Ruin[]): LostTitle | null {
     const places = [ruin, ...ruins.map(({ id }) => id)];
     const place = places.find((id) => this.missing(id) > 0);
     if (!place) return null;

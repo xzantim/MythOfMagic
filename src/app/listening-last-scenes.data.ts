@@ -74,13 +74,10 @@ function undercroftScene(finished: number, choices: Choices): Scene {
       [STONE, 'M214 86l8-14 14 4 10-12 16 6 12-8 16 24z'],
       [DARK_STONE, 'M226 86l6-8 12 2 6 6zM252 86l10-9 8 9z'],
     );
-  // The earth over the oldest valley, on the left. It ends in a fold.
-  add(['#6d5c4a', 'M-400 20H52q8 0 8 7t-8 7H-400z']);
+  // The earth over the oldest valley, on the left. It ends in a straight line.
+  add(['#6d5c4a', 'M-400 20H60V34H-400z']);
   if (has(72)) {
-    add(
-      ['#85725c', 'M-400 20H52q8 0 8 7t-8 7H8v-3h43q5 0 5-4t-5-4H-400z'],
-      ['#5a4b3c', box(8, 34, 44, 1)],
-    );
+    add(['#85725c', 'M-400 20H60V34H57V23H-400z'], ['#5a4b3c', box(8, 34, 52, 1)]);
   }
   // The old boards, and the nine rings of light above them.
   if (has(74)) {
@@ -154,7 +151,7 @@ function undercroftScene(finished: number, choices: Choices): Scene {
       lights.push([x, -10.5]);
     }
   }
-  // She doesn't come further than the stairs, until the lamp is there. After the fold she's gone.
+  // She doesn't come further than the stairs, until the lamp is there. After the straight edge she's gone.
   if (finished !== 76) add(...elAt(has(73) ? 214 : 268, has(73) ? 84 : 50, finished));
   add(...playerAt(112, 104));
   return indoors(strokes, lights, '#2c231d');

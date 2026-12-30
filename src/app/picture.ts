@@ -1,7 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 import type { LaterShape } from './later-pictures.data';
 import { Drawing, pictureUrl } from './picture-paint';
-import { PictureId, finishOf, partsOf, pictureOf } from './pictures.data';
+import { Picture, PictureId, finishOf, partsOf, pictureOf } from './pictures.data';
 
 export type { Drawing } from './picture-paint';
 
@@ -53,14 +53,14 @@ async function fetchLater(): Promise<void> {
   />`,
 })
 export class PictureComponent {
-  /** An id, or a drawing that isn't in pictures.data.ts. */
-  readonly of = input.required<PictureId | Drawing>();
+  /** An id, a shape in a colour of its own, or a drawing that isn't in pictures.data.ts. */
+  readonly of = input.required<PictureId | Picture | Drawing>();
   /** The grid that it is drawn on. Only large drawings, such as the one in the mirror, need another. */
   readonly box = input<string>();
   protected readonly url = computed(() => {
     const of = this.of();
-    if (typeof of !== 'string') return pictureUrl(of, this.box());
-    const { shape, tint } = pictureOf(of);
+    if (typeof of !== 'string' && 'parts' in of) return pictureUrl(of, this.box());
+    const { shape, tint } = typeof of === 'string' ? pictureOf(of) : of;
     const parts = partsOf(shape) ?? later()?.[shape as LaterShape];
     if (!parts) {
       void fetchLater();

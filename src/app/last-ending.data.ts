@@ -439,7 +439,7 @@ const disaster = (_: LastNight, look = BURNT_STICK): EndingPart[] => {
       painting: BURIED_PAINTING,
     },
     {
-      text: 'You’re the last one awake, and you’re very tired. You hold up what’s left of the world all by yourself, just as the old maker did. You manage it for one night. The patch without stars comes right down over the hill, to have a closer look at the last lamp. It isn’t angry with you. That’s the worst thing about it. It’s only curious, and it’s so heavy.',
+      text: 'You’re the last one awake, and you’re very tired. You hold up what’s left of the world all by yourself, just as the old maker did. You manage it for one night. The patch without stars comes right down over the hill, for the last lamp. You shout at it, and you might as well be shouting at the winter. It isn’t angry with you. That’s the worst thing about it. It doesn’t care if you’re there or not, and it’s so heavy.',
       painting: BURIED_PAINTING,
     },
     {
@@ -481,19 +481,19 @@ const openGate = (night: LastNight, look: KeepsakeLook): EndingPart[] => {
       painting: hill,
     },
     {
-      text: 'There’s one thing that you still don’t understand. If all of those makers had the same dream, then who was dreaming it before the first of them? The dream turns round and points up, at the patch of sky without any stars. “That one,” it says. Nobody moves. It’s so large that you can’t see where it ends, and it’s looking at a fence, a few lamps, and all of you.',
+      text: 'There’s one thing that you still don’t understand. If the dream only wanted company, then what put out the stars, and covered up eight valleys? The dream presses itself against your legs and looks up, at the patch of sky without any stars. “Not me,” it says. “That. I’ve been out here with it the whole time.” Nobody moves. It’s so large that you can’t see where it ends.',
       painting: hill,
     },
     {
-      text: 'So that’s what has been there at the end of every world. It never pushed, and it never hated anybody. It comes closer to see the last few lights, and they go out under the weight of it, and then it’s alone in the dark again. “It covered them up,” says the dream. “They’d all gone to sleep, and it thought that they’d be cold.” You think of the earth in the trench, as fine as flour, and of all those straight beds.',
+      text: 'So that’s what has been there at the end of every world. You ask the dream what it wants. “The light,” says the dream. “It takes all of it, and then it goes on to the next one. I don’t know what it’s for. I called out to it once. Perhaps it heard me. It didn’t make any difference.” You think of the earth in the trench, as fine as flour, and of all those straight beds. Nobody ever tucked them in. That was only what was left over.',
       painting: hill,
     },
     {
-      text: 'You can’t fight something like that. But you can stop being the last light. You all hold up your lamps, so that it can see how many there are.',
+      text: 'You can’t hurt something like that, and you can’t ask it to stop. But you can stop being the last light. When the dark comes down over the fence, all of you hold on to your lamps. If one goes out, whoever is standing next to it lights it again. It pulls, and you hold on until your arms shake. Then it lifts off the hill and goes back up, without a single one of them. It doesn’t seem to care. You do.',
       painting: hill,
     },
     {
-      text: 'So you open the gate. It follows you up the path to the lodge and stops on the doormat, because the room is full of people, and all of them are looking at it. One of you gets up, puts down a saucer of milk beside the stove, and pats the floor.',
+      text: 'So you open the gate, and hold out your hand to the First Dream. It follows you up the path to the lodge and stops on the doormat, because the room is full of people, and all of them are looking at it. One of you gets up, puts down a saucer of milk beside the stove, and pats the floor.',
       painting: alone,
     },
     { text: atTheTable(people), painting: alone },
@@ -515,11 +515,11 @@ const moderate = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
   return [
     ...openGate(night, look),
     {
-      text: 'The two pages in the middle of your book are blank now, because nobody will need the ritual again. The world won’t end. But it isn’t healed yet either. The dream still wakes up at night and forgets where it is. When that happens the lamps in all the valleys go dim, and the patch of sky beyond the ninth valley is as black as it ever was. Whatever is up there, it’s still leaning in to look.',
+      text: 'The two pages in the middle of your book are blank now, because nobody will need the ritual again. The world won’t end. But it isn’t healed yet either. The dream still wakes up at night and forgets where it is. When that happens the lamps in all the valleys go dim, and the patch of sky beyond the ninth valley is as black as it ever was. Whatever is up there will come down again tomorrow, and somebody will have to hold it off.',
       painting: room,
     },
     {
-      text: 'So you write a list and pin it to the wall, over the old one. Every night another one of you will sit up with it. It’ll be a long watch, and there may never be a last night. But nobody will have to do it alone, and whoever’s turn it is will hold {keepsake}. The dream likes the light of it.',
+      text: 'So you write a list and pin it to the wall, over the old one. Every night another one of you will sit up with the dream, and keep the lamps lit. It’ll be a long watch, and there may never be a last night. But nobody will have to do it alone, and whoever’s turn it is will hold {keepsake}. The dream likes the light of it.',
       painting: later,
     },
     ...(night.isTempleWhole ? [templeModerate(look)] : []),
@@ -541,15 +541,15 @@ const letGo = (look: KeepsakeLook, painting: Painting): EndingPart[] => [
     painting: planting(look),
   },
   {
-    text: 'In the morning the two of them are asleep side by side on the doorstep. The empty patch of sky outside the gate is full of stars, and they’re only just fading. What was in front of them has taken a step back. It hasn’t gone away. You can feel it looking at the leaves, and at the two on the doorstep, for a long time. Nobody gets heavy.',
+    text: 'In the morning the two of them are asleep side by side on the doorstep. The empty patch of sky outside the gate is full of stars, and they’re only just fading. What was in front of them has gone back to where it came from. It did come down again in the night, while you were asleep at the table. But there’s still a lamp in every window in the nine valleys, and a good many people down there haven’t been to bed. Outside the fence the grass is grey and flat, right up to the gate, and there it stops, in a straight line. It’ll try again. It won’t care who’s here. But it didn’t get in, and nobody got heavy.',
     painting,
   },
   {
-    text: 'It takes you a while to notice what’s different. Your shoulders don’t hurt. All of you fell asleep at the table in the night, for the first time since your eighth circles, and you let go of the world, every one of you. It has stayed exactly where it was.',
+    text: 'It takes you a while to notice what’s different. Your shoulders don’t hurt. None of you gods had slept since your eighth circles. Last night all of you did, and you let go of the world, every one of you. It has stayed exactly where it was.',
     painting,
   },
   {
-    text: 'You go down to the gate to see why. {Keepsake} has taken root. There are green leaves on it, and when you put your hand on the wood you can feel how far down it goes, below the ninth valley and the first workshop. It’s holding up everything. It won’t get tired as a god does, however long anybody looks at it, so this world never has to fall asleep. The cycle is over.',
+    text: 'You go down to the gate to see why. {Keepsake} has taken root. There are green leaves on it, and when you put your hand on the wood you can feel how far down it goes, below the ninth valley and the first workshop. It’s holding up everything. It won’t get tired as a god does, however hard anything pulls at it. As long as there are people here who’ll light a lamp, this world never has to fall asleep. The cycle is over.',
     painting,
   },
 ];
@@ -561,11 +561,11 @@ const good = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
     ...letGo(look, painting),
     ...(night.isTempleWhole ? templeGood() : []),
     {
-      text: 'The two pages in the middle of your book are blank. Nobody will have to find it at the bottom of a crate again, and nobody will have to be the next god. People can get on with their own lives now, and so can you.',
+      text: 'The two pages in the middle of your book are blank. Nobody will have to find it at the bottom of a crate again, and nobody will have to be the next god. There’s a new list on the wall of the lodge, for who keeps the lamps at night. It’s a long one, because the whole valley wanted to be on it. People can get on with their own lives now, and so can you.',
       painting,
     },
     {
-      text: 'You sit down on the grass and take your boots off. There’s a whole day ahead of you, and nothing that you have to do. Linnet picks up the book, turns it over and looks at the back. “If nobody needs this,” she says, “can I have it?”',
+      text: 'You sit down on the grass and take your boots off. There’s a whole day ahead of you, and it isn’t your turn with the lamps until Thursday. Linnet picks up the book, turns it over and looks at the back. “If nobody needs this,” she says, “can I have it?”',
       painting: morning(look, false, true),
     },
   ];
@@ -598,7 +598,7 @@ const utopian = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
       painting: tables,
     },
     {
-      text: 'Hester has carried one lamp out past the last table, to the north side of the hill, where nobody is sitting. She lays a place beside it. “That’s for the one up there,” she says. “I know that it can’t come in. But nobody ought to have to look on from outside without being asked.” The flame leans over a little, and stands up straight again. It looks very like a nod.',
+      text: 'Hester has carried one lamp out past the last table, to the north side of the hill, where nobody is sitting. She lays a place beside it. “That’s for whoever’s turn it is,” she says. “It’ll be back, and it won’t care that we’re having our supper. So somebody ought to sit here who does.” Then she sits down there herself, with a bowl of soup. The flame leans over to the north. She moves the lamp a little closer, and it stands up straight again.',
       painting: tables,
     },
     ...(night.isTempleWhole ? templeUtopian(look) : []),

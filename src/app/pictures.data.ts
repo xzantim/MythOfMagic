@@ -1,5 +1,5 @@
 import { AncientLineId, DeviceId } from './archaeology.data';
-import { FAMILIAR_DRAWINGS, FAMILIAR_TINTS } from './familiar-pictures.data';
+import { FAMILIAR_TINTS } from './familiar-tints.data';
 import { FamiliarId } from './familiars.data';
 import { BonusId, ItemId, MagicId, ResourceId, RuneId, UpgradeId } from './game.data';
 import { Effects } from './paths.data';
@@ -66,8 +66,6 @@ export const RUNE_STONE: Part[] = [
 ];
 
 const DRAWINGS = {
-  ...FAMILIAR_DRAWINGS,
-
   // Resources without a tier.
   mana: [
     ['haze', disc(24, 28, 23)],
@@ -1394,6 +1392,7 @@ const SINGLES: Record<
   candles: ['candle', '#f3b04a'],
   digLuck: ['openEye', '#f0c040'],
   learning: ['star', '#8cc26a'],
+  toolUpkeep: ['anvil', '#7fa8ff'],
 
   plants: ['herbs', '#7fb95a'],
   wood: ['timber', '#c89255'],

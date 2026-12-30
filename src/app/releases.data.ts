@@ -18,6 +18,19 @@ export interface Release {
 export const RELEASES: Release[] = [
   {
     version: VERSION,
+    date: '2026-12-30',
+    about: 'This version has something new for your workshop: tools that work by themselves.',
+    changes: [
+      'Once you’ve settled in, you learn how to wake a tool. It weaves cloth, saws planks or smelts bars beside whatever you’re doing, also while the game is closed.',
+      'A tool works at half your speed, and you learn nothing from what it does. While it works, it takes a part of the mana that comes in by itself, so it’s up to you when it’s worth it.',
+      'New research, two deeds, a perk, a title and a mana shaping make tools need less mana, so that you can look after more than one.',
+      'Tap your mana to see where it comes from and where it goes.',
+      'There are two new scenes, each with a painting, and a few more things to find for whoever uses the tools.',
+      'Some parts of the story have changed, mostly towards the end. If you’ve read it already, you’ll find some different words there.',
+    ],
+  },
+  {
+    version: '0.96.0',
     date: '2026-12-29',
     about: 'This version has more story, from the first evening to the last.',
     changes: [

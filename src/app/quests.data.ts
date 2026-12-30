@@ -305,6 +305,7 @@ export const BOONS: Record<BoonId, Boon> = {
   candles: { text: 'Candles come', isFaster: true },
   digLuck: { text: 'luck in digs' },
   learning: { text: 'Familiars learn', isFaster: true },
+  toolUpkeep: { text: 'mana for your tools', isCost: true },
 };
 
 /** The effect of each boon with this size, ready to multiply. */

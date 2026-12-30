@@ -12,6 +12,8 @@ import {
   isAncientLine,
   potShards,
 } from './archaeology.data';
+import { KEPT_BACK, TOOL_SPEED, TOOL_STEP, canAnimate, toolName } from './animation.data';
+import { AnimatedTool, AnimationData, AnimationService } from './animation.service';
 import { ApprenticeData, ApprenticeService } from './apprentice.service';
 import { ArchaeologyData, ArchaeologyService, Haul, inText } from './archaeology.service';
 import { AttributeData, AttributeService } from './attribute.service';
@@ -44,6 +46,8 @@ import { craftingXp, enchantingXp, xpFromBefore } from './crafting.data';
 import { CraftingData, CraftingService } from './crafting.service';
 import { DreamData, DreamService, Fight } from './dream.service';
 import { InterludeData, InterludeService } from './interlude.service';
+import type { InterludeId } from './interludes.data';
+import { MURMUR_WAIT, pickMurmur } from './murmurs.data';
 import {
   BookProgress,
   DEEP_SHELVES,
@@ -278,6 +282,16 @@ import { SpellData, SpellService } from './spell.service';
 import { START_TOTALS, TotalId, Totals, TotalsService, totalOf } from './totals.service';
 import { GIFT_DAYS, VisitData, VisitService } from './visit.service';
 
+/** The level that opens the second tier of materials. The list of first things to do ends with it. */
+export const STARTER_LEVEL = TASKS.find(({ id }) => id === 'gather.log2')!.level;
+/** Whoever has finished this chapter is ready for a tool, even without the rest of that list. */
+const TOOLS_CHAPTER = 4;
+/** Whoever has finished this one, or has rewritten the myth, gets the tools without a wait. */
+const LATE_TOOLS_CHAPTER = 9;
+
+/** Why an animated tool stands still. */
+export type ToolProblem = 'resting' | 'place' | 'level' | 'income' | 'full' | 'materials' | 'mana';
+
 /** What is written to local storage. */
 interface SaveData {
   /**
@@ -332,6 +346,7 @@ interface SaveData {
   divinity: DivinityData;
   keepsake: KeepsakeData;
   interludes: InterludeData;
+  animation: AnimationData;
   apprentice: ApprenticeData;
   outfits: OutfitData;
   garden: GardenData;
@@ -391,6 +406,8 @@ export interface AwayReport {
   travellers: string[];
   /** Whether a side task was going when the player left. */
   hadSideTask: boolean;
+  /** What the player's tools made. */
+  tools: { name: string; made: number }[];
   /** What today's visit brings, if this is the first one today. */
   visit: Visit | null;
   /** The active task when the player left, if any, and how it went. */
@@ -555,6 +572,7 @@ export class GameService {
   private readonly divinity = inject(DivinityService);
   private readonly keepsake = inject(KeepsakeService);
   private readonly interludes = inject(InterludeService);
+  private readonly animation = inject(AnimationService);
   private readonly apprentice = inject(ApprenticeService);
   private readonly outfits = inject(OutfitService);
   private readonly garden = inject(GardenService);
@@ -642,6 +660,28 @@ export class GameService {
   readonly sideElapsed = signal<Partial<Record<TaskId, number>>>({});
   /** What the last finished loop gave, such as "+1 Herbs" or "failed". */
   readonly lastResult = signal<string | null>(null);
+
+  /** The lowest of the three gathering levels. */
+  readonly gatheringLevel = computed(() =>
+    Math.min(...FAMILIES.map(({ skill }) => this.levels()[skill].level)),
+  );
+  /** Which of the first things to do after the tutorial the player has done. */
+  readonly starterGoals = computed(() => {
+    const { crafted, empowered, helped, researched } = this.totals.totals();
+    return {
+      empowered: empowered > 0,
+      researched: researched > 0,
+      helped: helped > 0,
+      camp: this.owned().camp1 > 0,
+      crafted: crafted > 0,
+      level: this.gatheringLevel() >= STARTER_LEVEL,
+    };
+  });
+  /** The seconds of play until the player may notice something small, and what they noticed last. */
+  private murmurWait = MURMUR_WAIT;
+  private lastMurmur: string | null = null;
+  /** What the tools have made since the player left, for the welcome-back dialog. */
+  private madeByTools: Amounts = {};
   /** Total experience in each skill. */
   readonly xp = signal(START_XP);
   /** How many ranks of each research the player has finished. */
@@ -910,6 +950,7 @@ export class GameService {
       researchDiscount: 1,
       storage: 1,
       attributes: 1,
+      toolUpkeep: 1,
     };
     for (const { bonus } of this.bonusSources()) totals[bonus.id] += bonus.amount;
     for (const ring of this.wornRings()) {
@@ -1061,6 +1102,7 @@ export class GameService {
       );
       return (TIER_STRENGTH * sum) / this.slots.length;
     });
+    this.animation.research = computed(() => this.multipliers().toolUpkeep - 1);
     this.load();
 
     const ticker = setInterval(() => this.tick(), TICK_MS);
@@ -1172,6 +1214,7 @@ export class GameService {
       divinity: this.divinity.save(),
       keepsake: this.keepsake.save(),
       interludes: this.interludes.save(),
+      animation: this.animation.save(),
       apprentice: this.apprentice.save(),
       outfits: this.outfits.save(),
       garden: this.garden.save(),
@@ -1552,6 +1595,7 @@ export class GameService {
     const queue = [...active, ...this.queue()];
     const repeat = this.repeatQueue();
     const sideIds = this.chosenSideIds();
+    const tools = this.animation.tools();
     const { shards } = this.amounts();
     const owned = this.owned();
     const empowered = this.empowered();
@@ -1579,6 +1623,7 @@ export class GameService {
         this.queue.set(this.tidyQueue(queue)); // the active task has a place too
         this.repeatQueue.set(repeat);
         this.chosenSideIds.set(sideIds);
+        this.animation.tools.set(tools);
       }
       if (this.perks.has('fullShelves')) {
         const known = MATERIALS.filter((id) => this.mastery.level(id) >= SHELF_MASTERY);
@@ -1615,6 +1660,7 @@ export class GameService {
     this.delve.load(null);
     this.listening.load(null);
     this.interludes.load(null);
+    this.animation.load(null);
     this.apprentice.load(null);
     this.outfits.load(null);
     this.garden.load(null);
@@ -1657,6 +1703,9 @@ export class GameService {
       this.divinity.isStrongEnough(this.ownStrength());
     return this.waking.nextCircle() ?? (canGoOn ? TENTH_CIRCLE : null);
   });
+
+  /** The mana that the next circle costs, or 0 if there isn't one. */
+  readonly circleMana = computed(() => this.toDraw()?.cost.mana ?? 0);
 
   /** Whether the player can draw the next circle of the Waking now. */
   readonly canDraw = computed(() => {
@@ -2292,6 +2341,7 @@ export class GameService {
     this.lastTask.set(null);
     this.chosenSideIds.set([]);
     this.sideElapsed.set({});
+    this.animation.clear();
     this.queue.set([]);
     this.repeatQueue.set(false);
     this.queuePaused.set(false);
@@ -2324,6 +2374,9 @@ export class GameService {
         rate += this.taskRate(side) * this.sideSpeed(place);
       }
     });
+    for (const { task } of this.workingTools()) {
+      if (task.produces === id) rate += this.taskRate(task) * this.toolShare(task);
+    }
     return rate;
   }
 
@@ -2335,7 +2388,70 @@ export class GameService {
     this.sideTasks().forEach((side, place) => {
       if (this.canStart(side)) balance -= this.taskUse(side, id) * this.sideSpeed(place);
     });
+    for (const { task } of this.workingTools()) {
+      balance -= this.taskUse(task, id) * this.toolShare(task);
+      if (id === 'mana') balance -= this.toolUpkeep();
+    }
     return balance;
+  }
+
+  /** The mana that Magic and towers make each second, which is what the tools take a share of. */
+  readonly manaIncome = computed(() => this.upgradeRates().mana ?? 0);
+  /** The mana that one tool takes each second while it works. */
+  readonly toolUpkeep = computed(() => this.manaIncome() * this.animation.upkeep());
+
+  /** How much mana the loops of a task cost a tool each second. */
+  toolLoopMana(task: Task): number {
+    return this.taskUse(task, 'mana') * this.toolShare(task);
+  }
+
+  /** The mana that all the tools that work now take together each second. */
+  readonly toolDrain = computed(() =>
+    this.workingTools().reduce(
+      (sum, { task }) => sum + this.toolUpkeep() + this.toolLoopMana(task),
+      0,
+    ),
+  );
+
+  /** How long one loop of a task takes a tool. */
+  toolSeconds(task: Task): number {
+    return task.seconds / this.toolSpeed(task);
+  }
+
+  /** A tool copies the player, but it has no gloves on: two tasks at once don't make it quicker. */
+  private toolSpeed(task: Task): number {
+    return this.bareSpeed(task) * TOOL_SPEED;
+  }
+
+  /** How fast a tool does a task, next to the player at the same moment. */
+  private toolShare(task: Task): number {
+    return this.toolSpeed(task) / this.taskSpeed(task);
+  }
+
+  /** The tools that are really working now, and not waiting for something. */
+  workingTools(): AnimatedTool[] {
+    return this.animation.awake().filter((tool) => this.toolProblem(tool) === null);
+  }
+
+  /** Why a tool stands still, or null if it works. */
+  toolProblem(tool: AnimatedTool): ToolProblem | null {
+    if (tool.isResting) return 'resting';
+    if (!this.animation.awake().some(({ id }) => id === tool.id)) return 'place';
+    if (!this.isUnlocked(tool.task)) return 'level';
+    if (this.manaIncome() <= 0) return 'income';
+    if (tool.waitsWhenFull && this.isFull(tool.task.produces)) return 'full';
+    if (this.toolTimes(tool) > 0) return null;
+    return this.shortOf(tool.task) === 'mana' ? 'mana' : 'materials';
+  }
+
+  /** How many loops a tool has materials for, without what it keeps back. */
+  private toolTimes({ task, keep }: AnimatedTool): number {
+    const spare = listAmounts(task.cost ?? {}).map(({ id, amount }) => {
+      const kept =
+        id === 'mana' || keep === 'nothing' ? 0 : keep === 'half' ? this.caps()[id] / 2 : KEPT_BACK;
+      return Math.floor(Math.max(0, this.amounts()[id] - kept) / amount);
+    });
+    return Math.min(...spare);
   }
 
   /** How much of a resource a task uses each second on average. */
@@ -2754,8 +2870,12 @@ export class GameService {
 
   /** How much quicker a task goes than its basic time. */
   private taskSpeed(task: Task): number {
+    return this.bareSpeed(task) * (this.wearsGloves(task) ? GLOVES_SPEED : 1);
+  }
+
+  private bareSpeed(task: Task): number {
     const fromLevel = task.cost ? 1 + SPEED_PER_LEVEL * this.levelsAbove(task) : 1;
-    return fromLevel * this.multipliers().taskSpeed * (this.wearsGloves(task) ? GLOVES_SPEED : 1);
+    return fromLevel * this.multipliers().taskSpeed;
   }
 
   /** Whether a task goes faster because another one trains the same skill at the same time. */
@@ -2840,8 +2960,10 @@ export class GameService {
 
   /** What the finished ranks of a research add together. */
   researchBonus({ id, bonus }: Research): Bonus {
-    // Shaping leaves the stores alone, or what is in them wouldn't fit any more once it ends.
-    const strength = bonus.id === 'storage' ? 1 : this.shaping.extra('research');
+    // Shaping leaves the stores alone, or what is in them wouldn't fit any more once it ends. The
+    // tools have a shaping of their own.
+    const isFixed = bonus.id === 'storage' || bonus.id === 'toolUpkeep';
+    const strength = isFixed ? 1 : this.shaping.extra('research');
     return { ...bonus, amount: bonus.amount * this.ranks()[id] * strength };
   }
 
@@ -2851,9 +2973,14 @@ export class GameService {
     return cost ? this.discounted(cost, 'researchDiscount') : null;
   }
 
+  /** The research that the player knows about. The one for the tools waits until they have those. */
+  readonly openResearch = computed(() =>
+    this.research.filter(({ id }) => id !== 'lightHands' || this.animation.isOpen()),
+  );
+
   /** The research that the player can pay for now, the one with the fewest ranks first. */
   readonly learnable = computed(() =>
-    this.research
+    this.openResearch()
       .filter((research) => {
         const cost = this.researchCost(research);
         return cost && this.canAfford(cost);
@@ -3530,6 +3657,52 @@ export class GameService {
     this.addLog(`${stopping ? 'Stopped' : 'Started'} on the side: ${task.name}.`);
   }
 
+  /** Whether one of the player's tools does this task. */
+  isAnimated(id: TaskId): boolean {
+    return this.animation.tools().some(({ task }) => task.id === id);
+  }
+
+  /**
+   * Gives a task to a tool, or stops the tool that does it. With no place left it goes to the oldest
+   * tool. It needs no materials yet, because a tool can wait.
+   */
+  toggleTool(task: Task): void {
+    const tools = this.animation.tools();
+    const own = tools.find((tool) => tool.task.id === task.id);
+    if (own) this.removeTool(own);
+    else if (tools.length < this.animation.places()) this.wakeTool(task);
+    else if (tools.length > 0) this.giveTool(tools[0], task);
+  }
+
+  /** Wakes one more tool for a task, if the player's mana can carry it. */
+  wakeTool(task: Task): void {
+    if (!this.isUnlocked(task) || !this.animation.add(task)) return;
+    this.addLog(`You wake ${toolName(task)}: ${task.name}.`);
+    if (this.animation.tools().length === 2) {
+      this.addLog('You wake a second tool, and have to sit down for a moment.');
+    }
+  }
+
+  /** Gives a tool something else to do, and wakes it if it was resting. */
+  giveTool(tool: AnimatedTool, task: Task): void {
+    if (!canAnimate(task) || !this.isUnlocked(task)) return;
+    this.animation.change(tool.id, { task, isResting: false });
+    this.addLog(`You wake ${toolName(task)}: ${task.name}.`);
+  }
+
+  /** Lets all the tools rest at once, or wakes them again. */
+  restTools(isResting: boolean): void {
+    for (const { id } of this.animation.tools()) this.animation.change(id, { isResting });
+    if (isResting) {
+      this.addLog('All your tools are resting. You feel as if you’d slept for a week.');
+    }
+  }
+
+  removeTool(tool: AnimatedTool): void {
+    this.animation.remove(tool.id);
+    this.addLog(`You hang ${toolName(tool.task)} back on its hook.`);
+  }
+
   /** Makes a task the active one, from its first loop. */
   private setActive(id: TaskId | null, loops: number | null = null, untilFull = false): void {
     if (!id) this.lastTask.set(this.activeTask());
@@ -3776,6 +3949,7 @@ export class GameService {
       this.waking.settled.set(this.dreams.isBeatenNow(FIRST_DREAM));
     }
     this.interludes.load(data.interludes);
+    this.animation.load(data.animation);
     this.apprentice.load(data.apprentice);
     this.outfits.load(data.outfits);
     this.garden.load(data.garden);
@@ -3981,6 +4155,7 @@ export class GameService {
       task: this.activeTask(),
       hadSideTask: this.sideTasks().length > 0,
     };
+    this.madeByTools = {};
     this.idleSeconds = 0;
     this.hasStopped = false;
   }
@@ -4037,6 +4212,10 @@ export class GameService {
               .map(({ familiar }) => FAMILIARS.find(({ id }) => id === familiar)!.name)
           : [],
       hadSideTask: left.hadSideTask,
+      tools: listAmounts(this.madeByTools).map(({ id, amount }) => ({
+        name: RESOURCE_NAMES[id],
+        made: amount,
+      })),
       visit,
       task: left.task && {
         name: left.task.name,
@@ -4177,6 +4356,8 @@ export class GameService {
     if (!this.catchingUp) {
       this.momentum.pass(seconds);
       this.playTime.pass(seconds);
+      if (this.isReadyForTools()) this.animation.passWait(seconds);
+      this.murmur(seconds);
       // A fight stands still while nobody is looking.
       const ended = this.dreams.pass(seconds);
       if (ended) this.endFight(ended);
@@ -4297,14 +4478,46 @@ export class GameService {
 
   /** Tells the player about the scenes that have just turned up between two chapters. */
   private tellInterludes(): void {
-    for (const { title, opens } of this.interludes.notice(
-      this.story.finished(),
-      this.totalLevel(),
-    )) {
+    const chapters = this.story.finished();
+    let news = this.interludes.notice(chapters, this.totalLevel());
+    if (news.length > 0) {
+      this.animation.startWait();
+    } else {
+      const knew = this.animation.isOpen();
+      news = this.interludes.notice(chapters, this.totalLevel(), this.toolScenes());
+      // Whoever is long past that scene gets it without a word, but not what it opens.
+      if (!knew && this.animation.isOpen() && news.length === 0) this.tellOfTools();
+    }
+    for (const { title, opens } of news) {
       const text = `Read it on the Story tab.${opens ? ` ${opens}` : ''}`;
       this.addLog(`There’s a new page in the story: ${title}. ${text}`);
       this.celebrate('chapter', title, text, true);
     }
+  }
+
+  /** Whether the player has done enough to learn how to wake a tool, apart from the wait. */
+  private isReadyForTools(): boolean {
+    return (
+      this.story.finished() >= TOOLS_CHAPTER || Object.values(this.starterGoals()).every(Boolean)
+    );
+  }
+
+  /** The scenes about the tools that can come now. */
+  private toolScenes(): InterludeId[] {
+    const { animated, rewritten } = this.totals.totals();
+    const isBack = rewritten > 0 || this.story.finished() >= LATE_TOOLS_CHAPTER;
+    const scenes: InterludeId[] = [];
+    if (isBack || (this.isReadyForTools() && this.animation.wait() === 0)) scenes.push('tools');
+    if (animated > 0 && this.interludes.has('watch')) scenes.push('hook');
+    return scenes;
+  }
+
+  private tellOfTools(): void {
+    const text =
+      'A tool can weave, saw or smelt by itself now, and it lives on your mana. See Tools under Processing on the Crafting tab.';
+    this.addLog(text);
+    // Also when this happens right after a save has loaded.
+    this.celebrations.celebrate('tools', 'A spare pair of hands', text, true);
   }
 
   /** Tells the player about the texts that turned up while they were doing something else. */
@@ -4324,6 +4537,25 @@ export class GameService {
     const texts = this.waking.notice(this.lowestLevel());
     for (const text of texts) this.addLog(text);
     if (texts.length > 0) this.celebrate('omen', 'You notice something', texts.at(-1));
+  }
+
+  /** Now and then the player notices something small, but only while they're playing. */
+  private murmur(seconds: number): void {
+    this.murmurWait -= seconds;
+    if (this.murmurWait > 0) return;
+    this.murmurWait = MURMUR_WAIT * (1 + Math.random());
+    const text = pickMurmur(
+      {
+        working: this.workingTools().map(({ task }) => task.family),
+        chapters: this.story.finished(),
+        woken: this.waking.woken(),
+        tenPastThree: this.interludes.has('north'),
+      },
+      this.lastMurmur,
+    );
+    if (!text) return;
+    this.lastMurmur = text;
+    this.addLog(text);
   }
 
   /** Rewards the deeds that the player has just done. */
@@ -4433,6 +4665,7 @@ export class GameService {
       const isStill =
         (this.prestige.hasRule('stillPotions') && this.prestige.isRitualOn()) ||
         (this.divinity.hasGift('stoppers') && this.catchingUp);
+      const hasTools = this.animation.awake().length > 0;
       // Never less than a millisecond, so that rounding can't make this go on for ever.
       const change = Math.min(
         this.prestige.secondsToChange(),
@@ -4443,6 +4676,7 @@ export class GameService {
           ? this.wayfaring.secondsToChange() / this.tripSpeed()
           : Infinity,
         working > 0 ? working : Infinity,
+        hasTools && working > 0 ? TOOL_STEP : Infinity,
       );
       const step = Math.min(left, Math.max(0.001, change));
       const isCarver = this.prestige.path() === 'runecrafter' && this.isWorkingOn('runecrafting');
@@ -4450,6 +4684,7 @@ export class GameService {
       if (working > 0) {
         const worked = step * speed;
         const produced = this.produce(worked);
+        const held = this.holdUpkeep(produced);
         this.workSpeed = speed;
         for (const rest of this.work(worked)) {
           yield left - step + rest / speed;
@@ -4458,6 +4693,7 @@ export class GameService {
         this.sideTasks().forEach((task, place) =>
           this.workAside(task, worked, this.sideSpeed(place)),
         );
+        this.animate(worked, produced, held);
         this.putAway(produced);
         this.tellOfTraining(
           this.attributes.train(
@@ -4479,6 +4715,8 @@ export class GameService {
       this.prestige.pass(step, isCarver && working > 0 ? CARVING_CANDLES : 1);
       left -= step;
       working -= step;
+      // With tools the steps are short, so there can be hundreds of them. Let the page breathe.
+      if (hasTools && left > 0) yield left;
     } while (left > 0);
   }
 
@@ -4570,6 +4808,59 @@ export class GameService {
     if (loops > 0) this.finishLoops(task, loops, true);
   }
 
+  /** What one tool takes of the mana that was just produced, if it works all the time. */
+  private upkeepOf(produced: Amounts): number {
+    return (produced.mana ?? 0) * this.animation.upkeep();
+  }
+
+  /**
+   * Sets aside the mana for the tools that can work, so that the player's own tasks can't spend it
+   * first. Returns the ids of those tools. animate() gives back what they didn't need.
+   */
+  private holdUpkeep(produced: Amounts): number[] {
+    const working = this.workingTools();
+    if (working.length > 0) this.add({ mana: working.length * this.upkeepOf(produced) }, -1);
+    return working.map(({ id }) => id);
+  }
+
+  /**
+   * Lets the tools work, after the player's own tasks, so that they never take the last log. Each
+   * one pays only for the time that it had something to do. What they used comes off `produced`,
+   * because putAway() has to know how much of it is still there.
+   */
+  private animate(seconds: number, produced: Amounts, held: number[]): void {
+    const upkeep = this.upkeepOf(produced);
+    let used = 0;
+    for (const tool of this.animation.awake()) {
+      const isHeld = held.includes(tool.id);
+      const share = this.workTool(tool, seconds);
+      // A tool that only got its materials in this step hasn't had anything set aside for it.
+      const change = isHeld
+        ? upkeep * (1 - share)
+        : -Math.min(upkeep * share, Math.max(0, this.amounts().mana));
+      if (change !== 0) this.add({ mana: change });
+      used += isHeld ? upkeep * share : -change;
+    }
+    if (used > 0) produced.mana = Math.max(0, produced.mana! - used);
+  }
+
+  /** Moves a tool on. Returns for how much of the time it worked, from 0 to 1. */
+  private workTool(tool: AnimatedTool, seconds: number): number {
+    if (seconds <= 0 || this.toolProblem(tool) !== null) return 0;
+    const { id, task } = tool;
+    const speed = this.toolSpeed(task);
+    const before = this.animation.elapsed()[id] ?? 0;
+    const elapsed = before + seconds * speed;
+    const room = tool.waitsWhenFull ? this.loopsToFill(task) : Infinity;
+    const possible = Math.min(this.toolTimes(tool), room);
+    const loops = Math.min(Math.floor(elapsed / task.seconds), possible);
+    const isDone = loops >= possible;
+    this.animation.setElapsed(id, isDone ? 0 : elapsed % task.seconds);
+    if (loops > 0) this.finishToolLoops(task, loops);
+    if (!isDone) return 1;
+    return Math.min(1, Math.max(0, (loops * task.seconds - before) / speed / seconds));
+  }
+
   /**
    * Ends the active task. It goes back in the queue if the queue repeats, or if it ran out of
    * materials before it was done.
@@ -4630,9 +4921,8 @@ export class GameService {
     }
   }
 
-  /** Pays out some finished loops of a task. */
-  private finishLoops(task: Task, loops: number, aside = false): void {
-    const seconds = loops * this.loopSeconds(task); // now, because a new level can change the speed
+  /** Pays for some loops of a task and takes in what they make. Returns that, and how many worked. */
+  private makeLoops(task: Task, loops: number): { made: Amounts; worked: number; rares: number } {
     if (task.cost) this.pay(scaleAmounts(task.cost, loops));
     const worked = roll(loops * this.successChance(task));
     if (task.cost && loops > worked && this.perks.has('nothingWasted')) {
@@ -4644,6 +4934,24 @@ export class GameService {
     this.receive(made);
     this.note({ kind: 'work', skill: task.skill, resource: task.produces }, made[task.produces]);
     if (!this.catchingUp) this.feedback.made(made);
+    return { made, worked, rares };
+  }
+
+  /**
+   * Pays out some loops that a tool has finished. The player gets the goods, but learns nothing: no
+   * XP and no mastery, and nothing for the familiars.
+   */
+  private finishToolLoops(task: Task, loops: number): void {
+    const { made } = this.makeLoops(task, loops);
+    const amount = made[task.produces] ?? 0;
+    this.totals.count('animated', amount);
+    this.madeByTools[task.produces] = (this.madeByTools[task.produces] ?? 0) + amount;
+  }
+
+  /** Pays out some finished loops of a task. */
+  private finishLoops(task: Task, loops: number, aside = false): void {
+    const seconds = loops * this.loopSeconds(task); // now, because a new level can change the speed
+    const { made, worked, rares } = this.makeLoops(task, loops);
     if (task.skill === 'foraging' && this.prestige.path() === 'herbalist') {
       this.receive({ mana: this.pickedMana(task.produces) * (made[task.produces] ?? 0) });
     }

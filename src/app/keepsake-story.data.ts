@@ -89,4 +89,4 @@ export const KEEPSAKE_AFTER: Partial<Record<EndingId, string>> = {
 
 /** What the player reads in the lodge about the tree, once there is one. */
 export const TREE_IN_THE_GATEWAY =
-  'From your chair you can see the tree in the gateway. It holds up the world now, so all of you can sleep in. People come up the hill to look at it, and somebody always goes out to tell them how it got there.';
+  'From your chair you can see the tree in the gateway. It holds up the world now, so all of you can sleep in, apart from the one who’s keeping the lamps. People come up the hill to look at it, and somebody always goes out to tell them how it got there.';

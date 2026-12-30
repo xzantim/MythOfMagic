@@ -37,6 +37,7 @@ import { SecretWatcher } from './secret-watcher';
 import { Settings } from './settings';
 import { SpellCaster } from './spell-caster.service';
 import { SideTask } from './side-task';
+import { ToolLine } from './tool-line';
 import { QuestLine } from './quest-line';
 import { ResearchTab } from './research';
 import { RitualBar } from './ritual-bar';
@@ -90,6 +91,7 @@ const LINES_SHOWN = 20;
     Settings,
     ResearchTab,
     SecretWatcher,
+    ToolLine,
     RitualBar,
     SideTask,
     SoundPlayer,

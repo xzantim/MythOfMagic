@@ -132,6 +132,25 @@ const tableTop = (y = 112): Strokes[] => [
   ),
 ];
 
+/** The three tools that the player wakes. The first two hang from a hook at 0 0. */
+const hammerOnWall = (): Strokes => [
+  fill('#a8733f', 'M-1.500 0h3v24h-3z'),
+  fade('#c4cfd8', '#7d8b98', 'M-9 24H9v7H-9z'),
+];
+const spindleOnWall = (): Strokes => [
+  fill('#a8733f', 'M-1 0h2v32h-2z'),
+  fade('#d9786a', '#8f453f', 'M0 5c6 4 8 11 6 17H-6C-8 16-6 9 0 5z'),
+  fill('#7a4f24', 'M-8 22H8v3H-8z'),
+];
+/** The plane stands on 0 0. */
+const planeAtWork = (): Strokes => [
+  fade('#dfe6ee', '#8794a2', 'M-3-7L3-19h5L4-7z'),
+  fade('#8a5b38', '#4a2f1f', 'M9-7c-1-5 1-7 0-10 5-1 7 2 6 5l-1 5z'),
+  fill('#8a5b38', dot(-11, -9, 3)),
+  fade('#d49a58', '#8f5c30', 'M-17-8h35v7h-35z'),
+  fill('#aab6c2', 'M-18-1.500h37V0h-37z'),
+];
+
 /** The tiles on a roof, by where its foot and its ridge begin and end. */
 const roofTiles = (
   left: number,
@@ -1114,6 +1133,36 @@ export const CHAPTER_PAINTINGS: Record<
       line('#8a5f38', 2.4, 'M262 140v-20M298 142v-22M262 124h36M262 131h36M264 138l32-16'),
       line('#8a5f38', 2, 'M298 126h22M298 134h22'),
     ]),
+
+  'A spare pair of hands': () =>
+    paint(
+      [
+        room(null, '#35272f'),
+        // The hooks on the wall. One of them is empty.
+        line('#2a1a14', 2.4, 'M176 36h112'),
+        put(196, 38, 0.95, hammerOnWall()),
+        put(228, 38, 0.95, spindleOnWall()),
+        line('#93a2b0', 1.4, 'M260 36v5q0 3 3 2'),
+        // The lamps are burning low, and all of them the same way.
+        put(40, 62, 1.5, lantern('#b9723f')),
+        line('#2a1a14', 1.4, 'M40 0v50'),
+        put(150, 58, 1.3, lantern('#b9723f')),
+        line('#2a1a14', 1.4, 'M150 0v47'),
+        put(196, 142, 1.8, table(74)),
+        // A long board, and the plane that nobody is holding.
+        fade('#e2b475', '#9c6a38', 'M120 100h150v7H120z'),
+        line('#7a4f24', 0.6, 'M126 103q30-2 62 0t74 0', 0.6),
+        glow('#8fb2ff', 206, 92, 44, 0.7),
+        put(206, 100, 1.3, planeAtWork()),
+        line('#f1d3a0', 1.6, 'M184 95q-8-14-17-7t-1 11q7 2 7-5M168 99q-10 12-16 34t-12 14'),
+        put(82, 150, 1.5, maker({ pose: 'kneel', shine: 0.15 })),
+        // The curls on the floor.
+        line('#f1d3a0', 1.4, 'M132 149q5-7 10-1t8 1M224 152q5-6 9 0M250 149q-5-6-9 0'),
+      ],
+      wisp(28, 148, 12),
+      wisp(122, 152, 12),
+      wisp(286, 150, 12),
+    ),
 
   'The Unwriter': () =>
     paint(
@@ -2781,6 +2830,34 @@ export const CHAPTER_PAINTINGS: Record<
         put(62, 116, 1.2, lantern()),
       ],
       wisp(118, 90, 16),
+    ),
+
+  'The hook by the window': () =>
+    paint(
+      [
+        room(null, '#3a2e38'),
+        // The north window, with nothing in it.
+        fade('#0d1330', '#2c3866', 'M206 18h76v66h-76z'),
+        starless(246, 46, 27),
+        line('#1a1112', 3.4, 'M206 18h76v66h-76z'),
+        line('#1a1112', 2, 'M244 18v66M206 50h76'),
+        fade('#6b4a34', '#2a1a16', 'M198 85h92v5h-92z'),
+        // The plane is back on its hook.
+        line('#93a2b0', 1.4, 'M176 34v6q0 3 3 2'),
+        put(177, 62, 1, tilt(-90, planeAtWork())),
+        glow('#ffd98a', 110, 78, 120, 0.55, 70),
+        put(116, 136, 1.7, table(70)),
+        put(74, 96, 1.6, lantern()),
+        fade('#e2b475', '#9c6a38', 'M92 91h74v6H92z'),
+        put(140, 152, 1.5, maker({ back: true, shine: 0.3 })),
+        // The dust under the bench stops in a straight line.
+        fill('#c9b79a', 'M40 149h52v5H34z', 0.9),
+        fill('#fff', 'M40 149h52v.900H39z', 0.4),
+        put(30, 150, 1.15, person(LOOKS.child, { arm: 'M4-26q7 1 10 6' })),
+        line('#a8733f', 2.2, 'M46 98L58 148'),
+        fade('#e0b45c', '#8f6528', 'M54 138h8l5 14H52z'),
+      ],
+      wisp(112, 72, 14),
     ),
 
   'The Circle of the Name': () =>

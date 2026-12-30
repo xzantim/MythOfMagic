@@ -1,11 +1,12 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { About } from './about';
 import { AmountPipe } from './amount.pipe';
+import { AnimationService } from './animation.service';
 import { GameService } from './game.service';
 import { PictureComponent } from './picture';
 import { PictureId } from './pictures.data';
 import { TitleService } from './title.service';
-import { ALL_TITLES, TITLES, Title } from './titles.data';
+import { ALL_TITLES, TITLES, TOOLS_TITLE, Title } from './titles.data';
 
 /** The titles: the ones that the player has, where they choose which to go by, and the rest. */
 @Component({
@@ -134,6 +135,7 @@ import { ALL_TITLES, TITLES, Title } from './titles.data';
 })
 export class TitleList {
   private readonly game = inject(GameService);
+  private readonly animation = inject(AnimationService);
   protected readonly titles = inject(TitleService);
   protected readonly all = TITLES.length;
 
@@ -142,7 +144,9 @@ export class TitleList {
     [...this.titles.earned()].reverse().map((id) => ALL_TITLES.find((title) => title.id === id)!),
   );
   protected readonly toEarn = computed(() =>
-    TITLES.filter(({ id }) => !this.titles.earned().includes(id)),
+    [...TITLES, ...(this.animation.isOpen() ? [TOOLS_TITLE] : [])].filter(
+      ({ id }) => !this.titles.earned().includes(id),
+    ),
   );
 
   constructor() {

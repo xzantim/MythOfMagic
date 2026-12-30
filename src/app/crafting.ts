@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { AnimatedTools } from './animated-tools';
 import { AreaService } from './area.service';
 import { Concentrate } from './concentrate';
 import { Switch } from './switch';
@@ -11,7 +12,7 @@ import { Workbench } from './workbench';
  * Runecrafting has a second row of buttons, because there is more than one thing to do there.
  */
 @Component({
-  imports: [Concentrate, Switch, TaskList, Workbench],
+  imports: [AnimatedTools, Concentrate, Switch, TaskList, Workbench],
   selector: 'app-crafting',
   template: `
     <app-switch
@@ -22,7 +23,7 @@ import { Workbench } from './workbench';
     />
     @if (view.craftingArea() === 'processing') {
       <app-switch
-        label="Process or refine"
+        label="Process, refine or tools"
         [options]="processingAreas()"
         [(value)]="view.processingArea"
       />
@@ -39,6 +40,8 @@ import { Workbench } from './workbench';
       @defer (on immediate) {
         @if (view.craftingArea() === 'equipment') {
           <app-workbench />
+        } @else if (view.craftingArea() === 'processing') {
+          <app-animated-tools />
         } @else {
           <app-concentrate />
         }
@@ -52,11 +55,13 @@ import { Workbench } from './workbench';
 })
 export class Crafting {
   protected readonly view = inject(ViewState);
-  /** The area with tasks that is open, or null at the workbench and where potions are concentrated. */
+  /** The area with tasks that is open, or null at the workbench, among the tools and where potions are concentrated. */
   protected readonly taskArea = computed<TaskArea | null>(() => {
     switch (this.view.craftingArea()) {
-      case 'processing':
-        return this.view.processingArea();
+      case 'processing': {
+        const area = this.view.processingArea();
+        return area === 'tools' ? null : area;
+      }
       case 'alchemy':
         return this.view.alchemyArea() === 'brew' ? 'brew' : null;
       case 'carve':
@@ -82,6 +87,7 @@ export class Crafting {
       [
         { id: 'process', name: 'Process' },
         { id: 'refine', name: 'Refine' },
+        { id: 'tools', name: 'Tools' },
       ],
       this.view.processingArea(),
     ),

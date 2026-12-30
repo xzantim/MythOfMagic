@@ -357,4 +357,19 @@ export const LAST_TITLES: Title[] = [
     have: ({ templeStages }) => templeStages,
   },
 ];
-export const ALL_TITLES: Title[] = [...TITLES, ...LAST_TITLES];
+/**
+ * The one for the animated tools. They came long after the collection book, so it isn't in the list for
+ * that either: a full book has to stay full.
+ */
+export const TOOLS_TITLE: Title = {
+  id: 'quietWorkshop',
+  name: 'Keeper of the Quiet Workshop',
+  description: 'Make 250,000 goods with animated tools',
+  effects: { toolUpkeep: 0.9 },
+  rewardText: '−10% mana for your tools',
+  goal: 250_000,
+  have: ({ totals }) => totals.animated,
+};
+/** The titles that the collection book doesn't count. */
+export const EXTRA_TITLES: Title[] = [...LAST_TITLES, TOOLS_TITLE];
+export const ALL_TITLES: Title[] = [...TITLES, ...EXTRA_TITLES];

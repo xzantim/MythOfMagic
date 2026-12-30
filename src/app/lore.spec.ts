@@ -11,16 +11,24 @@ import { ALL_GUILDS_STORY, GUILD_ANSWERS, GUILD_STORIES } from './guild-stories.
 import { GuildStories } from './guild-stories';
 import { GuildService } from './guild.service';
 import { GUILDS, GuildId, PARTS } from './guilds.data';
-import { RUIN_TEXTS, RUNE_TEXTS, STRAY_TEXTS } from './lore.data';
+import { RUIN_TEXTS, RUNE_TEXTS, STRAY_TEXTS, TOOL_TEXTS } from './lore.data';
+import { ENDINGS, withWords } from './lore-words.data';
 import { LoreService } from './lore.service';
 import { CHAPTERS } from './story.data';
+import { MAKERS } from './makers.data';
 import { MORNING } from './test-time';
 import { TotalsService } from './totals.service';
 import { useOf } from './uses.data';
 import { ViewState } from './view-state';
 import { WakingService } from './waking.service';
 
-const ALL_TEXTS = [...RUIN_TEXTS.flatMap(({ texts }) => texts), ...RUNE_TEXTS, ...STRAY_TEXTS];
+const ALL_TEXTS = [
+  ...RUIN_TEXTS.flatMap(({ texts }) => texts),
+  ...RUNE_TEXTS,
+  ...STRAY_TEXTS,
+  ...TOOL_TEXTS,
+  ...MAKERS.map(({ page }) => page),
+].map(withWords);
 
 describe('The words of the lore', () => {
   it('should have something of its own to say about every resource and artefact', () => {
@@ -33,6 +41,12 @@ describe('The words of the lore', () => {
   it('should have texts for every ruin, each with its own id', () => {
     expect(RUIN_TEXTS.map(({ ruin }) => ruin)).toEqual(RUINS.map(({ id }) => id));
     expect(new Set(ALL_TEXTS.map(({ id }) => id)).size).toBe(ALL_TEXTS.length);
+  });
+
+  it('should have words for every text and every ruin', () => {
+    // The words are in a file of their own, so a new text could be left without them.
+    for (const { id, lines } of ALL_TEXTS) expect(lines?.length, id).toBeGreaterThan(0);
+    for (const { ruin } of RUIN_TEXTS) expect(ENDINGS[ruin], ruin).toBeTruthy();
   });
 
   it('should use curly quotes everywhere, like the rest of the game', () => {

@@ -39,6 +39,17 @@
       Side
     </button>
   }
+  @if (area() === 'process' && animation.isOpen()) {
+    <button
+      type="button"
+      data-tour="tool"
+      [class.active]="forTool()"
+      [attr.aria-pressed]="forTool()"
+      (click)="view.tapMode.set(forTool() ? 'start' : 'tool')"
+    >
+      Tool
+    </button>
+  }
   @if (current.xpNeeded; as needed) {
     <progress
       [attr.aria-label]="skill().name + ' progress to the next level'"
@@ -77,6 +88,14 @@
     Tap a task to run it alongside your main one{{
       game.sidePlaces() > 1 ? '. You can have ' + game.sidePlaces() + ' of these' : ''
     }}. It waits when it runs out of materials.
+  </p>
+}
+@if (forTool()) {
+  <p class="hint">
+    Tap a task to give it to
+    {{ animation.tools().length < animation.places() ? 'a tool that sleeps' : 'your oldest tool' }}.
+    It works at half your speed and you learn nothing from it. While it works, it takes
+    {{ formatRate(game.toolUpkeep()) }} of your mana, and the price of the task.
   </p>
 }
 <app-jump-down [to]="newest()?.id" [name]="newest()?.name" [count]="reached().length" />
@@ -160,7 +179,7 @@
         }
       </button>
       <div class="foot">
-        @if (game.isUnlocked(task) && !aside()) {
+        @if (game.isUnlocked(task) && !aside() && !forTool()) {
           <button
             type="button"
             class="queue"

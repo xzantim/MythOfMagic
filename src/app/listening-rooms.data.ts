@@ -603,7 +603,7 @@ export const ROOM_SCENES: SceneText[] = [
     text: ({ choices }) => [
       `There are thirteen cups on the table. ${cupLine[choices['cup']] ?? 'One of them has paw prints in the glaze.'} It’s warm by the stove, and the cat is asleep on somebody’s hat. Then El says, “Look,” and all the windows on the north side are white.`,
       'The frost is on the inside. It grows until it covers the glass, and then it shrinks to the size of a plate, and then it grows again. You’ve seen that before, in winter, when a child stands at a window with their nose against it. “Somebody’s looking in,” you say. You meant it as a joke.',
-      '“It’s a cold night,” says El. But she asks you to put a cup of tea on the sill, close to the glass. In the morning it’s still full, and it’s still warm.',
+      '“It’s a cold night,” says El. But she asks you to put a cup of tea on the sill, close to the glass. In the morning it’s still full. But all the colour has gone out of the tea, and it’s as clear as water.',
     ],
     close: 'Leave the cup where it is',
   },
@@ -635,7 +635,7 @@ export const ROOM_SCENES: SceneText[] = [
     title: 'The last vote',
     after: 64,
     text: () => [
-      '“You’d better hear the rest of it,” says El. “We knew that something was leaning on us. We called it the weather, or the weight. In the end there were two sides. The Shutters wanted to cover every window, so that there’d be nothing to look at. The Lamps wanted one great window, so that it wouldn’t have to lean.”',
+      '“You’d better hear the rest of it,” says El. “We knew that something was leaning on us. We called it the weather, or the weight. In the end there were two sides. The Shutters wanted to cover every window, so that there’d be no light for it to find. The Lamps wanted one great window, and a light in it that everybody would look after. They thought that it could be held off.”',
       'The Shutters pulled the Temple down. They weren’t bad people, she says. They had children in the valleys. But first there was a vote, and the box is still up on its beam. She has you tip it out. There are nineteen papers for the Shutters, and nineteen for the Lamps.',
       '“There was one more member,” says El. “They were late.” She pushes a pencil across the table, as hard as a shadow can. It moves about an inch.',
     ],

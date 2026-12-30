@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { KEEP_BACK, MOST_TOOLS, canAnimate } from './animation.data';
+import { AnimationService } from './animation.service';
 import { ArchaeologyService } from './archaeology.service';
 import { CHALLENGES } from './challenges.data';
 import { DEVICES } from './archaeology.data';
@@ -198,6 +200,7 @@ describe('Random play', () => {
       const random = randomFrom(seed);
       vi.spyOn(Math, 'random').mockImplementation(randomFrom(seed + 1_000));
       const game = startAt(level, seals);
+      const animation = TestBed.inject(AnimationService);
       const archaeology = TestBed.inject(ArchaeologyService);
       const familiars = TestBed.inject(FamiliarService);
       const moments = TestBed.inject(MomentService);
@@ -251,6 +254,18 @@ describe('Random play', () => {
             (task) => game.addToQueue(task, pick([10, 100, null]), random() < 0.3),
           ),
         () => game.repeatQueue.set(random() < 0.7),
+        () => {
+          // One that a tool can't do changes nothing.
+          game.toggleTool(pick(TASKS));
+          game.toggleTool(pick(TASKS.filter(({ skill }) => skill === 'processing')));
+          withAny(animation.tools(), ({ id }) =>
+            animation.change(id, {
+              keep: pick(KEEP_BACK).id,
+              waitsWhenFull: random() < 0.5,
+              isResting: random() < 0.2,
+            }),
+          );
+        },
         () => game.do(pick(MAGIC_ACTIONS), pick([1, 10, Infinity])),
         () => game.buy(pick(UPGRADES), pick([1, 10, Infinity])),
         () => game.buyAll(pick([MAGIC_UPGRADES, ...BUILDING_LINES.map(({ tiers }) => tiers)])),
@@ -469,6 +484,13 @@ describe('Random play', () => {
         for (const helper of archaeology.helperIds()) {
           check(!wayfaring.isAway(helper), `${helper} digs and travels at once`);
         }
+        check(animation.tools().length <= MOST_TOOLS, 'too many tools');
+        check(animation.upkeep() * animation.places() <= 1 + 1e-6, 'the tools take all the mana');
+        for (const { id, task } of animation.tools()) {
+          const elapsed = animation.elapsed()[id] ?? 0;
+          check(canAnimate(task), `a tool does ${task.id}`);
+          check(elapsed >= 0 && elapsed <= task.seconds, `a tool is at ${elapsed}`);
+        }
         check(quests.active().length <= 3, 'too many quests');
         for (const { id, goals } of quests.active()) {
           const isRight = goals.every(({ amount, done }) => amount >= 0 && done <= amount);
@@ -487,6 +509,9 @@ describe('Random play', () => {
       const after = JSON.parse(game.backup());
       for (const part of [
         'amounts',
+        'animation',
+        'totals',
+        'titles',
         'owned',
         'xp',
         'mastery',

@@ -23,6 +23,7 @@ import {
   shapingText,
 } from './shaping.data';
 import { SHAPING_CARDS, paceOf } from './shaping-cards.data';
+import { AnimationService } from './animation.service';
 import { AttributeService } from './attribute.service';
 import { ShapingService } from './shaping.service';
 import { SoundService, StarSound } from './sound.service';
@@ -317,6 +318,7 @@ export class ManaShaping {
   protected readonly game = inject(GameService);
   protected readonly shaping = inject(ShapingService);
   private readonly attributes = inject(AttributeService);
+  private readonly animation = inject(AnimationService);
   protected readonly prestige = inject(PrestigeService);
   protected readonly view = inject(ViewState);
   private readonly familiars = inject(FamiliarService);
@@ -338,6 +340,7 @@ export class ManaShaping {
       if (id === 'road') return this.familiars.found().length > 0;
       if (id === 'back') return this.attributes.isOpen();
       if (id === 'valley') return this.planner.isOpen();
+      if (id === 'helper') return this.animation.isOpen();
       return true;
     }),
   );

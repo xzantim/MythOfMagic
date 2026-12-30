@@ -1,6 +1,7 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AttributeService } from './attribute.service';
 import { DelveService } from './delve.service';
+import { AnimationService } from './animation.service';
 import { ArchaeologyService } from './archaeology.service';
 import { DivinityService } from './divinity.service';
 import { DreamService } from './dream.service';
@@ -32,6 +33,7 @@ export class TipService {
   private readonly now: TipContext = {
     game: inject(GameService),
     view: this.view,
+    animation: inject(AnimationService),
     archaeology: inject(ArchaeologyService),
     attributes: inject(AttributeService),
     delve: inject(DelveService),

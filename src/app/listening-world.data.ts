@@ -134,7 +134,7 @@ export const TEMPLE_PAGES: string[][] = [
   // The Night Ward.
   [
     'There’s a light in the highest window of the Temple. Somebody’s sitting up there with a lamp, and when they see you coming, they move over.',
-    '“You see that patch without any stars?” says El. “It’s called the Onlooker. It doesn’t mean any harm, and it’s putting out every light there is.” You’ve known her for ten minutes. You ask if she tells that to everybody who comes in.',
+    '“You see that patch without any stars?” says El. “It’s called the Onlooker. It doesn’t mean anything by it, and it’s putting out every light there is.” You’ve known her for ten minutes. You ask if she tells that to everybody who comes in.',
     '“I used to wait until you’d asked,” says El. “I’d change the subject, and talk about the gutters. It took you years, and you always got there in the end.” She looks at you, and then out at the dark again. “We’ve got one room left. I don’t want to be clever any more. I’d like to be finished.”',
   ],
   // The Round Room, and all of it.

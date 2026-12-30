@@ -115,7 +115,7 @@ function earlyDeed(
   text: string,
 ): Deed {
   // For a price, less is better: 2% less is 0.98 times as much.
-  const isPrice = effect === 'itemCost' || effect === 'researchCost';
+  const isPrice = ['itemCost', 'researchCost', 'toolUpkeep'].includes(effect);
   const factor = isPrice ? 1 - percent / 100 : 1 + percent / 100;
   const bonus = { effect, factor, text: `${isPrice ? '−' : '+'}${percent}% ${text}` };
   return { id, name, description, goal, have, folios: 0, bonus };
@@ -170,6 +170,8 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('wisp25', 'On first-name terms', 'Catch 25 wandering wisps', 25, total('caught'), 'rareFinds', 5, 'chance of rare finds'),
   earlyDeed('rare50', 'A small hoard', 'Have 50 of each rare material at once', 50, ({ leastRare }) => leastRare, 'rareFinds', 10, 'chance of rare finds'),
   earlyDeed('outfit5', 'Dressed for a legend', 'Wear items of tier 5 or higher on hand, head, body, feet and neck', 5, ({ outfitTier }) => outfitTier, 'xp', 2, 'skill XP'),
+  earlyDeed('tools100', 'Many hands', 'Make 100 goods with animated tools', 100, total('animated'), 'toolUpkeep', 3, 'mana for your tools'),
+  earlyDeed('tools5000', 'Nobody asked them', 'Make 5,000 goods with animated tools', 5_000, total('animated'), 'toolUpkeep', 4, 'mana for your tools'),
 ];
 
 export const DEEDS: Deed[] = [
@@ -568,3 +570,5 @@ export const DEEDS: Deed[] = [
 
 /** The deeds on the Long Stair, which only players who have found it get to see. */
 export const isOnStair = ({ id }: Deed): boolean => id.startsWith('stair');
+/** The deeds for the animated tools, which wait until the player can wake one. */
+export const isForTools = ({ id }: Deed): boolean => id.startsWith('tools');

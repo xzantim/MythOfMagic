@@ -36,7 +36,7 @@ import { ResearchArea, ViewState } from './view-state';
         </button>
       }
       <div class="cards">
-        @for (research of game.research; track research.id) {
+        @for (research of game.openResearch(); track research.id) {
           @let cost = game.researchCost(research);
           <button
             type="button"
@@ -56,12 +56,14 @@ import { ResearchArea, ViewState } from './view-state';
             <span class="gives">
               <span class="caption">You get</span>
               <span>
-                +{{ research.bonus.amount | percent }} {{ bonusNames[research.bonus.id] }}
+                +{{ research.bonus.amount | percent: '1.0-1' }} {{ bonusNames[research.bonus.id] }}
                 @if (!cost) {
                   each rank
                 }
               </span>
-              <span class="now"> +{{ game.researchBonus(research).amount | percent }} so far </span>
+              <span class="now">
+                +{{ game.researchBonus(research).amount | percent: '1.0-1' }} so far
+              </span>
             </span>
             @if (cost) {
               <app-cost [cost]="cost" />

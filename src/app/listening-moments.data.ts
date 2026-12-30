@@ -89,7 +89,7 @@ export const TEMPLE_MOMENTS: Moment[] = [
       {
         name: 'Fill the last bowl',
         reward: 'mana',
-        text: 'It’s still full when you clear the table, but it’s stayed hot all evening. The whole kitchen is humming with mana, and nobody mentions that either.',
+        text: 'Nobody comes for it, and it’s still full when you clear the table. But the whole kitchen is humming with mana, and nobody mentions that either.',
       },
       {
         name: 'Ask them all to help you',
@@ -138,17 +138,17 @@ export const TEMPLE_MOMENTS: Moment[] = [
     id: 'temple.window',
     stages: 92,
     title: 'What it likes best',
-    text: 'One of the children in the night ward can’t sleep. She’s standing at the window with her nose against the glass, and she wants to know what the dark out there likes to look at best.',
+    text: 'One of the children in the night ward can’t sleep. She’s standing at the window with her nose against the glass, and she wants to know what the dark out there likes best.',
     choices: [
       {
         name: 'Say that it likes your work',
         reward: 'goods',
-        text: 'So she holds up everything that you’ve made this week, one piece after another. You have to make a good deal more, because she says that it isn’t bored yet.',
+        text: 'So she holds up everything that you’ve made this week, one piece after another. You have to make a good deal more, because she won’t give up until she’s quite sure that it isn’t going to look.',
       },
       {
         name: 'Ask her what she thinks',
         reward: 'xp',
-        text: '“Us,” she says, as if you ought to have known. Then she breathes on the glass, draws a face on it, and goes to bed. You stay there and think about that for some time.',
+        text: '“Nothing,” she says, as if you ought to have known. “It’s busy.” Then she breathes on the glass, draws a face on it, and goes to bed. You stay there and think about that for some time.',
       },
     ],
   },

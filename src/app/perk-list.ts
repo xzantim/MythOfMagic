@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { AnimationService } from './animation.service';
 import { AttributeService } from './attribute.service';
 import { About } from './about';
 import { ChallengeService } from './challenge.service';
@@ -76,9 +77,13 @@ import { Price } from './price';
 export class PerkList {
   protected readonly perks = inject(PerkService);
   protected readonly challenges = inject(ChallengeService);
-  /** The one for the Long Stair waits until the player has found that. */
+  private readonly attributes = inject(AttributeService);
+  private readonly animation = inject(AnimationService);
+  /** The ones for the Long Stair and for the tools wait until the player has those. */
   protected readonly all = PERKS.filter(
-    ({ id }) => id !== 'fifthSpell' || inject(AttributeService).isOpen(),
+    ({ id }) =>
+      (id !== 'fifthSpell' || this.attributes.isOpen()) &&
+      (id !== 'lightTouch' || this.animation.isOpen()),
   );
   protected readonly levels = LEVELS_PER_WISDOM;
   /** True after the first tap, because choosing again works only once in each telling. */

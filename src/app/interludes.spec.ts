@@ -39,9 +39,10 @@ describe('The scenes between the chapters', () => {
   afterEach(() => vi.useRealTimers());
 
   it('should come before the circle that ends the wait, in the order of the list', () => {
-    for (const [index, { id, after, before, level }] of INTERLUDES.entries()) {
+    for (const [index, { id, after, before, level, asks }] of INTERLUDES.entries()) {
       expect(INTERLUDE_TEXTS[id].length, id).toBeGreaterThan(2);
       expect(after, id).toBeLessThan(before);
+      if (asks) continue; // these wait for something else
       const { goal } = CHAPTERS[before - 1];
       expect(goal.total, id).toBe('drawn');
       expect(level, id).toBeLessThan(SKILLS.length * CIRCLES[goal.amount - 1].level);
@@ -67,7 +68,7 @@ describe('The scenes between the chapters', () => {
 
     interludes.load(null);
     expect(interludes.notice(31, 7)).toEqual([]);
-    expect(ids()).toHaveLength(INTERLUDES.length);
+    expect(ids()).toHaveLength(INTERLUDES.filter(({ asks }) => !asks).length);
     expect(interludes.hasNew()).toBe(false);
   });
 

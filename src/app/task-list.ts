@@ -1,6 +1,7 @@
 import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
-import { AmountPipe } from './amount.pipe';
+import { AmountPipe, formatRate } from './amount.pipe';
+import { AnimationService } from './animation.service';
 import { Cost } from './cost';
 import { Examined } from './examine.service';
 import {
@@ -103,6 +104,8 @@ export class TaskList {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
   protected readonly mastery = inject(MasteryService);
+  protected readonly animation = inject(AnimationService);
+  protected readonly formatRate = formatRate;
   protected readonly maxMastery = MAX_MASTERY;
   protected readonly materialOf = materialOf;
   protected readonly names = RESOURCE_NAMES;
@@ -112,8 +115,13 @@ export class TaskList {
   protected readonly aside = computed(
     () => this.view.tapMode() === 'side' && this.game.sidePlaces() > 0,
   );
+  /** Whether tapping a task gives it to one of the player's tools. They only do what Process makes. */
+  protected readonly forTool = computed(
+    () => this.view.tapMode() === 'tool' && this.area() === 'process' && this.animation.isOpen(),
+  );
   /** Whether a task's card stands out: a tap would stop it. */
   protected isChosen({ id }: Task): boolean {
+    if (this.forTool()) return this.game.isAnimated(id);
     return this.aside() ? this.game.isAside(id) : id === this.game.activeTaskId();
   }
 
@@ -165,6 +173,11 @@ export class TaskList {
 
   protected tap(event: Event, task: Task): void {
     if (this.guard.isDouble(event, task.id)) return;
+    if (this.forTool()) {
+      this.game.toggleTool(task);
+      this.view.tapMode.set('start'); // only for one task, as below
+      return;
+    }
     if (this.aside()) {
       this.game.toggleSideTask(task);
       // Only for one task. Players forgot that it was on, and then their main task never started.
@@ -194,6 +207,9 @@ export class TaskList {
 
   /** What tapping a task does, for the bottom of its card. */
   protected hint(task: Task): string {
+    if (this.forTool()) {
+      return this.game.isAnimated(task.id) ? 'Tap to hang the tool up' : 'Tap to give to a tool';
+    }
     if (this.aside()) {
       return this.game.isAside(task.id) ? 'Tap to stop' : 'Tap to run on the side';
     }
@@ -204,7 +220,7 @@ export class TaskList {
 
   /** A task can always be stopped, but starting needs the level and the materials. */
   protected canTap(task: Task): boolean {
-    if (this.aside()) return this.game.isUnlocked(task);
+    if (this.aside() || this.forTool()) return this.game.isUnlocked(task);
     return task.id === this.game.activeTaskId() || this.game.canStart(task);
   }
 

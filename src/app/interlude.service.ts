@@ -26,6 +26,12 @@ export class InterludeService {
     return this.shown().some((each) => each.id === id);
   }
 
+  /** Whether the player had one scene before another. That never changes once they've read the second. */
+  cameBefore(first: InterludeId, second: InterludeId): boolean {
+    const ids = this.shown().map(({ id }) => id);
+    return ids.includes(first) && ids.indexOf(first) < ids.indexOf(second);
+  }
+
   /** The ones that came when this many chapters were finished. */
   afterChapter(chapter: number): Interlude[] {
     return this.shown()
@@ -36,19 +42,25 @@ export class InterludeService {
   /**
    * Brings the scenes whose time has come, and returns the ones to tell the player about. Whoever is
    * past the chapter that a scene comes before gets it quietly, in its own place among the others.
+   * `ready` has the ones that wait for something else, and don't have to any more.
    */
-  notice(chapters: number, totalLevel: number): Interlude[] {
+  notice(chapters: number, totalLevel: number, ready: InterludeId[] = []): Interlude[] {
     const due = INTERLUDES.filter(
-      ({ id, after, before, level }) =>
-        !this.has(id) && chapters >= after && (totalLevel >= level || chapters >= before),
+      ({ id, after, before, level, asks }) =>
+        !this.has(id) &&
+        chapters >= after &&
+        (totalLevel >= level || chapters >= before) &&
+        (!asks || ready.includes(id)),
     );
     if (due.length === 0) return [];
     const isLate = ({ before }: Interlude) => chapters >= before;
-    const late = due.filter(isLate).map(({ id, after }) => ({ id, chapter: after }));
+    const late = due
+      .filter(isLate)
+      .map(({ id, after, place }) => ({ id, chapter: place ?? after }));
     const news = due.filter((each) => !isLate(each));
     this.shown.update((shown) => [
-      ...late,
       ...shown,
+      ...late,
       ...news.map(({ id }) => ({ id, chapter: chapters })),
     ]);
     this.read.update((read) => read + late.length);

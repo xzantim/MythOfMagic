@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
-import { EMPOWERMENTS, FAMILIES, TASKS } from './game.data';
-import { GameService } from './game.service';
+import { EMPOWERMENTS } from './game.data';
+import { GameService, STARTER_LEVEL as LEVEL } from './game.service';
 import type { Tab } from './tab-icon';
 import { ViewState } from './view-state';
 
@@ -15,8 +15,6 @@ interface NextStep {
 }
 
 const WISPS = EMPOWERMENTS[0].owned;
-/** The level that opens the second tier of materials. */
-const LEVEL = TASKS.find(({ id }) => id === 'gather.log2')!.level;
 
 /** A few things to do after the tutorial. Each one ticks itself off, and a tap goes to it. */
 @Component({
@@ -112,38 +110,37 @@ export class NextSteps {
 
   protected readonly steps = computed<NextStep[]>(() => {
     const { game, view } = this;
-    const { crafted, empowered, helped, researched } = game.deedState().totals;
     const wisps = Math.min(WISPS, game.owned().wisp);
-    const level = Math.min(...FAMILIES.map(({ skill }) => game.levels()[skill].level));
+    const { empowered, researched, helped, camp, crafted, level } = game.starterGoals();
     return [
       {
         text: `Buy ${WISPS} Wisps and empower them`,
-        isDone: empowered > 0,
+        isDone: empowered,
         count: `${wisps} / ${WISPS}`,
         tab: 'Magic',
         open: () => view.magicArea.set('upgrades'),
       },
       {
         text: 'Learn Herb lore, for more mana from your herbs',
-        isDone: researched > 0,
+        isDone: researched,
         tab: 'Research',
         open: () => view.researchArea.set('research'),
       },
       {
         text: 'Help somebody with a quest',
-        isDone: helped > 0,
+        isDone: helped,
         tab: 'Explore',
         open: () => view.exploreArea.set('quests'),
       },
       {
         text: 'Mine some copper, smelt a bar, and build a Pine camp',
-        isDone: game.owned().camp1 > 0,
+        isDone: camp,
         tab: 'Buildings',
         open: () => view.buildingLine.set('camp'),
       },
       {
         text: 'Make your first item, such as a Pine staff',
-        isDone: crafted > 0,
+        isDone: crafted,
         tab: 'Crafting',
         open: () => {
           view.craftingArea.set('equipment');
@@ -152,8 +149,8 @@ export class NextSteps {
       },
       {
         text: `Reach level ${LEVEL} in Foraging, Woodcutting and Mining, for better materials`,
-        isDone: level >= LEVEL,
-        count: `${level} / ${LEVEL}`,
+        isDone: level,
+        count: `${game.gatheringLevel()} / ${LEVEL}`,
         tab: 'Gather',
         open: () => view.gatherArea.set('gather'),
       },

@@ -713,10 +713,10 @@ describe('GameService', () => {
     expect(game.researchCost(game.research[0])!.mana).toBe(60); // 150, less 60% at most
   });
 
-  it('should have an enchantment for every kind of bonus except all gathering at once', () => {
+  it('should have an enchantment for every kind of bonus except all gathering at once and tools', () => {
     const covered = new Set(game.enchantments.map(({ bonus }) => bonus.id));
     const missing = Object.keys(BONUS_NAMES).filter((id) => !covered.has(id as BonusId));
-    expect(missing).toEqual(['gathering']);
+    expect(missing).toEqual(['gathering', 'toolUpkeep']); // only research gives that one
   });
 
   it('should have every tier of everything, with steady steps up in level', () => {
@@ -825,6 +825,7 @@ describe('GameService', () => {
       enchanted: { staff1: { id: 'power', level: 1 } },
     });
     expect(totals()).toEqual({
+      animated: 0,
       mana: 100 + 33 + 50 + 150 + 150 + 45 + 300,
       gathered: 5 + 10,
       rewritten: 0,

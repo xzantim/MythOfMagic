@@ -1,4 +1,4 @@
-import type { LostText } from './lore.data';
+import type { LostTitle } from './lore.data';
 import type { Effects } from './paths.data';
 
 export type MakerId =
@@ -18,7 +18,7 @@ export interface Maker {
   reward: Partial<Effects>;
   rewardText: string;
   /** The last page of their story, which the player gets with the reward. */
-  page: LostText;
+  page: LostTitle;
 }
 
 /** The player finishes a maker's telling by rewriting with every skill at this level. */
@@ -52,10 +52,6 @@ export const MAKERS: Maker[] = [
     page: {
       id: 'beekeeperPage',
       title: 'Inside the cupboard door, further down',
-      lines: [
-        'Day 213. Joss knocked while I was on the kitchen floor with chalk on my face. This time I told him to come in. He asked what I was doing, and I told him everything from the beginning. It took until dark.',
-        'Then Joss held the lamp, and I drew the sixth circle. While we were busy with it, the bees came home.',
-      ],
     },
   },
   {
@@ -71,11 +67,6 @@ export const MAKERS: Maker[] = [
     page: {
       id: 'millPage',
       title: 'Minutes of the Mill Company, the one after the last',
-      lines: [
-        'Present: all forty households, and the giant from under the wheel, who has been given a vote.',
-        'Moved by the youngest Fennimore, that she will lie down in the sixth circle, and that the other thirty-nine will sit round the edge and stay with her until it’s done. Carried.',
-        'Moved, that somebody sweep the floor. The giant had already done it.',
-      ],
     },
   },
   {
@@ -96,11 +87,6 @@ export const MAKERS: Maker[] = [
     page: {
       id: 'potterPage',
       title: 'Firing log, kiln twelve',
-      lines: [
-        'Sixth circle. The cat walked across it again while it was wet.',
-        'It rang like a bell, just as it did the last time. There are four paw prints in the glaze. I’ve looked at it all morning, and I don’t want to change anything.',
-        'I’m keeping it.',
-      ],
     },
   },
   {
@@ -115,10 +101,6 @@ export const MAKERS: Maker[] = [
     page: {
       id: 'surveyorPage',
       title: 'The toll book, on a new page',
-      lines: [
-        'P. Holloway came to the crossing at dusk, all thirty of her. I’d made soup. I told her to come in and sit down, as there was plenty for everyone.',
-        'When I came back with the spoons, there was only one of her at the table. She looked up at me and said “bridge”. She’d remembered it. Then she ate nine bowls.',
-      ],
     },
   },
   {
@@ -133,12 +115,6 @@ export const MAKERS: Maker[] = [
     page: {
       id: 'weaverPage',
       title: 'Another letter home, on damp paper',
-      lines: [
-        'Dear Mam,',
-        'This morning Mistress Teasel went out into the yard as usual, but she didn’t ask for anything. She told the sky that she was sorry for how she’d spoken to it, and that it could do whatever it liked. Nothing happened, so we had breakfast.',
-        'It started to rain at ten. We’ve put every pot in the hall under the leaks, and Mistress Teasel is dancing in the yard. The ink is running, so I’ll finish this tomorrow.',
-        'Your Wyn',
-      ],
     },
   },
   {
@@ -154,11 +130,6 @@ export const MAKERS: Maker[] = [
     page: {
       id: 'shepherdPage',
       title: 'Beside the sixty-second notch',
-      lines: [
-        '“The cough has gone. We both slept until noon.”',
-        'And further down: “He asked me what the circle was for. I said that it wanted a night of mine, and I didn’t have any left. He said that I’d given him sixty-one, and he could give me one back.”',
-        '“So we drew the eighth one together.”',
-      ],
     },
   },
   {
@@ -173,12 +144,6 @@ export const MAKERS: Maker[] = [
     page: {
       id: 'astronomerPage',
       title: 'Observing log, a loose page',
-      lines: [
-        'Went up for supper when Ilse called me. It was rabbit.',
-        'Showed her the table of favourable nights. She looked at it while she was buttering her bread, and told me that I’d forgotten a nought. She’s right. Tonight is as good as any other.',
-        'We drew the sixth circle on the kitchen floor when we’d washed up. The sky was cloudy, and it made no difference.',
-      ],
-      note: 'In green: “I could have told him that years ago, if he’d asked. I.”',
     },
   },
   {
@@ -193,11 +158,6 @@ export const MAKERS: Maker[] = [
     page: {
       id: 'eighthPage',
       title: 'On the last line of the list',
-      lines: [
-        'There’s a name again at the top of the list, where the hole was. Somebody has mended the paper and written it in, in pencil, so that its owner can change it.',
-        'Then they put the list back on the shelf where it belongs.',
-      ],
-      note: 'The handwriting is your own.',
     },
   },
 ];

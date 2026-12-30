@@ -7,6 +7,7 @@ export type PerkId =
   | 'standingOrders'
   | 'slowWax'
   | 'sideWork'
+  | 'lightTouch'
   | 'secondFamiliar'
   | 'secondNature'
   | 'heirloom'
@@ -47,6 +48,9 @@ export const SIDE_SPEED = 0.5;
 export const SIDE_WORK_SPEED = 1;
 /** How much the second familiar helps and learns, next to the first. */
 export const SECOND_FAMILIAR_SHARE = 0.5;
+
+/** What A light touch leaves of the mana that animated tools need. */
+export const TOUCH_SHARE = 0.85;
 
 /** How much longer a potion works with Good corks. */
 export const CORK_FACTOR = 2;
@@ -141,6 +145,13 @@ export const PERKS: Perk[] = [
     name: 'Two for the road',
     picture: 'boots1',
     description: 'Take a second familiar along. It helps and learns half as much',
+    cost: 8,
+  },
+  {
+    id: 'lightTouch',
+    name: 'A light touch',
+    picture: 'toolUpkeep',
+    description: 'Your animated tools need 15% less mana',
     cost: 8,
   },
   {

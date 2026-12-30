@@ -1,3 +1,4 @@
+import type { AnimationService } from './animation.service';
 import { COPIES_FOR_RANK, LEAD_SECONDS, MOST_LEADS, RUINS } from './archaeology.data';
 import type { ArchaeologyService } from './archaeology.service';
 import {
@@ -53,6 +54,7 @@ import type { WispService } from './wisp.service';
 export interface TipContext {
   game: GameService;
   view: ViewState;
+  animation: AnimationService;
   archaeology: ArchaeologyService;
   attributes: AttributeService;
   delve: DelveService;
@@ -346,6 +348,33 @@ const BASICS: Guide = {
             'It fails most of the time at first, so don’t be put off. It gets better as your level goes up.',
           ],
           target: () => 'area.refine',
+        },
+      ],
+    },
+    {
+      isHere: ({ view }) =>
+        view.activeTab() === 'Crafting' &&
+        view.craftingArea() === 'processing' &&
+        view.processingArea() === 'tools',
+      tips: [
+        {
+          id: 'basics.tools',
+          title: 'A tool of your own',
+          text: () => [
+            'Wake a tool, and it weaves, saws or smelts by itself, beside what you’re doing. It’s half as fast as you, and you learn nothing from it.',
+          ],
+          target: () => 'tools.sleeping',
+          when: ({ animation }) => animation.isOpen() && animation.tools().length === 0,
+          isDone: ({ animation }) => animation.tools().length > 0,
+        },
+        {
+          id: 'basics.toolMana',
+          title: 'It lives on your mana',
+          text: () => [
+            'While it works, it takes a part of the mana that comes in, and here you can see what’s left. If you’re saving up for something, let it rest.',
+          ],
+          target: () => 'tools.mana',
+          when: ({ animation }) => animation.tools().length > 0,
         },
       ],
     },

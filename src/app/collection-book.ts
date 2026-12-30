@@ -23,7 +23,7 @@ import { RUIN_TEXTS, RUNE_TEXTS, STRAY_TEXTS } from './lore.data';
 import { GUILD_STORY_COUNT, LoreService } from './lore.service';
 import { LastPage } from './last-page';
 import { Drawing, PictureComponent } from './picture';
-import { PictureId } from './pictures.data';
+import { Picture, PictureId } from './pictures.data';
 import { PrestigeService } from './prestige.service';
 import { LEGENDARY_NAMES } from './qualities.data';
 import { RITUAL_PAIRS } from './rituals.data';
@@ -43,12 +43,17 @@ interface Entry {
   name: string | null;
   /** Where it comes from, or how to get it. */
   note: string;
-  picture?: PictureId | Drawing;
+  picture?: PictureId | Picture | Drawing;
   /** Whether there is nothing left to find here. Only for an entry that stands for several things. */
   isWhole?: boolean;
 }
 
-const entry = (has: boolean, name: string, note: string, picture?: PictureId | Drawing): Entry => ({
+const entry = (
+  has: boolean,
+  name: string,
+  note: string,
+  picture?: PictureId | Picture | Drawing,
+): Entry => ({
   name: has ? name : null,
   note,
   picture,

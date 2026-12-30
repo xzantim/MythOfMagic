@@ -48,10 +48,14 @@ import {
   strike,
   wholeFinds,
 } from './dig';
-import { LostText } from './lore.data';
+import { LostTitle } from './lore.data';
 import { LoreService } from './lore.service';
 import { Effects } from './paths.data';
 import { ViewState } from './view-state';
+
+/** This old broom makes animated tools need less mana. */
+const BROOM = 'broom';
+const BROOM_SHARE = 0.92;
 
 /** What one or more digs brought. GameService hands out the shards and what is in the caches. */
 export interface Haul {
@@ -70,7 +74,7 @@ export interface Haul {
   blueprints: Ruin[];
   artefacts: Artefact[];
   wonders: Ruin[];
-  texts: LostText[];
+  texts: LostTitle[];
   swept: boolean;
 }
 
@@ -185,6 +189,8 @@ export class ArchaeologyService {
       name: wonder.name,
       effects: { [wonder.effect]: wonder.factor },
     })),
+    // It swept the floor of the first workshop, and it remembers how.
+    ...(this.copies()[BROOM] ? [{ name: 'Worn broom', effects: { toolUpkeep: BROOM_SHARE } }] : []),
   ]);
 
   /** What the artefacts from a ruin add together: 0.01 is 1%. */

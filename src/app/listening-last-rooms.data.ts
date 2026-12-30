@@ -23,7 +23,7 @@ export const UNDERCROFT_TEXTS: StageText[] = [
   },
   {
     ask: 'Dig for a bit. Then read me what it says on that sack. It’s about earth.',
-    done: 'You plant a bean in the earth from the sack. After a week you dig it up again. It hasn’t grown, and it hasn’t rotted. It’s just been kept.',
+    done: 'You plant a bean in the earth from the sack. After a week you dig it up again. It hasn’t grown, and it hasn’t rotted. There’s nothing left in that earth to do either with.',
     found:
       'Una sent some of it to every learned person that she could think of. One of them wrote back. “Very clean,” he says.',
   },
@@ -93,7 +93,7 @@ export const CROSSING_TEXTS: StageText[] = [
 export const WARD_TEXTS: StageText[] = [
   {
     ask: 'Nine beds, one for each valley. Nobody has to lie in them. People sleep better if they know that there’s a bed.',
-    done: 'You make all nine of them, and tuck in the corners. Then you look at the corners for a while, and pull them out again.',
+    done: 'You make all nine of them, and sweep the floor afterwards. Then you look at the dustpan for a while. You empty it outside, a long way from the beds.',
   },
   {
     ask: 'Something for the nerves. Aldery’s No. 4, if you can still get it.',
@@ -123,7 +123,7 @@ export const WARD_TEXTS: StageText[] = [
   },
   {
     ask: 'There’s one more page by Ilse. She worked it out in a single evening, all by herself.',
-    done: '“So it isn’t angry with us,” you say. “No,” says El. “It’s interested.” She says it as other people would say that the river is rising.',
+    done: '“So it isn’t angry with us,” you say. “No,” says El. “It isn’t anything with us.” She says it as other people would say that the river is rising.',
     found:
       'You read it three times. The writing gets bigger towards the end, and then it slopes down, and runs off the edge of the paper.',
   },
@@ -156,7 +156,7 @@ export const ROUND_TEXTS: StageText[] = [
   },
   {
     ask: 'It has to have a window. A big one, to the north. That’s the bit that we left out.',
-    done: 'The window goes from the floor to the roof, and the whole workshop would fit through it. “There,” says El. “Now it won’t have to lean.”',
+    done: 'The window goes from the floor to the roof, and the whole workshop would fit through it. “There,” says El. “Now the light has somewhere to go.”',
   },
   {
     ask: 'We need a wick as thick as a tree. Bring a tree, if you’re not sure.',
@@ -182,7 +182,7 @@ export const LAST_PAGES: Record<number, PageText> = {
     { gap: 'wend' },
     ' round it. I ',
     { gap: 'ken' },
-    ' what earth looks like when it’s fallen on something. This was laid there.”',
+    ' what earth looks like, and this isn’t earth. It’s what’s left of something.”',
   ],
   79: [
     '“I ',
@@ -205,15 +205,15 @@ export const LAST_PAGES: Record<number, PageText> = {
     '. I say it to myself as well, and now we’re both old.”',
   ],
   90: [
-    '“It doesn’t come to ',
+    '“It only comes to ',
     { gap: 'reap' },
-    ' us. It sees a lamp ',
+    '. It takes whatever will ',
     { gap: 'glow' },
-    ', and it wants to look, and nothing we build can ',
+    ', and one lamp can’t ',
     { gap: 'temper' },
-    ' under anything so large. Somebody ought to let it ',
+    ' under anything so large. I’d give a lot to ',
     { gap: 'ken' },
-    '.”',
+    ' what forty would do.”',
   ],
   95: [
     '“We wanted it to ',
@@ -383,11 +383,11 @@ export const LAST_SCENES: SceneText[] = [
   },
   {
     id: 'folded',
-    title: 'The folded edge',
+    title: 'The straight edge',
     after: 76,
     text: () => [
-      'At the end of the cellar you can see the earth that covered the oldest valley. You run your trowel along it. There are no roots and no stones, and it’s as fine as flour. At the bottom it isn’t torn or broken off. It’s been turned under, all the way along, and pressed flat.',
-      'You’ve seen that before, but not in a trench. You’ve seen it on every bed that Hester has ever made. “El,” you say, “something tucked them in.”',
+      'At the end of the cellar you can see the earth that covered the oldest valley. You run your trowel along it. There are no roots and no stones, and it’s as fine as flour. It doesn’t thin out towards the end, as it would if it had slid down here. It stops, in a line as straight as a ruler, as if something had been lying there and had been picked up afterwards.',
+      'You’ve seen that before, but not in a trench. You’ve seen it on your own floor, under the bench, every time that you’ve sawn a plank. “El,” you say, “I don’t think that anybody buried them. I think that this is the sawdust.”',
       'There’s nobody on the wall. She comes back after two days, and she doesn’t say where she’s been.',
     ],
     close: 'Don’t ask her',
@@ -434,7 +434,7 @@ export const LAST_SCENES: SceneText[] = [
     text: () => [
       'To the Society. I resign.',
       'I’ve checked Aldous’s first page, and there’s a nought missing. I know the rule. I’m going to tell him at supper, and then I’m going to tell him about you.',
-      'And you’ve all been asking the wrong question. It isn’t making us sleep. We fall asleep because it’s looking at us, and it’s much too big to look at anybody gently. I’d call it an onlooker. I don’t think that it knows.',
+      'And you’ve all been asking the wrong question. It isn’t making us sleep. It takes the light, and we’re only what the light was for. I’d call it an onlooker, because we have to call it something. If it has ever seen us, I don’t think that it cared.',
       'I’ll just sit down for a minute until he comes.',
     ],
     note: 'You turn the page over. There’s nothing in green on the other side.',
@@ -445,7 +445,7 @@ export const LAST_SCENES: SceneText[] = [
     title: 'The Onlooker',
     after: 92,
     text: () => [
-      'You stand at the window, all of you: you, and El, and a few people in nightshirts who can’t sleep either. The patch without stars is larger than it was in spring. “It isn’t doing anything to us,” you say. “It’s only looking. And wherever it looks, people get so heavy that they have to lie down.” El nods.',
+      'You stand at the window, all of you: you, and El, and a few people in nightshirts who can’t sleep either. The patch without stars is larger than it was in spring. “It isn’t doing anything to us,” you say. “It’s doing something else. It’s only that we need the light too.” El nods. “We were so sure that it must want something from us,” she says. “That would have been easier.”',
       '“Then it has to be told,” you say. You take the lamp from the sill, and hold it up as high as you can, and wave. “Put that down!” says El. You’ve never heard her raise her voice. All the shadows in the room jump. You put it down.',
       '“That’s how it found us,” she says. Nobody speaks for a while. “Us?” you say. El looks at the stairs that lead up to the last room. “Yes,” she says. “I know. I said that I’d tell you.”',
     ],
@@ -480,7 +480,7 @@ export const LAST_SCENES: SceneText[] = [
     after: 96,
     text: () => [
       '“It had two moons,” says El. “I should have told you that first. We had two moons and a river, and it got dark there too. We worked out why. So we built a Temple, bigger than this one, with a lamp on top that you could see from anywhere. We thought that if there was anybody else out there, they’d come and help.”',
-      '“It wasn’t finished. There was still a window to put in. I said that we couldn’t wait, and I went up and lit it.” She’s looking at her hands. “Something did come. It had never seen such a big light before, and it came as close as it could. I had thirty-nine friends in the room downstairs. I could hear them talking, and then I couldn’t.”',
+      '“It wasn’t finished. There was still a window to put in. I said that we couldn’t wait, and I went up and lit it.” She’s looking at her hands. “Something did come. Mine was the biggest light that there had ever been, and there was only me up there to hold on to it. I had thirty-nine friends in the room downstairs. I could hear them talking, and then I couldn’t.”',
       '“There are others,” she says. “There are hundreds, all with their lamps lit, and none of them knows about the rest. I’ve been to eleven. I thought that it was me, bringing it along behind me. So I made a rule. Watch, write it down, and don’t ever knock on anybody’s door again. I called it science.”',
       'She’s waiting for you to say something. You think about thirty-nine coats, and about somebody holding up a lamp in the dark, because she was sure that somebody would come. “You were right,” you say. “You knocked, and here we are. It only took a while for somebody to answer.”',
     ],
@@ -492,7 +492,7 @@ export const LAST_SCENES: SceneText[] = [
     after: 100,
     text: ({ choices }) => [
       `There are a thousand steps to the round room, and people from all nine valleys are standing on them. ${mottoLine[choices['motto']] ?? ''} The lamp is as tall as a mill. It doesn’t shine into the valleys. It shines the other way, out through the great window to the north, where there are no stars.`,
-      'Nothing happens. Everybody waits. Then the patch of dark moves back a little, as somebody does who has just realised that they’re standing on your foot. “There,” says El. “Now it can see in from where it is.”',
+      'Nothing happens. Everybody waits. Then the dark comes down over the great window, and the lamp sinks to a blue spark. You feel yourself getting heavy. Somebody on the stairs takes hold of the next person’s hand, and that one takes the next, all the way down, and the lamp comes up again. It comes up until you can’t look at it, and the dark slides off the glass. “It’ll be back,” says El. “It doesn’t care how often.” She looks down the stairs, at all of them. “But look at that. They do.”',
       'Where the dark was, there’s one small light, a very long way off. It goes out, and comes on again. Then there’s another. “Those aren’t stars,” says El, and her voice isn’t quite steady. “Those are lamps. Somebody’s answering.”',
       'Behind her, on the floor, there’s a long dark shape in a coat. It takes you a moment to understand it. She’s standing in front of the lamp, and she has a shadow of her own.',
     ],

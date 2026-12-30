@@ -1,4 +1,4 @@
-/** The id of a chain of quests, or the Long Stair. */
+/** The id of a chain of quests, the Long Stair, or the animated tools. */
 export type SideStoryId = string;
 
 /** One more paragraph in a chapter, for a player who has finished a side story. */
@@ -12,6 +12,12 @@ interface SideMention {
 
 /** What became of the people in the side stories. In one chapter, they're in the order of their places. */
 export const SIDE_MENTIONS: SideMention[] = [
+  {
+    story: 'tools',
+    chapter: 'The workshop at the end',
+    at: 4,
+    text: 'It won’t sit near the tools that you’ve woken, though. “We had those,” it says. “They were so useful. Everybody had one, and then everybody had four. Nobody wondered why we were all going to bed so early.” You ask if the tools did it. “No,” it says. “I don’t think so. But it’s a funny thing to see from this side.”',
+  },
   {
     story: 'lamp',
     chapter: 'Nine lamps',

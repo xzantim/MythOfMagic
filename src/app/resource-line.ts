@@ -5,6 +5,7 @@ import { Resource } from './game.data';
 import { GameService } from './game.service';
 import { NEARLY_FULL } from './storage.data';
 import { PictureComponent } from './picture';
+import { TOOL_DRAWINGS } from './tool-drawings.data';
 
 /** One line of the resource list: the name, how much there is, how much fits, and how much comes in. */
 @Component({
@@ -51,6 +52,13 @@ import { PictureComponent } from './picture';
     .rate {
       text-align: right;
     }
+    /* Something takes a part of the mana. */
+    .taker {
+      display: inline-block;
+      width: 0.875rem;
+      height: 0.875rem;
+      vertical-align: -0.125rem;
+    }
     .rate.risky {
       color: var(--warning);
     }
@@ -81,6 +89,9 @@ import { PictureComponent } from './picture';
         }
       </span>
       <span class="rate" [class.risky]="full">
+        @if (resource().id === 'mana' && game.toolDrain() > 0) {
+          <app-picture class="taker" [of]="toolDrawing" title="Your tools take a part" />
+        }
         {{ full ? 'Full' : rate === 0 ? '' : formatRate(rate) }}
       </span>
       @if (!resource().isKept) {
@@ -102,4 +113,5 @@ export class ResourceLine {
   protected readonly floor = Math.floor;
   protected readonly nearlyFull = NEARLY_FULL;
   protected readonly formatRate = formatRate;
+  protected readonly toolDrawing = TOOL_DRAWINGS.wood;
 }

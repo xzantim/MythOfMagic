@@ -185,7 +185,7 @@ export const PLACES: Place[] = [
     level: 15,
     likedBy: ['salamander', 'snake'],
     notes: [
-      'You can buy shadows here, by the yard. I said that I was happy with my own.',
+      'You can buy shadows here, by the yard. I said I was happy with my own.',
       'One of the traders knew your name. She says that everyone at the market has heard of you.',
       'When it got light, the whole market had disappeared. The only footprints in the field were mine.',
     ],
@@ -215,7 +215,7 @@ export const PLACES: Place[] = [
     notes: [
       'The candlemaker is very old. She remembers when these hills were an island.',
       'She has a candle for every story that anybody has ever finished telling. Yours is on the shelf, and it isn’t lit yet.',
-      'She asked me how you were getting on with the book. I told her that it takes time. She said that it always does.',
+      'She asked me how you were getting on with the book. I told her it takes time. She said it always does.',
     ],
   },
   {
@@ -254,8 +254,8 @@ export const PLACES: Place[] = [
     likedBy: ['owl'],
     notes: [
       'There are twelve desks here, with a cushion on each of them. I tried them all, and the ninth is the most comfortable.',
-      'The last scribe stopped in the middle of a word. It starts with “marm”. I think that they went to have breakfast.',
-      'There’s a list of rules on the wall. Number six says that you mustn’t eat soup while you’re copying.',
+      'The last scribe stopped in the middle of a word. It starts with “marm”. I think they went to have breakfast.',
+      'There’s a list of rules on the wall. Number six says you mustn’t eat soup while you’re copying.',
     ],
   },
   {

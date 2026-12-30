@@ -41,14 +41,14 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
       lines: [
         'To the mice, two sacks a week, left at the gate as usual.',
         'To the mice, two sacks.',
-        'To the mice, two sacks. One was sent back full, with a note to say that they had enough.',
+        'To the mice, two sacks. One was sent back full, with a note to say they had enough.',
       ],
       note: '“It wasn’t mice,” says Marge. “There was a giant living under the mill, and it did all the heavy work at night. The farmers left it some grain at the gate every week to say thank you. They wrote ‘mice’ in the book so that nobody would be frightened.”',
     },
     {
       title: 'An old woman’s story, written down for her',
       lines: [
-        'The book wanted one person to lie down in the ring and hold up the whole valley. They were all frightened that it would kill whoever did it.',
+        'The book wanted one person to lie down in the ring and hold up the whole valley. They were all frightened it would kill whoever did it.',
         'I don’t believe it would have. I think that person would have got up the next morning, very tired, and we would all have helped them.',
         'I was nine. I would have said yes, but nobody asked me.',
       ],
@@ -75,13 +75,13 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
         'Stop when it’s good.',
         'And on the back: “I said that to the potter every week for two years. I was always thanked for it, and then another ring got broken.”',
       ],
-      note: 'Every apprentice learns the front by heart. Nobody has turned it over for a long time, and Osric didn’t know that there was anything on the back. He reads it twice. Then he goes home and finishes his stairs, which he’s been improving for nine years.',
+      note: 'Every apprentice learns the front by heart. Nobody has turned it over for a long time, and Osric didn’t know there was anything on the back. He reads it twice. Then he goes home and finishes his stairs, which he’s been improving for nine years.',
     },
     {
       title: 'The bridge book, volumes one to four',
       lines: [
         'The first bridge. Fell at night. There was no wind.',
-        'The second bridge. Fell at night. The watchman says that he heard somebody sigh.',
+        'The second bridge. Fell at night. The watchman says he heard somebody sigh.',
         'The third bridge. Fell at night. The watchman says that the ground sank a little and rose again, as if something were breathing.',
         'The fourth bridge. Fell at night. Nobody will take the job of watchman any more.',
       ],
@@ -91,7 +91,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
       title: 'A baker’s bill',
       lines: [
         'To the potter: eleven loaves, left at the gate. Not collected.',
-        'And on the back: “I told them that our lamps were burning low, and they told me to clean the glass. I should have said that I was frightened. They might have listened to me then.”',
+        'And on the back: “I told them that our lamps were burning low, and they told me to clean the glass. I should have said I was frightened. They might have listened to me then.”',
       ],
       note: 'The baker had seen that the magic in the village was running out, and left that same night. Osric says that this is where the guild’s second rule comes from. If you see a crack, you shout, and you keep shouting until somebody comes down the ladder.',
     },
@@ -109,7 +109,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
         'I practised here second. Fell in twice.',
         'You have to hold it up. It’s lighter than you’d think, but you can’t put it down, not even for a minute. Bend your knees.',
       ],
-      note: 'The words run along the inside of the chalk line, and you need a boat and a lamp to read them. Osric calls down from the bridge to ask what they say, and you read them out. “Hold what up?” he says. You tell him that you think it means the sky.',
+      note: 'The words run along the inside of the chalk line, and you need a boat and a lamp to read them. Osric calls down from the bridge to ask what they say, and you read them out. “Hold what up?” he says. You tell him you think it means the sky.',
     },
   ],
   rangers: [
@@ -127,7 +127,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
       lines: [
         'When a patrol gets back, count everybody in. If there’s one more than went out, it’s one of P. Holloway’s selves. Give her some soup, and ask her who she’s looking for.',
       ],
-      note: 'You ask if that’s ever happened. “Once,” says Wren. “She was an old woman in a surveyor’s coat. She was no trouble at all. She was looking for the others, so that she could be one person again. She had her soup, thanked us and went on.”',
+      note: 'You ask if that’s ever happened. “Once,” says Wren. “She was an old woman in a surveyor’s coat. She was no trouble at all. She was looking for the others, so she could be one person again. She had her soup, thanked us and went on.”',
     },
     {
       title: 'On the back of Wren’s thank-you note',
@@ -162,7 +162,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
         'I practised here third. This one came out well.',
         'Leave a gap in the ring. Somebody might want to come in and help you.',
       ],
-      note: 'You read it just before the last stone goes into the ring. “So that’s what they were waiting for,” says Wren. “They wanted another one to help them.” Afterwards you sit down in the warm grass, and you tell Wren that you’ve thought of an ending for the horse story. The hill gets up, and the boy rides home on it. There’s no answer. Wren has been awake for three nights, and is fast asleep.',
+      note: 'You read it just before the last stone goes into the ring. “So that’s what they were waiting for,” says Wren. “They wanted another one to help them.” Afterwards you sit down in the warm grass, and you tell Wren you’ve thought of an ending for the horse story. The hill gets up, and the boy rides home on it. There’s no answer. Wren has been awake for three nights, and is fast asleep.',
     },
   ],
   mages: [
@@ -182,7 +182,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
         'Next year: none.',
         'In the hundred years after that: none.',
       ],
-      note: 'The calendar follows A. Finch’s table, and nobody has ever dared to check it. One of the first-years puts a hand up and asks what would happen if you just did it on a Tuesday. Sarn opens the window and looks at the sky for a while. “I think that it would work perfectly well,” says Sarn.',
+      note: 'The calendar follows A. Finch’s table, and nobody has ever dared to check it. One of the first-years puts a hand up and asks what would happen if you just did it on a Tuesday. Sarn opens the window and looks at the sky for a while. “I think it would work perfectly well,” says Sarn.',
     },
     {
       title: 'What the candle says at night',
@@ -223,7 +223,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
         '2. Two bowls. One washed, one not.',
         '3. Piece of chalk. Worn away on the same side as the spoon.',
       ],
-      note: '“They were drawing a great circle on the floor,” says Crewe, “and it stops in the middle of a line. There are two bowls, but only one of them was used. I think that somebody didn’t come home for supper, and the other one went out to look for them.”',
+      note: '“They were drawing a great circle on the floor,” says Crewe, “and it stops in the middle of a line. There are two bowls, but only one of them was used. I think somebody didn’t come home for supper, and the other one went out to look for them.”',
     },
     {
       title: 'From Crewe’s notes on drains',
@@ -244,7 +244,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
     {
       title: 'A footnote by Dr Pell',
       lines: [
-        'It’s usually said that the eight makers failed because the Waking was too hard for them. I have now read everything that they left behind, and I don’t agree. Every one of them could have done it.',
+        'It’s usually said that the eight makers failed because the Waking was too hard for them. I have now read everything they left behind, and I don’t agree. Every one of them could have done it.',
         'One was too shy to ask for help. One had a sick child to look after. One was very nearly there, and got frightened. I think that most of us would have done the same.',
         'I wouldn’t call that failing. They stopped, that’s all.',
       ],
@@ -294,13 +294,13 @@ export const GUILD_ANSWERS: Record<GuildId, Record<string, string>> = {
       '“So that’s whose bees they were.” Marge puts the kettle down. “She drew five of those circles all by herself, and Joss was standing just outside the gate. She only had to ask.” She goes out to tell the hives. When she comes back, she takes the jar of honey down from the top shelf and gives it to you. “You know where Joss’s house was,” she says. You leave it on the doorstep that evening.',
     mill: '“So eleven of them stayed,” says Marge. “We never knew how many. It’s easy to be angry with the ones who left, and I’m angry too. But all forty thought that somebody better than them ought to do it, and they sat there and waited for that person to speak up. If I’m ever at a meeting like that, I’ll give them my own name.”',
     weather:
-      '“Was that you?” says Marge. “It rained on every field in the valley except mine, and I’d just cut the hay.” You tell her that you asked the weather nicely, and it listened. “Then thank you very much,” she says. “And would you ask it for a wet April? But do say please. It’s a lot older than you.”',
+      '“Was that you?” says Marge. “It rained on every field in the valley except mine, and I’d just cut the hay.” You tell her you asked the weather nicely, and it listened. “Then thank you very much,” she says. “And would you ask it for a wet April? But do say please. It’s a lot older than you.”',
     temple:
       '“I sent them a ham,” says Marge. You tell her that nobody lives up there. “Somebody lit that lamp,” she says. “When I’m up with a calf at three in the morning, there’s one other light on in the whole valley. You don’t know what that’s worth.” The next day the plate is back on her step. It’s been washed, and nobody saw who brought it.',
     keeper:
       '“They’ve been looking after the world on their own?” says Marge. “Since the first morning? Has anybody brought them something to eat?” You explain that they’re about as big as the sky. “I didn’t ask how big they were,” says Marge. When you leave, there’s a basket by the door for you to take with you. There’s enough in it for two.',
     awake:
-      '“I thought that you’d come,” says Marge, before you’ve even knocked. The kettle boiled as soon as she put it on, so she got out a second cup. She sits down with you and tells you all the news, just as she tells the bees. She tells you who’s getting married, and what she thinks of the new baker. You’re everywhere now, so you knew all of it already, but you listen to every word.',
+      '“I thought you’d come,” says Marge, before you’ve even knocked. The kettle boiled as soon as she put it on, so she got out a second cup. She sits down with you and tells you all the news, just as she tells the bees. She tells you who’s getting married, and what she thinks of the new baker. You’re everywhere now, so you knew all of it already, but you listen to every word.',
   },
   builders: {
     vell: '“That potter made hundreds of rings,” says Osric, “and threw them all away because they weren’t perfect. We built this town out of the pieces.” He pats the wall. “Every brick in here was somebody’s mistake, and it’s kept the rain out ever since.” Then he looks across the road at his own house. It has a beautiful front door and no roof. “I know,” he says. “I ought to finish it.”',
@@ -313,7 +313,7 @@ export const GUILD_ANSWERS: Record<GuildId, Record<string, string>> = {
     keeper:
       '“One person,” says Osric, “has been holding up the whole world.” He has to sit down on a bucket. Then he shows you how builders help a wall that’s leaning over, with a plank and two apprentices. “You get your shoulder under it, and you don’t push. You hold it where it is until it has settled. Take your time over it, and nothing will fall.”',
     awake:
-      'Osric puts a marble down in the middle of the bridge, and it stays there. “It’s level!” he shouts up at the sky, because he knows that you can hear him. “The river used to go up and down all night, and now it’s still!” He has started on his own roof at last. You keep the rain off until he’s finished.',
+      'Osric puts a marble down in the middle of the bridge, and it stays there. “It’s level!” he shouts up at the sky, because he knows you can hear him. “The river used to go up and down all night, and now it’s still!” He has started on his own roof at last. You keep the rain off until he’s finished.',
   },
   rangers: {
     holloway:
@@ -323,11 +323,11 @@ export const GUILD_ANSWERS: Record<GuildId, Record<string, string>> = {
     doors:
       '“You were here on Thursday,” says Wren. “You were also at the jetty on Thursday, because my cousin saw you there.” Wren knows what that means, because P. Holloway could do it too, and she got lost. So Wren opens the patrol book and makes every one of you sign it. Then you get a bowl of soup, and Wren doesn’t leave until you’ve finished it.',
     temple:
-      'Wren gets out the first map of the boundary. Where the hill ought to be, somebody has drawn a roof, and beside it there’s one line standing up and one lying down. “We always thought that it meant a good place to rest,” says Wren. “Every new ranger spends a night up there. None of them can tell you what happened. They only say that they didn’t feel alone.”',
+      'Wren gets out the first map of the boundary. Where the hill ought to be, somebody has drawn a roof, and beside it there’s one line standing up and one lying down. “We always thought it meant a good place to rest,” says Wren. “Every new ranger spends a night up there. None of them can tell you what happened. They only say they didn’t feel alone.”',
     keeper:
       '“I’ve done a double watch,” says Wren, “and I know what it’s like. At four in the morning you can hardly keep your eyes open. The only thing that helps is knowing when the next person will come.” Wren looks at the wisp on your shoulder. “So go and tell them that you’re coming. Tell them when. Even if it’s a long time from now, they’ll be able to wait for it.”',
     awake:
-      '“The stones don’t walk any more,” says Wren. “They’ve turned round to face the hill, and now they stay where they are.” It’s three in the morning. There are two mugs on the wall, and one of them is yours. “I know that you’re the one who looks after the world now,” says Wren. “It’s still two to a watch.” You sit there together until it gets light.',
+      '“The stones don’t walk any more,” says Wren. “They’ve turned round to face the hill, and now they stay where they are.” It’s three in the morning. There are two mugs on the wall, and one of them is yours. “I know you’re the one who looks after the world now,” says Wren. “It’s still two to a watch.” You sit there together until it gets light.',
   },
   mages: {
     finch:
@@ -335,18 +335,18 @@ export const GUILD_ANSWERS: Record<GuildId, Record<string, string>> = {
     hearth:
       '“Every lamp in the east wing lit up when you walked past,” says Sarn, and writes it down. There’s so much mana in you now that you’re as warm as a stove, and lamps and candles notice it. “Look at the candle stub,” says Sarn. “Its flame leans towards you. It has never done that for anybody else.”',
     sleep:
-      '“How long is it since you slept?” says Sarn. You say that you don’t need to any more, and that you’ve got used to it. “I’m sure you have,” says Sarn. “But that’s how it started for the other one, too.” Sarn has begun to take two cups of tea up to the quiet room in the evenings. The second one is for you.',
+      '“How long is it since you slept?” says Sarn. You say you don’t need to any more, and that you’ve got used to it. “I’m sure you have,” says Sarn. “But that’s how it started for the other one, too.” Sarn has begun to take two cups of tea up to the quiet room in the evenings. The second one is for you.',
     temple:
-      '“That lamp of yours burns the wrong way,” says Sarn. “I’ve been watching it for a week. There isn’t any wind, and the flame still leans to the north, as if somebody were breathing in.” You ask what that means. “I don’t know,” says Sarn. “But I’ve moved the first-years’ beds away from the north windows. I can’t give you a reason. I’d just like somebody to know that I’ve noticed.”',
+      '“That lamp of yours burns the wrong way,” says Sarn. “I’ve been watching it for a week. There isn’t any wind, and the flame still leans to the north, as if somebody were breathing in.” You ask what that means. “I don’t know,” says Sarn. “But I’ve moved the first-years’ beds away from the north windows. I can’t give you a reason. I’d just like somebody to know I’ve noticed.”',
     keeper:
       '“So the one who woke the world has been drinking our tea,” says Sarn, and sits down on the stairs. “I thought it was a ghost.” After a while Sarn gets up again, finds an old piece of homework about wisps, and crosses out “four out of ten”. “Dilly Marsh had it exactly right,” says Sarn. “I’m going to tell her so.”',
     awake:
-      '“I won’t ask what it’s like to look after the world,” says Sarn, on the stairs outside the quiet room. “I only want to know if you’re still getting the tea.” You say that you haven’t missed a cup, and the lamp on the landing goes bright, because you’re so pleased about it. “Good,” says Sarn. “Then we’ll keep bringing it. And Dilly Marsh says hello.”',
+      '“I won’t ask what it’s like to look after the world,” says Sarn, on the stairs outside the quiet room. “I only want to know if you’re still getting the tea.” You say you haven’t missed a cup, and the lamp on the landing goes bright, because you’re so pleased about it. “Good,” says Sarn. “Then we’ll keep bringing it. And Dilly Marsh says hello.”',
   },
   scholars: {
     list: '“It’s the same handwriting,” says Crewe. The list of makers is on the table, next to the labels from the jackdaw’s nest. “Whoever tied a label to a child’s hat also wrote down how far each maker got. And then they scratched out the first name on the list. I think it was their own.” Crewe puts the spoon down next to the labels. “I used to want to catch them. Now I’d just like to give this back.”',
     workshop:
-      '“Lamp oil, and something for supper,” says Crewe. “It’s a list of things to do. I’ve told my students for forty years that a king must have woken the world, and Pell said that it was a giant. And it was somebody ordinary, who’d run out of lamp oil.” The old broom from the first workshop is leaning against the desk. Crewe picks it up and puts it in your hands. “It isn’t a find,” says Crewe. “They left it for the next person. That’s you.”',
+      '“Lamp oil, and something for supper,” says Crewe. “It’s a list of things to do. I’ve told my students for forty years that a king must have woken the world, and Pell said it was a giant. And it was somebody ordinary, who’d run out of lamp oil.” The old broom from the first workshop is leaning against the desk. Crewe picks it up and puts it in your hands. “It isn’t a find,” says Crewe. “They left it for the next person. That’s you.”',
     names:
       '“You’re telling me,” says Crewe, “that you can hear the true names of things now, and that thyme isn’t called thyme.” Crewe looks along the shelves. “I’ve labelled four thousand objects.” So you go along the shelves together. You read out the true name of each one, and Crewe writes it on the back of the label. It takes you three days.',
     temple:

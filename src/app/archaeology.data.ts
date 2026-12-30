@@ -305,7 +305,7 @@ export const RUINS: Ruin[] = [
         'stone',
         '.X./.X./XXX',
         'Milestone',
-        'It took you all afternoon to dig it out, because it’s still on its stone foot. It says that it’s four miles to a town you’ve never heard of.',
+        'It took you all afternoon to dig it out, because it’s still on its stone foot. It says it’s four miles to a town you’ve never heard of.',
       ),
       artefact(
         'compass',
@@ -483,7 +483,7 @@ export const RUINS: Ruin[] = [
         'lens',
         'XX',
         'Chipped lens',
-        'It’s in a bronze ring with a handle. Everything that you see through it looks as it will in a few weeks’ time.',
+        'It’s in a bronze ring with a handle. Everything you see through it looks as it will in a few weeks’ time.',
       ),
       artefact(
         'stool',
@@ -535,7 +535,7 @@ export const RUINS: Ruin[] = [
         'blade',
         'X./XX',
         'Snapped knife tip',
-        'The edge is full of notches. You’ve seen the knife that it came from.',
+        'The edge is full of notches. You’ve seen the knife it came from.',
       ),
       artefact(
         'page',
@@ -617,7 +617,7 @@ export const DEVICES: Device[] = [
     id: 'road',
     name: 'Old road',
     description:
-      'You’ve cleared it as far as the ridge. People use it again, and they tell you about the old places that they’ve seen on the way.',
+      'You’ve cleared it as far as the ridge. People use it again, and they tell you about the old places they’ve seen on the way.',
     effect: null,
     step: 0.05,
     text: 'leads found',

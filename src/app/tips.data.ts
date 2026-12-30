@@ -222,7 +222,7 @@ const BASICS: Guide = {
           id: 'basics.stair',
           title: 'A staircase under the hill',
           text: () => [
-            'The map that you dug up shows a way down. You’ll find it here, under The Stair.',
+            'The map you dug up shows a way down. You’ll find it here, under The Stair.',
             'Monsters wait on it, and you fight them with spells. You can’t lose anything there, and what you win helps everywhere else.',
           ],
           target: () => 'tab.Explore',
@@ -234,8 +234,8 @@ const BASICS: Guide = {
           id: 'basics.research',
           title: 'Something to learn',
           text: () => [
-            'You have what you need to learn Herb lore. It gives you a lot more mana from the herbs that you consume.',
-            'Research makes you better at things for good, until you rewrite the myth.',
+            'You have what you need to learn Herb lore. It gives you a lot more mana from the herbs you consume.',
+            'Research makes you better at everything it teaches, until you rewrite the myth.',
           ],
           target: () => 'tab.Research',
           when: (now) => {
@@ -361,7 +361,7 @@ const BASICS: Guide = {
           id: 'basics.tools',
           title: 'A tool of your own',
           text: () => [
-            'Wake a tool, and it weaves, saws or smelts by itself, beside what you’re doing. It’s half as fast as you, and you learn nothing from it.',
+            'Wake a tool, and it weaves, saws or smelts by itself, whatever you’re doing. It’s half as fast as you, and you learn nothing from it.',
           ],
           target: () => 'tools.sleeping',
           when: ({ animation }) => animation.isOpen() && animation.tools().length === 0,
@@ -525,7 +525,7 @@ const ARCHAEOLOGY: Guide = {
           id: 'archaeology.slab',
           title: 'A stone slab',
           text: () => [
-            'There’s a slab on this tile, so it takes two strokes to open. Leave it alone unless the numbers tell you that there’s something under it.',
+            'There’s a slab on this tile, so it takes two strokes to open. Leave it alone unless the numbers tell you there’s something under it.',
           ],
           target: ({ game }) => `tile.${slab(game.dig())}`,
           beside: 'dig-ground',
@@ -639,7 +639,7 @@ const ARCHAEOLOGY: Guide = {
           title: 'Something walks here at night',
           text: () => [
             'Most ruins have a bad dream. You can try to see it off under Dreams, in a fight of about a minute.',
-            'You lose nothing if it beats you.',
+            'You don’t lose anything if it beats you.',
           ],
           target: () => 'area.dreams',
           when: ({ dreams }) => dreams.isAwake(),
@@ -832,7 +832,7 @@ const EQUIPMENT: Guide = {
           id: 'equipment.improve',
           title: 'Improve',
           text: () => [
-            `You can improve an item up to ${MAX_IMPROVEMENTS} times. Each time, its bonus gets a bit bigger, and the next improvement a bit dearer.`,
+            `You can improve an item up to ${MAX_IMPROVEMENTS} times. Each time, its bonus gets a bit bigger, and the next improvement costs a bit more.`,
           ],
           target: () => 'area.improve',
         },
@@ -1047,7 +1047,7 @@ const BREWING: Guide = {
           title: 'Potions',
           text: () => [
             'Potions give you a bonus for a while, and each one helps with something different. Once you’ve brewed one, you use it under Potions on the Magic tab.',
-            `You brew them from materials that you can gather from level ${levelOf('gather.berry1')} on.`,
+            `You brew them from materials you can gather from level ${levelOf('gather.berry1')} on.`,
           ],
           target: () => 'area.alchemy',
         },
@@ -1327,7 +1327,7 @@ const LODGE: Guide = {
           title: 'The last ritual',
           text: () => [
             `Once you’ve performed the Waking in this book, and you and your gods have a strength of ${STRENGTH_NEEDED} together, you can draw the tenth circle. You’ll find it under Waking, below the other nine.`,
-            'There’s more than one way for the story to end. The stronger your gods are, and the more you have of everything that you keep permanently, the better it ends.',
+            'There’s more than one way for the story to end. The stronger your gods are, and the more you have of everything you keep permanently, the better it ends.',
           ],
           target: () => 'pantheon-strength',
           when: ({ divinity }) => divinity.gods().length >= GODS_TO_READ,
@@ -1361,7 +1361,7 @@ const CHARACTER: Guide = {
           id: 'character.training',
           title: 'You can train now',
           text: () => [
-            'Tap Training to choose what you want to be better at. It goes on beside your tasks, also while the game is closed.',
+            'Tap Training to choose what you want to be better at. It carries on alongside your tasks, even while the game is closed.',
           ],
           target: () => 'area.training',
           when: ({ attributes }) => attributes.isOpen(),
@@ -1370,7 +1370,7 @@ const CHARACTER: Guide = {
           id: 'character.keepsake',
           title: 'A burnt stick',
           text: () => [
-            'The stick that you drew your first circle with has stayed with you. Tap Keepsake to have a look at it.',
+            'The stick you drew your first circle with has stayed with you. Tap Keepsake to have a look at it.',
             'You can make something out of it, and work on it again after each new seal. You keep it when you rewrite.',
           ],
           target: () => 'area.keepsake',
@@ -1419,8 +1419,8 @@ const STAIR: Guide = {
           id: 'stair.start',
           title: 'The way down',
           text: () => [
-            'Each floor has a few monsters, and each fight is about half a minute. You lose nothing if one of them beats you.',
-            'The first time that a monster shows a move, everything waits until you’ve cast the spell that stops it. So go down and try.',
+            'Each floor has a few monsters, and each fight is about half a minute. You don’t lose anything if one of them beats you.',
+            'The first time a monster shows you a new move, everything waits until you’ve cast the spell that stops it. So go down and try.',
           ],
           target: () => 'stair-start',
         },
@@ -1428,7 +1428,7 @@ const STAIR: Guide = {
           id: 'stair.spells',
           title: 'What to bring',
           text: () => [
-            'Every monster has one kind of spell that it can’t stand, and you find out which by trying. That’s why it’s good to bring different kinds.',
+            'Every monster is weak to one type of spell, and you find out which by trying. So it helps to bring a few different types.',
           ],
           target: () => 'stair-spells',
         },
@@ -1446,16 +1446,16 @@ const STAIR: Guide = {
           title: 'Something for the shelf',
           text: () => [
             'Every tenth floor has a trophy, and each one is a strong bonus for the whole game. Tap Trophies to see yours.',
-            'You can also go down with empty hands. If you clear the floor of a trophy like that, it gets a laurel and becomes half as strong again.',
+            'You can also go down with empty hands. If you clear a trophy’s floor that way, it gets a laurel and becomes half as strong again.',
           ],
           target: () => 'stair-parts',
           when: ({ delve }) => delve.best() >= 10,
         },
         {
           id: 'stair.wiped',
-          title: 'Something was written here',
+          title: 'There was writing here',
           text: () => [
-            'She wiped two spells off the wall again. Tap Her writing if you’d like to find out what they were.',
+            'Isaura wiped the spells off this wall. Tap Her writing if you’d like to find out what they were.',
           ],
           target: () => 'stair-parts',
           when: ({ delve }) => delve.best() >= 12,
@@ -1478,7 +1478,7 @@ const TEMPLE: Guide = {
           id: 'temple.stages',
           title: 'A hundred small things',
           text: () => [
-            'You rebuild this place in a hundred stages, and each one is only a few small jobs. Every stage makes something a little better for good.',
+            'You rebuild this place in a hundred stages, and each one is only a few small jobs. Every stage makes something a little better, permanently.',
             'Nothing here ever starts again, whatever happens to the rest of your work.',
           ],
           target: () => 'temple-progress',
@@ -1488,7 +1488,7 @@ const TEMPLE: Guide = {
           title: 'What it takes',
           text: () => [
             'Some things you bring here. You can hand them over bit by bit. Other things you do anywhere in the game, and they count as you go along.',
-            'If there’s a job that you don’t enjoy, look for a button that lets El do it. It only takes her longer.',
+            'If there’s a job you don’t enjoy, look for a button that lets El do it. It just takes her longer.',
           ],
           target: () => 'temple-jobs',
           when: ({ temple }) => temple.finished() > 0,

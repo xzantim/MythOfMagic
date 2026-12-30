@@ -30,7 +30,7 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   },
   mouse: {
     looks:
-      'A mouse that’s taller than the mill. It wears a hat and boots, and every night it carries off two sacks of flour. The miller always told people that it was mice.',
+      'A mouse that’s taller than the mill. It wears a hat and boots, and every night it carries off two sacks of flour. The miller always told people it was mice.',
     hints: {
       potion: 'The mill wheel squeaks so loudly that you can’t think. The axle needs oil.',
       word: 'The Mill Company chose one word together, by thirty-nine votes to one.',
@@ -44,7 +44,7 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   },
   pot: {
     looks:
-      'A clay pot as big as a barn, turning on a potter’s wheel that you can’t see. Whenever it’s nearly finished it finds a fault, breaks into pieces and begins again.',
+      'A clay pot as big as a barn, turning on a potter’s wheel you can’t see. Whenever it’s nearly finished it finds a fault, breaks into pieces and begins again.',
     hints: {
       potion: 'You could close the cracks if you brushed them with something that has metal in it.',
       word: 'Corin Vell carved the same word four times, and decided that the last one was good enough.',
@@ -67,7 +67,7 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
     },
     end: [
       '“And which way is your home?” you ask her. She points north, and then south, and then she lowers her arm. She doesn’t know. She’s been lost all this time.',
-      'So you take her by the hand, and you walk along all four roads together until she recognises one of them. She thanks you and sets off, faster and faster, and doesn’t look back. The signpost that she used to lean on is yours now. It always points to your own front door.',
+      'So you take her by the hand, and you walk along all four roads together until she recognises one of them. She thanks you and sets off, faster and faster, and doesn’t look back. The signpost she used to lean on is yours now. It always points to your own front door.',
     ],
     ...DREAM_DRAWINGS.surveyor,
   },
@@ -82,14 +82,14 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
         'The last row of the big cloth was never finished. You need somebody who’s good with thread.',
     },
     end: [
-      'Orla Teasel gave this sky an order, and it has never forgiven her. So you don’t tell it to do anything. You sit down on the dry step, say that you’re sorry about what happened, and ask it how it’s been. It takes most of the night to tell you.',
+      'Orla Teasel gave this sky an order, and it has never forgiven her. So you don’t tell it to do anything. You sit down on the dry step, say you’re sorry about what happened, and ask it how it’s been. It takes most of the night to tell you.',
       'Towards morning, a cloud appears. It rains for about a minute, only on you, and you get a bottle under it just in time. One of the apprentices once wrote home for a bottle of rain. You write the name on the label: Wyn.',
     ],
     ...DREAM_DRAWINGS.sky,
   },
   night: {
     looks:
-      'Hale Marrin sat up with his sick son for sixty-one nights, and cut a notch in the doorpost for each of them. This is the night that he was afraid of, the one that never ends. It coughs in the dark, and it won’t let anybody lie down.',
+      'Hale Marrin sat up with his sick son for sixty-one nights, and cut a notch in the doorpost for each of them. This is the night he was afraid of, the one that never ends. It coughs in the dark, and it won’t let anybody lie down.',
     hints: {
       potion: 'It has a cough. Give it something made from herbs.',
       word: 'The shepherd’s word means to stay where you’re needed.',
@@ -142,7 +142,7 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
     },
     end: [
       'You don’t run away, although you’d like to. You light the stove. You lay the table around them, as quietly as you can, and put the kettle on. Then you sit down with your friends and wait for the morning.',
-      'It gets light. Hester lifts her head and says that there’s a draught. Linnet asks if there’s any jam. And then you’re standing in front of your own stove, wide awake. There’s a hot cup of tea beside you, and you’re sure that you didn’t make it.',
+      'It gets light. Hester lifts her head and says there’s a draught. Linnet asks if there’s any jam. And then you’re standing in front of your own stove, wide awake. There’s a hot cup of tea beside you, and you’re sure you didn’t make it.',
     ],
     ...DREAM_DRAWINGS.kitchen,
   },
@@ -156,7 +156,7 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
         'It’s freezing out here. You need somebody who can breathe warm air, even if they’re still quite small.',
     },
     end: [
-      'It has stopped pushing. The darkness beyond the lamps is shrinking, slowly and without a sound, and now you can see that there’s a shape in the middle of it.',
+      'It has stopped pushing. The darkness beyond the lamps is shrinking, slowly and without a sound, and now you can see there’s a shape in the middle of it.',
       'By the time it reaches the gate, it’s no taller than your knee.',
     ],
     ...DREAM_DRAWINGS.first,

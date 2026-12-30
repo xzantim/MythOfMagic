@@ -21,7 +21,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
       thanks: 'You’ve saved me a whole day’s work, and the geese are clean. Thank you.',
     },
     {
-      why: 'One of my goslings has decided that I’m its mother. It follows me everywhere, and I have to carry it while I work, so I’m very slow.',
+      why: 'One of my goslings has decided I’m its mother. It follows me everywhere, and I have to carry it while I work, so I’m very slow.',
       thanks:
         'It’s old enough to swim with the others now, so I’ve got both hands free again. Thank you for helping out.',
     },
@@ -71,7 +71,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
     {
       why: 'An inspector’s coming to see if the street lamps are bright enough. I’ve got to clean every one of them before then.',
       thanks:
-        'He says that they’re the brightest in the whole valley. I couldn’t have cleaned them all without your help.',
+        'He says they’re the brightest in the whole valley. I couldn’t have cleaned them all without your help.',
     },
     {
       why: 'It’s dark by four, so my round starts before I’ve finished my lunch. I could do with some help in the daytime.',
@@ -90,7 +90,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
         'She stayed for six hours, and she wants to show some of them in the museum. I’ve never been so proud.',
     },
     {
-      why: 'I’ve found out that I’ve got the same pot twice, and I’ve never written down what I own. I’m making a list of all of them now. Could you do these jobs for me?',
+      why: 'I’ve found out I’ve got the same pot twice, and I’ve never written down what I own. I’m making a list of all of them now. Could you do these jobs for me?',
       thanks:
         'The list is finished, and the two pots aren’t the same after all. They’ve got different handles. Thank you for giving me the time.',
     },
@@ -102,21 +102,21 @@ const REASONS: Record<Person['id'], Reason[]> = {
   ],
   tools: [
     {
-      why: 'There’s been a storm since Monday, and I’ve got to check every roof that I’ve ever built. I won’t be down on the ground much.',
+      why: 'There’s been a storm since Monday, and I’ve got to check every roof I’ve ever built. I won’t be down on the ground much.',
       thanks:
         'They all held, every one of them. And thanks to you, my other work got done as well.',
     },
     {
       why: 'I’ve twisted my knee, and I’m not allowed up a ladder till it’s mended. I’ve told everyone you’re as good as me.',
       thanks:
-        'The knee’s better. Everybody tells me that you were quicker than I am, so I’d better get back to work.',
+        'The knee’s better. Everybody tells me you were quicker than I am, so I’d better get back to work.',
     },
     {
       why: 'The school’s got a hole in its roof, and it has to be mended before lessons start again. I’ve only got one weekend.',
-      thanks: 'I finished with an hour to spare. The children were hoping that I wouldn’t.',
+      thanks: 'I finished with an hour to spare. The children were hoping I wouldn’t.',
     },
     {
-      why: 'There are swallows nesting in the roof that I’m meant to be mending. I won’t disturb them, so I’m catching up on everything else until they leave.',
+      why: 'There are swallows nesting in the roof I’m meant to be mending. I won’t disturb them, so I’m catching up on everything else until they leave.',
       thanks:
         'They’ve flown, all five of them! I can start on the roof now, and everything else is done.',
     },
@@ -160,7 +160,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
         'I came home soaked and found it all done. I could have hugged you. The horse is much better, too.',
     },
     {
-      why: 'Once a year I have to count every bandage and every bottle that I own. It’s got to be finished by the end of the week, and I’ve still got patients to see.',
+      why: 'Once a year I have to count every bandage and every bottle I own. It’s got to be finished by the end of the week, and I’ve still got patients to see.',
       thanks:
         'It’s all counted, and there’s only one jar of leeches missing. If you find it, please don’t open it.',
     },
@@ -201,7 +201,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
     {
       why: 'It’s nearly our anniversary, and I’m planning a surprise. Please don’t tell anybody. I need some help with my other work, or I’ll never be ready.',
       thanks:
-        'It turned out that we’d both planned a surprise, for the same hour! It was a wonderful day. Thank you.',
+        'It turned out we’d both planned a surprise, for the same hour! It was a wonderful day. Thank you.',
     },
     {
       why: 'I’m learning to cook, and I can’t take my eyes off the pan. Last time I looked away, I burned a hole in it.',
@@ -254,7 +254,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
     {
       why: 'Every room’s taken, and I’ve got forty people to cook for. I can’t leave the kitchen.',
       thanks:
-        'They’ve all gone home, and they said that they’d never eaten so well. Thank you for helping.',
+        'They’ve all gone home, and they said they’d never eaten so well. Thank you for helping.',
     },
     {
       why: 'There’s a quiz here tonight, and the whole village is coming. I’ve got to write fifty questions by then.',
@@ -278,7 +278,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
     {
       why: 'Somebody left a gate open, and there are cows in every kitchen in Lower Senn. It’ll take us all day to get them out.',
       thanks:
-        'That was the last cow. She was in the pantry. And now we see that you’ve done our other work as well. Thank you!',
+        'That was the last cow. She was in the pantry. And now we see you’ve done our other work as well. Thank you!',
     },
     {
       why: 'Old Maud’s got the whole village doing exercises in the square every morning. We’re so tired afterwards that we’re getting behind with our work.',
@@ -326,7 +326,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
         'I’d been holding the pattern upside down. Now it’s right. You’ve done such a lot, so come and sit by the stove.',
     },
     {
-      why: 'I’m dyeing cloth today, and my hands are blue up to the elbows. Everything that I touch turns blue as well, so could you do these for me?',
+      why: 'I’m dyeing cloth today, and my hands are blue up to the elbows. Everything I touch turns blue as well, so could you do these for me?',
       thanks: 'My hands are nearly clean again, and nothing else has turned blue. Thank you.',
     },
   ],
@@ -341,7 +341,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
       thanks: 'That was quick! I’ll tell them about you at the next three inns.',
     },
     {
-      why: 'I’ve got something that you’d like, and I’m short of a few things myself. Shall we swap? I don’t use money, because it’s too heavy to carry.',
+      why: 'I’ve got something you’d like, and I’m short of a few things myself. Shall we swap? I don’t use money, because it’s too heavy to carry.',
       thanks: 'That was a fair swap. I’ll be back this way soon.',
     },
     {
@@ -371,7 +371,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
   ],
   market: [
     {
-      why: 'We open at midnight, and I’ve got nobody to help me set up the stalls. The last helper touched something that they shouldn’t have.',
+      why: 'We open at midnight, and I’ve got nobody to help me set up the stalls. The last helper touched something they shouldn’t have.',
       thanks:
         'It was a good night, and we sold nearly everything. You did well not to touch the goods.',
     },
@@ -392,8 +392,8 @@ const REASONS: Record<Person['id'], Reason[]> = {
   ],
   cistern: [
     {
-      why: 'We’ve found a form that we should have filled in years ago. It’s got four hundred questions, so we need help with our other work.',
-      thanks: 'We’ve answered all four hundred. It’s the best form that we’ve ever sent.',
+      why: 'We’ve found a form we should have filled in years ago. It’s got four hundred questions, so we need help with our other work.',
+      thanks: 'We’ve answered all four hundred. It’s the best form we’ve ever sent.',
     },
     {
       why: 'There’s a leak in the roof of our office, and one of us always has to stand there with a bucket. We can’t go out and do our work.',
@@ -457,7 +457,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
     {
       why: 'I’m sorting the top shelf of the library, and it’s a very tall ladder. I’m not coming down until I’ve got to Z, and I’m only on D.',
       thanks:
-        'I’ve got to Z, and I can find everything again. And I see that you’ve been busy while I was up there. Thank you.',
+        'I’ve got to Z, and I can find everything again. And I see you’ve been busy while I was up there. Thank you.',
     },
     {
       why: 'Somebody’s drawn a beard on every queen in our oldest book. I’ve got to rub all of them out, and I have to be very careful.',

@@ -69,7 +69,7 @@ export const GARDEN_LINES: PerTier<string> = [
 
 export const CAMP_LINES: PerTier<string> = [
   'A tent and a fire at the edge of the pine woods. Everything here smells of resin.',
-  'The woodcutters plant two new oaks for every one that they fell.',
+  'The woodcutters plant two new oaks for every one they fell.',
   'A camp beside the river. The logs float down to the village by themselves.',
   'After a storm, this forest smells of the sea, although it’s two hundred miles away.',
   'They tap the trees for syrup before they cut them down, so there are pancakes for breakfast every day.',
@@ -81,7 +81,7 @@ export const CAMP_LINES: PerTier<string> = [
   'A camp in the middle of the thorns. Everyone here wears thick gloves and has a few scars.',
   'The woodcutters ask each tree out loud before they touch it. Nobody has ever cut down an elder without asking.',
   'Nothing evil can come near a rowan, so this is the safest camp in the valleys. Nobody bothers to lock anything up.',
-  'There’s one old tree in the clearing that they never touch, because it’s a door to the land of the fair folk.',
+  'There’s one old tree in the clearing they never touch, because it’s a door to the land of the fair folk.',
   'At night the crew sit round the fire and tell stories. In the morning, every tree has grown another ring.',
   'The sap runs black and drips onto the ground as words. The crew wear old shirts, because it doesn’t wash out.',
   'They never fell a living tree here. They only take the branches that the wind has brought down.',
@@ -94,7 +94,7 @@ export const CAMP_LINES: PerTier<string> = [
   'The oldest wood in the world. The crew work very quietly here, and they only use hand tools.',
   'This camp is on one of the branches of the World Tree. The trunk is several days’ walk away.',
   'Nobody can tell a lie in this wood, so the camp has the most honest accounts in the valleys.',
-  'They’re cutting trees that won’t grow until next year. They write down every one of them, so that it’s planted in time.',
+  'They’re cutting trees that won’t grow until next year. They write down every one of them, so it’s planted in time.',
 ];
 
 export const MINE_LINES: PerTier<string> = [
@@ -108,7 +108,7 @@ export const MINE_LINES: PerTier<string> = [
   'Salt water runs down the walls, and the lowest level is flooded. The miners use a boat to get to the seam.',
   'At sunset the walls of this mine turn violet. The miners put down their tools for a few minutes to watch.',
   'The mine is under an old graveyard. The miners take off their hats when they go in.',
-  'It’s so dark here that lamps hardly help. The miners hold on to a rope so that they don’t lose each other.',
+  'It’s so dark here that lamps hardly help. The miners hold on to a rope so they don’t lose each other.',
   'The ore soaks up curses, so nobody is allowed to swear in this mine.',
   'The rock remembers everyone who has worked here. It’s said that new miners sometimes hear their grandfathers’ voices.',
   'The ore in this mine gives a warning before a tunnel falls in. There’s never been an accident.',

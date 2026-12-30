@@ -97,7 +97,7 @@ export const SECRETS: Secret[] = [
     when: ({ hour, diggers }) => hour === 0 && diggers.includes('cat'),
     text: [
       'It’s past midnight, and you’re digging by lamplight with the inkwell cat. It’s so black that you only see it when it opens its eyes.',
-      'It isn’t interested in any of your finds. It chooses a corner of its own, digs a small hole, climbs in and goes to sleep. You realise that it only wanted a warm place out of the wind.',
+      'It isn’t interested in any of your finds. It chooses a corner of its own, digs a small hole, climbs in and goes to sleep. You realise it only wanted a warm place out of the wind.',
     ],
     clue: 'Go on a dig at midnight, and take the familiar with you that likes to lie on your notes.',
   },
@@ -107,7 +107,7 @@ export const SECRETS: Secret[] = [
     when: ({ hour, party }) => hour >= 2 && hour < 4 && party.includes('owl'),
     text: [
       'It’s the middle of the night, and you’re still at your desk. Your owl has only just got up.',
-      'It has tidied the desk and sharpened three pencils for you. Owls work at night, and it’s delighted that you’re finally keeping the same hours.',
+      'It has tidied the desk and sharpened three pencils for you. Owls work at night, and it’s delighted you’re finally keeping the same hours.',
     ],
     clue: 'One of your familiars wonders why you’re never at your desk between two and four in the morning.',
   },
@@ -116,7 +116,7 @@ export const SECRETS: Secret[] = [
     title: 'Twelve o’clock',
     when: ({ hour, garden }) => hour === 12 && garden.flat().includes('sundial'),
     text: [
-      'You compare the sundial flower with the clock in your kitchen. The flower says that it’s noon. The clock says that it’s four minutes past.',
+      'You compare the sundial flower with the clock in your kitchen. The flower says it’s noon. The clock says it’s four minutes past.',
       'The sun can’t be wrong, so you change the clock.',
     ],
     clue: 'There’s a flower that tells the time. Have a look at it at noon, once it’s fully grown.',
@@ -148,7 +148,7 @@ export const SECRETS: Secret[] = [
     when: ({ rings }) => rings.length === 10 && isSame(rings),
     text: [
       'You put on the last ring and hold up both hands. All ten of them are of the same kind.',
-      'It looks splendid. It also means that you can’t bend your fingers, and you have to ask a neighbour to open the door for you.',
+      'It looks splendid. It also means you can’t bend your fingers, and you have to ask a neighbour to open the door for you.',
     ],
     clue: 'You have ten fingers, and rings come in three kinds. Try wearing ten of the same.',
   },
@@ -175,7 +175,7 @@ export const SECRETS: Secret[] = [
       return tier >= 6 && items.length === 5 && items.every((item) => item.tier === 1);
     },
     text: [
-      'At the bottom of the chest you find the first things that you ever made. You put them all on again, to see if they still fit.',
+      'At the bottom of the chest you find the first things you ever made. You put them all on again, to see if they still fit.',
       'They do, just about. In one of the pockets there’s a list in your own handwriting, from the first week. It says: “Find out what the book is for.”',
     ],
     clue: 'Do you still have the first things you ever made? Try all of them on again, now that you own something better.',
@@ -201,7 +201,7 @@ export const SECRETS: Secret[] = [
     when: ({ fight, worn }) => fight !== null && worn.head?.line === 'mask',
     text: [
       'The bad dream comes towards you, stops, and stares at your mask. It walks all the way round you. It isn’t sure any more that you’re the person it’s looking for.',
-      'After a while it decides to fight you anyway, but you can tell that it still has its doubts.',
+      'After a while it decides to fight you anyway, but you can tell it still has its doubts.',
     ],
     clue: 'Would a bad dream know who you were if it couldn’t see your face?',
   },
@@ -213,7 +213,7 @@ export const SECRETS: Secret[] = [
       return items.length === 5 && items.every((item) => item.tier === 13);
     },
     text: [
-      'Everything that you’re wearing is the thirteenth of its kind. You notice this when you’re standing at the top of a ladder.',
+      'Everything you’re wearing is the thirteenth of its kind. You notice this when you’re standing at the top of a ladder.',
       'You climb down very carefully. Nothing happens to you, all day long. It seems that thirteen isn’t an unlucky number after all.',
     ],
     clue: 'Count up from the first hood, the first boots and so on, until you get to an unlucky number. Then wear nothing but those.',
@@ -280,7 +280,7 @@ export const SECRETS: Secret[] = [
       'The barrels are full, the racks are full and the bins are full. Even the mana cistern can’t hold another drop.',
       'There’s one spoon left to put away. You carry it round the workshop for ten minutes looking for a place, and in the end you put it in your pocket.',
     ],
-    clue: 'Fill everything up: the mana, and every plant, log and ore that you know. Then try to find room for one more spoon.',
+    clue: 'Fill everything up: the mana, and every plant, log and ore you know. Then try to find room for one more spoon.',
   },
   {
     id: 'bakersDozen',
@@ -290,7 +290,7 @@ export const SECRETS: Secret[] = [
       'It’s raining, so you count your things. You have thirteen of one kind, thirteen of the next, and thirteen of two others as well.',
       'You mention it to the baker. She says that thirteen is a perfectly good number, and puts an extra roll in your bag.',
     ],
-    clue: 'A baker would like it if you had exactly thirteen of something. And of three other things that you can buy more than once.',
+    clue: 'A baker would like it if you had exactly thirteen of something. And of three other things you can buy more than once.',
   },
   // Things about work.
   {
@@ -369,7 +369,7 @@ export const SECRETS: Secret[] = [
       'You walk up to a bad dream that’s at least three times as strong as you are, and you tell it to go away.',
       'It’s so surprised that it takes a step back. Nobody has ever tried that before. Even if you don’t win, the whole village will talk about it for weeks.',
     ],
-    clue: 'Pick a fight with a bad dream that you can’t possibly win.',
+    clue: 'Pick a fight with a bad dream you can’t possibly win.',
   },
   // Things about the garden.
   {
@@ -381,7 +381,7 @@ export const SECRETS: Secret[] = [
     },
     text: [
       'You own a whole bag of rare seeds, and you’ve planted nine of the same thing.',
-      'Two neighbours stop at the fence to look at it. They agree that it’s the tidiest garden they’ve ever seen.',
+      'Two neighbours stop at the fence to look at it. They agree it’s the tidiest garden they’ve ever seen.',
     ],
     clue: 'What about nine of the same plant in your garden?',
   },

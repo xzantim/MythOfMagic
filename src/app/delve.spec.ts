@@ -851,7 +851,7 @@ describe('The Long Stair', () => {
     const best = after({ floor: 9, stopped: 20 });
     const byItself = after({ floor: 9, stopped: 20, isByHand: false });
     expect(plain.praise).toBe('');
-    expect(clean.praise).toContain('Nothing hit you');
+    expect(clean.praise).toContain('You weren’t hit once');
     expect(clean.lampblack).toBeGreaterThan(plain.lampblack);
     expect(best.lampblack / plain.lampblack).toBeCloseTo(2.1, 0);
     expect(byItself.praise).toBe('');
@@ -979,7 +979,7 @@ describe('The Long Stair', () => {
     delve.scouts.set(1);
     fixture.detectChanges();
     expect(fighter.scouted()).toHaveLength(3);
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Your familiar found out');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Your familiar has news');
   });
 
   it('should pay hardly anything for floors far above the deepest one', () => {
@@ -1103,7 +1103,7 @@ describe('The Long Stair', () => {
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).querySelector('.advice')!.textContent!;
     expect(delve.descent()!.phase).toBe('lost');
-    expect(text).toContain('can’t stand');
+    expect(text).toContain('is weak to');
     expect(text).toContain('Your health comes back');
   });
 

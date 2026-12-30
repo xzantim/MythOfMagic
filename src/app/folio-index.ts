@@ -16,7 +16,7 @@ import { Price } from './price';
       <p class="hint">
         {{
           prestige.folios() > 0
-            ? 'You can spend these on upgrades that you keep, once you have rewritten the myth for the first time.'
+            ? 'You can spend these on upgrades you keep, once you have rewritten the myth for the first time.'
             : 'Rewrite the myth to earn your first folios.'
         }}
       </p>

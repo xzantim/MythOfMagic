@@ -147,11 +147,11 @@ import { QuietPlaceComponent } from './quiet-place';
     } @else {
       <app-about topic="quests">
         What you do counts from the moment you take a quest on, and it counts for every quest that
-        asks for it. Research that you know already counts too. Quests have no time limit, and they
-        stay with you when you rewrite the myth. You have done {{ quests.done().length }} of the
-        {{ all }} stories from the valleys. When there are none left that you can do, people come
-        with other jobs, and those never run out. Now and then somebody has a longer story, told in
-        five to ten quests, with more for you at the end of it.
+        asks for it. Research you know already counts too. Quests have no time limit, and they stay
+        with you when you rewrite the myth. You have done {{ quests.done().length }} of the
+        {{ all }} stories from the valleys. When there are none left you can do, people come with
+        other jobs, and those never run out. Now and then somebody has a longer story, told in five
+        to ten quests, with more for you at the end of it.
       </app-about>
       @if (last(); as finished) {
         <article class="ready thanks" role="status">
@@ -288,7 +288,7 @@ import { QuietPlaceComponent } from './quiet-place';
 
       @if (chains.finished().length > 0) {
         <section class="gift">
-          <h3>Stories that you’ve finished ({{ chains.finished().length }} of {{ allChains }})</h3>
+          <h3>Stories you’ve finished ({{ chains.finished().length }} of {{ allChains }})</h3>
           @for (chain of chains.finished(); track chain.id) {
             <details>
               <summary>{{ chain.title }}</summary>

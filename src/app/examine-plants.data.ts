@@ -105,7 +105,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   // Dreamthistles
   notes(
     'A thistle that twitches in its sleep. It isn’t in any of the older tellings, and it began to grow here after you made a wish.',
-    'If you eat one of these berries before bed, you’ll dream of a place that you’ve never been to. The place is always real.',
+    'If you eat one of these berries before bed, you’ll dream of a place you’ve never been to. The place is always real.',
     'A pink cloth. People who sleep under it have the same dream, and can talk about it at breakfast.',
     'The light in the bottle changes its shape all the time. It shows whatever the person closest to it has been dreaming about.',
     'A tonic that gives you ideas. They come to you as daydreams, so don’t use a saw for the first few minutes.',
@@ -142,9 +142,9 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   notes(
     'Dark blue flowers that are covered with writing by evening. The rain washes them clean in the night.',
     'Dark blue berries that stain your fingers for a week. They make very good ink.',
-    'A smooth blue cloth that you can write on with chalk. Mapmakers prefer it to paper.',
+    'A smooth blue cloth you can write on with chalk. Mapmakers prefer it to paper.',
     'A blue-black essence. If you dip a pen in it, it writes down what you’re thinking.',
-    'It helps you to find the word that you’re looking for, or the mistake in your sums.',
+    'It helps you to find the word you’re looking for, or the mistake in your sums.',
     'A round blot with a tail. It began as a slip of the chisel, and it turned out to have a power of its own.',
   ),
   // Loreroots
@@ -159,7 +159,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   // Hushbells
   notes(
     'A purple flower that swallows sound. If you stand in a field of them, you can’t even hear your own footsteps.',
-    'A thick, soft moss that you can walk on without a sound. It grows round the long barrow.',
+    'A thick, soft moss you can walk on without a sound. It grows round the long barrow.',
     'A cloth that keeps out noise. People hang curtains of it in houses beside the market.',
     'When you take out the cork, the whole room goes quiet.',
     'It shuts out every distraction, and lets you hear very small sounds a long way off.',
@@ -234,7 +234,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
     'If you say your own name while you eat one, you hear it in the voice of somebody who loves you.',
     'A cloth that belongs to one person only. It fits its owner perfectly, and it doesn’t fit anybody else.',
     'When you ask this essence what it’s called, it answers with the name of the person you miss most.',
-    'While it lasts, everything that you call by its name comes to you, even plants and lost tools.',
+    'While it lasts, everything you call by its name comes to you, even plants and lost tools.',
     'It’s different for every carver, because each of them has to carve their own name.',
   ),
   // Morrowroses

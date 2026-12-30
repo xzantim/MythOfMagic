@@ -937,7 +937,7 @@ describe('Quests', () => {
       for (const paragraph of CHAIN_TEXTS['bread'].ending) {
         expect(page.textContent).toContain(paragraph);
       }
-      expect(page.textContent).toContain('Stories that you’ve finished (1 of 6)');
+      expect(page.textContent).toContain('Stories you’ve finished (1 of 6)');
     });
   });
 

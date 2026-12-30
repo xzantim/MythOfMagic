@@ -105,7 +105,7 @@ export const GOD_MOMENTS: Moment[] = [
       {
         name: 'Clear the shelf',
         reward: 'goods',
-        text: 'You get everything down safely. Right at the back there’s a box that you’d forgotten about, and it’s full.',
+        text: 'You get everything down safely. Right at the back there’s a box you’d forgotten about, and it’s full.',
       },
       {
         name: 'Knock on the floor to say thank you',
@@ -123,7 +123,7 @@ export const GOD_MOMENTS: Moment[] = [
       {
         name: 'Climb in',
         reward: 'rare',
-        text: 'You come back with wet feet, and with your pockets full of things that you hardly ever see at home.',
+        text: 'You come back with wet feet, and with your pockets full of things you hardly ever see at home.',
       },
       {
         name: 'See where it leads',

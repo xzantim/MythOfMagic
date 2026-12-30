@@ -203,15 +203,15 @@ export const templeUtopian = (look: KeepsakeLook): TemplePart[] => {
   const friends = arrival(look);
   return [
     {
-      text: 'It’s nearly dark when a bell rings on the other hill, and everybody looks up. The Listening Temple stands over the valleys with a light in every one of its windows, and now the great lamp at the top comes on. People who have slept for a thousand years put down their spoons. In all the worlds that they come from, nobody ever built anything like it.',
+      text: 'It’s nearly dark when a bell rings on the other hill, and everybody looks up. The Listening Temple stands over the valleys with a light in every one of its windows, and now the great lamp at the top comes on. People who have slept for a thousand years put down their spoons. None of them has ever seen anything like it.',
       painting: night,
     },
     {
-      text: '“It doesn’t care that we’re having a party,” says the First Dream. It has climbed onto a bench so that it can see over the hedge. “It’ll come all the same.” And it does. The stars go out from the north, and all the lamps on the tables begin to lean. For a moment nobody says a word. Then Hester picks up the lamp in front of her, and holds it in both hands, and so does everybody else.',
+      text: '“It doesn’t care we’re having a party,” says the First Dream. It has climbed onto a bench so it can see over the hedge. “It’ll come all the same.” And it does. The stars go out from the north, and all the lamps on the tables begin to lean. For a moment nobody says a word. Then Hester picks up the lamp in front of her, and holds it in both hands, and so does everybody else.',
       painting: lampNight(look, { isDark: true, front: [onABench(), supper()] }),
     },
     {
-      text: 'Nobody runs away, and nobody makes a speech. A woman called Una is sitting between a shepherd and his boy, and the three of them have got hold of one lamp. The great lamp sinks to a spark. Then it comes up again, and it goes on coming up until you can see every face on the hill. The dark pulls for as long as it takes to count to a hundred, and then it goes. Nobody has fallen asleep, apart from Wilf, who did it on purpose. Una passes the butter.',
+      text: 'Nobody runs away, and nobody makes a speech. A woman called Una is sitting between a shepherd and his boy, and the three of them have got hold of one lamp. The great lamp sinks to a spark. Then it comes up again, and it goes on coming up until you can see every face on the hill. The dark pulls for as long as it takes to count to a hundred, and then it goes. Nobody has fallen asleep except Wilf, and he did it on purpose. Una passes the butter.',
       painting: lampNight(look, { front: [supper(), onABench()] }),
     },
     {
@@ -219,15 +219,15 @@ export const templeUtopian = (look: KeepsakeLook): TemplePart[] => {
       painting: answers,
     },
     {
-      text: 'You ask her which of them is hers. “It isn’t up there,” she says. “It went out a long time ago.” Behind her, people are still coming up the path from the tenth valley. There are thirty-nine of them in this group, all in long coats, and they’ve stopped to stare at the Temple. “She’s put the window in,” says one of them. “I told her that it needed a window.”',
+      text: 'You ask her which of them is hers. “It isn’t up there,” she says. “It went out a long time ago.” Behind her, people are still coming up the path from the tenth valley. There are thirty-nine of them in this group, all in long coats, and they’ve stopped to stare at the Temple. “She’s put the window in,” says one of them. “I told her it needed a window.”',
       painting: friends,
     },
     {
-      text: 'El doesn’t turn round. You don’t think that she dares to. “Elspeth,” says an old man, and you see the rest of her name arrive in her face. “We’ve been asleep. Did anybody come?” She looks at you, and at the tables, and at all the lights in the sky. “Yes,” she says. “Everybody did.”',
+      text: 'El doesn’t turn round. You don’t think she dares to. “Elspeth,” says an old man, and you can see from her face that it’s her name. “We’ve been asleep. Did anybody come?” She looks at you, and at the tables, and at all the lights in the sky. “Yes,” she says. “Everybody did.”',
       painting: friends,
     },
     {
-      text: 'Later that night you walk past the gate of the Temple. There are forty hooks inside it, and for the first time there’s a coat on every one. Somebody has put up one more beside them, a little crooked, so that there’s still a place for yours.',
+      text: 'Later that night you walk past the gate of the Temple. There are forty hooks inside it, and for the first time there’s a coat on every one. Somebody has put up one more beside them, a little crooked, so there’s still a place for yours.',
       painting: hooks(),
     },
   ];
@@ -285,14 +285,14 @@ export const templeGood = (): TemplePart[] => [
     painting: aboveTheClouds(false),
   },
   {
-    text: 'You ask her if one of them is hers. She shakes her head. “But somebody might know the way,” she says. She’s packed a bag, and she’s taken a reading lamp from the Almanac Room. She’s going to leave by the fifth door, and look in at every light there is. This time, she says, she’s going to knock.',
+    text: 'You ask her if one of them is hers. She shakes her head. “But somebody might know the way,” she says. She’s packed a bag, and she’s taken a reading lamp from the Almanac Room. She’s going to leave by the fifth door, and visit every light there is. This time, she says, she’s going to knock.',
     painting: aboveTheClouds(true),
   },
 ];
 
 /** The one with the long watch. */
 export const templeModerate = (look: KeepsakeLook): TemplePart => ({
-  text: 'On bad nights, El sits up with the dream as well. She brings a lamp, puts it in the window, and tells the dark outside what’s going on in here. That doesn’t cure anything. It has never answered, and she says that she isn’t doing it for the dark. But on some nights another world does.',
+  text: 'On bad nights, El sits up with the dream as well. She brings a lamp, puts it in the window, and tells the dark outside what’s going on in here. That doesn’t cure anything. The dark has never answered, and she says she isn’t doing it for the dark. But on some nights another world does.',
   painting: {
     strokes: flat([
       room(236, '#574058'),

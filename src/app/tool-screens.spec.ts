@@ -84,8 +84,10 @@ describe('The screens for the animated tools', () => {
       fixture.detectChanges();
     };
     fixture.detectChanges();
-    expect(textOf(page)).toContain('Each tool takes 60%');
-    expect(textOf(page)).toContain('You can keep 1 awake. One more needs 45% or less.');
+    expect(textOf(page)).toContain('each tool uses up 60%');
+    expect(textOf(page)).toContain(
+      'You can keep 1 awake. To keep one more awake, a tool has to use 45% or less.',
+    );
     press('Wake a tool');
     press('Saw pine');
     expect(animation.tools().map(({ task }) => task.id)).toEqual(['process.log1']);
@@ -122,8 +124,10 @@ describe('The screens for the animated tools', () => {
     game.toggleTool(task('process.log1'));
     fixture.detectChanges();
     const text = textOf(fixture.nativeElement);
-    expect(text).toMatch(/20,000 mana for the next circle: .+, or .+ with your tools at rest/);
-    expect(text).not.toContain('goes down');
+    expect(text).toMatch(
+      /The next circle takes 20,000 mana. (That’s .+ from now|You won’t get there .+). With your tools at rest, it’s .+\./,
+    );
+    expect(text).not.toContain('is shrinking');
   });
 
   it('should warn when the tools use more than comes in', () => {
@@ -132,7 +136,7 @@ describe('The screens for the animated tools', () => {
     const fixture = TestBed.createComponent(AnimatedTools);
     game.toggleTool(task('process.log1'));
     fixture.detectChanges();
-    expect(textOf(fixture.nativeElement)).toContain('the mana that you’ve saved goes down');
+    expect(textOf(fixture.nativeElement)).toContain('your stock of mana is shrinking');
   });
 
   it('should have one line for all tools, which goes to the area', () => {

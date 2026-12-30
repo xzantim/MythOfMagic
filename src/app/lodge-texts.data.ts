@@ -12,7 +12,7 @@ export const LODGE_OPENS: LodgeText = {
   title: 'The lodge on the hill',
   text: [
     'Since the Waking, there’s been a lodge at the top of the hill. Nobody built it. There’s a long table inside, a stove and nine chairs. You try one of them, and it’s exactly your size. So are the other eight.',
-    'On the wall there’s a very long list in the old maker’s handwriting. This isn’t the first world. Every world before it had one god to look after it, and every one of them grew tired. Then everything fell asleep and died, and a new world was made, with just enough trouble in it that somebody would grow strong enough to be the next god. The last name on the list is yours. You think of the herbs at Moonwell Pass, and of the valley that the grey sage came from, a long way under the ones that you know. Now you can see how far down it goes.',
+    'On the wall there’s a very long list in the old maker’s handwriting. This isn’t the first world. Every world before it had one god to look after it, and every one of them grew tired. Then everything fell asleep and died, and a new world was made, with just enough trouble in it that somebody would grow strong enough to be the next god. The last name on the list is yours. You think of the herbs at Moonwell Pass, and of the valley that the grey sage came from, a long way under the ones you know. Now you can see how far down it goes.',
     'You’ve seen how tired the old maker was. If you do this alone, it will end in the same way. Nobody on the list ever had any help. The other eight chairs have never been used.',
     'But you’ve got your book. All its pages are blank again, except for the two in the middle, just as they were when you found it in a crate of unsold almanacs. You never discovered who had put it there. Now you understand that it was you. You can sit down here, and leave the book for your younger self to find. When they’ve performed the Waking, they’ll climb the hill and take the next chair, and then there will be two of you. It’s also how your name could be in the Myth before you’d written it there.',
     'You’d be glad of the help. On quiet nights you can feel something pushing against the ninth circle from the outside. It hasn’t got in yet, but it’s heavy, and it never stops. And a long way behind it, low in the north, there’s still that patch of sky without any stars. It’s there at the end of every world on the list. Nobody has written down what it is.',
@@ -34,14 +34,14 @@ export const TIMES: LodgeText[] = [
     text: [
       'There are notes in the margins of the book, and they’re in your own handwriting. You don’t remember writing them. The oldest ones explain which herbs to pick first. Later ones correct the mistakes in the first ones.',
       'Under the last note you write: “Who are you?” In the morning there’s an answer. “I’m you,” it says. “You’ve done all this twice before. Keep going. It works.”',
-      'One of the notes is different. “Something was pushing against the circle again tonight,” it says, and the date on it is still years away. Below that you’ve added: “We held it. It took both of us.”',
+      'One of the notes is different. “Something was pushing against the circle again tonight,” it says, and the date on it is still years away. Below you’ve added: “We held it. It took both of us.”',
     ],
   },
   {
     title: 'The fourth time',
     text: [
-      '“You again,” said the woman at the market when you showed her the book you’d found. Then she looked puzzled, because she was sure that she’d never seen you before. She let you have it for nothing.',
-      'There’s a patch of sky beyond the ninth valley without any stars in it. The notes in the margins say that you’ve measured it three times already, by holding your hands up against the sky. You do the same. It’s wider than it was the last time.',
+      '“You again,” said the woman at the market when you showed her the book you’d found. Then she looked puzzled, because she was sure she’d never seen you before. She let you have it for nothing.',
+      'There’s a patch of sky beyond the ninth valley without any stars in it. The notes in the margins say you’ve measured it three times already, by holding your hands up against the sky. You do the same. It’s wider than it was the last time.',
       'That evening there’s no wind at all, but the flames of all three lamps on your table lean over to one side, as if something had pushed against the house. After a moment they stand up straight again.',
     ],
   },
@@ -50,7 +50,7 @@ export const TIMES: LodgeText[] = [
     text: [
       'The wisp was already awake when you opened the book. It started to tug at your sleeve before you’d even paid for it.',
       'At dusk, when the wind is right, you can hear voices from the top of the hill, and all of them are yours. “Push!” one of them shouts. “All together!” Something very large moves back a step. Then it’s quiet, and somebody up there fills a kettle.',
-      'You notice that you’ve been pushing too, with both hands flat against the kitchen wall.',
+      'You notice you’ve been pushing too, with both hands flat against the kitchen wall.',
     ],
   },
   {

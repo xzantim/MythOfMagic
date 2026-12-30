@@ -182,7 +182,7 @@ import { WakingService } from './waking.service';
           @if (form(); as form) {
             <span>{{ percent(field) }} {{ form.gives }}</span>
           } @else {
-            <span>A form that you choose</span>
+            <span>A form you choose</span>
           }
           <span>Room for one more mark</span>
         </span>

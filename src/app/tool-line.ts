@@ -12,7 +12,7 @@ export const PROBLEMS: Record<ToolProblem, string> = {
   resting: 'Resting',
   place: 'Too much for your mana now',
   level: 'Needs a higher level',
-  income: 'Needs mana that comes in by itself',
+  income: 'Needs more mana from Magic upgrades and towers',
   full: 'Store full',
   materials: 'Waiting for materials',
   mana: 'Waiting for mana',

@@ -205,23 +205,27 @@ const LIGHT_HANDS = RESEARCH.find(({ id }) => id === 'lightHands')!;
           <span class="taken" [style.width.%]="100 - keptPercent()"></span>
         </div>
         <p>
-          Each tool takes {{ animation.upkeep() | percent: '1.0-1' }} of the mana that comes in by
-          itself while it works, and the price of what it makes. You can keep
+          While it works, each tool uses up {{ animation.upkeep() | percent: '1.0-1' }} of the mana
+          from your Magic upgrades and towers, on top of what its goods cost. You can keep
           {{ animation.places() }} awake.
           @if (animation.nextUpkeep(); as next) {
-            One more needs {{ next | percent: '1.0-1' }} or less.
+            To keep one more awake, a tool has to use {{ next | percent: '1.0-1' }} or less.
           }
         </p>
         @if (left() < 0) {
           <p class="risky">
-            Your tools use more than comes in, so the mana that you’ve saved goes down.
+            Your tools use more mana than you make, so your stock of mana is shrinking.
           </p>
         }
         @if (circle(); as goal) {
           <p>
-            {{ goal.mana | amount: 'round' }} mana for the next circle:
-            {{ goal.withTools === null ? 'never like this' : (goal.withTools | time) }}, or
-            {{ goal.without | time }} with your tools at rest.
+            The next circle takes {{ goal.mana | amount: 'round' }} mana.
+            @if (goal.withTools === null) {
+              You won’t get there while your tools use this much.
+            } @else {
+              That’s {{ goal.withTools | time }} from now.
+            }
+            With your tools at rest, it’s {{ goal.without | time }}.
           </p>
         }
       </section>
@@ -341,7 +345,7 @@ const LIGHT_HANDS = RESEARCH.find(({ id }) => id === 'lightHands')!;
         </p>
       }
 
-      <h2>What makes them lighter</h2>
+      <h2>What makes tools cheaper to run</h2>
       <ul class="lighter">
         @for (each of lighter(); track each.name) {
           <li [class.has]="each.has">

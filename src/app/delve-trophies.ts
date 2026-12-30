@@ -133,8 +133,8 @@ import { DelveService } from './delve.service';
   template: `
     <h2>The trophy room: {{ delve.trophies().length }} of {{ total }}</h2>
     <p class="hint">
-      Every tenth floor has a trophy, and each one makes something better in the whole game. A
-      hundred floors further down, you win the same one again, on a better plinth.
+      There’s a trophy on every tenth floor, and each one gives you a bonus in the whole game. A
+      hundred floors further down, you can win it again on a better plinth, with a bigger bonus.
     </p>
     <div class="room">
       @let trophy = chosen();
@@ -154,13 +154,13 @@ import { DelveService } from './delve.service';
               <p class="bonus">You won its laurel with empty hands.</p>
             } @else {
               <p class="muted">
-                There’s room for a laurel around it. Clear floor {{ trophy.floor }} with empty
-                hands, and it becomes {{ textOf(trophy, delve.trophyWith(trophy, tier, true)) }}.
+                It can still get a laurel. Clear floor {{ trophy.floor }} with empty hands, and the
+                bonus becomes {{ textOf(trophy, delve.trophyWith(trophy, tier, true)) }}.
               </p>
             }
           } @else {
-            <h3>An empty place</h3>
-            <p>Something from floor {{ trophy.floor }} would fit here.</p>
+            <h3>An empty space</h3>
+            <p>This is for the trophy from floor {{ trophy.floor }}.</p>
             <p class="bonus">{{ textOf(trophy, trophy.step) }}</p>
           }
         </div>
@@ -174,7 +174,7 @@ import { DelveService } from './delve.service';
                 type="button"
                 [class.won]="isWon"
                 [attr.aria-pressed]="trophy === each"
-                [attr.aria-label]="isWon ? each.name : 'An empty place, for floor ' + each.floor"
+                [attr.aria-label]="isWon ? each.name : 'An empty space, for floor ' + each.floor"
                 (click)="picked.set(each)"
               >
                 <app-delve-trophy [of]="each" />

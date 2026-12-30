@@ -9,7 +9,7 @@ export const TEMPLE_MOMENTS: Moment[] = [
     id: 'temple.sheep',
     stages: 14,
     title: 'Two sheep with a complaint',
-    text: 'Two sheep have come down from the Temple. They’re standing in the middle of your work, and they refuse to look at you. You’ve built a porch over the stones where they used to sit.',
+    text: 'Two sheep have come down from the Temple. They’re standing in the middle of your work, and they refuse to look at you. It turns out you’ve built a porch over the stones where they used to sit.',
     choices: [
       {
         name: 'Bring them a stone',
@@ -17,9 +17,9 @@ export const TEMPLE_MOMENTS: Moment[] = [
         text: 'They both sit down on it at once, although there’s only room for one. You get on with your work, and nobody disturbs you for the rest of the day.',
       },
       {
-        name: 'Say that you’re sorry',
+        name: 'Say you’re sorry',
         reward: 'xp',
-        text: 'It turns out that this is all they wanted. On the way out, one of them shows you a much better way through the hedge.',
+        text: 'That’s all they wanted. On the way out, one of them shows you a much better way through the hedge.',
       },
     ],
   },
@@ -33,13 +33,12 @@ export const TEMPLE_MOMENTS: Moment[] = [
         name: 'Go up and look',
         reward: 'luck',
         text: 'It’s a jackdaw. It’s been building a nest in the bell for weeks, out of everything that people have lost, and it lets you have some of it back.',
-        badLuck:
-          'It’s a jackdaw. It looks at you as if you were the one who was making all the noise.',
+        badLuck: 'It’s a jackdaw. It looks at you as if you were the one making all the noise.',
       },
       {
         name: 'Work in time with it',
         reward: 'goods',
-        text: 'It keeps very good time. You’ve never got through so much in one afternoon, and nor has anybody else in the valley.',
+        text: 'It keeps very good time. You’ve never got so much done in one afternoon, and nor has anybody else in the valley.',
       },
     ],
   },
@@ -53,12 +52,12 @@ export const TEMPLE_MOMENTS: Moment[] = [
       {
         name: 'Ask who won',
         reward: 'xp',
-        text: 'Your shadow won’t say, so El did. But it’s learned a trick from her, and it shows you with both hands.',
+        text: 'Your shadow won’t say, so El tells you. But it’s learned a trick from her, and it shows you with both hands.',
       },
       {
         name: 'Let it sleep',
         reward: 'mana',
-        text: 'You sit still in the sun for an hour, so that it can lie down. It’s surprising how much mana there is in a quiet hour.',
+        text: 'You sit still in the sun for an hour, so it can lie down. You’re surprised by how much mana you gather in a quiet hour.',
       },
     ],
   },
@@ -66,7 +65,7 @@ export const TEMPLE_MOMENTS: Moment[] = [
     id: 'temple.almanac',
     stages: 46,
     title: 'Money back',
-    text: 'The woman from the market has walked all the way up to your workshop with an almanac. A customer has brought it back, she says, and he was very upset. “He says that it was right.”',
+    text: 'The woman from the market has walked all the way up to your workshop with an almanac. A customer has brought it back, she says, and he was very upset. “He says it was right.”',
     choices: [
       {
         name: 'Look up today',
@@ -76,14 +75,14 @@ export const TEMPLE_MOMENTS: Moment[] = [
       {
         name: 'Buy it from her',
         reward: 'lead',
-        text: 'She’s so surprised that she gives you change for more than you paid. There’s a map in the back, with a cross on it.',
+        text: 'She’s so surprised that she gives you too much change. There’s a map in the back, with a cross on it.',
       },
     ],
   },
   {
     id: 'temple.places',
     stages: 57,
-    title: 'Thirteen places',
+    title: 'Thirteen at the table',
     text: 'Two roofers, the carter and Linnet are staying for supper at the Temple, and somebody has laid thirteen places. You ask who the last one is for. Everybody looks at the window on the north side, and then at their soup.',
     choices: [
       {
@@ -94,7 +93,7 @@ export const TEMPLE_MOMENTS: Moment[] = [
       {
         name: 'Ask them all to help you',
         reward: 'goods',
-        text: 'They’re so glad to talk about something else that they come home with you, and work until it’s dark.',
+        text: 'They’re so glad to talk about something else that they come home with you and work until dark.',
       },
     ],
   },
@@ -102,17 +101,17 @@ export const TEMPLE_MOMENTS: Moment[] = [
     id: 'temple.socks',
     stages: 63,
     title: 'A pair of socks',
-    text: 'The weavers have sent you a parcel. They’ve found some very old socks beside a loom, they write, and nobody knows how they got there. So they’ve knitted a pair just like them, to see how it was done, and they’d like you to try them.',
+    text: 'The weavers have sent you a parcel. They write that they’ve found some very old socks beside a loom, and nobody knows how they got there. So they’ve knitted a pair just like them, to see how it was done, and they’d like you to try them.',
     choices: [
       {
         name: 'Put them on',
         reward: 'goods',
-        text: 'They’re the warmest socks that you’ve ever had. You work until long after your feet would usually have sent you home.',
+        text: 'They’re the warmest socks you’ve ever had. With warm feet, you keep working long after you’d usually have gone home.',
       },
       {
         name: 'Feel in the toes',
         reward: 'rare',
-        text: 'They’ve copied everything, even the little pocket in the left toe. It’s for a surprise, for a child who’s a long way from home, and they’ve put one in.',
+        text: 'They’ve copied everything, even the little pocket in the left toe. It was made to hide a present for a child who’s a long way from home, and they’ve put one in for you.',
       },
     ],
   },
@@ -120,35 +119,35 @@ export const TEMPLE_MOMENTS: Moment[] = [
     id: 'temple.hat',
     stages: 84,
     title: 'A hat on the floor',
-    text: 'The fifth door has blown open in the night, and there’s a hat lying in front of it. It isn’t one of the thirty on the wall. It’s green, and it has holes for two very long ears.',
+    text: 'The fifth door has blown open in the night, and there’s a hat lying in front of it. It isn’t one of the thirty on the wall. It’s green, with holes for two very long ears.',
     choices: [
       {
         name: 'Hang it on the door',
         reward: 'rare',
-        text: 'The next morning the hat is gone. There’s something small in its place, wrapped in a leaf that you’ve never seen before.',
+        text: 'The next morning the hat is gone. In its place there’s something small, wrapped in a leaf you’ve never seen before.',
       },
       {
         name: 'Hold the door open',
         reward: 'mana',
-        text: 'You stand there with the hat in your hand, and feel rather silly. Then a warm wind comes through the door, full of mana, and takes the hat back.',
+        text: 'You stand there with the hat in your hand, feeling rather silly. Then a warm wind full of mana comes through the door and takes the hat back.',
       },
     ],
   },
   {
     id: 'temple.window',
     stages: 92,
-    title: 'What it likes best',
+    title: 'What the dark likes best',
     text: 'One of the children in the night ward can’t sleep. She’s standing at the window with her nose against the glass, and she wants to know what the dark out there likes best.',
     choices: [
       {
-        name: 'Say that it likes your work',
+        name: 'Say it likes your work',
         reward: 'goods',
-        text: 'So she holds up everything that you’ve made this week, one piece after another. You have to make a good deal more, because she won’t give up until she’s quite sure that it isn’t going to look.',
+        text: 'So she holds up everything you’ve made this week, one piece after another. You have to make a lot more, because she won’t stop until she’s sure it isn’t going to look.',
       },
       {
         name: 'Ask her what she thinks',
         reward: 'xp',
-        text: '“Nothing,” she says, as if you ought to have known. “It’s busy.” Then she breathes on the glass, draws a face on it, and goes to bed. You stay there and think about that for some time.',
+        text: '“Nothing,” she says, as if you ought to have known. “It’s busy.” Then she breathes on the glass, draws a face on it, and goes to bed. You stay at the window and think about that for a while.',
       },
     ],
   },

@@ -91,9 +91,10 @@ import { PrestigeService } from './prestige.service';
   template: `
     <h2>Training</h2>
     <app-about topic="training">
-      Choose one kind of training. It goes on beside your tasks, also while you’re away, and the
-      other four improve a little as well. All of this helps on the Long Stair, and a little with
-      everything else. When you rewrite the myth, you keep {{ kept }}% of each level.
+      Choose one kind of training. It carries on alongside your tasks, even while you’re away, and
+      the other four attributes improve a little too. Training helps you most on the Long Stair, but
+      it also gives you small bonuses everywhere else. When you rewrite the myth, you keep
+      {{ kept }}% of each level.
     </app-about>
 
     <div class="shape">
@@ -120,8 +121,8 @@ import { PrestigeService } from './prestige.service';
         <p class="bonus">The Hourglass ritual makes your training twice as fast.</p>
       }
       <p class="muted">
-        Uses all your stamina for up to 10 minutes’ worth of training at once. You need at least a
-        quarter of it.
+        Uses up all your stamina for up to 10 minutes’ worth of training at once. You need at least
+        a quarter of your stamina to do it.
       </p>
     </div>
 
@@ -167,8 +168,8 @@ import { PrestigeService } from './prestige.service';
       }
     </ul>
     <p class="hint">
-      You can train up to {{ attributes.limit() }} now. Each seal that you open adds 10. And then
-      there’s luck, which nobody can train. {{ luckSign() }}
+      You can train up to {{ attributes.limit() }} now, and each seal you open adds 10. Then there’s
+      luck, which nobody can train. {{ luckSign() }}
     </p>
   `,
 })

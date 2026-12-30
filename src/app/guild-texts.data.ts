@@ -21,7 +21,7 @@ export const GUILD_TEXTS: Record<GuildId, GuildText> = {
       {
         ask: 'Nothing has grown in the Long Field since my grandmother’s time, but this year we’re sowing it anyway. Go out foraging and find out which plants do well round here. And buy ten upgrades or buildings. I don’t let anyone near my field until their own place is in order.',
         thanks:
-          'You’ve got soil under your nails, so I know that you’ve really been out there. We sowed the field this morning. Now we’ll have to wait.',
+          'You’ve got soil under your nails, so I know you’ve really been out there. We sowed the field this morning. Now we’ll have to wait.',
       },
       {
         ask: 'The birds are eating the seed. If they had a hedge full of better things to eat, they’d leave my field alone. Bring me some of what grows next to the plants you pick, the berries and so on. And keep foraging, so we know where to find more.',
@@ -41,7 +41,7 @@ export const GUILD_TEXTS: Record<GuildId, GuildText> = {
       {
         ask: 'It’s rained everywhere for nine days, except on the Long Field. The rain stops at the wall. Do some foraging out in the wet, and if anything odd happens while you’re working, deal with it and tell me. Make some mana for me too. I want to pour it on the soil and see where it goes.',
         thanks:
-          'So it’s only our field, and the soil drinks up the mana as fast as I can pour it. My grandmother used to say that somebody drew a great magic circle there and never finished it. I always thought that she’d made it up.',
+          'So it’s only our field, and the soil drinks up the mana as fast as I can pour it. My grandmother used to say that somebody drew a great magic circle there and never finished it. I always thought she’d made it up.',
       },
       {
         ask: 'The field is ripe, and we’re bringing it in tomorrow. The whole village is coming to help. Forage all you can for the supper, brew enough tonic for fifty sore backs, and bring me a good load of your best plants for the table.',
@@ -74,7 +74,7 @@ export const GUILD_TEXTS: Record<GuildId, GuildText> = {
           'We used your magic on the middle of the bridge, and it held all night. I know that because I slept on it.',
       },
       {
-        ask: 'The bridge is standing, so now I’m checking every part of it. I’ve found sixty-one things to put right. Improve the things you wear eight times, so that you know what to look for. And weave me some cloth for awnings. If it rains, people can stand under them.',
+        ask: 'The bridge is standing, so now I’m checking every part of it. I’ve found sixty-one things to put right. Improve the things you wear eight times, so you know what to look for. And weave me some cloth for awnings. If it rains, people can stand under them.',
         thanks:
           'That’s all sixty-one put right, and the awnings are up. The mayor told me that a bridge doesn’t need awnings. Yesterday it rained, and he stood under one for an hour.',
       },
@@ -104,7 +104,7 @@ export const GUILD_TEXTS: Record<GuildId, GuildText> = {
           'I sat in the hide all day and didn’t see anybody. When I came out, somebody had built a second hide next to it, and it’s better than mine. I’ve left a note to say thank you.',
       },
       {
-        ask: 'I’m going the long way round, to look at the stones from the other side. Send a familiar on another trip, so that it can bring me your news. And do some foraging for me, would you? I’ve only packed cheese.',
+        ask: 'I’m going the long way round, to look at the stones from the other side. Send a familiar on another trip, so it can bring me your news. And do some foraging for me, would you? I’ve only packed cheese.',
         thanks:
           'Your familiar found me. From over here, you can see that the six stones aren’t a boundary at all. They’re a ring, and there’s a gap in it.',
       },
@@ -180,12 +180,12 @@ export const GUILD_TEXTS: Record<GuildId, GuildText> = {
           'Now I’m sure. In the first workshop, there’s old chalk under the new chalk. Somebody practised there and corrected their mistakes. I’d love to know where else they practised.',
       },
       {
-        ask: 'There’s a page missing from the first maker’s notes, and I know which layer it’s in. Find everything in one dig, so we can be certain that we haven’t missed it. And bring me some runes carved from wood. The page will be in that alphabet.',
+        ask: 'There’s a page missing from the first maker’s notes, and I know which layer it’s in. Find everything in one dig, so we can be certain we haven’t missed it. And bring me some runes carved from wood. The page will be in that alphabet.',
         thanks:
           'We’ve got the page! It’s a list of places where they practised: a field, a riverbed, a wood and the top of a tower. For the fifth one it only says “where nobody will look”.',
       },
       {
-        ask: 'I’m giving my talk on Friday, and Pell will be there. Finish five more digs, so that I’ve got my evidence. Carve me some runes from plants to hand round. And complete another rank of research, because Pell will be asking you questions too.',
+        ask: 'I’m giving my talk on Friday, and Pell will be there. Finish five more digs, so I’ve got my evidence. Carve me some runes from plants to hand round. And complete another rank of research, because Pell will be asking you questions too.',
         thanks:
           'Pell listened to the whole talk, and then agreed with me. That’s never happened before. And we’ve found the fifth circle. It’s under my own trench, and I’ve been sitting on it since spring. I’ve put your name in the book, because I couldn’t have done it without you.',
       },

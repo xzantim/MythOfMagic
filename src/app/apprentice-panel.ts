@@ -30,7 +30,7 @@ import { Switch } from './switch';
     />
     <p class="hint">
       @if (apprentice.share() === 1) {
-        They buy anything that you can pay for.
+        They buy anything you can pay for.
       } @else {
         They only buy something if it costs {{ shareId() }}% or less of what you have. They leave
         the rest to you.

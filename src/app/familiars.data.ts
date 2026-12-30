@@ -86,7 +86,7 @@ export const FAMILIARS: Familiar[] = [
   {
     id: 'squirrel',
     name: 'Squirrel',
-    description: 'Hides everything that it finds, and remembers where.',
+    description: 'Hides everything it finds, and remembers where.',
     clue: 'Something has been nibbling the pine cones where you chop wood.',
     home: near('woodcutting'),
     traits: [
@@ -209,7 +209,7 @@ export const FAMILIARS: Familiar[] = [
     id: 'toad',
     name: 'Cellar toad',
     description:
-      'Tastes everything that you brew, and changes colour if there’s something wrong with it.',
+      'Tastes everything you brew, and changes colour if there’s something wrong with it.',
     clue: 'Something under the shelf hiccups while you brew.',
     home: near('alchemy'),
     traits: [

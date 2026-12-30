@@ -53,10 +53,10 @@ const LEGENDS: Record<string, Legend> = {
     at: 2,
     after: {
       moderate:
-        'They don’t agree about what the maker carried either. Some say that it was {guesses}. In Linnet’s version it’s {legend}. She’s sure of that, because she has seen it beside the stove in the lodge, and has been allowed to hold it.',
-      good: 'They don’t agree about what the maker carried either. Some say that it was {guesses}. In Linnet’s version it’s {legend}, and one night the maker planted it in a gateway and let go of the world. When people don’t believe her, she takes them up the hill and shows them the tree.',
+        'They don’t agree about what the maker carried either. Some say it was {guesses}. In Linnet’s version it’s {legend}. She’s sure of that, because she has seen it beside the stove in the lodge, and has been allowed to hold it.',
+      good: 'They don’t agree about what the maker carried either. Some say it was {guesses}. In Linnet’s version it’s {legend}, and one night the maker planted it in a gateway and let go of the world. When people don’t believe her, she takes them up the hill and shows them the tree.',
       utopian:
-        'They don’t agree about what the maker carried either. Some say that it was {guesses}. In Linnet’s version it’s {legend}, and the great tree grew out of it in a single night. Visitors come from all ten valleys to see if that’s true. They stand under the branches for a long time, and most of them go home and tell the story to somebody else.',
+        'They don’t agree about what the maker carried either. Some say it was {guesses}. In Linnet’s version it’s {legend}, and the great tree grew out of it in a single night. Visitors come from all ten valleys to see if that’s true. They stand under the branches for a long time, and most of them go home and tell the story to somebody else.',
     },
   },
   'What everybody knows': {

@@ -356,7 +356,7 @@ export const PLANT_TEXTS: Record<PlantId, PlantTexts> = {
   inkbell: texts(
     'bells',
     '#4d5fa8',
-    'Every bell is full of black ink. It’s the best ink that you’ve ever written with.',
+    'Every bell is full of black ink. It’s the best ink you’ve ever written with.',
     'Plant a whisperglove beside something that stings.',
   ),
   stargazer: texts(
@@ -404,7 +404,7 @@ export const PLANT_TEXTS: Record<PlantId, PlantTexts> = {
   firstflower: texts(
     'star',
     '#fff2c2',
-    'There’s a drawing of it in the margin of the oldest book that you own. It was the first flower that ever grew, and until now there was only one of them.',
+    'There’s a drawing of it in the margin of the oldest book you own. It was the first flower that ever grew, and until now there was only one of them.',
     'Plant a dreamflower beside a fern that won’t keep still.',
   ),
 };

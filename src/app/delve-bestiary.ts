@@ -50,8 +50,8 @@ import { PictureComponent } from './picture';
   template: `
     <h2>What you’ve met: {{ metCount() }} of {{ total }}</h2>
     <p class="hint">
-      You learn what works on something by trying it. Beat it often enough, and you know it by
-      heart. You know everything about {{ knownCount() }} of them.
+      You learn what works on a monster by trying different spells. Once you’ve beaten it often
+      enough, you know everything about it. So far, that’s {{ knownCount() }} of them.
     </p>
     @for (place of places(); track place.name) {
       <h3>{{ place.name }}</h3>

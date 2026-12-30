@@ -398,7 +398,7 @@ export class CollectionBook {
           entry(true, LEGENDARY_NAMES[line], `Legendary ${this.kindOf(line)}`, `${line}1`),
         ),
       ...Array.from({ length: Math.max(0, LEGENDS_NEEDED - this.book.legends().length) }, () =>
-        entry(false, '', 'Any kind of item that you don’t have here yet'),
+        entry(false, '', 'Any kind of item you don’t have here yet'),
       ),
     ],
     titles: () =>

@@ -84,7 +84,7 @@ export const SEAL_GIFTS: SealGift[] = [
   {
     id: 'oldStones',
     name: 'A nose for old stones',
-    text: 'Your familiars often noticed old ruins on their trips. Now they know that you’d like to hear about them.',
+    text: 'Your familiars often noticed old ruins on their trips. Now they know you’d like to hear about them.',
     gives: 'Every trip of an hour or longer also finds a lead or a scrap of map',
   },
   {

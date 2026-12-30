@@ -658,7 +658,7 @@ export class DelveFighter {
       this.attributes.health.set(LOST_HEALTH);
       this.attributes.bringLuck(LUCK_FOR_LOSING);
       this.game.addLog(
-        `${monster.name} got the better of you on floor ${descent.floor}. You come round at the top of the stairs, and you still have everything.`,
+        `${monster.name} beat you on floor ${descent.floor}. You come round at the top of the stairs, and you haven’t lost anything.`,
       );
       return;
     }
@@ -720,7 +720,7 @@ export class DelveFighter {
     if (!isByHand) return { text: '', worth: 1 };
     const forStops = Math.min(MOST_STOP_PRAISE, stopped * STOP_PRAISE);
     const parts = [
-      isHit ? '' : `Nothing hit you: +${CLEAN_PRAISE * 100}% lampblack.`,
+      isHit ? '' : `You weren’t hit once: +${CLEAN_PRAISE * 100}% lampblack.`,
       stopped > 0
         ? `You stopped ${stopped === 1 ? 'a move' : `${stopped} moves`}: +${Math.round(forStops * 100)}% lampblack.`
         : '',
@@ -775,7 +775,7 @@ export class DelveFighter {
     const trophy = trophyOn(floor);
     if (trophy) {
       const text = trophyText(trophy, this.delve.trophyValue(trophy));
-      const start = floor === trophy.floor ? 'A trophy' : 'A trophy has got better';
+      const start = floor === trophy.floor ? 'A trophy' : 'A trophy has improved';
       this.game.addLog(`${start}: ${trophy.name} (${text}, permanently).`);
       this.game.celebrate('trophy', trophy.name, `${text}, permanently.`, true);
       const shelf = this.delve.fullShelves().at(-1);
@@ -815,7 +815,7 @@ export class DelveFighter {
       this.remember(monster, monster.weak);
       this.scouted.update((news) => [
         ...news,
-        `${monster.name} can’t stand ${TYPE_NAMES[monster.weak]}.`,
+        `${monster.name} is weak to ${TYPE_NAMES[monster.weak]}.`,
       ]);
     }
     this.delve.scouts.set(0);

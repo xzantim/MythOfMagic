@@ -16,7 +16,7 @@ export const SIDE_MENTIONS: SideMention[] = [
     story: 'tools',
     chapter: 'The workshop at the end',
     at: 4,
-    text: 'It won’t sit near the tools that you’ve woken, though. “We had those,” it says. “They were so useful. Everybody had one, and then everybody had four. Nobody wondered why we were all going to bed so early.” You ask if the tools did it. “No,” it says. “I don’t think so. But it’s a funny thing to see from this side.”',
+    text: 'It won’t sit near the tools you’ve woken, though. “We had those,” it says. “They were so useful. Everybody had one, and then everybody had four. Nobody wondered why we were all going to bed so early.” You ask if the tools did it. “No,” it says. “I don’t think so. But it’s a funny thing to see from this side.”',
   },
   {
     story: 'lamp',
@@ -34,13 +34,13 @@ export const SIDE_MENTIONS: SideMention[] = [
     story: 'blanket',
     chapter: 'Practice',
     at: 3,
-    text: 'Sorrel has only one question. “Are their feet cold?” she asks. You say that they are. She goes home without another word, and comes back with the blue blanket over both arms and a good deal of it trailing down the lane. “Then I know who it’s for,” she says. It takes four of you to carry it down. It’s long enough.',
+    text: 'Sorrel has only one question. “Are their feet cold?” she asks. You say they are. She goes home without another word, and comes back with the blue blanket over both arms and a good deal of it trailing down the lane. “Then I know who it’s for,” she says. It takes four of you to carry it down. It’s long enough.',
   },
   {
     story: 'stair',
     chapter: 'The Waking',
     at: 3,
-    text: 'Behind the weavers’ hall, a young woman with chalk on her sleeves is sitting beside her mother’s bed. Her mother opens her eyes. “There you are, Isaura,” she says. “I called you for supper.” Isaura says that she was only going to do one more. Then she takes off her coat, and sits down to eat.',
+    text: 'Behind the weavers’ hall, a young woman with chalk on her sleeves is sitting beside her mother’s bed. Her mother opens her eyes. “There you are, Isaura,” she says. “I called you for supper.” Isaura says she was only going to do one more. Then she takes off her coat, and sits down to eat.',
   },
 ];
 

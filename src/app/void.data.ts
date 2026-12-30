@@ -25,11 +25,11 @@ export interface BoatKind {
 }
 
 export const BOATS: BoatKind[] = [
-  { tier: 0, name: 'Driftwood', one: 'a driftwood boat', per1000: 460, push: 50 },
-  { tier: 1, name: 'Firefly', one: 'a firefly boat', per1000: 280, push: 40 },
-  { tier: 2, name: 'Moonlit', one: 'a moonlit boat', per1000: 160, push: 30 },
-  { tier: 3, name: 'Starlit', one: 'a starlit boat', per1000: 70, push: 20, within: 15 },
-  { tier: 4, name: 'Ember', one: 'an ember boat', per1000: 29, push: 1, within: 40 },
+  { tier: 0, name: 'Driftwood', one: 'a driftwood boat', per1000: 459, push: 40 },
+  { tier: 1, name: 'Firefly', one: 'a firefly boat', per1000: 280, push: 32 },
+  { tier: 2, name: 'Moonlit', one: 'a moonlit boat', per1000: 160, push: 24 },
+  { tier: 3, name: 'Starlit', one: 'a starlit boat', per1000: 80, push: 16, within: 18 },
+  { tier: 4, name: 'Ember', one: 'an ember boat', per1000: 20, push: 0.8, within: 48 },
   { tier: 5, name: 'First morning', one: 'a first morning', per1000: 1, push: 0 },
 ];
 
@@ -64,13 +64,17 @@ export type Gives =
   | { kind: 'levels'; count: number }
   | { kind: 'allLevels'; above: number }
   | { kind: 'wonders'; count: number }
-  /** A bonus that lasts. `more` is what each one after the first does, if that's something else. */
+  /**
+   * A bonus that lasts. `more` is what each one after the first does, if that's something else. `most`
+   * of them count in full. A few more come after that, but they fade. If it's firm, none do.
+   */
   | {
       kind: 'bonus';
       effects: Partial<Effects>;
       more?: Partial<Effects>;
       until: 'rewrite' | 'ever';
       most: number;
+      isFirm?: true;
     }
   | { kind: 'space'; share: number; most: number };
 
@@ -261,7 +265,7 @@ export const PRIZES: Prize[] = [
     name: 'A pair of dancing shoes',
     text: '+3% task speed until you rewrite',
     note: 'The soles are worn right through.',
-    gives: { kind: 'bonus', effects: { taskSpeed: 1.03 }, until: 'rewrite', most: 5 },
+    gives: { kind: 'bonus', effects: { taskSpeed: 1.03 }, until: 'rewrite', most: 10 },
   },
   {
     id: 'toolbox',
@@ -342,7 +346,7 @@ export const PRIZES: Prize[] = [
     name: 'The last page of a diary',
     text: '+20% skill XP until you rewrite',
     note: '“Learned to skate today. At my age!”',
-    gives: { kind: 'bonus', effects: { xp: 1.2 }, until: 'rewrite', most: 3 },
+    gives: { kind: 'bonus', effects: { xp: 1.2 }, until: 'rewrite', most: 6 },
   },
   {
     id: 'gloves',
@@ -351,7 +355,7 @@ export const PRIZES: Prize[] = [
     name: 'A pair of gardening gloves',
     text: '+25% materials gathered until you rewrite',
     note: 'They’ve kept the shape of somebody’s hands. They fit you.',
-    gives: { kind: 'bonus', effects: { gathering: 1.25 }, until: 'rewrite', most: 3 },
+    gives: { kind: 'bonus', effects: { gathering: 1.25 }, until: 'rewrite', most: 6 },
   },
   {
     id: 'plumb',
@@ -360,7 +364,7 @@ export const PRIZES: Prize[] = [
     name: 'A mason’s plumb line',
     text: '+25% building output until you rewrite',
     note: '“If it isn’t straight, blame the hill.”',
-    gives: { kind: 'bonus', effects: { buildings: 1.25 }, until: 'rewrite', most: 3 },
+    gives: { kind: 'bonus', effects: { buildings: 1.25 }, until: 'rewrite', most: 6 },
   },
   {
     id: 'window',
@@ -369,7 +373,7 @@ export const PRIZES: Prize[] = [
     name: 'A window that remembers the sun',
     text: '+30% mana from Magic upgrades until you rewrite',
     note: 'The glass is still warm on one side.',
-    gives: { kind: 'bonus', effects: { magic: 1.3 }, until: 'rewrite', most: 3 },
+    gives: { kind: 'bonus', effects: { magic: 1.3 }, until: 'rewrite', most: 6 },
   },
   {
     id: 'hour',
@@ -432,7 +436,7 @@ export const PRIZES: Prize[] = [
     name: 'A shell with the sea in it',
     text: '+2% task speed and skill XP, permanently',
     note: 'You hold it to your ear. Behind the waves, somebody’s laughing.',
-    gives: { kind: 'bonus', effects: { taskSpeed: 1.02, xp: 1.02 }, until: 'ever', most: 5 },
+    gives: { kind: 'bonus', effects: { taskSpeed: 1.02, xp: 1.02 }, until: 'ever', most: 10 },
   },
   {
     id: 'cupboard',
@@ -441,7 +445,7 @@ export const PRIZES: Prize[] = [
     name: 'The key to a cupboard',
     text: '+5% room in every store, permanently',
     note: 'You never find the cupboard. But there’s more room than there was.',
-    gives: { kind: 'space', share: 0.05, most: 5 },
+    gives: { kind: 'space', share: 0.05, most: 10 },
   },
   {
     id: 'summer',
@@ -495,7 +499,35 @@ export const PRIZES: Prize[] = [
     name: 'An anvil the size of a thumb',
     text: '−3% item costs, permanently',
     note: 'It’s as heavy as a big one.',
-    gives: { kind: 'bonus', effects: { itemCost: 0.97 }, until: 'ever', most: 5 },
+    gives: { kind: 'bonus', effects: { itemCost: 0.97 }, until: 'ever', most: 10 },
+  },
+  // These three can always come, for a player who has everything else in starlight.
+  {
+    id: 'lake',
+    tier: 3,
+    picture: 'mirrorLake',
+    name: 'A lake, folded small',
+    text: '12 hours’ worth of your mana',
+    note: '“Unfold it outdoors.”',
+    gives: { kind: 'mana', minutes: 720 },
+  },
+  {
+    id: 'orchard',
+    tier: 3,
+    picture: 'nightOrchard',
+    name: 'The deeds to an orchard',
+    text: '12 hours of gathering: plants, wood and ore',
+    note: '“The hill behind it is yours too. Mind the wasps.”',
+    gives: { kind: 'work', minutes: 720, in: 'gathering' },
+  },
+  {
+    id: 'minutes',
+    tier: 3,
+    picture: 'owlParliament',
+    name: 'The minutes of a very long meeting',
+    text: '2 hours’ worth of XP in each of your three lowest skills',
+    note: '“It was decided that you should know.”',
+    gives: { kind: 'xp', minutes: 120, skills: 3 },
   },
   {
     id: 'heart',
@@ -504,7 +536,7 @@ export const PRIZES: Prize[] = [
     name: 'Something that’s still beating',
     text: '+6% task speed and skill XP, permanently',
     note: '“It isn’t mine. Keep it going.”',
-    gives: { kind: 'bonus', effects: { taskSpeed: 1.06, xp: 1.06 }, until: 'ever', most: 3 },
+    gives: { kind: 'bonus', effects: { taskSpeed: 1.06, xp: 1.06 }, until: 'ever', most: 6 },
   },
   {
     id: 'spareDay',
@@ -573,6 +605,7 @@ export const PRIZES: Prize[] = [
       more: everything(1.5),
       until: 'ever',
       most: 3,
+      isFirm: true,
     },
   },
   {
@@ -641,6 +674,26 @@ export const PRIZES: Prize[] = [
 ];
 
 export const PRIZE_BY_ID = new Map(PRIZES.map((prize) => [prize.id, prize]));
+
+/**
+ * What the lasting prizes past their `most` are worth, one after the other. After these that prize
+ * doesn't come any more, and the others in its kind of boat take its place.
+ */
+export const FADING = [0.9, 0.8, 0.7];
+type Lasting = Extract<Gives, { kind: 'bonus' | 'space' }>;
+
+/** How much the next one of a lasting prize counts for, or 0 if the player can't get any more. */
+export function strengthOfNext(gives: Lasting, count: number): number {
+  if (count < gives.most) return 1;
+  return gives.kind === 'bonus' && gives.isFirm ? 0 : (FADING[count - gives.most] ?? 0);
+}
+
+/** How many full ones `count` of a lasting prize are worth. */
+export function worthOf(gives: Lasting, count: number): number {
+  if (count <= gives.most) return count;
+  if (gives.kind === 'bonus' && gives.isFirm) return gives.most;
+  return FADING.slice(0, count - gives.most).reduce((sum, each) => sum + each, gives.most);
+}
 
 /** Once the Listening Temple is finished, a boat has an answer in it once in this many days. */
 export const ANSWER_DAYS = 7;

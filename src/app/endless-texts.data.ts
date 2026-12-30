@@ -44,7 +44,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
     {
       why: 'The lambs are three weeks early, and I haven’t slept since Sunday. I’m behind with all the rest.',
       thanks:
-        'There are eleven of them, and they’re all on their feet. I’m going to bed now, at two in the afternoon.',
+        'There are nine of them, and they’re all on their feet. I’m going to bed now, at two in the afternoon.',
     },
     {
       why: 'There’s snow on the top field, so I’ll be up there digging sheep out. Would you look after things down here?',
@@ -332,7 +332,7 @@ const REASONS: Record<Person['id'], Reason[]> = {
   ],
   pedlar: [
     {
-      why: 'I’ve bought eleven hundred gloves, and they’re all left-handed. I’ve got to find somebody who’ll take them, so I need some help here.',
+      why: 'I’ve bought four hundred gloves, and they’re all left-handed. I’ve got to find somebody who’ll take them, so I need some help here.',
       thanks:
         'The market in Upper Senn took all of them, to put on scarecrows. You’ve been a real help.',
     },
@@ -451,8 +451,8 @@ const REASONS: Record<Person['id'], Reason[]> = {
   ],
   books: [
     {
-      why: 'It’s our week of silence, so I’m writing this down. I’m not allowed to ask anybody for help out loud until Sunday.',
-      thanks: 'I can talk again, so I can say it properly now. Thank you!',
+      why: 'I’ve lost my voice, so I’m writing this down. Dr Imrie says I mustn’t speak until Sunday, and I can’t ask anybody else for help.',
+      thanks: 'My voice is back, so I can say it properly now. Thank you!',
     },
     {
       why: 'I’m sorting the top shelf of the library, and it’s a very tall ladder. I’m not coming down until I’ve got to Z, and I’m only on D.',

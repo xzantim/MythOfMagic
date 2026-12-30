@@ -30,7 +30,7 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
         picture: 'cloth2',
         ask: 'Everybody wants a green ribbon for the festival, and I make the dye out of leaves. I’ve run out. Could you go out picking plants for a while, before the rain comes?',
         thanks:
-          'You’ve brought eleven different greens, and I’ve used them all. I’ve tied one of the ribbons to your gate, to say thank you.',
+          'You’ve brought so many different greens, and I’ve used them all. I’ve tied one of the ribbons to your gate, to say thank you.',
       },
       {
         who: 'Mrs Ketteridge, who keeps geese',
@@ -120,7 +120,7 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
           'I delivered every letter, and I didn’t trip once. A lot of people stopped to look at the wisps. I think we should do it like that every year.',
       },
       {
-        who: 'Brother Corwin, who looks after the library',
+        who: 'Lowen Tregear, who looks after the library',
         picture: 'plantRune1',
         ask: 'Every year at the lantern walk, we read out the names of all the people who lived in the old houses. We’re still missing a lot of them. Would you finish a few digs, and look for names? People used to write them on cups and walls.',
         thanks:

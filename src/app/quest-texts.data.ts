@@ -305,7 +305,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'Nobody in the valley’s had to go without water. They all wanted to know who had built the well, and some of the best builders would like to work for you.',
   },
   well10: {
-    ask: 'It’s a year since you found water for us, and we’re giving a party for the whole valley. We need greens for the salad and tonic to drink, and please make something with your own hands for the table. Call two of your familiars home from their trips, because they’re invited too. And could you catch a couple of wisps, for the lights?',
+    ask: 'We still talk about how you found water for us, and we’re giving a party for the whole valley. We need greens for the salad and tonic to drink, and please make something with your own hands for the table. Call two of your familiars home from their trips, because they’re invited too. And could you catch a couple of wisps, for the lights?',
     thanks:
       'Everybody stayed until four in the morning. We told the whole story of the well, from the beginning, and everybody drank to you.',
   },
@@ -325,9 +325,9 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'So it was the little grey ones. Now I know what to give them, and they’ll all be well by tomorrow. You’d make a good doctor.',
   },
   cough4: {
-    ask: 'I’ve got eleven farms to visit up the valley, and my horse is lame. When two of your familiars have come home from a trip, could I borrow them? They can carry the tonic, if you’ll bring me some.',
+    ask: 'I’ve got six farms to visit up the valley, and my horse is lame. When two of your familiars have come home from a trip, could I borrow them? They can carry the tonic, if you’ll bring me some.',
     thanks:
-      'We visited eleven farms before lunch! Your familiars found a way through the reeds I didn’t know about, and I’ve marked it on their maps.',
+      'We visited all six farms before lunch! Your familiars found a way through the reeds I didn’t know about, and I’ve marked it on their maps.',
   },
   cough5: {
     ask: 'My hands have begun to shake, and I can’t measure out drops any more. Would you brew some tonic for me, and let me tell you how I do it? And bring me some of what grows next to the plants, the berries and mushrooms. I’ll show you which ones to use.',
@@ -695,9 +695,9 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'You found it, and it still works! He was so happy that he cried. These old shards were lying next to it, and I believe you collect them.',
   },
   clock8: {
-    ask: 'Every night at two o’clock I hear a train, and there’s no railway in this valley. I think it’s a ghost. If you made a great deal of mana, I might be able to see it. Catch some wisps for me, so I’m not alone in the dark. And do a couple of digs, in case there are rails under the ground.',
+    ask: 'Every night at two o’clock I hear a coach and horses go past behind my shop, and there’s no road there. I think it’s a ghost. If you made a great deal of mana, I might be able to see it. Catch some wisps for me, so I’m not alone in the dark. And do a couple of digs, in case there’s an old road under the ground.',
     thanks:
-      'There are rails, and I saw the train! It’s a ghost train, and it still stops at all its old stations. I’ve written down where they were, so you can dig there.',
+      'There is an old road, and I saw the coach! It’s a ghost coach, and it still stops at all the old inns. I’ve written down where they were, so you can dig there.',
   },
   clock9: {
     ask: 'It’s a leap year, and there’s an extra day coming that none of my clocks can show. I need metal bars for a new hand. Please perform the Hourglass ritual, so I can finish it in time. And get on with your own mining and research. I’ll tell you when it’s done.',
@@ -732,7 +732,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
   loom5: {
     ask: 'I want to make a cloth that weighs nothing at all. I’m going to spin it out of plant essence, so I need some of yours. Please catch a couple of wisps for me as well, to hold it up while I work. I can’t look away once I’ve started, so if anything happens, would you deal with it?',
     thanks:
-      'It’s so light that it flew away over the bell tower. Everybody saw it, and now I’ve got eleven orders. Most of them have paid me in plants, and I’d like you to have some.',
+      'It’s so light that it flew away over the bell tower. Everybody saw it, and now I’ve got twenty orders. Most of them have paid me in plants, and I’d like you to have some.',
   },
   loom6: {
     ask: 'The guild’s sending an inspector on Friday, and she looks at every single thread. I need the best cloth you can make. Would you make something in my workshop too, and improve your own things until they’re perfect? She looks at everything.',
@@ -1030,14 +1030,14 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'That’s paid for, so you can open it. It’s full of metal! There’s no letter with it, so I don’t know who sent it.',
   },
   post4: {
-    ask: 'I walk eleven miles every day, and I’m sure there’s a shorter way. When two of your familiars come home from their trips, would you ask them how they went? And do a couple of digs along the road. It sounds hollow there, and there may be an old tunnel.',
+    ask: 'I walk twelve miles every day, and I’m sure there’s a shorter way. When two of your familiars come home from their trips, would you ask them how they went? And do a couple of digs along the road. It sounds hollow there, and there may be an old tunnel.',
     thanks:
       'There was a tunnel, and now it’s only eight miles! I’ve shown it to your familiars too, so they’ll be home earlier from their trips.',
   },
   post5: {
     ask: 'There’s a drawer in the post office with letters that nobody could deliver, and I’d like to try again. I need some cloth to clean them. Please catch a couple of wisps, so I can read the old ink. And would you do some research, and find out where these people lived?',
     thanks:
-      'We’ve delivered eleven of them, and some of those people had been waiting for years. The last one’s for a house that isn’t there any more. I’ve marked the place on your map.',
+      'We’ve delivered all but one of them, and some of those people had been waiting for years. The last one’s for a house that isn’t there any more. I’ve marked the place on your map.',
   },
   post6: {
     ask: 'People ask me how I get round the whole valley in one morning. I never do one thing at a time, that’s all. I’ll teach you, but you’ve got to do a bit of everything: saw some planks, refine some plants, and go out picking.',
@@ -1075,7 +1075,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'I’ve found it. It’s a magic one, and it can talk! It reads every book before it eats it. We’ve agreed it only gets the old newspapers now, and it’s told me a few things you should know.',
   },
   books3: {
-    ask: 'We’ve got eleven thousand books and only enough shelves for eight thousand. Could you bring me some planks? Then make something, and buy some upgrades or buildings. I’ve found a very old price list, and I’d like to compare it with what you pay today.',
+    ask: 'We’ve got ten thousand books and only enough shelves for eight thousand. Could you bring me some planks? Then make something, and buy some upgrades or buildings. I’ve found a very old price list, and I’d like to compare it with what you pay today.',
     thanks:
       'Everything costs the same as it did three hundred years ago! They’ve been charging you too much. I’ll lend you the price list. Show it to people when you buy something.',
   },

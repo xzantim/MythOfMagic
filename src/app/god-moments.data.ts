@@ -137,7 +137,7 @@ export const GOD_MOMENTS: Moment[] = [
     gods: ['sleep'],
     hasSleep: true,
     title: 'Only for a minute',
-    text: 'You sat down for a minute, and you’ve slept for an hour. Somebody has put a blanket over you and turned down the lamp. It was {sleep}.',
+    text: 'You sat down for a minute, and an hour has gone by. Somebody has put a blanket over you and turned down the lamp. It was {sleep}.',
     choices: [
       {
         name: 'Try to remember the dream',

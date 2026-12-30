@@ -187,7 +187,7 @@ export const PLANT_NOTES: PerTier<TierNotes> = [
   notes(
     'When you cut through this root, you see nine glowing rings, one inside another. They look exactly like the drawing in your book.',
     'Golden berries that are sweeter than any other fruit. The old books call it the food of the gods.',
-    'A cream-coloured cloth with a soft light round the edges. Priests used to wear it on feast days.',
+    'A cream-coloured cloth with a soft light round the edges. People used to wear it at weddings.',
     'It lights up the whole workshop, and nothing in the room casts a shadow.',
     'It makes you calm and patient, however difficult the work is.',
     'A plain ring. It’s one of the oldest runes, and it’s the same shape as the circles of the Waking.',

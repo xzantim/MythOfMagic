@@ -9,7 +9,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
     'So mana brings the writing back. If you make enough of it, you may be able to read the whole book, and the instructions for the Waking with it. The wisp settles on the drawing of the nine circles and waits for you to begin.',
   ],
   'Cloth, plank and bar': [
-    'You’ve learned something about the book. It responds to things that have been made with care. Raw logs do nothing, but when you put a finished plank beside it, a line of the faded list became clear: “A floor that has been swept.” The first circle has to be drawn on one.',
+    'You’ve learned something about the book. It responds to things that have been made with care. Raw logs did nothing, but when you put a finished plank beside it, a line of the faded list became clear: “A floor that has been swept.” The first circle has to be drawn on one.',
     'You start a notebook of your own and write down everything you know about the Waking. For now it fills less than a page: it’s very old, it takes a long time, and you’ve dreamed about it every night this week.',
     'More of the Myth has come back too. “Once there was a maker, and what the maker made stayed made. The maker drew a circle on the floor.” You always thought it was only a story. But that is the first step of your ritual. Someone has done this before.',
   ],
@@ -21,7 +21,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   ],
   'Lights on the hill': [
     'From the ridge you can see all the lanterns you’ve lit. They reach right across the valley. It has been getting darker here since before your grandmother was born, and this is the brightest it has been in your lifetime. Only in the north, beyond the last hill, is there a piece of sky without a single star in it. You take it for a cloud, although there’s a good wind tonight and all the other clouds are moving.',
-    'People have noticed, and they’ve started to walk up the hill to visit you. You ask them about the Myth of Magic. Every one of them remembers there was such a story, and not one of them can tell you how it goes.',
+    'People have noticed, and they’ve started to walk up the hill to visit you. You ask them about the Myth of Magic. Every one of them remembers that there was such a story, and not one of them can tell you how it goes.',
     'An old woman called Hester stays longest, warming her hands at your lamps. She has brought you a loaf, and it’s completely flat. “Bread won’t rise any more,” she says. “The river’s getting slower. And my neighbour Wilf went to bed on the first day of spring and hasn’t woken up since. He isn’t the only one. I think the whole valley is falling asleep.”',
     'You show her the ritual in the book. “The Waking,” she reads, and she looks at you for a long time. “You’ll have to be a lot stronger than you are now,” she says. “I’ll help you if I can. I’ll start by bringing you some proper food.”',
   ],
@@ -132,7 +132,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   ],
   Mythwood: [
     'Mythwood grows where the Myth has been told. You cut into one of the trees to see how old it is, and find far more rings than a tree of that height should have. It doesn’t add a ring for every year. It adds one each time somebody, somewhere, tells the story from the beginning.',
-    'There are thousands of them. You’d thought the Myth was only in your book, and in eight others like it. But people have been telling it to each other all along, for longer than anyone can remember.',
+    'There are thousands of them. You’d thought that the Myth was only in your book. But people have been telling it to each other all along, for longer than anyone can remember.',
     'You sit down against the trunk to rest, and ask the tree for its real name. It tells you, and then it asks for yours. When you give it, the tree says it has heard your name before. It’s in the Myth. You haven’t reached that page yet.',
     'You’ve leaned {keepsake} against the trunk. When you pick it up again, you see that its burnt end has the same fine rings as the tree. You don’t understand it. You took that stick out of your own firewood basket, on the day you drew the first circle.',
   ],
@@ -157,12 +157,12 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
     'You build nine great lamps, one for each valley, with frames of mythwood and fittings of animica. Arden helps you. They don’t want to be called the Unwriter any more, and they’ve turned out to be very good with their hands.',
     'When the ninth lamp is lit, the ways between the nine valleys open. People who have slept for hundreds of years come out of their doors, yawning, and stare at one another. They wear different clothes, but many of them have the same faces. They’re all one family.',
     'A woman with long red hair opens her door and finds a man sitting on the step. “Joss,” she says. “Have you been there the whole time?” He says that he’s only just sat down, and she asks him in. At the mill, forty households are standing round a giant with his hat in his hands. Somebody has moved that he should have a chair, and it’s carried. The chair breaks, so they move that he should have a bench.',
-    'You’ve known these people for years, and you’ve never met any of them. You only had their combs and their spoons, and the last page that each of them wrote. You go from door to door with a basket and give them their things back.',
+    'You feel as if you’ve known these people for years, but you’ve never met any of them. Until now you only had their combs and their spoons, and the last page that each of them wrote. You go from door to door with a basket and give them their things back.',
     '“It won’t last,” says Arden. “They’ll fall asleep again when the lamps burn out. Only the Waking can do it properly.” They turn one of the wicks down and look at you with a worried face. “You know it isn’t oil in these lamps, don’t you? They’re burning your own strength.”',
   ],
   'A night of yours': [
     'The eighth circle asks for a night of your life. “It will not give it back,” says the book. You lie down in it at dusk and get up at dawn, and there’s nothing in between, no dream and no rest. You find out that evening what it meant. You’ve given up sleep, and you’ll never sleep again.',
-    'You expected to be tired all the time, but you aren’t. The nights are long and quiet, and you get used to them. You mend things, and you sit with people who are ill, so they don’t have to be alone. Some of them say in the morning they dreamed of a lamp beside the bed.',
+    'You expected to be tired all the time, but you aren’t. The nights are long and quiet, and you get used to them. You mend things, and you sit with people who are ill, so they don’t have to be alone. In the morning, some of them say they dreamed of a lamp beside the bed.',
     'Arden often keeps you company on the wall behind the workshop. “This is as far as I got,” they say one night. “I’d already given up my sleep, you see. So when the whole valley lay down, I was the only one who couldn’t. I’ve been up ever since. I’ve always told people I was wise to stop there. I wasn’t. I was frightened.”',
     'You pass them the flask. You know you could ask about the ninth circle now, and Arden knows it too, but neither of you wants to spoil the evening. Below you, Nell has fallen asleep in the grass, and it’s nearly time to wake her.',
   ],

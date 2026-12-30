@@ -146,7 +146,7 @@ export const PLACES: Place[] = [
     level: 8,
     likedBy: ['salamander', 'spider'],
     notes: [
-      'I found eleven kettles in the ditch, all without lids. The lids were in a heap half a mile further on.',
+      'I found nine kettles in the ditch, all without lids. The lids were half a mile further on.',
       'The tinker came back for his ladle while I was there. He gave me half of his cheese.',
       'There’s a sign here that says NO RUBBISH. Somebody had thrown it into the ditch with the rest.',
     ],
@@ -160,7 +160,7 @@ export const PLACES: Place[] = [
     likedBy: ['bat', 'dragon', 'badger'],
     notes: [
       'The water in the quarry is so clear that I didn’t see it, and I walked straight in.',
-      'There’s a lamp at the bottom of the lake, and it’s still burning. The miners must have left it behind when the water came.',
+      'There’s a lamp at the bottom of the quarry, and it’s still burning. The miners must have left it behind when the water came.',
       'There’s a very good echo here. I shouted your name, and it came back six times.',
     ],
   },
@@ -294,7 +294,7 @@ export const PLACES: Place[] = [
     likedBy: ['moth', 'toad'],
     notes: [
       'So it’s real. There’s snow on both sides, and a well in the middle with the moon in it. I looked up to compare, and there wasn’t a moon in the sky.',
-      'I counted three hundred kinds of herbs round the well before it got dark. Eleven of them glow, so I went on counting.',
+      'I counted three hundred kinds of herbs round the well before it got dark. Some of them glow, so I could go on counting after that.',
       'Moonbells grow here with sunflowers all round them. In between there’s a flower that opens a new bell every hour. You could try that in your garden.',
       'Somebody has cut four runes into the edge of the well: plant, metal, plant, plant. When I read them out, all your potions at home lasted longer.',
       'Each herb has a flat stone next to it with the name of a valley on it. I know the names of our nine, and none of them is here.',

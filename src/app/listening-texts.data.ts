@@ -100,7 +100,7 @@ export const STAGE_TEXTS: StageText[] = [
   },
   {
     ask: 'People used to stand out here and wonder if they ought to come in. They shouldn’t have to do it in the rain.',
-    done: 'The roof over the porch is as wide as a barn. Eleven sheep move in on the same evening. El says it’s a start.',
+    done: 'The roof over the porch is as wide as a barn. A whole flock of sheep moves in on the same evening. El says it’s a start.',
   },
   {
     ask: 'The bell’s been up there all along. It just can’t ring.',
@@ -118,7 +118,7 @@ export const STAGE_TEXTS: StageText[] = [
   },
   {
     ask: 'A bench, for anybody who comes too early.',
-    done: 'You sit down on it to see if it holds. When you wake up, there’s a blanket over you, and nobody’s on the wall.',
+    done: 'You sit down on it to see if it holds, and close your eyes for a minute. When you open them again, there’s a blanket round your shoulders, and there’s nobody on the wall.',
   },
   {
     ask: 'Nine pegs beside the door, for nine lanterns. One for each valley. They always came.',

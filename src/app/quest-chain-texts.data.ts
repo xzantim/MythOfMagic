@@ -53,7 +53,7 @@ export const CHAIN_TEXTS: Record<string, ChainText> = {
     ending: [
       'The sixty-first lamp doesn’t burn like the others. The flame sinks until it’s almost out, and then it rises again, slowly, over and over. Bettany checks the wick and the oil, and there’s nothing wrong with either. “There’s a draught,” she says. “It’s coming up out of the ground. In, and out.”',
       'You sit beside her until it’s nearly morning. At the darkest time of the night, a long way down where the buried road goes, you both see a small yellow light. It’s there for a moment, as if somebody had drawn a curtain back. Then it’s gone.',
-      'Bettany takes out the round-book. She crosses out nothing, and writes “61, lit” under the date. “I’ll do this one last, every night,” she says. “Then it’s the freshest.” She gives you the second key, in case she’s ever ill. “Somebody’s got to leave a light on for them.”',
+      'Bettany takes out the round-book. She turns to a clean page, and writes “61, lit” under the date. “I’ll do this one last, every night,” she says. “Then it’ll still be burning in the morning.” She gives you the second key, in case she’s ever ill. “Somebody’s got to leave a light on for them.”',
     ],
   },
   bread: {
@@ -132,7 +132,7 @@ export const CHAIN_TEXTS: Record<string, ChainText> = {
       },
     ],
     ending: [
-      'It takes eleven people to fold the blanket. While they’re doing it, they start to tell each other about their dreams. Dr Imrie has seen somebody sitting in the dark. So have two of the Marlow sisters. None of them had ever mentioned it. “Were they frightened?” asks Sorrel. Everybody thinks about it. “No,” says Dr Imrie. “Only very tired.”',
+      'It takes twenty people to fold the blanket. While they’re doing it, they start to tell each other about their dreams. Dr Imrie has seen somebody sitting in the dark. So have two of the Marlow sisters. None of them had ever mentioned it. “Were they frightened?” asks Sorrel. Everybody thinks about it. “No,” says Dr Imrie. “Only very tired.”',
       'You ask where the blanket should go. Sorrel has no idea. She puts it in the big chest under her window, with lavender between the folds. “I don’t have the dream any more,” she says. “I think they know it’s ready. Somebody will come and fetch it, when they find out who it’s for.”',
       'She cuts a small blue square from what’s left, with one yellow star on it, and gives it to you. It’s warm, even when you’ve left it out all night. “In case it’s you,” she says.',
     ],
@@ -277,7 +277,7 @@ export const CHAIN_TEXTS: Record<string, ChainText> = {
     ],
     ending: [
       'The last page says: “WHAT IS WRONG. The river is tired and the stars are tired and the hens and Uncle Bram. It is all the same tired. Somebody is VERY tired and it is coming out everywhere.” Underneath it, Edda has written: “WHAT TO DO. When I am tired and I still have to do something, somebody helps me. SO SOMEBODY SHOULD HELP THEM.” She has underlined it three times.',
-      '“It’s not finished,” she says, “because I don’t know who.” She looks at you in the way that people look at a kettle. You tell her it’s the best notebook you’ve ever read, and that you’ll keep looking. You mean it. She nods, and has you sign the page, below her own name and the print of a hen’s foot.',
+      '“It’s not finished,” she says, “because I don’t know who.” She looks at you as if you might be able to tell her. You tell her it’s the best notebook you’ve ever read, and that you’ll keep looking. You mean it. She nods, and gets you to sign the page, below her own name and the print of a hen’s foot.',
       'Then she pins a badge on you. It’s the lid of a jam jar, with a big yellow star on it and a number two. That night, when you’re locking up, you see a light on behind the hen house. She’s put her lamp down on the edge of the hole, where it’ll shine in. Next to it there’s half a jam sandwich, and a note that says: “For when you wake up.”',
     ],
   },

@@ -530,7 +530,7 @@ export const PEOPLE: Person[] = [
       ),
       quest('Everybody’s watch', 'boon.learning', improve(8), trips(2), give('metals', 'rare', 8)),
       quest('A minute, mislaid', 'shards', dig(3), sweep(1)),
-      quest('The night train', 'leads', mana(20), wisps(3), dig(2)),
+      quest('The night coach', 'leads', mana(20), wisps(3), dig(2)),
       quest(
         'Leap year',
         'boon.candles',
@@ -877,7 +877,7 @@ export const PEOPLE: Person[] = [
   },
   {
     id: 'books',
-    name: 'Brother Corwin',
+    name: 'Lowen Tregear',
     about: 'who looks after the library',
     picture: 'researchCost',
     quests: [

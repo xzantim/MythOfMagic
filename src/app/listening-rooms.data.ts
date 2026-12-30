@@ -105,7 +105,7 @@ export const ALMANAC_TEXTS: StageText[] = [
   },
   {
     ask: 'There are mice in the calendars. They’ve already eaten most of March.',
-    done: 'The next morning a cat comes up the hill. It walks past eleven mice and lies down on its cushion. The mice leave anyway.',
+    done: 'The next morning a cat comes up the hill. It walks past all the mice and lies down on its cushion. The mice leave anyway.',
   },
   {
     ask: 'There’s an index at the back. I’d rather you read it while it’s light.',
@@ -343,7 +343,7 @@ export const ROOM_FINDS: Record<string, FindText> = {
   cup: {
     name: 'the thirteenth cup',
     signs: [
-      'You’ve found eleven perfect handles, all thrown away.',
+      'You’ve found a heap of perfect handles, all thrown away.',
       'You’ve found one paw print in the clay, and then another. They’re going towards the last kiln.',
     ],
     found:
@@ -389,7 +389,7 @@ export const ROOM_PLACES: Record<string, PlaceText> = {
       {
         id: 'wall',
         name: 'By the warm wall',
-        text: 'The stones are still warm long after sunset. You find out how long by falling asleep there.',
+        text: 'The stones are still warm long after sunset. You stay there until they’ve gone cold, and by then it’s nearly midnight.',
       },
       {
         id: 'dial',

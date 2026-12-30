@@ -76,7 +76,7 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
   },
   kilns3: {
     lines: [
-      'Sixth circle, attempt two hundred and eleven. The cat walked across it while it was wet.',
+      'Sixth circle, attempt two hundred and six. The cat walked across it while it was wet.',
       'When I took it out of the kiln, it rang like a bell. The floor shook, and for a moment I felt as heavy as a hill. No other attempt has ever done that. But there are four paw prints in the glaze, so I’ve thrown it away.',
       'I’ll light the kiln again tonight and make a better one. I’m very tired. I’ll just close my eyes while it’s heating up.',
     ],

@@ -149,7 +149,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   ),
   // Bristlecone, lorewood
   notes(
-    'This tree is four thousand years old, and only one of its branches is still green. It was already here when the first of the eight makers drew their circles.',
+    'This tree is four thousand years old, and only one of its branches is still green. Eight valleys have been buried round it, and each time it has grown up through the earth again.',
     'People used to bring their questions to this tree. If you knock on the trunk and wait, the leaves move once for yes and twice for no.',
     'The rings are so close together that you need a lens to count them.',
     'There’s only a little of it, and it took all day to collect. It’s older than the valley.',

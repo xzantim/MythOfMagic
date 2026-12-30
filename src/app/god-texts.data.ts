@@ -34,7 +34,7 @@ export const GOD_TEXTS: Record<SeatId, GodTexts> = {
   breath: {
     page: [
       'Good morning. I’m {breath}, and until last night I was you. Then I sat down in my chair at the lodge, and I found I could remember how everything was done for the first time. The first loaf, the first step, the first fire that somebody managed to keep alight.',
-      'You’ll take out your knife this morning, and your hand will go to the right stem. That’s my doing. I cut the wrong one eleven times when I was you, so you don’t have to.',
+      'You’ll take out your knife this morning, and your hand will go to the right stem. That’s my doing. I cut the wrong one a dozen times when I was you, so you don’t have to.',
       'There’s one thing I’ve left for you to find out by yourself, because you’ll enjoy it. I’m not going to tell you which.',
     ],
     margin:
@@ -173,7 +173,7 @@ export const GOD_TEXTS: Record<SeatId, GodTexts> = {
     page: [
       'Good evening. I’m {sleep}. You’ve slept well since you found the book, haven’t you? I’ve been sitting at the end of your bed.',
       'At night I go from house to house. Hester dreams that her bread is rising, and it makes her laugh in her sleep. When a bad dream comes up the path, I stop it at the gate and ask what it wants. Usually it only wants somebody to listen to it, and then it goes home.',
-      'Put a candle on the windowsill when you go to bed. If I sit next to it, one candle lasts as long as two. When I was you, I gave my nights away to help other people. You can keep yours. I’m awake anyway.',
+      'Put a candle on the windowsill when you go to bed. If I sit next to it, one candle lasts as long as two. When I was you, I gave my nights away to help other people. If you ever do the same, I’ll look after them for you. I’m awake anyway.',
     ],
     margin:
       'I asked {sleep} what became of this night. They’ve kept it for me, and I can have it back when all of this is over.',

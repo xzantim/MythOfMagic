@@ -117,7 +117,7 @@ export const WARD_TEXTS: StageText[] = [
   },
   {
     ask: 'Would you stay up with me tonight? I count the lights, and it’s easier with two.',
-    done: '“Eleven fewer than last week,” says El in the morning. You tell her that all the lamps in the valleys were burning, because you checked. “Yes,” she says. “I didn’t mean those.”',
+    done: '“Six fewer than last week,” says El in the morning. You tell her that all the lamps in the valleys were burning, because you checked. “Yes,” she says. “I didn’t mean those.”',
     found:
       'You listen at the open window, both of you. It’s so quiet that you can hear lamps burning, a very long way up, each with its own small hiss. One of them stops.',
   },
@@ -160,7 +160,7 @@ export const ROUND_TEXTS: StageText[] = [
   },
   {
     ask: 'We need a wick as thick as a tree trunk. If you’re not sure how thick that is, bring a tree.',
-    done: 'It takes forty people to carry it up the stairs. They come from all the valleys, and nobody asked them to.',
+    done: 'It takes forty people to carry it up the stairs. Nobody asked them to come. They saw the cart at the gate, and put down what they were doing.',
   },
   {
     ask: 'There was a second line over the gate. It said, ‘We don’t knock.’ I scratched it out myself. Put something better there.',
@@ -233,7 +233,7 @@ export const LAST_FINDS: Record<string, FindText> = {
     name: 'Una’s last bowl',
     signs: [
       'You’ve found sixty bowls just inside the door. They’ve all been washed, and stacked by size.',
-      'You’ve found a wooden horse. You put it back where the boy can reach it.',
+      'You’ve found a small clay horse. You put it back where the boy can reach it.',
     ],
     found:
       'It was on the step outside, under the grass. It’s the only one nobody washed. Something is scratched into the bottom.',
@@ -241,7 +241,7 @@ export const LAST_FINDS: Record<string, FindText> = {
   hat: {
     name: 'Perrin’s last hat',
     signs: [
-      'You’ve found eleven hats in the ditch along the road to the south.',
+      'You’ve found a whole row of hats in the ditch along the road to the south.',
       'That makes twenty-nine. You try one on. For a moment you know the way to everywhere.',
     ],
     found:
@@ -411,7 +411,7 @@ export const LAST_SCENES: SceneText[] = [
     after: 82,
     text: () => [
       '“Rosa could have knocked,” you say. You hadn’t planned to say it. “So could Una, and Gwenna, and Tobit was only standing at a gate. Any of them could have said one word. And you told them not to.” “Yes,” says El. “It was a good rule.” You tell her it was a terrible rule. You’ve never shouted at a wall before.',
-      '“You don’t know what happens when somebody knocks,” says El. “Then tell me,” you say. The lamp burns, but there’s nobody on the wall. You go home, and you don’t sleep very well.',
+      '“You don’t know what happens when somebody knocks,” says El. “Then tell me,” you say. The lamp burns, but there’s nobody on the wall. You go home, and you think about it all night.',
       'In the morning there are two shadows of cups on the wall, and only one cup on the table. “I’m not used to being asked twice,” says El. “Ask me again when we’re at the top. I’ll tell you. I’d like to have something to hold on to.”',
     ],
     close: 'Say you’ll ask again',
@@ -482,7 +482,7 @@ export const LAST_SCENES: SceneText[] = [
     text: () => [
       '“It had two moons,” says El. “I should have told you that first. We had two moons and a river, and it got dark there too. We worked out why. So we built a Temple, bigger than this one, with a lamp on top that you could see from anywhere. We thought that if there was anybody else out there, they’d come and help.”',
       '“It wasn’t finished. There was still a window to put in. I said we couldn’t wait, and I went up and lit it.” She’s looking at her hands. “Something did come. Mine was the biggest light there had ever been, and there was only me up there to hold on to it. I had thirty-nine friends in the room downstairs. I could hear them talking, and then I couldn’t.”',
-      '“There are other worlds,” she says. “There are hundreds, all with their lamps lit, and none of them knows about the rest. I’ve been to eleven. I thought it was my fault, and that it was following me. So I made a rule. Watch, write it down, and don’t ever knock on anybody’s door again. I called it science.”',
+      '“There are other worlds,” she says. “There are thousands, all with their lamps lit, and none of them knows about the rest. I’ve been to four hundred, and I brought an almanac back from each of them. Wherever I went, it got dark. I thought it was my fault, and that it was following me. So I made a rule. Watch, write it down, and don’t ever knock on anybody’s door again. I called it science.”',
       'She’s waiting for you to say something. You think about thirty-nine coats, and about somebody holding up a lamp in the dark, because she was sure that somebody would come. “You were right,” you say. “You knocked, and here we are. It only took a while for somebody to answer.”',
     ],
     close: 'Sit with her until it’s light',

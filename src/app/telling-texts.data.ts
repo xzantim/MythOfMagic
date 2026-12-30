@@ -30,7 +30,7 @@ export const TELLING_TEXTS: Record<string, TellingText> = {
     pitch: '“She does it all by herself, out of the garden, and she’s cross.”',
     page: [
       'I’ve got a pencil now so I’m writing them down properly. Once there was a maker and she kept bees. She didn’t use any magic because she had a garden, and she didn’t ask anyone for help because she thought she didn’t need any.',
-      'Arden says the real one was called Nan, and it went wrong because she never told anybody about the ritual. So I changed it. In mine a neighbour knocks on the door. She says go away. But it’s raining and he won’t go, so she has to let him in, and then he helps her. That’s the end.',
+      'The real one’s called Nan, and Arden says it went wrong because she never told anybody about the ritual. I asked Nan if I could change it, and she said yes. In mine a neighbour knocks on the door. She says go away. But it’s raining and he won’t go, so she has to let him in, and then he helps her. That’s the end.',
       'I practised it on the chickens first. Then I told it to you. I couldn’t see you, but it got windy when I finished, and I think that was you clapping.',
     ],
   },
@@ -51,7 +51,7 @@ export const TELLING_TEXTS: Record<string, TellingText> = {
     ],
   },
   thirty: {
-    pitch: '“She’s in thirty places at once. I’ve only been to eleven of them.”',
+    pitch: '“She’s in thirty places at once. I’ve only been to six of them.”',
     page: [
       'I’m writing this on a wall in the sixth valley, with my feet in a stream. Since March I’ve told this story in four different villages, and in every one of them somebody has shown me the place where the toll house stood. They can’t all be right. But it’s a story about a woman who was in thirty places at once, so perhaps they are.',
       'Last night a boy asked me how she knew which of the thirty was really her. I said it was the one who missed home. I’d only just thought of that, and then I had to stop for a moment, because I haven’t been home since the spring.',

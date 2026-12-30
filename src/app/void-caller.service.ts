@@ -107,6 +107,11 @@ export class VoidCaller {
     return this.saved();
   }
 
+  /** Gives up a colour that the player could choose with a code word. */
+  dismiss(tier: Tier): void {
+    if (this.void.choose(tier)) this.game.save();
+  }
+
   /** Pushes the boat back out. Returns the one that comes back, or null if it doesn't. */
   push(): Landed | null {
     const tier = this.void.push();

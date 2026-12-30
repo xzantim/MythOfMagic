@@ -71,7 +71,9 @@ describe('VoidCall', () => {
     vi.spyOn(tide, 'call').mockReturnValueOnce(0);
     button('Call to the void').click();
     await wait(4_000);
-    expect(page.querySelectorAll('app-void-boat').length).toBe(40);
+    const boats = [...page.querySelectorAll('app-void-boat')];
+    const behind = boats.length - 1 - boats.findIndex((boat) => boat.matches('.hit'));
+    expect(behind).toBe(14); // so that the end of the row is never in view
     expect(goldBoats()).toBe(0);
     await wait(9_000);
     vi.spyOn(tide, 'call').mockReturnValueOnce(GOLD);
@@ -183,5 +185,27 @@ describe('VoidCall', () => {
     tide.landed.set({ tier: 0, prizes: [PRIZES.find(({ tier }) => tier === 0)!.id] });
     screen.detectChanges();
     expect(page.querySelectorAll('app-void-boat').length).toBe(1);
+  });
+
+  it('should dismiss one colour of a code word, but only after asking', () => {
+    tide.markSeen('step');
+    tide.redeem({ id: 'ab'.repeat(16), pages: 0, choose: true });
+    show();
+    const press = (each: HTMLElement) => {
+      each.click();
+      screen.detectChanges();
+    };
+    const cross = () => page.querySelector<HTMLElement>('[aria-label="Dismiss Firefly"]')!;
+    press(cross());
+    expect(tide.choices()).toContain(1);
+    press(button('Cancel'));
+    expect(tide.choices()).toEqual([0, 1, 2, 3, 4, 5]);
+    press(cross());
+    press(button('Dismiss Firefly'));
+    expect(tide.choices()).toEqual([0, 2, 3, 4, 5]);
+    expect(cross()).toBeNull();
+    expect(tide.landed()).toBeNull();
+    tide.load(JSON.parse(JSON.stringify(tide.save())));
+    expect(tide.choices()).toEqual([0, 2, 3, 4, 5]);
   });
 });

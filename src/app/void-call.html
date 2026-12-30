@@ -140,13 +140,37 @@
   </div>
   @if (tide.choices().length > 0) {
     <p>Your code word lets you call one boat of each of these colours:</p>
-    <div class="buttons">
-      @for (tier of tide.choices(); track tier) {
-        <button type="button" [disabled]="isBusy() || mustChoose()" (click)="choose(tier)">
-          {{ kinds[tier].name }}
+    @let unwanted = dismissing();
+    @if (unwanted !== null && tide.choices().includes(unwanted)) {
+      <p role="alert">
+        Dismiss {{ kinds[unwanted].name }}? You won’t be able to call that boat with your code word
+        any more.
+      </p>
+      <div class="buttons">
+        <button type="button" (click)="dismissing.set(null)">Cancel</button>
+        <button type="button" class="danger" (click)="dismiss(unwanted)">
+          Dismiss {{ kinds[unwanted].name }}
         </button>
-      }
-    </div>
+      </div>
+    } @else {
+      <div class="buttons">
+        @for (tier of tide.choices(); track tier) {
+          <div class="dismissible">
+            <button type="button" [disabled]="isBusy() || mustChoose()" (click)="choose(tier)">
+              {{ kinds[tier].name }}
+            </button>
+            <button
+              type="button"
+              [attr.aria-label]="'Dismiss ' + kinds[tier].name"
+              [disabled]="isBusy()"
+              (click)="dismissing.set(tier)"
+            >
+              ✕
+            </button>
+          </div>
+        }
+      </div>
+    }
   }
   <p>
     You have {{ tide.pages() }} {{ tide.pages() === 1 ? 'page' : 'pages' }}. One comes loose from

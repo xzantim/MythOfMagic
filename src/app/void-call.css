@@ -119,6 +119,22 @@ app-void-boat {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+.dismissible {
+  display: flex;
+}
+.dismissible button:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+.dismissible button:last-child {
+  min-width: 44px;
+  padding-inline: 0.5rem;
+  border-left: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.danger {
+  border-color: var(--warning);
+  background: #6b2a2a;
+}
 .gold {
   width: 100%;
   padding: 0.75rem;

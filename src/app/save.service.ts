@@ -4,6 +4,10 @@ import { Injectable, signal } from '@angular/core';
 export const SAVE_KEY = 'myth-of-magic.save';
 /** Where the earlier copies of the save are. */
 export const COPIES_KEY = 'myth-of-magic.copies';
+/** Which window the player is playing in, and when it last said so. */
+export const PLAYING_KEY = 'myth-of-magic.playing';
+/** After this long without a word from it, that window is gone. It says so with every save. */
+const PLAYING_MS = 35_000;
 /** How many earlier copies there can be. The oldest one makes room. */
 export const MOST_COPIES = 4;
 
@@ -25,6 +29,8 @@ const dayOf = (time: number): string => new Date(time).toDateString();
 export class SaveService {
   /** The save as this tab last read or wrote it. */
   private known: string | null = null;
+  /** What this window calls itself. */
+  private readonly window = Math.random().toString(36).slice(2);
   /** The earlier copies, the newest first. */
   readonly copies = signal<SaveCopy[]>(readCopies());
   /** Whether the save couldn't be read the last time, so that this is an earlier copy. */
@@ -38,6 +44,38 @@ export class SaveService {
       return saved !== null && saved !== this.known;
     } catch {
       return false;
+    }
+  }
+
+  /**
+   * Whether the player is playing in another window now. Two can be in view at once, and then only
+   * that one may save, or this one would undo what the player does there.
+   */
+  isPlayedElsewhere(): boolean {
+    const [window, time] = this.playing().split(' ');
+    return !!time && window !== this.window && Math.abs(Date.now() - Number(time)) < PLAYING_MS;
+  }
+
+  /** Says that the player is playing in this window. */
+  play(): void {
+    this.write(PLAYING_KEY, `${this.window} ${Date.now()}`);
+  }
+
+  /** Lets another window save, because the player can't see this one any more. */
+  stopPlaying(): void {
+    if (!this.playing().startsWith(`${this.window} `)) return;
+    try {
+      localStorage.removeItem(PLAYING_KEY);
+    } catch {
+      // Then the other windows wait until its time is over.
+    }
+  }
+
+  private playing(): string {
+    try {
+      return localStorage.getItem(PLAYING_KEY) ?? '';
+    } catch {
+      return '';
     }
   }
 

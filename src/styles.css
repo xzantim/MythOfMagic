@@ -613,6 +613,13 @@ progress::-moz-progress-bar {
   box-shadow: none;
 }
 
+/* The Story tab can have more areas than fit in one row. Phones have rows of their own, see below. */
+@media (min-width: 601px) {
+  .switch.areas {
+    flex-wrap: wrap;
+  }
+}
+
 .switch.areas button {
   flex: 0 1 auto;
   margin-bottom: -1px;

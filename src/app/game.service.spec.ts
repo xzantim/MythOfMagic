@@ -36,7 +36,7 @@ import { LEVELS_PER_WISDOM, PERKS, PerkId } from './perks.data';
 import { PerkService } from './perk.service';
 import { PrestigeService } from './prestige.service';
 import { MAX_STUDY_LEVEL, STUDIES, StudyId, footnotesSpentOn, recalledAt } from './studies.data';
-import { SAVE_KEY } from './save.service';
+import { PLAYING_KEY, SAVE_KEY } from './save.service';
 import { RITUALS, RitualId } from './rituals.data';
 import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
@@ -457,6 +457,44 @@ describe('GameService', () => {
     game.save();
     expect(JSON.parse(localStorage.getItem(SAVE_KEY)!).owned.wisp).toBe(7);
     expect(game.log()[0]).toContain('another tab');
+  });
+
+  it('should leave the save to the window that the player is playing in', () => {
+    game.save();
+    const saved = () => JSON.parse(localStorage.getItem(SAVE_KEY)!);
+    const playElsewhere = () => localStorage.setItem(PLAYING_KEY, `other ${Date.now()}`);
+    const buyWisps = (wisp: number) => game.owned.update((owned) => ({ ...owned, wisp }));
+    const before = localStorage.getItem(SAVE_KEY);
+    playElsewhere();
+    vi.advanceTimersByTime(11_000); // both windows are in view, but the player is in the other one
+    game.save();
+    expect(localStorage.getItem(SAVE_KEY)).toBe(before);
+
+    // The player turns to this one, so it goes on from the other, and keeps what they do here.
+    const newer = { ...saved(), owned: { ...saved().owned, wisp: 7 } };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(newer));
+    window.dispatchEvent(new Event('focus'));
+    expect(game.owned().wisp).toBe(7);
+    buyWisps(8);
+    vi.advanceTimersByTime(11_000);
+    expect(game.owned().wisp).toBe(8);
+    expect(saved().owned.wisp).toBe(8);
+
+    // A window that is gone without a word doesn't stop this one for long.
+    playElsewhere();
+    buyWisps(9);
+    vi.advanceTimersByTime(60_000);
+    expect(saved().owned.wisp).toBe(9);
+  });
+
+  it('should save at once when the player turns to another window', () => {
+    game.owned.update((owned) => ({ ...owned, wisp: 5 }));
+    window.dispatchEvent(new Event('blur'));
+    expect(JSON.parse(localStorage.getItem(SAVE_KEY)!).owned.wisp).toBe(5);
+    expect(localStorage.getItem(PLAYING_KEY)).toBeTruthy();
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(localStorage.getItem(PLAYING_KEY)).toBeNull();
   });
 
   it('should convert a save from when there were three tiers', () => {

@@ -1126,18 +1126,30 @@ export class GameService {
     const onVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
         this.save();
+        this.saves.stopPlaying();
         this.leave();
       } else {
-        this.followOtherTab();
+        this.playHere();
         this.tick();
       }
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
+    // Two windows can be in view at once. The one that the player turns to goes on from the other.
+    const playHere = () => this.playHere();
+    const onBlur = () => this.save();
+    window.addEventListener('focus', playHere);
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('pointerdown', playHere, { capture: true });
+    if (document.visibilityState === 'visible') this.saves.play();
 
     inject(DestroyRef).onDestroy(() => {
       clearInterval(ticker);
       clearInterval(autosave);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('focus', playHere);
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('pointerdown', playHere, { capture: true });
+      this.saves.stopPlaying();
     });
   }
 
@@ -1244,13 +1256,20 @@ export class GameService {
   }
 
   save(): void {
-    if (this.followOtherTab()) return;
+    if (this.followOtherTab() || this.saves.isPlayedElsewhere()) return;
     // Half of a time away is no good to anyone. If the player closes the page now, the last save is
     // still there, and the game starts again from that.
     if (this.unfinished) return;
     const saved = this.saves.save(this.saveData());
     this.saveFailed.set(!saved);
     if (saved) this.lastSaved.set(Date.now());
+    if (document.visibilityState === 'visible') this.saves.play();
+  }
+
+  /** The player has turned to this window, so from now on this is the one that saves. */
+  private playHere(): void {
+    this.followOtherTab();
+    this.saves.play();
   }
 
   /**

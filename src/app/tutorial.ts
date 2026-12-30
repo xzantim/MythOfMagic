@@ -72,7 +72,9 @@ const LOOK_MS = 200;
     progress {
       width: 100%;
     }
+    /* Below a tip, which can lie in the same place and has a button to tap. */
     .small {
+      z-index: 2;
       width: auto;
       padding: 0;
       border: none;

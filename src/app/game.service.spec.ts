@@ -2687,6 +2687,7 @@ describe('GameService', () => {
 
   it('should be possible to do every deed', () => {
     expect(new Set(DEEDS.map(({ id }) => id)).size).toBe(DEEDS.length);
+    expect(new Set(DEEDS.map(({ name }) => name)).size).toBe(DEEDS.length);
     const everything = {
       totals: Object.fromEntries(Object.keys(totals()).map((id) => [id, 1e6])) as Totals,
       rewrites: 100,

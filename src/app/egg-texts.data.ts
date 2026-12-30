@@ -10,7 +10,7 @@ export const YOUNG_NOTES: Record<FamiliarId, string> = {
   salamander:
     'It crawls into the warm ashes and falls asleep. Your salamander lets it have the best place beside the crucible.',
   spider:
-    'Its first web is crooked and has a hole in it. Your spider helps it to mend it, and the third one is good.',
+    'Its first web is crooked and has a hole in it. Your spider helps with the mending, and the third web is good.',
   moth: 'It flies into the lamp, the window and your forehead. Your moth leads it round the room until it can steer.',
   cat: 'It walks across your notes and leaves small inky paw prints behind. Your cat walks next to it and leaves big ones.',
   stag: 'Its legs are far too long for it. Your stag walks beside it, very slowly, until it can stand on its own.',

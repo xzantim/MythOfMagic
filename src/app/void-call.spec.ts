@@ -4,7 +4,7 @@ import { GameService } from './game.service';
 import { MORNING } from './test-time';
 import { TotalsService } from './totals.service';
 import { VoidCall } from './void-call';
-import { GOLD } from './void.data';
+import { GOLD, PRIZES } from './void.data';
 import { VoidService } from './void.service';
 
 describe('VoidCall', () => {
@@ -168,5 +168,15 @@ describe('VoidCall', () => {
     tide.landed.set(null);
     screen.detectChanges();
     expect(boats()).toBe(13);
+  });
+
+  it('should show that boat even if one with the same prize was going by', () => {
+    tide.markSeen('step');
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0); // so that every boat is the same
+    show();
+    random.mockRestore();
+    tide.landed.set({ tier: 0, prizes: [PRIZES.find(({ tier }) => tier === 0)!.id] });
+    screen.detectChanges();
+    expect(page.querySelectorAll('app-void-boat').length).toBe(1);
   });
 });

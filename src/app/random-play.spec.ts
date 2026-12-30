@@ -58,6 +58,9 @@ import { SpellService } from './spell.service';
 import { SPELLS } from './spells.data';
 import { StoryService } from './story.service';
 import { MORNING } from './test-time';
+import { VoidCaller } from './void-caller.service';
+import { GOLD } from './void.data';
+import { VoidService } from './void.service';
 import { GIFTS } from './waking.data';
 import { PLACES, TRIP_HOURS } from './wayfaring.data';
 import { WayfaringService } from './wayfaring.service';
@@ -398,6 +401,17 @@ describe('Random play', () => {
           }
           site.finish();
         },
+        () => {
+          // Out at the void. A gold boat waits for a choice, and any other can go back out.
+          const dark = TestBed.inject(VoidService);
+          const caller = TestBed.inject(VoidCaller);
+          if (random() < 0.3) dark.addPages(pick([1, 3, 10]));
+          const landed = dark.landed();
+          if (landed && random() < 0.5) caller.keep(pick(landed.prizes));
+          else if (landed && landed.tier !== GOLD) caller.push();
+          else if (random() < 0.3) caller.callTen();
+          else caller.call();
+        },
         () => prestige.raise(pick(STUDIES)),
         () => prestige.makePact(pick(SCHOOLS).id),
         () => perks.learn(pick(PERKS)),
@@ -529,6 +543,7 @@ describe('Random play', () => {
         'secrets',
         'book',
         'festivals',
+        'void',
       ]) {
         expect(after[part], part).toEqual(before[part]);
       }

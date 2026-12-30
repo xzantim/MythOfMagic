@@ -40,8 +40,10 @@ import { Price } from './price';
       </p>
     } @else {
       <p class="hint">
-        You keep your study levels when you rewrite, but you recall them one at a time. You have
-        recalled up to level {{ prestige.recalled() }}.
+        You keep your study levels when you rewrite, but you recall them one at a time.
+        @if (prestige.recalled(); as level) {
+          You have recalled up to level {{ level }}.
+        }
         @if (minutesToRecall(); as minutes) {
           Level {{ prestige.recalled() + 1 }} comes back to you in {{ minutes | number: '1.0-0' }}m.
         }

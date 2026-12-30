@@ -4959,7 +4959,7 @@ export class GameService {
       this.celebrate(
         `trip.${id}`,
         `${name} is back`,
-        'See what it found, on the Explore tab.',
+        'See what it found on the Explore tab.',
         true,
       );
     }

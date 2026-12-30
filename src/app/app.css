@@ -180,11 +180,12 @@ nav .tab.active {
   color: var(--text);
 }
 
-/* Resources take 1/4 of the width and the tab's content takes 3/4. */
+/* Resources take 1/4 of the width and the tab's content takes 3/4. The longest names and numbers
+   of the late game need 18rem. */
 .layout {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  grid-template-columns: minmax(18rem, 1fr) minmax(0, 3fr);
 }
 
 aside,

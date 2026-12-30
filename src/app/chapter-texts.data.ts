@@ -15,9 +15,9 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   ],
   'Under the washing': [
     'For years you hung your washing over the grassy mound behind your kiln, until the pole sank straight through the turf into the roof of a buried house. You’ve been digging there ever since, and one windy morning you finally get through to the floor.',
-    'You climb in. It was a small house, with one room and one table. A circle has been burned into the table top, and it’s the same as the first circle in your book.',
-    'The wisp won’t come in. When you lift the lamp you see that someone has painted a wisp on the wall, and scratched a date underneath. You work it out on your fingers. The painting is three hundred years old.',
-    'So somebody else owned the book once, and tried to perform the Waking in this room. You don’t know who they were or what happened to them. There may be more places like this under the hills, and it would be worth digging for them.',
+    'You climb in. It was a small house, with one room and one table. A circle has been burned into the table top, just as it says on the cupboard door, and it’s the same as the first circle in your book.',
+    'The wisp won’t come in. When you lift the lamp you see that someone has painted a wisp on the wall, and scratched a date underneath. You work it out on your fingers, and then you work it out again. The painting is three hundred years old.',
+    'You’d read about the shadow and the bees, and you’d imagined somebody’s grandmother. You hadn’t thought to ask how old the writing was. Whoever lived here had already begun on the circles, three hundred years ago, and nobody in the valley has ever heard of it. There may be more places like this under the hills, and it would be worth digging for them.',
   ],
   'Lights on the hill': [
     'From the ridge you can see all the lanterns you’ve lit. They reach right across the valley. It has been getting darker here since before your grandmother was born, and this is the brightest it has been in your lifetime. Only in the north, beyond the last hill, is there a piece of sky without a single star in it. You take it for a cloud, although there’s a good wind tonight and all the other clouds are moving.',
@@ -210,7 +210,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   ],
   'Nine valleys lend a hand': [
     'It’s noon, and there are stars out. The sun gets no higher than the top of the hedge now, and the light is the colour of old tea. The river has stopped at the bridge. You can walk across it on the water, if you don’t stand still. There may be a few more days like this one, and there won’t be many.',
-    'The gifts are heavy, and you planned to carry them up the hill by yourself. You’re strong enough for that now. But when you turn round, there’s a line of people behind you, all the way down to the bridge, and each of them has picked something up. Hester is at the front.',
+    'The gifts are heavy, and you planned to carry the rest of them up the hill by yourself. You’re strong enough for that now. But when you turn round, there’s a line of people behind you, all the way down to the bridge, and each of them has picked something up. Hester is at the front.',
     'You tell them they don’t have to do this. “Yes, we do,” says Linnet. “It’s our world too. You’re doing the hard part for all of us, so we can at least carry a few things.”',
     'So you go up the hill together. People from all nine valleys are there, and as you walk past, they lift one hand in a small wave. You wave back to every one of them. For the first time since the ninth circle, you’re not afraid of what might happen up there.',
   ],

@@ -188,11 +188,11 @@ describe('Lost texts', () => {
     expect(lore.missing('house')).toBe(0);
   });
 
-  it('should go back over the older ruins once the new one is empty', () => {
+  it('should finish the older ruins after the first text of a new one', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const ruins = RUINS.slice(0, 2);
     const found = Array.from({ length: 7 }, () => lore.dig('mill', ruins)?.id);
-    expect(found).toEqual(['mill1', 'mill2', 'mill3', 'house1', 'house2', 'house3', undefined]);
+    expect(found).toEqual(['mill1', 'house1', 'house2', 'house3', 'mill2', 'mill3', undefined]);
   });
 
   it('should keep what was found and read in a save, and survive a damaged one', () => {
@@ -210,6 +210,13 @@ describe('Lost texts', () => {
     expect(lore.found().length).toBe(3);
   });
 
+  it('should let the player keep a rune text that they read before they knew its maker', () => {
+    TestBed.inject(TotalsService).count('carved', 1_000);
+    expect(lore.strays()).toEqual([]);
+    lore.load({ dug: {}, read: ['wright'] });
+    expect(lore.strays().map(({ id }) => id)).toEqual(['wright']);
+  });
+
   it('should say what every resource is for, but not an artefact', () => {
     for (const { id } of RESOURCES) expect(useOf(id), id).toBeTruthy();
     expect(useOf(RUINS[0].artefacts[0].id)).toBeNull();
@@ -219,6 +226,9 @@ describe('Lost texts', () => {
     vi.useFakeTimers({ now: MORNING });
     const game = TestBed.inject(GameService);
     TestBed.inject(TotalsService).count('carved', 10);
+    vi.advanceTimersByTime(1_000);
+    expect(lore.strays()).toEqual([]); // nobody knows of a beekeeper yet
+    lore.dig('house', RUINS.slice(0, 1));
     vi.advanceTimersByTime(1_000);
     const lines = () => game.log().filter((text) => text.includes('Glow, in the beekeeper’s hand'));
     expect(lore.strays().map(({ id }) => id)).toEqual(['glow']);

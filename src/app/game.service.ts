@@ -46,7 +46,7 @@ import { craftingXp, enchantingXp, xpFromBefore } from './crafting.data';
 import { CraftingData, CraftingService } from './crafting.service';
 import { DreamData, DreamService, Fight } from './dream.service';
 import { InterludeData, InterludeService } from './interlude.service';
-import type { InterludeId } from './interludes.data';
+import { GiftSceneId, INTERLUDES, Interlude, InterludeId } from './interludes.data';
 import { MURMUR_WAIT, pickMurmur } from './murmurs.data';
 import {
   BookProgress,
@@ -535,6 +535,8 @@ const TASK_BY_ID = new Map(TASKS.map((task) => [task.id, task]));
 /** The materials of one kind have the same id but for the tier: plant1, plant2 and so on. */
 const KIND_OF = new Map(MATERIALS.map((id) => [id, id.replace(/\d+$/, '')]));
 const START_LOG = 'A wisp drifts in from the dark…';
+/** The scenes that belong to the first morning of a telling. */
+const TELLING_SCENES = INTERLUDES.filter(({ id }) => id.startsWith('telling.'));
 
 /** Holds all the game's state. Components read the signals and call methods such as buy(). */
 @Injectable({ providedIn: 'root' })
@@ -1355,6 +1357,8 @@ export class GameService {
       this.addLog(`${title}. ${text}`);
       this.celebrate('sealGift', title, text, true);
     }
+    const mornings = TELLING_SCENES.map(({ id }) => id);
+    this.tellOfScenes(this.interludes.notice(this.story.finished(), this.totalLevel(), mornings));
     this.save();
   }
 
@@ -4380,14 +4384,22 @@ export class GameService {
     this.fillBook();
     this.lastTick = now;
     if (this.story.finished() > this.chaptersLogged) {
-      this.chaptersLogged = this.story.finished();
-      this.addLog(`Chapter ${this.chaptersLogged} is written. Read it on the Story tab.`);
-      this.celebrate(
-        'chapter',
-        `Chapter ${this.chaptersLogged} is written`,
-        `${CHAPTERS[this.chaptersLogged - 1].title}. Read it on the Story tab.`,
-        true,
-      );
+      // The goals count over the player's whole life, so several chapters can be done at once.
+      const first = this.chaptersLogged + 1;
+      const last = this.story.finished();
+      for (let chapter = first; chapter <= last; chapter++) {
+        this.addLog(`Chapter ${chapter} is written. Read it on the Story tab.`);
+      }
+      this.chaptersLogged = last;
+      const title =
+        first === last
+          ? `Chapter ${last} is written`
+          : `Chapters ${first} ${last - first === 1 ? 'and' : 'to'} ${last} are written`;
+      const text =
+        first === last
+          ? `${CHAPTERS[last - 1].title}. Read it on the Story tab.`
+          : 'Read them on the Story tab.';
+      this.celebrate('chapter', title, text, true);
     }
     this.tellInterludes();
     this.findStrays();
@@ -4484,11 +4496,20 @@ export class GameService {
       this.animation.startWait();
     } else {
       const knew = this.animation.isOpen();
-      news = this.interludes.notice(chapters, this.totalLevel(), this.toolScenes());
+      news = this.interludes.notice(chapters, this.totalLevel(), [
+        ...this.toolScenes(),
+        ...this.giftScenes(),
+        // They come with a rewrite. Whoever is past one without it finds it among the older pages.
+        ...TELLING_SCENES.filter(({ before }) => chapters >= before).map(({ id }) => id),
+      ]);
       // Whoever is long past that scene gets it without a word, but not what it opens.
       if (!knew && this.animation.isOpen() && news.length === 0) this.tellOfTools();
     }
-    for (const { title, opens } of news) {
+    this.tellOfScenes(news);
+  }
+
+  private tellOfScenes(scenes: Interlude[]): void {
+    for (const { title, opens } of scenes) {
       const text = `Read it on the Story tab.${opens ? ` ${opens}` : ''}`;
       this.addLog(`There’s a new page in the story: ${title}. ${text}`);
       this.celebrate('chapter', title, text, true);
@@ -4510,6 +4531,14 @@ export class GameService {
     if (isBack || (this.isReadyForTools() && this.animation.wait() === 0)) scenes.push('tools');
     if (animated > 0 && this.interludes.has('watch')) scenes.push('hook');
     return scenes;
+  }
+
+  /** The scenes about the gifts that the player has given. */
+  private giftScenes(): GiftSceneId[] {
+    const given = this.waking.given();
+    return INTERLUDES.map(({ id }) => id)
+      .filter((id): id is GiftSceneId => id.startsWith('gift.'))
+      .filter((id) => given.includes(id.slice('gift.'.length)));
   }
 
   private tellOfTools(): void {

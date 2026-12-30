@@ -46,7 +46,7 @@ export const TUTORIAL_TEXTS: Record<string, TutorialText> = {
   haul: {
     title: 'Somebody was here before you',
     text: [
-      'Here’s what you brought home. Whoever lived in that house three hundred years ago knew about the Waking too. What happened to them?',
+      'Here’s what you brought home. It has all been down there for a very long time, and nobody in the valley knows whose house it was.',
       'You can dig as often as you like, and find out more.',
     ],
   },

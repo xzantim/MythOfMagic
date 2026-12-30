@@ -23,6 +23,7 @@ import { ValleyView } from './valley-view';
 import { WAKING_SCENE } from './waking-scene.data';
 import { WakingScene } from './waking-scene';
 import { SLEEP } from './waking.data';
+import { ViewState } from './view-state';
 import { WakingService } from './waking.service';
 
 /** The small places where a god turns up in the books after their own. */
@@ -119,10 +120,10 @@ describe('References to the gods', () => {
     }
   });
 
-  it('should put the page of the newest god first, until the next Waking', () => {
+  it('should put the pages of new gods first, until the next Waking', () => {
     const story = TestBed.inject(StoryService);
     story.load(38);
-    story.markRead();
+    story.markRead(38);
     expect(story.hasNew()).toBe(false);
     seat(['sleep', 'Wren'], ['breath', '']);
     expect(story.hasNew()).toBe(true);
@@ -133,10 +134,18 @@ describe('References to the gods', () => {
       [...page.querySelectorAll('article h2, details:not(.totals) > summary')].map((each) =>
         each.textContent!.trim(),
       );
+    // The older of the two comes first, because the player hasn't read either of them.
+    expect(titles()[0]).toBe('A word from Wren');
+    page.querySelector<HTMLButtonElement>('article button')!.click();
+    fixture.detectChanges();
     expect(titles().slice(0, 2)).toEqual(['A word from the god of beginnings', 'A word from Wren']);
     expect(story.hasNew()).toBe(false); // it lies open
     // From the next Waking on, they are between that chapter and the ones after it.
+    const view = TestBed.inject(ViewState);
+    view.storyArea.set('waking');
     TestBed.inject(WakingService).woken.set(true);
+    fixture.detectChanges();
+    view.storyArea.set('chapters');
     fixture.detectChanges();
     expect(titles()[0]).toContain('Chapter 38');
     expect(titles().indexOf('A word from Wren')).toBe(

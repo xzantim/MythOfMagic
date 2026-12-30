@@ -1,12 +1,12 @@
 import type { InterludeId } from './interludes.data';
 
-/** The scenes between the chapters, one paragraph each. The browser only fetches them to read. */
 /** One more paragraph in the scene about the broom, for a player who had woken a tool before it. */
 export const PLANE_WITH_BROOM = {
   at: 2,
   text: 'You do ask the plane. It gets as far as the door with the broom, and then it lies down. Some work has to be your own.',
 };
 
+/** The scenes between the chapters, one paragraph at a time. The browser only fetches them to read. */
 export const INTERLUDE_TEXTS: Record<InterludeId, string[]> = {
   bees: [
     'Hester asks you to sit with her neighbour Wilf for a night, so she can get some sleep. He went to bed on the first day of spring, and nobody has been able to wake him since. He looks peaceful enough, and he snores.',
@@ -91,5 +91,95 @@ export const INTERLUDE_TEXTS: Record<InterludeId, string[]> = {
     'Linnet does. “Does the lamp mind?” she asks. You tell her that a lamp can’t mind. “Did you ask it?” You start to laugh, and then you don’t. You’ve never wished that lamp any harm. You weren’t thinking about it at all. You were thinking about a shelf.',
     'She has fetched the broom. The dust under the bench is as fine as flour, and it lies in a straight line where the board was. You’ve seen dust like that before. You’ve been digging through it ever since you found the first buried house. “What was it making?” says Linnet. She has always been quicker than you.',
     'You look at the north window. All this time you’ve been wondering what the dark has against you all. It has never crossed your mind that it might not care whether you’re here. You try to imagine what it could be making, and you can’t. Then you hang the plane back on its hook, and finish the board by hand. It takes you until midnight. In the north, nothing changes.',
+  ],
+  'telling.3': [
+    'You start the Myth again from the first word, and by morning the workshop is empty. You have one chair and one cup. Hester comes up the hill with a flat loaf under her arm, the way she does every time, and you get ready to explain who you are.',
+    '“Don’t tell me,” she says at the gate. She shuts her eyes and holds up one finger. The loaf slides a little. “Socks,” she says.',
+    'You tell her that’s right. She’s so pleased that she has to sit down. Then she opens one eye and asks you what about them. So you tell her about Wilf and the lanes in the dark, and she nods all the way through, as you’d nod to a song you used to know. Last time, you had to get as far as the bees before any of it came back. This time she’d brought a piece of it with her.',
+    'The carter drives past and wishes you good morning, as he would any stranger. You decide to start with him tomorrow. When you come in from the yard that evening, your cup has been washed up and put back on the shelf, with the handle to the left, where you like it. So there’s still somebody who doesn’t need reminding. The next day you buy a second cup.',
+  ],
+  'telling.4': [
+    'You’ve started the Myth again. The lanterns are gone, the shelves are bare, and you’ve told eleven people about the socks since breakfast. It’s getting quicker. The carter remembered everything before you’d even reached the bees.',
+    'Hester has been standing at your gate for some time. She’s holding the corner of her apron and frowning at it. “I tied a knot in this,” she says. “Last time. I thought, if I forget it all again, I’ll see the knot, and then I’ll know there was something.”',
+    'You both look at the corner. There’s no knot in it. There isn’t even a crease. You tell her, as kindly as you can, that this is a new telling, and that the knot went with the old one.',
+    '“But I remember tying it,” says Hester. She thinks about that, and smooths the apron flat with both hands. “It worked, then,” she says, and goes in to put the kettle on.',
+  ],
+  'telling.5': [
+    'You’ve only just started the Myth again, and you haven’t even lit the stove, when somebody knocks. It’s Hester. She’s wearing her coat over her nightgown, and her boots are on the wrong feet.',
+    '“I was halfway up the hill before I wondered why,” she says. “I woke up and thought, I’d better get up there. And then I thought, up where?” She looks past you at the bare shelves and the cold stove. “Oh, you poor thing,” she says. “You’ve got to do it all again.”',
+    'Nobody has ever said that to you before. You tell her that you don’t mind, and that it gets quicker every time. You find you have to look for the matches for rather a long while.',
+    'She doesn’t ask you for the story. She tells it to you, to see how much of it she has. It’s nearly all there. She only goes wrong once, at the third circle, when she says that there were two hundred ants. “A hundred and twelve,” you say. “It’ll have felt like more,” says Hester.',
+  ],
+  'telling.6': [
+    'On the first morning of a telling you always go and look at what’s left. This time you run. The circles are still there. So is the wall behind the workshop, and Arden is sitting on it. Beside them, wrapped in their coat, is Nell. “She hasn’t gone,” says Arden, before you can ask. They look as if they’ve been holding on to her sleeve all night.',
+    'Nell remembers Arden, and the river, and the porridge. She doesn’t remember you. You take a breath to begin, but Hester is already coming through the gate with a loaf. “Sit down,” she tells you. “I’ll do it. You always rush the beginning.”',
+    'So Hester tells it. She does the beehive with both arms. She does Wilf’s snoring, and she does the Unwriter so well that Arden looks at their boots. Nell falls asleep twice. Both times Hester stops, wakes her up, and goes back to the start of the sentence.',
+    'Nobody has ever told you your own story before. It’s longer than you thought, and you come out of it rather well. But she has left out the socks, and you wonder if you ought to say something. Then Nell puts up her hand. “When you ran after the beehive,” she says to you, “what did you have on your feet?”',
+  ],
+  'telling.7': [
+    'You’ve started the Myth again. You don’t sleep any more, so you’re ready long before it’s light. You put on your coat to go round the village and tell everybody who you are. The first time, that took you a week.',
+    'The baker opens the door before you’ve knocked. “Hester’s been,” she says. Hester has been next door as well, and at the house after that. The carter remembers you perfectly. He also remembers that he lent you a wheelbarrow, in the last telling, and he’d like to know what you’re going to do about it.',
+    'You catch up with her at Wilf’s. She’s sitting beside his bed with her hat on and her basket in her lap, and she’s telling it to him too, from the very first word. He’s snoring.',
+    '“He can’t hear you, can he?” you ask. “We don’t know that,” says Hester. “And he’s missed such a lot. I won’t have him wake up and nobody’s told him.” So you sit down on the other side of the bed. When she gets to the bees, Wilf stops snoring, and he doesn’t start again until she’s finished.',
+  ],
+  'telling.8': [
+    'You start the Myth again. It’s nine in the morning, and it isn’t light yet. You stand at the gate, ready to explain everything, and watch a lantern coming up the hill.',
+    'Hester doesn’t stop at the gate. “You’ll want that stove lit,” she says, and she walks past you and puts a loaf on the floor, where the table ought to be. “The carter’s bringing you a chair.” You wait for her to ask you something. She asks you where the bread knife is. “So you haven’t forgotten?” you say. “Forgotten what?” says Hester.',
+    'You eat the bread by the light of her lantern. It’s so quiet that you can both hear the breathing under the ground, and how long it takes until the next breath comes. “This is the last time, isn’t it?” she says after a while. You tell her that you think so.',
+    '“Then I’d better hang on to this one,” says Hester. She takes hold of the corner of her apron, and ties a knot in it.',
+  ],
+  'gift.cloth': [
+    'There isn’t a loom in the nine valleys that’s as wide as a hill. So Orla Teasel has had all the looms carried out into the yard of the weavers’ hall and set up in one long row. She walks up and down behind them with a tape measure round her neck. When she wants something she asks for it, and then she says thank you.',
+    'The old cloth goes in the middle, the one with every lamp of her valley in the right window. The last row was never finished, because in the end there was nobody awake to finish it. The needle is still in it.',
+    'In one corner of the sky there aren’t any stars. You ask Orla if she’d like to put some in, now that she has the thread. She looks up at the north, and thinks about it. “No,” she says. “That’s how it was. People ought to know.”',
+    'It’s Wyn who finishes the last row. After all those years, it takes ten minutes. Wyn bites off the thread, puts the needle away, and asks if you have any paper. “I told Mam I’d write her a proper letter when I’d done this,” says Wyn.',
+  ],
+  'gift.plank': [
+    'The door has to stand in the exact middle of the field, so you ask Perrin Holloway to find it for you. Eleven of her come. They measure the field from eleven sides, get the same answer, and shake hands on it.',
+    'Hanging the door takes longer. It has no house, so nobody can say which side of it is the front. Five of her are certain that it opens inwards. “Into what?” asks the sixth. They have to stop for lunch.',
+    'By the afternoon it’s hanging straight, and it shuts with a click. The wind is still coming through the keyhole. Perrin takes out her measuring chain and feeds the end of it through the hole, to see how far it goes. She lets out all the chain she has. You both walk round to the other side, and there’s only grass there. She winds the chain in again, and she doesn’t write anything down.',
+    '“Well, somebody ought to try it,” she says, and she knocks. Somebody knocks back. It’s only her, of course. One of her had gone round to look at the hinges. She opens the door, and the two of them stand there face to face. “So that’s what it’s like to find me in,” says Perrin.',
+  ],
+  'gift.bar': [
+    'The great lamp is lying in the meadow beside the mill, and it’s longer than the mill is. All forty households have come to look at it. They sit down in the grass, somebody rules a page, and the meeting is opened.',
+    'The chairman reads out what has to be done. It will take sixty people on the ropes. And one more has to stand underneath, where most of the weight is, and guide the foot of it into the ground. “Who would be willing to do that?” asks the chairman, and then looks up from the paper. The Mill Company has been asked that before.',
+    'Nobody speaks, for about as long as it takes to breathe in. Then there are forty hands in the air, and behind them there’s another one, much bigger than the rest. An argument starts about who was first. Tam Fennimore, who is six, has put up both.',
+    'By evening the lamp is standing, with the giant underneath it and everybody else giving him advice. The secretary writes: “Moved, that the lamp be raised. Carried.” Then the secretary looks at it for a moment, and adds: “By all of us.”',
+  ],
+  'gift.berry': [
+    'The list says it has to be a meal for a stranger. It doesn’t say who the stranger is, or when they’ll come. “Then it had better be something that’s good cold,” says Nan Aldery, and she rolls up her sleeves. It’s going to be a pie.',
+    'You offer to help her. She thanks you, and says that she can manage. She has always managed. So you sit down outside on her step. Through the door you can hear a knife, and a heap of potatoes that isn’t getting any smaller.',
+    'The knife stops. For a while it’s quiet in there. Then the door flies open, and Nan shouts across the lane: “Joss! Have you got a minute?” He must have been standing right behind his gate, because he’s there before she’s finished asking.',
+    'He’s no good at it. He cuts off more potato than peel, and he talks the whole time. She could have done it faster by herself, and she says so, twice. Then she moves the lamp over so that he can see better, and hands him another one.',
+  ],
+  'gift.timber': [
+    'Nobody in the nine valleys knows more about fires than Corin Vell, so they’ve offered to stack the wood. It isn’t difficult. It has to be as high as a barn, and it has to burn.',
+    'By noon it’s as high as a barn. Corin walks round it three times. Near the bottom there’s a log that sticks out by the width of a thumb. They walk round it once more. Then they take the whole stack down as far as that log, and start again.',
+    'By evening it’s as high as a barn for the second time. Now there’s a gap on the side that faces the valley. Corin climbs up, and already has the top log in their arms. You’ve brought them some soup, and you don’t say anything. They stand up there for so long that the soup stops steaming.',
+    '“No,” says Corin. “It was fine.” They put the log back, a little crooked, and climb down. They get as far as the gate before they turn round to look. A cat has found its way to the very top, and it’s washing its paws. “There,” says Corin. “Now it’s finished.”',
+  ],
+  'gift.stone': [
+    'Hale Marrin has found the right stone, a flat grey one from above the sheepfold, and he’s cutting the word into it. The book says that you’ll stand on it. It doesn’t say how high a step should be. So Hale has asked Pip, who has strong opinions about steps.',
+    'Pip tries it with his left foot, and then with his right. Then he tries it with his clay horse, whose name is Gallop. It’s too high for Gallop. Hale takes off an inch. It’s still too high, so he takes off another.',
+    'The dust gets into Pip’s throat, and he coughs. Hale’s chisel slips. All the colour has gone out of his face, and there’s a small notch in the edge of the stone. You find that you’re holding your breath as well. “It’s only the dust,” says Pip, and he coughs again, to show you both how it’s done.',
+    'Hale looks at the notch for a long time. Then he makes it into an ear, and cuts the rest of a horse to go with it. It’s on the side, low down, where you’d only notice it if you were about six. There’s a word of power on the top of that stone. But when people come to see it, Pip shows them the horse.',
+  ],
+  'gift.plantEssence': [
+    'You pour it out by hand, one bottle at a time, and you say a name for each of them. Thyme. Plantain. Emberroot. Linnet is holding the list. Everything that has ever told you what it’s called is on it, and it takes the two of you from breakfast until supper.',
+    'Some of the names belong to herbs that Linnet has never seen. They’re the ones from Moonwell Pass, and each of them is the last thing left of its valley. “Do they still count?” she asks. “If there’s nobody there any more?” You tell her that they count most of all.',
+    'You open your book to check the next line, and a leaf drops out. It’s from the grey sage beside the well. It’s as thin as paper by now, and it hardly smells of anything. “You can grow sage from a leaf,” says Linnet. You start to explain that this one is much too old, and that the place it came from has been gone for longer than anybody can count.',
+    'She isn’t listening. She has made a hole in the ground with her finger, and she’s patting the earth flat again. “There,” she tells it. “You’re from here now.” All round her, the grass is beginning to turn green.',
+  ],
+  'gift.woodEssence': [
+    'You’ve carried the essence of every tree there ever was up the hill, and the list doesn’t say when you should pour it out. So you ask Aldous Finch, who once made a table of favourable nights. He goes a little pink, and fetches volume one.',
+    'He runs his finger down the first column, and gets out his pencil. Ilse is standing behind him with her arms folded. She doesn’t say a word. You can see that it isn’t easy for her.',
+    'Aldous looks up at the sky. It’s cloudy. He looks at the column again. Then he shuts the book. “Tonight,” he says. You ask him if it’s a good night. “I have no idea,” says Aldous Finch. “It’s the one we’ve got.”',
+    'He pours out the first bottle himself. In all nine valleys the leaves begin to move, and there isn’t any wind. In the morning you find volume one on the wall, where he forgot it. Under the last “Cloudy” somebody has written, in green: “It went very well. Supper was late, and I didn’t mind. I.”',
+  ],
+  'gift.metalEssence': [
+    'One of the gifts is the essence of all the metal and stone there is. Arden reads that line twice. Then they go indoors, and come back with their old knife. It’s notched from one end to the other, and there’s butter on it.',
+    '“It says all of it,” says Arden. “I cut eight valleys out of the book with this. I’d like it to go into the hill.” They hold it out over the grass, and their hand isn’t quite steady.',
+    '“Don’t you dare,” says Nell. You’d thought she was asleep. “That’s the only one that does the bread properly.” She gets up, takes the knife out of their hand, and wipes it on her sleeve. For a moment nobody knows what to say. Then Arden starts to laugh, and it’s some time before they can stop.',
+    'They’d still like to give something. So Nell uses the knife to cut the buttons off a pair of grey gloves, and Arden drops them into the grass, one after another. You pour the essence over them. The hill settles under your feet, like somebody getting comfortable in a chair. Then Nell takes the knife back to the kitchen, because it’s nearly supper time.',
   ],
 };

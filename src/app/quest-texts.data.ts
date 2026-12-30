@@ -640,7 +640,7 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
       'They’ve got desks, and now all nineteen of them want to be scholars. They’ve checked your sums for practice, and you’ve been paying for two things twice.',
   },
   harvest7: {
-    ask: 'The river’s flooding the village! We need planks for a wall and ore to weigh it down, and we need them now. Buy some more upgrades or buildings on your own land too, in case we have to come up to you. And call a couple of your familiars home from their trips. They can help us to find everybody.',
+    ask: 'The river’s so slow now that the rain can’t get away, and it’s flooding the village! We need planks for a wall and ore to weigh it down, and we need them now. Buy some more upgrades or buildings on your own land too, in case we have to come up to you. And call a couple of your familiars home from their trips. They can help us to find everybody.',
     thanks:
       'The wall held. We stood behind it all night, and nobody was hurt. When the water had gone down, we built a path up to your house. Next time, we can help each other faster.',
   },

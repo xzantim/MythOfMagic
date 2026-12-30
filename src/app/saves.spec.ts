@@ -74,6 +74,22 @@ describe('Protecting the save', () => {
     vi.restoreAllMocks();
   });
 
+  it('should start whichever part of the save is damaged', () => {
+    const save = JSON.parse(game.backup());
+    const nonsense = [null, -1, 'x', [], {}, true, 1e300, [null]];
+    Object.keys(save).forEach((part, at) => {
+      const value = nonsense[at % nonsense.length];
+      const what = `${part} is ${JSON.stringify(value)}`;
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ ...save, [part]: value }));
+      start();
+      vi.advanceTimersByTime(200);
+      for (const [id, amount] of Object.entries(game.amounts())) {
+        expect(Number.isFinite(amount) && amount >= 0, `${what}: ${amount} of ${id}`).toBe(true);
+      }
+      expect(game.restore(game.backup()), what).toBe(true);
+    });
+  }, 60_000);
+
   it('should keep the deeds and tellings in the order that the player did them', () => {
     const prestige = () => TestBed.inject(PrestigeService);
     const deeds = [DEEDS[5].id, DEEDS[0].id, DEEDS[3].id];

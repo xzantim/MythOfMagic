@@ -67,6 +67,8 @@ export class VoidCall {
   /** The boats on the water, and which of them is in the middle. */
   protected readonly boats = signal<Prize[]>([]);
   protected readonly middle = signal(0);
+  /** Whether those are only going by, and none of them is the player's. */
+  private isDrifting = false;
   protected readonly shift = computed(() => `translateX(${this.shiftTo(this.middle())}px)`);
   protected readonly light = signal(0);
   protected readonly glow = signal('#8fb2ff');
@@ -139,8 +141,9 @@ export class VoidCall {
       if (this.isBusy()) return;
       untracked(() => {
         const shown = this.boats()[this.middle()];
-        if (now && shown?.id !== now.prizes[0]) this.show(now);
-        else if (!now && this.boats().length === 1) this.drift();
+        // One that goes by can have the same prize in it, so the prize alone doesn't tell.
+        if (now && (this.isDrifting || shown?.id !== now.prizes[0])) this.show(now);
+        else if (!now && !this.isDrifting) this.drift();
       });
     });
   }
@@ -153,6 +156,7 @@ export class VoidCall {
   }
 
   private drift(): void {
+    this.isDrifting = true;
     this.boats.set(Array.from({ length: 13 }, () => this.filler()));
     this.middle.set(6);
     this.light.set(0);
@@ -160,6 +164,7 @@ export class VoidCall {
 
   /** Shows a boat at the step at once. */
   private show({ tier, prizes }: Landed): void {
+    this.isDrifting = false;
     this.boats.set([PRIZE_BY_ID.get(prizes[0])!]);
     this.middle.set(0);
     this.light.set(LIGHT[tier]);
@@ -264,6 +269,7 @@ export class VoidCall {
     }
     if (this.isGone) return;
     this.phase.set('run');
+    this.isDrifting = false;
     const winner = PRIZE_BY_ID.get(landed.prizes[0])!;
     if (this.isCalm) {
       this.boats.set([winner]);

@@ -543,7 +543,7 @@ export const DEEDS: Deed[] = [
   },
   {
     id: 'stairKnown',
-    name: 'On first-name terms',
+    name: 'They know your knock',
     description: 'Know everything about all 30 monsters on the Long Stair',
     folios: 5,
     goal: 30,

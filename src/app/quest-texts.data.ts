@@ -1112,6 +1112,6 @@ export const QUEST_TEXTS: Record<string, QuestText> = {
   books10: {
     ask: 'There’s one empty place left on our best shelf, and I’ve been saving it. I’d like it to be for your book, when you’ve written it. I need wooden runes for the title. Do some more research, read about Deep study, and practise writing words on a few of your things. I want it to be a very good book.',
     thanks:
-      'I’ve put your name on the shelf. The space is still empty, but I can wait. You’ve learned more than any scholar I’ve ever met, and I can’t wait to read it.',
+      'I’ve put your name on the shelf. The space is still empty, but I can wait. You’ve learned more than any scholar I’ve ever met, so it’ll be worth it.',
   },
 };

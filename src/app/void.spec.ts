@@ -6,6 +6,7 @@ import { FAMILIARS } from './familiars.data';
 import { FamiliarService } from './familiar.service';
 import { GameService } from './game.service';
 import { PrestigeService } from './prestige.service';
+import { fixChance } from './test-chance';
 import { MORNING } from './test-time';
 import { SAVE_KEY } from './save.service';
 import { CHAPTERS } from './story.data';
@@ -35,6 +36,7 @@ describe('The void', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.useFakeTimers({ now: MORNING });
+    fixChance();
     open();
   });
 
@@ -173,7 +175,11 @@ describe('The void', () => {
     openVoid();
     tide.addPages(20);
     const copy = game.backup();
-    const tiers = () => Array.from({ length: 20 }, () => caller.call()!.prizes[0]);
+    const tiers = () =>
+      Array.from({ length: 20 }, () => {
+        tide.landed.set(null); // no more calls while a gold boat waits
+        return caller.call()!.prizes[0];
+      });
     const first = tiers();
     game.restore(copy);
     expect(tiers()).toEqual(first);

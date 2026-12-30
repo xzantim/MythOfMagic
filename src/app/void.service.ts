@@ -303,7 +303,7 @@ export class VoidService {
     return true;
   }
 
-  /** Uses up one of the colours that the player can choose. */
+  /** Uses up one of the colours that the player can choose, for a boat or to be rid of it. */
   choose(tier: Tier): boolean {
     if (!this.choices().includes(tier)) return false;
     this.choices.update((tiers) => tiers.filter((each) => each !== tier));

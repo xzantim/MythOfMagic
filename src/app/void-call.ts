@@ -26,9 +26,14 @@ import { ANSWERS, CALLS, MOODS, NO_PAGES, PLEAS, VOID_SCENES, VoidScene } from '
 type Phase = 'still' | 'rite' | 'run' | 'climb' | 'dawn' | 'push';
 
 const BOAT_WIDTH = 160;
-const BOATS_IN_RUN = 40;
-/** Where the player's boat is in the run. There are a few behind it, so that it could be any of them. */
-const WINNER = 35;
+/**
+ * How many boats there are past both ends of the run. They fill the water even on a very wide screen,
+ * so the row never seems to end, and nobody can tell from it that the run is nearly over.
+ */
+const BOATS_BEYOND = 14;
+/** Where the player's boat is in the run. */
+const WINNER = BOATS_BEYOND + 31;
+const BOATS_IN_RUN = WINNER + 1 + BOATS_BEYOND;
 const RITE_MS = 2_000;
 const RUN_MS = 8_000;
 const CLIMB_MS = 420;
@@ -75,6 +80,8 @@ export class VoidCall {
   /** What came of the last boat, once the player has decided. */
   protected readonly outcome = signal<{ title: string; text: string; note: string } | null>(null);
   protected readonly kept = signal<Kept[]>([]);
+  /** The colour that the player wants to dismiss, but hasn't agreed to yet. */
+  protected readonly dismissing = signal<Tier | null>(null);
   /** A scene that the player is reading again. */
   private readonly again = signal<VoidScene | null>(null);
 
@@ -197,6 +204,11 @@ export class VoidCall {
     if (landed) void this.run(landed);
   }
 
+  protected dismiss(tier: Tier): void {
+    this.caller.dismiss(tier);
+    this.dismissing.set(null);
+  }
+
   protected keep(id: string): void {
     if (this.isBusy()) return;
     const prize = PRIZE_BY_ID.get(id)!;
@@ -293,11 +305,11 @@ export class VoidCall {
     const track = this.track()?.nativeElement;
     if (!track?.animate) return;
     const at = (index: number) => ({ transform: `translateX(${this.shiftTo(index)}px)` });
-    this.gliding = track.animate([at(4), at(WINNER)], {
+    this.gliding = track.animate([at(BOATS_BEYOND), at(WINNER)], {
       duration: RUN_MS,
       easing: 'cubic-bezier(.12,.6,.6,1)',
     });
-    let last = 4;
+    let last = BOATS_BEYOND;
     let knockedAt = 0;
     const listen = (now: number) => {
       if (this.isGone || this.phase() !== 'run') return;

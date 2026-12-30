@@ -300,6 +300,13 @@ describe('The void', () => {
     expect(caller.choose(GOLD)).toBeNull();
   });
 
+  it('should seal large numbers of pages, and still read words without a high byte', async () => {
+    const large = await sealWord('made up', 1_000);
+    expect(await openWord('made up', [large])).toMatchObject({ pages: 1_000, choose: false });
+    const { id, gift } = await sealWord('made up', 5);
+    expect(await openWord('made up', [{ id, gift }])).toMatchObject({ pages: 5, choose: false });
+  });
+
   it('should let a word work again only in a new game', () => {
     const word = { id: 'ab'.repeat(16), pages: 5, choose: false };
     tide.redeem(word);

@@ -620,6 +620,31 @@ describe('Quests', () => {
     expect(QUESTS.filter((quest) => planner.isPossible(quest)).some(isTrip)).toBe(false);
   });
 
+  it('should keep what is done of the trips through a telling in which the familiars rest', () => {
+    reach(45, 0);
+    take('fence1');
+    const index = 1;
+    quests.active.update((active) =>
+      active.map((each) => ({
+        ...each,
+        goals: each.goals.map((goal, at) => (at === index ? { ...goal, done: goal.amount } : goal)),
+      })),
+    );
+    game.rewrite();
+    const familiars = TestBed.inject(FamiliarService);
+    familiars.resting.set(true);
+    planner.update();
+    // Also when the player closes the game in that telling.
+    quests.load(JSON.parse(JSON.stringify(quests.save())));
+    expect(answer('fence1').goals[index]).toEqual({ amount: 0, done: 1 });
+    familiars.resting.set(false);
+    quests.isStale.set(true);
+    planner.update();
+    const { amount, done } = answer('fence1').goals[index];
+    expect(amount).toBeGreaterThan(0);
+    expect(done).toBe(amount);
+  });
+
   it('should leave small events out when the player has switched them off', () => {
     reach(60, 1);
     TestBed.inject(ViewState).moments.set('off');

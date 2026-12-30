@@ -527,7 +527,8 @@ export class QuestPlanner {
 
   /**
    * Works the goals out again after a rewrite, because the player starts from the first materials.
-   * What they have done stays done. A need that this telling makes impossible counts as done.
+   * What they have done stays done. A need that this telling makes impossible asks for nothing, so it
+   * counts as done. It keeps the share that they had, from 0 to 1, for when it's possible again.
    */
   private regrade(): void {
     this.quests.isStale.set(false);
@@ -537,9 +538,9 @@ export class QuestPlanner {
         return {
           id,
           goals: this.questGoals(needs).map((goal, index) => {
-            if (this.isBlocked(needs[index])) return { amount: 0, done: 0 };
             const { amount, done } = goals[index];
-            const share = amount > 0 ? done / amount : 0;
+            const share = amount > 0 ? Math.min(1, done / amount) : done;
+            if (this.isBlocked(needs[index])) return { amount: 0, done: share };
             return { ...goal, done: Math.floor(goal.amount * share) };
           }),
         };

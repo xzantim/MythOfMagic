@@ -7,25 +7,29 @@ import { GameService } from './game.service';
 @Component({
   selector: 'app-stock',
   styles: `
+    /* It goes to the next line as a whole, and only breaks at the <wbr> if the card is narrower than that. */
     :host {
+      display: inline-block;
+      max-width: 100%;
       color: var(--muted);
-      white-space: nowrap;
     }
     :host(.full) {
       color: var(--warning);
     }
   `,
-  template: `({{ text() }})`,
+  template: `({{ have() }}<wbr />{{ limit() }})`,
   host: { '[class.full]': 'game.isFull(of())' },
 })
 export class Stock {
   protected readonly game = inject(GameService);
   readonly of = input.required<ResourceId>();
-  protected readonly text = computed(() => {
-    // Round down, as the costs do, so the player never seems to have more than they can use.
-    const have = formatAmount(Math.floor(this.game.amounts()[this.of()]));
+  // Round down, as the costs do, so the player never seems to have more than they can use.
+  protected readonly have = computed(() =>
+    formatAmount(Math.floor(this.game.amounts()[this.of()])),
+  );
+  /** How much fits, or an empty text for the few things without a limit. */
+  protected readonly limit = computed(() => {
     const cap = this.game.caps()[this.of()];
-    // A few things have no limit, so there is nothing to compare with.
-    return cap === Infinity ? have : `${have}/${formatAmount(cap, 'round')}`;
+    return cap === Infinity ? '' : `/${formatAmount(cap, 'round')}`;
   });
 }

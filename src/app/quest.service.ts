@@ -362,7 +362,8 @@ export function readGoals(needs: Need[], saved: Goal[] | undefined): Goal[] {
     const goal = readList(saved)[index];
     const resource = RESOURCES.find(({ id }) => id === goal?.resource)?.id;
     const amount = readNumber(goal?.amount);
-    const done = Math.min(amount, readNumber(goal?.done));
+    // A need that asks for nothing in this telling only has the share that was done before, up to 1.
+    const done = Math.min(amount || 1, readNumber(goal?.done));
     return resource ? { amount, done, resource } : { amount, done };
   });
 }

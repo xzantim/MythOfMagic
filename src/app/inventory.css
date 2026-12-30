@@ -186,11 +186,20 @@ details[open] > summary::before {
 /* On narrow phones what fits in the store is only in the bar. */
 @media (max-width: 380px) {
   :host([compact]) {
-    grid-template-columns: 6.875rem minmax(0, 1fr);
+    grid-template-columns: 7.25rem minmax(0, 1fr);
   }
 
   .mana-line .cap {
     display: none;
+  }
+
+  /* Small enough for the longest numbers of the late game, such as 888.88Qa. */
+  .mana-line strong {
+    font-size: 0.875rem;
+  }
+
+  .mana-line .rate {
+    font-size: 0.6875rem;
   }
 
   /* The picture says it too. Screen readers still say the word. */

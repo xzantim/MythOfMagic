@@ -8,15 +8,16 @@ import { SpellBook } from './spell-book';
 import { Switch } from './switch';
 import { UpgradeCards } from './upgrade-cards';
 import { MagicArea, ViewState } from './view-state';
+import { VoidCall } from './void-call';
 
-/** The Magic tab: upgrades that make mana, things to turn into mana, potions, spells and shaping. */
+/** The Magic tab: upgrades that make mana, things to turn into mana, potions, spells, shaping and the void. */
 @Component({
-  imports: [ActionCards, ManaShaping, PotionCards, SpellBook, Switch, UpgradeCards],
+  imports: [ActionCards, ManaShaping, PotionCards, SpellBook, Switch, UpgradeCards, VoidCall],
   selector: 'app-magic',
   template: `
     <app-switch
       areas
-      label="Make mana, upgrades, potions, spells or mana shaping"
+      label="Make mana, upgrades, potions, spells, mana shaping or the void"
       [options]="areas()"
       [(value)]="view.magicArea"
     />
@@ -47,6 +48,14 @@ import { MagicArea, ViewState } from './view-state';
       } @error {
         <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
+    } @else if (view.magicArea() === 'void') {
+      @defer (on immediate) {
+        <app-void-call />
+      } @placeholder {
+        <p class="hint">Loading…</p>
+      } @error {
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
+      }
     } @else {
       <app-action-cards [actions]="game.actions" />
     }
@@ -64,6 +73,7 @@ export class Magic {
         { id: 'potions', name: 'Potions' },
         { id: 'spells', name: 'Spells' },
         { id: 'shaping', name: 'Mana shaping' },
+        { id: 'void', name: 'The void' },
       ],
       this.view.magicArea(),
     ),

@@ -127,6 +127,15 @@
   </section>
 }
 <section>
+  <h2>Code words</h2>
+  <p>Has somebody given you a code word? Each one works once in a saved game.</p>
+  <form class="buttons" (submit)="redeem(word); $event.preventDefault()">
+    <input #word type="text" aria-label="Code word" autocomplete="off" maxlength="40" />
+    <button type="submit" [disabled]="isReading()">Use it</button>
+  </form>
+  <p role="status">{{ codeMessage() }}</p>
+</section>
+<section>
   <h2>Tutorial</h2>
   <p>
     @if (tutorial.isOn()) {

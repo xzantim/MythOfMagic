@@ -53,6 +53,17 @@ p {
   gap: 0.75rem;
 }
 
+input[type='text'] {
+  min-height: 2.75rem;
+  width: min(14rem, 100%);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--well);
+  color: inherit;
+  font: inherit;
+}
+
 .danger {
   border-color: var(--warning);
   background: #6b2a2a;

@@ -8,6 +8,7 @@ import { MORNING } from './test-time';
 import { TitleService } from './title.service';
 import { VISIT_TITLES } from './titles.data';
 import { MOST_VISIT_BONUS, VISIT_STEP, VisitService, dayNumber } from './visit.service';
+import { DAY_REWARDS } from './void.data';
 import { VisitWeek } from './visit-week';
 import { WelcomeBack } from './welcome-back';
 
@@ -54,7 +55,11 @@ describe('Coming back every day', () => {
     const { taskSpeed } = game.multipliers();
     comeBackAfter(1);
     expect(game.multipliers().taskSpeed).toBeCloseTo(taskSpeed * (1 + VISIT_STEP));
-    expect(game.awayReport()?.visit).toEqual({ gift: null, title: null });
+    expect(game.awayReport()?.visit).toEqual({
+      gift: null,
+      reward: expect.stringMatching(/XP$/),
+      title: null,
+    });
     const speed = TestBed.inject(CharacterService)
       .groups()
       .flatMap(({ stats }) => stats)
@@ -76,9 +81,9 @@ describe('Coming back every day', () => {
     comeBackAfter(1);
     comeBackAfter(1);
     comeBackAfter(2);
-    expect(visits.save()).toEqual({ day: dayNumber(Date.now()), streak: 1, best: 3 });
+    expect(visits.save()).toEqual({ day: dayNumber(Date.now()), streak: 1, best: 3, days: 4 });
     expect(visits.bonus()).toBe(0);
-    expect(game.awayReport()?.visit).toEqual({ gift: null, title: null });
+    expect(game.awayReport()?.visit).toMatchObject({ gift: null, title: null });
   });
 
   it('should give a gift each week, and a title only the first time', () => {
@@ -106,7 +111,11 @@ describe('Coming back every day', () => {
 
     comeBackAfter(2);
     for (let day = 2; day <= 7; day++) comeBackAfter(1);
-    expect(game.awayReport()!.visit).toEqual({ gift: expect.any(String), title: null });
+    expect(game.awayReport()!.visit).toEqual({
+      gift: expect.any(String),
+      reward: null,
+      title: null,
+    });
   });
 
   it('should celebrate a day that begins while the player is playing', () => {
@@ -115,8 +124,11 @@ describe('Coming back every day', () => {
     vi.advanceTimersByTime(11_000);
     expect(visits.streak()).toBe(2);
     expect(game.awayReport()).toBeNull();
-    const [shown] = TestBed.inject(CelebrationService).shown();
-    expect(shown).toMatchObject({ title: 'Day 2 in a row', text: '+2% task speed.', big: false });
+    const shown = TestBed.inject(CelebrationService)
+      .shown()
+      .find(({ key }) => key === 'visit')!;
+    expect(shown).toMatchObject({ title: 'Day 2 in a row', big: false });
+    expect(shown.text).toMatch(/^\+2% task speed. Today’s reward: \+.* XP\.$/);
   });
 
   it('should wait until the player looks at the page', () => {
@@ -146,11 +158,11 @@ describe('Coming back every day', () => {
     save.savedAt -= 3_600_000;
     expect(game.restore(JSON.stringify(save))).toBe(true);
     expect(visits.streak()).toBe(1);
-    expect(game.awayReport()?.visit).toEqual({ gift: null, title: null });
+    expect(game.awayReport()?.visit).toEqual({ gift: null, reward: null, title: null });
     visits.load({ day: 'x', streak: 9, best: -2 } as never);
-    expect(visits.save()).toEqual({ day: null, streak: 0, best: 0 });
+    expect(visits.save()).toEqual({ day: null, streak: 0, best: 0, days: 0 });
     visits.load({ day: 5, streak: 1.5, best: 4 });
-    expect(visits.save()).toEqual({ day: 5, streak: 0, best: 4 });
+    expect(visits.save()).toEqual({ day: 5, streak: 0, best: 4, days: 0 });
   });
 
   it('should show the days of this week', () => {
@@ -159,7 +171,7 @@ describe('Coming back every day', () => {
     week.detectChanges();
     const page: HTMLElement = week.nativeElement;
     const days = [...page.querySelectorAll('li')].map((each) => each.textContent?.trim());
-    expect(days).toEqual(['8', '9', '10', '11', '12', '13', '14']);
+    expect(days).toEqual(DAY_REWARDS.map(({ name }) => name));
     expect(page.querySelectorAll('.lit').length).toBe(2);
     expect(page.textContent).toContain('That’s the most you can get.');
   });

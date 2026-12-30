@@ -121,6 +121,9 @@ const MATERIALS_SHOWN = 4;
             @if (visit.gift) {
               <p class="bonus">Your gift: <app-gain-text [text]="visit.gift" />.</p>
             }
+            @if (visit.reward) {
+              <p class="bonus">Today’s reward: <app-gain-text [text]="visit.reward" />.</p>
+            }
             @if (visit.title; as title) {
               <p class="bonus">
                 New title: {{ title.name }} ({{ title.rewardText }}, permanently). See it on the

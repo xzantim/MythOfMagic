@@ -33,7 +33,7 @@ import { PictureComponent } from './picture';
       grid-template-columns: 11rem minmax(0, 1fr);
       gap: 1rem;
       align-items: center;
-      max-width: 38rem;
+      max-width: var(--page-width);
       margin-bottom: 1rem;
     }
     .top p:last-child {
@@ -72,7 +72,7 @@ import { PictureComponent } from './picture';
     ol {
       display: grid;
       gap: 0.75rem;
-      max-width: 38rem;
+      max-width: var(--page-width);
       margin: 0 0 1.5rem;
       padding: 0;
       line-height: 1.5;

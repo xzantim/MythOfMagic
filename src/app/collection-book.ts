@@ -97,7 +97,7 @@ const entry = (
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
       grid-auto-flow: dense;
       gap: 0.5rem;
-      max-width: 76rem;
+      max-width: var(--game-width);
     }
     /* An open page needs the whole width for its list. */
     details[open] {

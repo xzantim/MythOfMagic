@@ -85,11 +85,18 @@ const PLACES = [4, 13, 24, 33, 45, 54, 63, 72, 84, 95].map((left, index) => ({
         transform: scale(0.8);
       }
     }
+    /* On a big screen the title is bigger too. */
+    @media (min-width: 2200px) and (min-height: 1100px) {
+      .string {
+        width: 100%;
+        transform: none;
+      }
+    }
     .air {
       position: absolute;
-      top: -10px;
-      width: 10px;
-      height: 10px;
+      top: -0.625rem;
+      width: 0.625rem;
+      height: 0.625rem;
       overflow: visible;
       opacity: 0.75;
       animation: fall linear infinite;

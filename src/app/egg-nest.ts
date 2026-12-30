@@ -19,7 +19,7 @@ import { PLACES } from './wayfaring.data';
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
       gap: 0.5rem;
-      max-width: 76rem;
+      max-width: var(--game-width);
       margin: 0 0 1rem;
       padding: 0;
       list-style: none;

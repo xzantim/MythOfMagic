@@ -61,8 +61,13 @@ const CASTS: { id: FightCast; name: string; text: string; picture: PictureId }[]
   styles: `
     :host {
       display: block;
-      max-width: 76rem;
+      max-width: var(--game-width);
       margin-bottom: 1.5rem;
+    }
+    @media (min-width: 1921px) {
+      .halves .panel {
+        max-width: var(--page-width);
+      }
     }
     .panel {
       max-width: 34.5rem;

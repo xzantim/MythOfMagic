@@ -18,14 +18,26 @@ import { BuildingArea, ViewState } from './view-state';
   styles: `
     /* It keeps its height while the picture loads, so that the cards don't jump. */
     .valley {
-      max-width: 76rem;
-      min-height: 6.25rem;
+      --scene-height: 6.25rem;
+      max-width: var(--game-width);
+      min-height: var(--scene-height);
       margin-bottom: 0.75rem;
       box-sizing: border-box;
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: var(--well);
       overflow: hidden;
+    }
+    /* The landscape is 1120 wide for every 100 high, so a wider picture has to be higher too. */
+    @media (min-width: 1280px) {
+      .valley {
+        --scene-height: 8rem;
+      }
+    }
+    @media (min-width: 1921px) {
+      .valley {
+        --scene-height: 10rem;
+      }
     }
   `,
   template: `

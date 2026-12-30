@@ -19,6 +19,16 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-30',
+    about: 'The whole game has been played from beginning to end to look for mistakes.',
+    changes: [
+      'A quest that you’ve already done part of keeps that progress, even if you rewrite and can’t work on it for a while.',
+      'If you rewrite during a fight with a bad dream, the fight ends too. Before, it carried on in the next telling.',
+      'Large numbers fit on a narrow phone now, both on the cards and at the top of the screen.',
+    ],
+  },
+  {
+    version: '0.97.2',
+    date: '2026-12-30',
     about: 'This version is about the story: its parts now agree with each other.',
     changes: [
       'We’ve read the whole story again, and corrected the places where one part said something different from another.',

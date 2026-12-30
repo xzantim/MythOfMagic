@@ -26,9 +26,11 @@ import { GameService } from './game.service';
 import { InterludeService } from './interlude.service';
 import { INTERLUDES } from './interludes.data';
 import { MomentumService } from './momentum.service';
+import { SEALS } from './prestige.data';
 import { PrestigeService } from './prestige.service';
 import { RUNE_TEXTS } from './lore.data';
 import { MORNING } from './test-time';
+import { StoryService } from './story.service';
 import { TotalsService } from './totals.service';
 import { WakingService } from './waking.service';
 
@@ -323,5 +325,14 @@ describe('Bad dreams', () => {
     fixture.detectChanges();
     expect(page.textContent).toContain('Bad dreams: 1 of 9');
     expect(page.textContent).toContain('A jar of Nan’s honey');
+  });
+
+  it('should end a fight when the player rewrites, because the strength in it is gone', () => {
+    reachLevel(41);
+    TestBed.inject(StoryService).load(SEALS[0].chapter);
+    dreams.start(dream('hive'), 1, {}, null);
+    game.rewrite(null);
+    expect(TestBed.inject(PrestigeService).rewrites()).toBe(1);
+    expect(dreams.fight()).toBeNull();
   });
 });

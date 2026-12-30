@@ -1364,6 +1364,7 @@ export class GameService {
     this.shaping.startTelling();
     this.attributes.startTelling();
     this.delve.leave();
+    this.dreams.leave();
     this.quests.startTelling();
     this.guilds.startTelling();
     this.festivals.startTelling();
@@ -1404,7 +1405,6 @@ export class GameService {
     this.prestige.startBook();
     this.waking.startBook();
     this.story.load(chapters); // the Waking is to do again, but its chapters are written
-    this.dreams.leave();
     const { shards } = this.amounts();
     this.startTelling();
     this.keepsake.startBook();

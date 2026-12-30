@@ -60,7 +60,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
         'I practised here first.',
         'You have to look after it. That’s most of the work. Come back every day, even when it’s dull.',
       ],
-      note: 'The words are in the very middle of the circle, in small round letters. You have to kneel down to read them. It’s the first maker’s handwriting: they practised for the Waking in this field, before they woke the world. Behind you, the farmers are carrying out chairs for the supper, and Marge has put one out for you.',
+      note: 'The words are in the very middle of the circle, in small round letters. You have to kneel down to read them. It’s the handwriting of the first maker, who woke the world. They practised something in this field, but it doesn’t say what. Behind you, the farmers are carrying out chairs for the supper, and Marge has put one out for you.',
     },
   ],
   builders: [
@@ -257,7 +257,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
         'Things to bring: chalk, a broom, sandwiches.',
         'What it’s for:',
       ],
-      note: 'The rest has been torn off. You and Crewe go through the whole layer twice, and you don’t find it. “Five practice circles,” says Crewe. “Nobody needs to draw a circle five times to get it right. They were practising for something else, something that takes much longer.”',
+      note: 'The rest has been torn off. You and Crewe go through the whole layer twice, and you don’t find it. “Five practice circles,” says Crewe. “Nobody needs that many to get one ritual right. They must have been practising for something that takes much longer.” You ask how the circles can be up here, when the first workshop is under all the buried valleys. “They move,” says Crewe. “Every time a valley was buried, they came up again in the next one. Somebody wants them to be found.”',
     },
     {
       title: 'Under Professor Crewe’s chair',

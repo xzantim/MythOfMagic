@@ -28,7 +28,7 @@ export const MURMURS: { text: string; when: (state: MurmurState) => boolean }[] 
     when: ({ working }) => working.includes('plants'),
   },
   {
-    text: 'You yawn. At the other end of the bench, the plane goes a little faster.',
+    text: 'You stop to rest your arm. At the other end of the bench, the plane goes a little faster.',
     when: ({ working }) => working.includes('wood'),
   },
   {

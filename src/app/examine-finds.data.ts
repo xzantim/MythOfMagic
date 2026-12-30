@@ -70,7 +70,7 @@ export const ARTEFACT_NOTES: Record<string, string> = {
   // The sunken observatory
   chart:
     'There’s a note beside the extra star, in green pencil: “This one’s me. I.” Ilse, the astronomer’s wife, has added herself to his chart. He liked it, because he never rubbed it out.',
-  lens: 'Through this lens you can see the far end of the valley as if it were next door. There’s a brown stain at the edge. He must have used it at dinner.',
+  lens: 'You look at the apple tree in the yard through this lens. It’s in flower, but through the glass the apples are already ripe. There’s a brown stain at the edge. He must have used it at dinner.',
   stool:
     'There are thousands of small green marks on the underside. His wife made one every time she carried his supper down here and he let it go cold.',
   orrery:

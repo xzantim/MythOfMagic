@@ -173,7 +173,7 @@ export const GOD_TEXTS: Record<SeatId, GodTexts> = {
     page: [
       'Good evening. I’m {sleep}. You’ve slept well since you found the book, haven’t you? I’ve been sitting at the end of your bed.',
       'At night I go from house to house. Hester dreams that her bread is rising, and it makes her laugh in her sleep. When a bad dream comes up the path, I stop it at the gate and ask what it wants. Usually it only wants somebody to listen to it, and then it goes home.',
-      'Put a candle on the windowsill when you go to bed. If I sit next to it, one candle lasts as long as two. When I was you, I gave my nights away to help other people. You can keep yours. I’m awake anyway.',
+      'Put a candle on the windowsill when you go to bed. If I sit next to it, one candle lasts as long as two. When I was you, I gave my nights away to help other people. If you ever do the same, I’ll look after them for you. I’m awake anyway.',
     ],
     margin:
       'I asked {sleep} what became of this night. They’ve kept it for me, and I can have it back when all of this is over.',

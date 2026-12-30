@@ -19,6 +19,15 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-30',
+    about: 'This version is about the story: its parts now agree with each other.',
+    changes: [
+      'We’ve read the whole story again, and corrected the places where one part said something different from another.',
+      'Some lines that were hard to follow are clearer now.',
+    ],
+  },
+  {
+    version: '0.97.1',
+    date: '2026-12-30',
     about: 'This version is about the words: the whole game should be nicer to read.',
     changes: [
       'All of the text in the game has been checked again, and hundreds of lines that sounded stiff or odd have been rewritten.',

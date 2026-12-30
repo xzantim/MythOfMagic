@@ -207,7 +207,7 @@ export const templeUtopian = (look: KeepsakeLook): TemplePart[] => {
       painting: night,
     },
     {
-      text: '“It doesn’t care we’re having a party,” says the First Dream. It has climbed onto a bench so it can see over the hedge. “It’ll come all the same.” And it does. The stars go out from the north, and all the lamps on the tables begin to lean. For a moment nobody says a word. Then Hester picks up the lamp in front of her, and holds it in both hands, and so does everybody else.',
+      text: '“It doesn’t care that we’re having a party,” says the First Dream. It has climbed onto a bench so it can see over the hedge. “It’ll come all the same.” And it does. The stars go out from the north, and all the lamps on the tables begin to lean. For a moment nobody says a word. Then Hester picks up the lamp in front of her, and holds it in both hands, and so does everybody else.',
       painting: lampNight(look, { isDark: true, front: [onABench(), supper()] }),
     },
     {

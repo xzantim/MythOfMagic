@@ -30,7 +30,7 @@ export const TELLING_TEXTS: Record<string, TellingText> = {
     pitch: '“She does it all by herself, out of the garden, and she’s cross.”',
     page: [
       'I’ve got a pencil now so I’m writing them down properly. Once there was a maker and she kept bees. She didn’t use any magic because she had a garden, and she didn’t ask anyone for help because she thought she didn’t need any.',
-      'Arden says the real one was called Nan, and it went wrong because she never told anybody about the ritual. So I changed it. In mine a neighbour knocks on the door. She says go away. But it’s raining and he won’t go, so she has to let him in, and then he helps her. That’s the end.',
+      'The real one’s called Nan, and Arden says it went wrong because she never told anybody about the ritual. I asked Nan if I could change it, and she said yes. In mine a neighbour knocks on the door. She says go away. But it’s raining and he won’t go, so she has to let him in, and then he helps her. That’s the end.',
       'I practised it on the chickens first. Then I told it to you. I couldn’t see you, but it got windy when I finished, and I think that was you clapping.',
     ],
   },

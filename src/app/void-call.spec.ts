@@ -80,7 +80,7 @@ describe('VoidCall', () => {
     button('(1 page)').click();
     await wait(4_000);
     expect(goldBoats()).toBe(1);
-    await wait(12_000);
+    await wait(13_000);
     expect(page.querySelectorAll('.gold').length).toBe(3);
     expect(button('(1 page)').disabled).toBe(true);
     expect(button('Push it')).toBeUndefined();

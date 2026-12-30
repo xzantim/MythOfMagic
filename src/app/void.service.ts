@@ -20,7 +20,9 @@ import {
   VOID_CHAPTER,
   VOID_SCENE_IDS,
   VoidSceneId,
+  strengthOfNext,
   tierFor,
+  worthOf,
 } from './void.data';
 import type { WordGift } from './void-words';
 
@@ -129,15 +131,28 @@ export class VoidService {
       const { effects, more = effects } = prize.gives;
       const total: Partial<Effects> = {};
       for (const key of Object.keys(effects) as (keyof Effects)[]) {
-        total[key] = effects[key]! * more[key]! ** (count - 1);
+        total[key] = effects[key]! * more[key]! ** (worthOf(prize.gives, count) - 1);
       }
       return [{ name: prize.name, effects: total }];
+    }),
+  );
+  /** What ends when the player rewrites, in words: "+95% materials gathered". */
+  readonly endsWithRewrite = computed(() =>
+    PRIZES.flatMap(({ id, gives, text }) => {
+      const count = this.telling()[id] ?? 0;
+      if (count === 0) return [];
+      if (gives.kind === 'flame') return ['rituals that burn without candles'];
+      if (gives.kind !== 'bonus') return [];
+      const [factor] = Object.values(gives.effects);
+      const percent = Math.round((factor ** worthOf(gives, count) - 1) * 100);
+      return [text.replace(/^\+\d+%/, `+${percent}%`).replace(' until you rewrite', '')];
     }),
   );
   /** How much more every store holds. */
   readonly space = computed(() =>
     PRIZES.reduce(
-      (sum, { id, gives }) => (gives.kind === 'space' ? sum + gives.share * this.countOf(id) : sum),
+      (sum, { id, gives }) =>
+        gives.kind === 'space' ? sum + gives.share * worthOf(gives, this.countOf(id)) : sum,
       1,
     ),
   );
@@ -264,6 +279,16 @@ export class VoidService {
   /** How many of a lasting prize the player has. */
   countOf(id: string): number {
     return (this.ever()[id] ?? 0) + (this.telling()[id] ?? 0);
+  }
+
+  /** What the player gets from a prize now. A lasting one says so when it counts for less. */
+  textOf({ id, gives, text }: Prize): string {
+    if (gives.kind !== 'bonus' && gives.kind !== 'space') return text;
+    const count = this.countOf(id);
+    const strength = strengthOfNext(gives, count);
+    if (strength === 1 || strength === 0) return text;
+    const percent = Math.round(strength * 100);
+    return `${text} (at ${percent}% strength, because you already have ${count})`;
   }
 
   /** Adds a lasting prize. */

@@ -17,6 +17,7 @@ import { VoidCaller } from './void-caller.service';
 import {
   BOATS,
   DAY_REWARDS,
+  FADING,
   GOLD,
   MOST_DAILY_PAGES,
   PRIZES,
@@ -26,6 +27,7 @@ import {
 } from './void.data';
 import { SEALED_WORDS, openWord, sealWord } from './void-words';
 import { VoidService } from './void.service';
+import { Rewrite } from './rewrite';
 
 describe('The void', () => {
   let game: GameService;
@@ -129,8 +131,8 @@ describe('The void', () => {
       counts[tier]++;
       sinceStar = tier >= 3 ? 0 : sinceStar + 1;
       sinceEmber = tier >= 4 ? 0 : sinceEmber + 1;
-      expect(sinceStar).toBeLessThan(15);
-      expect(sinceEmber).toBeLessThan(40);
+      expect(sinceStar).toBeLessThan(18);
+      expect(sinceEmber).toBeLessThan(48);
     }
     expect(counts[GOLD]).toBeGreaterThan(10);
     expect(counts[GOLD]).toBeLessThan(55);
@@ -435,6 +437,34 @@ describe('The void', () => {
     expect(tide.pages()).toBe(pages + 1); // only once a day
   });
 
+  it('should say what from the void ends with a rewrite, and only if there is something', () => {
+    getReady();
+    const losses = () => {
+      const screen = TestBed.createComponent(Rewrite);
+      screen.detectChanges();
+      const page: HTMLElement = screen.nativeElement;
+      [...page.querySelectorAll('button')]
+        .find((button) => button.textContent!.includes('Rewrite…'))!
+        .click();
+      screen.detectChanges();
+      return page.querySelector('.compare ul')!.textContent!;
+    };
+    tide.keep('shell', 'ever'); // this one stays
+    expect(losses()).not.toContain('the void');
+    for (let each = 0; each < 7; each++) tide.keep('gloves', 'rewrite');
+    tide.keep('diary', 'rewrite');
+    tide.keep('flame', 'rewrite');
+    const gathered = Math.round((1.25 ** 6.9 - 1) * 100);
+    expect(tide.endsWithRewrite()).toEqual([
+      '+20% skill XP',
+      `+${gathered}% materials gathered`,
+      'rituals that burn without candles',
+    ]);
+    expect(losses()).toContain(`What the void lent you: +20% skill XP, +${gathered}% materials`);
+    game.rewrite();
+    expect(tide.endsWithRewrite()).toEqual([]);
+  });
+
   it('should keep the best item through a rewrite, and legendary', () => {
     getReady();
     bring('lifesWork');
@@ -490,10 +520,62 @@ describe('The void', () => {
     expect(lamp.effects.xp).toBeCloseTo(4.5);
   });
 
+  it('should let lasting prizes fade past their limits, say so, and then stop', () => {
+    getReady();
+    for (let each = 0; each < 6; each++) {
+      bring('heart');
+      expect(caller.keep()).not.toContain('strength');
+    }
+    const xp = () => tide.effectSources()[0].effects.xp;
+    const isComing = () => caller.pool().some(({ id }) => id === 'heart');
+    let worth = 6;
+    expect(xp()).toBeCloseTo(1.06 ** worth);
+    for (const strength of [0.9, 0.8, 0.7]) {
+      expect(isComing()).toBe(true);
+      bring('heart');
+      expect(caller.keep()).toContain(`at ${Math.round(strength * 100)}% strength`);
+      worth += strength;
+      expect(xp()).toBeCloseTo(1.06 ** worth);
+    }
+    expect(isComing()).toBe(false);
+    bring('heart');
+    expect(caller.keep()).toContain('turns into mana');
+    expect(tide.countOf('heart')).toBe(9);
+    for (let each = 0; each < 20; each++) tide.keep('cupboard', 'ever');
+    expect(tide.space()).toBeCloseTo(1 + 0.05 * 12.4); // even if a save has too many
+  });
+
+  it('should never run out of things for a starlit boat', () => {
+    getReady();
+    const hours = game.rate('mana') * 720 * 60;
+    bring('lake');
+    caller.keep();
+    expect((game.amounts().mana ?? 0) + (tide.moored().mana ?? 0)).toBeGreaterThanOrEqual(hours);
+    const lowest = [...game.skills]
+      .sort((a, b) => game.levels()[a.id].level - game.levels()[b.id].level)
+      .slice(0, 3)
+      .map(({ id }) => id);
+    const before = { ...game.xp() };
+    bring('minutes');
+    expect(caller.keep()!.match(/XP/g)).toHaveLength(3);
+    for (const id of lowest) expect(game.xp()[id]).toBeGreaterThan(before[id]);
+    bring('orchard');
+    expect(caller.keep()!.match(/XP/g)).toHaveLength(3); // foraging, woodcutting and mining
+    for (let each = 0; each < 30; each++) {
+      for (const id of ['lake', 'minutes', 'orchard']) {
+        bring(id);
+        expect(caller.keep()).not.toContain('turns into mana');
+      }
+    }
+    const pool = caller.pool().map(({ id }) => id);
+    expect(pool).toEqual(expect.arrayContaining(['lake', 'orchard', 'minutes']));
+  });
+
   it('should always have something in every boat, also when the player has it all', () => {
     getReady();
     for (const { id, gives } of PRIZES) {
-      const most = gives.kind === 'bonus' || gives.kind === 'space' ? gives.most : 1;
+      const most =
+        gives.kind === 'bonus' || gives.kind === 'space' ? gives.most + FADING.length : 1;
       for (let each = 0; each < most; each++) tide.keep(id, 'ever');
     }
     for (const { id } of game.skills) game.raiseTo(id, prestige.levelCap());

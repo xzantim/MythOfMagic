@@ -58,6 +58,10 @@ import { VoidService } from './void.service';
         }
         Nothing makes a first morning more likely. It’s 1 in 1,000 every time.
       </p>
+      <p class="hint">
+        Once you have a lot of the same lasting bonus, you can get three more of it, at 90%, 80% and
+        70% strength. After that, other things come instead.
+      </p>
     </details>
   `,
 })

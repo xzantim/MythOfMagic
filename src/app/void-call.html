@@ -76,7 +76,7 @@
               <button type="button" class="gold prize" (click)="keep(prize.id)">
                 <app-picture [of]="prize.picture" />
                 <span>
-                  <strong>{{ prize.name }}</strong><br />{{ prize.text }}.
+                  <strong>{{ prize.name }}</strong><br />{{ tide.textOf(prize) }}.
                 </span>
               </button>
             }
@@ -89,7 +89,7 @@
                 <h3>{{ prize.name }}</h3>
               </div>
             </div>
-            <p class="bonus">{{ prize.text }}.</p>
+            <p class="bonus">{{ tide.textOf(prize) }}.</p>
             <p class="whisper">{{ prize.note }}</p>
             <div class="buttons">
               <button type="button" (click)="keep(prize.id)">Keep it</button>

@@ -119,6 +119,9 @@
           <li>Research</li>
           <li>Items, enchantments and words</li>
           <li>Bonuses from potions, rituals and quests</li>
+          @if (tide.endsWithRewrite().length > 0) {
+            <li>What the void lent you: {{ tide.endsWithRewrite().join(', ') }}</li>
+          }
           <li>
             @if (guilds.current() && !guilds.isLineDone()) {
               Your guild, with {{ guilds.part() }} of {{ parts }} parts of its quest line done

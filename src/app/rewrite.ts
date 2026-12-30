@@ -31,6 +31,7 @@ import { PictureComponent } from './picture';
 import { ValleyShop } from './valley-shop';
 import { ViewState } from './view-state';
 import { Price } from './price';
+import { VoidService } from './void.service';
 
 /** The Rewrite area: the seals, the button that starts a new run, and the glyph shop. */
 @Component({
@@ -59,6 +60,7 @@ export class Rewrite {
   protected readonly story = inject(StoryService);
   protected readonly perks = inject(PerkService);
   protected readonly guilds = inject(GuildService);
+  protected readonly tide = inject(VoidService);
   protected readonly parts = PARTS;
   protected readonly seals = SEALS;
   protected readonly boosts = BOOSTS;

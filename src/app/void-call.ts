@@ -31,11 +31,13 @@ const BOAT_WIDTH = 160;
  * so the row never seems to end, and nobody can tell from it that the run is nearly over.
  */
 const BOATS_BEYOND = 14;
-/** Where the player's boat is in the run. */
-const WINNER = BOATS_BEYOND + 31;
+/** Where the player's boat is in the run. More boats before it make the run faster. */
+const WINNER = BOATS_BEYOND + 52;
 const BOATS_IN_RUN = WINNER + 1 + BOATS_BEYOND;
 const RITE_MS = 2_000;
-const RUN_MS = 8_000;
+const RUN_MS = 9_000;
+/** The boats brake hardest at the start, and less and less after that, so that they come to rest gently. */
+const GENTLE_STOP = 'cubic-bezier(.4,1,.6667,1)';
 const CLIMB_MS = 420;
 const PUSH_MS = 3_000;
 const DAWN_MS = 3_000;
@@ -307,7 +309,7 @@ export class VoidCall {
     const at = (index: number) => ({ transform: `translateX(${this.shiftTo(index)}px)` });
     this.gliding = track.animate([at(BOATS_BEYOND), at(WINNER)], {
       duration: RUN_MS,
-      easing: 'cubic-bezier(.12,.6,.6,1)',
+      easing: GENTLE_STOP,
     });
     let last = BOATS_BEYOND;
     let knockedAt = 0;

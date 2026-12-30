@@ -15,7 +15,16 @@ import { StoryService } from './story.service';
 import { TotalsService } from './totals.service';
 import { PLACES } from './wayfaring.data';
 import { WispService } from './wisp.service';
-import { GOLD, Gives, PRIZES, PRIZE_BY_ID, Prize, Tier, VoidSceneId } from './void.data';
+import {
+  GOLD,
+  Gives,
+  PRIZES,
+  PRIZE_BY_ID,
+  Prize,
+  Tier,
+  VoidSceneId,
+  strengthOfNext,
+} from './void.data';
 import { Landed, VoidService } from './void.service';
 import { ANSWERS } from './void.text';
 
@@ -211,14 +220,17 @@ export class VoidCaller {
         return this.void.hands() === 0;
       case 'bonus':
       case 'space':
-        return this.void.countOf(id) < gives.most;
+        return strengthOfNext(gives, this.void.countOf(id)) > 0;
       default:
         return true;
     }
   }
 
   /** Gives the player a prize, and says what they got. */
-  private give({ id, gives, text }: Prize): string {
+  private give(prize: Prize): string {
+    const { id, gives } = prize;
+    // Before it's added, because the next one can count for less.
+    const text = this.void.textOf(prize);
     switch (gives.kind) {
       case 'mana':
         return this.giveMana(gives.minutes);

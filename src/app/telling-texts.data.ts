@@ -51,7 +51,7 @@ export const TELLING_TEXTS: Record<string, TellingText> = {
     ],
   },
   thirty: {
-    pitch: '“She’s in thirty places at once. I’ve only been to eleven of them.”',
+    pitch: '“She’s in thirty places at once. I’ve only been to six of them.”',
     page: [
       'I’m writing this on a wall in the sixth valley, with my feet in a stream. Since March I’ve told this story in four different villages, and in every one of them somebody has shown me the place where the toll house stood. They can’t all be right. But it’s a story about a woman who was in thirty places at once, so perhaps they are.',
       'Last night a boy asked me how she knew which of the thirty was really her. I said it was the one who missed home. I’d only just thought of that, and then I had to stop for a moment, because I haven’t been home since the spring.',

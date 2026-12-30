@@ -17,7 +17,7 @@ export const MONSTER_TEXTS: Record<MonsterId, string> = {
     'Isaura enchanted these brooms to sweep the yard, but she never told them to stop. They’ll sweep you away too, if you let them.',
   target:
     'A practice target that grew legs so it could get out of the way. It works: nobody has ever hit the middle.',
-  ogre: 'Eleven sacks of sand, tied together in the shape of an ogre. Every hit lets some of the sand out, so it gets lighter the longer you fight.',
+  ogre: 'Old sacks of sand, tied together in the shape of an ogre. Every hit lets some of the sand out, so it gets lighter the longer you fight.',
   sergeant:
     'Isaura made it to shout at her whenever she sat down. It still blows its whistle at anyone who takes a rest, and nobody stands up straight enough for it.',
   ghost:
@@ -124,8 +124,8 @@ export const STAIR_NOTES: StairNote[] = [
 export const LAST_PAGE_FLOOR = 100;
 export const LAST_PAGE = {
   lines: [
-    '“I know somebody’s coming down. I’ve heard you on the stairs, a floor at a time. You stop to rest, and then you carry on. I never stopped. I always did one more floor instead, and it didn’t get me here any sooner.”',
-    '“I went up again last night, and this time I opened the door. They were all asleep, the whole valley. Somebody had put a blanket over my mother, and it was covered in earth as fine as flour. I brushed it off and tucked her in again. I was too late to do anything else.”',
+    '“I don’t think time gets down this far. I’ve worn out four pairs of boots, and my hair hasn’t grown at all. But now somebody’s coming. I’ve heard you on the stairs, a floor at a time. You stop to rest, and then you carry on. I never stopped. I always did one more floor instead, and it didn’t get me here any sooner.”',
+    '“So I went up again, and this time I opened the door. They were all asleep, the whole valley. Somebody had put a blanket over my mother, and it was covered in earth as fine as flour. I brushed it off and tucked her in again. I was too late to do anything else.”',
     '“I came back for my coat, and to finish this page. I don’t want anybody else to stand down here and wonder, like I did. This is as far as I’ve got:”',
   ],
   start: 'You are strong enough when',

@@ -100,7 +100,7 @@ export const STAGE_TEXTS: StageText[] = [
   },
   {
     ask: 'People used to stand out here and wonder if they ought to come in. They shouldn’t have to do it in the rain.',
-    done: 'The roof over the porch is as wide as a barn. Eleven sheep move in on the same evening. El says it’s a start.',
+    done: 'The roof over the porch is as wide as a barn. A whole flock of sheep moves in on the same evening. El says it’s a start.',
   },
   {
     ask: 'The bell’s been up there all along. It just can’t ring.',

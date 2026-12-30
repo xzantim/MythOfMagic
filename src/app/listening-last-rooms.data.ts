@@ -117,7 +117,7 @@ export const WARD_TEXTS: StageText[] = [
   },
   {
     ask: 'Would you stay up with me tonight? I count the lights, and it’s easier with two.',
-    done: '“Eleven fewer than last week,” says El in the morning. You tell her that all the lamps in the valleys were burning, because you checked. “Yes,” she says. “I didn’t mean those.”',
+    done: '“Six fewer than last week,” says El in the morning. You tell her that all the lamps in the valleys were burning, because you checked. “Yes,” she says. “I didn’t mean those.”',
     found:
       'You listen at the open window, both of you. It’s so quiet that you can hear lamps burning, a very long way up, each with its own small hiss. One of them stops.',
   },
@@ -233,7 +233,7 @@ export const LAST_FINDS: Record<string, FindText> = {
     name: 'Una’s last bowl',
     signs: [
       'You’ve found sixty bowls just inside the door. They’ve all been washed, and stacked by size.',
-      'You’ve found a wooden horse. You put it back where the boy can reach it.',
+      'You’ve found a small clay horse. You put it back where the boy can reach it.',
     ],
     found:
       'It was on the step outside, under the grass. It’s the only one nobody washed. Something is scratched into the bottom.',
@@ -241,7 +241,7 @@ export const LAST_FINDS: Record<string, FindText> = {
   hat: {
     name: 'Perrin’s last hat',
     signs: [
-      'You’ve found eleven hats in the ditch along the road to the south.',
+      'You’ve found a whole row of hats in the ditch along the road to the south.',
       'That makes twenty-nine. You try one on. For a moment you know the way to everywhere.',
     ],
     found:

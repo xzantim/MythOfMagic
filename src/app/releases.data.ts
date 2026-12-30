@@ -22,7 +22,7 @@ export const RELEASES: Release[] = [
     about: 'This version is about the story: its parts now agree with each other.',
     changes: [
       'We’ve read the whole story again, and corrected the places where one part said something different from another.',
-      'Some lines that were hard to follow are clearer now.',
+      'Some lines that were hard to follow are clearer now, and a few numbers and phrases that came back too often have been changed.',
     ],
   },
   {

@@ -19,7 +19,7 @@ export const MAGIC_LINES: PerTier<string> = [
   'The owls meet here every night to discuss magic. They’re so full of it that mana collects on the branches under them.',
   'It’s still a young tree, but its roots already reach the next valley. Mana drips from its leaves.',
   'The fruit on these trees only ripens after dark, and it’s full of mana. You pick it by lantern light, before the sun comes up.',
-  'It weaves mana out of the dreams of everyone who’s asleep. The valley is sleeping more every year, so there’s always enough to weave.',
+  'It weaves mana out of the dreams of everyone who’s asleep. It doesn’t harm anybody, and there are new dreams every night.',
   'A moon folded out of a single sheet of paper. It hangs over the barn and gives off mana, just as the real one does.',
   'An inkwell without a bottom. You let down a bucket on a long rope, and it comes up full of mana.',
   'A heart of light that beats once whenever somebody tells the Myth of Magic. Every beat gives you mana.',

@@ -41,7 +41,7 @@ export const TIMES: LodgeText[] = [
     title: 'The fourth time',
     text: [
       '“You again,” said the woman at the market when you showed her the book you’d found. Then she looked puzzled, because she was sure she’d never seen you before. She let you have it for nothing.',
-      'There’s a patch of sky beyond the ninth valley without any stars in it. The notes in the margins say you’ve measured it three times already, by holding your hands up against the sky. You do the same. It’s wider than it was the last time.',
+      'There’s a patch of sky in the north without any stars in it. The notes in the margins say you’ve measured it three times already, by holding your hands up against the sky. You do the same. It’s wider than it was the last time.',
       'That evening there’s no wind at all, but the flames of all three lamps on your table lean over to one side, as if something had pushed against the house. After a moment they stand up straight again.',
     ],
   },

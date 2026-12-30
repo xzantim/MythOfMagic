@@ -34,7 +34,7 @@ export const GOD_TEXTS: Record<SeatId, GodTexts> = {
   breath: {
     page: [
       'Good morning. I’m {breath}, and until last night I was you. Then I sat down in my chair at the lodge, and I found I could remember how everything was done for the first time. The first loaf, the first step, the first fire that somebody managed to keep alight.',
-      'You’ll take out your knife this morning, and your hand will go to the right stem. That’s my doing. I cut the wrong one eleven times when I was you, so you don’t have to.',
+      'You’ll take out your knife this morning, and your hand will go to the right stem. That’s my doing. I cut the wrong one a dozen times when I was you, so you don’t have to.',
       'There’s one thing I’ve left for you to find out by yourself, because you’ll enjoy it. I’m not going to tell you which.',
     ],
     margin:

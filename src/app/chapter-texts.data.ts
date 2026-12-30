@@ -9,7 +9,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
     'So mana brings the writing back. If you make enough of it, you may be able to read the whole book, and the instructions for the Waking with it. The wisp settles on the drawing of the nine circles and waits for you to begin.',
   ],
   'Cloth, plank and bar': [
-    'You’ve learned something about the book. It responds to things that have been made with care. Raw logs do nothing, but when you put a finished plank beside it, a line of the faded list became clear: “A floor that has been swept.” The first circle has to be drawn on one.',
+    'You’ve learned something about the book. It responds to things that have been made with care. Raw logs did nothing, but when you put a finished plank beside it, a line of the faded list became clear: “A floor that has been swept.” The first circle has to be drawn on one.',
     'You start a notebook of your own and write down everything you know about the Waking. For now it fills less than a page: it’s very old, it takes a long time, and you’ve dreamed about it every night this week.',
     'More of the Myth has come back too. “Once there was a maker, and what the maker made stayed made. The maker drew a circle on the floor.” You always thought it was only a story. But that is the first step of your ritual. Someone has done this before.',
   ],
@@ -132,7 +132,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
   ],
   Mythwood: [
     'Mythwood grows where the Myth has been told. You cut into one of the trees to see how old it is, and find far more rings than a tree of that height should have. It doesn’t add a ring for every year. It adds one each time somebody, somewhere, tells the story from the beginning.',
-    'There are thousands of them. You’d thought the Myth was only in your book, and in eight others like it. But people have been telling it to each other all along, for longer than anyone can remember.',
+    'There are thousands of them. You’d thought that the Myth was only in your book. But people have been telling it to each other all along, for longer than anyone can remember.',
     'You sit down against the trunk to rest, and ask the tree for its real name. It tells you, and then it asks for yours. When you give it, the tree says it has heard your name before. It’s in the Myth. You haven’t reached that page yet.',
     'You’ve leaned {keepsake} against the trunk. When you pick it up again, you see that its burnt end has the same fine rings as the tree. You don’t understand it. You took that stick out of your own firewood basket, on the day you drew the first circle.',
   ],

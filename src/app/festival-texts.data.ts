@@ -30,7 +30,7 @@ export const FESTIVAL_TEXTS: Record<FestivalId, FestivalText> = {
         picture: 'cloth2',
         ask: 'Everybody wants a green ribbon for the festival, and I make the dye out of leaves. I’ve run out. Could you go out picking plants for a while, before the rain comes?',
         thanks:
-          'You’ve brought eleven different greens, and I’ve used them all. I’ve tied one of the ribbons to your gate, to say thank you.',
+          'You’ve brought so many different greens, and I’ve used them all. I’ve tied one of the ribbons to your gate, to say thank you.',
       },
       {
         who: 'Mrs Ketteridge, who keeps geese',

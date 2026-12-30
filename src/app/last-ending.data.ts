@@ -515,7 +515,7 @@ const moderate = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
   return [
     ...openGate(night, look),
     {
-      text: 'The two pages in the middle of your book are blank now, because nobody will need the ritual again. The world won’t end. But it isn’t healed yet either. The dream still wakes up at night and forgets where it is. When that happens the lamps in all the valleys go dim, and the patch of sky beyond the ninth valley is as black as it ever was. Whatever is up there will come down again tomorrow, and somebody will have to hold it off.',
+      text: 'The two pages in the middle of your book are blank now, because nobody will need the ritual again. The world won’t end. But it isn’t healed yet either. The dream still wakes up at night and forgets where it is. When that happens the lamps in all the valleys go dim, and the dark patch in the northern sky is as black as it ever was. Whatever is up there will come down again tomorrow, and somebody will have to hold it off.',
       painting: room,
     },
     {
@@ -549,7 +549,7 @@ const letGo = (look: KeepsakeLook, painting: Painting): EndingPart[] => [
     painting,
   },
   {
-    text: 'You go down to the gate to see why. {Keepsake} has taken root. There are green leaves on it, and when you put your hand on the wood you can feel how far down it goes, below the ninth valley and the first workshop. It’s holding up everything. It won’t get tired as a god does, however hard anything pulls at it. As long as there are people here who’ll light a lamp, this world never has to fall asleep. The cycle is over.',
+    text: 'You go down to the gate to see why. {Keepsake} has taken root. There are green leaves on it, and when you put your hand on the wood you can feel how far down it goes, below all nine valleys and the first workshop. It’s holding up everything. It won’t get tired as a god does, however hard anything pulls at it. As long as there are people here who’ll light a lamp, this world never has to fall asleep. The cycle is over.',
     painting,
   },
 ];
@@ -607,7 +607,7 @@ const utopian = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
       painting: tables,
     },
     {
-      text: 'When you sit down again, the old maker is looking at your hands, which are black with soot. “There was a stick on the floor,” they say slowly. “When I woke up from that dream. I drew the first circle with it, and I never knew where it had come from.” They start to laugh. “So it was you. I thought that nobody would ever come, and somebody had already been.” They tell you they put it in with the firewood when they’d finished, in case anybody else needed it. That’s where you found it, on the day when you drew your own first circle.',
+      text: 'When you sit down again, the old maker is looking at your hands, which are black with soot. “There was a stick on the floor,” they say slowly. “When I woke up from that dream. I drew the first circle with it, and I never knew where it had come from.” They start to laugh. “So it was you. I thought that nobody would ever come, and somebody had already been.” They tell you they left it on the floor when they’d finished, in case anybody else needed it. So that’s the one that lay buried under your trench. But yours came out of your own firewood basket, so you go down to the tree again and break off one more twig.',
       painting: tables,
     },
     {

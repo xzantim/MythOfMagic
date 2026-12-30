@@ -132,7 +132,7 @@ export const CHAIN_TEXTS: Record<string, ChainText> = {
       },
     ],
     ending: [
-      'It takes eleven people to fold the blanket. While they’re doing it, they start to tell each other about their dreams. Dr Imrie has seen somebody sitting in the dark. So have two of the Marlow sisters. None of them had ever mentioned it. “Were they frightened?” asks Sorrel. Everybody thinks about it. “No,” says Dr Imrie. “Only very tired.”',
+      'It takes twenty people to fold the blanket. While they’re doing it, they start to tell each other about their dreams. Dr Imrie has seen somebody sitting in the dark. So have two of the Marlow sisters. None of them had ever mentioned it. “Were they frightened?” asks Sorrel. Everybody thinks about it. “No,” says Dr Imrie. “Only very tired.”',
       'You ask where the blanket should go. Sorrel has no idea. She puts it in the big chest under her window, with lavender between the folds. “I don’t have the dream any more,” she says. “I think they know it’s ready. Somebody will come and fetch it, when they find out who it’s for.”',
       'She cuts a small blue square from what’s left, with one yellow star on it, and gives it to you. It’s warm, even when you’ve left it out all night. “In case it’s you,” she says.',
     ],

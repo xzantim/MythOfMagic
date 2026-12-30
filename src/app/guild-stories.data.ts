@@ -43,7 +43,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
         'To the mice, two sacks.',
         'To the mice, two sacks. One was sent back full, with a note to say they had enough.',
       ],
-      note: '“It wasn’t mice,” says Marge. “There was a giant living under the mill, and it did all the heavy work at night. The farmers left it some grain at the gate every week to say thank you. They wrote ‘mice’ in the book so that nobody would be frightened.”',
+      note: '“It wasn’t mice,” says Marge. “There was a giant living under the mill, and he did all the heavy work at night. The farmers left him some grain at the gate every week to say thank you. They wrote ‘mice’ in the book so that nobody would be frightened.”',
     },
     {
       title: 'An old woman’s story, written down for her',
@@ -90,7 +90,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
     {
       title: 'A baker’s bill',
       lines: [
-        'To the potter: eleven loaves, left at the gate. Not collected.',
+        'To the potter: three loaves, left at the gate. Not collected.',
         'And on the back: “I told them that our lamps were burning low, and they told me to clean the glass. I should have said I was frightened. They might have listened to me then.”',
       ],
       note: 'The baker had seen that the magic in the village was running out, and left that same night. Osric says that this is where the guild’s second rule comes from. If you see a crack, you shout, and you keep shouting until somebody comes down the ladder.',
@@ -239,7 +239,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
       lines: [
         'Please put this back where you found it. The owners will want it when they wake up.',
       ],
-      note: 'It isn’t one of Crewe’s labels. The writing is very neat, and the string is hundreds of years old. There are eleven more of them in the nest, and the jackdaw must have pulled them off a kettle, a pair of boots and a child’s hat. “Somebody came through here before me,” says Crewe, “and looked after everything while the people were asleep.”',
+      note: 'It isn’t one of Crewe’s labels. The writing is very neat, and the string is hundreds of years old. There’s a whole bundle of them in the nest, and the jackdaw must have pulled them off a kettle, a pair of boots and a child’s hat. “Somebody came through here before me,” says Crewe, “and looked after everything while the people were asleep.”',
     },
     {
       title: 'A footnote by Dr Pell',
@@ -309,7 +309,7 @@ export const GUILD_ANSWERS: Record<GuildId, Record<string, string>> = {
     floorboards:
       '“I heard about it,” says Osric. “You’ve gone through two floorboards and a flagstone.” It’s true. You’re as heavy as a hill now, and your floor wasn’t made for that. He gives you a square of oak to put under your chair. “How many more circles are there?” he says. You tell him, and he goes and fetches three more squares.',
     temple:
-      '“I’ve been round that gate three times,” says Osric, “and I can’t find out what’s holding it up.” He’s measured the doorstep, too. It’s worn down by the width of a hand, and that takes a thousand years of boots. “And last spring it was a heap of stones,” he says. He thinks about it for a while. Then he asks if you need any help with the roof. He’s very good at other people’s roofs.',
+      '“I’ve been round that gate three times,” says Osric, “and I can’t find out what’s holding it up.” He’s measured the doorstep, too. It’s worn down by the width of a hand, and that takes a thousand years of boots. “And not long ago it was a heap of stones,” he says. He thinks about it for a while. Then he asks if you need any help with the roof. He’s very good at other people’s roofs.',
     keeper:
       '“One person,” says Osric, “has been holding up the whole world.” He has to sit down on a bucket. Then he shows you how builders help a wall that’s leaning over, with a plank and two apprentices. “You get your shoulder under it, and you don’t push. You hold it where it is until it has settled. Take your time over it, and nothing will fall.”',
     awake:

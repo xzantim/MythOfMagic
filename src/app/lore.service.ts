@@ -49,9 +49,15 @@ export class LoreService {
   private readonly read = signal<string[]>([]);
 
   readonly total = TEXT_COUNT;
-  /** The texts that turned up outside the ruins. The totals never go down, so neither does this. */
+  /** The texts that turned up outside the ruins. Nothing it goes by goes down, so neither does this. */
   readonly strays = computed(
-    () => ALL_STRAYS.filter(({ goal }) => this.totals()[goal.total] >= goal.amount),
+    () =>
+      ALL_STRAYS.filter(
+        ({ id, goal, ruin }) =>
+          this.totals()[goal.total] >= goal.amount &&
+          // Whoever has read one before it had to wait for its maker keeps it.
+          (!ruin || (this.dug()[ruin] ?? 0) > 0 || !this.isNew({ id })),
+      ),
     // The totals change ten times a second, but this only counts as a change when a text is added.
     { equal: (before, after) => before.length === after.length },
   );
@@ -101,15 +107,16 @@ export class LoreService {
   }
 
   /**
-   * Looks for a text in a dig. Once a ruin has no more, the crew goes back over what came out of the
-   * older ones, so nobody has to return to a ruin that they have finished with.
+   * Looks for a text in a dig. A new ruin always has one. After that the crew first goes back over what
+   * came out of the older ones, so that each maker's story ends before too many others have begun, and
+   * nobody has to return to a ruin that they have finished with.
    */
   dig(ruin: RuinId, ruins: Ruin[]): LostTitle | null {
-    const places = [ruin, ...ruins.map(({ id }) => id)];
+    const isFirstHere = !this.dug()[ruin];
+    const places = isFirstHere ? [ruin] : [...ruins.map(({ id }) => id), ruin];
     const place = places.find((id) => this.missing(id) > 0);
     if (!place) return null;
     const have = this.dug()[place] ?? 0;
-    const isFirstHere = place === ruin && have === 0;
     if (!isFirstHere && Math.random() >= 1 / DIGS_PER_TEXT) return null;
     this.dug.update((dug) => ({ ...dug, [place]: have + 1 }));
     return this.from(place).at(-1)!;

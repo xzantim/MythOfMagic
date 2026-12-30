@@ -14,7 +14,7 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
       'Day 4. Second circle. I waited until evening. So did my shadow.',
       'Day 9. Second circle. It has worked! My shadow got up and walked off to look at the bees.',
     ],
-    note: 'So you weren’t the first to try. You look at the burned table again. She sat here with the same book, and she drew the same circles as you.',
+    note: 'So you weren’t the first to try. Somewhere under all this earth there’s a kitchen table, and whoever wrote this sat at it with the same book as yours.',
   },
   house2: {
     lines: [

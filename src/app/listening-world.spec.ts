@@ -121,12 +121,13 @@ describe('The Temple in the rest of the world', () => {
     expect(TEMPLE_PAGES).toHaveLength(ROOM_ENDS.length);
     const story = TestBed.inject(StoryService);
     story.load(3);
-    const pages = () => {
-      const { chapters } = TestBed.createComponent(Story).componentInstance as unknown as {
-        chapters: () => { name: string; title: string; templePage?: number }[];
+    const inOrder = () => {
+      const page = TestBed.createComponent(Story).componentInstance as unknown as {
+        pages: () => { name: string; title: string; templePage?: number }[];
       };
-      return chapters();
+      return page.pages();
     };
+    const pages = () => [...inOrder()].reverse();
     const ofTemple = () => pages().filter(({ templePage }) => templePage !== undefined);
     build(20);
     expect(ofTemple()).toEqual([]);

@@ -471,7 +471,11 @@ describe('The animated tools', () => {
       expect(interludes.has('hook')).toBe(false);
       TestBed.inject(TotalsService).count('animated');
       play(1);
-      expect(interludes.afterChapter(28).map(({ id }) => id)).toEqual(['watch', 'hook']);
+      expect(interludes.afterChapter(28).map(({ id }) => id)).toEqual([
+        'watch',
+        'telling.7', // which this player is past, so it came without a word
+        'hook',
+      ]);
     });
   });
 });

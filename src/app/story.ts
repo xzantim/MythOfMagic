@@ -1,4 +1,14 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  afterNextRender,
+  Injector,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ChapterArt } from './chapter-art';
 import { ChapterPainting } from './chapter-painting';
 import { CHAPTERS, PROLOGUE } from './story.data';
@@ -35,6 +45,8 @@ interface Page {
   /** Its picture and its illustration are under this name. */
   name: string;
   title: string;
+  /** The number of the chapter, if it is one. */
+  chapter?: number;
   /** Its words, if they are here from the start. The others load late, so that the game starts sooner. */
   text?: string[];
   interlude?: InterludeId;
@@ -51,8 +63,8 @@ const PROLOGUE_NAME = 'The book in the crate';
 const WAKING_CHAPTER = 'The Waking';
 
 /**
- * The Story tab, where the game opens. It has the great ritual and the newest chapter at the top,
- * the older chapters folded away below, and areas for everything else about the myth.
+ * The Story tab, where the game opens. It has the great ritual and the page to read now at the top,
+ * the older pages folded away below, and areas for everything else about the myth.
  */
 @Component({
   imports: [
@@ -240,25 +252,25 @@ const WAKING_CHAPTER = 'The Waking';
             <app-waking-summary />
           }
         </div>
-        @let newest = chapters()[0];
-        <article class="page framed" data-tour="chapter">
+        @let page = front();
+        <article #article class="page framed" data-tour="chapter">
           <div class="painting">
             @defer (on immediate) {
-              <app-chapter-painting [of]="newest.name" />
+              <app-chapter-painting [of]="page.name" />
             }
           </div>
-          <h2>{{ newest.title }}</h2>
-          @if (newest.text) {
-            @for (paragraph of newest.text; track $index) {
+          <h2>{{ page.title }}</h2>
+          @if (page.text) {
+            @for (paragraph of page.text; track $index) {
               <p>{{ paragraph }}</p>
             }
           } @else {
             @defer (on immediate) {
               <app-page-text
-                [of]="newest.name"
-                [interlude]="newest.interlude"
-                [seat]="newest.seat"
-                [templePage]="newest.templePage"
+                [of]="page.name"
+                [interlude]="page.interlude"
+                [seat]="page.seat"
+                [templePage]="page.templePage"
               />
             } @placeholder {
               <div class="words"></div>
@@ -266,11 +278,14 @@ const WAKING_CHAPTER = 'The Waking';
               <p class="hint">This part didn’t load. Reload the page and try again.</p>
             }
           }
+          @if (next()) {
+            <button type="button" class="special" (click)="turnPage()">Turn the page</button>
+          }
         </article>
         <div>
-          @if (chapters().length > 1) {
+          @if (earlier().length > 0) {
             <h2>Earlier</h2>
-            @for (chapter of chapters().slice(1); track chapter.name) {
+            @for (chapter of earlier(); track chapter.name) {
               <details #details (toggle)="onToggle(chapter.name, details.open)">
                 <summary>
                   <span class="art">
@@ -371,18 +386,19 @@ export class Story {
   ]);
 
   /**
-   * What the player can read, newest first. The last one is how the book came to them. A god writes a
+   * What the player can read, oldest first. The first one is how the book came to them. A god writes a
    * page for the next book, and so does the Temple once its rooms are standing. Those come first, until
    * the player has performed the Waking again. From then on they are in their own place, between that
    * chapter and what comes after it.
    */
-  protected readonly chapters = computed<Page[]>(() => {
+  private readonly pages = computed<Page[]>(() => {
     const pages: Page[] = [
       { name: PROLOGUE_NAME, title: PROLOGUE_NAME, text: PROLOGUE },
       ...CHAPTERS.slice(0, this.story.finished()).flatMap(({ title, goal }, index) => [
         {
           name: title,
           title: `Chapter ${index + 1}: ${title}`,
+          chapter: index + 1,
           hasNote: goal.total === 'drawn' && this.divinity.has(SEAT_IDS[goal.amount - 1]),
         },
         ...this.interludesAfter(index + 1),
@@ -409,8 +425,60 @@ export class Story {
     ]).flat();
     const waking = pages.findIndex(({ name }) => name === WAKING_CHAPTER);
     pages.splice(this.waking.woken() && waking > 0 ? waking + 1 : pages.length, 0, ...later);
-    return pages.reverse();
+    return pages;
   });
+
+  /** The name of the page that lies open. */
+  private readonly lying = signal<string | null>(null);
+  /**
+   * The page at the top. Several can come at once, and nobody should have to look for them, so this is
+   * the oldest that the player hasn't read, or else the newest. It stays until they turn it: only the
+   * page about the crate makes way by itself, because every player has just read that one.
+   */
+  protected readonly front = computed<Page>(() => {
+    const pages = this.pages();
+    const lying = pages.find(({ name }) => name === this.lying() && name !== PROLOGUE_NAME);
+    return lying ?? this.firstNew() ?? pages.at(-1)!;
+  });
+  private readonly firstNew = computed(() => this.pages().find((page) => this.isNew(page)));
+  /** What the player gets when they turn the page, if there is anything after it. */
+  protected readonly next = computed<Page | undefined>(() => {
+    const pages = this.pages();
+    const front = this.front();
+    return (
+      pages.find((page) => page !== front && this.isNew(page)) ?? pages[pages.indexOf(front) + 1]
+    );
+  });
+  /** The pages before the one at the top, newest first. */
+  protected readonly earlier = computed(() =>
+    this.pages().slice(0, this.pages().indexOf(this.front())).reverse(),
+  );
+
+  private isNew({ chapter, interlude, seat }: Page): boolean {
+    if (chapter) return chapter > this.story.read();
+    if (interlude) return this.interludes.isNew(interlude);
+    return !!seat && this.divinity.joined().indexOf(seat) >= this.divinity.pagesRead();
+  }
+
+  private markRead({ chapter, interlude, seat }: Page): void {
+    if (chapter) this.story.markRead(chapter);
+    if (interlude) this.interludes.markRead(interlude);
+    if (seat) {
+      const place = this.divinity.joined().indexOf(seat) + 1;
+      this.divinity.pagesRead.update((read) => Math.max(read, place));
+    }
+  }
+
+  private readonly article = viewChild<ElementRef<HTMLElement>>('article');
+  private readonly injector = inject(Injector);
+
+  protected turnPage(): void {
+    this.lying.set(this.next()?.name ?? null);
+    // The button is at the foot of the page, and the next one begins at the top.
+    afterNextRender(() => this.article()?.nativeElement.scrollIntoView?.({ block: 'start' }), {
+      injector: this.injector,
+    });
+  }
 
   /** The scenes that came after a chapter. */
   private interludesAfter(chapter: number): Page[] {
@@ -433,12 +501,18 @@ export class Story {
 
   constructor() {
     // An effect runs again whenever a signal that it reads changes. While the chapters are open, the
-    // player sees a new chapter as soon as it is finished, so it counts as read.
+    // page at the top counts as read. The others wait until the player turns to them.
     effect(() => {
       // An area can go away, such as Studies when the player starts the whole game again.
       const isThere = this.areas().some(({ id }) => id === this.view.storyArea());
       if (!isThere) this.view.storyArea.set('chapters');
-      if (this.view.storyArea() === 'chapters') this.story.markRead();
+      if (this.view.storyArea() !== 'chapters') {
+        this.lying.set(null);
+        return;
+      }
+      const front = this.front();
+      this.lying.set(front.name);
+      this.markRead(front);
     });
   }
 }

@@ -16,7 +16,7 @@ export interface InterludeData {
 /** Keeps the scenes between the chapters that the player has had so far. A rewrite keeps them too. */
 @Injectable({ providedIn: 'root' })
 export class InterludeService {
-  /** In the order in which they came. */
+  /** In the order in which they came. The ones that the player hasn't seen yet are at the end. */
   private readonly shown = signal<Shown[]>([]);
   /** How many of them the player has seen on the Story tab. */
   private readonly read = signal(0);
@@ -24,6 +24,11 @@ export class InterludeService {
 
   has(id: InterludeId): boolean {
     return this.shown().some((each) => each.id === id);
+  }
+
+  /** Whether the player has had this scene, but hasn't seen it on the Story tab yet. */
+  isNew(id: InterludeId): boolean {
+    return this.shown().findIndex((each) => each.id === id) >= this.read();
   }
 
   /** Whether the player had one scene before another. That never changes once they've read the second. */
@@ -56,19 +61,23 @@ export class InterludeService {
     const isLate = ({ before }: Interlude) => chapters >= before;
     const late = due
       .filter(isLate)
-      .map(({ id, after, place }) => ({ id, chapter: place ?? after }));
+      .map(({ id, after, place, upTo }) => ({ id, chapter: place ?? upTo ?? after }));
     const news = due.filter((each) => !isLate(each));
     this.shown.update((shown) => [
-      ...shown,
+      // Whoever has a scene left to read still has to find it, so the quiet ones go in before it.
+      ...shown.slice(0, this.read()),
       ...late,
-      ...news.map(({ id }) => ({ id, chapter: chapters })),
+      ...shown.slice(this.read()),
+      ...news.map(({ id, upTo }) => ({ id, chapter: Math.min(chapters, upTo ?? chapters) })),
     ]);
     this.read.update((read) => read + late.length);
     return news;
   }
 
-  markRead(): void {
-    this.read.set(this.shown().length);
+  /** The player has this scene open in front of them. They read them in order. */
+  markRead(id: InterludeId): void {
+    const place = this.shown().findIndex((each) => each.id === id) + 1;
+    this.read.update((read) => Math.max(read, place));
   }
 
   save(): InterludeData {

@@ -550,7 +550,7 @@ const ARCHAEOLOGY: Guide = {
           id: 'archaeology.ruin',
           title: 'A house under the grass',
           text: () => [
-            'The mound behind your kiln turns out to be a buried house. Whoever lived there tried to perform the Waking too, long before you.',
+            'The mound behind your kiln turns out to be a buried house. Nobody in the valley can tell you who lived there.',
             'Digging here is a small game of its own. You’ll get tips along the way, just when you need them.',
           ],
           target: () => 'ruin',

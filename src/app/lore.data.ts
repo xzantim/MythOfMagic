@@ -25,6 +25,8 @@ export interface RuinTexts {
 export interface StrayText extends LostTitle {
   /** It turns up once the player has made or done this many, counted over their whole life. */
   goal: { total: TotalId; amount: number };
+  /** The ruin of whoever left it. It waits until the player has found their first text there. */
+  ruin?: RuinId;
 }
 
 /** The first dig in a ruin always finds a text. After that, one dig in this many does. */
@@ -210,48 +212,57 @@ export const RUIN_TEXTS: RuinTexts[] = [
 
 /**
  * Each of the eight left a word. They come out from under the player's own chisel as the runes add
- * up. The numbers are lower than what the Waking asks for, so everyone finds them all.
+ * up. The numbers are lower than what the Waking asks for, so everyone finds them all. Each waits until
+ * the player has heard of its maker, or the note beside it would mean nothing to them.
  */
 export const RUNE_TEXTS: StrayText[] = [
   {
     id: 'glow',
     title: 'Glow, in the beekeeper’s hand',
     goal: { total: 'carved', amount: 10 },
+    ruin: 'house',
   },
   {
     id: 'reap',
     title: 'Reap, in forty hands',
     goal: { total: 'carved', amount: 75 },
+    ruin: 'mill',
   },
   {
     id: 'temper',
     title: 'Temper, in the potter’s hand',
     goal: { total: 'carved', amount: 300 },
+    ruin: 'kilns',
   },
   {
     id: 'wright',
     title: 'Wright, in the weaver’s hand',
     goal: { total: 'carved', amount: 1_000 },
+    ruin: 'hall',
   },
   {
     id: 'ken',
     title: 'Ken, in the stargazer’s hand',
     goal: { total: 'carved', amount: 2_500 },
+    ruin: 'observatory',
   },
   {
     id: 'wend',
     title: 'Wend, in the surveyor’s hand',
     goal: { total: 'carved', amount: 5_000 },
+    ruin: 'milestone',
   },
   {
     id: 'stead',
     title: 'Stead, in the shepherd’s hand',
     goal: { total: 'carved', amount: 9_000 },
+    ruin: 'barrow',
   },
   {
     id: 'steep',
     title: 'Steep, in a hand you nearly know',
     goal: { total: 'carved', amount: 13_000 },
+    ruin: 'archive',
   },
 ];
 

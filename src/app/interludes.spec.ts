@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { CelebrationService } from './celebration.service';
 import { DreamService } from './dream.service';
 import { INTERLUDE_TEXTS } from './interlude-texts.data';
 import { InterludeService } from './interlude.service';
@@ -12,7 +13,8 @@ import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
 import { MORNING } from './test-time';
 import { TotalsService } from './totals.service';
-import { CIRCLES } from './waking.data';
+import { CIRCLES, GIFTS } from './waking.data';
+import { WakingService } from './waking.service';
 
 describe('The scenes between the chapters', () => {
   let game: GameService;
@@ -56,7 +58,7 @@ describe('The scenes between the chapters', () => {
     expect(interludes.notice(4, INTERLUDES[0].level).map(({ id }) => id)).toEqual(['bees']);
     expect(interludes.notice(4, INTERLUDES[0].level)).toEqual([]);
     expect(interludes.hasNew()).toBe(true);
-    interludes.markRead();
+    interludes.markRead('bees');
     expect(interludes.hasNew()).toBe(false);
   });
 
@@ -82,17 +84,82 @@ describe('The scenes between the chapters', () => {
     const fixture = TestBed.createComponent(Story);
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
+    const turnTo = async (title: string) => {
+      while (page.querySelector('article h2')!.textContent !== title) {
+        page.querySelector<HTMLButtonElement>('article button')!.click();
+        await fixture.whenStable();
+      }
+    };
+    // Everything is new, so it begins with the oldest and keeps quiet about the others.
+    expect(page.querySelector('article h2')!.textContent).toBe('Chapter 1: The first word');
+    expect(page.textContent).not.toContain('A swept floor');
+    await turnTo('Chapter 5: A swept floor');
     const titles = [...page.querySelectorAll('summary')].map((each) => each.textContent!.trim());
-    expect(page.querySelector('article h2')!.textContent).toBe('Chapter 5: A swept floor');
     expect(titles.slice(0, 2)).toEqual(['The neighbour’s bees', 'Chapter 4: Lights on the hill']);
+    expect(page.querySelector('article button')).toBeNull();
     expect(interludes.hasNew()).toBe(false);
 
     interludes.notice(6, INTERLUDES[2].level);
     TestBed.inject(StoryService).load(6);
+    await fixture.whenStable();
+    // Nobody takes a page away from the player while they read it.
+    expect(page.querySelector('article h2')!.textContent).toBe('Chapter 5: A swept floor');
+    expect(interludes.hasNew()).toBe(true);
+    await turnTo('Four small candles');
     // The words load late, and the chapter's own words are there until then.
     const article = page.querySelector('article')!;
     await vi.waitUntil(() => article.textContent.includes('Each of them shows a candle'), 10_000);
     expect(article.querySelector('h2')!.textContent).toBe('Four small candles');
+  });
+
+  it('should not lose an unread scene when an older one turns up quietly', () => {
+    interludes.notice(6, INTERLUDES[2].level); // the bees and the broom come quietly
+    expect(interludes.isNew('candles')).toBe(true);
+    interludes.notice(9, 0, ['tools']);
+    expect(ids().at(-1)).toBe('candles');
+    expect(interludes.isNew('candles')).toBe(true);
+    expect(interludes.isNew('tools')).toBe(false);
+  });
+
+  it('should open a telling with the page that belongs to it', () => {
+    const tellings = INTERLUDES.map(({ id }) => id).filter((id) => id.startsWith('telling.'));
+    expect(tellings).toHaveLength(6);
+    expect(interludes.notice(14, 0, tellings)).toEqual([]);
+    expect(interludes.notice(15, 0, tellings).map(({ id }) => id)).toEqual(['telling.3']);
+    // The next one waits for the next seal, and one that was missed comes quietly.
+    expect(interludes.notice(17, 0, tellings)).toEqual([]);
+    expect(interludes.notice(21, 0, tellings).map(({ id }) => id)).toEqual(['telling.5']);
+    expect(interludes.has('telling.4')).toBe(true);
+    expect(interludes.isNew('telling.4')).toBe(false);
+  });
+
+  it('should have a scene for each gift, before the night before the Waking', () => {
+    const waking = TestBed.inject(WakingService);
+    const story = TestBed.inject(StoryService);
+    story.load(33);
+    vi.advanceTimersByTime(1_000);
+    const gifts = GIFTS.map(({ id }) => id).reverse(); // any order will do
+    for (const id of gifts) {
+      waking.given.update((given) => [...given, id]);
+      vi.advanceTimersByTime(1_000);
+      expect(ids().at(-1)).toBe(`gift.${id}`);
+    }
+    expect(story.finished()).toBe(35);
+    expect(interludes.afterChapter(35)).toEqual([]);
+    expect(interludes.afterChapter(34).at(-1)!.id).toBe('gift.cloth');
+  });
+
+  it('should tell of every chapter when several are finished at once', () => {
+    vi.advanceTimersByTime(1_000);
+    TestBed.inject(TotalsService).count('gathered', 20);
+    TestBed.inject(TotalsService).count('processed', 30);
+    TestBed.inject(TotalsService).count('dug', 5);
+    vi.advanceTimersByTime(1_000);
+    for (const chapter of [1, 2, 3]) {
+      expect(game.log().join(' ')).toContain(`Chapter ${chapter} is written`);
+    }
+    const shown = TestBed.inject(CelebrationService).shown();
+    expect(shown.map(({ title }) => title)).toContain('Chapters 1 to 3 are written');
   });
 
   it('should find Moonwell Pass between the seventh circle and the eighth', () => {
@@ -125,7 +192,7 @@ describe('The scenes between the chapters', () => {
 
   it('should save them, and survive a bad save', () => {
     interludes.notice(4, INTERLUDES[1].level);
-    interludes.markRead();
+    interludes.markRead('broom');
     const saved = JSON.parse(JSON.stringify(interludes.save()));
     start();
     interludes.load(saved);

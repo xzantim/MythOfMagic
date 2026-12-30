@@ -85,10 +85,8 @@ export class StoryService {
     () => this.finished() > this.read() || this.interludes.hasNew() || this.divinity.hasNewPage(),
   );
 
-  /** The player has the story open in front of them. */
-  markRead(): void {
-    this.read.set(this.finished());
-    this.interludes.markRead();
-    this.divinity.pagesRead.set(this.divinity.joined().length);
+  /** The player has this chapter open in front of them. They read them in order. */
+  markRead(chapter: number): void {
+    this.read.update((read) => Math.max(read, chapter));
   }
 }

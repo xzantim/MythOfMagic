@@ -15,7 +15,7 @@ import { PrestigeService } from './prestige.service';
   styles: `
     :host {
       display: block;
-      max-width: 76rem;
+      max-width: var(--game-width);
       margin-bottom: 1.5rem;
     }
     ul {

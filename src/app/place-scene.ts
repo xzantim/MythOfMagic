@@ -107,7 +107,9 @@ const fir = (x: number, y: number, size: number): string =>
     .join('') + `M${x - 0.4} ${y - size}h.8l.6 ${size}h-2z`;
 
 /** Groups of firs on the hills to the left and right, which only a wide screen shows. */
-const WOODS = [-640, -470, -330, -205, -90, 20, 330, 470, 560, 690, 800, 930]
+const WOODS = [
+  -860, -750, -640, -470, -330, -205, -90, 20, 330, 470, 560, 690, 800, 930, 1060, 1190,
+]
   .flatMap((start, group) =>
     Array.from({ length: 5 + (group % 4) }, (_, index) =>
       fir(start + index * 9, 58, 14 + ((index * 7 + group * 5) % 13)),
@@ -116,8 +118,8 @@ const WOODS = [-640, -470, -330, -205, -90, 20, 330, 470, 560, 690, 800, 930]
   .join('');
 
 /** Blades of grass on the nearest hill, each a little different from the last. */
-const GRASS = Array.from({ length: 300 }, (_, index) => {
-  const x = -690 + index * 6 + ((index * 7) % 5);
+const GRASS = Array.from({ length: 366 }, (_, index) => {
+  const x = -900 + index * 6 + ((index * 7) % 5);
   const high = 4.5 + ((index * 5) % 4);
   const lean = ((index * 3) % 7) - 3;
   return `M${x} 58q${lean / 4}-${high / 2} ${lean}-${high} 0 ${high / 2} ${1 - lean} ${high}z`;
@@ -147,8 +149,8 @@ export const placeColour = (tab: Tab): string => PLACES[tab].colour;
       position: absolute;
       bottom: 0;
       left: 50%;
-      width: 400px;
-      height: 64px;
+      width: 25rem;
+      height: 4rem;
       translate: -50% 0;
       overflow: visible;
       stroke-linecap: round;
@@ -231,7 +233,7 @@ export const placeColour = (tab: Tab): string => PLACES[tab].colour;
       animation: flicker 2.4s ease-in-out infinite alternate;
     }
     /* The new place comes up from behind the hill. */
-    g {
+    .arriving {
       animation: rise 0.45s ease-out;
     }
     @keyframes rise {
@@ -246,7 +248,7 @@ export const placeColour = (tab: Tab): string => PLACES[tab].colour;
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      g,
+      .arriving,
       .light {
         animation: none;
       }
@@ -284,19 +286,24 @@ export const placeColour = (tab: Tab): string => PLACES[tab].colour;
         class="cloud"
         d="M-840 14q90-9 190-3t150 0q-70 8-170 5t-170-2zM-420 24q80-8 170-3t160-1q-90 9-170 6t-160-2zM30 12q70-8 150-3t140 1q-60 7-140 4t-150-2zM120 21q60-5 110-2t90 1q-50 5-100 3t-100-2zM470 18q100-9 190-3t160 0q-80 8-180 5t-170-2zM900 26q80-7 160-3t140 0q-70 7-150 5t-150-2z"
       />
-      <path
-        class="furthest"
-        d="M-900 66V34l60-14 50 12 80-22 70 24 60-10 90 16 70-22 60 14 80-20 70 26 60-12 50 10 60-22 60 16 70-24 60 22 90-14 60 18 80-24 70 20 60-14 90 20 70-18 80 14v30z"
-      />
-      <path
-        class="far"
-        d="M-700 66V46q90-30 190 0t210-8 160 2 150-6 130 6 140-14 150 12 170-6 190 4 200-8 200 6v26z"
-      />
-      <path class="woods" [attr.d]="woods" />
-      <path class="mist" d="M-900 34h2200v32h-2200z" />
+      <!-- The hills go from -900 to 1300. On a wider screen their mirror image goes on from there. -->
+      <g id="place-hills">
+        <path
+          class="furthest"
+          d="M-900 66V34l60-14 50 12 80-22 70 24 60-10 90 16 70-22 60 14 80-20 70 26 60-12 50 10 60-22 60 16 70-24 60 22 90-14 60 18 80-24 70 20 60-14 90 20 70-18 80 14v30z"
+        />
+        <path
+          class="far"
+          d="M-900 66V50q110-16 200-4q90-30 190 0t210-8 160 2 150-6 130 6 140-14 150 12 170-6 190 4 200-8 200 6q60 8 110 4v28z"
+        />
+        <path class="woods" [attr.d]="woods" />
+        <path class="mist" d="M-900 34h2200v32h-2200z" />
+      </g>
+      <use href="#place-hills" transform="matrix(-1 0 0 1 -1800 0)" />
+      <use href="#place-hills" transform="matrix(-1 0 0 1 2600 0)" />
       <!-- A list with one place in it: a new tab makes a new group, which starts the animation. -->
       @for (each of [place()]; track each) {
-        <g>
+        <g class="arriving">
           <ellipse class="pool" cx="214" cy="57" rx="62" ry="13" />
           <path class="edge" transform="translate(-0.7 -0.6)" [attr.d]="each.shape" />
           <path class="near" [attr.d]="each.shape" />
@@ -304,11 +311,15 @@ export const placeColour = (tab: Tab): string => PLACES[tab].colour;
           <path class="light" [attr.d]="each.light" />
         </g>
       }
-      <path
-        class="near"
-        d="M-900 70V57c120-6 240-6 360-2s220 4 340 0 240-1 400-1 240 3 360 1 240-5 360-1 240 3 380-1v17z"
-      />
-      <path class="near" [attr.d]="grass" />
+      <g id="place-ground">
+        <path
+          class="near"
+          d="M-900 70V57c120-6 240-6 360-2s220 4 340 0 240-1 400-1 240 3 360 1 240-5 360-1 240 3 380-1v17z"
+        />
+        <path class="near" [attr.d]="grass" />
+      </g>
+      <use href="#place-ground" transform="matrix(-1 0 0 1 -1800 0)" />
+      <use href="#place-ground" transform="matrix(-1 0 0 1 2600 0)" />
     </svg>
   `,
   host: { '[style.--place]': 'place().colour' },

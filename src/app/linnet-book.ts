@@ -24,7 +24,7 @@ import { ViewState } from './view-state';
       overflow: hidden;
     }
     section {
-      max-width: 76rem;
+      max-width: var(--game-width);
       margin-bottom: 1.75rem;
     }
     section h2 {

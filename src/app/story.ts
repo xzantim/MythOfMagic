@@ -86,7 +86,7 @@ const WAKING_CHAPTER = 'The Waking';
       margin: 0 0 0.75rem;
     }
     details {
-      max-width: 38rem;
+      max-width: var(--page-width);
       border-top: 1px solid var(--line);
     }
     details p {

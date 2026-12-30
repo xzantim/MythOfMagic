@@ -13,7 +13,7 @@ import { SECRETS } from './secrets.data';
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
       gap: 0.5rem 0.75rem;
       align-items: start;
-      max-width: 76rem;
+      max-width: var(--game-width);
     }
     details {
       border: 1px solid var(--line);

@@ -50,7 +50,7 @@ export type TaskArea = 'gather' | 'process' | 'refine' | 'brew' | 'carve';
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
         gap: 0 0.75rem;
         align-items: center;
-        max-width: 76rem;
+        max-width: var(--game-width);
       }
       :host > * {
         grid-column: 1 / -1;

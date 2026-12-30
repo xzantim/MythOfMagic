@@ -34,7 +34,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   gap: 0.75rem;
   align-items: start;
-  max-width: 76rem;
+  max-width: var(--game-width);
   margin-bottom: 1.5rem;
 }
 

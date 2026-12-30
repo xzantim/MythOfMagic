@@ -17,7 +17,7 @@ import { WakingService } from './waking.service';
       display: block;
     }
     .picture {
-      max-width: 76rem;
+      max-width: var(--game-width);
       min-height: 6.25rem;
       margin-bottom: 0.75rem;
       box-sizing: border-box;

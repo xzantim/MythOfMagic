@@ -56,7 +56,7 @@ interface Result {
     .ground {
       display: grid;
       gap: 1rem 2rem;
-      max-width: 72rem;
+      max-width: calc(var(--game-width) - 4rem);
       margin-bottom: 1.5rem;
     }
     .chart {

@@ -85,8 +85,13 @@ const BOTTLES: { family: FamilyId; name: string; text: string; picture: PictureI
   styles: `
     :host {
       display: block;
-      max-width: 76rem;
+      max-width: var(--game-width);
       margin-bottom: 1.5rem;
+    }
+    @media (min-width: 1921px) {
+      .halves .panel {
+        max-width: var(--page-width);
+      }
     }
     .panel {
       max-width: 34.5rem;

@@ -58,7 +58,12 @@
   /* How high the tabs at the bottom of a phone are: two rows. */
   --tabs-height: 5.75rem;
 
-  --radius: 12px;
+  /* How wide the cards and lists of a screen get. */
+  --game-width: 76rem;
+  /* The same for a story, where longer lines are harder to read, and for one of two halves. */
+  --page-width: 38rem;
+
+  --radius: 0.75rem;
   /* A light edge at the top and a shadow below, which makes something stand up from the page. */
   --lift: inset 0 1px 0 #ffffff17, 0 1px 2px #00000059, 0 4px 10px #0000003d;
   /* The opposite, for something that lies in the page. */
@@ -66,11 +71,22 @@
   /* A thin gold line with a small diamond in each hollow corner, like the edge of a page in an old
      book. The browser stretches the sides to fit: see .framed. */
   --frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' fill='none' stroke='%23f4bd58'%3E%3Cpath stroke-opacity='.45' d='M15 1.5h30a13.5 13.5 0 0 0 13.5 13.5v30a13.5 13.5 0 0 0-13.5 13.5h-30a13.5 13.5 0 0 0-13.5-13.5v-30a13.5 13.5 0 0 0 13.5-13.5z'/%3E%3Cpath stroke='none' fill='%23f4bd58' fill-opacity='.8' d='M5.5 2.5l3 3-3 3-3-3zM54.5 2.5l3 3-3 3-3-3zM5.5 51.5l3 3-3 3-3-3zM54.5 51.5l3 3-3 3-3-3z'/%3E%3C/svg%3E");
-  --arrow-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23f4bd58' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+  --arrow-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23f4bd58' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
   --arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23f4bd58' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 2l4 4-4 4'/%3E%3C/svg%3E");
   --diamond: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath fill='%23f4bd58' d='M4.5 0L9 4.5 4.5 9 0 4.5z'/%3E%3C/svg%3E");
   /* Tells the browser to draw its own parts, such as the select list, in dark colours. */
   color-scheme: dark;
+  /* On a big screen everything grows along: 16px up to 1920 by 1080, 20px at 2560 by 1440. It needs
+     both the width and the height, so a very wide but low screen keeps more of the game in view. */
+  font-size: clamp(100%, 25% + min(0.625vw, 1.25vh), 150%);
+}
+
+/* More room for the game on a screen wider than 1920. */
+@media (min-width: 1921px) {
+  :root {
+    --game-width: 95rem;
+    --page-width: 41rem;
+  }
 }
 
 /* The whole game takes on a little of the light of the place that the player is in. */
@@ -211,7 +227,7 @@ progress::-moz-progress-bar {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
   gap: 0.75rem;
-  max-width: 76rem;
+  max-width: var(--game-width);
   margin-bottom: 1.5rem;
 }
 
@@ -222,7 +238,7 @@ progress::-moz-progress-bar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 2rem;
     align-items: start;
-    max-width: 76rem;
+    max-width: min(var(--game-width), 2 * var(--page-width) + 2rem);
   }
 }
 
@@ -468,7 +484,7 @@ progress::-moz-progress-bar {
 /* A story lies on a page of its own, and starts with a large letter. */
 .page {
   box-sizing: border-box;
-  max-width: 38rem;
+  max-width: var(--page-width);
   padding: 1.75rem 1.5rem 0.875rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);

@@ -31,7 +31,7 @@ import { Trip, WayfaringService } from './wayfaring.service';
   styles: `
     :host {
       display: block;
-      max-width: 76rem;
+      max-width: var(--game-width);
       margin-bottom: 1.5rem;
     }
     /* The bar under it is line enough. */

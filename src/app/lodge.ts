@@ -181,7 +181,7 @@ const KEPT: Row[] = [
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
         grid-template-rows: auto auto 1fr auto auto;
         gap: 0 1.5rem;
-        max-width: 76rem;
+        max-width: var(--game-width);
       }
       .ready h2 {
         grid-column: 1 / -1;
@@ -280,7 +280,7 @@ const KEPT: Row[] = [
       width: 100%;
     }
     .standing {
-      max-width: 76rem;
+      max-width: var(--game-width);
       margin-bottom: 1.5rem;
     }
     .seating {

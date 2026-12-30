@@ -58,14 +58,14 @@ const STARTS_AGAIN: Row[] = [
 /** The god of the Bones only keeps them when the player rewrites. */
 const BUILDINGS_TOO: Row = {
   picture: 'buildings',
-  text: 'Buildings and stores, also the ones that you keep when you rewrite',
+  text: 'Buildings and stores, including the ones you keep when you rewrite',
 };
 const GIFTS_TOO: Row = {
   picture: SEAL_GIFT_DRAWINGS.callingCards,
   text: 'The gifts you’ve chosen at the seals',
 };
 const KEPT: Row[] = [
-  { picture: DIVINITY, text: 'Every god in the lodge, and everything that they change' },
+  { picture: DIVINITY, text: 'Every god in the lodge, and everything they change' },
   { picture: pastBook(0), text: 'The story, lost texts and secrets' },
   { picture: 'xp', text: 'Every collection, deed and title' },
   { picture: 'steadiness', text: 'Mastery, wisdom and your Crafting level' },

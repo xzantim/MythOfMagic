@@ -24,13 +24,13 @@ export const YOUNG_NOTES: Record<FamiliarId, string> = {
   badger:
     'It has started to dig a hole before it’s completely out of the shell. Your badger helps it.',
   beetle:
-    'Its light is no bigger than a grain of rice. Your beetle walks slowly in front of it, so that it can see where the floor ends.',
+    'Its light is no bigger than a grain of rice. Your beetle walks slowly in front of it, so it can see where the floor ends.',
 };
 
 /** What the player reads when a familiar in a rare colour climbs out. */
 export const RARE_NOTES: Record<FamiliarId, string> = {
   hedgehog:
-    'A hedgehog with silver spines. Everything that it brushes against has a little silver dust on it afterwards.',
+    'A hedgehog with silver spines. Everything it brushes against has a little silver dust on it afterwards.',
   squirrel: 'It’s as white as fresh snow, and its nose is always cold.',
   bat: 'Its wings are as red as the sky after sunset. It flies out every evening while there’s still some light.',
   salamander: 'The coals burn blue wherever it has slept, and they’re twice as hot as usual.',

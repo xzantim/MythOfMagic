@@ -9,8 +9,8 @@ import type { FindText, PageText, PlaceText, SceneText, StageText } from './list
 
 export const COURT_TEXTS: StageText[] = [
   {
-    ask: 'This was a court. The floor’s still here. It’s only upside down and in the wrong order.',
-    done: 'You turn the stones over, one by one. Each of them has a number on its underside. You notice it at the ninety-first.',
+    ask: 'This was a court. The floor’s still here. It’s just upside down and in the wrong order.',
+    done: 'You turn the stones over, one by one. Each of them has a number on its underside. You only notice that when you get to the ninety-first.',
   },
   {
     ask: 'The dial never had any numbers. People argued about them, so we left them out.',
@@ -18,20 +18,20 @@ export const COURT_TEXTS: StageText[] = [
   },
   {
     ask: 'There are two of us here, and three shadows on the wall. Listen for a moment before you say anything.',
-    done: '“That was Hob Tansley,” says El. “He thatched roofs, and he wrote things down for us. He isn’t here. The wall’s only used to him.”',
+    done: '“That was Hob Tansley,” says El. “He thatched roofs, and he wrote things down for us. He isn’t here. But the wall got used to him.”',
     found:
       'You hear somebody cutting straw, and whistling the same four notes. When you look up, the third shadow has a ladder on its shoulder. It touches its hat and walks round the corner.',
   },
   {
-    ask: 'Hob had a ladder, and a hook to hang it on. All I’ve got is the hole where the hook was.',
-    done: 'The ladder is back in its place. You’ve wanted to lean on it for a while, and now you can.',
+    ask: 'Hob had a ladder, and a hook to hang it on. All I’ve got left is the hole where the hook was.',
+    done: 'The hook is back in its place, and the ladder is hanging on it.',
   },
   {
     ask: 'The north side gets the worst of the weather. Hob always did it twice.',
     done: 'The north wall has a roof of straw now, as thick as your arm is long. Down in the valley, somebody asks who your thatcher is.',
   },
   {
-    ask: 'Hob measured noon here every day for eleven years. He thought that he was bad at it.',
+    ask: 'Hob measured noon here every day for eleven years. He thought he was bad at it.',
     done: 'You try it yourself, and you’re a finger’s width out. “The dial must be crooked,” you say. “That’s what he said,” says El.',
     found:
       'There are four thousand notes like this one, one for each noon. The shadow is a finger’s width out in all of them. He’s apologised for it every time.',
@@ -45,22 +45,22 @@ export const COURT_TEXTS: StageText[] = [
     done: 'The bees move into their new hives, and leave you a piece of honeycomb on the step. “They were Nan Aldery’s,” says El. “They’ve never stung anybody who said good morning.”',
   },
   {
-    ask: 'Now the other half of the court. You didn’t think that was all of it?',
+    ask: 'Now the other half of the court. You didn’t think that was all of it, did you?',
     done: 'You’ve paved more ground than your whole village stands on. The children come up to play on it, and nobody tells them to go home.',
   },
   {
     ask: 'Hob was sent a book once, and he was supposed to pass it on. See if he wrote down how that went.',
-    done: '“He put it in the thatch over her bed,” says El. “Then he spent the rest of his life hoping that it wouldn’t fall out.”',
+    done: '“He put it in the thatch over her bed,” says El. “Then he spent the rest of his life hoping it wouldn’t fall out.”',
     found:
-      'The rest of the note is about honey. He seems to have said no to it a great many times, and to have been sorry every time.',
+      'The rest of the note is about honey. She seems to have offered him some every time he came. He always said no, and he was always sorry afterwards.',
   },
   {
-    ask: 'Four corners, four lamps. The wisps will want to help. Let them think that they are.',
-    done: 'With all four lamps lit, the dial has four shadows at night. They don’t agree about the time.',
+    ask: 'Four corners, four lamps. The wisps will want to help. Let them think they are.',
+    done: 'With all four lamps lit, the dial has four shadows at night, and each one tells a different time.',
   },
   {
     ask: 'Somewhere to sit, please. Hob ate his lunch standing up for eleven years. It bothered me.',
-    done: 'You eat your lunch there. It’s the first thing in the whole Temple that isn’t for anything.',
+    done: 'You eat your lunch there. It’s the first thing in the whole Temple that’s only there to be comfortable.',
   },
   {
     ask: 'Put your ear to the hand of the dial. Then go and dig for a bit. I need to think.',
@@ -77,15 +77,15 @@ export const COURT_TEXTS: StageText[] = [
 export const ALMANAC_TEXTS: StageText[] = [
   {
     ask: 'We used to have four hundred almanacs. You’ve got thirty-one. Build for four hundred.',
-    done: 'The shelves go up so far that you can’t see the top. You put your thirty-one almanacs on the lowest one. They look like the first guests at a party.',
+    done: 'The shelves go up so far that you can’t see the top. You put your thirty-one almanacs on the lowest one. They look like the first guests to arrive at a party.',
   },
   {
-    ask: 'There’s a chest of loose pages under the floor. It’s been wet since before your village had a name.',
+    ask: 'There’s a chest of loose pages under the floor. It’s been damp down there since before your village had a name.',
     done: 'You hang the pages on lines, right across the room. For three days you have to walk about bent over, while El goes along the wall and reads them all upside down.',
   },
   {
-    ask: 'Read me one of the tide tables. Any of them. Not that one.',
-    done: 'You try to put the almanacs in order, from the oldest to the newest. You can’t. Every one of them starts counting from something that you’ve never heard of.',
+    ask: 'Read me one of the tide tables. Any of them. No, not that one.',
+    done: 'You try to put the almanacs in order, from the oldest to the newest. You can’t. Every one of them starts counting from something you’ve never heard of.',
     found:
       'This one has two moons. The next one has no moon at all, and a column for wolves. “People make mistakes when they’re printing,” says El. You look for the printer’s name. There isn’t one in any of them.',
   },
@@ -104,7 +104,7 @@ export const ALMANAC_TEXTS: StageText[] = [
       'Under every meeting she’s noted how many lamps were burning in the valley, and the last thing that anybody said. The numbers get smaller. So do the words.',
   },
   {
-    ask: 'There are mice in the calendars. They’ve already eaten most of a March.',
+    ask: 'There are mice in the calendars. They’ve already eaten most of March.',
     done: 'The next morning a cat comes up the hill. It walks past eleven mice and lies down on its cushion. The mice leave anyway.',
   },
   {
@@ -116,11 +116,11 @@ export const ALMANAC_TEXTS: StageText[] = [
       'You hear pages being turned, and a pen. A woman says a word out loud, slowly, to hear how it’s spelt. “Heavy,” she says.',
   },
   {
-    ask: 'Ada read all this by one candle, in glasses like the bottom of a bottle. Let’s do it properly.',
+    ask: 'Ada read all this by one candle, in glasses as thick as the bottom of a bottle. Let’s do it properly.',
     done: 'There are sixty lamps with green shades. When they’re all burning, you can see El’s hands on the wall. She looks at them too, first one side and then the other.',
   },
   {
-    ask: 'Somebody tore that page in half, so that nobody would have to know all of it. The other half’s in the archive.',
+    ask: 'Somebody tore that page in half, so nobody would have to know all of it. The other half’s in the archive.',
     done: 'You hold the halves together, and the tear closes. “It was nearer again tonight,” says the page. “We’ve stopped writing down how near. It upsets the young ones.”',
   },
   {
@@ -136,11 +136,11 @@ export const ALMANAC_TEXTS: StageText[] = [
 export const KITCHEN_TEXTS: StageText[] = [
   {
     ask: 'When the chimney draws, people come. You’ll see.',
-    done: 'The smoke goes straight up. An hour later there are five people from the village at the gate. They wanted to know if something was on fire. They stay for tea.',
+    done: 'The smoke goes straight up. An hour later there are five people from the village at the gate, asking if something is on fire. They stay for tea.',
   },
   {
-    ask: 'Rosa Oake built that oven. She could bake for three hundred. The door’s at the kilns. She lent it to somebody.',
-    done: 'The oven is as big as a cottage. Its door shuts with a deep and very satisfied sound.',
+    ask: 'Rosa Oake built that oven. She could bake for three hundred. Its door is down at the kilns, because she lent it to somebody.',
+    done: 'The oven is as big as a cottage. Its door shuts with a deep, satisfying thud.',
   },
   {
     ask: 'There are ninety hooks. Yes, I know. We liked hooks.',
@@ -148,7 +148,7 @@ export const KITCHEN_TEXTS: StageText[] = [
   },
   {
     ask: 'That’s a good place for a stove. Somebody could sit there.',
-    done: 'You’re halfway. Neither of you mentions it.',
+    done: 'You’re halfway through, although neither of you mentions it.',
   },
   {
     ask: 'Rosa had a jar of everything. She had one jar of nothing as well, in case anybody asked.',
@@ -156,25 +156,25 @@ export const KITCHEN_TEXTS: StageText[] = [
   },
   {
     ask: 'It’ll be cold tonight. Listen at the window. Don’t wipe it.',
-    done: 'You light the lamps, and the glass clears. “It was like that on Rosa’s last evening,” says El. “She wrote it down. She thought that she’d left the kettle on.”',
+    done: 'You light the lamps, and the glass clears. “It was like that on Rosa’s last evening,” says El. “She wrote it down. She thought she’d left the kettle on.”',
     found:
       'There’s no wind. Something breathes out, very slowly, and it goes on for longer than anybody has breath. When you take your ear off the glass, there’s frost on it. It’s on the inside.',
   },
   {
     ask: 'Hang them upside down. They don’t mind.',
-    done: 'El stops beside one of the bunches. “Ginger,” she says. “It didn’t grow here, the first few times.” You ask what she means by times. She asks if that’s the kettle.',
+    done: 'El stops beside one of the bunches. “Ginger,” she says. “It didn’t grow here, the first few times.” You ask what she means by “the first few times”. She asks if that’s the kettle.',
   },
   {
     ask: 'Bake thirty loaves. Don’t ask me who they’re for.',
-    done: 'You put thirty loaves out to cool. In the morning there are four left, and a row of thank-you notes. One of them seems to be from a sheep.',
+    done: 'You put thirty loaves out to cool. In the morning there are four left, and a row of thank-you notes. One of them has a hoofprint for a signature.',
   },
   {
     ask: 'There are twelve cups. Rosa always said that thirteen was unlucky. Then she went back for it.',
-    done: 'Now there are thirteen, and one of them has four paw prints in the glaze. It rings when you touch it. For a moment you feel as heavy as a hill, and it’s quite comfortable.',
+    done: 'Now there are thirteen, and one of them has four paw prints in the glaze. It rings when you touch it. For a moment you feel as heavy as a hill, and you don’t mind at all.',
   },
   {
-    ask: 'A stove that goes out is only furniture. Give it something to live on.',
-    done: 'It’s still warm in the morning, and on the morning after that. It’s getting difficult to make you go home.',
+    ask: 'A stove that’s gone out is only furniture. Give it something to burn.',
+    done: 'It’s still warm in the morning, and on the morning after that. You find it harder and harder to go home.',
   },
   {
     ask: 'Whatever’s left goes into the pot. Then you can lay the table.',
@@ -184,11 +184,11 @@ export const KITCHEN_TEXTS: StageText[] = [
 
 export const LOFT_TEXTS: StageText[] = [
   {
-    ask: 'Now we’re going up. It’s only a roof. Think of it as a very large hat.',
+    ask: 'Now we’re going up. It’s only a roof. Think of it as a very big hat.',
     done: 'Every beam is a whole tree. You can sit on the highest one and see into four valleys, if you don’t look straight down.',
   },
   {
-    ask: 'Nail them on twice. The wind up here takes anything that isn’t sure of itself.',
+    ask: 'Nail them on twice. The wind up here takes anything that’s loose.',
     done: 'It’s the best roof in the nine valleys. “We had a better one,” says El. You ask who “we” is, and she talks about gutters until it’s dark.',
   },
   {
@@ -197,16 +197,16 @@ export const LOFT_TEXTS: StageText[] = [
   },
   {
     ask: 'About those gutters. If you get the slope right, they sing.',
-    done: 'There are two miles of gutter up here, and all of it’s in tune. When it rains, people in the valley open their windows.',
+    done: 'There are two miles of gutter up here, and every bit of it is in tune. When it rains, people in the valley open their windows to listen.',
     found:
       'The rain runs along the gutter and makes one long note. There’s another one under it, so deep that you hear it with your feet. El stops talking. Then the deep one stops as well.',
   },
   {
-    ask: 'Gwenna knitted six pairs, and she never posted them. The address is still on the bag.',
-    done: 'The socks have gone to the weavers’ hall. They’re six hundred years late, but they’re by the loom now, under the blanket, all six pairs. “Good,” says El, and then she says it again.',
+    ask: 'Gwenna knitted six pairs of socks, and she never posted them. The address is still on the bag.',
+    done: 'The socks have gone to the weavers’ hall. They’re six hundred years late, but all six pairs are by the loom now, under the blanket. “Good,” says El, and then she says it again.',
   },
   {
-    ask: 'There were letters too. She told me that she’d burned them. Look in the hall.',
+    ask: 'There were letters too. She told me she’d burned them. Look in the hall.',
     done: '“Would it have helped if she’d posted them?” you ask. El looks at her hands. “I told her not to,” she says.',
     found:
       'There are seven letters. All of them ask what the rain is doing, and not one of them says why.',
@@ -215,15 +215,15 @@ export const LOFT_TEXTS: StageText[] = [
     ask: 'There’s rain coming from the north. Come up and listen to it.',
     done: 'You stay up there until it’s over. “It must be a very big hat,” you say. El doesn’t laugh, but you can see her thinking about it.',
     found:
-      'It’s raining all round you, and you follow the sound of it with your ear. High up in the north there’s a place without any. The rain runs off on both sides of it, as it does from the brim of a hat. It’s probably the wind.',
+      'It’s raining all round you, and you follow the sound with your ear. High up in the north there’s a place where no rain falls. It runs off on both sides, like water off the brim of a hat. It’s probably the wind.',
   },
   {
-    ask: 'It’s only a question. We just never got to the end of it.',
-    done: 'El writes the result in the minutes. “The question stays open,” it says. “So does the window.”',
+    ask: 'It’s only a question. We just never managed to answer it.',
+    done: 'El writes the result in the minutes: “The question stays open. So does the window.”',
   },
   {
-    ask: 'The north wall. I’ve never asked anybody to do this before.',
-    done: 'The window is as high as a church, and it looks out at the place without stars. You stand in front of it together for a long time. Nothing happens. “No,” says El. “It wouldn’t, at first.”',
+    ask: 'Now the north wall. I’ve never asked anybody to do this before.',
+    done: 'The window is as high as the bell tower, and it looks out at the place without stars. You stand in front of it together for a long time. Nothing happens. “No,” says El. “It wouldn’t, at first.”',
   },
   {
     ask: 'The last of the slates, and then curtains. No. What am I saying? No curtains.',
@@ -299,7 +299,7 @@ export const ROOM_FINDS: Record<string, FindText> = {
     name: 'Hob’s hook',
     signs: [
       'You’ve found two nails and a very old sandwich. He’s been here.',
-      'There’s a mark on the beam where something was hanging for years.',
+      'There’s a mark on the beam where something hung for years.',
     ],
     found:
       'It was holding up one end of Nan Aldery’s washing line. He’d lent it to her, and never asked for it back.',
@@ -308,7 +308,7 @@ export const ROOM_FINDS: Record<string, FindText> = {
     name: 'what Hob left in the thatch',
     signs: [
       'You’ve found some straw that’s newer than the rest. He’s mended this bit four times.',
-      'There’s a gap in the thatch, just as big as a book.',
+      'There’s a gap in the thatch, exactly the size of a book.',
     ],
     found:
       'It was pushed in so deep that only a thatcher could have put it there. His tool box was next to it.',
@@ -317,9 +317,10 @@ export const ROOM_FINDS: Record<string, FindText> = {
     name: 'the other minutes',
     signs: [
       'You’ve found the polite ones. They’re very polite.',
-      'You’ve found an empty ink bottle that doesn’t want to stay empty.',
+      'You’ve found an ink bottle that fills itself up again whenever you empty it.',
     ],
-    found: 'They were behind the clock, where everybody looked and nobody looked behind.',
+    found:
+      'They were behind the clock. Everybody looked at it every day, and nobody ever looked behind it.',
   },
   halfPage: {
     name: 'the other half of the page',
@@ -328,13 +329,13 @@ export const ROOM_FINDS: Record<string, FindText> = {
       'You’ve found a scrap with one straight line on it, and another lying down.',
     ],
     found:
-      'It’s the only thing here that still has writing on it. Nobody can read half a page, so nobody thought of taking the words away.',
+      'It’s the only thing here that still has writing on it. Nobody can read half a page, so nobody bothered to take the words away.',
   },
   ovenDoor: {
     name: 'the door of the oven',
     signs: [
       'You’ve found a hinge as long as your arm.',
-      'You’ve found the most beautiful rubbish heap that you’ve ever seen. The door isn’t in it.',
+      'You’ve found the most beautiful rubbish heap you’ve ever seen. The door isn’t in it.',
     ],
     found:
       'Corin Vell had closed up the second kiln with it. There’s a flour bill stuck to the back, with writing on it.',
@@ -346,12 +347,12 @@ export const ROOM_FINDS: Record<string, FindText> = {
       'You’ve found one paw print in the clay, and then another. They’re going towards the last kiln.',
     ],
     found:
-      'It was on the step of the last kiln, in a flour bag. “This is the best one,” says the label. Rosa did go back to say so. They’d already fallen asleep.',
+      'It was on the step of the last kiln, in a flour bag. “This is the best one,” says the label. Rosa did go back to tell the potter so, but they’d already fallen asleep.',
   },
   letters: {
     name: 'Gwenna’s letters',
     signs: [
-      'You’ve found a ball of wool that has rolled a long way.',
+      'You’ve found a ball of wool that rolled a long way.',
       'You’ve found some wet footprints by the door. It hasn’t rained here for six hundred years.',
     ],
     found:
@@ -371,13 +372,13 @@ export const ROOM_PLACES: Record<string, PlaceText> = {
       },
       {
         id: 'dial',
-        name: 'Beside the dial, so that it works at night',
+        name: 'Beside the dial, so it works at night',
         text: 'At night it’s always the same time now. “About half past supper,” says El. “I like that.”',
       },
       {
         id: 'well',
         name: 'On the edge of the well',
-        text: 'There’s a second lamp far down in the water. El looks at it for a while, as if she knew it.',
+        text: 'There’s a second lamp far down in the water. El looks at it for a while, as if she recognised it.',
       },
     ],
   },
@@ -393,12 +394,12 @@ export const ROOM_PLACES: Record<string, PlaceText> = {
       {
         id: 'dial',
         name: 'Next to the dial',
-        text: '“You can watch the time go by,” says El. “I always found that it goes better if somebody’s watching.”',
+        text: '“You can watch the time go by,” says El. “I’ve always thought it goes better if somebody’s watching.”',
       },
       {
         id: 'bees',
         name: 'Beside the hives',
-        text: 'The bees fly round you as if you were a hill. They’ve decided that you live here.',
+        text: 'The bees fly round you as if you were part of the hill. They’ve decided you live here.',
       },
     ],
   },
@@ -430,17 +431,17 @@ export const ROOM_PLACES: Record<string, PlaceText> = {
       {
         id: 'stove',
         name: 'By the stove, where the light is good',
-        text: 'It’s warm there. You don’t know if she can feel it. You put it there anyway.',
+        text: 'It’s warm there. You don’t know if she can feel it, but you put it there anyway.',
       },
       {
         id: 'window',
         name: 'By the window',
-        text: 'She can see who’s coming up the hill from there. It turns out that she always wanted to.',
+        text: 'She can see who’s coming up the hill from there. It turns out she always wanted to.',
       },
       {
         id: 'yours',
         name: 'Beside yours',
-        text: 'There’s just enough room for two shadows on that piece of wall, if they’re friends.',
+        text: 'There’s just enough room for two shadows on that piece of wall, if they get on.',
       },
     ],
   },
@@ -451,7 +452,7 @@ export const ROOM_PLACES: Record<string, PlaceText> = {
       {
         id: 'el',
         name: 'El',
-        text: '“I can’t pick it up,” she says. Then she sees that you’ve put it where its shadow is next to her hand. She can pick that up.',
+        text: '“I can’t pick it up,” she says. Then she sees you’ve put it where its shadow is next to her hand. She can pick that up.',
       },
       {
         id: 'you',
@@ -461,7 +462,7 @@ export const ROOM_PLACES: Record<string, PlaceText> = {
       {
         id: 'guest',
         name: 'Whoever comes next',
-        text: '“It’s always for whoever comes next,” says El. “That’s why there has to be one too many.”',
+        text: '“It’s always for whoever comes next,” says El. “That’s why there’s always one more than we need.”',
       },
     ],
   },
@@ -472,7 +473,7 @@ export const ROOM_PLACES: Record<string, PlaceText> = {
       {
         id: 'dates',
         name: 'By date, as Gwenna did',
-        text: 'You can walk along the shelf now, and it’s more than three years. The end of it’s hard to look at.',
+        text: 'You can walk along the shelf now and see more than three years go by. The end of it is hard to look at.',
       },
       {
         id: 'loud',
@@ -493,12 +494,12 @@ export const ROOM_PLACES: Record<string, PlaceText> = {
       {
         id: 'shutters',
         name: '“Shutters. Cover every window.”',
-        text: 'El reads it and nods. “I voted for that too,” she says. “I thought that if we were dark enough, it would go away.” You look at the north wall for a long time. Then you take the paper back, and ask her how large the window ought to be.',
+        text: 'El reads it and nods. “I voted for that too,” she says. “I thought if we kept it dark enough in here, it would go away.” You look at the north wall for a long time. Then you take the paper back, and ask her how large the window ought to be.',
       },
       {
         id: 'lamps',
         name: '“No shutters. One great window.”',
-        text: 'El reads it twice. “That’s what the young ones wanted,” she says. “I told them that it was dangerous. I didn’t tell them how I knew.”',
+        text: 'El reads it twice. “That’s what the young ones wanted,” she says. “I told them it was dangerous. I didn’t tell them how I knew.”',
       },
     ],
   },
@@ -533,8 +534,8 @@ export const ROOM_SCENES: SceneText[] = [
     after: 30,
     isPaper: true,
     text: () => [
-      'I found it in the crate that the Society sent me, and I was to pass it on. I didn’t like to hand it to anybody. So I put it in the thatch over the beekeeper’s bed, where it might never turn up.',
-      'She found it in the spring. I’ve mended that roof four times since then, and it didn’t need mending. She always asks if I’d like some honey. I always say that I’m in a hurry.',
+      'I found it in the crate the Society sent me, and I was supposed to pass it on. I didn’t want to do that to anybody. So I put it in the thatch over the beekeeper’s bed, where it might never turn up.',
+      'She found it in the spring. I’ve mended that roof four times since then, and it didn’t need mending. She always asks if I’d like some honey. I always say I’m in a hurry.',
     ],
     note: 'The mark from the almanacs is under it, and “We don’t knock.” Somebody has tried to sand that off.',
     close: 'Close the lid',
@@ -544,9 +545,9 @@ export const ROOM_SCENES: SceneText[] = [
     title: 'A finger’s width',
     after: 34,
     text: ({ choices }) => [
-      `It’s noon, and there isn’t a cloud. ${seatLine[choices['seat']] ?? 'You’re sitting in the sun, and El is on the wall.'} The shadow of the hand is a finger’s width from where it ought to be. You’ve built the dial yourself, and you know that it isn’t crooked.`,
+      `It’s noon, and there isn’t a cloud. ${seatLine[choices['seat']] ?? 'You’re sitting in the sun, and El is on the wall.'} The shadow of the hand is a finger’s width from where it ought to be. You built the dial yourself, and you know it isn’t crooked.`,
       'So you get out your string, and measure the shadow of the gate. Then you measure the shadow of the well, and the shadow of a sheep, which takes a while. They’re all wrong by a finger’s width, and all in the same direction.',
-      '“What could pull at a shadow?” you ask. El is one, so she ought to know. She takes a small step to the south. “It’ll be the ground,” she says. “It’s an old hill.” “You said that there isn’t a hill,” you say. She says that somebody ought to see to the bees.',
+      '“What could pull at a shadow?” you ask. El is one, so she ought to know. She takes a small step to the south. “It’ll be the ground,” she says. “It’s an old hill.” “You said there isn’t a hill,” you say. She says somebody ought to see to the bees.',
     ],
     close: 'See to the bees',
   },
@@ -557,7 +558,7 @@ export const ROOM_SCENES: SceneText[] = [
     isPaper: true,
     text: () => [
       'The chairman asked who would be willing to do it. Nobody spoke for a long time.',
-      'The clerk had written “I will” in the margin, and then thought that it wasn’t the clerk’s place to speak. The clerk has thought about this every day since.',
+      'The clerk had written “I will” in the margin, and then thought that it wasn’t the clerk’s place to speak. The clerk has thought about it every day since.',
       'Present: eleven. It should say twelve. I never count myself.',
     ],
     note: 'You’ve read the polite minutes of the same evening. “It was agreed to discuss it again next week,” they say.',
@@ -568,8 +569,8 @@ export const ROOM_SCENES: SceneText[] = [
     title: 'This year',
     after: 46,
     text: () => [
-      'You lay the thirty-one almanacs on the long table, with the index of last evenings beside them, and you look for what they have in common. There was no fire on any of those evenings, and no flood. But all of them end with the same word. “Heavy,” it says.',
-      '“So they were tired,” you say. “Yes,” says El. Then she does something that she’s never done before. She reaches out and turns a page. Most of the almanacs stop, she shows you. They stop in the middle of a month, with the lines already ruled for the next one. “These aren’t misprints,” you say. “No,” says El. “Each of them is about somewhere.”',
+      'You lay the thirty-one almanacs on the long table, with the index of last evenings beside them, and you look for something they have in common. There was no fire on any of those evenings, and no flood. But all of them end with the same word. “Heavy,” it says.',
+      '“So they were tired,” you say. “Yes,” says El. Then she does something she’s never done before. She reaches out and turns a page. Most of the almanacs stop, she shows you. They stop in the middle of a month, with the lines already ruled for the next one. “These aren’t misprints,” you say. “No,” says El. “Each of them comes from a different world.”',
       'One of them hasn’t stopped. It has one moon, and the year on the cover is this one. There’s a row of tiny lamps down the side of every page. You count them on the first page, and then you count them on the last. “There are fewer,” you say. El closes the book. Her hand is quite steady. The shadow of the book isn’t.',
     ],
     close: 'Light another lamp',
@@ -580,8 +581,8 @@ export const ROOM_SCENES: SceneText[] = [
     after: 48,
     isPaper: true,
     text: () => [
-      'Told C. Vell about the lamps today, as if I’d only come to sell bread. That’s as close to the rule as I dare to go.',
-      'There’s a cup on the rubbish heap with a cat’s feet in the glaze. I took it home. It’s the best thing that they’ve ever made. I ought to go back and say so. Tomorrow, when the bread’s out.',
+      'Told C. Vell about the lamps today, as if I’d only come to sell bread. That’s as close to breaking the rule as I dare to go.',
+      'There’s a cup on the rubbish heap with a cat’s feet in the glaze. I took it home. It’s the best thing the potter has ever made. I ought to go back and say so. Tomorrow, when the bread’s out.',
     ],
     note: 'It’s dated, and you know the date. It’s the last one in Corin Vell’s firing log.',
     close: 'Put it up beside the oven',
@@ -591,7 +592,7 @@ export const ROOM_SCENES: SceneText[] = [
     title: 'The second chair',
     after: 50,
     text: ({ choices }) => [
-      `${chairLine[choices['chair']] ?? 'You put a second chair in the kitchen.'} It takes you a while to get the angle right. Then the shadow of the chair is there, and El is standing next to it.`,
+      `${chairLine[choices['chair']] ?? 'You put a second chair in the kitchen.'} It takes you a while to get the angle of the light right. Then the shadow of the chair falls on the wall, and El is standing next to it.`,
       '“Nobody has ever done that,” she says. She sits down very carefully. Neither of you says anything until the kettle boils. You pour out two cups. In the morning both of them are empty, and only one of them has been washed.',
     ],
     close: 'Wash the other one',
@@ -601,9 +602,9 @@ export const ROOM_SCENES: SceneText[] = [
     title: 'A cold night',
     after: 57,
     text: ({ choices }) => [
-      `There are thirteen cups on the table. ${cupLine[choices['cup']] ?? 'One of them has paw prints in the glaze.'} It’s warm by the stove, and the cat is asleep on somebody’s hat. Then El says, “Look,” and all the windows on the north side are white.`,
-      'The frost is on the inside. It grows until it covers the glass, and then it shrinks to the size of a plate, and then it grows again. You’ve seen that before, in winter, when a child stands at a window with their nose against it. “Somebody’s looking in,” you say. You meant it as a joke.',
-      '“It’s a cold night,” says El. But she asks you to put a cup of tea on the sill, close to the glass. In the morning it’s still full. But all the colour has gone out of the tea, and it’s as clear as water.',
+      `There are thirteen cups on the table. ${cupLine[choices['cup']] ?? 'One of them has paw prints in the glaze.'} It’s warm by the stove, and the cat is asleep on a hat. Then El says, “Look,” and all the windows on the north side are white.`,
+      'The frost is on the inside. It spreads until it covers the glass, shrinks to the size of a plate, and then spreads again. You’ve seen that before, in winter, when a child stands at a window with their nose against it. “Somebody’s looking in,” you say. You meant it as a joke.',
+      '“It’s a cold night,” says El. But she asks you to put a cup of tea on the sill, close to the glass. In the morning the cup is still full, but all the colour has gone out of the tea. It’s as clear as water.',
     ],
     close: 'Leave the cup where it is',
   },
@@ -617,7 +618,7 @@ export const ROOM_SCENES: SceneText[] = [
       'Dear Wyn, please come home. I can’t say why. Please just come.',
       'Dear Wyn, I’ve knitted you six pairs now. I’ll post them all together when I’m allowed to.',
     ],
-    note: 'None of them has a stamp. The last one only says “Dear Wyn”, and the rest of the page is a little wrinkled, as if it had been wet.',
+    note: 'None of them has a stamp. The last one only says “Dear Wyn”, and the rest of the page is a little wrinkled, as if she’d been crying.',
     close: 'Tie them up again',
   },
   {
@@ -625,8 +626,8 @@ export const ROOM_SCENES: SceneText[] = [
     title: 'Bread for three',
     after: 64,
     text: () => [
-      'Arden comes up to see the Temple. They get as far as the top of the stairs, and then they stop. “I know you,” they say to the wall. “On the last evening in my valley there was a shadow in the square, and nobody in front of it. It watched us all go to sleep.”',
-      '“Yes,” says El. “I was there. I was in all of them.” Arden waits for the rest of it. “I counted you,” says El. “It was all I knew how to do.” Arden puts down the basket that they’ve brought, and goes home without a word. There’s bread in it. There’s enough for three.',
+      'Arden comes up to see the Temple. At the top of the stairs, they stop. “I know you,” they say to the wall. “On the last evening in my valley there was a shadow in the square, and nobody in front of it. It watched us all go to sleep.”',
+      '“Yes,” says El. “I was there. I was in every valley.” Arden waits for the rest of it. “I counted you,” says El. “It was all I knew how to do.” Arden puts down the basket they’ve brought, and goes home without a word. There’s bread in it, enough for three.',
     ],
     close: 'Put some aside for them',
   },
@@ -635,7 +636,7 @@ export const ROOM_SCENES: SceneText[] = [
     title: 'The last vote',
     after: 64,
     text: () => [
-      '“You’d better hear the rest of it,” says El. “We knew that something was leaning on us. We called it the weather, or the weight. In the end there were two sides. The Shutters wanted to cover every window, so that there’d be no light for it to find. The Lamps wanted one great window, and a light in it that everybody would look after. They thought that it could be held off.”',
+      '“You’d better hear the rest of it,” says El. “We knew that something was leaning on us. We called it the weather, or the weight. In the end there were two sides. The Shutters wanted to cover every window, so there’d be no light for it to find. The Lamps wanted one great window, and a light in it that everybody would look after. They thought we could hold it off.”',
       'The Shutters pulled the Temple down. They weren’t bad people, she says. They had children in the valleys. But first there was a vote, and the box is still up on its beam. She has you tip it out. There are nineteen papers for the Shutters, and nineteen for the Lamps.',
       '“There was one more member,” says El. “They were late.” She pushes a pencil across the table, as hard as a shadow can. It moves about an inch.',
     ],
@@ -648,7 +649,7 @@ export const ROOM_SCENES: SceneText[] = [
     text: ({ choices }) => [
       'It rains on the first evening, and you watch it from the great window. The drops fall out of the dark, and then, a long way up, they turn aside. You follow the edge of the dry place along the glass with your finger, to see how large it is. You run out of window.',
       `“How big is it?” you ask. For once, El doesn’t ask what you mean. “I don’t know,” she says. “I’ve never seen the other side of it.” ${voteLine[choices['vote']] ?? ''}`,
-      'She has turned her head to look at the rain, and you can see her face now, from the side. She looks tired, and younger than you thought. “Downstairs next,” she says. “There’s something under the floor. I’ve been putting it off.”',
+      'She has turned her head to look at the rain, and you can see her face now, from the side. She looks tired, and younger than you thought. “We’ll go downstairs next,” she says. “There’s something under the floor. I’ve been putting it off.”',
     ],
     close: 'Look for the cellar door',
   },
@@ -675,7 +676,7 @@ export const LANDMARKS: [number, string][] = [
   ],
   [92, 'There’s a light in the highest window, where somebody is sitting up.'],
   [84, 'Four roads lead up to it, and there’s a lamp at every milestone.'],
-  [67, 'Behind it there’s a roof with a window as high as a church.'],
+  [67, 'Behind it there’s a roof with a window as high as a barn.'],
   [57, 'There’s smoke coming from the chimney, and it smells of bread.'],
   [46, 'There’s a tower behind it, with a green light in every window.'],
   [34, 'Behind it there’s a court as big as a village, and somebody’s bees.'],

@@ -72,7 +72,7 @@ export const MOMENTS: Moment[] = [
       {
         name: 'Watch what it eats',
         reward: 'xp',
-        text: 'Hares know which plants are good. You make a note of the ones that it picks.',
+        text: 'Hares know which plants are good. You make a note of the ones it picks.',
       },
       {
         name: 'Shoo it off',
@@ -268,7 +268,7 @@ export const MOMENTS: Moment[] = [
     id: 'crooked',
     skill: 'processing',
     title: 'A crooked bench',
-    text: 'Everything that you’ve made in the last hour leans a little to the left.',
+    text: 'Everything you’ve made in the last hour leans a little to the left.',
     choices: [
       {
         name: 'Find out why',
@@ -359,7 +359,7 @@ export const MOMENTS: Moment[] = [
     id: 'letter',
     skill: 'runecrafting',
     title: 'A new rune',
-    text: 'Your hand has just carved a rune that you’ve never seen before.',
+    text: 'Your hand has just carved a rune you’ve never seen before.',
     choices: [
       {
         name: 'Find out what it means',

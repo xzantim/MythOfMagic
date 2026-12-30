@@ -90,7 +90,7 @@ export const MARKS: Mark[] = [
   {
     id: 'corner',
     name: 'Folded corner',
-    text: 'A page with one corner folded down, so that you don’t lose your place.',
+    text: 'A page with one corner folded down, so you don’t lose your place.',
     gives: 'Each rewrite gives you 1 more folio, or a footnote if you need no more folios',
   },
   {
@@ -134,12 +134,12 @@ export const MARKS: Mark[] = [
 
 /** What the player notices about it after each step, starting with the burnt stick. */
 export const STEP_NOTES = [
-  'This is the stick that you burned on the stove to draw your first circle. When you started the Myth again, everything else that you’d made was gone. The stick was still lying next to the stove. You don’t know why it stayed.',
+  'This is the stick you burned on the stove to draw your first circle. When you started the Myth again, everything else you’d made was gone. The stick was still lying next to the stove. You don’t know why it stayed.',
   'You’ve cut the stick to length and made something useful out of it. One end is still black. You tried to scrape that off, but it’s black all the way through.',
   'You left it in the workshop all winter without a fire. When you picked it up, the handle was warm.',
   'Every plank in the workshop tells you its real name when you ask. You’ve asked the stick as well, and it doesn’t answer.',
   'You’ve looked through the older tellings in your book. None of the eight makers before you had anything that stayed with them.',
   'It has spent a week outside in the rain. The metal hasn’t got a single spot of rust on it, and the wood is as straight as before.',
   'You dropped it down the well, and it sank. The next morning it was lying beside the stove again, and it was dry.',
-  'This is the best thing that you’ve ever made. But whenever you hold it, you feel that it isn’t finished yet.',
+  'This is the best thing you’ve ever made. But whenever you hold it, you feel it isn’t finished yet.',
 ];

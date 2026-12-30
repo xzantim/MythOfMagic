@@ -102,7 +102,7 @@ import { WakingService } from './waking.service';
             <span>{{ readiness.strengthPercent() }}%</span>
           </p>
           <p class="fact">
-            <span>Everything that you keep permanently</span>
+            <span>Everything you keep permanently</span>
             <span>{{ readiness.lastingPercent() }}%</span>
           </p>
           <p class="hint">{{ outlook() }}</p>

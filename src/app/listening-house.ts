@@ -448,7 +448,7 @@ export class ListeningHouse {
               ...base,
               kind: 'clear' as const,
               text: 'Clear away the rubble',
-              note: base.isDone ? '' : 'It goes on beside everything else that you do.',
+              note: base.isDone ? '' : 'It carries on alongside everything else you do.',
             };
           case 'find': {
             const ruin = RUINS.find(({ id }) => id === job.ruin)!;
@@ -456,7 +456,7 @@ export class ListeningHouse {
             const isKnown = this.archaeology.ruins().includes(ruin);
             const where = isKnown
               ? `${goal.done > 0 ? `${signs[goal.done - 1]} ` : ''}Dig in ${inText(ruin.name)} until it turns up. It never takes more than three digs.`
-              : 'It’s in a ruin that you haven’t found yet. Leads will take you there, or El can go.';
+              : 'It’s in a ruin you haven’t found yet. Leads will take you there, or El can go.';
             return {
               ...base,
               // How many digs it takes is a surprise.

@@ -84,10 +84,10 @@ export const signOf = (id: SeatId): Sign => SIGNS.find((sign) => sign.id === id)
 /** What the player notices about the keepsake once it's awake, with so many signs on it. */
 export function awakeNote(signs: number): string {
   if (signs === 0) {
-    return 'On the night of the Waking, it woke up together with you. It’s divine now, just as you are. It began as a stick that you burned on the stove, and you made all the rest yourself.';
+    return 'On the night of the Waking, it woke up together with you. It’s divine now, just as you are. It began as a stick you burned on the stove, and you made all the rest yourself.';
   }
   if (signs < SEAT_IDS.length) {
-    return 'It goes into the crate with the book each time, so that you find them both on the first day. Every god who sits in the lodge was you once, and has held it. That’s why they each put a sign on it.';
+    return 'It goes into the crate with the book each time, so you find them both on the first day. Every god who sits in the lodge was you once, and has held it. That’s why they each put a sign on it.';
   }
   return 'All nine gods have their sign on it, and there’s no room for another. Nine of you have worked on it, each in their own book. Even so, one end is still black, just as it was on the first day.';
 }

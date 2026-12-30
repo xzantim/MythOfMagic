@@ -4471,7 +4471,7 @@ export class GameService {
     if (this.attributes.isOpen() || this.story.finished() < MAP_CHAPTER) return;
     this.attributes.isOpen.set(true);
     this.addLog(
-      'There’s an old map among the things that you dug up. It shows a staircase under the hill, and it’s much too long. See The Stair on the Explore tab. You can train for it on the Character tab.',
+      'There’s an old map among the things you dug up. It shows a staircase under the hill, and it’s much too long. See The Stair on the Explore tab. You can train for it on the Character tab.',
     );
     this.celebrate('map', 'A map to the Long Stair', 'See The Stair on the Explore tab.', true);
   }

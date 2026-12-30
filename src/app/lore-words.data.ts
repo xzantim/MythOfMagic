@@ -20,7 +20,7 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
     lines: [
       'Dear Joss,',
       'You asked me at the gate if I was well, and I said yes. That wasn’t true. I’ve found a book with a ritual in it, and I’ve drawn four of the circles. I can warm a whole room by sitting in it now. The bees won’t come near me any more. I’m frightened most of the time.',
-      'I know that you’d have come in and helped me if I’d told you. I’ll explain everything when it’s finished.',
+      'I know you’d have come in and helped me if I’d told you. I’ll explain everything when it’s finished.',
       'Nan Aldery',
     ],
     note: 'You find it at the back of a shelf, folded in four. She never gave it to him.',
@@ -44,7 +44,7 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
   mill2: {
     lines: [
       'The first circle was drawn again, because the Fennimores had breathed in too early. All forty households managed to breathe out together at the ninth attempt.',
-      'Two sacks of grain a week are still going missing. The miller says that it’s mice. He was asked how big these mice were, and he didn’t want to say.',
+      'Two sacks of grain a week are still going missing. The miller says it’s mice. He was asked how big these mice were, and he didn’t want to say.',
       'The river has dropped by another four inches. A committee was formed to look into it.',
     ],
   },
@@ -52,7 +52,7 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
     lines: [
       'The fifth circle is finished. The meeting voted on what to say to the rain, and it stopped.',
       'For the sixth circle, one person has to lie down in the middle and take the weight of the whole hill. The meeting asked if forty people could do it for a short time each. It was tried, and it doesn’t work.',
-      'It was noted that the weathercock has pointed north since Easter, whatever the wind does. No action was taken.',
+      'It was noted that the weathercock has pointed north since the first day of spring, whatever the wind does. No action was taken.',
       'The chairman asked who would be willing to do it. Nobody spoke for a long time. It was agreed to discuss it again next week.',
       'Present: eleven.',
     ],
@@ -85,13 +85,13 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
   milestone1: {
     lines: [
       'Passed the gate, going north: P. Holloway, surveyor. On foot. Paid.',
-      'Passed the gate at the same hour, going south: P. Holloway, surveyor. Paid again and didn’t complain. She says that she finished her seventh circle this morning, and she can be in more than one place now. She’s trying to find out how many.',
+      'Passed the gate at the same hour, going south: P. Holloway, surveyor. Paid again and didn’t complain. She says she finished her seventh circle this morning, and she can be in more than one place now. She’s trying to find out how many.',
     ],
   },
   milestone2: {
     lines: [
       'P. Holloway came through all four gates before breakfast. When two of her met on the crossing, they waved to each other.',
-      'One of her asked me for the road to Moonwell Pass. I said that there isn’t one. She said that she’d measured it twice.',
+      'One of her asked me for the road to Moonwell Pass. I said there isn’t one. She said she’d measured it twice.',
       'The one from the east looked well. The one from the west couldn’t remember the word “bridge”. I asked which of them was the real one, and they weren’t sure.',
     ],
     note: 'The keeper has started a list in the margin, to tell them apart by their hats.',
@@ -99,7 +99,7 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
   milestone3: {
     lines: [
       'A great many people on the road today with all their belongings. They say it’s getting dark where they live, and they’re looking for somewhere with more light. P. Holloway was on the crossing, trying to give them directions. I counted thirty of her, and they all pointed in different directions. Not one of them pointed north.',
-      'She still has to draw the eighth circle. She told me that it needs one whole person, and she’s been trying since spring to get herself back together.',
+      'She still has to draw the eighth circle. She told me it needs one whole person, and she’s been trying since spring to get herself back together.',
       'I haven’t taken any tolls today. The last one of her was so tired that I gave her my chair.',
     ],
   },
@@ -123,8 +123,8 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
   hall3: {
     lines: [
       'Dear Mam,',
-      'We’ve stopped working on the circles. The lights in the valley are going out, and Mistress Teasel wants us to weave all of them into the big cloth, each lamp in the right window, so that they won’t be forgotten. We do one row every night. There are fewer lamps each time. There’s one corner of the sky where she won’t let us put any stars, because she says that there weren’t any.',
-      'She says that it’s her fault. She told the rain to stop, and it never listened to her again. She’s fallen asleep at the loom now, and I can’t wake her, so I’ve put a blanket round her. I’ll finish this row, and then I’ll write you a proper letter.',
+      'We’ve stopped working on the circles. The lights in the valley are going out, and Mistress Teasel wants us to weave all of them into the big cloth, each lamp in the right window, so they won’t be forgotten. We do one row every night. There are fewer lamps each time. There’s one corner of the sky where she won’t let us put any stars, because she says there weren’t any.',
+      'She says it’s her fault. She told the rain to stop, and it never listened to her again. She’s fallen asleep at the loom now, and I can’t wake her, so I’ve put a blanket round her. I’ll finish this row, and then I’ll write you a proper letter.',
     ],
     note: 'It isn’t signed. The needle is still in the cloth.',
   },
@@ -141,7 +141,7 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
   },
   cistern3: {
     lines: [
-      'We drew lots for who should go up to the hall and tell Mistress Teasel that nobody blames her for the drought. It was me. She thanked me, and said that it was kind but it wasn’t true. We sat together for a while.',
+      'We drew lots for who should go up to the hall and tell Mistress Teasel that nobody blames her for the drought. It was me. She thanked me, and said it was kind but it wasn’t true. We sat together for a while.',
       'Everyone has come down here now, because it’s cool. There’s one cup of water left. We’ve passed it round the whole village twice, and it’s still full, because nobody will take the last of it from the others.',
     ],
   },
@@ -195,7 +195,7 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
   archive1: {
     lines: [
       'That reader was here again after dark. Very quiet and very polite, and wears gloves. Always puts everything back on the right shelf.',
-      'The scrolls that they’ve borrowed feel lighter afterwards. I must look into it.',
+      'The scrolls they’ve borrowed feel lighter afterwards. I must look into it.',
     ],
   },
   archive2: {
@@ -211,7 +211,7 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
       'The astronomer. Five.',
       'The weaver. Five.',
       'The mill. Five, by vote.',
-      'The potter. Five, and one that they threw away.',
+      'The potter. Five, and one they threw away.',
       'The beekeeper. Five. She only had to ask her neighbour for help.',
     ],
     note: 'That makes seven. There was an eighth name above them, but somebody has scraped at it until there’s a hole in the paper. You can still read the number beside it, which is an eight. At the bottom there’s an empty line, ready for the next name.',
@@ -233,7 +233,7 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
   workshop3: {
     lines: [
       'To whoever’s next.',
-      'You probably think that you have to be clever, or brave, or chosen for this. I wasn’t. I was up early, it was dark, and somebody had to do something about it.',
+      'You probably think you have to be clever, or brave, or chosen for this. I wasn’t. I was up early, it was dark, and somebody had to do something about it.',
       'Your circles don’t have to be perfect, and any night will do. If somebody knocks on your door, let them in. If they call you for supper, go. You can’t do this all by yourself.',
       'Put a lamp in the north window. There’s something out there, and I never dared to look at it properly. I think that was a mistake.',
       'I’ve left you the broom. If you’re reading this, I’ve probably fallen asleep. Please come and wake me.',
@@ -274,7 +274,7 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
   steep: {
     lines: [
       'Steep.',
-      'I used to tell myself that I could take my time. I thought that there was plenty of it.',
+      'I used to tell myself I could take my time. I thought there was plenty of it.',
     ],
     note: 'It’s the oldest of the eight words. Somebody began to scrape it out, stopped halfway, and then carved the letters again to make them clear. You know that handwriting too, but you can’t think where you’ve seen it.',
   },
@@ -317,13 +317,13 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
   candles: {
     lines: [
       'To A. Finch, at the observatory: 14,965 candles, for use at night, over forty-one years.',
-      'Paid in full by Mrs Finch, with thanks. She asks if you could please run out of candles for a while, so that he’ll come up and go to bed.',
+      'Paid in full by Mrs Finch, with thanks. She asks if you could please run out of candles for a while, so he’ll come up and go to bed.',
     ],
     note: 'It was wrapped round the last few candles in a very old box.',
   },
   boundary: {
     lines: ['Surveyed and found correct. P. Holloway.', 'So did I. P. Holloway.', 'Me too. P.H.'],
-    note: 'It’s a boundary stone that was set by the surveyor, or by three of her. You put up your wall without knowing that it was there, and the wall is exactly on the line.',
+    note: 'It’s a boundary stone that was set by the surveyor, or by three of her. You put up your wall without knowing it was there, and the wall is exactly on the line.',
   },
   beekeeperPage: {
     lines: [
@@ -354,7 +354,7 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
   weaverPage: {
     lines: [
       'Dear Mam,',
-      'This morning Mistress Teasel went out into the yard as usual, but she didn’t ask for anything. She told the sky that she was sorry for how she’d spoken to it, and that it could do whatever it liked. Nothing happened, so we had breakfast.',
+      'This morning Mistress Teasel went out into the yard as usual, but she didn’t ask for anything. She told the sky she was sorry for how she’d spoken to it, and that it could do whatever it liked. Nothing happened, so we had breakfast.',
       'It started to rain at ten. We’ve put every pot in the hall under the leaks, and Mistress Teasel is dancing in the yard. The ink is running, so I’ll finish this tomorrow.',
       'Your Wyn',
     ],
@@ -362,14 +362,14 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
   shepherdPage: {
     lines: [
       '“The cough has gone. We both slept until noon.”',
-      'And further down: “He asked me what the circle was for. I said that it wanted a night of mine, and I didn’t have any left. He said that I’d given him sixty-one, and he could give me one back.”',
+      'And further down: “He asked me what the circle was for. I said it wanted a night of mine, and I didn’t have any left. He said I’d given him sixty-one, and he could give me one back.”',
       '“So we drew the eighth one together.”',
     ],
   },
   astronomerPage: {
     lines: [
       'Went up for supper when Ilse called me. It was rabbit.',
-      'Showed her the table of favourable nights. She looked at it while she was buttering her bread, and told me that I’d forgotten a nought. She’s right. Tonight is as good as any other.',
+      'Showed her the table of favourable nights. She looked at it while she was buttering her bread, and told me I’d forgotten a nought. She’s right. Tonight is as good as any other.',
       'We drew the sixth circle on the kitchen floor when we’d washed up. The sky was cloudy, and it made no difference.',
     ],
     note: 'In green: “I could have told him that years ago, if he’d asked. I.”',
@@ -387,8 +387,7 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
 export const ENDINGS: Record<RuinId, string> = {
   house: 'Nan Aldery, a beekeeper. She drew five circles and didn’t tell anybody.',
   mill: 'The Mill Company, forty households who did everything together. They drew five circles.',
-  kilns:
-    'Corin Vell, a potter. They drew five circles that worked and a sixth that they threw away.',
+  kilns: 'Corin Vell, a potter. They drew five circles that worked and a sixth they threw away.',
   milestone:
     'Perrin Holloway, a surveyor. She drew seven circles, and she couldn’t become one person again.',
   hall: 'Orla Teasel, a master weaver. She drew five circles, and it never rained again.',

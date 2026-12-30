@@ -210,7 +210,7 @@ import { TimePipe } from './time.pipe';
           <p class="bonus">{{ festival.rewardText }}, permanently</p>
         } @else {
           <p>
-            Something turns up every 40 minutes, also while you’re away. The next one comes in about
+            Something turns up every 40 minutes, even while you’re away. The next one comes in about
             {{ festivals.secondsToFind() | time }}. All of them together give you
             {{ inside(festival.rewardText) }}, permanently.
           </p>

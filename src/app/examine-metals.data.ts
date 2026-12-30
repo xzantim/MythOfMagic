@@ -6,7 +6,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   // Copper, tin
   notes(
     'A soft reddish metal, green on the outside where the rain has got to it. There’s so much of it in the hill that the well water tastes of pennies.',
-    'A pale, light metal that you find beside the copper. It makes a creaking sound when you bend it, and the miners call that the cry of tin.',
+    'A pale, light metal you find beside the copper. It makes a creaking sound when you bend it, and the miners call that the cry of tin.',
     'Copper bars are easy to work, even with simple tools. Nearly every pan and kettle in the valley began as one.',
     'A thin orange essence that leaves a green ring wherever you put the bottle down.',
     'Brush it on a workbench. It sinks in and leaves the surface hard and smooth, so it’s easier to work on.',
@@ -23,7 +23,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   ),
   // Silver, nickel
   notes(
-    'It runs through the rock in thin bright threads. The old miners thought that it was moonlight that had soaked into the hill.',
+    'It runs through the rock in thin bright threads. The old miners thought it was moonlight that had soaked into the hill.',
     'It looks like silver ore, but there’s no silver in it. Miners used to say that a goblin had swapped it to tease them.',
     'Polished silver makes the best mirrors, and people hang it over the door to keep curses out.',
     'A bright essence that turns black when there’s dark magic nearby.',
@@ -34,9 +34,9 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   notes(
     'Soft, heavy and beautiful. You mostly find it as small grains in the gravel of old streams under the hill.',
     'A deep blue ore that gives glass and glaze their colour. Potters pay well for it.',
-    'Gold never tarnishes. A bar that was poured a thousand years ago looks the same as the one that you poured today.',
+    'Gold never tarnishes. A bar that was poured a thousand years ago looks the same as the one you poured today.',
     'A rich yellow essence, much heavier than it looks.',
-    'A golden tincture. Brush it on a workbench, and everything that you make there comes out right the first time, so you waste less.',
+    'A golden tincture. Brush it on a workbench, and everything you make there comes out right the first time, so you waste less.',
     'A circle with a dot in the middle, for the sun. It’s used in words for wealth and good fortune.',
   ),
   // Mithril, luminite
@@ -51,7 +51,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   // Adamantite, titanium
   notes(
     'The hardest ore in the hills. An ordinary pick bounces off it, so you have to break the rock around it and lift it out whole.',
-    'A light grey metal that never rusts. The old stories say that it’s made of the bones of giants.',
+    'A light grey metal that never rusts. The old stories say it’s made of the bones of giants.',
     'Nothing scratches these bars and nothing bends them. It takes the hottest fire you can make to work one at all.',
     'It has set as hard as glass in the bottle, and you have to warm it before it will pour.',
     'A tincture for walls that have to last. Once it’s dry, even a hammer won’t leave a mark.',
@@ -72,7 +72,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'A pale stone that fades when you look away from it. You have to keep your eyes on it until it’s safely in the bag.',
     'Red-gold bars that never corrode, even in salt water. Shipwrights used to dream of owning one.',
     'An essence the colour of sunset on the sea. If you hold the bottle to your ear, you can hear waves.',
-    'It keeps water out of anything that you brush it on, and strengthens the stone underneath.',
+    'It keeps water out of anything you brush it on, and strengthens the stone underneath.',
     'A tower with a wave beside it. It’s the sign of the drowned city, and a warning to anyone who builds too close to the water.',
   ),
   // Duskite, obsidian
@@ -81,7 +81,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'Black volcanic glass with an edge sharper than any steel. It breaks easily, so you wrap each piece in cloth.',
     'A soft violet metal. Bells that are made of it have a deep, quiet sound, and they’re rung to call people home in the evening.',
     'A dim violet essence that only shines in the half-light, just before dark.',
-    'A violet tincture for the kettles that you brew in. At dusk, a kettle that’s been treated with it glows.',
+    'A violet tincture for the kettles you brew in. At dusk, a kettle that’s been treated with it glows.',
     'A low sun with a long shadow. It stands for the end of the day, and for work that’s been finished.',
   ),
   // Necrite, starmetal
@@ -105,7 +105,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   // Banite, dreamsilver
   notes(
     'A bitter red ore that soaks up curses. Miners wear gloves for it, and never speak anybody’s name while they’re digging.',
-    'A pale violet silver that you can only see just before you fall asleep. The miners take turns to doze beside the seam and point.',
+    'A pale violet silver you can only see just before you fall asleep. The miners take turns to doze beside the seam and point.',
     'Bars that swallow bad luck. People used to bury one under the doorstep of a new house.',
     'A murky essence that whispers in the night. It’s best to keep it on a shelf of its own.',
     'Brush it round a door or a window, and no curse can get past it.',
@@ -149,8 +149,8 @@ export const METAL_NOTES: PerTier<TierNotes> = [
   ),
   // Lorium, lorestone
   notes(
-    'A golden-brown ore that holds knowledge. When you touch a new piece, you suddenly know one thing that you didn’t know before.',
-    'A smooth stone covered in tiny writing. Long ago, masons carved the whole of the Myth of Magic into stones like these, so that it wouldn’t be lost.',
+    'A golden-brown ore that holds knowledge. When you touch a new piece, you suddenly know one thing you didn’t know before.',
+    'A smooth stone covered in tiny writing. Long ago, masons carved the whole of the Myth of Magic into stones like these, so it wouldn’t be lost.',
     'Bars that come out of the mould with writing on them. It’s usually good advice about metalwork.',
     'The wise used to keep a bottle of this on their desk. It glows when you’re close to the right answer.',
     'A bench that’s been treated with this helps you to see your mistakes before you make them.',
@@ -235,7 +235,7 @@ export const METAL_NOTES: PerTier<TierNotes> = [
     'It rings with a perfectly pure note. Hold it next to a false coin, and the coin cracks.',
     'Completely clear, like very clean water. Nothing can be hidden in it.',
     'Paint it on a thing, and every weak spot shows up at once, so you can put it right.',
-    'A plain cross. People who couldn’t write used it to sign their names, and it means that they kept their word.',
+    'A plain cross. People who couldn’t write used it to sign their names, and it means they kept their word.',
   ),
   // Eternium, morrowgold
   notes(

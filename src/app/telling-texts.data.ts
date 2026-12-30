@@ -37,15 +37,15 @@ export const TELLING_TEXTS: Record<string, TellingText> = {
   sacks: {
     pitch: '“There are forty of them, and they haven’t got one good hammer.”',
     page: [
-      'This story has forty people in it. I’ve put a list of all their names at the back, because Hester says that I can’t have forty people who are all called Fennimore.',
-      'They build everything by hand, and they argue all the time. There’s a giant in the loft who steals their flour. When I told it in the barn, the little ones wanted him to be caught. I said that he was only hungry, and then the grown-ups started to argue about it too.',
+      'This story has forty people in it. I’ve put a list of all their names at the back, because Hester says I can’t have forty people who are all called Fennimore.',
+      'They build everything by hand, and they argue all the time. There’s a giant in the loft who steals their flour. When I told it in the barn, the little ones wanted him to be caught. I said he was only hungry, and then the grown-ups started to argue about it too.',
       'So I put in a new bit, where they give him a bun and he stops stealing. It makes the story longer, but everybody’s happy with it.',
     ],
   },
   paws: {
     pitch: '“It has to be perfect, and there’s a cat.”',
     page: [
-      'A potter makes a ring out of clay. It isn’t good enough, so they smash it and make another one, and they do that eleven times. I used to tell all eleven, but people started to go home after the sixth. Nell says that I should tell three and say that the rest were the same.',
+      'A potter makes a ring out of clay. It isn’t good enough, so they smash it and make another one, and they do that eleven times. I used to tell all eleven, but people started to go home after the sixth. Nell says I should tell three and say that the rest were the same.',
       'Then the cat walks across the last ring while it’s still wet. That’s the best part. I do the paws with my fingers.',
       'The potter looks at the paw marks for a long time and decides to keep it. I haven’t found the right words yet for what they’re thinking. For now I just pull the face.',
     ],
@@ -62,32 +62,32 @@ export const TELLING_TEXTS: Record<string, TellingText> = {
     pitch: '“He cuts a notch in the post for every night. It’s better than it sounds.”',
     page: [
       'Hester is ill. I’ve moved my bed into her kitchen, and at night I tell her the story of the shepherd who sat up with his sick boy for sixty-one nights. She knows it better than I do. If I try to skip a few of the nights, she says, “Sixty-one,” without opening her eyes.',
-      'I asked you if you could make her better. You said that she isn’t ill, she’s only very old, and that you’d sit up with us if we wanted. You’ve been in the lamp by her bed all week. It hasn’t gone out once, and we haven’t had to fill it.',
+      'I asked you if you could make her better. You said she isn’t ill, she’s only very old, and that you’d sit up with us if we wanted. You’ve been in the lamp by her bed all week. It hasn’t gone out once, and we haven’t had to fill it.',
       'I was going to change the ending, because the boy gets better too quickly. But she likes it the way it is, so I’ve left it alone.',
     ],
   },
   rain: {
     pitch: '“She tells the rain to stop. Then she has to say sorry to it.”',
     page: [
-      'It hasn’t rained for five weeks, not since Hester’s funeral. Everybody has noticed it, and nobody likes to mention it to you. So I went down to the market, climbed up on the barrel, the way I used to, and told the story of the weaver who ordered the rain to stop and was sorry afterwards. I told it as loudly as I could, so that you’d hear.',
+      'It hasn’t rained for five weeks, not since Hester’s funeral. Everybody has noticed it, and nobody likes to mention it to you. So I went down to the market, climbed up on the barrel, the way I used to, and told the story of the weaver who ordered the rain to stop and was sorry afterwards. I told it as loudly as I could, so you’d hear.',
       'The rain started when I was halfway through. Nobody went indoors. They all stayed and got wet with me until the story was finished.',
-      'I know that you miss her. So do I. I’ve left her cup on the bench for you.',
+      'I know you miss her. So do I. I’ve left her cup on the bench for you.',
     ],
   },
   clouds: {
     pitch: '“He’s waiting for the perfect night, and his wife has made a pie.”',
     page: [
       'There are twenty-six children in the class this year. I asked them to write a story, and not one of them would start, because they were afraid of doing it wrong. So I put down the chalk and told them about the astronomer, who spent forty-one years waiting for the perfect night for his ritual, and by then it was too late.',
-      '“Why didn’t his wife tell him to get on with it?” asked the girl by the stove. I said that she had. She’d written it in the margin of his notes, in green, and he never read what was in the margins.',
+      '“Why didn’t his wife tell him to get on with it?” asked the girl by the stove. I said she had. She’d written it in the margin of his notes, in green, and he never read what was in the margins.',
       'After that they all started writing. I’ve read twenty-six stories tonight, and in nineteen of them there’s a wife who is right about everything.',
     ],
   },
   scraped: {
     pitch: '“Somebody scraped the name out. I’ll tell you who, but you have to be nice about it.”',
     page: [
-      'I always used to leave Arden out of the story. I thought that was the kindest thing to do, and Arden thought so too. But a boy in the third row held a page of the old book up to the window and saw that something had been scraped out. He asked me who did it, and I said that I’d find out if I could tell him.',
+      'I always used to leave Arden out of the story. I thought that was the kindest thing to do, and Arden thought so too. But a boy in the third row held a page of the old book up to the window and saw that something had been scraped out. He asked me who did it, and I said I’d find out if I could tell him.',
       'I went up the hill to ask Arden. We peeled two bowls of potatoes before I got an answer. The next day Arden came down to the school and told the story instead of me, standing next to the coat pegs, in a very quiet voice. They didn’t leave anything out.',
-      'Nobody said anything for a while. Then the same boy asked what had happened to the knife. Arden said that it was in the kitchen drawer, and that these days they use it for the potatoes.',
+      'Nobody said anything for a while. Then the same boy asked what had happened to the knife. Arden said it was in the kitchen drawer, and that these days they use it for the potatoes.',
     ],
   },
   play: {
@@ -102,7 +102,7 @@ export const TELLING_TEXTS: Record<string, TellingText> = {
     pitch: '“It’s the first one I ever told. I had it wrong.”',
     page: [
       'I don’t take the book with me any more when I tell a story. My eyes are too bad to read it. But I still know where every page ends, and I pause there.',
-      'I was nine when I first told this one. I thought that it was about a cross old woman who needed somebody to knock on her door. I’ve knocked on a lot of doors since then, and I’ve stood on a lot of doorsteps in the rain while people told me to go away.',
+      'I was nine when I first told this one. I thought it was about a cross old woman who needed somebody to knock on her door. I’ve knocked on a lot of doors since then, and I’ve stood on a lot of doorsteps in the rain while people told me to go away.',
       'You told me once that there were two cups on Nan’s shelf, and that only one of them had ever been used. I’d never thought about the other one until last week. She bought it for a visitor. So she did want somebody to come, all along.',
     ],
   },
@@ -111,15 +111,15 @@ export const TELLING_TEXTS: Record<string, TellingText> = {
     page: [
       'I’m awake at all hours these days. It isn’t magic, it’s my knees. So I put on a shawl and walk round the lamps, and you come with me. We don’t need to talk much.',
       'Last night I asked you to tell me a story, for a change. You told me the one about the shepherd who sat up alone for so long that he forgot you can take turns. You even did the voices of the sheep. You know how to hold up a whole world, but you’re terrible at sheep.',
-      'Then you said that it was getting cold, and that I should go to bed, and you’d finish the lamps for me. So I let you, and I slept until noon.',
+      'Then you said it was getting cold, and that I should go to bed, and you’d finish the lamps for me. So I let you, and I slept until noon.',
     ],
   },
   pencil: {
     pitch: '“Don’t look at me. I only know it up to here.”',
     page: [
-      'The library has asked me to write down the proper version of the Myth. I told them that there isn’t one. There are eleven, and those are only the ones I can remember.',
+      'The library has asked me to write down the proper version of the Myth. I told them there isn’t one. There are eleven, and those are only the ones I can remember.',
       'But I went through the book with a girl from two doors down, who reads it to me, and we put them all in order. She’s seven years old. When we got to the one about the bees she stopped reading. “That isn’t how it goes,” she said.',
-      'So I asked her how it does go, and she told me. I’ve given her my pencil. Could you bring the lamp a little closer, so that she can see what she’s writing?',
+      'So I asked her how it does go, and she told me. I’ve given her my pencil. Could you bring the lamp a little closer, so she can see what she’s writing?',
     ],
   },
 };

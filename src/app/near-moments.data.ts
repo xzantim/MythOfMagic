@@ -30,7 +30,7 @@ export const COMPANION_MOMENTS: Moment[] = [
       {
         name: 'Look in the hole',
         reward: 'luck',
-        text: 'It’s been hiding a little of everything that you’ve gathered, and all of it is still here.',
+        text: 'It’s been hiding a little of everything you’ve gathered, and all of it is still here.',
         badLuck: 'There’s only one acorn in it, and the squirrel is offended.',
       },
       {
@@ -44,7 +44,7 @@ export const COMPANION_MOMENTS: Moment[] = [
     id: 'with.bat',
     familiar: 'bat',
     title: 'The bat hears something',
-    text: 'The bat keeps flying down to the same patch of ground. It can hear that there’s a hollow space underneath.',
+    text: 'The bat keeps flying down to the same patch of ground. It can hear there’s a hollow space underneath.',
     choices: [
       {
         name: 'Mark the place',
@@ -116,7 +116,7 @@ export const COMPANION_MOMENTS: Moment[] = [
     id: 'with.cat',
     familiar: 'cat',
     title: 'The cat is on your notes',
-    text: 'The inkwell cat is lying on your notes, with one paw on the very line that you need.',
+    text: 'The inkwell cat is lying on your notes, with one paw on the very line you need.',
     choices: [
       {
         name: 'Work it out yourself',
@@ -272,7 +272,7 @@ export const COMPANION_MOMENTS: Moment[] = [
       {
         name: 'Leave it a crumb',
         reward: 'learn',
-        text: 'It comes up for the crumb, and shines very brightly for a moment. You think that it was saying thank you.',
+        text: 'It comes up for the crumb, and shines very brightly for a moment. You think it was saying thank you.',
       },
     ],
   },
@@ -312,7 +312,7 @@ export const RUIN_MOMENTS: Moment[] = [
       {
         name: 'Dig a pond for it',
         reward: 'goods',
-        text: 'It moves in the same night. In the mud that you’ve dug out, you find all kinds of useful things.',
+        text: 'It moves in the same night. In the mud you’ve dug out, you find all kinds of useful things.',
       },
     ],
   },
@@ -344,7 +344,7 @@ export const RUIN_MOMENTS: Moment[] = [
       {
         name: 'Follow the sound',
         reward: 'lead',
-        text: 'It turns off the road at an old gatepost that you’ve never noticed before. You mark it on your map.',
+        text: 'It turns off the road at an old gatepost you’ve never noticed before. You mark it on your map.',
       },
       {
         name: 'Ask for a lift',
@@ -380,7 +380,7 @@ export const RUIN_MOMENTS: Moment[] = [
       {
         name: 'Write it down',
         reward: 'xp',
-        text: 'The words have changed on the way. Now it’s an answer to a question that you’ve been working on.',
+        text: 'The words have changed on the way. Now it’s an answer to a question you’ve been working on.',
       },
       {
         name: 'Shout back',
@@ -448,7 +448,7 @@ export const RUIN_MOMENTS: Moment[] = [
     id: 'near.workshop',
     ruin: 'workshop',
     title: 'Your bench has been tidied',
-    text: 'Somebody has laid out your tools in a new order overnight. It’s the same order that you saw in the first workshop.',
+    text: 'Somebody has laid out your tools in a new order overnight. It’s the same order you saw in the first workshop.',
     choices: [
       {
         name: 'Leave them that way',

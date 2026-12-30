@@ -34,13 +34,13 @@ import {
 
 /** The words, one part at a time. */
 export const LAST_PAGE: string[] = [
-  'Your collection book is full. You’ve been through it twice to make sure, and there isn’t a gap left on any page. You’ve found everything that there is to find in the valleys.',
+  'Your collection book is full. You’ve been through it twice to make sure, and there isn’t a gap left on any page. You’ve found everything there is to find in the valleys.',
   'Then you notice one more page, behind the last. It’s blank. You hold it up to the lamp to look for knife marks, as you’ve learned to do, and there aren’t any. Nothing has been scraped out here. Nobody has ever written on it.',
   '“You could leave it empty,” says Arden, who is reading over your shoulder, just as they did on the night you met. “You don’t have to fill in everything.”',
   '“It isn’t meant for you two at all,” says Linnet. She’s looking for her glasses, which are on top of her head. “You’ve had your story. Let somebody else have a go.”',
   'She’s right. You cut the page out of the book and sew it into a new cover, together with a good many other blank ones. You don’t write a ritual in this one. It won’t follow anybody home, and nobody will have to save the world with it. It’s an ordinary book, for writing in.',
   'Your oldest wisp comes over to see what you’re making. It’s the one that was asleep in your own book, and tugged at your sleeve on the first morning. It creeps in between the two pages in the middle, just to see if it still fits. Then it climbs out again and goes back to its place on the shelf, because it lives here now.',
-  'The crate that you found your book in is still under the stairs, with a few old almanacs in it. You put the new book on top, where people can see it. Then you carry the crate down to the market, and leave it under a table at the end of the second-hand stall.',
+  'The crate you found your book in is still under the stairs, with a few old almanacs in it. You put the new book on top, where people can see it. Then you carry the crate down to the market, and leave it under a table at the end of the second-hand stall.',
   'You wait all morning. You help a man to choose a marrow. Then somebody stops at the crate and picks up the new book. “There’s nothing in it,” they say, turning the pages.',
   '“Not yet,” you say. They think about it, and buy it for the price of an almanac. That evening they write a shopping list on the first page. Under that they write “Once there was”, and stop to think. You don’t look to see how it goes on. It’s their story.',
 ];

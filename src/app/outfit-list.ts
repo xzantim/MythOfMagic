@@ -17,7 +17,7 @@ import { QuietPlaceComponent } from './quiet-place';
       you’ve made a better item of the same kind since then, you get that one.
       @if (hasRewritten()) {
         Outfits stay when you rewrite the myth. They go by the kinds of items, and use the best of
-        those that you’ve made so far.
+        those you’ve made so far.
       }
     </app-about>
     <button

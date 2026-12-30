@@ -33,9 +33,9 @@ export interface GodTexts {
 export const GOD_TEXTS: Record<SeatId, GodTexts> = {
   breath: {
     page: [
-      'Good morning. I’m {breath}, and until last night I was you. Then I sat down in my chair at the lodge, and I found that I could remember how everything was done for the first time. The first loaf, the first step, the first fire that somebody managed to keep alight.',
+      'Good morning. I’m {breath}, and until last night I was you. Then I sat down in my chair at the lodge, and I found I could remember how everything was done for the first time. The first loaf, the first step, the first fire that somebody managed to keep alight.',
       'You’ll take out your knife this morning, and your hand will go to the right stem. That’s my doing. I cut the wrong one eleven times when I was you, so you don’t have to.',
-      'There’s one thing that I’ve left for you to find out by yourself, because you’ll enjoy it. I’m not going to tell you which.',
+      'There’s one thing I’ve left for you to find out by yourself, because you’ll enjoy it. I’m not going to tell you which.',
     ],
     margin:
       'Sweep under the bench as well. I forgot to, and {breath} remembers it every time we have visitors.',
@@ -52,7 +52,7 @@ export const GOD_TEXTS: Record<SeatId, GodTexts> = {
   shadow: {
     page: [
       'Hello. I’m {shadow}. When I was you, I looked after this whole workshop by myself, so I know how long your days are.',
-      'There are two pairs of muddy boots at your door this evening, and all four of them are your size. One pair is mine. While you were out picking herbs, I was behind the house, stacking wood. You saw my shadow go past the window and thought that it was your own.',
+      'There are two pairs of muddy boots at your door this evening, and all four of them are your size. One pair is mine. While you were out picking herbs, I was behind the house, stacking wood. You saw my shadow go past the window and thought it was your own.',
       'I don’t get tired any more, so leave the heavy things to me. If there’s any soup, you could keep a bowl of it for me. I don’t need to eat, but I still like soup.',
     ],
     margin:
@@ -78,7 +78,7 @@ export const GOD_TEXTS: Record<SeatId, GodTexts> = {
       'The list goes on at the back, where {names} has added the moss. There are two hundred kinds of moss.',
     hearsay: {
       person: 'books',
-      text: 'There’s a shelf at the back of the library that I’ve never put anything on. Every winter there’s one more book on it. They’re all by {names}, and the new one is about moss. It’s very good.',
+      text: 'There’s a shelf at the back of the library I’ve never put anything on. Every winter there’s one more book on it. They’re all by {names}, and the new one is about moss. It’s very good.',
     },
     notes: {
       plant1:
@@ -91,8 +91,8 @@ export const GOD_TEXTS: Record<SeatId, GodTexts> = {
   },
   hearth: {
     page: [
-      'Good morning. I’m {hearth}. The first thing that I did up here was to light the stove. The second thing was to light yours.',
-      'When I was you, I used to worry that I’d gone out and left the lamp burning. I had, every single time. You can stop worrying now, because I’m here all day. I stir the pots, and I turn the cloth over so that it dries on both sides. I’ve put up some more shelves as well. They go back further than the wall does, so don’t lean in too far.',
+      'Good morning. I’m {hearth}. The first thing I did up here was to light the stove. The second thing was to light yours.',
+      'When I was you, I used to worry I’d gone out and left the lamp burning. I had, every single time. You can stop worrying now, because I’m here all day. I stir the pots, and I turn the cloth over so it dries on both sides. I’ve put up some more shelves as well. They go back further than the wall does, so don’t lean in too far.',
       'When you come home tonight, it’ll be warm. I know how much you like that.',
     ],
     margin:
@@ -130,7 +130,7 @@ export const GOD_TEXTS: Record<SeatId, GodTexts> = {
   bones: {
     page: [
       'Hello. I’m {bones}. Put your hand flat on the floor. It used to shake a little whenever a cart went by, and now it doesn’t. That’s because I’m holding it.',
-      'When I was you, everything that I’d built was gone the next morning whenever I began the story again. I couldn’t bear it. All those chimneys! So I’ve taken hold of the houses from underneath. You can go back to the first page as often as you like now, and the walls will still be there.',
+      'When I was you, everything I’d built was gone the next morning whenever I began the story again. I couldn’t bear it. All those chimneys! So I’ve taken hold of the houses from underneath. You can go back to the first page as often as you like now, and the walls will still be there.',
       'You needn’t worry that it’s too much for me. To me, a tower weighs about as much as a full bucket does to you. Build as many as you want.',
     ],
     margin:
@@ -145,7 +145,7 @@ export const GOD_TEXTS: Record<SeatId, GodTexts> = {
       tincture2:
         'Builders brush the first drop onto the lowest beam and ask {bones} to look after the rest.',
       mine1:
-        'There’s a third prop further in, and nobody remembers putting it there. The miners say that it’s {bones}.',
+        'There’s a third prop further in, and nobody remembers putting it there. The miners say it’s {bones}.',
     },
   },
   doors: {
@@ -158,7 +158,7 @@ export const GOD_TEXTS: Record<SeatId, GodTexts> = {
       'There’s a fourth way out as well. {Doors} showed me. It comes out in the larder, so take a plate.',
     hearsay: {
       person: 'post',
-      text: 'It’s nine miles to the last house on my round, and on some days I’m there before I’ve finished my apple. I used to think that I was a fast walker. Then I met {doors} on the road, holding a gate open for me.',
+      text: 'It’s nine miles to the last house on my round, and on some days I’m there before I’ve finished my apple. I used to think I was a fast walker. Then I met {doors} on the road, holding a gate open for me.',
     },
     notes: {
       berry3:
@@ -202,7 +202,7 @@ export const GOD_TEXTS: Record<SeatId, GodTexts> = {
     },
     notes: {
       bar3: 'On the back of the mirror they scratch whatever they’d like to ask {name}.',
-      log3: 'They tie a ribbon to it for each thing that they’ve asked {name}, and take it off again when it comes true.',
+      log3: 'They tie a ribbon to it for each thing they’ve asked {name}, and take it off again when it comes true.',
       lantern:
         'When somebody has lost their way in the fog and calls out, {name} makes the nearest one burn brighter.',
     },

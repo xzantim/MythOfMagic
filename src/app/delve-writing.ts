@@ -124,8 +124,9 @@ import { RUNE_LETTERS, RuneLetter } from './spells.data';
       <h2>The wiped-out writing</h2>
       <div class="panel">
         <p>
-          {{ count === 1 ? 'One more spell was' : 'Two spells were' }} written here in runes, and
-          she wiped the wall clean again. You can still see that there were four of them in a row.
+          Isaura wrote {{ count === 1 ? 'one more spell' : 'two spells' }} here in runes, and then
+          wiped the wall clean. You can still see that {{ count === 1 ? 'it' : 'each one' }} had
+          four runes in a row.
         </p>
         <div class="row" role="group" aria-label="Runes to try">
           @for (letter of row(); track $index) {
@@ -155,7 +156,7 @@ import { RUNE_LETTERS, RuneLetter } from './spells.data';
           <ul>
             @for (each of tried(); track each) {
               <li [class.close]="fighter.wrongIn(each) === 1">
-                {{ namesOf(each) }}: {{ hint(each) }}
+                {{ namesOf(each) }}. {{ hint(each) }}
               </li>
             }
           </ul>
@@ -224,6 +225,6 @@ export class DelveWriting {
 
   protected hint(runes: string): string {
     const wrong = this.fighter.wrongIn(runes);
-    return wrong === 1 ? 'only one rune is wrong.' : `${wrong} runes are wrong.`;
+    return wrong === 1 ? 'Only one rune is wrong.' : `${wrong} runes are wrong.`;
   }
 }

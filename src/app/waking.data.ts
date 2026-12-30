@@ -261,7 +261,7 @@ export const OMENS: Omen[] = [
     text: 'Two people have thanked you for favours you’d only been thinking about doing.',
   },
   { level: 86, text: 'You’ve noticed that milk never goes sour in your house any more.' },
-  { level: 95, text: 'A moth flew past three burning lamps so that it could sit on your sleeve.' },
+  { level: 95, text: 'A moth flew past three burning lamps so it could sit on your sleeve.' },
   {
     level: 100,
     text: 'Someone asked how old you are, and it took you a moment to remember.',
@@ -314,7 +314,7 @@ export const OMENS: Omen[] = [
   },
   {
     level: 183,
-    text: 'You’ve noticed that you breathe in time with the ground under your feet.',
+    text: 'You’ve noticed you breathe in time with the ground under your feet.',
   },
   {
     level: 187,

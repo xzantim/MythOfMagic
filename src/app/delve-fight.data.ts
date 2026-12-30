@@ -107,9 +107,9 @@ export const COMBAT_SPELLS: CombatSpell[] = [
   strong('noon', 'Noon', 'light', 'amber', 'You’ll know it once you’ve drawn your second circle.'),
   strong('kiln', 'Kiln breath', 'ember', 'metalEssence4', 'She wrote it down on floor 10.', 10),
   strong('pour', 'Ask it to pour', 'rain', 'mana', 'She wrote it down on floor 20.', 20),
-  strong('hedge', 'Old hedge', 'thorn', 'plantEssence6', 'It’s in the wiped-out writing that you can see from floor 12.'),
-  strong('hill', 'Lie down, hill', 'stone', 'stone6', 'It’s in the wiped-out writing that you can see from floor 12.'),
-  strong('wholeName', 'Its whole name', 'name', 'inkwell', 'Find out what works well and badly on five monsters.'),
+  strong('hedge', 'Old hedge', 'thorn', 'plantEssence6', 'You’ll find it in the wiped-out writing, from floor 12.'),
+  strong('hill', 'Lie down, hill', 'stone', 'stone6', 'You’ll find it in the wiped-out writing, from floor 12.'),
+  strong('wholeName', 'Its whole name', 'name', 'inkwell', 'Learn what works well and what works badly on five monsters.'),
 ];
 /** How many spells the player can take along. */
 export const SPELL_PLACES = 4;
@@ -279,7 +279,7 @@ export const variantOf = (floor: number): Variant => VARIANTS[roundOf(floor) % V
 /** From the second time round, some monsters have something extra. */
 export type Quirk = 'armoured' | 'hasty' | 'twinned';
 export const QUIRKS: Record<Quirk, { name: string; text: string }> = {
-  armoured: { name: 'armoured', text: 'You can hardly hurt it without a spell.' },
+  armoured: { name: 'armoured', text: 'It’s hard to hurt without a spell.' },
   hasty: { name: 'hasty', text: 'It moves more often.' },
   twinned: { name: 'twinned', text: 'There’s another one behind it.' },
 };
@@ -324,15 +324,15 @@ export const TWISTS: Twist[] = [
   {
     id: 'dark',
     name: 'The lamp’s gone out',
-    text: 'You can’t see which spells work well, so you have to remember.',
+    text: 'You can’t see which spells work well, so you’ll have to remember.',
     worth: 1.5,
   },
-  { id: 'crowd', name: 'Four in a row', text: 'There’s one monster more than usual.', worth: 1.75 },
-  { id: 'rush', name: 'In a hurry', text: 'Everything here moves more often.', worth: 2 },
+  { id: 'crowd', name: 'Four in a row', text: 'There’s one more monster than usual.', worth: 1.75 },
+  { id: 'rush', name: 'In a hurry', text: 'Everything here attacks more often.', worth: 2 },
   {
     id: 'soft',
     name: 'Soft hands',
-    text: 'You hardly hurt anything without a spell.',
+    text: 'Without a spell, you hardly do any damage.',
     worth: 2,
   },
 ];
@@ -416,9 +416,9 @@ export type Trick =
   | { kind: 'waits' | 'bottles' | 'lamp' };
 // prettier-ignore
 export const TRICKS: Record<FamiliarId, { trick: Trick; text: string }> = {
-  hedgehog: { trick: { kind: 'thorns' }, text: 'Whatever hits you hurts itself.' },
+  hedgehog: { trick: { kind: 'thorns' }, text: 'Anything that hits you gets hurt too.' },
   squirrel: { trick: { kind: 'drops' }, text: 'Finds a quarter more materials.' },
-  bat: { trick: { kind: 'sign' }, text: 'Hears what’s coming a second sooner.' },
+  bat: { trick: { kind: 'sign' }, text: 'Hears what’s coming a second earlier.' },
   salamander: { trick: { kind: 'type', type: 'ember' }, text: 'Makes your Ember spells 15% stronger.' },
   spider: { trick: { kind: 'snare' }, text: 'You can cast Snare again 30% sooner.' },
   moth: { trick: { kind: 'type', type: 'light' }, text: 'Makes your Light spells 15% stronger.' },
@@ -428,9 +428,9 @@ export const TRICKS: Record<FamiliarId, { trick: Trick; text: string }> = {
   dragon: { trick: { kind: 'hands' }, text: 'You hit 15% harder.' },
   snake: { trick: { kind: 'type', type: 'rain' }, text: 'Makes your Rain spells 15% stronger.' },
   bee: { trick: { kind: 'waits' }, text: 'You can cast again 8% sooner.' },
-  toad: { trick: { kind: 'bottles' }, text: 'Your bottles do 30% more.' },
+  toad: { trick: { kind: 'bottles' }, text: 'Your bottles are 30% stronger.' },
   badger: { trick: { kind: 'type', type: 'stone' }, text: 'Makes your Stone spells 15% stronger.' },
-  beetle: { trick: { kind: 'lamp' }, text: 'Knows the way. You find a quarter more lampblack.' },
+  beetle: { trick: { kind: 'lamp' }, text: 'Knows the way, so you find a quarter more lampblack.' },
 };
 export const TRICK = {
   type: 1.15,

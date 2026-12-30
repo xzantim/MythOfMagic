@@ -19,11 +19,21 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-30',
+    about: 'This version is about the words: the whole game should be nicer to read.',
+    changes: [
+      'All of the text in the game has been checked again, and hundreds of lines that sounded stiff or odd have been rewritten.',
+      'Most of the changes are in the newest parts of the game. Fights there tell you more clearly what’s happening.',
+      'Nothing about the rules has changed.',
+    ],
+  },
+  {
+    version: '0.97.0',
+    date: '2026-12-30',
     about: 'This version has something new for your workshop: tools that work by themselves.',
     changes: [
-      'Once you’ve settled in, you learn how to wake a tool. It weaves cloth, saws planks or smelts bars beside whatever you’re doing, also while the game is closed.',
-      'A tool works at half your speed, and you learn nothing from what it does. While it works, it takes a part of the mana that comes in by itself, so it’s up to you when it’s worth it.',
-      'New research, two deeds, a perk, a title and a mana shaping make tools need less mana, so that you can look after more than one.',
+      'Once you’ve settled in, you learn how to wake a tool. It weaves cloth, saws planks or smelts bars alongside whatever you’re doing, even while the game is closed.',
+      'A tool works at half your speed, and you learn nothing from what it does. While it works, it uses up part of the mana from your Magic upgrades and towers, so it’s up to you when it’s worth it.',
+      'New research, two deeds, a perk, a title and a mana shaping make tools need less mana, so you can look after more than one.',
       'Tap your mana to see where it comes from and where it goes.',
       'There are two new scenes, each with a painting, and a few more things to find for whoever uses the tools.',
       'Some parts of the story have changed, mostly towards the end. If you’ve read it already, you’ll find some different words there.',
@@ -36,7 +46,7 @@ export const RELEASES: Release[] = [
     changes: [
       'There are five new scenes between the chapters, each with a painting of its own. If you’re past one of them already, you’ll find it in its place on the Story tab.',
       'Many of the chapters are longer. Keep an eye on the north.',
-      'Some of the people that you know from the ruins turn up again, and a few old questions have an answer now.',
+      'Some of the people you know from the ruins turn up again, and a few old questions have an answer now.',
       'If you’ve finished one of the longer quests or the Long Stair, some of the chapters remember it.',
       'There’s more to read in some of the lost texts, and in every ending.',
       'All of the text in the game has been checked again, and a few things that didn’t fit together have been put right.',
@@ -49,10 +59,10 @@ export const RELEASES: Release[] = [
     changes: [
       'You know the heap of stones on the hill behind your workshop, where the sheep like to sit? Once you’re a little way into the story, you can find out what it used to be, and build it up again. It’s on the Buildings tab.',
       'You build it in a hundred small stages. Each one is a few small jobs and gives you a small, permanent bonus.',
-      'It never starts again. Whatever you’ve built there stays, also when you rewrite the myth.',
+      'It never starts again. Whatever you’ve built there stays, even when you rewrite the myth.',
       'There’s a new story to go with it, with someone to talk to, old papers to find and a few choices that are only about how you’d like things to look.',
       'Some of the jobs are new: you listen to walls, fill the gaps in damaged pages, look for lost things in the ruins and decide where they go. If you don’t enjoy one of them, somebody can do it for you.',
-      'You can see it in the picture of the valley, and it grows with everything that you do there.',
+      'You can see it in the picture of the valley, and it grows with everything you do there.',
       'People have noticed too. There are new events, more to hear on the quest board, something new to ask the guild leaders, and new lines in several chapters.',
       'There are two new titles, and tips for the new area.',
     ],
@@ -63,11 +73,11 @@ export const RELEASES: Release[] = [
     about: 'This version has somewhere new to explore, and a new way to get stronger for it.',
     changes: [
       'There’s a new area on the Explore tab. Once you’re far enough into the story, one of your digs shows you the way. You go down floor by floor, cast spells at what waits there, and learn new ones on the way.',
-      'You can train now, in a new area on the Character tab that opens at the same time. There are five attributes. Training goes on beside your tasks and while you’re away, and it helps a little with everything else too.',
-      'It goes on for as long as you like, and it gets harder all the way down. You’ll find 30 different monsters there, more powerful versions of them further down, and something to keep from every tenth floor. Some floors have a rule of their own.',
+      'You can train now, in a new area on the Character tab that opens at the same time. There are five attributes. Training carries on alongside your tasks, even while you’re away, and it helps a little with everything else too.',
+      'You can go down as far as you like, and it gets harder all the way. You’ll find 30 different monsters there, more powerful versions of them further down, and something to keep from every tenth floor. Some floors have a rule of their own.',
       'Monsters show what they’re about to do, and each move has a spell that stops it. You can also let the fights go on by themselves, but you get further and find more if you play them yourself.',
       'What you keep from there stands in a room of its own, and each piece is a strong, permanent bonus. It gets better when you win it again further down, or when you go there with empty hands.',
-      'What you find there also makes small, permanent improvements to things that you already do, such as spells, rituals and potions.',
+      'What you find there also makes small, permanent improvements to things you already do, such as spells, rituals and potions.',
       'What you wear adds to your attributes, and you can choose one of your outfits for the new area. Two of the words and one of the rituals help as well.',
       'The game shows you where to go: the “Waiting for you” list tells you when there’s something new in the ground, and the first fights wait for you while you learn them.',
       'Familiars can go there on trips too, and tell you what waits further down. A new enchantment makes an item better for your attributes.',
@@ -108,14 +118,14 @@ export const RELEASES: Release[] = [
       'Quests ask for much less when you have strong bonuses, so a better workshop makes them quicker. A quest that asks for several kinds of goods wants some from older tiers too.',
       'The board shows whether a quest is quick, standard or long. Standard and long quests give bigger rewards than before, and long ones also teach you a skill.',
       'The bonuses from quests that last until you rewrite the myth can add up to 40% now instead of 25%. For task speed and skill XP it’s 20%.',
-      'Quests that you’re on already ask for the same as before, until you rewrite the myth.',
+      'Quests you’re on already ask for the same as before, until you rewrite the myth.',
       'Tasks, upgrades and actions show how much you have of what they make, and how much fits.',
     ],
   },
   {
     version: '0.90.2',
     date: '2026-12-28',
-    about: 'This version lets you consume every plant that you have.',
+    about: 'This version lets you consume every plant you have.',
     changes: [
       'You can now consume a plant as soon as you have one, even if your Foraging level is too low to forage it. The same goes for channelling essence.',
     ],
@@ -148,7 +158,7 @@ export const RELEASES: Release[] = [
     date: '2026-12-27',
     about: 'In this version, your keepsake is in the pictures of the story.',
     changes: [
-      'Your keepsake is now in some of the pictures of the story, in the form and the colours that you’ve given it. If you change it, those pictures change too.',
+      'Your keepsake is now in some of the pictures of the story, in the form and the colours you’ve given it. If you change it, those pictures change too.',
       'The last parts of the story have new and better pictures. If you’ve got that far already, you can look at them again.',
     ],
   },
@@ -157,7 +167,7 @@ export const RELEASES: Release[] = [
     date: '2026-12-27',
     about: 'In this version, your keepsake is part of the story.',
     changes: [
-      'Your keepsake now appears in the story, under the name and in the form that you’ve given it. Some of your older chapters have changed, and you can read them again on the Story tab.',
+      'Your keepsake now appears in the story, under the name and in the form you’ve given it. Some of your older chapters have changed, and you can read them again on the Story tab.',
       'The end of the story is longer, and so are some of the last chapters. If you’ve got that far already, you can read it all again.',
       'The game opens a little faster.',
     ],
@@ -169,7 +179,7 @@ export const RELEASES: Release[] = [
     changes: [
       'Your keepsake gets stronger when you perform the Waking, and has room for one more mark.',
       'If you’ve started again after the Waking, there’s something new to add to it, once in each book. You can also choose all its marks again. You’ll find both under Keepsake on the Character tab.',
-      'Some of what makes your later books faster comes from your keepsake now. They take as long as before, and you have everything for the books that you’ve finished already.',
+      'Some of what makes your later books faster comes from your keepsake now. They take as long as before, and you have everything for the books you’ve finished already.',
     ],
   },
   {
@@ -257,7 +267,7 @@ export const RELEASES: Release[] = [
   {
     version: '0.13.0',
     date: '2026-12-26',
-    about: 'This version puts everything that you make on one tab.',
+    about: 'This version puts everything you make on one tab.',
     changes: [
       'The Processing tab is now called Crafting. It has four areas: Processing, Alchemy, Runecrafting and Equipment.',
       'You find Process and Refine under Processing, and Brew and Concentrate under Alchemy.',
@@ -274,7 +284,7 @@ export const RELEASES: Release[] = [
       'All the familiars have fur, feathers or scales, and eyes that look back at you.',
       'The chapter paintings and the portraits have more detail, and you can see the brush strokes.',
       'Trips, ruins and festivals have new skies, mountains and woods.',
-      'Everything that you can dig up has been painted again, and so have the bad dreams, the flowers in the garden, the guild crests and you in the mirror.',
+      'Everything you can dig up has been painted again, and so have the bad dreams, the flowers in the garden, the guild crests and you in the mirror.',
     ],
   },
   {
@@ -282,11 +292,11 @@ export const RELEASES: Release[] = [
     date: '2026-12-26',
     about: 'This version makes the first hour easier for new players.',
     changes: [
-      'The tutorial has 30 steps instead of 37. The other things that it explained now have tips, which appear when you first need them.',
-      'Other news waits while a step of the tutorial is open, so that it doesn’t cover what you’re reading.',
+      'The tutorial has 30 steps instead of 37. The other things it explained now have tips, which appear when you first need them.',
+      'Other news waits while a step of the tutorial is open, so it doesn’t cover what you’re reading.',
       'When you finish the tutorial, you get a list of things to do next. It ticks them off as you do them.',
       'Your first quest is a short one.',
-      'Areas that you can’t use yet are hidden. Each one appears on its tab, with a dot, once there’s something you can do there. After your first rewrite you always see nearly all of them.',
+      'Areas you can’t use yet are hidden. Each one appears on its tab, with a dot, once there’s something you can do there. After your first rewrite you always see nearly all of them.',
     ],
   },
   {

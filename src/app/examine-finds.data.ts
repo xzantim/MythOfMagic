@@ -2,9 +2,9 @@
 export const OTHER_NOTES: Record<'mana' | 'shards' | 'feyDew' | 'amber' | 'roughGems', string> = {
   mana: 'Magic in the form of light. You can pour it like water, and it’s always a little warm. It’s in herbs, wisps and old stones, and there seems to be less of it every year. Nobody knows where it comes from.',
   shards:
-    'Broken pieces of cups, tiles and tools from the buried valleys. Some of the old makers’ magic is still in them, and you can use it to repair the things that they invented.',
+    'Broken pieces of cups, tiles and tools from the buried valleys. Some of the old makers’ magic is still in them, and you can use it to repair the things they invented.',
   feyDew:
-    'Bright drops that you sometimes find on plants at dawn. People say that they’re the tears of the fair folk. They’re full of magic, and they never dry up.',
+    'Bright drops you sometimes find on plants at dawn. People say they’re the tears of the fair folk. They’re full of magic, and they never dry up.',
   amber:
     'Golden resin that turned to stone long ago. There’s something caught in almost every piece: a seed, a gnat or a spark of old magic.',
   roughGems:
@@ -15,7 +15,7 @@ export const OTHER_NOTES: Record<'mana' | 'shards' | 'feyDew' | 'amber' | 'rough
 export const ARTEFACT_NOTES: Record<string, string> = {
   // The turf house
   spoon:
-    'The bowl is worn down on the left, so its owner was left-handed. It’s much older than the house that you found it in. The woman who lived there must have dug it up herself, and kept it.',
+    'The bowl is worn down on the left, so its owner was left-handed. It’s much older than the house you found it in. The woman who lived there must have dug it up herself, and kept it.',
   lamp: 'There are marks scratched into the bottom, one for every night that the lamp burned until morning. At first there’s about one a week. By the end she was working every night.',
   comb: 'A few long red hairs are still caught in it. Three of the teeth have broken off, and somebody has filed the edge smooth so they could go on using it.',
   hearthstone:
@@ -25,7 +25,7 @@ export const ARTEFACT_NOTES: Record<string, string> = {
   sack: 'There are forty thumbprints on the back, one for each household at the mill. In the middle of them there’s another one, as wide as a saucer. It can’t belong to a human being.',
   eel: 'It’s hollow, and there’s a scrap of paper inside. It says “We owe you two sacks”. Under that, somebody has written “THANK YOU” in enormous letters.',
   ledger:
-    'Two sacks of grain a week, for nine years. No mouse could eat that much. The miller must have been feeding somebody very large in secret, and he told the others that it was mice.',
+    'Two sacks of grain a week, for nine years. No mouse could eat that much. The miller must have been feeding somebody very large in secret, and he told the others it was mice.',
   pin: 'It’s stamped with a picture of a hand holding up a mill wheel, with measurements beside it. If they’re right, the hand was as big as a cart.',
 
   // The kiln field
@@ -74,7 +74,7 @@ export const ARTEFACT_NOTES: Record<string, string> = {
   stool:
     'There are thousands of small green marks on the underside. His wife made one every time she carried his supper down here and he let it go cold.',
   orrery:
-    'Eight of the worlds have stopped, and the ninth is still turning. There’s a tiny lamp painted on it. You think that the model shows the nine valleys, and that yours is the one that’s still awake.',
+    'Eight of the worlds have stopped, and the ninth is still turning. There’s a tiny lamp painted on it. You think the model shows the nine valleys, and that yours is the one that’s still awake.',
 
   // The scraped archive
   stylus:
@@ -91,6 +91,6 @@ export const ARTEFACT_NOTES: Record<string, string> = {
   broom:
     'The handle is worn thin in two places where somebody held it. They’re low down and close together. Whoever woke the world was quite small.',
   stick:
-    'You recognise the knot in the wood. This is the stick that you burned on your own stove to draw your first circle. But that one is with you, and this one has been buried here since before the hill was made.',
+    'You recognise the knot in the wood. This is the stick you burned on your own stove to draw your first circle. But that one is with you, and this one has been buried here since before the hill was made.',
   book: 'There’s a space for the owner’s name on the inside. Many names have been written there, one on top of another, and the last one is still wet. It’s yours.',
 };

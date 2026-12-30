@@ -18,31 +18,32 @@ export interface AttributeText {
 export const ATTRIBUTE_TEXTS: Record<AttributeId, AttributeText> = {
   might: {
     picture: 'tools1',
-    text: 'How strong you are, and how much room you take up in a doorway.',
+    text: 'How strong you are. It helps with lifting, carrying and hitting things.',
     onStair: 'You hit harder, and you’re a little healthier.',
     gives: ['materials gathered', 'building output'],
     regimen: 'Carrying water',
-    regimenText: 'Two buckets, up the hill and down again. Hester waters her beans with it.',
+    regimenText:
+      'You carry two buckets of water up the hill for Hester’s beans, and then you go back for more.',
   },
   grit: {
     picture: 'apron1',
-    text: 'How much you can take before you have to sit down.',
+    text: 'How much you can take before you have to stop.',
     onStair: 'You have much more health, and more stamina.',
     gives: ['goods processed', 'essence refined'],
     regimen: 'The cold pond',
-    regimenText: 'You stand in it up to your neck until the wisp starts to worry.',
+    regimenText: 'You stand in it up to your neck until your wisp starts to worry.',
   },
   wits: {
     picture: 'xp',
-    text: 'How clever you are, and how fast.',
+    text: 'How clever you are, and how quickly you think.',
     onStair: 'Your spells are stronger.',
     gives: ['skill XP', 'research costs'],
     regimen: 'Hester’s riddles',
-    regimenText: 'She knows hundreds, and she never tells you when you’ve got one wrong.',
+    regimenText: 'She knows hundreds of them, and she won’t tell you when you’ve got one wrong.',
   },
   will: {
     picture: 'magic',
-    text: 'How well you know who you are, whatever anybody says to you in the dark.',
+    text: 'How well you keep your nerve, whatever you hear in the dark.',
     onStair: 'Your stamina comes back faster, and fear takes less of it.',
     gives: ['mana from Magic upgrades'],
     regimen: 'Sitting still',
@@ -51,19 +52,19 @@ export const ATTRIBUTE_TEXTS: Record<AttributeId, AttributeText> = {
   grace: {
     picture: 'boots1',
     text: 'How quick and light you are on your feet.',
-    onStair: 'You can cast again sooner, you sometimes dodge, and you have more stamina.',
+    onStair: 'You can cast again sooner, you sometimes dodge a blow, and you have more stamina.',
     gives: ['task speed', 'trip speed'],
     regimen: 'Chasing the cat',
-    regimenText: 'You haven’t caught it yet. The cat is enjoying this more than you are.',
+    regimenText: 'You haven’t caught it yet, and it’s enjoying itself.',
   },
 };
 
 /** What the player notices about it. */
 export const LUCK_SIGNS: { from: number; text: string }[] = [
-  { from: 0, text: 'Your toast lands with the butter down about as often as anybody’s.' },
-  { from: 0.05, text: 'You found a coin in the road, and a day later another one.' },
-  { from: 0.15, text: 'It only starts to rain once you’re indoors.' },
+  { from: 0, text: 'Your toast lands butter side down about as often as anybody’s.' },
+  { from: 0.05, text: 'You found a coin in the road, and another one the next day.' },
+  { from: 0.15, text: 'It never starts to rain until you’re indoors.' },
   { from: 0.3, text: 'Cats follow you home.' },
-  { from: 0.5, text: 'People ask you to hold their dice for a moment.' },
-  { from: 0.7, text: 'You dropped a cup down the stairs, and it landed on its saucer.' },
+  { from: 0.5, text: 'People ask you to blow on their dice.' },
+  { from: 0.7, text: 'You dropped a cup down the stairs, and it didn’t even chip.' },
 ];

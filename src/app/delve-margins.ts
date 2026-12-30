@@ -70,7 +70,8 @@ import { LAMPBLACK_DRAWING } from './trophy-drawings.data';
     <p class="hint">
       The monsters were drawn with lampblack, and they leave some behind on every floor. Isaura
       wrote with it in the margins of nearly everything, and so can you. These notes are permanent,
-      also in a new book. Each line that you add makes the next one dearer, whichever note it’s for.
+      even in a new book. Each line you add raises the price of the next one, whichever note it’s
+      for.
     </p>
     <ul>
       @for (note of notes; track note.id) {

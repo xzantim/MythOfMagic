@@ -48,7 +48,7 @@ export const SEATS: Seat[] = [
     name: 'Weather',
     text: 'Sends rain when the fields need it, and sunshine when it’s time to pick.',
     gives:
-      'You choose the weather on the Gather tab. The gathering skill that it suits gives twice as many materials and twice the XP',
+      'You choose the weather on the Gather tab. The gathering skill it suits gives twice as many materials and twice the XP',
   },
   {
     id: 'bones',

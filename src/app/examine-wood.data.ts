@@ -16,7 +16,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   notes(
     'An oak grows for three hundred years, lives for another three hundred, and takes three hundred more to die. This one is still young.',
     'A thin, springy wood. If you hold a forked twig of it, the end dips when there’s water under your feet.',
-    'Hard, heavy planks. An oak door will often outlast the house that it was made for.',
+    'Hard, heavy planks. An oak door will often outlast the house it was made for.',
     'A thick brown essence that takes most of the morning to drip into the bottle.',
     'An oil for lamps. It burns slowly and gives a clear white light, so one lamp is enough for a whole evening.',
     'A broad trunk with a deep root. The first makers carved it into their doorsteps to protect the house.',
@@ -42,7 +42,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   // Maple, walnut
   notes(
     'In autumn the leaves turn red from the top of the tree to the bottom. When the last one has changed, the village holds a feast.',
-    'A dark, handsome wood that you can polish until it shines. The nuts are good as well, if the squirrels leave you any.',
+    'A dark, handsome wood you can polish until it shines. The nuts are good as well, if the squirrels leave you any.',
     'There’s a wavy pattern in the grain that seems to move when you walk past it.',
     'Sweet, golden and very sticky. The wisps love it.',
     'It gives tools a smooth finish. It’s made from the same sap as maple syrup, and it smells of breakfast.',
@@ -87,7 +87,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   // Redwood, bloodwood
   notes(
     'The tallest trees in the valleys. Some of them are so high that you can’t see the top from the ground.',
-    'A deep red timber. People used to say that it only grew on battlefields, but in fact dyers planted it for the colour.',
+    'A deep red timber. People used to say it only grew on battlefields, but in fact dyers planted it for the colour.',
     'A single tree gives enough planks for a whole barn.',
     'A bright red essence. It rises in the bottle by itself, as sap rises in a tree.',
     'A lamp oil for long evenings with a book. The light is so steady that you can read the smallest print.',
@@ -135,7 +135,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
     'The grain grows in the shape of letters. Joiners search through the logs for pieces with a word on them.',
     'It’s warm to the touch, and it’s easier to work if you tell it a story while you’re planing it.',
     'A purple essence. When you hold it up to a lamp, you can see a tiny forest inside it.',
-    'Everything that you make with these tools looks as if it came out of an old legend.',
+    'Everything you make with these tools looks as if it came out of an old legend.',
     'A tree with its roots drawn as carefully as its branches. You can turn it upside down, and it’s still the same tree.',
   ),
   // Inkwood, quillwood
@@ -159,7 +159,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   // Wychelm, mistwood
   notes(
     'In the fifth valley all the elms died in a single summer. These trees grew from their seeds.',
-    'A pale tree that you can only find in thick fog. When the weather clears, the whole wood is gone.',
+    'A pale tree you can only find in thick fog. When the weather clears, the whole wood is gone.',
     'Elm doesn’t rot under water. The weavers used it for the pipes of their cistern, and the pipes are still sound today.',
     'A dull green essence that looks as if it had gone bad. After a day in the sun it’s perfectly clear.',
     'It’s good for mending things. The join is stronger afterwards than the wood on either side.',
@@ -212,7 +212,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   ),
   // Firstwood, namewood
   notes(
-    'The very first tree, or a cutting from it. It has a single ring, because it grew in the first year that there ever was.',
+    'The very first tree, or a cutting from it. It has a single ring, because it grew in the first year there ever was.',
     'There are names in the bark. If you search for long enough, you can find the name of everyone you know, and your own.',
     'Every other kind of plank looks like a poor copy of this one.',
     'A golden essence that’s perfectly clear. You can read small print through the bottle.',
@@ -239,7 +239,7 @@ export const WOOD_NOTES: PerTier<TierNotes> = [
   ),
   // Morrowelm, starwood
   notes(
-    'A tree from next year. There’s only a seedling here today, but at night you can see and fell the tree that it’s going to be.',
+    'A tree from next year. There’s only a seedling here today, but at night you can see and fell the tree it’s going to be.',
     'Wood that fell from the night sky. It’s pale pink, and it’s so light that you can carry a whole tree by yourself.',
     'Fresh planks that already have the marks of nails in them, from things that nobody has built yet.',
     'The bottle looks empty until you hold it. Then it gets warm, and a faint light appears.',

@@ -435,7 +435,7 @@ const disaster = (_: LastNight, look = BURNT_STICK): EndingPart[] => {
       painting: BURIED_PAINTING,
     },
     {
-      text: 'Then earth starts to run down from the hills, as softly as flour. You know what comes next, because you’ve dug up the valleys that it happened to. One day there’ll be grass on top of all this, and nobody will know that there was ever anyone here.',
+      text: 'Then earth starts to run down from the hills, as softly as flour. You know what comes next, because you’ve dug up the valleys it happened to. One day there’ll be grass on top of all this, and nobody will know there was ever anyone here.',
       painting: BURIED_PAINTING,
     },
     {
@@ -443,7 +443,7 @@ const disaster = (_: LastNight, look = BURNT_STICK): EndingPart[] => {
       painting: BURIED_PAINTING,
     },
     {
-      text: 'Some time before morning the other gods find each other in the dark, and they do the only thing that they can think of. They take hold of the evening, all of them together, and pull it back.',
+      text: 'Some time before morning the other gods find each other in the dark, and they do the only thing they can think of. They take hold of the evening, all of them together, and pull it back.',
       painting: BURIED_PAINTING,
     },
     {
@@ -469,7 +469,7 @@ const openGate = (night: LastNight, look: KeepsakeLook): EndingPart[] => {
       painting: hill,
     },
     {
-      text: 'You crouch down in front of it. It’s the oldest dream there is. The maker who first woke the world had it on their very first night, before there were any other people. They fell asleep for a minute, and dreamed that they would always be alone, and that nobody would ever come.',
+      text: 'You crouch down in front of it. It’s the oldest dream there is. The maker who first woke the world had it on their very first night, before there were any other people. They fell asleep for a minute, and dreamed they would always be alone, and that nobody would ever come.',
       painting: hill,
     },
     {
@@ -481,7 +481,7 @@ const openGate = (night: LastNight, look: KeepsakeLook): EndingPart[] => {
       painting: hill,
     },
     {
-      text: 'There’s one thing that you still don’t understand. If the dream only wanted company, then what put out the stars, and covered up eight valleys? The dream presses itself against your legs and looks up, at the patch of sky without any stars. “Not me,” it says. “That. I’ve been out here with it the whole time.” Nobody moves. It’s so large that you can’t see where it ends.',
+      text: 'There’s one thing you still don’t understand. If the dream only wanted company, then what put out the stars, and covered up eight valleys? The dream presses itself against your legs and looks up, at the patch of sky without any stars. “Not me,” it says. “That. I’ve been out here with it the whole time.” Nobody moves. It’s so large that you can’t see where it ends.',
       painting: hill,
     },
     {
@@ -582,7 +582,7 @@ const utopian = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
       painting,
     },
     {
-      text: 'You look out from under the branches, and there’s a tenth valley that wasn’t there yesterday. It has a river running through it. There are houses along the river, hundreds of them, in every style that you’ve ever dug up, and smoke is rising from all the chimneys.',
+      text: 'You look out from under the branches, and there’s a tenth valley that wasn’t there yesterday. It has a river running through it. There are houses along the river, hundreds of them, in every style you’ve ever dug up, and smoke is rising from all the chimneys.',
       painting,
     },
     {
@@ -590,7 +590,7 @@ const utopian = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
       painting,
     },
     {
-      text: 'Everybody is there, from every world that ever fell asleep. They’ve lost everything, they think, and then you start to bring out the boxes. You’ve looked after it all for them: their pots and their combs, their stories, their recipes and their seeds. You’ve even kept the notes that they left for each other. Somebody plants the first of the seeds under the great tree, and it comes up while you’re watching.',
+      text: 'Everybody is there, from every world that ever fell asleep. They’ve lost everything, they think, and then you start to bring out the boxes. You’ve looked after it all for them: their pots and their combs, their stories, their recipes and their seeds. You’ve even kept the notes they left for each other. Somebody plants the first of the seeds under the great tree, and it comes up while you’re watching.',
       painting: tables,
     },
     {
@@ -607,7 +607,7 @@ const utopian = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
       painting: tables,
     },
     {
-      text: 'When you sit down again, the old maker is looking at your hands, which are black with soot. “There was a stick on the floor,” they say slowly. “When I woke up from that dream. I drew the first circle with it, and I never knew where it had come from.” They start to laugh. “So it was you. I thought that nobody would ever come, and somebody had already been.” They tell you that they put it in with the firewood when they’d finished, in case anybody else needed it. That’s where you found it, on the day when you drew your own first circle.',
+      text: 'When you sit down again, the old maker is looking at your hands, which are black with soot. “There was a stick on the floor,” they say slowly. “When I woke up from that dream. I drew the first circle with it, and I never knew where it had come from.” They start to laugh. “So it was you. I thought that nobody would ever come, and somebody had already been.” They tell you they put it in with the firewood when they’d finished, in case anybody else needed it. That’s where you found it, on the day when you drew your own first circle.',
       painting: tables,
     },
     {

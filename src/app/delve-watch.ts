@@ -44,20 +44,20 @@ import { ViewState } from './view-state';
 
 /** What the player reads while a monster shows its next move. */
 const SIGNS: Record<Move, string> = {
-  heavy: 'It’s lifting itself up for a heavy blow. Ward stops it.',
-  quick: 'It’s about to dart at you. Snare stops it.',
-  fear: 'It’s going to frighten you. Steady stops it.',
-  mending: 'It’s pulling itself together. Hit it with any spell!',
+  heavy: 'It’s about to hit you hard. Ward stops it.',
+  quick: 'It’s about to lunge at you. Snare stops it.',
+  fear: 'It’s trying to frighten you. Steady stops it.',
+  mending: 'It’s healing itself. Hit it with any spell!',
 };
 const HAPPENINGS: Record<NonNullable<Happening>, string> = {
   stopped: 'You stopped it.',
   hurt: 'It hit you.',
   dodged: 'You stepped aside just in time.',
-  scared: 'It frightened you, and that took some of your stamina.',
-  mended: 'It has mended itself a little.',
+  scared: 'It frightened you, and you lost some stamina.',
+  mended: 'It healed itself a little.',
   interrupted: 'You interrupted it.',
   weak: 'That worked very well! It’s off balance.',
-  resisted: 'It hardly felt that.',
+  resisted: 'That hardly hurt it.',
   twin: 'That was only one of them. Here comes the other!',
 };
 const BOTTLES: { family: FamilyId; name: string; text: string; picture: PictureId }[] = [
@@ -368,7 +368,7 @@ const BOTTLES: { family: FamilyId; name: string; text: string; picture: PictureI
           <ng-container [ngTemplateOutlet]="vitals" />
           <p class="now" role="status">
             @if (fight.isScared) {
-              <strong class="bonus">It has seen you, and it would much rather go home.</strong>
+              <strong class="bonus">It takes one look at you and wants to run away.</strong>
             } @else if (sign) {
               @if (sign === 'heavy' && fight.ward > 0) {
                 <span class="bonus">Your ward is up.</span>
@@ -376,7 +376,7 @@ const BOTTLES: { family: FamilyId; name: string; text: string; picture: PictureI
                 <strong class="risky">{{ signs[sign] }}</strong>
                 @if (fighter.lesson(); as spell) {
                   <span class="bonus"
-                    >Everything waits for you this once. Tap {{ spell.name }}.</span
+                    >The fight is waiting for you this time. Tap {{ spell.name }}.</span
                   >
                 }
               }
@@ -473,10 +473,7 @@ const BOTTLES: { family: FamilyId; name: string; text: string; picture: PictureI
           }
           @if (descent.floor === lastFloor && !delve.ending()) {
             <div class="note">
-              <p>
-                There’s one page on this wall, and it isn’t finished. Somebody has left the chalk
-                beside it.
-              </p>
+              <p>There’s an unfinished page on this wall. Somebody has left the chalk beside it.</p>
               <button type="button" class="special" (click)="readPage()">Read the last page</button>
             </div>
           }
@@ -499,8 +496,8 @@ const BOTTLES: { family: FamilyId; name: string; text: string; picture: PictureI
           <h3>That was too much for you</h3>
           <app-delve-stage [floor]="descent.floor" />
           <p>
-            You come round at the top of the stairs. You still have everything that you found, and
-            every floor that you’ve cleared.
+            You come round at the top of the stairs. You keep everything you found, and the floors
+            you cleared still count.
           </p>
           <ul class="advice">
             @for (line of advice(descent); track line) {
@@ -523,7 +520,7 @@ const BOTTLES: { family: FamilyId; name: string; text: string; picture: PictureI
           @if (descent.phase !== 'lost') {
             <label
               class="check"
-              title="Good for floors that you know. Your spells are weaker, and there’s no extra lampblack."
+              title="Good for floors you know. Your spells are weaker, and you don’t get any extra lampblack."
             >
               <input
                 #auto
@@ -531,7 +528,7 @@ const BOTTLES: { family: FamilyId; name: string; text: string; picture: PictureI
                 [checked]="delve.isAuto()"
                 (change)="delve.isAuto.set(auto.checked)"
               />
-              Fight by itself
+              Fight automatically
             </label>
             <label class="check">
               <input
@@ -546,8 +543,8 @@ const BOTTLES: { family: FamilyId; name: string; text: string; picture: PictureI
         </div>
         @if (descent.phase === 'stairs' && delve.isAuto()) {
           <p class="muted">
-            When it fights by itself, your spells are weaker and you get no extra lampblack for
-            playing well.
+            While you fight automatically, your spells are weaker and you don’t get any extra
+            lampblack.
           </p>
         }
       </div>
@@ -558,9 +555,9 @@ const BOTTLES: { family: FamilyId; name: string; text: string; picture: PictureI
     } @else {
       <h2>The Long Stair{{ delve.best() > 0 ? ': you’ve cleared floor ' + delve.best() : '' }}</h2>
       <app-about topic="stair">
-        Something waits on every floor. You hit it by yourself, and the spells that you cast do the
-        rest. Each monster is weak to one type of spell, and shows what it’s about to do. You lose
-        nothing if it beats you.
+        There are monsters on every floor. You hit them automatically, and you cast the spells
+        yourself. Each monster is weak to one type of spell, and it always shows you what it’s about
+        to do. You don’t lose anything if one beats you.
       </app-about>
       @if (parts().length > 1) {
         <app-switch
@@ -631,8 +628,8 @@ const BOTTLES: { family: FamilyId; name: string; text: string; picture: PictureI
             </p>
             @if (start() < delve.best() / 2 && delve.best() > 20) {
               <p class="muted">
-                You’ve been here so often that there isn’t much left to find. There’s more nearer to
-                floor {{ delve.best() }}.
+                You’ve cleared these floors so often that there isn’t much left to find. You’ll find
+                more closer to floor {{ delve.best() }}.
               </p>
             }
             @if (twistAhead(); as ahead) {
@@ -643,12 +640,12 @@ const BOTTLES: { family: FamilyId; name: string; text: string; picture: PictureI
               </p>
             }
             @for (news of fighter.scouted(); track $index) {
-              <p class="bonus">Your familiar found out: {{ news }}</p>
+              <p class="bonus">Your familiar has news: {{ news }}</p>
             }
             @if (fighter.helper(); as helper) {
               <p class="helper">
                 <app-picture [of]="helper.familiar.id" />
-                <span>{{ helper.familiar.name }} comes along. {{ helper.text }}</span>
+                <span>{{ helper.familiar.name }} is coming with you. {{ helper.text }}</span>
               </p>
             }
             @if (fighter.hasTea()) {
@@ -679,7 +676,7 @@ const BOTTLES: { family: FamilyId; name: string; text: string; picture: PictureI
               @if (delve.isBare()) {
                 <p class="muted">
                   You leave your equipment, your bottles and your familiar at home, so only your
-                  training counts. Clear the floor of a trophy like this, and it gets a laurel.
+                  training counts. If you clear a trophy’s floor this way, the trophy gets a laurel.
                 </p>
               }
             }
@@ -756,7 +753,7 @@ const BOTTLES: { family: FamilyId; name: string; text: string; picture: PictureI
         </div>
         @if (fighter.unknown().length > 0 && delve.best() >= 5) {
           <details>
-            <summary>Strong spells that you don’t know yet: {{ fighter.unknown().length }}</summary>
+            <summary>Strong spells you don’t know yet: {{ fighter.unknown().length }}</summary>
             @for (spell of fighter.unknown(); track spell.id) {
               <p class="muted">{{ spell.text }}. {{ spell.clue }}</p>
             }
@@ -840,7 +837,7 @@ export class DelveWatch {
     if (ratio >= 0.95) return `You should be able to clear floor ${last} if you cast well.`;
     if (ratio >= 0.7)
       return `Floor ${last} will be hard. Bring spells that work, and some bottles.`;
-    return `You aren’t strong enough for floor ${last} yet, but you may get some of the way.`;
+    return `You aren’t strong enough for floor ${last} yet, but you may get part of the way.`;
   });
 
   protected readonly twist = twistOn;
@@ -873,10 +870,10 @@ export class DelveWatch {
       const answer = fighter.spells().find(({ type }) => type === weak);
       if (!knows) {
         lines.push(
-          `You don’t know yet what ${name} can’t stand. Try a type of spell on it that you haven’t used.`,
+          `You don’t know what ${name} is weak to yet. Try a type of spell you haven’t used on it.`,
         );
       } else if (answer && !taken.some(({ type }) => type === weak)) {
-        lines.push(`${name} can’t stand ${TYPE_NAMES[weak]}. Bring ${answer.name} next time.`);
+        lines.push(`${name} is weak to ${TYPE_NAMES[weak]}. Bring ${answer.name} next time.`);
       }
     }
     if (taken.length < Math.min(fighter.places(), fighter.spells().length)) {
@@ -884,14 +881,14 @@ export class DelveWatch {
     }
     if (stopped === 0) {
       lines.push(
-        'When a monster shows a move, the spell that stops it lights up. That also leaves it open to your next one.',
+        'When a monster is about to do something, the spell that stops it lights up. Stopping it also leaves it open to your next spell.',
       );
     }
     if ((power.hands + power.spells) / 2 < floorStrength(floor) * 0.9) {
-      lines.push('It was a good deal stronger than you. Training and better equipment both help.');
+      lines.push('It was a lot stronger than you. Training and better equipment both help.');
     }
     if (drunk.length === 0 && !this.delve.isBare() && twistOn(floor)?.id !== 'dry') {
-      lines.push('You can drink one tonic, one tincture and one oil each time that you go down.');
+      lines.push('You can drink one tonic, one tincture and one oil each time you go down.');
     }
     return [...lines.slice(0, 2), 'Your health comes back in a few minutes.'];
   }

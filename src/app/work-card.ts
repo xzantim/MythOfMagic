@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { BONUS_NAMES, FAMILIES } from './game.data';
 import { GameService } from './game.service';
+import { WakingService } from './waking.service';
 import { Work, workNeed } from './works.data';
 import { WorksService } from './works.service';
 
@@ -29,7 +30,7 @@ import { WorksService } from './works.service';
   template: `
     <section class="note" data-tour="work">
       <h2>{{ work().name }} ({{ level() }})</h2>
-      <p>{{ work().text }}</p>
+      <p>{{ text() }}</p>
       <span class="gives">+{{ percent() * level() }}% {{ bonusName() }}</span>
       <progress
         [attr.aria-label]="'Next level of ' + work().name"
@@ -48,7 +49,11 @@ import { WorksService } from './works.service';
 export class WorkCard {
   protected readonly game = inject(GameService);
   private readonly works = inject(WorksService);
+  private readonly waking = inject(WakingService);
   readonly work = input.required<Work>();
+  protected readonly text = computed(
+    () => (this.waking.woken() && this.work().textAwake) || this.work().text,
+  );
   protected readonly level = computed(() => this.works.levels()[this.work().id]);
   protected readonly done = computed(() => this.works.done()[this.work().id]);
   protected readonly need = computed(() => workNeed(this.level()));

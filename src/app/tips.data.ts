@@ -1098,7 +1098,7 @@ const SHAPING_GUIDE: Guide = {
           id: 'shaping.chart',
           title: 'Shape your mana',
           text: () => [
-            'This star chart shapes your mana into a bonus. Its sections light up in a pattern, and you repeat it.',
+            'This star chart has come back on one of the empty pages of your book, and it shapes your mana into a bonus. Its sections light up in a pattern, and you repeat it.',
             'Every round adds one more. The further you get, the stronger your bonus is and the longer it lasts.',
           ],
           target: () => 'shaping-chart',

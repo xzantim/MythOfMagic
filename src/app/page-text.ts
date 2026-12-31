@@ -16,6 +16,7 @@ import { SideStoryId, withSideStories } from './side-stories.data';
 import { CHAPTERS } from './story.data';
 import { TotalsService } from './totals.service';
 import { WakingService } from './waking.service';
+import { WorksService } from './works.service';
 
 /** The words of a chapter, of a scene between two, or of a page by one of the gods. The Story tab loads this component inside @defer. */
 @Component({
@@ -58,6 +59,7 @@ export class PageText {
   private readonly keepsake = inject(KeepsakeService);
   private readonly temple = inject(ListeningService);
   private readonly waking = inject(WakingService);
+  private readonly works = inject(WorksService);
   private readonly totals = inject(TotalsService).totals;
   /** The totals change ten times a second, but this changes once. */
   private readonly hasUsedTools = computed(() => this.totals().animated > 0);
@@ -66,6 +68,7 @@ export class PageText {
     ...this.chains.finished().map(({ id }) => id),
     ...(this.delve.ending() ? ['stair'] : []),
     ...(this.hasUsedTools() ? ['tools'] : []),
+    ...this.works.known().map((id) => `work.${id}`),
   ]);
   protected readonly text = computed(() => {
     const seat = this.seat();

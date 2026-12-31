@@ -249,7 +249,8 @@ import { TimePipe } from './time.pipe';
         } @else if (festivals.current()) {
           One candle can start any of these for ten days, once the festival that’s on now is over.
         } @else {
-          You don’t have to wait for the date. One candle starts any of these for ten days.
+          You don’t have to wait for the date. Put a candle in your window, and the valley
+          celebrates any of these with you for ten days.
         }
       </p>
       <ul class="year">

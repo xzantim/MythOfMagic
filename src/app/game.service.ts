@@ -559,6 +559,10 @@ const START_LOG = 'A wisp drifts in from the dark…';
 /** The scenes that belong to the first morning of a telling. */
 const TELLING_SCENES = INTERLUDES.filter(({ id }) => id.startsWith('telling.'));
 
+/** The first seal comes after the Circle of Shadow, so the player's shadow can help by then. */
+const SIDE_TASK_NEWS =
+  'Your shadow can work without you now, so you can run a second task alongside the first. Tap Side on the Gather tab.';
+
 /** Holds all the game's state. Components read the signals and call methods such as buy(). */
 @Injectable({ providedIn: 'root' })
 export class GameService {
@@ -1584,9 +1588,8 @@ export class GameService {
 
   /** Tells the player that they can do two things at once now. */
   private tellOfSideTask(): void {
-    const text = 'You can run a second task alongside the first now. Tap Side on the Gather tab.';
-    this.addLog(text);
-    this.celebrate('side', 'Two tasks at once', text, true);
+    this.addLog(SIDE_TASK_NEWS);
+    this.celebrate('side', 'Two tasks at once', SIDE_TASK_NEWS, true);
   }
 
   /** Tells the player about the two pairs of hands from the void. */
@@ -2414,7 +2417,7 @@ export class GameService {
     this.owned.set(START_OWNED);
     this.empowered.set(START_OWNED);
     this.storage.load(null);
-    this.works.load(null);
+    this.works.startTelling();
     this.setActive(null);
     this.lastTask.set(null);
     this.chosenSideIds.set([]);
@@ -4196,9 +4199,8 @@ export class GameService {
     const text = !data.rings && worn.length > 0 ? `${welcome} ${news}` : welcome;
     this.logEntries.set([logEntry(text)]);
     if (!data.sides && this.sidePlaces() > 0) {
-      const text = 'You can run a second task alongside the first now. Tap Side on the Gather tab.';
-      this.addLog(text);
-      this.celebrations.celebrate('side', 'Two tasks at once', text, true);
+      this.addLog(SIDE_TASK_NEWS);
+      this.celebrations.celebrate('side', 'Two tasks at once', SIDE_TASK_NEWS, true);
     }
     if (!hasNewSkills && this.lowestLevel() > 1) {
       const text =

@@ -4,6 +4,8 @@ import { BUILDING_LINES, TIERS, listAmounts } from './game.data';
 import { GameService } from './game.service';
 import { SAVE_KEY } from './save.service';
 import { MORNING } from './test-time';
+import { WakingService } from './waking.service';
+import { WorkCard } from './work-card';
 import { WORKS, WORK_FOR, WORK_WORTH, workNeed } from './works.data';
 import { WorksService } from './works.service';
 
@@ -86,6 +88,35 @@ describe('Works', () => {
     expect(works.save()).toEqual(saved);
     works.load({ levels: { plants: -1, wood: NaN, metals: 1e9 }, done: null } as never);
     expect(works.levels()).toEqual({ plants: 0, wood: 0, metals: 200 });
+  });
+
+  it('starts again in a new telling, but the story remembers what the player helped with', () => {
+    works.bring('wood', workNeed(0));
+    works.startTelling();
+    expect(works.levels().wood).toBe(0);
+    expect(works.known()).toEqual(['wood']);
+    const saved = works.save();
+    works.load(null);
+    expect(works.known()).toEqual([]);
+    works.load(saved);
+    expect(works.known()).toEqual(['wood']);
+    // A save from before the story knew about the works.
+    works.load({ levels: { plants: 2, wood: 0, metals: 0 }, done: saved.done });
+    expect(works.known()).toEqual(['plants']);
+  });
+
+  it('only talks about people who can’t be woken until the Waking', () => {
+    const waking = TestBed.inject(WakingService);
+    const card = TestBed.createComponent(WorkCard);
+    card.componentRef.setInput(
+      'work',
+      WORKS.find(({ id }) => id === 'plants'),
+    );
+    card.detectChanges();
+    expect(card.nativeElement.textContent).toContain('can’t be woken');
+    waking.woken.set(true);
+    card.detectChanges();
+    expect(card.nativeElement.textContent).not.toContain('can’t be woken');
   });
 
   it('asks for older raw materials for every building from tier 3 on', () => {

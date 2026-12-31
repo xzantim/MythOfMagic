@@ -15,8 +15,10 @@ import {
   POTIONS,
   Potion,
   STEPS_UP,
+  Step,
   potionName,
   stepLevel,
+  weakerBottles,
 } from './potions.data';
 import { PrestigeService } from './prestige.service';
 import { Switch } from './switch';
@@ -77,8 +79,11 @@ import { Batch, StepChoice, ViewState } from './view-state';
     @if (view.showHelp()) {
       <p class="hint">
         Boil several bottles of a potion down into one that’s stronger. There are five steps, from
-        Strong to Primal. Each one costs more than the last and needs a higher Alchemy level. A
-        potion of a low tier does one thing very well, so it’s still worth concentrating later on.
+        Strong to Primal, and each one needs a higher Alchemy level. A Strong potion is made from
+        ordinary bottles, a Potent one from Strong ones, and so on.
+      </p>
+      <p class="hint">
+        A potion of a low tier does one thing very well, so it’s still worth concentrating later on.
       </p>
       <p class="hint">
         From Fierce on, a potion also has a drawback. The drawback gets smaller with every Alchemy
@@ -104,6 +109,7 @@ import { Batch, StepChoice, ViewState } from './view-state';
         @let isOpen = potions.canReach(potion, step());
         @let isFull = potions.space(potion, step()) < 1;
         @let count = countOf(potion);
+        @let weaker = weakerBottles(step()) * count;
         <div class="task">
           <button
             type="button"
@@ -142,6 +148,15 @@ import { Batch, StepChoice, ViewState } from './view-state';
                 {{ potions.count(potion, step()) | amount }} of {{ mostBottles }}
               </span>
             </span>
+            @if (weaker) {
+              @let stock = game.potionStock(potion, before());
+              <span class="fact">
+                <span>Uses</span>
+                <span [class.risky]="stock < weaker">
+                  {{ weaker }} {{ potionName(potion, before()) }} (you have {{ stock }})
+                </span>
+              </span>
+            }
             <app-cost [cost]="costOf(potion, count)" />
           </button>
           <app-info-button [of]="{ id: potion.id, name: potionName(potion, 0) }" />
@@ -174,6 +189,8 @@ export class Concentrate {
   protected readonly step = computed(
     () => STEPS_UP.find(({ step }) => String(step) === this.view.step())!.step,
   );
+  /** The step whose bottles go into this one. */
+  protected readonly before = computed(() => (this.step() - 1) as Step);
   protected readonly hasDrawback = computed(() => CONCENTRATIONS[this.step()].drawbacks.length > 0);
   protected readonly times = computed(() =>
     this.view.batch() === 'max' ? Infinity : Number(this.view.batch()),
@@ -210,4 +227,5 @@ export class Concentrate {
   protected readonly mostBottles = MOST_BOTTLES;
   protected readonly potionName = potionName;
   protected readonly stepLevel = stepLevel;
+  protected readonly weakerBottles = weakerBottles;
 }

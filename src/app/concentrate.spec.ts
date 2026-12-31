@@ -14,6 +14,7 @@ import {
   potionText,
   stepCost,
   stepLevel,
+  weakerBottles,
 } from './potions.data';
 import { SAVE_KEY } from './save.service';
 import { ViewState } from './view-state';
@@ -72,16 +73,14 @@ describe('Concentrating potions', () => {
     }
   });
 
-  it('should ask more for every step, and give more', () => {
+  it('should ask a higher level for every step, and give more', () => {
     for (const potion of POTIONS) {
-      let last = { cost: 1, level: potion.level, main: potionGains(potion, 0)[0].amount };
+      let last = { level: potion.level, main: potionGains(potion, 0)[0].amount };
       for (const { step } of STEPS_UP) {
         const now = {
-          cost: stepCost(potion, step)[potion.id]!,
           level: stepLevel(potion, step),
           main: potionGains(potion, step)[0].amount,
         };
-        expect(now.cost).toBeGreaterThan(last.cost);
         expect(now.level).toBeGreaterThanOrEqual(last.level);
         expect(now.main).toBeGreaterThan(last.main);
         last = now;
@@ -147,11 +146,54 @@ describe('Concentrating potions', () => {
     expect(game.multipliers().buildings).toBeCloseTo(before * 0.95);
   });
 
-  it('should take fewer bottles with Slow simmer', () => {
-    const bottles = () => STEPS_UP.map(({ step }) => potions.cost(tonic, step).tonic1);
-    expect(bottles()).toEqual([3, 5, 8, 13, 20]);
+  it('should make each step from the one before it, and take fewer bottles with Slow simmer', () => {
+    const { rare } = tonic.family;
+    const costs = () => STEPS_UP.map(({ step }) => potions.cost(tonic, step));
+    const later = [
+      { plantEssence1: 1 },
+      { plantEssence1: 1, [rare]: 1 },
+      { plantEssence1: 1, [rare]: 1 },
+      { plantEssence1: 1, [rare]: 1 },
+    ];
+    expect(STEPS_UP.map(({ step }) => weakerBottles(step))).toEqual([0, 2, 2, 2, 2]);
+    expect(costs()).toEqual([{ tonic1: 3, plantEssence1: 1 }, ...later]);
     TestBed.inject(PerkService).learned.set(['slowSimmer']);
-    expect(bottles()).toEqual([2, 4, 6, 9, 14]);
+    expect(costs()).toEqual([{ tonic1: 2, plantEssence1: 1 }, ...later]);
+  });
+
+  it('should not make a step without enough bottles of the one before it', () => {
+    giveEverything(1000);
+    setAlchemy(60);
+    game.concentrate(tonic, 3);
+    potions.change(tonic, 1, 10); // two steps down is too far
+    potions.change(tonic, 2, 1);
+    game.concentrate(tonic, 3, Infinity);
+    expect([1, 2, 3].map((step) => potions.count(tonic, step as Step))).toEqual([10, 1, 0]);
+    expect(game.amounts()).toMatchObject({ tonic1: 1000, plantEssence1: 1000 });
+  });
+
+  it('should take the bottles of the step before from the shelf', () => {
+    giveEverything(1000);
+    setAlchemy(60);
+    potions.change(tonic, 1, 7);
+    expect(game.bottlesToMake(tonic, 2, Infinity)).toBe(3);
+    game.concentrate(tonic, 2, Infinity);
+    expect([1, 2].map((step) => potions.count(tonic, step as Step))).toEqual([1, 3]);
+    expect(game.amounts()).toMatchObject({ tonic1: 1000, plantEssence1: 997 });
+  });
+
+  it('should make Primal from ordinary bottles, one step at a time', () => {
+    giveEverything(1000);
+    potions.alchemyLevel = (() => stepLevel(tonic, 5)) as typeof potions.alchemyLevel;
+    for (const [index, count] of [16, 8, 4, 2, 1].entries()) {
+      game.concentrate(tonic, (index + 1) as Step, count);
+    }
+    expect(potions.bottles()).toEqual({ 'tonic1.5': 1 });
+    expect(game.amounts()).toMatchObject({
+      tonic1: 1000 - 48,
+      plantEssence1: 1000 - 31,
+      [tonic.family.rare]: 1000 - 7,
+    });
   });
 
   it('should keep the bottles in the save, and lose them in a new run', () => {
@@ -197,7 +239,11 @@ describe('Concentrating potions', () => {
     await fixture.whenStable();
     expect(card().textContent).toContain('Fierce herb tonic');
     expect(card().textContent).toMatch(/−4\.3% building output/);
-    expect(card().textContent).toMatch(/8\s+Herb tonic/);
+    expect(card().textContent).toMatch(/2 Potent herb tonic \(you have 0\)/);
+    expect(card().disabled).toBe(true);
+    potions.change(tonic, 2, 2);
+    await fixture.whenStable();
+    expect(card().disabled).toBe(false);
     // The last card is the next one to reach.
     const last = [...page.querySelectorAll('app-concentrate .card')].at(-1)!;
     expect(last.textContent).toContain('Needs Alchemy level');

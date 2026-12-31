@@ -54,7 +54,7 @@ export const TOUCH_SHARE = 0.85;
 
 /** How much longer a potion works with Good corks. */
 export const CORK_FACTOR = 2;
-/** The share of the bottles that concentrating still takes with Slow simmer. */
+/** The share of the ordinary bottles that concentrating still takes with Slow simmer. */
 export const SIMMER_SHARE = 0.7;
 /** The share that Fine filter takes off the drawbacks of a concentrated potion. */
 export const FILTER_SOFTENING = 0.5;
@@ -108,7 +108,8 @@ export const PERKS: Perk[] = [
     id: 'slowSimmer',
     name: 'Slow simmer',
     picture: 'tincture4',
-    description: 'Concentrating a potion takes about 30% fewer bottles',
+    description:
+      'A Strong potion takes 2 bottles instead of 3, so the stronger ones cost less in the end too',
     cost: 5,
   },
   {

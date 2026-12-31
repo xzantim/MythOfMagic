@@ -171,7 +171,7 @@ export interface Concentration {
   strength: number;
   /** The Alchemy levels that this step takes on top of the one for the potion. */
   levels: number;
-  /** What one bottle takes: ordinary bottles, essence of the same tier, and the family's rare material. */
+  /** What one bottle takes: bottles of the step before it, essence of the same tier, and a rare material. */
   bottles: number;
   essence: number;
   rare: number;
@@ -196,8 +196,8 @@ export const CONCENTRATIONS: Concentration[] = [
     name: 'Potent',
     strength: 1.8,
     levels: 25,
-    bottles: 5,
-    essence: 2,
+    bottles: 2,
+    essence: 1,
     rare: 0,
     drawbacks: [],
   },
@@ -206,29 +206,29 @@ export const CONCENTRATIONS: Concentration[] = [
     name: 'Fierce',
     strength: 2.3,
     levels: 45,
-    bottles: 8,
-    essence: 4,
+    bottles: 2,
+    essence: 1,
     rare: 1,
     drawbacks: [0.05],
   },
   {
     step: 4,
     name: 'Perilous',
-    strength: 2.9,
+    strength: 3.2,
     levels: 70,
-    bottles: 13,
-    essence: 7,
-    rare: 2,
+    bottles: 2,
+    essence: 1,
+    rare: 1,
     drawbacks: [0.1],
   },
   {
     step: 5,
     name: 'Primal',
-    strength: 3.6,
+    strength: 4.5,
     levels: 100,
-    bottles: 20,
-    essence: 12,
-    rare: 3,
+    bottles: 2,
+    essence: 1,
+    rare: 1,
     drawbacks: [0.16, 0.08],
   },
 ];
@@ -334,16 +334,21 @@ export function stepLevel({ level }: Potion, step: Step): number {
   return Math.max(level, Math.min(level + CONCENTRATIONS[step].levels, LAST_STEPS + step));
 }
 
-/** What one bottle of a concentrated potion takes. `share` is less than 1 for whoever wastes less. */
+/**
+ * What one bottle of a concentrated potion takes from the store. Only the first step takes ordinary
+ * bottles; see weakerBottles() for the others. `share` is less than 1 for whoever wastes less.
+ */
 export function stepCost({ id, family, tier }: Potion, step: Step, share = 1): Amounts {
   const { bottles, essence, rare } = CONCENTRATIONS[step];
-  const cost: Amounts = {
-    [id]: Math.round(bottles * share),
-    [essenceId(family, tier)]: essence,
-  };
+  const cost: Amounts = {};
+  if (step === 1) cost[id] = Math.round(bottles * share);
+  cost[essenceId(family, tier)] = essence;
   if (rare > 0) cost[family.rare] = rare;
   return cost;
 }
+
+/** How many bottles of the step before one bottle takes, for every step after the first. */
+export const weakerBottles = (step: Step): number => (step > 1 ? CONCENTRATIONS[step].bottles : 0);
 
 /** The name of a potion, such as "Herb tonic" or "Strong herb tonic". */
 export function potionName({ id }: Potion, step: Step): string {

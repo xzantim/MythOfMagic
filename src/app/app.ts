@@ -10,6 +10,7 @@ import { Character } from './character';
 import { Crafting } from './crafting';
 import { Equipment } from './equipment';
 import { ExamineCard } from './examine-card';
+import { ExamineService } from './examine.service';
 import { Explore } from './explore';
 import { DivinityService } from './divinity.service';
 import { DelveService } from './delve.service';
@@ -158,6 +159,7 @@ export class App {
   ];
   protected readonly moreTabs: Tab[] = ['Character', 'Log', 'Settings'];
   protected readonly view = inject(ViewState);
+  protected readonly examine = inject(ExamineService);
   protected readonly activeTab = this.view.activeTab;
   protected readonly wantsSound = computed(() => !['new', 'off'].includes(this.view.sound()));
 

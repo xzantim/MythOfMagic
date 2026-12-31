@@ -1149,7 +1149,7 @@ const POTION_GUIDE: Guide = {
           title: 'Stronger potions',
           text: () => [
             'Here you boil several bottles of a potion down into one that’s stronger. These buttons choose how strong.',
-            'Every step up costs more, and needs a higher Alchemy level.',
+            'Every step is made from the one before it, and needs a higher Alchemy level.',
           ],
           target: () => 'steps',
         },

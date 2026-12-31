@@ -16,6 +16,7 @@ import {
   ItemId,
   MOST_PUSHES,
   TIERS,
+  Tier,
   fourthCost,
   wordCost,
 } from './game.data';
@@ -24,6 +25,7 @@ import { GameService } from './game.service';
 import { ItemQuality } from './item-quality';
 import { PrestigeService } from './prestige.service';
 import { QUALITIES, Quality } from './qualities.data';
+import { RuneTier } from './rune-tier';
 import { Switch } from './switch';
 import { BenchArea, LevelAmount, ViewState } from './view-state';
 import { PictureComponent } from './picture';
@@ -37,7 +39,16 @@ interface ItemGroup {
 
 /** Equipment on the Crafting tab: make, improve and enchant items, and write words on them. */
 @Component({
-  imports: [AmountPipe, Cost, DecimalPipe, ItemQuality, PercentPipe, PictureComponent, Switch],
+  imports: [
+    AmountPipe,
+    Cost,
+    DecimalPipe,
+    ItemQuality,
+    PercentPipe,
+    PictureComponent,
+    RuneTier,
+    Switch,
+  ],
   selector: 'app-workbench',
   templateUrl: './workbench.html',
 })
@@ -109,6 +120,8 @@ export class Workbench {
   protected readonly page = computed(
     () => this.writable().find(({ id }) => id === this.chosenId()) ?? this.writable().at(0),
   );
+  /** The tier of runes to write with, or null for the best that the player has enough of. */
+  protected readonly runes = signal<Tier | null>(null);
   protected readonly wordCost = wordCost;
   protected readonly fourthCost = fourthCost;
   protected readonly fourthRunes = FAMILIES.map(({ id, name }) => ({

@@ -17,6 +17,7 @@ import {
   RESOURCES,
   SKILLS,
   TASKS,
+  TIERS,
   UPGRADES,
   WORDS,
   xpForLevel,
@@ -280,7 +281,11 @@ describe('Random play', () => {
           withAny(game.usefulItems(), (item) =>
             game.enchant(item, pick(ENCHANTMENTS), pick([1, Infinity])),
           ),
-        () => withAny(game.usefulItems(), (item) => game.write(item, pick(WORDS))),
+        () =>
+          withAny(game.usefulItems(), (item) =>
+            game.write(item, pick(WORDS), pick([null, ...TIERS])),
+          ),
+        () => spells.tier.set(pick([null, ...TIERS])),
         () => withAny(game.usefulItems(), (item) => game.toggleEquipped(item)),
         () => game.expand(pick(STORES)),
         () => game.wardStores(),

@@ -1,10 +1,12 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { DelveService } from './delve.service';
 import { DivinityService } from './divinity.service';
+import { TIERS, Tier } from './game.data';
 import { GROOVE_REST } from './keepsake.data';
 import { KeepsakeService } from './keepsake.service';
 import { CHALK_REST } from './seal-gifts.data';
 import {
+  LEAST_POWER,
   SELF_CASTING,
   SPELLS,
   SPELL_LENGTHS,
@@ -21,6 +23,8 @@ export interface SpellData {
   tried: string[];
   rest: number;
   self: SpellId | null;
+  /** The tier of runes that the player chose, or null for the best that they have enough of. */
+  tier: Tier | null;
 }
 
 /**
@@ -49,6 +53,8 @@ export class SpellService {
   readonly isRested = computed(() => this.rest() <= 0);
   /** The id of the spell that casts itself. */
   readonly self = signal<SpellId | null>(null);
+  /** The tier of runes to cast with, or null for the best that the player has enough of. */
+  readonly tier = signal<Tier | null>(null);
   readonly canCastItself = computed(() => this.known().length >= SELF_CASTING);
 
   /** How many runes in a row the player can use. */
@@ -83,8 +89,9 @@ export class SpellService {
     this.tried.update((tried) => [...tried, runes]);
   }
 
-  startRest(): void {
-    this.rest.set(this.restLength());
+  /** Starts the rest after a spell. A weak one can make it longer. */
+  startRest(factor = 1): void {
+    this.rest.set(this.restLength() * factor);
   }
 
   /** Lets some time go by, also while the game is closed. */
@@ -100,7 +107,7 @@ export class SpellService {
   save(): SpellData {
     // In the order of the book, which is how load() reads them.
     const known = this.known().map(({ id }) => id);
-    return { known, tried: this.tried(), rest: this.rest(), self: this.self() };
+    return { known, tried: this.tried(), rest: this.rest(), self: this.self(), tier: this.tier() };
   }
 
   /** Reads a save. Older ones have nothing here. */
@@ -113,7 +120,10 @@ export class SpellService {
     );
     this.tried.set([...new Set(rows)]);
     const rest: unknown = saved?.rest;
-    this.rest.set(typeof rest === 'number' && rest > 0 ? Math.min(rest, SPELL_REST) : 0);
+    this.rest.set(
+      typeof rest === 'number' && rest > 0 ? Math.min(rest, SPELL_REST / LEAST_POWER) : 0,
+    );
+    this.tier.set(TIERS.find((tier) => tier === saved?.tier) ?? null);
     const self = this.known().find(({ id }) => id === saved?.self);
     this.self.set(self && this.canCastItself() ? self.id : null);
   }

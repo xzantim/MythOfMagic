@@ -891,6 +891,7 @@ const EQUIPMENT: Guide = {
           text: () => [
             'A magic word gives an item two more bonuses. You write it with runes, which you carve under Runecrafting.',
             'The same word only works on one item at a time, so give each item a different one.',
+            'Runes of a higher tier make a stronger word. You can choose which ones to use.',
           ],
           target: () => 'area.write',
         },

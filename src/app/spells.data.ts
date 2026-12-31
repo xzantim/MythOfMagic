@@ -58,6 +58,14 @@ export const SPELL_LENGTHS = [
 /** With this many spells, one of them can cast itself. */
 export const SELF_CASTING = 12;
 
+/**
+ * Runes of a lower tier make a weaker spell: each tier below the best that the player can carve takes
+ * this share off, but there's always some left. What a spell can't give less of, such as a wisp, makes
+ * the rest after it longer instead.
+ */
+export const WEAKER_PER_TIER = 0.1;
+export const LEAST_POWER = 0.4;
+
 /** How many of a kind of rune each place in the row takes. */
 export const runesEach = (tier: Tier): number => 1 + Math.floor(tier / 3);
 

@@ -14,7 +14,8 @@ import { PictureComponent } from './picture';
   template: `
     <p class="hint">
       Once a store is full, anything more you make, find or are given is lost. You still get XP,
-      mastery and rare finds from your tasks.
+      mastery and rare finds from your tasks. What your gardens, camps and mines can’t store isn’t
+      wasted: it helps the valley, as you can see above those buildings.
     </p>
     <div class="cards">
       @for (store of stores; track store.id) {

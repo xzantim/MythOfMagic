@@ -19,6 +19,17 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-31',
+    about: 'This version gives older materials, gardens, camps and mines a use for the whole game.',
+    changes: [
+      'When a store is full, what your gardens, camps and mines make is no longer lost. It goes into three works for the valley: the apothecary, the log road and the mana channels.',
+      'Each level of a work gives you more XP, task speed or mana from Magic. There’s no last level, and old buildings help as much as new ones. The works start again when you rewrite.',
+      'You can also give half of your raw plants, logs or ore to a work yourself. You find each one above its buildings on the Buildings tab.',
+      'From tier 3 on, new gardens, camps, mines and towers also take some raw materials from an older tier.',
+    ],
+  },
+  {
+    version: '0.98.1',
+    date: '2026-12-31',
     about: 'This version changes how you concentrate potions.',
     changes: [
       'Each step is now made from the one before it. Three ordinary bottles make a Strong potion, two Strong ones make a Potent one, and so on up to Primal.',

@@ -1050,19 +1050,32 @@ function gatheringLine(
   };
 }
 
+/** From this tier on, a new building also takes raw materials from an older tier. */
+const OLDER_FROM = 3;
+/** How many tiers back a garden, camp or mine looks. A tower looks halfway down. */
+const OLDER_BY = 2;
+
+/** The older raw materials for a building, so that the older gardens, camps and mines stay useful. */
+function olderMaterials(family: Family, tier: Tier, older: number): Amounts {
+  return tier < OLDER_FROM ? {} : { [rawId(family, older as Tier)]: 4 + 2 * tier };
+}
+
 // The materials for a building go up by one or two each tier. The first garden and the first camp are
 // cheaper than that, because a new player builds them in the tutorial and has to wait for every plank.
 export const BUILDING_LINES: BuildingLine[] = [
   gatheringLine('garden', 'Gardens', ' garden', PLANTS, 50, (tier) => ({
     [processedId(WOOD, tier)]: tier === 1 ? 3 : 4 + tier,
+    ...olderMaterials(PLANTS, tier, tier - OLDER_BY),
   })),
   gatheringLine('camp', 'Camps', ' camp', WOOD, 100, (tier) => ({
     [processedId(WOOD, tier)]: tier === 1 ? 3 : 4 + tier,
     [processedId(METALS, tier)]: tier === 1 ? 1 : 1 + tier,
+    ...olderMaterials(WOOD, tier, tier - OLDER_BY),
   })),
   gatheringLine('mine', 'Mines', ' mine', METALS, 200, (tier) => ({
     [processedId(WOOD, tier)]: 4 + tier,
     [processedId(METALS, tier)]: 2 + tier,
+    ...olderMaterials(METALS, tier, tier - OLDER_BY),
   })),
   {
     id: 'tower',
@@ -1076,6 +1089,7 @@ export const BUILDING_LINES: BuildingLine[] = [
         [processedId(PLANTS, tier)]: 2 + tier,
         [processedId(WOOD, tier)]: 6 + 2 * tier,
         [processedId(METALS, tier)]: 4 + tier,
+        ...olderMaterials(FAMILIES[tier % FAMILIES.length], tier, Math.ceil(tier / 2)),
       },
       costGrowth: COST_GROWTH,
       produces: 'mana',

@@ -224,6 +224,8 @@ import {
   storeSpace,
 } from './storage.data';
 import { NO_STORES, StorageData, StorageService } from './storage.service';
+import { WORKS, WORK_FOR, Work } from './works.data';
+import { WorksData, WorksService } from './works.service';
 import { CHAPTERS } from './story.data';
 import { StoryService, placeAmongAll } from './story.service';
 import { formatTime } from './time.pipe';
@@ -377,6 +379,7 @@ interface SaveData {
   archaeology: ArchaeologyData;
   lore: LoreData;
   storage: StorageData;
+  works: WorksData;
   sides: { taskId: TaskId; elapsed: number }[];
   /** Older saves have one side task, in these two instead. */
   sideTaskId?: TaskId | null;
@@ -526,6 +529,9 @@ const FIRST_CISTERN_SECONDS = 4 * 3_600;
 const START_AMOUNTS = zeroForEach(RESOURCES);
 const START_OWNED = zeroForEach(UPGRADES);
 const BUILDINGS = BUILDING_LINES.flatMap(({ tiers }) => tiers);
+/** With this many gardens, camps or mines, the player sees the work that goes with them. */
+const BUILDINGS_FOR_WORK = 5;
+
 /** Only the buildings out of a list of all upgrades. */
 const pickBuildings = (counts: Record<UpgradeId, number>): Partial<Record<UpgradeId, number>> =>
   Object.fromEntries(BUILDINGS.map(({ id }) => [id, counts[id]]));
@@ -573,6 +579,7 @@ export class GameService {
   private readonly void = inject(VoidService);
   private readonly momentum = inject(MomentumService);
   private readonly storage = inject(StorageService);
+  private readonly works = inject(WorksService);
   private readonly challenges = inject(ChallengeService);
   private readonly celebrations = inject(CelebrationService);
   private readonly feedback = inject(FeedbackService);
@@ -991,6 +998,8 @@ export class GameService {
     totals.magic *= effects.magic;
     totals.herbalism *= effects.herbalism;
     totals.buildings *= effects.buildings;
+    const works = this.works.levels();
+    for (const { id, bonus } of WORKS) totals[bonus.id] *= 1 + bonus.amount * works[id];
     return totals;
   });
 
@@ -1232,6 +1241,7 @@ export class GameService {
       archaeology: this.archaeology.save(),
       lore: this.lore.save(),
       storage: this.storage.save(),
+      works: this.works.save(),
       quests: this.quests.save(),
       guilds: this.guilds.save(),
       titles: this.titles.save(),
@@ -2404,6 +2414,7 @@ export class GameService {
     this.owned.set(START_OWNED);
     this.empowered.set(START_OWNED);
     this.storage.load(null);
+    this.works.load(null);
     this.setActive(null);
     this.lastTask.set(null);
     this.chosenSideIds.set([]);
@@ -4140,6 +4151,7 @@ export class GameService {
     this.queuePaused.set(data.queuePaused === true);
 
     this.storage.load(data.storage);
+    this.works.load(data.works);
     if (!data.storage) this.buildFirstStores();
 
     // Saves from before the game kept totals start from what they must have made, at least.
@@ -5354,7 +5366,7 @@ export class GameService {
 
   /**
    * Makes what the upgrades and buildings produce, and returns it. It can be more than fits, so
-   * that the tasks can use some of it first. putAway() then takes off what is too much.
+   * that the tasks can use some of it first. putAway() then sees to what is too much.
    */
   private produce(seconds: number): Amounts {
     const made: Amounts = {};
@@ -5364,18 +5376,62 @@ export class GameService {
     return made;
   }
 
-  /** Throws away what doesn't fit of some resources that were just produced, and nothing else. */
+  /**
+   * Takes off what doesn't fit of some resources that were just produced, and nothing else. Raw
+   * materials go to the works, and the rest is lost.
+   */
   private putAway(produced: Amounts): void {
     if (Object.keys(produced).length === 0) return;
     const caps = this.caps();
+    const spare: Amounts = {};
     this.changeAmounts((amounts) => {
       for (const { id, amount } of listAmounts(produced)) {
+        const all = amounts[id];
         // The player can have more than fits, such as after a ward. That stays, so only the new part
         // can go.
         const before = Math.max(0, amounts[id] - amount);
         amounts[id] = Math.max(before, Math.min(caps[id], amounts[id]));
+        if (all > amounts[id]) spare[id] = all - amounts[id];
       }
     });
+    this.bringToWorks(spare);
+  }
+
+  /** Brings raw materials to the works that use them. */
+  private bringToWorks(materials: Amounts): void {
+    const worth: Partial<Record<FamilyId, number>> = {};
+    for (const { id, amount } of listAmounts(materials)) {
+      const use = WORK_FOR[id];
+      if (use) worth[use.work] = (worth[use.work] ?? 0) + amount * use.worth;
+    }
+    for (const { id, name } of WORKS) {
+      if (!worth[id] || this.works.bring(id, worth[id]) === 0) continue;
+      this.addLog(`The valley finished more work: ${name} ${this.works.levels()[id]}.`);
+    }
+  }
+
+  /** What the player would bring to a work by hand: half of each raw material for it, rounded down. */
+  halfFor(work: Work): Amounts {
+    return Object.fromEntries(
+      listAmounts(this.amounts())
+        .filter(({ id }) => WORK_FOR[id]?.work === work.id)
+        .map(({ id, amount }) => [id, Math.floor(amount / 2)] as const)
+        .filter(([, amount]) => amount > 0),
+    );
+  }
+
+  /** Brings half of the raw materials that the player has for a work. */
+  bringHalf(work: Work): void {
+    const materials = this.halfFor(work);
+    if (Object.keys(materials).length === 0 || !this.pay(materials)) return;
+    this.bringToWorks(materials);
+  }
+
+  /** Whether the player has enough buildings to hear about the work that goes with them. */
+  knowsWork(work: Work): boolean {
+    if (this.works.levels()[work.id] > 0 || this.works.done()[work.id] > 0) return true;
+    const { tiers } = this.buildingLines.find(({ id }) => id === work.line)!;
+    return tiers.reduce((sum, { id }) => sum + this.owned()[id], 0) >= BUILDINGS_FOR_WORK;
   }
 
   /** How many times over the player could pay a cost. Something free gives Infinity. */

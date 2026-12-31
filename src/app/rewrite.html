@@ -3,7 +3,8 @@
 
 <h2>Rewrite the myth</h2>
 <p>
-  Rewriting closes the book and begins the myth again from its first word. You start over, but each
+  Some pages of your book are held shut with wax seals. A seal opens when you begin the myth again
+  from its first word, once you’re strong enough for what’s behind it. You start over, but each
   telling goes faster than the last, and every seal you open lets you go further.
 </p>
 
@@ -204,6 +205,10 @@
       }
       @if (prestige.canPickPath()) {
         <h3>Choose a path for the next telling, if you like</h3>
+        <p class="hint">
+          Everybody tells the Myth a little differently. Choose what kind of person the maker is
+          this time, and you’ll be good at the same things.
+        </p>
         <app-choice-cards [choices]="paths" [done]="prestige.pathsDone()" [(chosen)]="chosenPath" />
       } @else {
         <p class="hint">
@@ -213,6 +218,7 @@
       @if (prestige.canPickChallenge()) {
         <h3>Take on a challenge, if you like</h3>
         <p class="hint">
+          You can also leave something out of the Myth, and then you have to manage without it.
           Reach level {{ challengeLevel }} in every skill before you rewrite again to get the
           reward. Each rank is a little harder.
         </p>
@@ -308,7 +314,10 @@
 
 @if (prestige.rewrites() > 0) {
   <h2>Glyph shop: {{ countOf(prestige.glyphs(), 'glyph') }}</h2>
-  <p class="hint">You keep boosts when you rewrite, and they multiply all your other bonuses.</p>
+  <p class="hint">
+    Every telling leaves a few glyphs in your book. You keep boosts when you rewrite, and they
+    multiply all your other bonuses.
+  </p>
   <div class="cards">
     @for (boost of boosts; track boost.id) {
       @let cost = prestige.cost(boost);

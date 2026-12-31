@@ -257,8 +257,9 @@ interface Result {
           @if (shaping.isRested()) {
             <h3>Choose a path for your mana</h3>
             <p class="hint">
-              Watch the sections light up, then tap them in the same order. Each round adds one
-              more. One mistake ends it, and the further you got, the stronger and longer your
+              Your runes have brought this star chart back into your book, and mana follows its
+              stars. Watch the sections light up, then tap them in the same order. Each round adds
+              one more. One mistake ends it, and the further you got, the stronger and longer your
               bonus.
             </p>
             <div

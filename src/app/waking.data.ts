@@ -282,7 +282,7 @@ export const OMENS: Omen[] = [
   },
   {
     level: 150,
-    text: 'You counted all the stars last night. You counted them again to be sure, and got the same number.',
+    text: 'You counted all the stars last night. You counted them again before it got light, and there was one fewer.',
   },
   {
     level: 158,

@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { About } from './about';
 import { JOBS, SHARES } from './apprentice.data';
 import { ApprenticeService } from './apprentice.service';
+import { DivinityService } from './divinity.service';
 import { PictureComponent } from './picture';
 import { Switch } from './switch';
 
@@ -12,7 +13,14 @@ import { Switch } from './switch';
   template: `
     <h2>Your apprentice: {{ apprentice.jobs().length }} of {{ apprentice.places() }} jobs</h2>
     <app-about topic="apprentice">
-      Somebody turned up at the workshop with their own broom and asked if you needed any help.
+      @if (divinity.isLater()) {
+        Somebody was at your door with their own broom before you’d even opened the book. They say
+        they’ve worked for you before, and they know where everything goes.
+      } @else {
+        When Hester heard that you have to start the whole Myth again, she asked round the village.
+        The next morning somebody was at your door with their own broom. They come back in every
+        telling, as soon as they’ve heard the story.
+      }
       They’ll do some of the buying for you while the game is open, and catch up when you come back.
       @if (apprentice.places() < jobs.length) {
         They can do one job for every seal you’ve opened. If you choose one too many, they drop the
@@ -63,6 +71,7 @@ import { Switch } from './switch';
 })
 export class ApprenticePanel {
   protected readonly apprentice = inject(ApprenticeService);
+  protected readonly divinity = inject(DivinityService);
   protected readonly jobs = JOBS;
   protected readonly shares = SHARES.map((share) => ({
     id: String(share * 100),

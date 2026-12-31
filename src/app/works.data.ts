@@ -18,6 +18,8 @@ export interface Work {
   line: BuildingLineId;
   name: string;
   text: string;
+  /** What it says instead once the player has performed the Waking, if anything has changed. */
+  textAwake?: string;
   /** What each level multiplies, on top of everything else. */
   bonus: { id: BonusId; amount: number };
 }
@@ -27,21 +29,23 @@ export const WORKS: Work[] = [
     id: 'plants',
     line: 'garden',
     name: 'Apothecary',
-    text: 'The village apothecary takes the plants your gardens can’t store, and teaches you about them.',
+    text: 'The village apothecary looks after the people who can’t be woken. They take the plants your gardens can’t store, and teach you what they know.',
+    textAwake:
+      'Everybody is awake again, but people still catch colds. The apothecary takes the plants your gardens can’t store, and teaches you about them.',
     bonus: { id: 'xp', amount: 0.01 },
   },
   {
     id: 'wood',
     line: 'camp',
     name: 'Log road',
-    text: 'The logs your camps can’t store go into a road across the marsh, so you get to work sooner.',
+    text: 'The logs your camps can’t store go into a road up the hill to your workshop. What you need gets to you sooner, and so do the people who want to help.',
     bonus: { id: 'taskSpeed', amount: 0.01 },
   },
   {
     id: 'metals',
     line: 'mine',
     name: 'Mana channels',
-    text: 'The ore your mines can’t store lines the channels from your wells, so less mana seeps away.',
+    text: 'Your mana runs down to the lamps in the village through channels. The ore your mines can’t store lines them, so less of it seeps away.',
     bonus: { id: 'magic', amount: 0.02 },
   },
 ];

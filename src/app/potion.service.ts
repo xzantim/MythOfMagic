@@ -185,7 +185,7 @@ export class PotionService {
     return this.alchemyLevel() >= stepLevel(potion, step);
   }
 
-  /** What one bottle takes for this player. */
+  /** What one bottle takes from this player's store. */
   cost(potion: Potion, step: Step) {
     return stepCost(potion, step, this.perks.has('slowSimmer') ? SIMMER_SHARE : 1);
   }

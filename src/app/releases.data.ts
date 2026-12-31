@@ -18,6 +18,17 @@ export interface Release {
 export const RELEASES: Release[] = [
   {
     version: VERSION,
+    date: '2026-12-31',
+    about: 'This version changes how you concentrate potions.',
+    changes: [
+      'Each step is now made from the one before it. Three ordinary bottles make a Strong potion, two Strong ones make a Potent one, and so on up to Primal.',
+      'The strongest potions take more in all than before: a Primal one adds up to 48 ordinary bottles instead of 20, and more essence and rare materials too.',
+      'Perilous and Primal potions are stronger in return. Bottles you already have get stronger as well.',
+      'With the perk Slow simmer, a Strong potion takes two bottles instead of three. The other steps always take two.',
+    ],
+  },
+  {
+    version: '0.98.0',
     date: '2026-12-30',
     about: 'This version has something new on the Magic tab. It’s very dark out there.',
     changes: [

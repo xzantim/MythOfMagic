@@ -187,7 +187,15 @@ import {
   WORD_USES,
 } from './perks.data';
 import { PotionData, PotionService } from './potion.service';
-import { Potion, Step, oilTiles, potionName, tonicBottles, tonicSaves } from './potions.data';
+import {
+  Potion,
+  Step,
+  oilTiles,
+  potionName,
+  tonicBottles,
+  tonicSaves,
+  weakerBottles,
+} from './potions.data';
 import {
   LEGENDARY_NAMES,
   QUALITIES,
@@ -2865,20 +2873,26 @@ export class GameService {
   /** How many bottles a tap concentrates: fewer than asked if the player is short of something. */
   bottlesToMake(potion: Potion, step: Step, wanted: number): number {
     const affordable = this.affordableTimes(this.potions.cost(potion, step));
-    return Math.min(wanted, affordable, this.potions.space(potion, step));
+    const weaker = weakerBottles(step);
+    const fromShelf = weaker ? this.potionStock(potion, (step - 1) as Step) / weaker : Infinity;
+    return Math.min(wanted, affordable, Math.floor(fromShelf), this.potions.space(potion, step));
   }
 
-  /** Boils ordinary bottles of a potion down into stronger ones. */
+  /** Boils bottles of a potion down into stronger ones, each step from the one before it. */
   concentrate(potion: Potion, step: Step, bottles = 1): void {
     if (step === 0 || !this.potions.canReach(potion, step)) return;
     const count = this.bottlesToMake(potion, step, bottles);
     if (count < 1) return;
     const cost = scaleAmounts(this.potions.cost(potion, step), count);
     if (!this.pay(cost)) return;
+    const before = (step - 1) as Step;
+    const weaker = weakerBottles(step) * count;
+    if (weaker) this.potions.change(potion, before, -weaker);
     this.potions.change(potion, step, count);
     const made = `${count} ${potionName(potion, step)}`;
     this.feedback.gained(`+${made}`);
-    this.addLog(`Concentrated: used ${describeAmounts(cost)}, made ${made}.`);
+    const used = weaker ? `${weaker} ${potionName(potion, before)}, ` : '';
+    this.addLog(`Concentrated: used ${used}${describeAmounts(cost)}, made ${made}.`);
   }
 
   /** Whether the player's skill is high enough to gather this resource. */

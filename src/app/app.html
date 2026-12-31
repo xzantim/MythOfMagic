@@ -211,7 +211,12 @@
   <app-wandering-wisp />
   <app-moment-card />
 }
-<app-examine-card />
+<!-- The browser fetches this one ahead of time too, so that it opens at once. -->
+@defer (when examine.shown(); prefetch on idle) {
+  <app-examine-card />
+} @error {
+  <p class="hint">This part didn’t load. Reload the page and try again.</p>
+}
 @defer (on idle) {
   <app-secret-watcher />
 }

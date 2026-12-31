@@ -15,6 +15,7 @@ import { PrestigeService } from './prestige.service';
 import { QUALITIES, pickQuality } from './qualities.data';
 import { SAVE_KEY } from './save.service';
 import { MORNING } from './test-time';
+import { ViewState } from './view-state';
 
 const PLAIN = 0.5;
 
@@ -128,6 +129,70 @@ describe('Crafting', () => {
 
   it('should show what each thing teaches', () => {
     expect(show()).toContain('+10 Crafting XP');
+  });
+
+  it('should put what the player can make and improve under a heading for each slot', () => {
+    const view = TestBed.inject(ViewState);
+    /** The headings, and how many cards each one has. */
+    const groups = () => {
+      const fixture = TestBed.createComponent(Workbench);
+      fixture.detectChanges();
+      const page = fixture.nativeElement as HTMLElement;
+      return [...page.querySelectorAll('h2 + .cards')].map((cards) => ({
+        name: cards.previousElementSibling!.textContent,
+        cards: cards.querySelectorAll('.card').length,
+      }));
+    };
+    const slots = ['Hand', 'Head', 'Body', 'Feet', 'Neck'];
+
+    view.benchArea.set('make');
+    expect(groups().map(({ name }) => name)).toEqual([...slots, 'Rings']);
+    expect(groups().reduce((sum, { cards }) => sum + cards, 0)).toBe(game.nextItems().length);
+
+    view.benchArea.set('improve');
+    expect(groups()).toEqual([]);
+    game.craft(item('staff1'));
+    expect(groups()).toEqual([{ name: 'Hand', cards: 1 }]); // no headings for empty slots
+
+    const ring = game.nextItems().find(({ slot }) => slot === 'finger')!;
+    game.craft(ring);
+    expect(groups().map(({ name }) => name)).toEqual(['Hand', 'Rings']);
+    game.toggleEquipped(ring);
+    expect(groups().map(({ name }) => name)).toEqual(['Hand', 'Rings in the box']);
+  });
+
+  it('should mark what the player is wearing where they improve, enchant and write', () => {
+    const view = TestBed.inject(ViewState);
+    game.craft(item('staff1'));
+    game.craft(item('staff2')); // goes on in place of the first one
+    const staffs = [item('staff1'), item('staff2')];
+    /** What each of the elements says. */
+    const texts = (selector: string) => {
+      const fixture = TestBed.createComponent(Workbench);
+      fixture.detectChanges();
+      const page = fixture.nativeElement as HTMLElement;
+      return [...page.querySelectorAll(selector)].map((each) =>
+        each.textContent!.replace(/\s+/g, ' ').trim(),
+      );
+    };
+    const expectMarked = (worn: Item | null) => {
+      view.benchArea.set('improve');
+      expect(texts('.card .tier')).toEqual(
+        staffs.map((each) => `Tier ${each.tier}${each === worn ? ' · Wearing' : ''}`),
+      );
+      for (const area of ['enchant', 'write'] as const) {
+        view.benchArea.set(area);
+        expect(texts('.choice option')).toEqual(
+          staffs.map((each) => game.itemName(each) + (each === worn ? ' (wearing)' : '')),
+        );
+      }
+    };
+
+    expectMarked(staffs[1]);
+    game.toggleEquipped(staffs[0]);
+    expectMarked(staffs[0]);
+    game.toggleEquipped(staffs[0]);
+    expectMarked(null);
   });
 
   it('should tell about a new level once, also after many items at once', () => {

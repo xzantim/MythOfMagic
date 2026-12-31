@@ -117,6 +117,35 @@ describe('The screens for the animated tools', () => {
     expect(animation.tools()).toEqual([]);
   });
 
+  it('should say what each task needs and makes, and mark only what is short', () => {
+    show('tools');
+    give({ ore1: 74, log1: game.caps().log1 });
+    game.toggleTool(task('process.ore1'));
+    const fixture = TestBed.createComponent(AnimatedTools);
+    const page = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    expect(textOf(page)).toContain('Waiting: the rest is set aside');
+    button(page, 'Change').click();
+    fixture.detectChanges();
+    const copper = button(page, 'Smelt copper');
+    expect(copper.getAttribute('aria-pressed')).toBe('true');
+    expect(textOf(copper)).toMatch(
+      /Needs 2 Copper ore \(74\/.+\) Leaves 100 in the store, so it starts at 102 Makes \+[\d.]+ Copper bars? \(0\/.+\) ?Time ?[\d.]+s ?Mana ?−/,
+    );
+    expect(copper.querySelector('.needs.short')).not.toBeNull();
+    button(page, 'Wood').click();
+    fixture.detectChanges();
+    const pine = button(page, 'Saw pine');
+    expect(pine.getAttribute('aria-pressed')).toBe('false');
+    expect(textOf(pine)).toContain('Needs 2 Pine logs');
+    expect(pine.querySelector('.short')).toBeNull();
+    // Without anything set aside, 74 is plenty.
+    animation.change(animation.tools()[0].id, { keep: 'nothing' });
+    button(page, 'Metals').click();
+    fixture.detectChanges();
+    expect(button(page, 'Smelt copper').querySelector('.short')).toBeNull();
+  });
+
   it('should say what the tools do to what the player saves for', () => {
     show('tools');
     give({ mana: 10 });

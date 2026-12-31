@@ -4,7 +4,15 @@ import { AmountPipe, formatRate } from './amount.pipe';
 import { KEEP_BACK, KeepBack, TOOL_NAMES } from './animation.data';
 import { AnimatedTool, AnimationService } from './animation.service';
 import { ArchaeologyService } from './archaeology.service';
-import { FAMILIES, FamilyId, RESEARCH, ResourceId, Task } from './game.data';
+import {
+  FAMILIES,
+  FamilyId,
+  RESEARCH,
+  RESOURCE_NAMES,
+  ResourceId,
+  Task,
+  nameFor,
+} from './game.data';
 import { GameService } from './game.service';
 import { InterludeService } from './interlude.service';
 import { PerkService } from './perk.service';
@@ -144,22 +152,47 @@ const LIGHT_HANDS = RESEARCH.find(({ id }) => id === 'lightHands')!;
     .choices {
       display: grid;
       gap: 0.375rem;
-      max-height: 20rem;
+      /* Without this, the rows shrink to the least height of a button and cut off their text. */
+      grid-auto-rows: max-content;
+      max-height: 26rem;
       overflow-y: auto;
     }
     .choices button {
+      display: grid;
+      gap: 0.125rem;
+      padding: 0.5rem 0.625rem;
+      font-size: 0.875rem;
+      font-weight: normal;
+      text-align: left;
+    }
+    .choices button.active {
+      border-color: var(--bonus);
+    }
+    .choices .now {
+      margin-left: auto;
+      color: var(--bonus);
+    }
+    .choices .name {
       display: flex;
       gap: 0.5rem;
       align-items: center;
-      padding: 0.25rem 0.625rem;
-      text-align: left;
+      color: var(--text);
+      font-size: 1rem;
     }
     .choices app-picture {
       width: 1.75rem;
       height: 1.75rem;
     }
-    .choices .name {
-      flex: 1;
+    .choices .fact > :first-child {
+      color: var(--muted);
+    }
+    /* A full store of material is no problem here, so only a shortage is marked. */
+    .needs app-stock {
+      color: var(--muted);
+    }
+    .needs.short > :last-child,
+    .needs.short app-stock {
+      color: var(--warning);
     }
     .lighter {
       max-width: 44rem;
@@ -256,13 +289,21 @@ const LIGHT_HANDS = RESEARCH.find(({ id }) => id === 'lightHands')!;
             } @else {
               <span class="bonus">Working</span>
             }
+            <ng-container
+              [ngTemplateOutlet]="needs"
+              [ngTemplateOutletContext]="{ $implicit: tool.task, keep: tool.keep }"
+            />
             <span class="fact">
               <span>Makes</span>
               <span>
-                +{{ game.taskYield(tool.task) | amount }} in
-                {{ game.toolSeconds(tool.task) | number: '1.0-1' }}s
+                +{{ game.taskYield(tool.task) | amount }}
+                {{ nameFor(names[tool.task.produces], game.taskYield(tool.task)) }}
                 <app-stock [of]="tool.task.produces" />
               </span>
+            </span>
+            <span class="fact">
+              <span>Time</span>
+              <span> {{ game.toolSeconds(tool.task) | number: '1.0-1' }}s </span>
             </span>
             <span class="fact">
               <span>Mana</span>
@@ -360,14 +401,63 @@ const LIGHT_HANDS = RESEARCH.find(({ id }) => id === 'lightHands')!;
       <app-switch label="Kind of material" [options]="families" [(value)]="family" />
       <div class="choices">
         @for (task of tasks(); track task.id) {
-          <button type="button" (click)="pick(task)">
-            <app-picture [of]="task.produces" />
-            <span class="name">{{ task.name }}</span>
-            <app-stock [of]="rawOf(task)" />
-            <span>{{ formatRate(-costOf(task)) }}</span>
+          @let isCurrent = changing()?.task?.id === task.id;
+          <button
+            type="button"
+            [class.active]="isCurrent"
+            [attr.aria-pressed]="isCurrent"
+            (click)="pick(task)"
+          >
+            <span class="name"
+              ><app-picture [of]="task.produces" />{{ task.name }}
+              @if (isCurrent) {
+                <span class="caption now">Its task now</span>
+              }
+            </span>
+            <ng-container
+              [ngTemplateOutlet]="needs"
+              [ngTemplateOutletContext]="{ $implicit: task, keep: changing()?.keep ?? firstKeep }"
+            />
+            <span class="fact">
+              <span>Makes</span>
+              <span>
+                +{{ game.taskYield(task) | amount }}
+                {{ nameFor(names[task.produces], game.taskYield(task)) }}
+                <app-stock [of]="task.produces" />
+              </span>
+            </span>
+            <span class="fact">
+              <span>Time</span>
+              <span>{{ game.toolSeconds(task) | number: '1.0-1' }}s</span>
+            </span>
+            <span class="fact">
+              <span>Mana</span>
+              <span>{{ formatRate(-costOf(task)) }}</span>
+            </span>
           </button>
         }
       </div>
+    </ng-template>
+
+    <!-- The material for one loop, and why a tool can't use it if there is only what it leaves. -->
+    <ng-template #needs let-task let-keep="keep">
+      @let raw = rawOf(task);
+      @let amount = task.cost[raw];
+      @let kept = game.keptBack(raw, keep);
+      @let have = game.amounts()[raw];
+      <span class="fact needs" [class.short]="have < kept + amount">
+        <span>Needs</span>
+        <span>
+          {{ amount | amount: 'round' }} {{ nameFor(names[raw], amount) }}
+          <app-stock [of]="raw" />
+        </span>
+      </span>
+      @if (kept > 0 && have < kept + amount) {
+        <span class="risky">
+          Leaves {{ kept | amount: 'round' }} in the store, so it starts at
+          {{ kept + amount | amount: 'round' }}
+        </span>
+      }
     </ng-template>
   `,
 })
@@ -387,9 +477,18 @@ export class AnimatedTools {
   protected readonly keepBack = KEEP_BACK;
   protected readonly families = FAMILIES;
   protected readonly formatRate = formatRate;
+  protected readonly names = RESOURCE_NAMES;
+  protected readonly nameFor = nameFor;
+  /** What a tool leaves in the store when the player has just woken it. */
+  protected readonly firstKeep = KEEP_BACK[0].id;
 
   protected readonly choosing = signal<Choosing>(null);
   protected readonly family = signal<FamilyId>('wood');
+
+  /** The tool that gets another task, or undefined for a new one. */
+  protected readonly changing = computed(() =>
+    this.animation.tools().find(({ id }) => id === this.choosing()),
+  );
 
   protected readonly drain = this.game.toolDrain;
   /** What the player's own tasks use isn't in here, because that isn't about the tools. */
@@ -481,9 +580,8 @@ export class AnimatedTools {
   }
 
   protected pick(task: Task): void {
-    const which = this.choosing();
-    if (which === 'new') this.game.wakeTool(task);
-    const tool = this.animation.tools().find(({ id }) => id === which);
+    const tool = this.changing();
+    if (this.choosing() === 'new') this.game.wakeTool(task);
     if (tool) this.game.giveTool(tool, task);
     this.choosing.set(null);
   }

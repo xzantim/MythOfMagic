@@ -12,7 +12,7 @@ import {
   isAncientLine,
   potShards,
 } from './archaeology.data';
-import { KEPT_BACK, TOOL_SPEED, TOOL_STEP, canAnimate, toolName } from './animation.data';
+import { KEPT_BACK, KeepBack, TOOL_SPEED, TOOL_STEP, canAnimate, toolName } from './animation.data';
 import { AnimatedTool, AnimationData, AnimationService } from './animation.service';
 import { ApprenticeData, ApprenticeService } from './apprentice.service';
 import { ArchaeologyData, ArchaeologyService, Haul, inText } from './archaeology.service';
@@ -301,7 +301,8 @@ const TOOLS_CHAPTER = 4;
 const LATE_TOOLS_CHAPTER = 9;
 
 /** Why an animated tool stands still. */
-export type ToolProblem = 'resting' | 'place' | 'level' | 'income' | 'full' | 'materials' | 'mana';
+export type ToolProblem =
+  'resting' | 'place' | 'level' | 'income' | 'full' | 'materials' | 'kept' | 'mana';
 
 /** What is written to local storage. */
 interface SaveData {
@@ -2507,15 +2508,22 @@ export class GameService {
     if (this.manaIncome() <= 0) return 'income';
     if (tool.waitsWhenFull && this.isFull(tool.task.produces)) return 'full';
     if (this.toolTimes(tool) > 0) return null;
-    return this.shortOf(tool.task) === 'mana' ? 'mana' : 'materials';
+    const short = this.shortOf(tool.task);
+    // With enough of everything, it can only be the part that the tool has to leave alone.
+    if (!short) return 'kept';
+    return short === 'mana' ? 'mana' : 'materials';
+  }
+
+  /** How much of a resource a tool leaves in the store. It never saves mana. */
+  keptBack(id: ResourceId, keep: KeepBack): number {
+    if (id === 'mana' || keep === 'nothing') return 0;
+    return keep === 'half' ? this.caps()[id] / 2 : KEPT_BACK;
   }
 
   /** How many loops a tool has materials for, without what it keeps back. */
   private toolTimes({ task, keep }: AnimatedTool): number {
     const spare = listAmounts(task.cost ?? {}).map(({ id, amount }) => {
-      const kept =
-        id === 'mana' || keep === 'nothing' ? 0 : keep === 'half' ? this.caps()[id] / 2 : KEPT_BACK;
-      return Math.floor(Math.max(0, this.amounts()[id] - kept) / amount);
+      return Math.floor(Math.max(0, this.amounts()[id] - this.keptBack(id, keep)) / amount);
     });
     return Math.min(...spare);
   }
@@ -3761,7 +3769,13 @@ export class GameService {
   /** Gives a tool something else to do, and wakes it if it was resting. */
   giveTool(tool: AnimatedTool, task: Task): void {
     if (!canAnimate(task) || !this.isUnlocked(task)) return;
-    this.animation.change(tool.id, { task, isResting: false });
+    if (tool.task.id === task.id) {
+      // The same task again: the loop that it's in the middle of goes on.
+      if (!tool.isResting) return;
+      this.animation.change(tool.id, { isResting: false });
+    } else {
+      this.animation.change(tool.id, { task, isResting: false });
+    }
     this.addLog(`You wake ${toolName(task)}: ${task.name}.`);
   }
 

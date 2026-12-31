@@ -15,6 +15,7 @@ export const PROBLEMS: Record<ToolProblem, string> = {
   income: 'Needs more mana from Magic upgrades and towers',
   full: 'Store full',
   materials: 'Waiting for materials',
+  kept: 'Waiting: the rest is set aside',
   mana: 'Waiting for mana',
 };
 

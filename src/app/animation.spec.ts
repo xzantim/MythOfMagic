@@ -152,14 +152,34 @@ describe('The animated tools', () => {
       play(1_200);
       expect(game.amounts().log1).toBeGreaterThanOrEqual(100);
       expect(game.amounts().log1).toBeLessThan(100 + saw.cost!.log1!);
-      expect(game.toolProblem(tool())).toBe('materials');
+      expect(game.toolProblem(tool())).toBe('kept');
       animation.change(tool().id, { keep: 'nothing' });
       play(1_200);
       expect(game.amounts().log1).toBeLessThan(saw.cost!.log1!);
+      expect(game.toolProblem(tool())).toBe('materials');
       give({ log1: game.caps().log1 });
       animation.change(tool().id, { keep: 'half' });
       closeFor(12 * 3_600);
       expect(game.amounts().log1).toBeGreaterThanOrEqual(game.caps().log1 / 2);
+    });
+
+    it('should go on with its loop when it gets the same task again', () => {
+      settle();
+      give({ mana: 50_000, log1: 5_000 });
+      game.toggleTool(saw);
+      play(3);
+      const elapsed = animation.elapsed()[tool().id];
+      expect(elapsed).toBeGreaterThan(0);
+      const lines = game.log().length;
+      game.giveTool(tool(), saw);
+      expect(animation.elapsed()[tool().id]).toBe(elapsed);
+      expect(game.log()).toHaveLength(lines);
+      animation.change(tool().id, { isResting: true });
+      game.giveTool(tool(), saw);
+      expect(tool().isResting).toBe(false);
+      expect(animation.elapsed()[tool().id]).toBe(elapsed);
+      game.giveTool(tool(), smelt);
+      expect(animation.elapsed()[tool().id]).toBe(0);
     });
 
     it('should wait at a full store, unless the player wants it to go on', () => {

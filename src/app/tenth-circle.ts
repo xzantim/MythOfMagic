@@ -6,6 +6,8 @@ import { DreamService } from './dream.service';
 import { FIRST_DREAM } from './dreams.data';
 import { GameService } from './game.service';
 import { gatePainting } from './gate-painting.data';
+import { JOURNAL_PAGES } from './journal.data';
+import { JournalService } from './journal.service';
 import { Need, Needs } from './needs';
 import { PaintingComponent } from './painting';
 import { ENDING_IDS } from './endings.data';
@@ -104,6 +106,12 @@ import { WakingService } from './waking.service';
           <p class="fact">
             <span>Everything you keep permanently</span>
             <span>{{ readiness.lastingPercent() }}%</span>
+          </p>
+          <p class="fact">
+            <span>Pages in your research journal</span>
+            <span [class.bonus]="journal.isWhole()"
+              >{{ journal.pages().length }} of {{ journalPages }}</span
+            >
           </p>
           <p class="hint">{{ outlook() }}</p>
           <details>
@@ -223,6 +231,8 @@ export class TenthCircle {
     }),
   );
   protected readonly readiness = inject(ReadinessService);
+  protected readonly journal = inject(JournalService);
+  protected readonly journalPages = JOURNAL_PAGES.length;
   protected readonly mostStrength = MOST_STRENGTH;
   protected readonly endings = ENDING_IDS.length;
   /** The ones that the player has seen, with what they're called. */
@@ -233,9 +243,17 @@ export class TenthCircle {
   protected readonly outlook = computed(() => {
     const ready = this.readiness.ready();
     const depends = 'How ready you are when you open the gate decides how the story ends.';
-    if (ready >= READY_FOR_UTOPIAN) return `${depends} It couldn’t be better than this.`;
+    if (ready >= READY_FOR_UTOPIAN) {
+      return this.readiness.knowsEnough()
+        ? `${depends} It couldn’t be better than this.`
+        : `${depends} You’re ready for the best one, but you don’t know enough about the dark yet. Finish your research journal before you open the gate.`;
+    }
     const next = ready >= READY_FOR_GOOD ? READY_FOR_UTOPIAN : READY_FOR_GOOD;
-    return `${depends} From ${next}% on, it ends better than it would now.`;
+    const more =
+      next === READY_FOR_UTOPIAN && !this.readiness.knowsEnough()
+        ? ', if your research journal is finished as well'
+        : '';
+    return `${depends} From ${next}% on, it ends better than it would now${more}.`;
   });
   /** True after the first tap, so that nobody breaks the circle by accident. */
   protected readonly confirming = signal(false);

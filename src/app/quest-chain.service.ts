@@ -1,4 +1,5 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { JournalService } from './journal.service';
 import type { Effects } from './paths.data';
 import { CHAINS, QuestChain, chainOf, partOf, questIn } from './quest-chains.data';
 import { QuestIdea, boonFactor } from './quests.data';
@@ -39,10 +40,12 @@ const newChance = (lull: number): number => (lull > LEAST_LULL ? 0.04 * lull : 0
 /**
  * The chains of quests, each with a small story. A steady chain always has its next quest ready. A
  * wandering one goes quiet after each quest, and turns up again after a few others. There is never
- * more than one of each kind at a time. They stay through a rewrite.
+ * more than one of each of those kinds at a time. A studied one goes by how much research the player has
+ * learned, so nothing here has to begin it. They stay through a rewrite.
  */
 @Injectable({ providedIn: 'root' })
 export class QuestChainService {
+  private readonly journal = inject(JournalService);
   readonly going = signal<ChainProgress[]>([]);
   readonly told = signal<string[]>([]);
   private readonly toldNow = signal<string[]>([]);
@@ -50,16 +53,29 @@ export class QuestChainService {
 
   /** The quests that the player can take on, or is on already. */
   readonly offers = computed(() =>
-    this.going()
-      .filter(({ isDue }) => isDue)
+    [...this.going(), ...this.unopened()]
+      .filter((each) => this.isReady(each))
       .map(({ id, parts }) => questIn(id, parts)),
   );
   /** The chains that have begun, and that are quiet for now. */
   readonly quiet = computed(() =>
     this.going()
-      .filter(({ isDue }) => !isDue)
-      .map(({ id, parts }) => ({ chain: CHAINS.find((each) => each.id === id)!, parts })),
+      .filter((each) => !this.isReady(each))
+      .map(({ id, parts }) => {
+        const chain = CHAINS.find((each) => each.id === id)!;
+        return { chain, parts, percent: chain.percents?.[parts] };
+      }),
   );
+  /** The studied chains that the player hasn't begun. Those are there from the start. */
+  private readonly unopened = computed<ChainProgress[]>(() =>
+    CHAINS.filter(
+      ({ id, form }) =>
+        form === 'studied' &&
+        !this.told().includes(id) &&
+        !this.going().some((each) => each.id === id),
+    ).map(({ id }) => ({ id, parts: 0, isDue: false, waited: 0 })),
+  );
+
   /** The finished ones, in the order of the list. */
   readonly finished = computed(() => CHAINS.filter(({ id }) => this.told().includes(id)));
 
@@ -73,6 +89,12 @@ export class QuestChainService {
     }
     return total;
   });
+
+  /** Whether the next quest of a chain is there for the player. */
+  private isReady({ id, parts, isDue }: ChainProgress): boolean {
+    const percents = CHAINS.find((each) => each.id === id)?.percents;
+    return percents ? this.journal.percent() >= percents[parts] : isDue;
+  }
 
   /** The chain that a quest is the last one of. */
   endingWith(questId: string): QuestChain | undefined {
@@ -98,9 +120,10 @@ export class QuestChainService {
 
   /**
    * Lets a chain that waits for the player go quiet. One that hasn't begun leaves altogether, and
-   * may come back another day. The next quest of a steady chain never goes away.
+   * may come back another day. The next quest of a steady or a studied chain never goes away.
    */
   postpone({ id, form }: QuestChain): void {
+    if (form === 'studied') return;
     this.going.update((going) =>
       going.flatMap((each) => {
         if (each.id !== id) return [each];
@@ -124,6 +147,7 @@ export class QuestChainService {
         if (each.isDue || each.id === last?.id) return each;
         const waited = each.waited + 1;
         const chain = CHAINS.find(({ id }) => id === each.id)!;
+        if (chain.form === 'studied') return each;
         if (!isPossible(chain.quests[each.parts]) || Math.random() >= nextChance(waited)) {
           return { ...each, waited };
         }
@@ -145,6 +169,7 @@ export class QuestChainService {
     const going = this.going().map(({ id }) => CHAINS.find((each) => each.id === id)!);
     const open = CHAINS.filter(
       ({ id, form, quests }) =>
+        form !== 'studied' &&
         !going.some((each) => each.form === form) &&
         !this.toldNow().includes(id) &&
         // All of it, so that nobody gets stuck in the middle of a story.

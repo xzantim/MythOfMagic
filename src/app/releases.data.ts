@@ -19,6 +19,17 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2026-12-31',
+    about: 'This version gives you a research journal, and more to research.',
+    changes: [
+      'There’s a journal on the Research tab. It has twelve pages, and you get the next one whenever you’ve learned enough of all the research. You keep them when you rewrite the myth.',
+      'There are nine new subjects: Assaying, Patience, Note-taking, Wayfinding, Fieldwork, Simmering, Penmanship, Chandlery and Fireside lessons.',
+      'Somebody at the library has a longer story for you. Its quests come as your research grows.',
+      'The best ending now asks for a finished journal too. If you’ve seen that ending already, nothing changes for you.',
+    ],
+  },
+  {
+    version: '0.98.1',
+    date: '2026-12-31',
     about: 'This version changes how you concentrate potions.',
     changes: [
       'Each step is now made from the one before it. Three ordinary bottles make a Strong potion, two Strong ones make a Potent one, and so on up to Primal.',

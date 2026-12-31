@@ -26,7 +26,7 @@ import { MomentumService } from './momentum.service';
 import { PLACES } from './wayfaring.data';
 import { PrestigeService } from './prestige.service';
 import { QuestChainService } from './quest-chain.service';
-import { QuestChain, mementoText } from './quest-chains.data';
+import { QuestChain, chainOf, mementoText, partOf } from './quest-chains.data';
 import { ActiveQuest, Goal, QuestService, questOf } from './quest.service';
 import {
   CHAIN_REWARD,
@@ -117,6 +117,10 @@ export class QuestPlanner {
 
   /** The quests that were ready the last time, so that each one makes the news once. */
   private toldOf: string[] | null = null;
+  /** The same for the quests of studied chains, once they have come. */
+  private studied: string[] | null = null;
+  /** Which load of the game those are from. Another save has other quests. */
+  private studiedIn = -1;
 
   /** People come with quests once the player has a building or an item, or was seen digging. */
   readonly isOpen = computed(() => {
@@ -166,6 +170,29 @@ export class QuestPlanner {
     if (this.quests.isStale()) this.regrade();
     if (this.isOpen()) this.fillBoard();
     this.tellOfReady();
+    this.tellOfStudied();
+  }
+
+  /** Tells the player when their research has brought the next quest of a studied chain. */
+  private tellOfStudied(): void {
+    if (this.studiedIn !== this.game.loads()) {
+      this.studiedIn = this.game.loads();
+      this.studied = null;
+    }
+    if (!this.isOpen()) return;
+    const due = this.chainOffers()
+      .map(({ quest }) => quest.id)
+      .filter((id) => chainOf(id)?.form === 'studied');
+    // What was there when the game started is no news.
+    const news = this.studied ? due.filter((id) => !this.studied!.includes(id)) : [];
+    this.studied = [...new Set([...(this.studied ?? []), ...due])];
+    for (const id of news) {
+      const isNew = partOf(id) === 1;
+      const title = `${isNew ? 'A new story' : 'The story goes on'}: ${chainOf(id)!.title}`;
+      const text = 'See Quests on the Explore tab.';
+      this.game.addLog(`${title}. ${text}`);
+      this.game.celebrate('quest', title, text);
+    }
   }
 
   private fillBoard(): void {

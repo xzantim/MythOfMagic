@@ -105,9 +105,9 @@ const STATS: { name: string; stats: StatData[] }[] = [
   {
     name: 'Exploring and rituals',
     stats: [
-      { name: 'Trip speed', bonuses: [], effect: 'trips' },
+      { name: 'Trip speed', bonuses: ['trips'], effect: 'trips' },
       { name: 'How fast leads come', bonuses: [], effect: 'leads' },
-      { name: 'Luck in digs', bonuses: [], effect: 'digLuck' },
+      { name: 'Luck in digs', bonuses: ['digLuck'], effect: 'digLuck' },
       { name: 'How fast candles come', bonuses: [], effect: 'candles' },
       { name: 'How fast familiars learn', bonuses: [], effect: 'learning' },
     ],

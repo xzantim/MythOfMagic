@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, Signal, computed, inject, signal } from '@angular/core';
 import { formatAmount } from './amount.pipe';
 import { ArchaeologyService } from './archaeology.service';
 import { CHALLENGES, CHALLENGES_CHAPTER, CHALLENGE_LEVEL, ChallengeId } from './challenges.data';
@@ -213,6 +213,9 @@ export class PrestigeService {
   private readonly void = inject(VoidService);
   private readonly divinity = inject(DivinityService);
   private readonly keepsake = inject(KeepsakeService);
+
+  /** What the player's research does for potions, words, candles and familiars. GameService sets this. */
+  research: Signal<{ name: string; effects: Partial<Effects> }[]> = signal([]);
 
   /** How many times the player has started again. */
   readonly rewrites = signal(0);
@@ -482,6 +485,7 @@ export class PrestigeService {
       },
       { name: `The way of ${this.makerName()}`, effects: this.makerEffects() },
       { name: 'Studies', effects: this.studyEffects() },
+      ...this.research(),
       ...this.ritualEffects(),
       ...this.activePairs(),
       { name: 'Momentum', effects: this.momentum.effects() },

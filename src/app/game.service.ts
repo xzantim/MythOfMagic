@@ -83,6 +83,7 @@ import {
 } from './keepsake.data';
 import { KeepsakeData, KeepsakeService } from './keepsake.service';
 import { StrayText } from './lore.data';
+import { JournalData, JournalService } from './journal.service';
 import { LoreData, LoreService } from './lore.service';
 import {
   FAMILIARS,
@@ -128,6 +129,7 @@ import {
   MAX_IMPROVEMENTS,
   REFINE_SUCCESS_PER_LEVEL,
   RESEARCH,
+  STUDIED_EFFECTS,
   RESOURCES,
   RESOURCE_NAMES,
   Research,
@@ -375,6 +377,8 @@ interface SaveData {
   requests?: OldRequestData;
   momentum: MomentumData;
   archaeology: ArchaeologyData;
+  /** From before there was a journal, a save has none. Then the ranks in it count. */
+  journal?: JournalData;
   lore: LoreData;
   storage: StorageData;
   sides: { taskId: TaskId; elapsed: number }[];
@@ -531,6 +535,7 @@ const pickBuildings = (counts: Record<UpgradeId, number>): Partial<Record<Upgrad
   Object.fromEntries(BUILDINGS.map(({ id }) => [id, counts[id]]));
 const START_XP = zeroForEach(SKILLS);
 const START_RANKS = zeroForEach(RESEARCH);
+const isStudied = (id: BonusId): boolean => STUDIED_EFFECTS.some((each) => each === id);
 const START_EQUIPPED: Equipped = {
   hand: null,
   head: null,
@@ -579,6 +584,7 @@ export class GameService {
   private readonly waking = inject(WakingService);
   private readonly potions = inject(PotionService);
   private readonly archaeology = inject(ArchaeologyService);
+  private readonly journal = inject(JournalService);
   private readonly lore = inject(LoreService);
   private readonly moments = inject(MomentService);
   private readonly spells = inject(SpellService);
@@ -970,6 +976,12 @@ export class GameService {
       storage: 1,
       attributes: 1,
       toolUpkeep: 1,
+      trips: 1,
+      digLuck: 1,
+      potions: 1,
+      words: 1,
+      candles: 1,
+      learning: 1,
     };
     for (const { bonus } of this.bonusSources()) totals[bonus.id] += bonus.amount;
     for (const ring of this.wornRings()) {
@@ -1074,6 +1086,8 @@ export class GameService {
   private lastTick = Date.now();
   /** How many finished chapters the log has mentioned. */
   private chaptersLogged = 0;
+  /** How many pages of the research journal the log has mentioned. */
+  private journalLogged = 0;
   /** The lost texts outside the ruins that the player has heard about. */
   private straysLogged: StrayText[] = [];
   /** The loops that finish now belong to a step of this many seconds, for the race. */
@@ -1122,6 +1136,14 @@ export class GameService {
       );
       return (TIER_STRENGTH * sum) / this.slots.length;
     });
+    this.prestige.research = computed(() =>
+      this.research
+        .filter(({ id, bonus }) => this.ranks()[id] > 0 && isStudied(bonus.id))
+        .map((each) => ({
+          name: `${each.name} ${this.ranks()[each.id]}`,
+          effects: { [each.bonus.id]: 1 + this.researchBonus(each).amount },
+        })),
+    );
     this.animation.research = computed(() => this.multipliers().toolUpkeep - 1);
     this.load();
 
@@ -1230,6 +1252,7 @@ export class GameService {
       wayfaring: this.wayfaring.save(),
       crafting: this.crafting.save(),
       archaeology: this.archaeology.save(),
+      journal: this.journal.save(),
       lore: this.lore.save(),
       storage: this.storage.save(),
       quests: this.quests.save(),
@@ -1734,6 +1757,7 @@ export class GameService {
     this.waking.load(null);
     this.archaeology.load(null);
     this.lore.load(null);
+    this.journal.load(null);
     this.lastTrip.set(null);
     this.lastHaul.set(null);
     this.clearRun();
@@ -1741,6 +1765,7 @@ export class GameService {
     this.story.load(0);
     this.story.read.set(0);
     this.chaptersLogged = 0;
+    this.journalLogged = 0;
     this.straysLogged = [];
   }
 
@@ -2053,8 +2078,14 @@ export class GameService {
   readonly tripSpeed = computed(
     () =>
       this.prestige.effects().trips *
+      this.multipliers().trips *
       (this.prestige.ritualSeconds().moonwell > 0 ? MOONWELL_TRIPS : 1),
   );
+
+  /** What everything together does for the luck in digs. */
+  private digLuck(): number {
+    return this.prestige.effects().digLuck * this.multipliers().digLuck * this.attributes.luck();
+  }
 
   /** Sends a familiar on a trip. A tonic, if the player gives it one, makes it quicker. */
   sendOnTrip(familiar: Familiar, place: Place, hours: number, tonic: Potion | null = null): void {
@@ -2185,7 +2216,7 @@ export class GameService {
   ): void {
     if (!this.archaeology.canStart(ruin, withLead && !onTrail)) return;
     if (onTrail && this.archaeology.trail() !== 'found') return;
-    this.archaeology.extraLuck.set(this.prestige.effects().digLuck * this.attributes.luck());
+    this.archaeology.extraLuck.set(this.digLuck());
     if (oil && !this.pay({ [oil.id]: 1 })) return;
     const helper = this.asHelper(familiar);
     const isPair = this.prestige.hasRule('secondHelper') && second !== familiar;
@@ -2394,6 +2425,7 @@ export class GameService {
   private applyUnlocks(): void {
     this.xp.update((xp) => atLeast(xp, this.startXp()));
     this.ranks.update((ranks) => atLeast(ranks, this.prestige.unlocks().keptNotes));
+    this.journal.note(this.ranks());
     const foundations = LEVELS_PER_FOUNDATION * this.prestige.unlocks().foundations;
     this.storage.raiseTo(atLeast(NO_STORES, foundations));
   }
@@ -3053,10 +3085,20 @@ export class GameService {
     return cost ? this.discounted(cost, 'researchDiscount') : null;
   }
 
-  /** The research that the player knows about. The one for the tools waits until they have those. */
-  readonly openResearch = computed(() =>
-    this.research.filter(({ id }) => id !== 'lightHands' || this.animation.isOpen()),
-  );
+  /** The totals change ten times a second, but this changes once. */
+  private readonly hasDug = computed(() => this.totals.totals().dug > 0);
+
+  /** The research that the player knows about. Some of it waits until they have what it helps with. */
+  readonly openResearch = computed(() => {
+    const isOpen: Partial<Record<ResearchId, boolean>> = {
+      lightHands: this.animation.isOpen(),
+      wayfinding: this.familiars.found().length > 0,
+      fieldwork: this.hasDug(),
+      chandlery: this.prestige.hasRituals(),
+      fireside: this.familiars.found().length > 0,
+    };
+    return this.research.filter(({ id }) => isOpen[id] ?? true);
+  });
 
   /** The research that the player can pay for now, the one with the fewest ranks first. */
   readonly learnable = computed(() =>
@@ -3087,6 +3129,7 @@ export class GameService {
     if (!cost || !this.pay(cost)) return;
 
     this.ranks.update((ranks) => ({ ...ranks, [research.id]: ranks[research.id] + 1 }));
+    this.journal.note(this.ranks());
     this.totals.count('researched');
     this.note({ kind: 'research' });
     if (!tell) return;
@@ -4064,6 +4107,7 @@ export class GameService {
       ranks[id] = Math.min(Math.floor(ranks[id]), costs.length);
     }
     this.ranks.set(ranks);
+    this.journal.load(data.journal, ranks);
     this.crafted.set(readIds(this.items, data.crafted));
     const qualities: Qualities = {};
     for (const id of this.crafted()) {
@@ -4174,6 +4218,7 @@ export class GameService {
     this.story.read.set(Math.min(chaptersRead, this.story.finished()));
     this.straysLogged = this.lore.strays();
     this.chaptersLogged = this.story.finished();
+    this.journalLogged = this.journal.pages().length;
     this.sealsSeen = this.sealsReady();
     this.turnSeen = this.prestige.canTurn(this.lowestLevel());
 
@@ -4204,6 +4249,12 @@ export class GameService {
       const text = `You get better at making things now. For all your work so far, you start at Crafting level ${this.crafting.level()}, and you keep it when you rewrite.`;
       this.addLog(`${text} See Equipment on the Crafting tab.`);
       this.celebrations.celebrate('crafting', 'A new skill: Crafting', text, true);
+    }
+    if (!data.journal && this.journalLogged > 0) {
+      const text =
+        'You’ve been writing down what you learn, and there’s a lot of it by now. See Journal on the Research tab.';
+      this.addLog(text);
+      this.celebrations.celebrate('journal', 'Your research journal', text, true);
     }
     if (!data.lore && this.lore.hasNew()) {
       const text =
@@ -4637,6 +4688,7 @@ export class GameService {
           : 'Read them on the Story tab.';
       this.celebrate('chapter', title, text, true);
     }
+    this.tellOfJournal();
     this.tellInterludes();
     if (this.void.pass(dayNumber(now))) {
       const text = 'See The void on the Magic tab.';
@@ -4789,6 +4841,21 @@ export class GameService {
     this.addLog(text);
     // Also when this happens right after a save has loaded.
     this.celebrations.celebrate('tools', 'A spare pair of hands', text, true);
+  }
+
+  /** Tells the player about the pages that they have just written in their journal. */
+  private tellOfJournal(): void {
+    const pages = this.journal.pages();
+    const news = pages.slice(this.journalLogged);
+    this.journalLogged = pages.length;
+    if (news.length === 0) return;
+    for (const { title } of news) {
+      this.addLog(`A page in your research journal: ${title}. Read it on the Research tab.`);
+    }
+    const title = this.journal.isWhole()
+      ? 'Your research journal is finished'
+      : 'A page in your research journal';
+    this.celebrate('journal', title, `${news.at(-1)!.title}. Read it on the Research tab.`, true);
   }
 
   /** Tells the player about the texts that turned up while they were doing something else. */
@@ -4993,8 +5060,8 @@ export class GameService {
 
   /** Brings the next lead and the familiars on trips closer. Rituals change how fast that goes. */
   private passOutside(seconds: number): void {
-    const { leads, digLuck } = this.prestige.effects();
-    this.archaeology.extraLuck.set(digLuck * this.attributes.luck());
+    const { leads } = this.prestige.effects();
+    this.archaeology.extraLuck.set(this.digLuck());
     this.archaeology.pass(seconds * leads);
     this.passTrips(seconds * this.tripSpeed());
   }

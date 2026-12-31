@@ -12,6 +12,7 @@ import { PORTRAITS, portraitOf } from './portraits.data';
 import { QuestNeeds } from './quest-needs';
 import { FinishedQuest, QuestPlanner } from './quest-planner.service';
 import { endlessText } from './endless-texts.data';
+import { JournalService } from './journal.service';
 import { QuestChainService } from './quest-chain.service';
 import { CHAIN_TEXTS } from './quest-chain-texts.data';
 import { CHAINS, QuestChain, chainOf, mementoText, partOf } from './quest-chains.data';
@@ -264,7 +265,12 @@ import { QuietPlaceComponent } from './quiet-place';
         @for (each of chains.quiet(); track each.chain.id) {
           <p class="hint">
             {{ each.chain.title }}: {{ each.parts }} of {{ each.chain.quests.length }} parts done.
-            You’ll hear more when you’ve helped some other people.
+            @if (each.percent; as percent) {
+              You’ll hear more when you’ve learned {{ percent }}% of all the research. You’re at
+              {{ journal.percent() }}%.
+            } @else {
+              You’ll hear more when you’ve helped some other people.
+            }
           </p>
         }
         <div class="quests">
@@ -335,7 +341,7 @@ import { QuietPlaceComponent } from './quiet-place';
             {{ quests.isFull() ? 'You’re on three already' : 'Take it on' }}
           </button>
           @if (chainOf(each.quest.id); as chain) {
-            @if (partOf(each.quest.id) === 1 || chain.form === 'wandering') {
+            @if (canWait(chain, each.quest.id)) {
               <button type="button" (click)="planner.postpone(chain)">Not now</button>
             }
           } @else {
@@ -350,6 +356,7 @@ export class QuestBoard {
   protected readonly planner = inject(QuestPlanner);
   protected readonly quests = inject(QuestService);
   protected readonly chains = inject(QuestChainService);
+  protected readonly journal = inject(JournalService);
   private readonly divinity = inject(DivinityService);
   private readonly temple = inject(ListeningService);
   protected readonly most = MOST_QUESTS;
@@ -357,6 +364,10 @@ export class QuestBoard {
   protected readonly allChains = CHAINS.length;
   protected readonly giftEvery = GIFT_EVERY;
   protected readonly chainOf = chainOf;
+  /** Whether the player can send a quest of a chain away for now. */
+  protected canWait({ form }: QuestChain, questId: string): boolean {
+    return form === 'wandering' || (form === 'steady' && partOf(questId) === 1);
+  }
   protected readonly partOf = partOf;
   protected readonly mementoText = mementoText;
   /** The quest that the player has just handed in, until they say goodbye. */

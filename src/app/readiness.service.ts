@@ -4,9 +4,11 @@ import { ChallengeService } from './challenge.service';
 import { CHALLENGES, MAX_CHALLENGE_RANK } from './challenges.data';
 import { DEEDS, isForTools, isOnStair } from './deeds.data';
 import { DivinityService } from './divinity.service';
+import { EndingId } from './endings.data';
 import { DreamService } from './dream.service';
 import { FIRST_DREAM } from './dreams.data';
 import { GameService } from './game.service';
+import { JournalService } from './journal.service';
 import { MAKERS } from './makers.data';
 import { PATHS } from './paths.data';
 import { PerkService } from './perk.service';
@@ -45,6 +47,7 @@ export class ReadinessService {
   private readonly challenges = inject(ChallengeService);
   private readonly divinity = inject(DivinityService);
   private readonly dreams = inject(DreamService);
+  private readonly journal = inject(JournalService);
   private readonly perks = inject(PerkService);
   private readonly prestige = inject(PrestigeService);
   private readonly valley = inject(ValleyService);
@@ -87,6 +90,19 @@ export class ReadinessService {
   readonly strengthPercent = computed(() => percent(this.strengthShare()));
   readonly ready = computed(() => percent((this.lastingShare() + this.strengthShare()) / 2));
 
+  /**
+   * Whether the player knows enough about the dark for the best ending. That takes the whole research journal.
+   * Whoever saw that ending before there was a journal can have it again without.
+   */
+  readonly knowsEnough = computed(
+    () => this.journal.isWhole() || this.waking.endings().includes('utopian'),
+  );
+  /** How it would end if the player opened the gate now. */
+  readonly ending = computed<EndingId>(() => {
+    const ending = endingFor(this.ready());
+    return ending === 'utopian' && !this.knowsEnough() ? 'good' : ending;
+  });
+
   /** Whether the player can draw the tenth circle although they aren't ready, or on their own. */
   readonly canFail = computed(() => this.waking.woken() && !this.waking.tenth());
 
@@ -102,7 +118,7 @@ export class ReadinessService {
   openGate(): void {
     if (!this.dreams.isBeatenNow(FIRST_DREAM) || this.waking.settled()) return;
     this.waking.settled.set(true);
-    this.waking.showEnding(endingFor(this.ready()));
+    this.waking.showEnding(this.ending());
     this.game.save();
   }
 }

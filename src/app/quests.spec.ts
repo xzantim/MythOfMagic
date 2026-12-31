@@ -37,6 +37,7 @@ import { ActiveQuest, QUESTS, QuestService, questOf } from './quest.service';
 import { ENDLESS_TITLES } from './endless-quests.data';
 import { makeUp } from './endless-quests';
 import { endlessText } from './endless-texts.data';
+import { JournalService } from './journal.service';
 import { QuestChainService } from './quest-chain.service';
 import { CHAIN_TEXTS } from './quest-chain-texts.data';
 import { CHAINS, CHAIN_QUESTS, questIn } from './quest-chains.data';
@@ -818,7 +819,7 @@ describe('Quests', () => {
     const offered = () => planner.chainOffers().map(({ quest }) => quest.id);
 
     it('should have words for each of the five to ten quests, and an ending', () => {
-      expect(new Set(CHAINS.map(({ form }) => form)).size).toBe(2);
+      expect(new Set(CHAINS.map(({ form }) => form)).size).toBe(3);
       expect(Object.keys(CHAIN_TEXTS).sort()).toEqual(CHAINS.map(({ id }) => id).sort());
       const others = [...Object.values(ENDLESS_TITLES).flat(), ...QUESTS.map(({ title }) => title)];
       const titles = [...others, ...CHAIN_QUESTS.map(({ title }) => title)];
@@ -829,7 +830,7 @@ describe('Quests', () => {
         expect(parts.length, id).toBeLessThanOrEqual(10);
         expect(CHAIN_TEXTS[id].quests.length, id).toBe(parts.length);
         expect(CHAIN_TEXTS[id].ending.length, id).toBeGreaterThan(1);
-        if (form === 'wandering') continue;
+        if (form !== 'steady') continue;
         // The next one has to be there every time, so nothing in it can be out of reach for a while.
         const always = 'give work train mana dig sweep wisps buy drink'.split(' ');
         for (const { needs } of parts) {
@@ -919,6 +920,52 @@ describe('Quests', () => {
       expect([...forms].sort()).toEqual(['steady', 'wandering']);
     });
 
+    it('should bring the quests of a studied chain at their share of the research', () => {
+      reach(60, 1);
+      const journal = TestBed.inject(JournalService);
+      const chain = CHAINS.find(({ form }) => form === 'studied')!;
+      const percents = chain.percents!;
+      expect(percents).toHaveLength(chain.quests.length);
+      expect([...percents].sort((a, b) => a - b)).toEqual(percents);
+      /** Learns this much of all the research, the same in every subject. */
+      const study = (percent: number) => {
+        const rank = Math.ceil((27 * percent) / 100);
+        const ranks = Object.fromEntries(game.research.map(({ id }) => [id, rank]));
+        journal.note(ranks as never);
+      };
+      journal.load(null);
+      expect(offered()).toEqual([]);
+      expect(chains.quiet()).toEqual([]);
+      chain.quests.forEach((_, index) => {
+        const id = questIn(chain.id, index);
+        if (index > 0) {
+          expect(offered(), id).toEqual([]);
+          expect(chains.quiet().map(({ percent }) => percent)).toEqual([percents[index]]);
+        }
+        study(percents[index]);
+        planner.update();
+        expect(offered(), id).toEqual([id]);
+        expect(game.log().join()).toContain(chain.title);
+        planner.postpone(chain);
+        expect(offered(), id).toEqual([id]);
+        const saved = JSON.parse(JSON.stringify(quests.save()));
+        quests.load(saved);
+        expect(offered(), id).toEqual([id]);
+        hurry(id);
+      });
+      expect(chains.told()).toEqual([chain.id]);
+      // It never comes again, not even in the next telling.
+      game.rewrite();
+      expect(TestBed.inject(PrestigeService).rewrites()).toBe(2);
+      expect(offered()).toEqual([]);
+    });
+
+    it('should never ask for research in a studied chain, because there may be none left', () => {
+      const studied = CHAINS.filter(({ form }) => form === 'studied');
+      const kinds = studied.flatMap(({ quests: all }) => all.flatMap(({ needs }) => needs));
+      expect(kinds.some(({ kind }) => ['research', 'learn'].includes(kind))).toBe(false);
+    });
+
     it('should give a quest back after giving up, and keep the place in a save', () => {
       reach(45, 1);
       chains.load({ going: [{ id: 'lamp', parts: 3, isDue: true, waited: 0 }], told: ['bread'] });
@@ -962,7 +1009,7 @@ describe('Quests', () => {
       for (const paragraph of CHAIN_TEXTS['bread'].ending) {
         expect(page.textContent).toContain(paragraph);
       }
-      expect(page.textContent).toContain('Stories you’ve finished (1 of 6)');
+      expect(page.textContent).toContain('Stories you’ve finished (1 of 7)');
     });
   });
 

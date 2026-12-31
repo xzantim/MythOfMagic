@@ -19,7 +19,7 @@ export type StepChoice = '1' | '2' | '3' | '4' | '5';
 export type ExploreArea = 'dig' | 'trips' | 'quests' | 'guilds' | 'dreams' | 'stair' | 'festival';
 export type GatherArea = 'gather' | 'garden';
 export type CharacterArea = 'you' | 'training' | 'keepsake' | 'book';
-export type ResearchArea = 'research' | 'apprentice';
+export type ResearchArea = 'research' | 'apprentice' | 'journal';
 /** The lines of buildings, and the stores beside them. */
 export type BuildingArea = BuildingLineId | 'stores' | 'listening';
 export type EquipmentArea = 'wearing' | 'outfits' | 'familiars';
@@ -175,7 +175,11 @@ export class ViewState {
     'keepsake',
     'book',
   ]);
-  readonly researchArea = this.remember<ResearchArea>('researchArea', ['research', 'apprentice']);
+  readonly researchArea = this.remember<ResearchArea>('researchArea', [
+    'research',
+    'apprentice',
+    'journal',
+  ]);
   readonly equipmentArea = this.remember<EquipmentArea>('equipmentArea', [
     'wearing',
     'outfits',

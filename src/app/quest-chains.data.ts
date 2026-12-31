@@ -26,9 +26,11 @@ import {
 
 /**
  * How a chain goes on. The next quest of a steady one is always there as soon as the player has
- * finished the last. A wandering one goes quiet, and turns up again after a few other quests.
+ * finished the last. A wandering one goes quiet, and turns up again after a few other quests. Each quest of a
+ * studied one comes when the player has learned enough research, and they only ever do it once. It mustn't ask for research itself,
+ * because whoever has learned everything couldn't do it.
  */
-export type ChainForm = 'steady' | 'wandering';
+export type ChainForm = 'steady' | 'wandering' | 'studied';
 
 /** Something that the player keeps for a finished chain, with small bonuses in every telling. */
 export interface Memento {
@@ -43,6 +45,8 @@ export interface QuestChain {
   /** The id of one of the PEOPLE. */
   person: string;
   form: ChainForm;
+  /** For each quest of a studied chain, how much of all the research it waits for, in percent. */
+  percents?: number[];
   quests: QuestIdea[];
   /** What the player gets at the end, each time that they finish it. */
   rewards: QuestReward[];
@@ -270,6 +274,36 @@ export const CHAINS: QuestChain[] = [
       gifts: [
         { id: 'xp', amount: 0.04 },
         { id: 'rareFinds', amount: 0.05 },
+      ],
+    },
+  },
+  {
+    id: 'bookmarks',
+    title: 'What people leave in books',
+    person: 'books',
+    form: 'studied',
+    percents: [10, 25, 40, 55, 70, 90],
+    quests: [
+      quest('A drawer full of bookmarks', 'xp', give('wood', 'made', 7), mana(10)),
+      quest('Not prices', 'boon.xp', give('plants', 'essence', 8), wisps(2)),
+      quest('The lamp on the north shelf', 'shards', give('wood', 'potion', 9), mine(8)),
+      quest('A different hand each time', 'leads', give('plants', 'made', 10), trips(2)),
+      quest('Too tired to look into it', 'boon.taskSpeed', give('plants', 'potion', 11), dig(2)),
+      quest(
+        'An evening in the reading room',
+        'boon.xp',
+        give('wood', 'potion', 12),
+        give('wood', 'made', 11),
+        wisps(3),
+        mana(12),
+      ),
+    ],
+    rewards: ['boon.xp', 'shards'],
+    memento: {
+      name: 'A bundle of other people’s bookmarks',
+      gifts: [
+        { id: 'xp', amount: 0.03 },
+        { id: 'researchCost', amount: 0.03 },
       ],
     },
   },

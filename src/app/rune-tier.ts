@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, model } from '@angular/core';
 import { formatAmount } from './amount.pipe';
-import { FAMILIES, TIERS, Tier, runeId } from './game.data';
+import { FAMILIES, FamilyId, TIERS, Tier, runeId } from './game.data';
 import { GameService } from './game.service';
 
 /**
@@ -36,6 +36,8 @@ export class RuneTier {
   private readonly game = inject(GameService);
   /** The highest tier that the player can use here. */
   readonly most = input.required<Tier>();
+  /** The best tier of a kind, where a lower one takes the place of what the player can't carve yet. */
+  readonly limits = input<Partial<Record<FamilyId, Tier>>>({});
   readonly tier = model.required<Tier | null>();
   /** What the player chose, as far as they can use it here. */
   protected readonly shown = computed(() => {
@@ -50,11 +52,12 @@ export class RuneTier {
       .map((tier) => ({ tier, stock: this.stockOf(tier) })),
   );
 
-  /** How many runes of a tier the player has, such as "12 plant, 8 wood, 3 metal". */
+  /** How many runes of a tier the player has, such as "12 plant, 8 wood (tier 3), 3 metal". */
   private stockOf(tier: Tier): string {
     return FAMILIES.map((family) => {
-      const have = Math.floor(this.game.amounts()[runeId(family, tier)]);
-      return `${formatAmount(have)} ${KINDS[family.id]}`;
+      const used = Math.min(tier, this.limits()[family.id] ?? tier) as Tier;
+      const have = Math.floor(this.game.amounts()[runeId(family, used)]);
+      return `${formatAmount(have)} ${KINDS[family.id]}${used < tier ? ` (tier ${used})` : ''}`;
     }).join(', ');
   }
 

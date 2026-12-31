@@ -9,6 +9,7 @@ import {
   Amounts,
   FAMILIES,
   Family,
+  FamilyId,
   ResourceId,
   SkillId,
   TIERS,
@@ -118,6 +119,14 @@ export class SpellCaster {
           this.game.bestTier(this.familyOf(letter), 'runecrafting'),
         ]),
       ) as Record<RuneLetter, Tier>,
+  );
+
+  /** The same by family, for the choice on the screen. */
+  readonly familyTiers = computed(
+    () =>
+      Object.fromEntries(
+        RUNE_LETTERS.map(({ letter, family }) => [family, this.bestTiers()[letter]]),
+      ) as Record<FamilyId, Tier>,
   );
 
   /** The highest tier of runes that the player can choose. */
@@ -482,7 +491,7 @@ export class SpellCaster {
           text:
             power === 1
               ? 'A quarter of a candle'
-              : `${Math.round(SPELL_CANDLE * power * 100)}% of a candle`,
+              : `${Math.round(SPELL_CANDLE * power * 1_000) / 10}% of a candle`,
           work: () => this.prestige.addCandle(SPELL_CANDLE * power),
         };
       case 'pointer':

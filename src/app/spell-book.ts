@@ -79,7 +79,11 @@ import { TotalsService } from './totals.service';
     }
   `,
   template: `
-    <app-rune-tier [most]="caster.mostTier()" [(tier)]="spells.tier" />
+    <app-rune-tier
+      [most]="caster.mostTier()"
+      [limits]="caster.familyTiers()"
+      [(tier)]="spells.tier"
+    />
     @if (caster.mostTier() > 1) {
       <p class="hint">
         A spell is as good as its runes. Lower tiers bring lower materials and do less, or make you

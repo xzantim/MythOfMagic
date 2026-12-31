@@ -332,6 +332,30 @@ describe('Spells', () => {
     expect(page.textContent).toContain('of rest after it');
   });
 
+  it('should count the runes that a spell really takes when one kind lags behind', () => {
+    knowAll();
+    game.xp.update((xp) => ({ ...xp, woodcutting: xpForLevel(5) }));
+    game.amounts.update((all) => ({ ...all, woodRune4: 0, woodRune2: 9 }));
+    const fixture = TestBed.createComponent(SpellBook);
+    const page = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    const option = page.querySelector('app-rune-tier option[value="4"]')!;
+    expect(option.textContent).toContain('9 wood (tier 2)');
+    expect(caster.tierFor('PWP')).toBe(4);
+    expect(caster.cost('PWP')).toEqual({ plantRune4: 4, woodRune2: 1 });
+  });
+
+  it('should say exactly how much of a candle a weak spell gives', () => {
+    knowAll();
+    const prestige = TestBed.inject(PrestigeService);
+    prestige.rewrites.set(1);
+    prestige.candles.set(1);
+    spells.tier.set(3);
+    expect(caster.describe(spell('candleEnd'))).toBe('22.5% of a candle');
+    caster.cast(spell('candleEnd'));
+    expect(prestige.candles()).toBeCloseTo(1.225);
+  });
+
   it('should let the player try runes on the screen', () => {
     const fixture = TestBed.createComponent(SpellBook);
     const page = fixture.nativeElement as HTMLElement;

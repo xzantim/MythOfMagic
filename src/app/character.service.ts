@@ -11,6 +11,8 @@ import { BOOSTS, BoostId } from './prestige.data';
 import { PrestigeService } from './prestige.service';
 import { SHELF_SPACE, WARD_FACTOR } from './storage.data';
 import { StorageService } from './storage.service';
+import { WORKS } from './works.data';
+import { WorksService } from './works.service';
 
 /** One thing that the player can be better at, and everything that it depends on. */
 interface StatData {
@@ -126,6 +128,7 @@ export class CharacterService {
   private readonly keepsake = inject(KeepsakeService);
   private readonly perks = inject(PerkService);
   private readonly storage = inject(StorageService);
+  private readonly works = inject(WorksService);
 
   readonly groups = computed(() =>
     STATS.map(({ name, stats }) => ({ name, stats: stats.map((stat) => this.work(stat)) })),
@@ -213,6 +216,10 @@ export class CharacterService {
     if (bonuses.includes('xp')) factors.push({ name: 'Mastery', factor: this.mastery.xpBonus() });
     if (bonuses.includes('taskSpeed')) {
       factors.push({ name: 'Mastery', factor: this.mastery.speedBonus() });
+    }
+    for (const { id, name, bonus } of WORKS) {
+      if (!bonuses.includes(bonus.id)) continue;
+      factors.push({ name, factor: 1 + bonus.amount * this.works.levels()[id] });
     }
     if (effect === 'taskSpeed') {
       factors.push({ name: 'Buildings', factor: this.game.buildingSpeed() });

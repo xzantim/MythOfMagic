@@ -85,8 +85,10 @@ import { TotalsService } from './totals.service';
         <div>
           @if (spells.known().length === 0) {
             <p class="hint">
-              Put some runes in a row and try them. If they spell something, you’ve discovered a
-              spell and it’s cast straight away. If they don’t, you find out how close you were.
+              There used to be spells in your book, but those pages are blank now, so you have to
+              find them again. Put some runes in a row and try them. If they spell something, you’ve
+              discovered a spell and it’s cast straight away. If they don’t, you find out how close
+              you were.
             </p>
           }
           @if (totals.totals().carved < 1) {

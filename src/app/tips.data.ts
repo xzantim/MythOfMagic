@@ -43,6 +43,7 @@ import { SHAPING_REST } from './shaping.data';
 import type { ShapingService } from './shaping.service';
 import type { StoryService } from './story.service';
 import { STORES, Store, storeOf } from './storage.data';
+import { WORKS } from './works.data';
 import type { StorageService } from './storage.service';
 import type { GuideId, ViewState } from './view-state';
 import type { ListeningPlanner } from './listening-planner.service';
@@ -198,7 +199,7 @@ const BASICS: Guide = {
           text: (now) => {
             const { store, id } = fullStore(now)!;
             return [
-              `You can hardly store any more ${RESOURCE_NAMES[id].toLowerCase()}. Once a store is full, anything more of that is lost.`,
+              `You can hardly store any more ${RESOURCE_NAMES[id].toLowerCase()}. Once a store is full, anything more that you make or find yourself is lost.`,
               `Use some up, or make your ${store.name} bigger under Stores on the Buildings tab.`,
             ];
           },
@@ -290,6 +291,17 @@ const BASICS: Guide = {
           target: () => 'inventory',
           when: (now) =>
             isCalm(now) && now.game.owned().garden1 > 0 && now.game.owned().camp1 === 0,
+        },
+        {
+          id: 'basics.work',
+          title: 'Nothing goes to waste',
+          text: () => [
+            'When a store is full, what these buildings make goes into a work for the whole valley. It gives you a bonus for each level.',
+            'Old buildings help as much as new ones, so it’s worth buying more of them.',
+          ],
+          target: () => 'work',
+          when: ({ game, view }) =>
+            WORKS.some((work) => work.line === view.buildingLine() && game.knowsWork(work)),
         },
       ],
     },
@@ -1086,7 +1098,7 @@ const SHAPING_GUIDE: Guide = {
           id: 'shaping.chart',
           title: 'Shape your mana',
           text: () => [
-            'This star chart shapes your mana into a bonus. Its sections light up in a pattern, and you repeat it.',
+            'This star chart has come back on one of the empty pages of your book, and it shapes your mana into a bonus. Its sections light up in a pattern, and you repeat it.',
             'Every round adds one more. The further you get, the stronger your bonus is and the longer it lasts.',
           ],
           target: () => 'shaping-chart',

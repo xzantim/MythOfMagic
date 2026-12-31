@@ -28,6 +28,28 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: '0.99.1',
+    date: '2026-12-31',
+    about: 'This version ties more of the game to its story.',
+    changes: [
+      'You can read now where your apprentice comes from, what the seals are, how your star chart got into your book and who does your second task.',
+      'The apothecary, the log road and the mana channels have a part in the story. Once you’ve helped with one of them, a later chapter mentions it.',
+      'The story explains better what stays with you when you rewrite the myth.',
+      'Nothing about the rules has changed.',
+    ],
+  },
+  {
+    version: '0.99.0',
+    date: '2026-12-31',
+    about: 'This version gives older materials, gardens, camps and mines a use for the whole game.',
+    changes: [
+      'When a store is full, what your gardens, camps and mines make is no longer lost. It goes into three works for the valley: the apothecary, the log road and the mana channels.',
+      'Each level of a work gives you more XP, task speed or mana from Magic. There’s no last level, and old buildings help as much as new ones. The works start again when you rewrite.',
+      'You can also give half of your raw plants, logs or ore to a work yourself. You find each one above its buildings on the Buildings tab.',
+      'From tier 3 on, new gardens, camps, mines and towers also take some raw materials from an older tier.',
+    ],
+  },
+  {
     version: '0.98.1',
     date: '2026-12-31',
     about: 'This version changes how you concentrate potions.',

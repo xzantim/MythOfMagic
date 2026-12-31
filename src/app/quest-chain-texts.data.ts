@@ -281,4 +281,42 @@ export const CHAIN_TEXTS: Record<string, ChainText> = {
       'Then she pins a badge on you. It’s the lid of a jam jar, with a big yellow star on it and a number two. That night, when you’re locking up, you see a light on behind the hen house. She’s put her lamp down on the edge of the hole, where it’ll shine in. Next to it there’s half a jam sandwich, and a note that says: “For when you wake up.”',
     ],
   },
+  bookmarks: {
+    quests: [
+      {
+        ask: 'I’ve heard that you’ve started to write things down. Good. Then I’ve got something for you. People leave things in library books, to mark the page: ribbons, bills, and once a slice of ham. I’ve kept all of it in a drawer, and now the drawer’s broken. Could you bring me some planks for a new one? And it’s dark down there, so make some mana, or we won’t see what we’re doing.',
+        thanks:
+          'The new drawer runs beautifully. While I was moving everything across, I noticed how many of the bookmarks are only slips of paper with a number on them. I’d always thought they were prices. But who would write down a price twice, and with the time next to it?',
+      },
+      {
+        ask: 'They aren’t prices. I’ve got forty of those slips now, and the ink on most of them has faded. They were in books about bees, and roofs, and French knots, so it can’t be anything to do with the books. I’ve heard that plant essence brings old ink back. Could you spare some? And catch me two wisps, so I can hold the paper up to them.',
+        thanks:
+          'It worked! Listen to this: “Lamp on the north shelf. Filled at six, out by nine.” And the next one: “North shelf again. Ten to nine.” They’re all like that. Somebody noticed how long the lamp lasted, and wrote it on the nearest bit of paper. Then they marked their page with it, and I suppose they went on reading.',
+      },
+      {
+        ask: 'I want to try it for myself. I need oil, and it has to be good oil, or I’ll only be timing the oil. The old bracket on the north shelf has rusted through, too. Would you go and mine some ore for a new one? The smith says she’ll make it while I wait, if I bring her a book with pictures.',
+        thanks:
+          'I filled it at six, and it was out by twenty to nine. I wrote that on a slip of paper, straight away. And do you know where I found it this morning? In my own book, on page ninety. I don’t remember putting it there.',
+      },
+      {
+        ask: 'I’ve sorted the slips by handwriting, and there are more than a hundred different hands. I need cloth to lay them out on, because the table’s too small and the floor has a draught. Some of those people have grandchildren in the other valleys. If your familiars are going that way, could they make a couple of trips, and ask if anybody ever mentioned a lamp?',
+        thanks:
+          'Everybody’s grandmother mentioned a lamp! There was a roofer, and a man who kept bees, and two sisters who lived in the same house and never told each other. Every one of them thought that it was only their lamp.',
+      },
+      {
+        ask: 'I’ve been cross with them all week. A hundred people saw it, and not one of them said a word! So I’ve started asking the ones who are still alive. Could you bring some tonic, for the older ones? And do two digs for me, please. The oldest slip mentions a box of even older ones, and I think that’s under the ground by now.',
+        thanks:
+          'I’m not cross any more. They all told me the same thing. They meant to look into it. But they were so tired that evening, and the next morning it seemed silly. I nearly said, “How odd.” Then I thought of page ninety. So there’s a new rule in the library: nobody writes a slip on their own.',
+      },
+      {
+        ask: 'I’ve invited them all, everybody who ever wrote a slip, and somebody from the family if they can’t come themselves. We’re going to read them out loud, in order. I need planks for more benches, and oil for the lamp on the north shelf. Catch three wisps for the people at the back, and make plenty of mana, so it’s warm. And you’ve got to come. Bring your journal.',
+        thanks: 'Come in, come in, and shut the door behind you. We’re just about to light it.',
+      },
+    ],
+    ending: [
+      'It takes a long time to read out a hundred and twelve slips of paper. People stand up when it’s their turn. “Filled at six, out by nine,” reads an old roofer, and he sits down again and blows his nose. The two sisters read theirs together. Somebody has brought a pie. When you’ve read a page from your own journal, a woman at the back says, “Oh, thank goodness. I thought it was me.”',
+      'It’s Lowen who notices. They’ve stopped in the middle of a sentence, and they’re looking up at the north shelf. The clock says a quarter past eleven. The lamp was filled at six, like all the others, and it’s still burning. Nobody has touched it. There are eighty people in the room, and every one of them is wide awake.',
+      'Lowen has the slips bound into a book. They can’t decide what it’s about, so there’s nothing on the spine. It stands beside the door, where everybody has to walk past it. And they’ve given you the ribbons and the bills to keep, because you never know. The next evening they tell you when the lamp went out in the end, and you write it in your journal. It was at ten past three, just after the last of you had gone home.',
+    ],
+  },
 };

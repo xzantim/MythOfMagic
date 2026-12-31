@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BOOK_PAGES } from './book.data';
 import { CircleDrawing } from './circle-drawing';
@@ -20,6 +21,7 @@ import {
 import { MAX_FAMILIAR_LEVEL } from './familiars.data';
 import { SKILLS, SkillId, TIERS, xpForLevel } from './game.data';
 import { GameService } from './game.service';
+import { JournalService } from './journal.service';
 import { tellKeepsake } from './keepsake-story.data';
 import { KeepsakeService } from './keepsake.service';
 import { LAST_ENDINGS } from './last-ending.data';
@@ -35,6 +37,7 @@ import { QUALITIES } from './qualities.data';
 import { SAVE_KEY } from './save.service';
 import { SPELLS } from './spells.data';
 import { MORNING } from './test-time';
+import { TenthCircle } from './tenth-circle';
 import { TitleList } from './title-list';
 import { TitleService } from './title.service';
 import { ALL_TITLES, LAST_TITLES, TITLES } from './titles.data';
@@ -328,6 +331,44 @@ describe('The tenth circle', () => {
     expect(endingFor((100 * 600) / MOST_STRENGTH / 2 + 50)).toBe('good');
     expect(endingFor((100 * 870) / MOST_STRENGTH / 2 + 50)).toBe('utopian');
     expect(endingFor((100 * STRENGTH_NEEDED) / MOST_STRENGTH / 2 + 30)).toBe('moderate');
+  });
+
+  it('should need the whole research journal for the best ending', () => {
+    withPantheon();
+    const readiness = TestBed.inject(ReadinessService);
+    const journal = TestBed.inject(JournalService);
+    TestBed.inject(StoryService).load(CHAPTERS.length - 5);
+    Object.assign(readiness, { ready: signal(READY_FOR_UTOPIAN) });
+    expect(journal.isWhole()).toBe(false);
+    expect(readiness.ending()).toBe('good');
+    const { page, fixture } = show(TenthCircle);
+    expect(page.textContent).toContain('Finish your research journal before you open the gate.');
+
+    journal.note(
+      Object.fromEntries(game.research.map(({ id, costs }) => [id, costs.length])) as never,
+    );
+    fixture.detectChanges();
+    expect(journal.isWhole()).toBe(true);
+    expect(readiness.ending()).toBe('utopian');
+    expect(page.textContent).toContain('It couldn’t be better than this.');
+
+    // Whoever has had that ending already can have it again.
+    journal.load(null);
+    expect(readiness.ending()).toBe('good');
+    waking.endings.set(['utopian']);
+    expect(readiness.ending()).toBe('utopian');
+  });
+
+  it('should have a scene with the journal in the best ending only', () => {
+    const night = { people: 9, gods: [...SEAT_IDS.slice(0, 8)], name: 'Wren' };
+    for (const id of ENDING_IDS) {
+      const old = LAST_ENDINGS[id](night).map(({ text }) => text);
+      const whole = LAST_ENDINGS[id]({ ...night, isJournalWhole: true });
+      expect(whole).toHaveLength(old.length + (id === 'utopian' ? 3 : 0));
+      expect(whole.map(({ text }) => text).filter((text) => old.includes(text))).toEqual(old);
+      expect(JSON.stringify(whole)).not.toMatch(/undefined|NaN/);
+      expect(old.join(' ')).not.toContain('research journal');
+    }
   });
 
   it('should tell of the gods who are there, and of the friends on the other chairs', () => {

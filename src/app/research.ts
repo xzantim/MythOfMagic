@@ -5,25 +5,35 @@ import { ApprenticeService } from './apprentice.service';
 import { Cost } from './cost';
 import { BONUS_NAMES } from './game.data';
 import { GameService } from './game.service';
+import { Journal } from './journal';
+import { JournalService } from './journal.service';
 import { PictureComponent } from './picture';
 import { Switch } from './switch';
 import { ResearchArea, ViewState } from './view-state';
 
-/** The Research tab. From the second telling on, it's also where the player teaches the apprentice. */
+/** The Research tab. It also has their journal and, from the second telling on, the apprentice that they teach. */
 @Component({
-  imports: [ApprenticePanel, Cost, PercentPipe, PictureComponent, Switch],
+  imports: [ApprenticePanel, Cost, Journal, PercentPipe, PictureComponent, Switch],
   selector: 'app-research',
   template: `
-    @if (apprentice.places() > 0) {
+    @if (areas().length > 1) {
       <app-switch
         areas
-        label="Research or apprentice"
+        label="Areas of the Research tab"
         [options]="areas()"
         [(value)]="view.researchArea"
       />
     }
     @if (apprentice.places() > 0 && view.researchArea() === 'apprentice') {
       <app-apprentice-panel />
+    } @else if (journal.isOpen() && view.researchArea() === 'journal') {
+      @defer (on immediate) {
+        <app-journal />
+      } @placeholder {
+        <p class="hint">Loading…</p>
+      } @error {
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
+      }
     } @else {
       @if (game.knowsShortcuts()) {
         <button
@@ -86,12 +96,21 @@ export class ResearchTab {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
   protected readonly apprentice = inject(ApprenticeService);
+  protected readonly journal = inject(JournalService);
   protected readonly bonusNames = BONUS_NAMES;
   protected readonly areas = computed<{ id: ResearchArea; name: string }[]>(() => [
     { id: 'research', name: 'Research' },
-    {
-      id: 'apprentice',
-      name: this.apprentice.isNew() || this.apprentice.hasTime() ? 'Apprentice •' : 'Apprentice',
-    },
+    ...(this.journal.isOpen()
+      ? [{ id: 'journal' as const, name: this.journal.hasNew() ? 'Journal •' : 'Journal' }]
+      : []),
+    ...(this.apprentice.places() > 0
+      ? [
+          {
+            id: 'apprentice' as const,
+            name:
+              this.apprentice.isNew() || this.apprentice.hasTime() ? 'Apprentice •' : 'Apprentice',
+          },
+        ]
+      : []),
   ]);
 }

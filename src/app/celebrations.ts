@@ -37,6 +37,7 @@ const PICTURES: Record<string, PictureId | Drawing> = {
   crafting: 'tools4',
   wonder: 'digLuck',
   chapter: 'researchCost',
+  journal: 'researchCost',
   lore: 'leads',
   blueprint: 'leads',
   wisdom: 'learning',

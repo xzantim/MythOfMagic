@@ -1,5 +1,6 @@
 import type { SeatId } from './divinity.data';
 import type { EndingId } from './endings.data';
+import { journalSheet } from './journal-painting.data';
 import type { KeepsakeLook } from './keepsake.data';
 import { BURNT_STICK, greatTree, keepsake, youngTree } from './keepsake-props';
 import { fence, lodge, smallDream, starless } from './hill-props';
@@ -390,6 +391,8 @@ export interface LastNight {
   name: string;
   /** Whether the whole Listening Temple is standing. No ending needs it, but it adds to three of them. */
   isTempleWhole?: boolean;
+  /** Whether the research journal is finished. The best ending asks for it, and has a scene with it. */
+  isJournalWhole?: boolean;
 }
 
 const CHAIRS = 9;
@@ -571,6 +574,28 @@ const good = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
   ];
 };
 
+/**
+ * Everybody who ever met the dark adds what they saw of it. It's still only a small piece, and nobody
+ * finds out what the light is for.
+ */
+const wholeSheet = (): EndingPart[] => {
+  const painting = journalSheet(true);
+  return [
+    {
+      text: 'Your research journal is lying on the last table, with the big sheet of paper folded up inside it. A man from the second world opens it out to see what it is, and he goes very quiet. Then he asks if you’ve got a pencil. “We had a lighthouse,” he says. “On the last night, the light still reached the third step.” He looks for the right place, and puts in one dot. When he turns round, there’s a queue.',
+      painting,
+    },
+    {
+      text: 'It takes all evening. There’s somebody here from every world that went dark, and each of them saw one small piece of it. When you get the sheet back, the edge on it is as long as your hand. It bends, and then it bends the other way. “It’s a wing,” says somebody. “It’s a hem,” says somebody else. The old maker holds it up to the lamp. “I had my back to it the whole time,” they say. “I’m glad that one of us looked.”',
+      painting,
+    },
+    {
+      text: 'It isn’t a picture of anything yet. You’d need a great many more worlds to finish it, and you hope that nobody ever has them. Not one person at these tables can tell you what it wanted the light for, or if it knew that they were there. But all of them are sitting in the light now, and passing the bread. One of the legs of the last table is too short. You fold up the sheet, and put it under there.',
+      painting,
+    },
+  ];
+};
+
 const utopian = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
   const painting = morning(look, true);
   const tables = feast(look);
@@ -601,6 +626,7 @@ const utopian = (night: LastNight, look = BURNT_STICK): EndingPart[] => {
       text: 'Hester has carried one lamp out past the last table, to the north side of the hill, where nobody is sitting. She lays a place beside it. “That’s for whoever’s turn it is,” she says. “It’ll be back, and it won’t care that we’re having our supper. So somebody ought to sit here who does.” Then she sits down there herself, with a bowl of soup. The flame leans over to the north. She moves the lamp a little closer, and it stands up straight again.',
       painting: tables,
     },
+    ...(night.isJournalWhole ? wholeSheet() : []),
     ...(night.isTempleWhole ? templeUtopian(look) : []),
     {
       text: 'One twig on the tree has a knot in it that you know very well. You break it off and burn the end of it on the stove. The lodge can send things back to an earlier day, as it does with your book. So you send the stick back as far as you can, to a dark room before the first morning, where somebody is all alone and has nothing to draw with.',

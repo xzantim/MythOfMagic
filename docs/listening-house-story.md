@@ -495,3 +495,38 @@ What this settles:
 - **"Everybody is there"** in the utopian ending means the worlds that fell. The lights in the sky are the ones that hadn’t yet.
 - **Good ending:** her people don’t come back there, so she goes to look for a way. That leaves a reason to try for the
   utopian one.
+
+## 12. The research journal
+
+The player's second notebook, on the Research tab. The words are in `journal-texts.data.ts`, and the
+percentages and chapters in `journal.data.ts`. It never uses the name "the Onlooker", because the Temple is optional.
+
+| Page                      | From | After chapter | What the player finds out                                                              |
+| ------------------------- | ---- | ------------- | -------------------------------------------------------------------------------------- |
+| A page for questions      | 5%   | 2             | A candle on the north sill burns out seven minutes early.                              |
+| When to light the lamps   | 10%  | 4             | It gets dark earlier than it did for their grandmother.                                |
+| What earth is made of     | 20%  | 6             | Nothing has ever lived in the earth over the turf house, and its grains are all alike. |
+| Nine, and nine again      | 25%  | 8             | One breath is in everything magic.                                                     |
+| Somebody checks your sums | 35%  | 9             | The Unwriter has timed candles too, for want of anything to read.                      |
+| Three fingers             | 40%  | 15            | The gap is the same size from two days further away.                                   |
+| Asking politely           | 50%  | 18            | It has no name to tell, and doesn't seem to hear a question.                           |
+| What heaviness weighs     | 60%  | 21            | Heaviness isn't something added. It may be what's left.                                |
+| Eight last springs        | 70%  | 25            | It went the same way in all eight valleys, whatever people did.                        |
+| What you've been studying | 80%  | 28            | Magic is somebody's dream, and some of it goes missing.                                |
+| Two columns               | 90%  | 32            | The breath and the thing that takes the light are two things. The second never rests.  |
+| What you know about it    | 100% | 33            | All the marks together show an edge as long as a thumb.                                |
+
+What this settles:
+
+- **Until "Two columns" the player mixes up the breathing and the pull**, as they do in "The north window".
+  No earlier page may tell them apart.
+- **The picture stays small.** After the best ending the edge is as long as a hand. It could be a shoulder, a hem or a
+  coast. "Looking in" is only how it seems to people, and it might just as well have its back to us. What it wants the light
+  for is an empty half page.
+- **The journal doesn't survive a rewrite.** Only the burnt stick does. The player writes it out again from memory, and
+  fills the two jars again.
+- **The best ending needs the whole journal**, as well as being 95% ready. The people from the other worlds add what they saw. Whoever
+  had that ending before there was a journal doesn't need it.
+- **Lowen's bookmarks** ("What people leave in books") are the same discovery, made by a hundred people who each got too tired to
+  look into it. The lamp lasts when they read their slips together. Nobody says why.
+- **A page never goes away**, not even when the game gets more subjects. The save counts the pages that were written.

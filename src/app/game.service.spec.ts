@@ -21,6 +21,7 @@ import {
   TIERS,
   ResourceId,
   SECOND_LEVELS,
+  STUDIED_EFFECTS,
   TIER_LEVELS,
   TaskId,
   levelProgress,
@@ -751,10 +752,10 @@ describe('GameService', () => {
     expect(game.researchCost(game.research[0])!.mana).toBe(60); // 150, less 60% at most
   });
 
-  it('should have an enchantment for every kind of bonus except all gathering at once and tools', () => {
+  it('should have an enchantment for every kind of bonus except those that only research gives', () => {
     const covered = new Set(game.enchantments.map(({ bonus }) => bonus.id));
     const missing = Object.keys(BONUS_NAMES).filter((id) => !covered.has(id as BonusId));
-    expect(missing).toEqual(['gathering', 'toolUpkeep']); // only research gives that one
+    expect(missing).toEqual(['gathering', 'toolUpkeep', 'trips', 'digLuck', ...STUDIED_EFFECTS]); // only research gives those
   });
 
   it('should have every tier of everything, with steady steps up in level', () => {

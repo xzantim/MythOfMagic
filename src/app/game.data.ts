@@ -90,7 +90,16 @@ export type ResearchId =
   | 'storekeeping'
   | 'cellaring'
   | 'runeLore'
-  | 'thrift';
+  | 'thrift'
+  | 'assaying'
+  | 'patience'
+  | 'noteTaking'
+  | 'wayfinding'
+  | 'fieldwork'
+  | 'simmering'
+  | 'penmanship'
+  | 'chandlery'
+  | 'fireside';
 export type SlotId = 'hand' | 'head' | 'body' | 'feet' | 'charm';
 export type ItemLineId =
   | 'staff'
@@ -146,7 +155,17 @@ export type BonusId =
   | 'researchDiscount'
   | 'storage'
   | 'attributes' // the points that one item gives, for the Long Stair
-  | 'toolUpkeep'; // taken off the mana that animated tools need
+  | 'toolUpkeep' // taken off the mana that animated tools need
+  | 'trips' // how fast familiars travel. Only research gives this and the next one.
+  | 'digLuck'
+  | StudiedEffect;
+
+/**
+ * What research changes through the effects in paths.data.ts, because those are what these things go by. Nothing
+ * else gives them as a bonus.
+ */
+export const STUDIED_EFFECTS = ['potions', 'words', 'candles', 'learning'] as const;
+export type StudiedEffect = (typeof STUDIED_EFFECTS)[number];
 
 /**
  * What a drawback can take from. These work as one total that a share can be taken off. Discounts
@@ -621,6 +640,12 @@ export const BONUS_NAMES: Record<BonusId, string> = {
   storage: 'storage space',
   attributes: 'attribute points from this item',
   toolUpkeep: 'discount on mana for your tools',
+  trips: 'speed of familiars on trips',
+  digLuck: 'luck in digs',
+  potions: 'potion strength',
+  words: 'strength of words on items',
+  candles: 'speed of candles',
+  learning: 'learning speed of familiars that travel with you',
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -1283,6 +1308,105 @@ export const RESEARCH: Research[] = [
       mana: manaPrice(1_500, 6, tier),
       [essenceId(WOOD, tier)]: 3 + 2 * tier,
       [processedId(METALS, tier)]: 3 + tier,
+    })),
+  },
+  {
+    id: 'assaying',
+    name: 'Assaying',
+    text: 'You learn to test a pinch of something before you put all of it in the fire.',
+    bonus: { id: 'refining', amount: 0.05 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(900, 6, tier),
+      [rawId(METALS, tier)]: 8 + 2 * tier,
+      [essenceId(PLANTS, tier)]: 3 + tier,
+    })),
+  },
+  {
+    id: 'patience',
+    name: 'Patience',
+    text: 'You learn to wait until it’s ready, and to see when it never will be.',
+    bonus: { id: 'steadiness', amount: 0.04 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(1_000, 6, tier),
+      [processedId(METALS, tier)]: 4 + tier,
+      [potionId(WOOD, tier)]: 3 + tier,
+    })),
+  },
+  {
+    id: 'noteTaking',
+    name: 'Note-taking',
+    text: 'You learn to write things down, so that you only have to find them out once.',
+    bonus: { id: 'researchDiscount', amount: 0.01 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(1_200, 6, tier),
+      [processedId(PLANTS, tier)]: 4 + 2 * tier,
+      [runeId(PLANTS, tier)]: 3 + tier,
+    })),
+  },
+  {
+    id: 'wayfinding',
+    name: 'Wayfinding',
+    text: 'You learn to draw a map that a familiar can read.',
+    bonus: { id: 'trips', amount: 0.02 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(1_000, 6, tier),
+      [processedId(PLANTS, tier)]: 4 + tier,
+      [secondId(WOOD, tier)]: 6 + 3 * tier,
+    })),
+  },
+  {
+    id: 'fieldwork',
+    name: 'Fieldwork',
+    text: 'You learn to use a brush, and to stop before you break something.',
+    bonus: { id: 'digLuck', amount: 0.02 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(1_000, 6, tier),
+      [processedId(WOOD, tier)]: 4 + 2 * tier,
+      [rawId(PLANTS, tier)]: 8 + 2 * tier,
+    })),
+  },
+  {
+    id: 'simmering',
+    name: 'Simmering',
+    text: 'You learn that some things only get stronger if you leave them alone.',
+    bonus: { id: 'potions', amount: 0.01 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(1_200, 6, tier),
+      [potionId(PLANTS, tier)]: 3 + tier,
+      [potionId(WOOD, tier)]: 3 + tier,
+    })),
+  },
+  {
+    id: 'penmanship',
+    name: 'Penmanship',
+    text: 'You learn to write a word as if you mean it.',
+    bonus: { id: 'words', amount: 0.01 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(1_200, 6, tier),
+      [runeId(PLANTS, tier)]: 3 + tier,
+      [runeId(WOOD, tier)]: 3 + tier,
+    })),
+  },
+  {
+    id: 'chandlery',
+    name: 'Chandlery',
+    text: 'You learn to pour a straight candle, and to save the ends.',
+    bonus: { id: 'candles', amount: 0.01 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(1_000, 6, tier),
+      [processedId(PLANTS, tier)]: 4 + tier,
+      [potionId(WOOD, tier)]: 2 + tier,
+    })),
+  },
+  {
+    id: 'fireside',
+    name: 'Fireside lessons',
+    text: 'You learn to explain things to somebody who would rather chase a moth.',
+    bonus: { id: 'learning', amount: 0.02 },
+    costs: TIERS.map((tier) => ({
+      mana: manaPrice(1_000, 6, tier),
+      [processedId(PLANTS, tier)]: 3 + tier,
+      [potionId(PLANTS, tier)]: 2 + tier,
     })),
   },
 ];

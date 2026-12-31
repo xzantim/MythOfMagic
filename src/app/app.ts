@@ -23,6 +23,7 @@ import { GameService } from './game.service';
 import { Gather } from './gather';
 import { Inventory } from './inventory';
 import { LogView } from './log-view';
+import { JournalService } from './journal.service';
 import { LoreService } from './lore.service';
 import { Magic } from './magic';
 import { MomentumLine } from './momentum-line';
@@ -118,6 +119,7 @@ const LINES_SHOWN = 20;
 export class App {
   protected readonly game = inject(GameService);
   private readonly story = inject(StoryService);
+  private readonly journal = inject(JournalService);
   private readonly lore = inject(LoreService);
   private readonly secrets = inject(SecretService);
   private readonly prestige = inject(PrestigeService);
@@ -206,7 +208,7 @@ export class App {
       return canRead || hasEarned || hasLodge;
     }
     if (tab === 'Explore') return this.dreams.hasNew();
-    if (tab === 'Research') return this.apprentice.isNew();
+    if (tab === 'Research') return this.apprentice.isNew() || this.journal.hasNew();
     return tab === 'Equipment' && this.familiars.hasNew();
   }
 

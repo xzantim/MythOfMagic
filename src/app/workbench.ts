@@ -29,6 +29,12 @@ import { BenchArea, LevelAmount, ViewState } from './view-state';
 import { PictureComponent } from './picture';
 import { scrollToCard } from './jump-down';
 
+/** Some items under one heading. */
+interface ItemGroup {
+  name: string;
+  items: Item[];
+}
+
 /** Equipment on the Crafting tab: make, improve and enchant items, and write words on them. */
 @Component({
   imports: [AmountPipe, Cost, DecimalPipe, ItemQuality, PercentPipe, PictureComponent, Switch],
@@ -70,6 +76,21 @@ export class Workbench {
   /** The service stops at the last level that the player can pay for, so Max can ask for any number. */
   protected readonly wantedLevels = computed(() =>
     this.view.levelAmount() === 'max' ? Infinity : 1,
+  );
+
+  /** What the player can make next, under the same headings as on the Equipment tab. */
+  protected readonly toMake = computed(() =>
+    this.bySlot(this.game.nextItems(), (rings) => [{ name: 'Rings', items: rings }]),
+  );
+  /** What they can improve. The rings on their fingers come before the rest, and low tiers first. */
+  protected readonly toImprove = computed(() =>
+    this.bySlot(
+      [...this.game.usefulItems()].sort((a, b) => a.tier - b.tier),
+      (rings) => [
+        { name: 'Rings', items: rings.filter((ring) => this.game.isEquipped(ring)) },
+        { name: 'Rings in the box', items: rings.filter((ring) => !this.game.isEquipped(ring)) },
+      ],
+    ),
   );
 
   private readonly chosenId = signal<ItemId | null>(null);
@@ -151,6 +172,17 @@ export class Workbench {
       const item = slot && this.game.nextItems().find((each) => each.slot === slot);
       if (item) scrollToCard(item.id);
     });
+  }
+
+  /** One group for each slot and then the rings, without the empty ones. */
+  private bySlot(items: Item[], groupRings: (rings: Item[]) => ItemGroup[]): ItemGroup[] {
+    return [
+      ...this.game.slots.map(({ id, name }) => ({
+        name,
+        items: items.filter(({ slot }) => slot === id),
+      })),
+      ...groupRings(items.filter(({ slot }) => slot === 'finger')),
+    ].filter((group) => group.items.length > 0);
   }
 
   protected openWearing(): void {

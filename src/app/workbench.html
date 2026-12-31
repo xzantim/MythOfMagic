@@ -70,48 +70,51 @@
       Make all you can
     </button>
   }
-  <div class="cards">
-    @for (item of game.nextItems(); track item.id) {
-      @let cost = game.craftCost(item);
-      <button
-        type="button"
-        class="card"
-        [attr.data-tour]="item.id"
-        [disabled]="!game.canAfford(cost)"
-        (click)="game.craft(item)"
-      >
-        <span class="card-top">
-          <app-picture class="well" [of]="item.id" />
-          <span class="card-name">
-            {{ item.name }}
-            <span class="tier">Tier {{ item.tier }}</span>
-          </span>
-        </span>
-        <span class="gives">
-          <span class="caption">You get</span>
-          <span>+{{ item.bonus.amount | percent }} {{ bonusNames[item.bonus.id] }}</span>
-          @if (game.itemSecondBonus(item); as second) {
-            <span>+{{ second.amount | percent: '1.0-1' }} {{ bonusNames[second.id] }}</span>
-          }
-          @if (game.itemDrawback(item); as drawback) {
-            <span class="risky">
-              −{{ -drawback.amount | percent }} {{ bonusNames[drawback.id] }}
+  @for (group of toMake(); track group.name) {
+    <h2>{{ group.name }}</h2>
+    <div class="cards">
+      @for (item of group.items; track item.id) {
+        @let cost = game.craftCost(item);
+        <button
+          type="button"
+          class="card"
+          [attr.data-tour]="item.id"
+          [disabled]="!game.canAfford(cost)"
+          (click)="game.craft(item)"
+        >
+          <span class="card-top">
+            <app-picture class="well" [of]="item.id" />
+            <span class="card-name">
+              {{ item.name }}
+              <span class="tier">Tier {{ item.tier }}</span>
             </span>
-          }
-          <span>+{{ craftingXp(item.tier) | amount }} Crafting XP</span>
-        </span>
-        <app-cost [cost]="cost" />
-      </button>
-    } @empty {
-      <p class="hint">
-        {{
-          game.maxTier() < tiers
-            ? 'You need to open another seal before you can make anything better.'
-            : 'You have made every item.'
-        }}
-      </p>
-    }
-  </div>
+          </span>
+          <span class="gives">
+            <span class="caption">You get</span>
+            <span>+{{ item.bonus.amount | percent }} {{ bonusNames[item.bonus.id] }}</span>
+            @if (game.itemSecondBonus(item); as second) {
+              <span>+{{ second.amount | percent: '1.0-1' }} {{ bonusNames[second.id] }}</span>
+            }
+            @if (game.itemDrawback(item); as drawback) {
+              <span class="risky">
+                −{{ -drawback.amount | percent }} {{ bonusNames[drawback.id] }}
+              </span>
+            }
+            <span>+{{ craftingXp(item.tier) | amount }} Crafting XP</span>
+          </span>
+          <app-cost [cost]="cost" />
+        </button>
+      }
+    </div>
+  } @empty {
+    <p class="hint">
+      {{
+        game.maxTier() < tiers
+          ? 'You need to open another seal before you can make anything better.'
+          : 'You have made every item.'
+      }}
+    </p>
+  }
 } @else if (view.benchArea() === 'improve') {
   @if (game.knowsShortcuts()) {
     <button
@@ -124,60 +127,68 @@
     </button>
   }
   <app-switch label="How many levels" [options]="levelAmounts" [(value)]="view.levelAmount" />
-  <div class="cards">
-    @for (item of game.usefulItems(); track item.id) {
-      @let plan = game.planImprovement(item, wantedLevels());
-      @let trait = game.itemBonus(item);
-      <button
-        type="button"
-        class="card"
-        [disabled]="!plan || !game.canAfford(plan.cost)"
-        (click)="game.improve(item, wantedLevels())"
-      >
-        <span class="card-top">
-          <app-picture class="well" [of]="item.id" />
-          <span class="card-name">
-            {{ game.itemName(item) }}
-            <span class="tier">Tier {{ item.tier }}</span>
-          </span>
-        </span>
-        <app-quality [item]="item" />
-        @let more = plan ? plan.count : 0;
-        <span class="gives">
-          <span class="caption">{{ plan ? 'You get' : 'It gives' }}</span>
-          <span>
-            +{{ game.itemBonus(item, more).amount | percent: '1.0-1' }} {{ bonusNames[trait.id] }}
-          </span>
-          @if (plan) {
-            <span class="now">up from +{{ trait.amount | percent: '1.0-1' }}</span>
-          }
-          @if (game.itemSecondBonus(item, more); as second) {
-            <span>+{{ second.amount | percent: '1.0-1' }} {{ bonusNames[second.id] }}</span>
-            @if (plan) {
-              <span class="now">
-                up from +{{ game.itemSecondBonus(item)!.amount | percent: '1.0-1' }}
+  @for (group of toImprove(); track group.name) {
+    <h2>{{ group.name }}</h2>
+    <div class="cards">
+      @for (item of group.items; track item.id) {
+        @let plan = game.planImprovement(item, wantedLevels());
+        @let trait = game.itemBonus(item);
+        <button
+          type="button"
+          class="card"
+          [disabled]="!plan || !game.canAfford(plan.cost)"
+          (click)="game.improve(item, wantedLevels())"
+        >
+          <span class="card-top">
+            <app-picture class="well" [of]="item.id" />
+            <span class="card-name">
+              {{ game.itemName(item) }}
+              <span class="tier">
+                Tier {{ item.tier }}
+                @if (game.isEquipped(item)) {
+                  · <span class="enchantment">Wearing</span>
+                }
               </span>
-            }
-          }
-        </span>
-        @if (game.itemDrawback(item); as drawback) {
-          <span class="risky">
-            −{{ -drawback.amount | percent }} {{ bonusNames[drawback.id] }}
+            </span>
           </span>
-        }
-        @if (plan) {
-          @if (view.levelAmount() === 'max') {
-            <span>Improve {{ plan.count }}×</span>
+          <app-quality [item]="item" />
+          @let more = plan ? plan.count : 0;
+          <span class="gives">
+            <span class="caption">{{ plan ? 'You get' : 'It gives' }}</span>
+            <span>
+              +{{ game.itemBonus(item, more).amount | percent: '1.0-1' }} {{ bonusNames[trait.id] }}
+            </span>
+            @if (plan) {
+              <span class="now">up from +{{ trait.amount | percent: '1.0-1' }}</span>
+            }
+            @if (game.itemSecondBonus(item, more); as second) {
+              <span>+{{ second.amount | percent: '1.0-1' }} {{ bonusNames[second.id] }}</span>
+              @if (plan) {
+                <span class="now">
+                  up from +{{ game.itemSecondBonus(item)!.amount | percent: '1.0-1' }}
+                </span>
+              }
+            }
+          </span>
+          @if (game.itemDrawback(item); as drawback) {
+            <span class="risky">
+              −{{ -drawback.amount | percent }} {{ bonusNames[drawback.id] }}
+            </span>
           }
-          <app-cost [cost]="plan.cost" />
-        } @else {
-          <span>Fully improved</span>
-        }
-      </button>
-    } @empty {
-      <p class="hint">Make an item first, then come back here to strengthen it.</p>
-    }
-  </div>
+          @if (plan) {
+            @if (view.levelAmount() === 'max') {
+              <span>Improve {{ plan.count }}×</span>
+            }
+            <app-cost [cost]="plan.cost" />
+          } @else {
+            <span>Fully improved</span>
+          }
+        </button>
+      }
+    </div>
+  } @empty {
+    <p class="hint">Make an item first, then come back here to strengthen it.</p>
+  }
 } @else if (view.benchArea() === 'write') {
   @if (page(); as item) {
     @let current = game.wordOn(item);
@@ -187,7 +198,7 @@
       <select #writePicker (change)="choose(writePicker.value)">
         @for (each of writable(); track each.id) {
           <option [value]="each.id" [selected]="each.id === item.id">
-            {{ game.itemName(each) }}
+            {{ game.itemName(each) }}{{ game.isEquipped(each) ? ' (wearing)' : '' }}
           </option>
         }
       </select>
@@ -302,7 +313,7 @@
       <select #picker (change)="choose(picker.value)">
         @for (each of game.usefulItems(); track each.id) {
           <option [value]="each.id" [selected]="each.id === item.id">
-            {{ game.itemName(each) }}
+            {{ game.itemName(each) }}{{ game.isEquipped(each) ? ' (wearing)' : '' }}
           </option>
         }
       </select>

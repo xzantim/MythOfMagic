@@ -11,6 +11,8 @@ import {
   Family,
   ResourceId,
   SkillId,
+  TIERS,
+  TIER_LEVELS,
   Task,
   Tier,
   listAmounts,
@@ -25,6 +27,7 @@ import { PotionService } from './potion.service';
 import { PrestigeService } from './prestige.service';
 import { SpellService } from './spell.service';
 import {
+  LEAST_POWER,
   RUNE_LETTERS,
   RuneLetter,
   SPELLS,
@@ -36,6 +39,7 @@ import {
   SPELL_TRIP_SECONDS,
   SPELL_WORTH,
   Spell,
+  WEAKER_PER_TIER,
   runesEach,
 } from './spells.data';
 import { WARD_SECONDS } from './storage.data';
@@ -53,6 +57,8 @@ interface Deed {
   text: string;
   /** Does it, or null if it can't do anything now. */
   work: (() => void) | null;
+  /** How much longer the rest after it is, for what can't be made weaker. */
+  rest?: number;
 }
 
 /** What came of a row of runes. */
@@ -63,7 +69,11 @@ export interface Attempt {
   text: string;
 }
 
-const minutes = (seconds: number) => `${seconds / 60} minutes`;
+/** Rounded to tenths, because a weak spell can be worth 1.8 minutes. */
+const minutes = (seconds: number) => {
+  const count = Math.round(seconds / 6) / 10;
+  return count === 1 ? '1 minute' : `${count} minutes`;
+};
 const blocked = (text: string): Deed => ({ text, work: null });
 
 /** Makes the spells work: what each one costs, what it gives now, and what happens on casting it. */
@@ -99,19 +109,58 @@ export class SpellCaster {
     });
   }
 
-  /** The runes that a row takes, always of the best tier that the player can carve. */
-  cost(runes: string): Amounts {
+  /** The best tier of each kind of rune that the player can carve. The screen asks for these a lot. */
+  private readonly bestTiers = computed(
+    () =>
+      Object.fromEntries(
+        RUNE_LETTERS.map(({ letter }) => [
+          letter,
+          this.game.bestTier(this.familyOf(letter), 'runecrafting'),
+        ]),
+      ) as Record<RuneLetter, Tier>,
+  );
+
+  /** The highest tier of runes that the player can choose. */
+  readonly mostTier = computed(() => this.topOf('PWM'));
+
+  /** The runes that a row takes in some tier. */
+  cost(runes: string, tier: Tier = this.tierFor(runes)): Amounts {
     const cost: Amounts = {};
     for (const letter of runes as Iterable<RuneLetter>) {
-      const id = this.runeOf(letter);
-      cost[id] = (cost[id] ?? 0) + runesEach(this.tierOf(letter));
+      const id = this.runeOf(letter, tier);
+      cost[id] = (cost[id] ?? 0) + runesEach(this.tierOf(letter, tier));
     }
     return cost;
   }
 
-  /** The rune that a letter stands for now. */
-  runeOf(letter: RuneLetter): ResourceId {
-    return runeId(this.familyOf(letter), this.tierOf(letter));
+  /** The rune that a letter stands for in some tier. */
+  runeOf(letter: RuneLetter, tier: Tier): ResourceId {
+    return runeId(this.familyOf(letter), this.tierOf(letter, tier));
+  }
+
+  /** The tier that a row is cast in: the one that the player chose, or else the best that they can pay for. */
+  tierFor(runes: string): Tier {
+    const chosen = this.spells.tier();
+    return chosen ? (Math.min(chosen, this.topOf(runes)) as Tier) : this.bestPaid(runes);
+  }
+
+  /** The best tier that the player has enough runes for, or the highest if they have too few of all. */
+  bestPaid(runes: string): Tier {
+    const top = this.topOf(runes);
+    const paid = TIERS.filter((tier) => tier <= top && this.game.canAfford(this.cost(runes, tier)));
+    return paid.at(-1) ?? top;
+  }
+
+  private topOf(runes: string): Tier {
+    const most = [...runes].map((letter) => this.bestOf(letter as RuneLetter));
+    return Math.max(...most) as Tier;
+  }
+
+  /** How strong a row is, compared with the best runes that the player can carve for it. */
+  power(runes: string, tier: Tier): number {
+    // Surprise me can hand its own tier to a spell whose runes don't go as high.
+    const below = Math.max(0, this.topOf(runes) - tier);
+    return Math.max(LEAST_POWER, 1 - WEAKER_PER_TIER * below);
   }
 
   private familyOf(letter: RuneLetter): Family {
@@ -119,8 +168,13 @@ export class SpellCaster {
     return FAMILIES.find(({ id }) => id === family)!;
   }
 
-  private tierOf(letter: RuneLetter): Tier {
-    return this.game.bestTier(this.familyOf(letter), 'runecrafting');
+  /** A kind of rune that the player can't carve in this tier yet is of the best tier they can. */
+  private tierOf(letter: RuneLetter, tier: Tier): Tier {
+    return Math.min(tier, this.bestOf(letter)) as Tier;
+  }
+
+  private bestOf(letter: RuneLetter): Tier {
+    return this.bestTiers()[letter];
   }
 
   /** What a spell gives now, or why it can't do anything. */
@@ -142,13 +196,22 @@ export class SpellCaster {
   }
 
   cast(spell: Spell): void {
-    if (!this.canCast(spell) || !this.game.pay(this.cost(spell.runes))) return;
-    this.spells.startRest();
-    this.perform(spell);
+    if (!this.canCast(spell)) return;
+    // Paying changes what the player has enough runes for, so all of this comes first.
+    const tier = this.tierFor(spell.runes);
+    const { rest } = this.deed(spell, tier);
+    if (!this.game.pay(this.cost(spell.runes, tier))) return;
+    this.spells.startRest(rest);
+    this.perform(spell, tier);
   }
 
-  private perform(spell: Spell): void {
-    const { text, work } = this.deed(spell);
+  /** How long the player rests after a spell, in seconds. */
+  restAfter(spell: Spell): number {
+    return this.spells.restLength() * (this.deed(spell).rest ?? 1);
+  }
+
+  private perform(spell: Spell, tier: Tier): void {
+    const { text, work } = this.deed(spell, tier);
     if (!work) return;
     this.totals.count('cast');
     this.momentum.add('spell');
@@ -161,7 +224,8 @@ export class SpellCaster {
   attempt(runes: string): Attempt | null {
     if (this.spells.hidden(runes.length).length === 0) return null;
     if (runes.length > this.spells.longest()) return null;
-    if (this.whyNot(runes) || !this.game.pay(this.cost(runes))) return null;
+    const tier = this.tierFor(runes);
+    if (this.whyNot(runes) || !this.game.pay(this.cost(runes, tier))) return null;
     const found = SPELLS.find((spell) => spell.runes === runes) ?? null;
     if (!found) {
       this.spells.remember(runes);
@@ -176,7 +240,7 @@ export class SpellCaster {
       `That makes ${known} of ${SPELLS.length} spells.`,
       true,
     );
-    this.perform(found);
+    this.perform(found, tier);
     return { runes, found, text: `You’ve discovered ${found.name}.` };
   }
 
@@ -202,17 +266,23 @@ export class SpellCaster {
     return Math.ceil(loops * this.game.taskYield(task));
   }
 
-  /** The best task that the player can do for a skill, with the materials of one family. */
-  private best(skill: SkillId, family?: Family): Task {
+  /** The best task that the player can do for a skill up to a tier, with the materials of one family. */
+  private best(skill: SkillId, tier: Tier, family?: Family): Task {
+    const end = TIER_LEVELS.at(tier) ?? Infinity; // where the next tier starts
     return this.game.tasks
       .filter((task) => task.skill === skill && (!family || task.family === family.id))
-      .filter((task) => this.game.isUnlocked(task))
+      .filter((task) => task.level < end && this.game.isUnlocked(task))
       .reduce((best, task) => (task.level > best.level ? task : best));
   }
 
-  /** The task for the best plants, logs or ore that the player can get. */
-  private raw(family: Family): Task {
-    const id = rawId(family, this.game.bestTier(family, family.skill));
+  /** The tier of a family that runes of some tier bring: theirs, or the best that the player can gather. */
+  private reach(family: Family, tier: Tier): Tier {
+    return Math.min(tier, this.game.bestTier(family, family.skill)) as Tier;
+  }
+
+  /** The task for the plants, logs or ore that runes of some tier bring. */
+  private raw(family: Family, tier: Tier): Task {
+    const id = rawId(family, this.reach(family, tier));
     return this.game.tasks.find(({ produces }) => produces === id)!;
   }
 
@@ -238,14 +308,15 @@ export class SpellCaster {
    * Turns up to half of the materials from the tier before into better ones, two for one. It never
    * makes more than fits.
    */
-  private exchange(seconds: number): Deed {
+  private exchange(seconds: number, runes: Tier): Deed {
+    if (runes === 1) return blocked('You need runes of tier 2 or higher for this');
     const used: Amounts = {};
     const made: Amounts = {};
     for (const family of FAMILIES) {
-      const tier = this.game.bestTier(family, family.skill);
+      const tier = this.reach(family, runes);
       if (tier === 1) continue;
       const old = rawId(family, (tier - 1) as Tier);
-      const most = this.yieldOf(this.raw(family), seconds);
+      const most = this.yieldOf(this.raw(family, tier), seconds);
       const better = rawId(family, tier);
       const room = Math.floor(this.game.caps()[better] - this.game.amounts()[better]);
       const count = Math.min(most, room, Math.floor(this.game.amounts()[old] / 4));
@@ -255,7 +326,7 @@ export class SpellCaster {
     }
     if (listAmounts(made).length === 0) {
       return blocked(
-        'You need some plants, logs or ore from the tier below your best, and room for better ones',
+        'You need some plants, logs or ore from the tier below these runes, and room for better ones',
       );
     }
     const describe = (amounts: Amounts) =>
@@ -271,89 +342,98 @@ export class SpellCaster {
   }
 
   /** Casts some of the other spells that can do something now. */
-  private surprise(): Deed {
+  private surprise(tier: Tier): Deed {
     return {
       text: `Casts ${SPELL_SURPRISES} of your other spells, picked at random`,
       work: () => {
         const others = this.spells
           .known()
-          .filter((spell) => spell.id !== 'surprise' && !this.isBlocked(spell));
+          .filter((spell) => spell.id !== 'surprise' && this.deed(spell, tier).work);
         for (let count = 0; count < SPELL_SURPRISES && others.length > 0; count++) {
           const [spell] = others.splice(Math.floor(Math.random() * others.length), 1);
           // The one before can have used up the last chance for this one.
-          this.perform(spell);
+          this.perform(spell, tier);
         }
       },
     };
   }
 
-  private deed(spell: Spell): Deed {
+  private deed(spell: Spell, tier: Tier = this.tierFor(spell.runes)): Deed {
     const { game } = this;
+    const power = this.power(spell.runes, tier);
     const seconds = SPELL_WORTH[spell.runes.length];
+    /** For spells that give time or a share of something, and not materials of some tier. */
+    const weakened = seconds * power;
+    const rest = 1 / power;
     const active = game.activeTask();
     const [plants, wood, metals] = FAMILIES;
     switch (spell.id) {
       case 'quickHands':
         if (!active) return blocked('You need an active task');
         return {
-          text: `Does ${minutes(seconds)} of your active task at once`,
-          work: () => game.hurry(seconds),
+          text: `Does ${minutes(weakened)} of your active task at once`,
+          work: () => game.hurry(weakened),
         };
       case 'allHands':
         if (!active) return blocked('You need an active task');
         return {
-          text: `Does ${minutes(seconds)} of your active task and your side tasks at once`,
-          work: () => game.hurry(seconds, true),
+          text: `Does ${minutes(weakened)} of your active task and your side tasks at once`,
+          work: () => game.hurry(weakened, true),
         };
       case 'overflow':
         return this.gift({
-          mana: Math.ceil(Math.max(LEAST_MANA, game.rate('mana') * seconds * 1.5)),
+          mana: Math.ceil(Math.max(LEAST_MANA, game.rate('mana') * weakened * 1.5)),
         });
       case 'littleLight':
         if (!this.wisps.hasRoom()) return blocked('You have wisps waiting to be caught already');
-        return { text: 'A wandering wisp comes to you', work: () => this.wisps.call() };
+        return { text: 'A wandering wisp comes to you', work: () => this.wisps.call(), rest };
       case 'goodSoil':
-        return this.goods([this.raw(plants)], seconds);
+        return this.goods([this.raw(plants, tier)], seconds);
       case 'windfall':
-        return this.goods([this.raw(wood)], seconds);
+        return this.goods([this.raw(wood, tier)], seconds);
       case 'openSeam':
-        return this.goods([this.raw(metals)], seconds);
+        return this.goods([this.raw(metals, tier)], seconds);
       case 'workshop':
         return this.goods(
-          FAMILIES.map((family) => this.best('processing', family)),
+          FAMILIES.map((family) => this.best('processing', tier, family)),
           seconds,
         );
       case 'clearDrops':
         return this.goods(
-          FAMILIES.map((family) => this.best('refining', family)),
+          FAMILIES.map((family) => this.best('refining', tier, family)),
           seconds,
         );
       case 'cellar':
         return this.goods(
-          FAMILIES.map((family) => this.best('alchemy', family)),
+          FAMILIES.map((family) => this.best('alchemy', tier, family)),
           seconds,
         );
-      case 'softGround':
+      case 'softGround': {
+        const tiles = Math.round(SPELL_TILES * power);
         if (!this.archaeology.isDigging()) return blocked('You need to be on a dig');
         return {
-          text: `Marks ${SPELL_TILES} tiles of your dig that have something in them`,
-          work: () => this.archaeology.showFinds(SPELL_TILES),
+          text:
+            tiles === 1
+              ? 'Marks a tile of your dig that has something in it'
+              : `Marks ${tiles} tiles of your dig that have something in them`,
+          work: () => this.archaeology.showFinds(tiles),
         };
+      }
       case 'shortCut':
         if (this.wayfaring.secondsToChange() === Infinity) {
           return blocked('You need a familiar that’s out on a trip');
         }
         return {
-          text: `Takes ${minutes(SPELL_TRIP_SECONDS)} off every trip`,
-          work: () => game.passTrips(SPELL_TRIP_SECONDS),
+          text: `Takes ${minutes(SPELL_TRIP_SECONDS * power)} off every trip`,
+          work: () => game.passTrips(SPELL_TRIP_SECONDS * power),
         };
       case 'deepBottle':
         if (this.potions.active().length === 0) {
           return blocked('You need a potion that’s working');
         }
         return {
-          text: `Every potion that’s working lasts ${minutes(SPELL_POTION_SECONDS)} longer`,
-          work: () => this.potions.extend(SPELL_POTION_SECONDS),
+          text: `Every potion that’s working lasts ${minutes(SPELL_POTION_SECONDS * power)} longer`,
+          work: () => this.potions.extend(SPELL_POTION_SECONDS * power),
         };
       case 'knock':
         if (!this.moments.hasRoom()) {
@@ -366,6 +446,7 @@ export class SpellCaster {
         return {
           text: 'A small event happens now',
           work: () => this.moments.pass(Infinity, active?.skill ?? 'foraging'),
+          rest,
         };
       case 'fastFriends': {
         const companion = this.familiars.companion();
@@ -374,42 +455,47 @@ export class SpellCaster {
           return blocked(`${companion.name} has nothing left to learn`);
         }
         return {
-          text: `${minutes(SPELL_LEARNING)}’ worth of experience for ${companion.name}`,
-          work: () => this.familiars.learn(companion.id, SPELL_LEARNING),
+          text: `${minutes(SPELL_LEARNING * power)}’ worth of experience for ${companion.name}`,
+          work: () => this.familiars.learn(companion.id, SPELL_LEARNING * power),
         };
       }
       case 'oldForNew':
-        return this.exchange(seconds);
+        return this.exchange(seconds, tier);
       case 'glint': {
         const finds: Amounts = {};
         for (const family of FAMILIES) {
-          const task = this.best(family.skill, family);
+          const task = this.best(family.skill, tier, family);
           const loops = (seconds / game.loopSeconds(task)) * game.successChance(task);
           finds[family.rare] = Math.ceil(loops * game.rareChance(task) * game.rareAmount());
         }
         return this.gift(finds);
       }
       case 'oneMoreBrick': {
-        const building = game.fewestBuilding();
-        if (!building) return blocked('You need a building');
+        const building = game.fewestBuilding(tier);
+        if (!building) return blocked(`You need a building of tier ${tier} or lower`);
         return { text: `+1 ${building.name}`, work: () => game.addBuilding(building) };
       }
       case 'candleEnd':
         if (!this.prestige.hasRituals()) return blocked('You have no rituals to use it for yet');
         if (this.prestige.secondsToCandle() === null) return blocked('You have all your candles');
         return {
-          text: 'A quarter of a candle',
-          work: () => this.prestige.addCandle(SPELL_CANDLE),
+          text:
+            power === 1
+              ? 'A quarter of a candle'
+              : `${Math.round(SPELL_CANDLE * power * 100)}% of a candle`,
+          work: () => this.prestige.addCandle(SPELL_CANDLE * power),
         };
       case 'pointer':
-        return { text: 'A lead, for digging', work: () => this.archaeology.bringLead() };
+        return { text: 'A lead, for digging', work: () => this.archaeology.bringLead(), rest };
       case 'brokenPots':
-        return this.gift({ shards: potShards(this.archaeology.ruins().length - 1) });
+        return this.gift({
+          shards: Math.ceil(potShards(this.archaeology.ruins().length - 1) * power),
+        });
       case 'secondLook': {
         const skill = game.skills.reduce((low, each) =>
           game.xp()[each.id] < game.xp()[low.id] ? each : low,
         );
-        const task = this.best(skill.id);
+        const task = this.best(skill.id, tier);
         const loops = (seconds / game.loopSeconds(task)) * game.successChance(task);
         const xp = Math.ceil(loops * game.taskXp(task));
         return {
@@ -422,9 +508,10 @@ export class SpellCaster {
         return {
           text: `Your stores hold twice as much for ${WARD_SECONDS / 3_600} hours`,
           work: () => this.storage.ward(),
+          rest,
         };
       case 'surprise':
-        return this.surprise();
+        return this.surprise(tier);
     }
   }
 }

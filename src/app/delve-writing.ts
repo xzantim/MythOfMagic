@@ -135,7 +135,7 @@ import { RUNE_LETTERS, RuneLetter } from './spells.data';
               [attr.aria-label]="'Rune ' + ($index + 1) + ': ' + nameOf(letter)"
               (click)="change($index)"
             >
-              <app-picture [of]="caster.runeOf(letter)" />
+              <app-picture [of]="caster.runeOf(letter, tier())" />
               {{ nameOf(letter) }}
             </button>
           }
@@ -199,7 +199,9 @@ export class DelveWriting {
   protected readonly left = computed(() => this.fighter.wiped().length);
   protected readonly row = signal<RuneLetter[]>(['P', 'P', 'P', 'P']);
   protected readonly runes = computed(() => this.row().join(''));
-  protected readonly cost = computed(() => this.caster.cost(this.runes()));
+  /** Always the best that the player has enough of. Only the spells on the Magic tab have a choice. */
+  protected readonly tier = computed(() => this.caster.bestPaid(this.runes()));
+  protected readonly cost = computed(() => this.caster.cost(this.runes(), this.tier()));
   protected readonly isTried = computed(() => this.delve.triedRunes().includes(this.runes()));
   protected readonly tried = computed(() => [...this.delve.triedRunes()].reverse());
 

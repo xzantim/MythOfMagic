@@ -2278,10 +2278,10 @@ export class GameService {
   }
 
   /** The building that the player has fewest of, or null if they have none at all. */
-  fewestBuilding(): Upgrade | null {
+  fewestBuilding(most: Tier = TIERS.at(-1)!): Upgrade | null {
     const owned = this.owned();
     return BUILDING_LINES.flatMap(({ tiers }) => tiers)
-      .filter(({ id }) => owned[id] > 0)
+      .filter(({ id, tier }) => owned[id] > 0 && tier <= most)
       .reduce<Upgrade | null>((a, b) => (a && owned[a.id] < owned[b.id] ? a : b), null);
   }
 
@@ -3612,33 +3612,48 @@ export class GameService {
     this.addLog(`Added a fourth rune to ${name} on ${this.shortName(item)}.`);
   }
 
-  /** The tier of the runes for an item: its own, or the best that the player can carve if that is lower. */
+  /** The highest tier of runes for an item: its own, or the best that the player can carve if that is lower. */
   wordTier(item: Item): Tier {
     const { level } = this.levels().runecrafting;
     const reached = TIERS.filter((tier) => tier <= item.tier && TIER_LEVELS[tier - 1] <= level);
     return reached.at(-1) ?? 1;
   }
 
-  /** Whether writing this would change anything. */
-  canWrite(item: Item, word: Word): boolean {
+  /**
+   * The tier to write a word in: the one that the player chose, as far as the item takes it. Without
+   * a choice it's the best that they have the runes for, or the highest if they have too few of all.
+   */
+  tierToWrite(item: Item, word: Word, chosen: Tier | null = null): Tier {
+    const most = this.wordTier(item);
+    if (chosen) return Math.min(chosen, most) as Tier;
     const current = this.written()[item.id];
-    const tier = this.wordTier(item);
+    // The same word again only makes sense in better runes.
+    const least = current?.id === word.id ? current.tier : 0;
+    const paid = TIERS.filter(
+      (tier) => tier > least && tier <= most && this.canAfford(wordCost(word, tier)),
+    );
+    return paid.at(-1) ?? most;
+  }
+
+  /** Whether the player can write this, and whether it would change anything. */
+  canWrite(item: Item, word: Word, chosen: Tier | null = null): boolean {
+    const current = this.written()[item.id];
+    const tier = this.tierToWrite(item, word, chosen);
     const isNew = current?.id !== word.id || current.tier < tier;
     return this.isCrafted(item) && isNew && this.canAfford(wordCost(word, tier));
   }
 
   /** Writes a word on an item. An item holds one, so it replaces the word that was there. */
-  write(item: Item, word: Word): void {
-    const tier = this.wordTier(item);
-    if (item.slot === 'finger' || !this.canWrite(item, word) || !this.pay(wordCost(word, tier))) {
-      return;
-    }
+  write(item: Item, word: Word, chosen: Tier | null = null): void {
+    if (item.slot === 'finger' || !this.canWrite(item, word, chosen)) return;
+    const tier = this.tierToWrite(item, word, chosen);
+    if (!this.pay(wordCost(word, tier))) return;
     this.written.update((all) => ({ ...all, [item.id]: { id: word.id, tier } }));
     this.book.addWord(word.id);
     this.totals.count('inscribed');
     this.note({ kind: 'write' });
     this.feedback.gained(word.name);
-    this.addLog(`Wrote ${word.name} on ${this.shortName(item)}.`);
+    this.addLog(`Wrote ${word.name} on ${this.shortName(item)}, in runes of tier ${tier}.`);
   }
 
   /**

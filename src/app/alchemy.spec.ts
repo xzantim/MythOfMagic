@@ -182,6 +182,29 @@ describe('Alchemy and Runecrafting', () => {
     expect(game.wordOn(item('ring1'))).toBeNull();
   });
 
+  it('should write a word in the runes that the player chooses or has', () => {
+    setLevel('runecrafting', 20);
+    giveEverything(1_000);
+    game.crafted.set(['staff4']);
+    const staff = item('staff4');
+    game.write(staff, word('glow'), 2);
+    expect(game.wordOn(staff)?.tier).toBe(2);
+    expect(game.amounts().plantRune4).toBe(1_000);
+    // Worse runes than it has already change nothing for the same word.
+    expect(game.canWrite(staff, word('glow'), 1)).toBe(false);
+
+    // Without a choice it's the best that they can pay for.
+    game.amounts.update((all) => ({ ...all, plantRune4: 0 }));
+    expect(game.tierToWrite(staff, word('glow'))).toBe(3);
+    game.write(staff, word('glow'));
+    expect(game.wordOn(staff)?.tier).toBe(3);
+    // Only tier 4 would be better now, so that's the price to show.
+    expect(game.tierToWrite(staff, word('glow'))).toBe(4);
+    expect(game.canWrite(staff, word('glow'))).toBe(false);
+    game.write(staff, word('ken'), 27);
+    expect(game.wordOn(staff)?.word.id).toBe('glow');
+  });
+
   it('should let the same word work once, or twice with a perk', () => {
     giveEverything(1_000);
     game.crafted.set(['staff1', 'hood1']);

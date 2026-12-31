@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ArchaeologyService } from './archaeology.service';
 import { RUINS } from './archaeology.data';
 import { FamiliarService } from './familiar.service';
-import { ResourceId, SKILLS, xpForLevel } from './game.data';
+import { ResourceId, SKILLS, Tier, xpForLevel } from './game.data';
 import { GameService } from './game.service';
 import { MomentService } from './moment.service';
 import { MomentumService } from './momentum.service';
@@ -12,6 +12,7 @@ import { SpellBook } from './spell-book';
 import { SpellCaster } from './spell-caster.service';
 import { SpellService } from './spell.service';
 import {
+  LEAST_POWER,
   SELF_CASTING,
   SPELLS,
   SPELL_LENGTHS,
@@ -260,7 +261,75 @@ describe('Spells', () => {
     } as never);
     expect(spells.known()).toEqual([spell('goodSoil')]);
     expect(spells.tried()).toEqual(['PPP']);
-    expect(spells.rest()).toBe(SPELL_REST);
+    expect(spells.rest()).toBe(SPELL_REST / LEAST_POWER);
+  });
+
+  it('should cast in the best runes that the player has enough of', () => {
+    knowAll();
+    expect(caster.cost('PWP')).toEqual({ plantRune4: 4, woodRune4: 2 });
+    game.amounts.update((all) => ({ ...all, plantRune4: 3, woodRune3: 0 }));
+    expect(caster.tierFor('PWP')).toBe(2);
+    expect(caster.cost('PWP')).toEqual({ plantRune2: 2, woodRune2: 1 });
+    // Without enough of any, the price is that of the best ones.
+    giveEverything(0);
+    expect(caster.tierFor('PWP')).toBe(4);
+    expect(caster.canCast(spell('goodSoil'))).toBe(false);
+  });
+
+  it('should bring what belongs to the tier of the runes that the player chose', () => {
+    knowAll();
+    spells.tier.set(2);
+    const before = game.amounts();
+    caster.cast(spell('goodSoil'));
+    const after = game.amounts();
+    expect(after.plant2).toBeGreaterThan(before.plant2);
+    expect(after.plant4).toBe(before.plant4);
+    expect(after.plantRune2).toBe(before.plantRune2 - 2);
+    expect(after.plantRune4).toBe(before.plantRune4);
+
+    // It never goes past what the player can carve, also after they start again.
+    spells.tier.set(27);
+    expect(caster.tierFor('PWP')).toBe(4);
+    game.save();
+    start();
+    expect(spells.tier()).toBe(27);
+    spells.load({ tier: 99 as never });
+    expect(spells.tier()).toBe(null);
+  });
+
+  it('should do less in lower runes, or make the player rest for longer', () => {
+    knowAll();
+    game.toggleTask(game.tasks.find(({ id }) => id === 'process.log1')!);
+    expect(caster.describe(spell('quickHands'))).toContain('2 minutes');
+    expect(caster.restAfter(spell('littleLight'))).toBe(SPELL_REST);
+    spells.tier.set(2); // two tiers below the best
+    expect(caster.describe(spell('quickHands'))).toContain('1.6 minutes');
+    expect(caster.restAfter(spell('quickHands'))).toBe(SPELL_REST);
+    expect(caster.restAfter(spell('littleLight'))).toBeCloseTo(SPELL_REST / 0.8);
+    caster.cast(spell('littleLight'));
+    expect(spells.rest()).toBeCloseTo(SPELL_REST / 0.8);
+    spells.tier.set(1);
+    expect(caster.isBlocked(spell('oldForNew'))).toBe(true);
+    // A rune far below the best one still does something.
+    reachLevel(200);
+    expect(caster.power('PWM', 1)).toBe(LEAST_POWER);
+    spells.tier.set((caster.mostTier() - 5) as Tier);
+    expect(caster.describe(spell('quickHands'))).toContain('Does 1 minute of');
+  });
+
+  it('should let the player choose the runes on the screen', () => {
+    knowAll();
+    const fixture = TestBed.createComponent(SpellBook);
+    const page = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    const picker = page.querySelector<HTMLSelectElement>('app-rune-tier select')!;
+    expect([...picker.options].map(({ value }) => value)).toEqual(['', '4', '3', '2', '1']);
+    picker.value = '2';
+    picker.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(spells.tier()).toBe(2);
+    expect(page.querySelector('.card .tier')!.textContent).toBe('Tier 2');
+    expect(page.textContent).toContain('of rest after it');
   });
 
   it('should let the player try runes on the screen', () => {

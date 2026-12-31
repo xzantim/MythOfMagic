@@ -192,7 +192,7 @@
 } @else if (view.benchArea() === 'write') {
   @if (page(); as item) {
     @let current = game.wordOn(item);
-    @let tier = game.wordTier(item);
+    @let most = game.wordTier(item);
     <label class="choice">
       Item
       <select #writePicker (change)="choose(writePicker.value)">
@@ -217,9 +217,9 @@
         Another item you’re wearing has the same word, so this one does nothing.
       </p>
     }
-    @if (tier < item.tier) {
+    @if (most < item.tier) {
       <p class="hint">
-        This item can take runes up to tier {{ item.tier }}, but you can only carve tier {{ tier }}.
+        This item can take runes up to tier {{ item.tier }}, but you can only carve tier {{ most }}.
       </p>
     }
     @if (current && divinity.has('names')) {
@@ -261,19 +261,27 @@
       </div>
       <h3>Words</h3>
     }
+    <app-rune-tier [most]="most" [(tier)]="runes" />
+    @if (most > 1) {
+      <p class="hint">The higher the tier of the runes, the stronger the word.</p>
+    }
     <div class="cards">
       @for (word of game.words; track word.id) {
         @let isSame = current?.word === word;
+        @let tier = game.tierToWrite(item, word, runes());
         <button
           type="button"
           class="card"
           [class.active]="isSame"
-          [disabled]="!game.canWrite(item, word)"
-          (click)="game.write(item, word)"
+          [disabled]="!game.canWrite(item, word, runes())"
+          (click)="game.write(item, word, runes())"
         >
           <span class="card-top">
             <app-picture class="well" [of]="word.bonuses[0].id" />
-            <span class="card-name">{{ word.name }}</span>
+            <span class="card-name">
+              {{ word.name }}
+              <span class="tier">Tier {{ tier }}</span>
+            </span>
           </span>
           <span>{{ word.meaning }}</span>
           <span class="gives">
@@ -283,7 +291,13 @@
             }
           </span>
           @if (isSame && current!.tier >= tier) {
-            <span>Already on this item</span>
+            <span>
+              {{
+                current!.tier > tier
+                  ? 'Already on this item, in better runes'
+                  : 'Already on this item'
+              }}
+            </span>
           } @else {
             <app-cost [cost]="wordCost(word, tier)" />
           }

@@ -3,6 +3,7 @@ import { Cost } from './cost';
 import { GameService } from './game.service';
 import { PictureComponent } from './picture';
 import { Attempt, SpellCaster } from './spell-caster.service';
+import { RuneTier } from './rune-tier';
 import { SpellService } from './spell.service';
 import { RUNE_LETTERS, RuneLetter, SELF_CASTING, SPELLS, SpellId } from './spells.data';
 import { Switch } from './switch';
@@ -11,7 +12,7 @@ import { TotalsService } from './totals.service';
 
 /** The Spells area of the Magic tab: a place to try rows of runes, and the spells that came of it. */
 @Component({
-  imports: [Cost, PictureComponent, Switch, TimePipe],
+  imports: [Cost, PictureComponent, RuneTier, Switch, TimePipe],
   selector: 'app-spell-book',
   styles: `
     .bench {
@@ -78,6 +79,13 @@ import { TotalsService } from './totals.service';
     }
   `,
   template: `
+    <app-rune-tier [most]="caster.mostTier()" [(tier)]="spells.tier" />
+    @if (caster.mostTier() > 1) {
+      <p class="hint">
+        A spell is as good as its runes. Lower tiers bring lower materials and do less, or make you
+        rest for longer. Any runes will do to discover one.
+      </p>
+    }
     @if (spells.known().length < total) {
       @let length = this.length();
       <h2>Discover a spell</h2>
@@ -113,7 +121,7 @@ import { TotalsService } from './totals.service';
                   [attr.aria-label]="'Rune ' + ($index + 1) + ': ' + nameOf(letter)"
                   (click)="change($index)"
                 >
-                  <app-picture [of]="caster.runeOf(letter)" />
+                  <app-picture [of]="caster.runeOf(letter, tier())" />
                   {{ nameOf(letter) }}
                 </button>
               }
@@ -152,7 +160,7 @@ import { TotalsService } from './totals.service';
                 <li [class.close]="each.wrong === 1">
                   <span class="runes" role="img" [attr.aria-label]="spell(each.runes)">
                     @for (letter of each.letters; track $index) {
-                      <app-picture [of]="caster.runeOf(letter)" />
+                      <app-picture [of]="caster.runeOf(letter, tier())" />
                     }
                   </span>
                   {{ each.wrong > 2 ? 'not close' : each.wrong + ' wrong' }}
@@ -194,6 +202,7 @@ import { TotalsService } from './totals.service';
       <div class="cards">
         @for (each of spells.known(); track each.id) {
           @let isBlocked = caster.isBlocked(each);
+          @let tier = caster.tierFor(each.runes);
           <button
             type="button"
             class="card"
@@ -203,11 +212,14 @@ import { TotalsService } from './totals.service';
           >
             <span class="card-top">
               <app-picture class="well" [of]="each.picture" />
-              <span class="card-name">{{ each.name }}</span>
+              <span class="card-name">
+                {{ each.name }}
+                <span class="tier">Tier {{ tier }}</span>
+              </span>
             </span>
             <span class="runes" role="img" [attr.aria-label]="spell(each.runes)">
               @for (letter of lettersOf(each.runes); track $index) {
-                <app-picture [of]="caster.runeOf(letter)" />
+                <app-picture [of]="caster.runeOf(letter, tier)" />
               }
             </span>
             @if (isBlocked) {
@@ -216,9 +228,12 @@ import { TotalsService } from './totals.service';
               <span class="gives">
                 <span class="caption">You get</span>
                 <span>{{ caster.describe(each) }}</span>
+                @if (caster.restAfter(each) > spells.restLength()) {
+                  <span class="risky">{{ caster.restAfter(each) | time }} of rest after it</span>
+                }
               </span>
             }
-            <app-cost [cost]="caster.cost(each.runes)" />
+            <app-cost [cost]="caster.cost(each.runes, tier)" />
           </button>
         }
       </div>
@@ -254,7 +269,8 @@ export class SpellBook {
   protected readonly row = computed(() => this.letters().slice(0, this.length()));
   private readonly runes = computed(() => this.row().join(''));
   protected readonly hiddenLeft = computed(() => this.spells.hidden(this.length()).length);
-  protected readonly cost = computed(() => this.caster.cost(this.runes()));
+  protected readonly tier = computed(() => this.caster.tierFor(this.runes()));
+  protected readonly cost = computed(() => this.caster.cost(this.runes(), this.tier()));
   /** What came of the last attempt, until the player changes a rune. */
   private readonly last = signal<Attempt | null>(null);
   protected readonly whyNot = computed(() => {

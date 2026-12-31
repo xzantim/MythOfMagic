@@ -10,10 +10,12 @@ import { Switch } from './switch';
 import { UpgradeCards } from './upgrade-cards';
 import { ValleyView } from './valley-view';
 import { BuildingArea, ViewState } from './view-state';
+import { WorkCard } from './work-card';
+import { WORKS } from './works.data';
 
 /** The Buildings tab. It shows one line of buildings at a time, or the stores. */
 @Component({
-  imports: [ListeningHouse, StoreCards, Switch, UpgradeCards, ValleyView],
+  imports: [ListeningHouse, StoreCards, Switch, UpgradeCards, ValleyView, WorkCard],
   selector: 'app-buildings',
   styles: `
     /* It keeps its height while the picture loads, so that the cards don't jump. */
@@ -60,6 +62,9 @@ import { BuildingArea, ViewState } from './view-state';
         <app-listening-house />
       }
     } @else {
+      @if (work(); as work) {
+        <app-work-card [work]="work" />
+      }
       <app-upgrade-cards [upgrades]="tiers()" />
     }
   `,
@@ -93,6 +98,12 @@ export class Buildings {
   ];
   protected readonly shown = computed(() =>
     this.opened.shown(this.areas, this.view.buildingLine()),
+  );
+  /** What the raw materials of this line are for once the stores are full. */
+  protected readonly work = computed(
+    () =>
+      WORKS.find((each) => each.line === this.view.buildingLine() && this.game.knowsWork(each)) ??
+      null,
   );
   protected readonly tiers = computed(
     () => this.game.buildingLines.find(({ id }) => id === this.view.buildingLine())?.tiers ?? [],

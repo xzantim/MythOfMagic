@@ -4,7 +4,7 @@ import type { TierNotes } from './examine-notes';
 /** What the player can do with each kind of thing, in plain words, for the examine card. */
 const USES: Record<FamilyId, TierNotes> = {
   plants: {
-    raw: 'Consume them for mana, weave them into cloth, refine them into essence or brew them into tonics. Some research needs them too.',
+    raw: 'Consume them for mana, weave them into cloth, refine them into essence or brew them into tonics. Some research needs them too, and so do newer gardens and towers. When the store is full, what your gardens grow goes to the apothecary.',
     second:
       'You need them for tonics and plant runes, to improve hoods, masks, robes, aprons and mantles, and for some research.',
     processed:
@@ -15,7 +15,7 @@ const USES: Record<FamilyId, TierNotes> = {
     rune: 'Combine plant, wood and metal runes to write words on your items, which give them more bonuses. Put them in a row to cast spells on the Magic tab. You also need them to make talismans.',
   },
   wood: {
-    raw: 'Saw them into planks, refine them into essence or press them into oil. Some research needs them too.',
+    raw: 'Saw them into planks, refine them into essence or press them into oil. Some research needs them too, and so do newer camps and towers. When the store is full, what your camps chop goes into the log road.',
     second:
       'You need it for oils and wood runes, to improve staffs, sandals, talismans, bands and crooks, and for some research.',
     processed:
@@ -27,7 +27,7 @@ const USES: Record<FamilyId, TierNotes> = {
     rune: 'Combine plant, wood and metal runes to write words on your items, which give them more bonuses. Put them in a row to cast spells on the Magic tab. Some research needs them too.',
   },
   metals: {
-    raw: 'Smelt it into bars, refine it into essence or distil it into tinctures. Some research needs it too.',
+    raw: 'Smelt it into bars, refine it into essence or distil it into tinctures. Some research needs it too, and so do newer mines and towers. When the store is full, what your mines dig up goes into the mana channels.',
     second:
       'You need it for tinctures and metal runes, to improve tools, boots, greaves and jewellery, and for some research.',
     processed:

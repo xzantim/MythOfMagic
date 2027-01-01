@@ -57,6 +57,9 @@ import { DreamService } from './dream.service';
 import { SpellCaster } from './spell-caster.service';
 import { SpellService } from './spell.service';
 import { SPELLS } from './spells.data';
+import { PEOPLE } from './quest-list.data';
+import { WORKS } from './works.data';
+import { WorksService } from './works.service';
 import { StoryService } from './story.service';
 import { MORNING } from './test-time';
 import { VoidCaller } from './void-caller.service';
@@ -152,46 +155,58 @@ describe('Random play', () => {
     expect(publish.mock.calls.length).toBeLessThan(50);
   });
 
-  it('should give the same for a long time away in one go and in many ticks', () => {
-    const playAway = (isSlow: boolean) => {
-      TestBed.resetTestingModule();
-      localStorage.clear();
-      vi.setSystemTime(START);
-      vi.spyOn(Math, 'random').mockImplementation(randomFrom(5));
-      const game = startAt(120, 2);
-      game.repeatQueue.set(true);
-      for (const id of ['gather.log1', 'process.log1']) {
-        game.addToQueue(
-          TASKS.find((task) => task.id === id)!,
-          10,
-        );
-      }
-      game.save();
-      const save = localStorage.getItem(SAVE_KEY);
-      // On a slow computer, every look at the clock is a while later than the last.
-      let clock = 0;
-      vi.spyOn(performance, 'now').mockImplementation(() => (clock += isSlow ? 1 : 0));
-      vi.setSystemTime(START + 72 * 3_600_000);
-      vi.advanceTimersByTime(100);
-      let ticks = 1;
-      for (; game.catchUp(); ticks++) {
-        // Closing the page now must not keep half of it.
-        expect(game.awayReport()).toBeNull();
+  it.each([false, true])(
+    'should give the same for a long time away in one go and in many ticks (carts: %s)',
+    (hasCarts) => {
+      const playAway = (isSlow: boolean) => {
+        TestBed.resetTestingModule();
+        localStorage.clear();
+        vi.setSystemTime(START);
+        vi.spyOn(Math, 'random').mockImplementation(randomFrom(5));
+        const game = startAt(120, 2);
+        game.repeatQueue.set(true);
+        // Without the processing, nothing but a cart makes room for more.
+        for (const id of ['gather.log1', hasCarts ? 'gather.plant1' : 'process.log1']) {
+          game.addToQueue(
+            TASKS.find((task) => task.id === id)!,
+            10,
+          );
+        }
+        if (hasCarts) {
+          const perks = TestBed.inject(PerkService);
+          perks.offer(2, 1_000, false);
+          game.choosePerk('cartWisp');
+          TestBed.inject(WorksService).hasGiven.set(true);
+          game.amounts.update((all) => ({ ...all, log1: game.caps().log1 }));
+        }
         game.save();
-        expect(localStorage.getItem(SAVE_KEY)).toBe(save);
+        const save = localStorage.getItem(SAVE_KEY);
+        // On a slow computer, every look at the clock is a while later than the last.
+        let clock = 0;
+        vi.spyOn(performance, 'now').mockImplementation(() => (clock += isSlow ? 1 : 0));
+        vi.setSystemTime(START + 72 * 3_600_000);
         vi.advanceTimersByTime(100);
-      }
-      // The ticks after the first belong to the time after that.
-      const { totals } = game.deedState();
-      return { ticks, processed: totals.processed, away: game.awayReport() };
-    };
-    const fast = playAway(false);
-    const slow = playAway(true);
-    expect(fast.ticks).toBe(1);
-    expect(slow.ticks).toBeGreaterThan(5);
-    expect(slow.processed).toBe(fast.processed);
-    expect(slow.away).toEqual(fast.away);
-  });
+        let ticks = 1;
+        for (; game.catchUp(); ticks++) {
+          // Closing the page now must not keep half of it.
+          expect(game.awayReport()).toBeNull();
+          game.save();
+          expect(localStorage.getItem(SAVE_KEY)).toBe(save);
+          vi.advanceTimersByTime(100);
+        }
+        // The ticks after the first belong to the time after that.
+        const { totals } = game.deedState();
+        return { ticks, totals: { ...totals }, away: game.awayReport() };
+      };
+      const fast = playAway(false);
+      const slow = playAway(true);
+      expect(fast.ticks).toBe(1);
+      expect(slow.ticks).toBeGreaterThan(3);
+      expect(slow.totals).toEqual(fast.totals);
+      expect(slow.away).toEqual(fast.away);
+      expect(fast.away!.cartLoads > 0).toBe(hasCarts);
+    },
+  );
 
   it.each([
     { level: 1, seals: 0, seed: 11 },
@@ -421,6 +436,34 @@ describe('Random play', () => {
         () => prestige.makePact(pick(SCHOOLS).id),
         () => perks.learn(pick(PERKS)),
         () => random() < 0.3 && perks.forget(),
+        () => perks.choice() && game.choosePerk(pick(perks.choice()!.perks)),
+        () =>
+          perks.set({
+            store: pick([null, 'plants', 'wood', 'metals'] as const),
+            teacher: pick(SKILLS).id,
+            pupil: pick(SKILLS).id,
+            guest: pick(PEOPLE).id,
+          }),
+        () => game.changeTurn(),
+        () => prestige.canTurn(game.lowestLevel()) && game.takeTurn(pick([0, 1])),
+        // Full stores, and the three ways out of them.
+        () => {
+          const { id } = pick(RESOURCES.filter((each) => each.id in game.caps()));
+          if (Number.isFinite(game.caps()[id])) {
+            game.amounts.update((all) => ({ ...all, [id]: Math.max(all[id], game.caps()[id]) }));
+          }
+          withAny(
+            TASKS.filter((task) => task.produces === id && game.canStart(task)),
+            (task) => game.activeTaskId() !== task.id && game.toggleTask(task),
+          );
+        },
+        () => game.sendToValley(pick(RESOURCES).id),
+        () => game.bringHalf(pick(WORKS)),
+        () => TestBed.inject(WorksService).toggleCarts(pick(WORKS).id),
+        () => {
+          const { id } = pick(RESOURCES);
+          withAny(game.swapsOf(id), (to) => game.swap(id, to));
+        },
         () =>
           random() < 0.2 &&
           game.rewrite(
@@ -549,8 +592,19 @@ describe('Random play', () => {
         'book',
         'festivals',
         'void',
+        'storage',
+        'waking',
       ]) {
         expect(after[part], part).toEqual(before[part]);
+      }
+      // Loading puts these lists in the order of the game's own.
+      const sorted = (data: object) =>
+        Object.entries(data).map(([key, value]) => [
+          key,
+          Array.isArray(value) ? [...value].sort() : value,
+        ]);
+      for (const part of ['perks', 'works']) {
+        expect(sorted(after[part]), part).toEqual(sorted(before[part]));
       }
       expect(after.prestige.pacts).toEqual(before.prestige.pacts);
       expect(after.queue).toEqual(before.queue);

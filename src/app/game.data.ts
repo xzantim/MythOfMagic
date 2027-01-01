@@ -794,15 +794,17 @@ export const IMPROVEMENT_SECONDS = 2;
 export const RING_ENCHANTMENT = 0.25;
 
 const FIRST_LEVEL_XP = 80;
-const LEVEL_XP_GROWTH = 1.1;
 /**
- * The first levels past 99 get steeper, because the tiers up there train much faster than the ones
- * below. After those, each level needs 11.5% more XP than the last.
+ * How much more XP each level needs than the last: 10% in the tutorial, and less after it. Past level
+ * 99 it gets a little steeper, because the tiers up there train much faster than the ones below.
+ * pacing.spec.ts shows what these do to the length of the book. A change needs a new version in
+ * save-conversion.ts, or the levels in a save change too.
  */
-const STEEP_LEVELS = 99;
-const STEEPEST_LEVELS = 131;
-const STEEPEST_LEVEL_XP_GROWTH = 1.165;
-const LATE_LEVEL_XP_GROWTH = 1.115;
+const LEVEL_XP_GROWTH = 1.1;
+const LATER_LEVELS = 20;
+const LATER_LEVEL_XP_GROWTH = 1.055;
+const HIGH_LEVELS = 99;
+const HIGH_LEVEL_XP_GROWTH = 1.07;
 
 /**
  * How big each tier is in every sum of mana. Most go up by 1. The tiers that come close together go
@@ -2124,16 +2126,16 @@ export interface LevelProgress {
   xpNeeded: number | null;
 }
 
-/** The experience from this level to the next: 10% more than the last, and more past level 99. */
+/** The experience from this level to the next. See LEVEL_XP_GROWTH. */
 export function xpToNext(level: number): number {
-  const steep = Math.min(level, STEEP_LEVELS) - 1;
-  const steepest = Math.max(0, Math.min(level, STEEPEST_LEVELS) - STEEP_LEVELS);
-  const late = Math.max(0, level - STEEPEST_LEVELS);
+  const first = Math.min(level, LATER_LEVELS) - 1;
+  const later = Math.max(0, Math.min(level, HIGH_LEVELS) - LATER_LEVELS);
+  const high = Math.max(0, level - HIGH_LEVELS);
   return Math.round(
     FIRST_LEVEL_XP *
-      LEVEL_XP_GROWTH ** steep *
-      STEEPEST_LEVEL_XP_GROWTH ** steepest *
-      LATE_LEVEL_XP_GROWTH ** late,
+      LEVEL_XP_GROWTH ** first *
+      LATER_LEVEL_XP_GROWTH ** later *
+      HIGH_LEVEL_XP_GROWTH ** high,
   );
 }
 
@@ -2165,6 +2167,24 @@ export function levelProgress(xp: number, levelCap: number): LevelProgress {
   const start = xpForLevel(level);
   const xpNeeded = level < levelCap ? xpForLevel(level + 1) - start : null;
   return { level, xpIntoLevel: xp - start, xpNeeded };
+}
+
+/** A reward other than work never teaches a skill more levels than this at once. */
+export const MOST_LEVELS = 5;
+/** The same for what the void brings, unless the boat is gold. */
+export const MOST_VOID_LEVELS = 10;
+/** Higher than any skill can get, to look up levels that the player can't reach yet. */
+const ANY_LEVEL = 400;
+
+/**
+ * The XP from here to the same point this many levels further on. Half way through level 10, five
+ * levels go to half way through level 15.
+ */
+export function xpForLevels(xp: number, levels: number): number {
+  const { level, xpIntoLevel } = levelProgress(xp, ANY_LEVEL);
+  const share = xpIntoLevel / xpToNext(level);
+  const further = level + levels;
+  return Math.floor(xpForLevel(further) + share * xpToNext(further) - xp);
 }
 
 /** Rounds up to a number with at most two digits that aren't zero, which is easier to remember. */

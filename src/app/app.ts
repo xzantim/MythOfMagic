@@ -218,7 +218,8 @@ export class App {
     const next = this.story.next();
     if (next && next.goal.total !== 'ended') {
       const percent = Math.floor((100 * next.have) / next.goal.amount);
-      parts.push(`Chapter ${next.number}: ${percent}%`);
+      const isLater = next.waitsFor !== null;
+      parts.push(`Chapter ${next.number}: ${isLater ? 'a later telling' : `${percent}%`}`);
     }
     if (this.prestige.hasRituals()) {
       const candles = Math.floor(this.prestige.candles());

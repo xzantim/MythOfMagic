@@ -1,5 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { ENDING_IDS, EndingId } from './endings.data';
+import { CHAPTERS } from './story.data';
+import { SEALS } from './prestige.data';
 import { Effects } from './paths.data';
 import {
   AWAKE,
@@ -168,7 +170,10 @@ export class WakingService {
    * level of the last seal that they opened, or 0.
    */
   load(saved: Partial<WakingData> | null | undefined, sealLevel = 0): void {
-    const upToSeal = CIRCLES.filter(({ level }) => level <= sealLevel).length;
+    const chapters = SEALS.filter(({ level }) => level <= sealLevel).at(-1)?.chapter ?? 0;
+    const upToSeal = CHAPTERS.slice(0, chapters).filter(
+      ({ goal }) => goal.total === 'drawn',
+    ).length;
     const drawn = saved ? readCount(saved.drawn, CIRCLES.length) : upToSeal;
     this.drawn.set(drawn);
     const ids: unknown[] = Array.isArray(saved?.given) ? saved.given : [];

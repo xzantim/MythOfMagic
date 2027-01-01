@@ -16,6 +16,7 @@ import { GardenService } from './garden.service';
 import { GuildPlanner } from './guild-planner.service';
 import { KeepsakeService } from './keepsake.service';
 import { ListeningPlanner } from './listening-planner.service';
+import { PerkService } from './perk.service';
 import { PrestigeService } from './prestige.service';
 import { QuestPlanner } from './quest-planner.service';
 import type { Tab } from './tab-icon';
@@ -58,6 +59,7 @@ export class WaitingService {
   private readonly guildPlanner = inject(GuildPlanner);
   private readonly keepsake = inject(KeepsakeService);
   private readonly listening = inject(ListeningPlanner);
+  private readonly perks = inject(PerkService);
   private readonly prestige = inject(PrestigeService);
   private readonly quests = inject(QuestPlanner);
   private readonly view = inject(ViewState);
@@ -133,6 +135,7 @@ export class WaitingService {
         open: () => view.characterArea.set('keepsake'),
       });
     }
+    if (this.perks.choice()) add('perk', 'You can choose a new perk', 'rewrite');
     return things;
   }
 

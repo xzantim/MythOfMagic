@@ -53,6 +53,8 @@ export interface Ruin {
   level: number;
   /** The leads that it takes to find it. */
   leads: number;
+  /** The chapter that they must have finished before they can find it, if that's where it turns up. */
+  chapter?: number;
   /** The blueprint that lies here in pages, and how many pages it has. */
   blueprint: BlueprintId;
   pages: number;
@@ -562,6 +564,8 @@ export const RUINS: Ruin[] = [
       'A workshop with a bench, a shelf and a window, all in the same places as in yours. It’s older than the hill that lies on top of it.',
     level: 92,
     leads: 10,
+    // “The bottom of the trench”, in which the player digs down to it for the first time.
+    chapter: 30,
     blueprint: 'stones',
     pages: 13,
     artefacts: [

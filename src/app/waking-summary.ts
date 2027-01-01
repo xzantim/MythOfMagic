@@ -3,7 +3,7 @@ import { formatAmount } from './amount.pipe';
 import { GameService } from './game.service';
 import { PrestigeService } from './prestige.service';
 import { ViewState } from './view-state';
-import { CIRCLES, GIFTS, WAKING_COST, WAKING_LEVEL } from './waking.data';
+import { CIRCLES, GIFT_SEALS, GIFTS, WAKING_COST, WAKING_LEVEL } from './waking.data';
 import { WakingCircles } from './waking-circles';
 import { WakingService } from './waking.service';
 
@@ -88,6 +88,11 @@ export class WakingSummary {
     const lowest = this.game.lowestLevel();
     const circle = this.waking.nextCircle();
     if (circle) {
+      const seals = this.prestige.seals();
+      if (seals < circle.seals) {
+        const text = `The ${circle.name} belongs to your next telling. Rewrite the myth to open seal ${circle.seals}.`;
+        return { text, have: seals, need: circle.seals };
+      }
       const text =
         lowest < circle.level
           ? `You aren’t strong enough for the ${circle.name} yet. It takes level ${circle.level} in every skill, and your lowest is ${lowest}.`
@@ -99,7 +104,10 @@ export class WakingSummary {
     if (!this.waking.giftsDone()) {
       const given = this.waking.given().length;
       return {
-        text: 'The circles are ready. Now they need nine gifts.',
+        text:
+          this.prestige.seals() < GIFT_SEALS
+            ? `The circles are ready. Their nine gifts belong to your last telling, with all ${GIFT_SEALS} seals open.`
+            : 'The circles are ready. Now they need nine gifts.',
         have: given,
         need: GIFTS.length,
       };

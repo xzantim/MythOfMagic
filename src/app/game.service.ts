@@ -39,7 +39,7 @@ import {
 } from './challenges.data';
 import { DEEDS, DeedState } from './deeds.data';
 import { Helper, Tool } from './dig';
-import { AWAY_SECONDS, AWAY_SPEED, MOST_AWAY_SECONDS } from './away.data';
+import { AWAY_SECONDS, AWAY_SPEED, AWAY_STEP, MOST_AWAY_SECONDS } from './away.data';
 import { REFILL_SECONDS, SWEEP_CANDLE, SkillLevels } from './prestige.data';
 import { FamiliarData, FamiliarService } from './familiar.service';
 import { craftingXp, enchantingXp, xpFromBefore } from './crafting.data';
@@ -56,6 +56,7 @@ import {
   SeatId,
   grown,
   scoreOf,
+  SEAT_IDS,
 } from './divinity.data';
 import { DivinityData, DivinityService } from './divinity.service';
 import {
@@ -161,6 +162,8 @@ import {
   nameFor,
   processedId,
   xpForLevel,
+  xpForLevels,
+  MOST_LEVELS,
   listAmounts,
   scaleAmounts,
   wordCost,
@@ -179,12 +182,17 @@ import {
 import { countOf, PrestigeData, PrestigeService, readIds } from './prestige.service';
 import { PerkData, PerkService } from './perk.service';
 import {
+  BOOKMARK_MOST,
+  BOOKMARK_SHARE,
   LEVELS_PER_WISDOM,
   MORE_WORD_USES,
+  PERKS,
+  PerkId,
   SHELF_AMOUNT,
   SHELF_MASTERY,
   SIDE_SPEED,
   SIDE_WORK_SPEED,
+  TEACHING_SHARE,
   WASTE_RETURNED,
   WORD_USES,
 } from './perks.data';
@@ -213,6 +221,7 @@ import { Doing, OldRequestData, QuestData, QuestService } from './quest.service'
 import { MOONWELL_TRIPS, RITUALS, Ritual, RitualId, THIRD_EYE_TILES } from './rituals.data';
 import {
   LEVELS_PER_FOUNDATION,
+  NEARLY_FULL,
   PLACES_FOR,
   SHELF_SPACE,
   SPACE_PER_MASTERY,
@@ -226,7 +235,15 @@ import {
   storeSpace,
 } from './storage.data';
 import { NO_STORES, StorageData, StorageService } from './storage.service';
-import { WORKS, WORK_FOR, Work } from './works.data';
+import {
+  CART_SEALS,
+  CART_SHARE,
+  LEVELS_PER_MARK,
+  MARK_MANA_SECONDS,
+  WORKS,
+  WORK_FOR,
+  Work,
+} from './works.data';
 import { WorksData, WorksService } from './works.service';
 import { CHAPTERS } from './story.data';
 import { StoryService, placeAmongAll } from './story.service';
@@ -240,6 +257,7 @@ import {
   WispGift,
   WispService,
 } from './wisp.service';
+import { SWAP_FULL, SWAP_PRICE, SWAP_SECONDS, SWAP_SHARE, swapsFor } from './swap.data';
 import {
   CANDLES_PER_HOUR,
   FOOTNOTES_PER_HOUR,
@@ -254,6 +272,8 @@ import {
 } from './wayfaring.data';
 import { Trip, WayfaringData, WayfaringService } from './wayfaring.service';
 import {
+  GIFTS,
+  GIFT_SEALS,
   AWAKE,
   DOORS,
   DRAUGHT_LEVEL,
@@ -312,9 +332,10 @@ export type ToolProblem =
 interface SaveData {
   /**
    * Goes up when old saves need converting, which save-conversion.ts does. Adding a field doesn't
-   * need that: load() uses the start value for anything that an older save doesn't have.
+   * need that: load() uses the start value for anything that an older save doesn't have. SAVE_KEY has
+   * to change with it.
    */
-  version: 5;
+  version: 6;
   /** The moment the game had reached, in milliseconds since 1970. */
   savedAt: number;
   amounts: Record<ResourceId, number>;
@@ -430,6 +451,10 @@ export interface AwayReport {
   hadSideTask: boolean;
   /** What the player's tools made. */
   tools: { name: string; made: number }[];
+  /** How many loads the carts took to the valley. */
+  cartLoads: number;
+  /** What the active task had no room for, and for how long it waited, if it did. */
+  waited: { id: ResourceId; seconds: number } | null;
   /** What today's visit brings, if this is the first one today. */
   visit: Visit | null;
   /** The active task when the player left, if any, and how it went. */
@@ -567,6 +592,13 @@ const TELLING_SCENES = INTERLUDES.filter(({ id }) => id.startsWith('telling.'));
 /** The first seal comes after the Circle of Shadow, so the player's shadow can help by then. */
 const SIDE_TASK_NEWS =
   'Your shadow can work without you now, so you can run a second task alongside the first. Tap Side on the Gather tab.';
+
+/** XP that the player gets as a reward, and the mana that makes up for what would be too much of it. */
+export interface Lesson {
+  skill: SkillId;
+  xp: number;
+  mana: number;
+}
 
 /** Holds all the game's state. Components read the signals and call methods such as buy(). */
 @Injectable({ providedIn: 'root' })
@@ -718,6 +750,10 @@ export class GameService {
   private lastMurmur: string | null = null;
   /** What the tools have made since the player left, for the welcome-back dialog. */
   private madeByTools: Amounts = {};
+  /** How many loads the carts have taken since the player left. */
+  private cartLoads = 0;
+  /** How long the player's task has waited for room since they left, for each thing that was full. */
+  private waited: Amounts = {};
   /** Total experience in each skill. */
   readonly xp = signal(START_XP);
   /** How many ranks of each research the player has finished. */
@@ -1092,6 +1128,8 @@ export class GameService {
   private departure: Departure | null = null;
   /** How long there has been nothing to do since the active task ended. */
   private idleSeconds = 0;
+  /** The full store that the player has been told about, until it has room again. */
+  private toldFull: ResourceId | null = null;
   /** Whether the work stopped because the game was closed for too long. */
   private hasStopped = false;
 
@@ -1228,7 +1266,7 @@ export class GameService {
   /** Everything that a save holds. */
   private saveData(): SaveData {
     return {
-      version: 5,
+      version: 6,
       savedAt: this.lastTick,
       amounts: this.amounts(),
       owned: this.owned(),
@@ -1393,10 +1431,12 @@ export class GameService {
     if (telling) this.prestige.pickTelling(telling);
     const keep = this.pickKept(heirloom);
     const keepSafe = this.pickSafe();
+    const keepMarked = this.pickMarked();
     this.startTelling();
     const hasPage = this.void.rewrite(dayNumber(Date.now()));
     keep();
     keepSafe();
+    keepMarked();
     const opened = this.prestige.seals() - sealsBefore;
     const gained = [
       countOf(glyphs, 'glyph'),
@@ -1439,6 +1479,28 @@ export class GameService {
     const mornings = TELLING_SCENES.map(({ id }) => id);
     this.tellOfScenes(this.interludes.notice(this.story.finished(), this.totalLevel(), mornings));
     this.save();
+  }
+
+  /**
+   * Remembers part of the store with the bookmark in it, and returns a function that puts it in the new
+   * one. That leaves half of it empty, because nobody learns anything from a task with no room.
+   */
+  private pickMarked(): () => void {
+    const { store } = this.perks.settings();
+    if (!store || !this.perks.has('bookmark')) return () => {};
+    const ids = this.resources.filter(({ group }) => group === store).map(({ id }) => id);
+    const before = this.amounts();
+    return () => {
+      const caps = this.caps();
+      const now = this.amounts();
+      const kept: Amounts = {};
+      for (const id of ids) {
+        const part = Math.min(before[id] * BOOKMARK_SHARE, caps[id] * BOOKMARK_MOST);
+        const more = Math.floor(part) - now[id];
+        if (more > 0) kept[id] = more;
+      }
+      this.add(kept);
+    };
   }
 
   /** Clears the run, and tells everything that goes by tellings that a new one starts. */
@@ -1667,6 +1729,27 @@ export class GameService {
     this.save();
   }
 
+  /** Changes to the other way where the path has split, with the perk Second thoughts. */
+  changeTurn(): void {
+    if (!this.prestige.canChangeTurn()) return;
+    const index = this.prestige.turn() === 0 ? 1 : 0;
+    this.prestige.turn.set(index);
+    this.prestige.turnChanged.set(true);
+    const { name, text } = this.prestige.currentPath()!.turns[index];
+    this.feedback.gained(name);
+    this.addLog(`You go back to where your path splits, and choose ${name}. ${text}.`);
+    this.save();
+  }
+
+  /** Takes one of the new perks that are free. */
+  choosePerk(id: PerkId): void {
+    if (!this.perks.choose(id)) return;
+    const { name, description } = PERKS.find((perk) => perk.id === id)!;
+    this.feedback.gained(name);
+    this.addLog(`You learn ${name}. ${description}.`);
+    this.save();
+  }
+
   /** Takes both ways where the player's path splits, for whoever has that from the lodge. */
   private takeBothTurns(): void {
     this.prestige.turn.set(0);
@@ -1800,19 +1883,41 @@ export class GameService {
     return this.waking.nextCircle() ?? (canGoOn ? TENTH_CIRCLE : null);
   });
 
-  /** The mana that the next circle costs, or 0 if there isn't one. */
-  readonly circleMana = computed(() => this.toDraw()?.cost.mana ?? 0);
+  /** Whether there is a god on the seat of the next circle, who brings everything that it takes. */
+  readonly godDraws = computed(() => {
+    const seat = SEAT_IDS[this.waking.drawn()];
+    return !!seat && this.divinity.has(seat);
+  });
+  /** What the player still has to bring for the next circle. */
+  readonly circleCost = computed<Amounts>(() =>
+    this.godDraws() ? {} : (this.toDraw()?.cost ?? {}),
+  );
+  /** What the player has to bring for a gift. Each god in the lodge brings one of the nine, in their order. */
+  giftCost(gift: Gift): Amounts {
+    return GIFTS.indexOf(gift) < this.divinity.gods().length ? {} : gift.cost;
+  }
+
+  /** The mana that the next circle costs, or 0 if there isn't one in this telling. */
+  readonly circleMana = computed(() => {
+    const circle = this.toDraw();
+    return circle && this.prestige.seals() >= circle.seals ? (this.circleCost().mana ?? 0) : 0;
+  });
 
   /** Whether the player can draw the next circle of the Waking now. */
   readonly canDraw = computed(() => {
     const circle = this.toDraw();
-    return !!circle && this.lowestLevel() >= circle.level && this.canAfford(circle.cost);
+    return (
+      !!circle &&
+      this.prestige.seals() >= circle.seals &&
+      this.lowestLevel() >= circle.level &&
+      this.canAfford(this.circleCost())
+    );
   });
 
   /** Draws the next circle of the Waking, or the tenth. Returns false if the player can't, or can't any more. */
   drawCircle(): boolean {
     const circle = this.toDraw();
-    if (!circle || !this.canDraw() || !this.pay(circle.cost)) return false;
+    if (!circle || !this.canDraw() || !this.pay(this.circleCost())) return false;
     if (circle === TENTH_CIRCLE) this.waking.tenth.set(true);
     else this.waking.drawn.update((drawn) => drawn + 1);
     this.feedback.gained(circle.name);
@@ -1826,14 +1931,15 @@ export class GameService {
   canGive(gift: Gift): boolean {
     return (
       this.waking.circlesDone() &&
+      this.prestige.seals() >= GIFT_SEALS &&
       !this.waking.given().includes(gift.id) &&
-      this.canAfford(gift.cost)
+      this.canAfford(this.giftCost(gift))
     );
   }
 
   /** Gives one of the nine gifts. It stays given through every rewrite. */
   give(gift: Gift): void {
-    if (!this.canGive(gift) || !this.pay(gift.cost)) return;
+    if (!this.canGive(gift) || !this.pay(this.giftCost(gift))) return;
     this.waking.given.update((given) => [...given, gift.id]);
     this.feedback.gained(gift.name);
     this.addLog(`You give a gift for the Waking: ${gift.name}. ${gift.text}`);
@@ -1993,24 +2099,28 @@ export class GameService {
   }
 
   /** What a choice in a moment is worth now: some resources, some XP, or neither. */
-  private momentGains(moment: Moment, choice: MomentChoice): { made: Amounts; xp: number } {
+  private momentGains(
+    moment: Moment,
+    choice: MomentChoice,
+  ): { made: Amounts; lesson: Lesson | null } {
     const reward = this.momentReward(moment, choice);
-    if (reward === 'lead' || reward === 'learn') return { made: {}, xp: 0 };
+    if (reward === 'lead' || reward === 'learn') return { made: {}, lesson: null };
     const seconds = MOMENT_SECONDS[reward] * this.byHand();
     if (reward === 'mana') {
       const mana = Math.ceil(Math.max(WISP_LEAST_MANA, this.rate('mana') * seconds));
-      return { made: { mana }, xp: 0 };
+      return { made: { mana }, lesson: null };
     }
     const task = this.momentTask(moment);
     const loops = Math.max(1, (seconds / this.loopSeconds(task)) * this.successChance(task));
     if (reward === 'xp') {
-      return { made: {}, xp: Math.ceil(loops * this.taskXp(task)) };
+      const xp = Math.ceil(loops * this.taskXp(task));
+      return { made: {}, lesson: this.lessonFor(task.skill, xp, seconds) };
     }
     if (reward === 'rare' && task.rare) {
       const rares = loops * this.rareChance(task) * this.rareAmount();
-      return { made: { [task.rare.id]: Math.ceil(rares) }, xp: 0 };
+      return { made: { [task.rare.id]: Math.ceil(rares) }, lesson: null };
     }
-    return { made: { [task.produces]: Math.ceil(loops * this.taskYield(task)) }, xp: 0 };
+    return { made: { [task.produces]: Math.ceil(loops * this.taskYield(task)) }, lesson: null };
   }
 
   /** What a choice gives, in words, for its button. */
@@ -2021,8 +2131,8 @@ export class GameService {
       const minutes = MOMENT_SECONDS.learn / 60;
       return `${minutes} minutes’ worth of experience for ${familiarInText(moment.familiar!)}`;
     }
-    const { made, xp } = this.momentGains(moment, choice);
-    if (xp > 0) return `+${formatAmount(xp)} ${this.skillName(this.momentTask(moment).skill)} XP`;
+    const { made, lesson } = this.momentGains(moment, choice);
+    if (lesson) return this.lessonText(lesson);
     const goods = describeAmounts(made);
     const note = this.roomNote(made);
     return choice.reward === 'luck'
@@ -2057,8 +2167,7 @@ export class GameService {
     choice: MomentChoice,
   ): { text: string; gained: string | null } {
     const reward = this.momentReward(moment, choice);
-    const { skill } = this.momentTask(moment);
-    const { made, xp } = this.momentGains(moment, choice);
+    const { made, lesson } = this.momentGains(moment, choice);
     const gained = this.momentText(moment, choice);
     if (choice.reward === 'luck' && Math.random() >= MOMENT_LUCK) {
       this.addLog(`${moment.title}. ${choice.badLuck}`);
@@ -2066,7 +2175,7 @@ export class GameService {
     }
     if (reward === 'lead') this.archaeology.bringLead();
     if (reward === 'learn') this.familiars.learn(moment.familiar!, MOMENT_SECONDS.learn);
-    if (xp > 0) this.addXp(skill, xp);
+    if (lesson) this.teach(lesson);
     const text =
       choice.reward === 'luck' ? `+${describeAmounts(made)}${this.roomNote(made)}` : gained;
     this.receive(made);
@@ -2342,7 +2451,8 @@ export class GameService {
     if (level > levelBefore) {
       this.addLog(`Archaeology is now level ${level}.`);
       const { hidden } = this.archaeology;
-      const near = hidden() && hidden()!.level > levelBefore && hidden()!.level <= level;
+      const isOpen = hidden() && !this.archaeology.waitsForChapter();
+      const near = isOpen && hidden()!.level > levelBefore && hidden()!.level <= level;
       const text = near ? 'You could find another ruin now.' : '';
       this.celebrate('archaeology', `Archaeology level ${level}`, text, !!near);
     }
@@ -2481,9 +2591,9 @@ export class GameService {
   rate(id: ResourceId): number {
     const active = this.activeTask();
     let rate = this.upgradeRates()[id] ?? 0;
-    if (active?.produces === id) rate += this.taskRate(active);
+    if (active?.produces === id && !this.isWaiting()) rate += this.taskRate(active);
     this.sideTasks().forEach((side, place) => {
-      if (side.produces === id && this.canStart(side)) {
+      if (side.produces === id && this.canWork(side)) {
         rate += this.taskRate(side) * this.sideSpeed(place);
       }
     });
@@ -2497,9 +2607,9 @@ export class GameService {
   balance(id: ResourceId): number {
     let balance = this.rate(id);
     const active = this.activeTask();
-    if (active) balance -= this.taskUse(active, id);
+    if (active && !this.isWaiting()) balance -= this.taskUse(active, id);
     this.sideTasks().forEach((side, place) => {
-      if (this.canStart(side)) balance -= this.taskUse(side, id) * this.sideSpeed(place);
+      if (this.canWork(side)) balance -= this.taskUse(side, id) * this.sideSpeed(place);
     });
     for (const { task } of this.workingTools()) {
       balance -= this.taskUse(task, id) * this.toolShare(task);
@@ -2982,6 +3092,31 @@ export class GameService {
   canStart(task: Task): boolean {
     return this.isUnlocked(task) && this.canAfford(task.cost ?? {});
   }
+
+  /** Whether a task can go on now: it needs room for what it makes as well. */
+  canWork(task: Task): boolean {
+    return this.canStart(task) && !this.isFull(task.produces);
+  }
+
+  /**
+   * Whether the active task stands still because its store is full. It uses nothing then, and teaches
+   * nothing. One that goes on "until full" ends instead.
+   */
+  readonly isWaiting = computed(() => {
+    const task = this.activeTask();
+    return !!task && !this.untilFull() && this.isFull(task.produces) && this.canStart(task);
+  });
+
+  /** How long until the store of what the active task makes is full, or null if it isn't close. */
+  readonly secondsToFull = computed(() => {
+    const task = this.activeTask();
+    if (!task) return null;
+    const cap = this.caps()[task.produces];
+    const amount = this.amounts()[task.produces];
+    if (amount >= cap || amount < cap * NEARLY_FULL) return null;
+    const gain = this.balance(task.produces);
+    return gain > 0 ? (cap - amount) / gain : null;
+  });
 
   /** The first thing that the player doesn't have enough of for one loop of a task, or null. */
   shortOf({ cost = {} }: Task): ResourceId | null {
@@ -4014,11 +4149,11 @@ export class GameService {
   }
 
   /** Why a task in the queue can't start yet, or null if it can. */
-  queueProblem({ taskId, untilFull }: QueuedTask): 'level' | 'materials' | 'full' | null {
+  queueProblem({ taskId }: QueuedTask): 'level' | 'materials' | 'full' | null {
     const task = TASK_BY_ID.get(taskId);
     if (!task || !this.isUnlocked(task)) return 'level';
     if (!this.canStart(task)) return 'materials';
-    return untilFull && this.isFull(task.produces) ? 'full' : null;
+    return this.isFull(task.produces) ? 'full' : null;
   }
 
   /**
@@ -4030,15 +4165,24 @@ export class GameService {
     return this.linedUp().find(canStart) ?? this.queue().find(canStart) ?? null;
   }
 
-  /** Starts the first task in the queue that can start. Returns false if none can. */
+  /**
+   * Starts the first task in the queue that can start. If all that they lack is room, the first of
+   * those becomes the active one and waits, so that the player sees what is the matter. Returns false
+   * if there is none.
+   */
   private startNext(): boolean {
-    const next = this.findNext();
+    const next =
+      this.findNext() ??
+      this.queue().find((entry) => !entry.untilFull && this.queueProblem(entry) === 'full');
     if (!next) return false;
+    this.startQueued(next);
+    return true;
+  }
 
+  private startQueued(next: QueuedTask): void {
     // The ones before it have no materials, or no room. They keep their places and get another chance later.
     this.queue.update((queue) => queue.filter((entry) => entry !== next));
     this.setActive(next.taskId, next.loops, next.untilFull);
-    return true;
   }
 
   /** Whether the active task has no limit, so that it goes on until the player stops it. */
@@ -4068,7 +4212,7 @@ export class GameService {
     const data: Partial<SaveData> = convertSave({ ...saved });
     const welcome = this.saves.wasDamaged
       ? 'Your save was damaged, so this is the copy from the last day before that.'
-      : saved.version === 5
+      : Number(saved.version) >= 5
         ? 'Welcome back.'
         : 'Welcome back. The game has grown, and a few things have new names. Nothing of yours was lost.';
 
@@ -4326,6 +4470,8 @@ export class GameService {
       hadSideTask: this.sideTasks().length > 0,
     };
     this.madeByTools = {};
+    this.cartLoads = 0;
+    this.waited = {};
     this.idleSeconds = 0;
     this.hasStopped = false;
   }
@@ -4382,6 +4528,8 @@ export class GameService {
               .map(({ familiar }) => FAMILIARS.find(({ id }) => id === familiar)!.name)
           : [],
       hadSideTask: left.hadSideTask,
+      cartLoads: this.cartLoads,
+      waited: this.longestWait(),
       tools: listAmounts(this.madeByTools).map(({ id, amount }) => ({
         name: RESOURCE_NAMES[id],
         made: amount,
@@ -4488,17 +4636,43 @@ export class GameService {
     return { made, xp: Math.ceil(loops * this.taskXp(task)), skill: task.skill };
   }
 
+  /**
+   * What is left of some XP for a skill, when it can't bring more than some levels. If that leaves out
+   * more than half, the rest of the time brings mana instead, so that the reward is still worth having.
+   */
+  lessonFor(skill: SkillId, xp: number, seconds: number, mostLevels = MOST_LEVELS): Lesson {
+    const most = mostLevels === Infinity ? Infinity : xpForLevels(this.xp()[skill], mostLevels);
+    const kept = Math.min(xp, most);
+    const left = xp > 0 ? 1 - kept / xp : 0;
+    return {
+      skill,
+      xp: kept,
+      mana: left > 0.5 ? Math.ceil(this.rate('mana') * seconds * left) : 0,
+    };
+  }
+
+  lessonText({ skill, xp, mana }: Lesson): string {
+    const text = `+${formatAmount(xp)} ${this.skillName(skill)} XP`;
+    return mana > 0 ? `${text} and ${formatAmount(mana)} mana${this.roomNote({ mana })}` : text;
+  }
+
+  teach({ skill, xp, mana }: Lesson): void {
+    this.addXp(skill, xp);
+    if (mana > 0) this.receive({ mana });
+  }
+
   /** Gives some time's worth of XP to each of the skills with the lowest levels. Says how much. */
-  teachLowest(count: number, seconds: number): string {
+  teachLowest(count: number, seconds: number, mostLevels = MOST_LEVELS): string {
     const levels = this.levels();
     const lowest = [...this.skills]
       .sort((a, b) => levels[a.id].level - levels[b.id].level)
       .slice(0, count);
     return lowest
-      .map(({ id, name }) => {
-        const { xp } = this.workFor(id, seconds);
-        this.addXp(id, xp);
-        return `+${formatAmount(xp)} ${name} XP`;
+      .map(({ id }) => {
+        const lesson = this.lessonFor(id, this.workFor(id, seconds).xp, seconds, mostLevels);
+        const text = this.lessonText(lesson);
+        this.teach(lesson);
+        return text;
       })
       .join(', ');
   }
@@ -4690,7 +4864,7 @@ export class GameService {
     if (document.visibilityState === 'visible') this.momentum.isAway.set(false);
     this.autoBuy();
     const working = this.activeTask();
-    if (working && !this.catchingUp) this.moments.pass(seconds, working.skill);
+    if (working && !this.catchingUp && !this.isWaiting()) this.moments.pass(seconds, working.skill);
     this.greet(this.familiars.welcome(this.deedState()));
     this.noticeOmens();
     // Before the titles, because some of those are for coming back.
@@ -4744,6 +4918,11 @@ export class GameService {
       this.celebrate('turn', 'Your path splits', 'Choose under Rewrite on the Story tab.', true);
     }
     this.turnSeen = canTurn;
+    if (this.perks.offer(this.prestige.seals(), this.totalLevel(), this.divinity.isLater())) {
+      const text = 'Choose one under Rewrite on the Story tab. It’s free.';
+      this.addLog(`There’s a new perk for you. ${text}`);
+      this.celebrate('perk', 'A new perk for you', text, true);
+    }
     this.catchingUp = false;
     const isTold = document.visibilityState === 'visible' && this.comeBack(visit);
     if (visit && !isTold) this.celebrateVisit(visit);
@@ -5044,6 +5223,7 @@ export class GameService {
           : Infinity,
         working > 0 ? working : Infinity,
         hasTools && working > 0 ? TOOL_STEP : Infinity,
+        wasClosed && working > 0 ? AWAY_STEP : Infinity,
       );
       const step = Math.min(left, Math.max(0.001, change));
       const isCarver = this.prestige.path() === 'runecrafter' && this.isWorkingOn('runecrafting');
@@ -5062,6 +5242,8 @@ export class GameService {
         );
         this.animate(worked, produced, held);
         this.putAway(produced);
+        this.moveCarts(step);
+        this.noticeRoom();
         this.tellOfTraining(
           this.attributes.train(
             worked * (this.prestige.ritualSeconds().hourglass > 0 ? HOURGLASS_TRAINING : 1),
@@ -5069,6 +5251,8 @@ export class GameService {
         );
       } else {
         this.hasStopped = true;
+        // They go by the clock like everything outside, but nobody loads them again.
+        this.unpackCarts(this.works.passCarts(step));
         if (!this.activeTask()) this.idleSeconds += step;
       }
       // After the work, because a familiar on a trip helps an Explorer until it is home.
@@ -5111,29 +5295,43 @@ export class GameService {
   /** Whether one of the player's tasks trains this skill now. */
   private isWorkingOn(skill: SkillId): boolean {
     return (
-      this.activeTask()?.skill === skill ||
-      this.sideTasks().some((side) => side.skill === skill && this.canStart(side))
+      (this.activeTask()?.skill === skill && !this.isWaiting()) ||
+      this.sideTasks().some((side) => side.skill === skill && this.canWork(side))
     );
   }
 
   /** Moves the active task on, and then the queue if there is time left. Can stop after each task. */
   private *work(seconds: number): Generator<number> {
     let left = seconds;
-    // Each turn either uses up the time or ends a task. One that has just run out of materials
-    // can't start again, so this always comes to an end.
+    // The tasks that had no room since the last finished loop. Other clothes can go on by themselves for each task,
+    // and with those a store can hold more or less. Without this, two tasks could make way for each other for ever.
+    const full = new Set<TaskId>();
+    // Each turn either uses up the time or ends a task. One that has just run out of materials or
+    // room can't start again, so this always comes to an end.
     while (this.activeTask() || (!this.queuePaused() && this.startNext())) {
       const task = this.activeTask()!;
+      if (this.hasNoRoom(task)) {
+        if (!full.has(task.id) && this.makeWay(task)) {
+          full.add(task.id);
+          continue;
+        }
+        this.waitForRoom(task, left);
+        return;
+      }
       const speed = this.taskSpeed(task);
       // One tick can finish several loops, for example after the player was away.
       // Faster work makes this count up quicker, so changing equipment keeps the progress.
       const before = this.taskElapsed();
       const elapsed = before + left * speed;
       const affordable = this.affordableTimes(task.cost ?? {});
-      const room = this.untilFull() ? this.loopsToFill(task) : Infinity;
+      const room = this.loopsToFill(task);
       const givesWay = this.givesWay();
       const possible = Math.min(affordable, room, givesWay ? 1 : this.loopsToQueue());
       const loops = Math.min(Math.floor(elapsed / task.seconds), possible);
-      if (loops > 0) this.finishLoops(task, loops);
+      if (loops > 0) {
+        this.finishLoops(task, loops);
+        full.clear();
+      }
       this.loopsDone.update((done) => done + loops);
       if (loops < possible) {
         this.taskElapsed.set(elapsed % task.seconds);
@@ -5158,19 +5356,62 @@ export class GameService {
     this.idleSeconds += left / this.workSpeed;
   }
 
+  /** The same as isWaiting, for the work itself. A signal doesn't see the amounts change: see changeAmounts(). */
+  private hasNoRoom(task: Task): boolean {
+    return !this.untilFull() && this.isFull(task.produces) && this.canStart(task);
+  }
+
+  /** Lets something else from the queue go first while a task has no room. Returns false if nothing can. */
+  private makeWay(task: Task): boolean {
+    const next = this.queuePaused() ? null : this.findNext();
+    if (!next) return false;
+    const rest = this.isActiveEndless() ? queued(task.id, null) : this.restOfActive();
+    this.setActive(null);
+    if (rest) this.enqueue(rest);
+    // Not a new look at the queue: between two tasks, in other clothes, this one could seem to have room again.
+    this.startQueued(next);
+    return true;
+  }
+
+  private waitForRoom(task: Task, seconds: number): void {
+    const id = task.produces;
+    this.waited[id] = (this.waited[id] ?? 0) + seconds / this.workSpeed;
+    if (this.toldFull === id) return;
+    this.toldFull = id;
+    const name = RESOURCE_NAMES[id];
+    const text = `${task.name} waits, and teaches you nothing until there’s room.`;
+    this.addLog(`No room for more ${name.toLowerCase()}. ${text}`);
+    // With a cart it happens again and again, and ends by itself.
+    if (!this.catchingUp && this.cartPlaces() === 0) {
+      this.celebrate('full', `${name}: store full`, text);
+    }
+  }
+
+  /** Forgets that the player knows about a full store once there's plenty of room again. */
+  private noticeRoom(): void {
+    const id = this.toldFull;
+    if (id && this.amounts()[id] < this.caps()[id] * NEARLY_FULL) this.toldFull = null;
+  }
+
+  /** What kept the player's task waiting for longest while they were away, if anything did. */
+  private longestWait(): AwayReport['waited'] {
+    const [longest] = listAmounts(this.waited).sort((a, b) => b.amount - a.amount);
+    return longest && longest.amount >= 60 ? { id: longest.id, seconds: longest.amount } : null;
+  }
+
   /** About how many more loops of a task it takes to fill the store of what it makes. */
   private loopsToFill(task: Task): number {
     const room = Math.max(0, this.caps()[task.produces] - this.amounts()[task.produces]);
     return Math.ceil(room / Math.max(0.01, this.successChance(task) * this.taskYield(task)));
   }
 
-  /** Moves a side task on. Without the materials for a loop it stands still until they come. */
+  /** Moves a side task on. Without the materials or the room for a loop it stands still. */
   private workAside(task: Task, seconds: number, speed: number): void {
-    if (!this.canStart(task)) return;
+    if (!this.canWork(task)) return;
     const elapsed = (this.sideElapsed()[task.id] ?? 0) + seconds * this.taskSpeed(task) * speed;
-    const affordable = this.affordableTimes(task.cost ?? {});
-    const loops = Math.min(Math.floor(elapsed / task.seconds), affordable);
-    const rest = loops < affordable ? elapsed % task.seconds : 0;
+    const possible = Math.min(this.affordableTimes(task.cost ?? {}), this.loopsToFill(task));
+    const loops = Math.min(Math.floor(elapsed / task.seconds), possible);
+    const rest = loops < possible ? elapsed % task.seconds : 0;
     this.sideElapsed.update((all) => ({ ...all, [task.id]: rest }));
     if (loops > 0) this.finishLoops(task, loops, true);
   }
@@ -5324,13 +5565,22 @@ export class GameService {
     }
 
     const xp = task.xp * (worked + (loops - worked) * FAILED_XP);
-    this.addXp(task.skill, xp * this.skillXp(task.skill));
+    this.learnFromWork(task.skill, xp * this.skillXp(task.skill));
     this.practise(task, loops);
     this.meetFamiliars(task, seconds, aside);
     if (!aside) this.lastResult.set(worked === 0 ? 'failed' : `+${describeAmounts(made)}`);
     if (task.rare && rares > 0) {
       this.addLog(`A rare find: ${describeAmounts({ [task.rare.id]: rares })}!`);
     }
+  }
+
+  /** Only work goes through here. A reward can't be shared, or it could be worth more than it may be. */
+  private learnFromWork(skill: SkillId, xp: number): void {
+    const pupil = this.perks.pupilOf(skill);
+    if (!pupil) return this.addXp(skill, xp);
+    const shared = xp * TEACHING_SHARE;
+    this.addXp(skill, xp - shared);
+    this.addXp(pupil, shared);
   }
 
   /** The mana that a Herbalist gets for picking one of these. Berries are not for eating. */
@@ -5461,8 +5711,8 @@ export class GameService {
   }
 
   /**
-   * Takes off what doesn't fit of some resources that were just produced, and nothing else. Raw
-   * materials go to the works, and the rest is lost.
+   * Takes off what doesn't fit of some resources that were just produced, and nothing else. Mana is
+   * lost, and the rest goes to the works.
    */
   private putAway(produced: Amounts): void {
     if (Object.keys(produced).length === 0) return;
@@ -5481,38 +5731,171 @@ export class GameService {
     this.bringToWorks(spare);
   }
 
-  /** Brings raw materials to the works that use them. */
+  /** Brings materials and goods to the works that use them. */
   private bringToWorks(materials: Amounts): void {
     const worth: Partial<Record<FamilyId, number>> = {};
     for (const { id, amount } of listAmounts(materials)) {
       const use = WORK_FOR[id];
       if (use) worth[use.work] = (worth[use.work] ?? 0) + amount * use.worth;
     }
-    for (const { id, name } of WORKS) {
-      if (!worth[id] || this.works.bring(id, worth[id]) === 0) continue;
-      this.addLog(`The valley finished more work: ${name} ${this.works.levels()[id]}.`);
+    for (const { id, name, marks } of WORKS) {
+      const levels = worth[id] ? this.works.bring(id, worth[id]) : 0;
+      if (levels === 0) continue;
+      const level = this.works.levels()[id];
+      this.addLog(`The valley finished more work: ${name} ${level}.`);
+      const mark = Math.floor(level / LEVELS_PER_MARK);
+      const count = mark - Math.floor((level - levels) / LEVELS_PER_MARK);
+      if (count <= 0) continue;
+      const mana = Math.ceil(count * MARK_MANA_SECONDS * this.manaIncome());
+      const thanks = mana > 0 ? ` The valley thanks you with ${formatAmount(mana)} mana.` : '';
+      const text = `${marks[(mark - 1) % marks.length]}${thanks}`;
+      this.receive({ mana });
+      this.addLog(text);
+      this.celebrate(`work.${id}`, `${name} ${level}`, text);
     }
   }
 
-  /** What the player would bring to a work by hand: half of each raw material for it, rounded down. */
+  /** How many carts the valley has for the player. */
+  readonly cartPlaces = computed(() =>
+    this.works.hasGiven()
+      ? 1 + CART_SEALS.filter((seals) => this.prestige.seals() >= seals).length
+      : 0,
+  );
+
+  /** Brings the carts home, and sends those that are there off with something that's full. */
+  private moveCarts(seconds: number): void {
+    this.unpackCarts(this.works.passCarts(seconds));
+    for (let free = this.cartPlaces() - this.works.carts().length; free > 0; free--) {
+      const id = this.cartLoad();
+      if (!id) return;
+      const load = { [id]: Math.floor(this.caps()[id] * CART_SHARE) };
+      if (!this.pay(load)) return;
+      this.works.sendCart();
+      this.cartLoads++;
+      this.bringToWorks(load);
+    }
+  }
+
+  /** Lets out what has come along with the carts, for whoever has the perk for that. */
+  private unpackCarts(home: number): void {
+    if (!this.perks.has('cartWisp')) return;
+    for (; home > 0 && this.wisps.hasRoom(); home--) {
+      this.wisps.call();
+      this.addLog('A wandering wisp has come along with a cart from the valley.');
+    }
+  }
+
+  /**
+   * What a cart should take now: something full that the player, a side task, a tool or the queue
+   * makes. For anything else it stays at home, or it would be away when it's needed. Most of the
+   * store stays full, so there's always enough left for a quest or a circle.
+   */
+  private cartLoad(): ResourceId | null {
+    const closed = this.works.closed();
+    const making = [
+      this.activeTask(),
+      ...this.sideTasks(),
+      ...this.animation.awake().map(({ task }) => task),
+      ...this.queue().map(({ taskId }) => TASK_BY_ID.get(taskId)),
+    ];
+    for (const task of making) {
+      const use = task && WORK_FOR[task.produces];
+      if (!use || closed.includes(use.work)) continue;
+      if (this.isFull(task.produces)) return task.produces;
+    }
+    return null;
+  }
+
+  /** The work that takes something, or null if the valley has no use for it. */
+  valleyWorkFor(id: ResourceId): Work | null {
+    return WORKS.find((work) => work.id === WORK_FOR[id]?.work) ?? null;
+  }
+
+  /** Gives the valley half of something, to make room for more. */
+  sendToValley(id: ResourceId): void {
+    const work = this.valleyWorkFor(id);
+    const gift = { [id]: Math.floor(this.amounts()[id] / 2) };
+    if (!work || gift[id] < 1 || !this.pay(gift)) return;
+    this.addLog(`Sent to the valley: ${describeAmounts(gift)}, for the ${work.name}.`);
+    this.giveToValley(gift);
+  }
+
+  /** Whether the player can swap some of something now, with the perk A fair swap. */
+  canSwap(id: ResourceId): boolean {
+    return (
+      this.perks.has('fairSwap') &&
+      this.storage.isSwapReady() &&
+      this.amounts()[id] >= this.caps()[id] * SWAP_FULL &&
+      this.swapsOf(id).some((each) => this.swapOffer(id, each).get > 0)
+    );
+  }
+
+  /** What the player could get for something: only what they can already gather or make. */
+  swapsOf(id: ResourceId): ResourceId[] {
+    return swapsFor(id).filter((each) => {
+      const task = this.tasks.find(({ produces }) => produces === each);
+      return !!task && this.isUnlocked(task);
+    });
+  }
+
+  /** What goes and what comes. It's less when there isn't room for more. */
+  swapOffer(from: ResourceId, to: ResourceId): { give: number; get: number } {
+    const room = Math.max(0, Math.floor(this.caps()[to] - this.amounts()[to]));
+    const get = Math.min(room, Math.floor((this.amounts()[from] * SWAP_SHARE) / SWAP_PRICE));
+    return { give: get * SWAP_PRICE, get };
+  }
+
+  swap(from: ResourceId, to: ResourceId): void {
+    const { give, get } = this.swapOffer(from, to);
+    if (!this.canSwap(from) || !this.swapsOf(from).includes(to) || get < 1) return;
+    if (!this.pay({ [from]: give })) return;
+    // Not receive(), or the story would count it as something that the player has made.
+    this.add({ [to]: get });
+    this.storage.swapSeconds.set(SWAP_SECONDS);
+    this.addLog(
+      `Swapped ${describeAmounts({ [from]: give })} for ${describeAmounts({ [to]: get })}.`,
+    );
+    this.save();
+  }
+
+  /** Brings something that the player gives themself. The first time, a cart comes along after it. */
+  private giveToValley(gift: Amounts): void {
+    const isFirst = !this.works.hasGiven();
+    this.works.hasGiven.set(true);
+    this.bringToWorks(gift);
+    if (!isFirst) return;
+    const text =
+      'When you have no room left for what you’re making, it takes some to the valley, also while you’re away. You can stop it on the Buildings tab.';
+    this.addLog(`A neighbour lends you a cart. ${text}`);
+    this.celebrate('cart', 'A neighbour lends you a cart', text, true);
+  }
+
+  /**
+   * What the player would bring to a work by hand: half of each raw material for it, and of everything
+   * else for it that is full, rounded down.
+   */
   halfFor(work: Work): Amounts {
     return Object.fromEntries(
       listAmounts(this.amounts())
-        .filter(({ id }) => WORK_FOR[id]?.work === work.id)
+        .filter(({ id }) => {
+          const use = WORK_FOR[id];
+          return use?.work === work.id && (use.isRaw || this.isFull(id));
+        })
         .map(({ id, amount }) => [id, Math.floor(amount / 2)] as const)
         .filter(([, amount]) => amount > 0),
     );
   }
 
-  /** Brings half of the raw materials that the player has for a work. */
+  /** Brings that half to the work. */
   bringHalf(work: Work): void {
     const materials = this.halfFor(work);
     if (Object.keys(materials).length === 0 || !this.pay(materials)) return;
-    this.bringToWorks(materials);
+    this.giveToValley(materials);
   }
 
-  /** Whether the player has enough buildings to hear about the work that goes with them. */
+  /** Whether the player has given anything yet, or has enough buildings to hear about the work. */
   knowsWork(work: Work): boolean {
+    if (this.works.hasGiven()) return true;
     if (this.works.levels()[work.id] > 0 || this.works.done()[work.id] > 0) return true;
     const { tiers } = this.buildingLines.find(({ id }) => id === work.line)!;
     return tiers.reduce((sum, { id }) => sum + this.owned()[id], 0) >= BUILDINGS_FOR_WORK;
@@ -5704,7 +6087,7 @@ export function describeAmounts(amounts: Amounts): string {
 function parseBackup(text: string): Partial<SaveData> | null {
   try {
     const data = JSON.parse(text);
-    const known = [1, 2, 3, 4, 5].includes(data?.version);
+    const known = [1, 2, 3, 4, 5, 6].includes(data?.version);
     return known && typeof data.amounts === 'object' && data.amounts !== null ? data : null;
   } catch {
     return null;

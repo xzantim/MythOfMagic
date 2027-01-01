@@ -88,7 +88,11 @@ export class ListeningSite {
     if (stage === null) return;
     const work = this.house.work();
     const old = work && this.fits(work) ? work : null;
-    if (old && !this.house.isStale()) return;
+    if (old && !this.house.isStale()) {
+      const goals = this.quests.fitWork(old.needs, old.goals);
+      if (goals) this.house.work.set({ ...old, goals });
+      return;
+    }
     this.house.work.set(this.workOn(stage, old));
     this.house.isStale.set(false);
   }

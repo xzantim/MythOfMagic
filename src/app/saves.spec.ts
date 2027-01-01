@@ -8,7 +8,7 @@ import { xpForLevel } from './game.data';
 import { GameService } from './game.service';
 import { InstallService } from './install.service';
 import { Notices } from './notices';
-import { COPIES_KEY, MOST_COPIES, SAVE_KEY, SaveService } from './save.service';
+import { COPIES_KEY, MOST_COPIES, OLD_SAVE_KEY, SAVE_KEY, SaveService } from './save.service';
 import { Settings } from './settings';
 import { PrestigeService } from './prestige.service';
 import { TELLINGS } from './tellings.data';
@@ -142,6 +142,23 @@ describe('Protecting the save', () => {
     fixture.detectChanges();
     tap('I know');
     expect(page.textContent!.trim()).toBe('');
+  });
+
+  describe('a save from an older version', () => {
+    it('should go on from it, and leave it alone for a tab that still has that version', () => {
+      const old = JSON.stringify({ version: 5, savedAt: Date.now(), amounts: { mana: 7 } });
+      localStorage.clear();
+      localStorage.setItem(OLD_SAVE_KEY, old);
+      const saves = new SaveService();
+      expect(saves.load()).toMatchObject({ amounts: { mana: 7 } });
+      expect(saves.isChangedElsewhere()).toBe(false);
+      saves.save({ version: 6, amounts: { mana: 8 } });
+      expect(localStorage.getItem(OLD_SAVE_KEY)).toBe(old);
+      // The older tab saves once more, and that doesn't count here.
+      localStorage.setItem(OLD_SAVE_KEY, JSON.stringify({ version: 5, amounts: { mana: 9 } }));
+      expect(saves.isChangedElsewhere()).toBe(false);
+      expect(new SaveService().load()).toMatchObject({ amounts: { mana: 8 } });
+    });
   });
 
   describe('earlier copies', () => {

@@ -40,6 +40,7 @@ import {
   turnsOf,
   wholeFinds,
 } from './dig';
+import { DigSite } from './dig-site';
 import { FIND_PAINTS } from './find-paints.data';
 import { FindPicture } from './find-picture';
 import { ITEMS, ITEM_LINES, TIERS } from './game.data';
@@ -329,6 +330,34 @@ describe('Archaeology', () => {
     game.findRuin();
     expect(archaeology.ruins().map(({ id }) => id)).toEqual(['house', 'mill']);
     expect(archaeology.leads()).toBe(0);
+  });
+
+  it('should only find the last ruin once the story has got down to it', () => {
+    const story = TestBed.inject(StoryService);
+    const last = RUINS.at(-1)!;
+    expect(CHAPTERS[last.chapter! - 1].title).toBe('The bottom of the trench');
+    const before = { xp: xpForArchaeology(last.level), leads: last.leads, ruins: RUINS.length - 1 };
+    archaeology.load(before);
+    story.load(last.chapter! - 1);
+    expect(archaeology.waitsForChapter()).toBe(last.chapter);
+    game.findRuin();
+    expect(archaeology.hidden()).toBe(last);
+    expect(archaeology.leads()).toBe(last.leads); // it doesn't cost anything to try
+    const fixture = TestBed.createComponent(DigSite);
+    fixture.detectChanges();
+    const page: HTMLElement = fixture.nativeElement;
+    expect(page.textContent).toContain('Needs chapter 30');
+    expect(page.textContent).not.toContain(last.name);
+
+    story.load(last.chapter);
+    expect(archaeology.waitsForChapter()).toBeNull();
+    game.findRuin();
+    expect(archaeology.hidden()).toBeNull();
+
+    // Somebody who found it before it had to wait still has it.
+    story.load(0);
+    archaeology.load({ ...before, ruins: RUINS.length });
+    expect(archaeology.ruins()).toContain(last);
   });
 
   it('should open ancient equipment with a blueprint, with two traits', () => {

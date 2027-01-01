@@ -10,12 +10,13 @@ import { GuildPlanner } from './guild-planner.service';
 import { ALL_GUILDS_STORY, GUILD_ANSWERS, GUILD_STORIES } from './guild-stories.data';
 import { GuildStories } from './guild-stories';
 import { GuildService } from './guild.service';
-import { GUILDS, GuildId, PARTS } from './guilds.data';
+import { ALL_GUILDS_CHAPTER, GUILDS, GuildId, PARTS } from './guilds.data';
 import { RUIN_TEXTS, RUNE_TEXTS, STRAY_TEXTS, TOOL_TEXTS } from './lore.data';
 import { ENDINGS, withWords } from './lore-words.data';
 import { LoreService } from './lore.service';
 import { CHAPTERS } from './story.data';
 import { MAKERS } from './makers.data';
+import { StoryService } from './story.service';
 import { MORNING } from './test-time';
 import { TotalsService } from './totals.service';
 import { useOf } from './uses.data';
@@ -123,6 +124,15 @@ describe('The stories of the guilds', () => {
     finish(PARTS, ids.slice(1));
     expect(lore.guildStories()).not.toContain('guild.all');
     finish(PARTS, ids);
+    // It says who is getting tired, so it can't come before the chapter about them.
+    const story = TestBed.inject(StoryService);
+    expect(CHAPTERS[ALL_GUILDS_CHAPTER - 1].title).toBe('Whose dream it is');
+    story.load(ALL_GUILDS_CHAPTER - 1);
+    expect(lore.guildStories()).not.toContain('guild.all');
+    lore.markRead({ id: 'guild.all' });
+    expect(lore.guildStories()).toContain('guild.all'); // somebody who has read it keeps it
+    lore.load(saved);
+    story.load(ALL_GUILDS_CHAPTER);
     expect(lore.guildStories()).toContain('guild.all');
     expect(lore.count()).toBe(ids.length * PARTS + 1);
   });
@@ -135,6 +145,7 @@ describe('The stories of the guilds', () => {
     expect(page.textContent).toContain('The first map of the boundary');
     expect(page.textContent).not.toContain('The rule for coming home');
     expect(page.textContent).not.toContain(ALL_GUILDS_STORY.title);
+    TestBed.inject(StoryService).load(ALL_GUILDS_CHAPTER);
     finish(
       PARTS,
       GUILDS.map(({ id }) => id),

@@ -379,12 +379,14 @@ export class SpellCaster {
     switch (spell.id) {
       case 'quickHands':
         if (!active) return blocked('You need an active task');
+        if (game.isWaiting()) return blocked('Your task has no room for what it makes');
         return {
           text: `Does ${minutes(weakened)} of your active task at once`,
           work: () => game.hurry(weakened),
         };
       case 'allHands':
         if (!active) return blocked('You need an active task');
+        if (game.isWaiting()) return blocked('Your task has no room for what it makes');
         return {
           text: `Does ${minutes(weakened)} of your active task and your side tasks at once`,
           work: () => game.hurry(weakened, true),
@@ -507,9 +509,10 @@ export class SpellCaster {
         const task = this.best(skill.id, tier);
         const loops = (seconds / game.loopSeconds(task)) * game.successChance(task);
         const xp = Math.ceil(loops * game.taskXp(task));
+        const lesson = game.lessonFor(skill.id, xp, seconds);
         return {
-          text: `+${formatAmount(xp)} ${skill.name} XP`,
-          work: () => game.addXp(skill.id, xp),
+          text: game.lessonText(lesson),
+          work: () => game.teach(lesson),
         };
       }
       case 'lockedDoor':

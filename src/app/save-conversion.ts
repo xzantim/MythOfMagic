@@ -108,7 +108,10 @@ const VERSION_5_TIERS: TierMap = { 9: 10, 10: 11, 11: 12, 12: 13, 13: 15, 14: 18
 
 /** How much XP a level takes to finish. */
 type Curve = (level: number) => number;
-/** Up to level 99 every version is the same. After that, version 4 and 5 made the levels longer. */
+/**
+ * Up to level 99, versions 3 to 5 are the same. After that, version 4 and 5 made the levels longer.
+ * Version 6 made them shorter again, from level 20 on.
+ */
 const firstLevels: Curve = (level) => 80 * 1.1 ** (Math.min(level, 99) - 1);
 const version3Xp: Curve = (level) =>
   Math.round(firstLevels(level) * 1.08 ** Math.max(0, level - 99));
@@ -118,6 +121,12 @@ const version4Xp: Curve = (level) =>
       1.15 ** Math.max(0, Math.min(level, 131) - 99) *
       1.08 ** Math.max(0, level - 131),
   );
+const version5Xp: Curve = (level) =>
+  Math.round(
+    firstLevels(level) *
+      1.165 ** Math.max(0, Math.min(level, 131) - 99) *
+      1.115 ** Math.max(0, level - 131),
+  );
 /** No level could be higher than this. */
 const TOP_LEVEL = 200;
 
@@ -126,14 +135,15 @@ type Values = Record<string, unknown>;
 /** Brings a save from any version up to the newest layout, one version at a time. */
 export function convertSave(saved: Values): Values {
   let save = saved;
-  if (![2, 3, 4, 5].includes(save['version'] as number)) save = convertVersion1(save);
+  if (![2, 3, 4, 5, 6].includes(save['version'] as number)) save = convertVersion1(save);
   if (save['version'] === 2) save = convertVersion2(save);
   if (save['version'] === 3) save = moveTiers(save, 4, VERSION_4_TIERS, version3Xp, version4Xp);
-  if (save['version'] === 4) save = moveTiers(save, 5, VERSION_5_TIERS, version4Xp, xpToNext);
+  if (save['version'] === 4) save = moveTiers(save, 5, VERSION_5_TIERS, version4Xp, version5Xp);
+  if (save['version'] === 5) save = moveTiers(save, 6, {}, version5Xp, xpToNext);
   return save;
 }
 
-/** Turns a save into the next version, which has more tiers and longer levels. */
+/** Turns a save into the next version, which can have more tiers and levels of another length. */
 function moveTiers(old: Values, version: number, tiers: TierMap, from: Curve, to: Curve): Values {
   const converted = renumber(old, tiers) as Values;
   const words = Object.entries(asValues(converted['words'])).map(([item, word]) => {
@@ -177,7 +187,6 @@ function sameLevelXp(xp: number, from: Curve, to: Curve): number {
     total += to(level);
     level++;
   }
-  if (level < 99) return xp; // nothing has changed down here
   return total + Math.min(1, left / from(level)) * to(level);
 }
 

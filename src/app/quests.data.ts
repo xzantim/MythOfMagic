@@ -91,6 +91,11 @@ export const FIRST_QUESTS = ['signpost1', 'harvest1', 'loom1', 'moon1', 'cistern
 export const OFFERS = 4;
 /** Nobody asks for more than this share of what a store can hold, so that it always fits. */
 export const MOST_OF_STORE = 0.4;
+/**
+ * The same for work, where the player keeps what they make. Once the store is full, their work doesn't
+ * count, so it always fits in an empty one, also when the number is rounded up.
+ */
+export const MOST_WORK_IN_STORE = 0.9;
 
 // Short names for the needs, so that the list of quests reads like a list.
 export const give = (family: FamilyId, form: GoodsForm, minutes: number): Need => ({

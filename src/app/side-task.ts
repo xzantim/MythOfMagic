@@ -44,7 +44,10 @@ import { PictureComponent } from './picture';
     @for (task of game.sideTasks(); track task.id) {
       <section aria-label="Side task">
         <app-picture [of]="task.produces" />
-        <span>{{ game.canStart(task) ? 'Also' : 'Waiting' }}: {{ task.name }}</span>
+        <span
+          >{{ game.canWork(task) ? 'Also' : game.canStart(task) ? '⏸ No room, no XP' : 'Waiting' }}:
+          {{ task.name }}</span
+        >
         <progress
           aria-label="Side task progress"
           [value]="game.sideElapsed()[task.id] ?? 0"

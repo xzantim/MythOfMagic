@@ -18,6 +18,24 @@ export interface Release {
 export const RELEASES: Release[] = [
   {
     version: VERSION,
+    date: '2027-01-01',
+    about: 'This version changes the pace of the whole game.',
+    changes: [
+      'When a store is full, tasks that make something for it now wait. They use nothing and teach you nothing until there’s room. The bar at the bottom tells you, and so do the task cards.',
+      'Quests, guilds and festivals never ask you to make more of something than fits in its store.',
+      'You can send half of what’s full to the valley with one tap, wherever you see that. The apothecary, the log road and the mana channels now take everything from your stores, not only raw materials.',
+      'After your first gift a neighbour lends you a cart. It makes room by itself when your task has none left, also while you’re away. Two more come with later seals.',
+      'Every fifth level of a work finishes something in the village, and the valley thanks you with mana.',
+      'The book is a lot shorter, most of all in the later tellings. Levels need less XP, and circles, gifts and chapters ask for less. Your skills keep their levels.',
+      'Circles come about halfway through a telling now, and not at its very end. Each chapter also belongs to a telling, so they come one by one. The last ruin waits for its chapter too. You keep all the chapters and ruins that you have.',
+      'Early in your third telling you can choose one of three new perks for free: Second thoughts, A fair swap or Something in the cart. Your fifth telling has three more: A bookmark, A teaching hand and A standing invitation. The others then join the list.',
+      'Much later in the game, it speeds up more evenly. What you’ve done before helps you with the big ritual, and levels take more XP for a while.',
+      'While the game is closed, tasks, Magic and buildings work at 50% speed instead of 70%.',
+      'Quests, events, festivals and daily rewards teach a skill at most 5 levels at once, and a boat from the void at most 10 unless it’s gold. If that leaves out most of the XP, you get mana for the rest.',
+    ],
+  },
+  {
+    version: '0.100.0',
     date: '2026-12-31',
     about: 'This version gives you a research journal, and more to research.',
     changes: [

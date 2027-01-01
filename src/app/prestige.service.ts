@@ -123,6 +123,8 @@ export interface PrestigeData {
   path: PathId | null;
   /** Which of the path's two turns the player took: 0, 1, or null while they haven't. */
   turn: number | null;
+  /** Whether the player has changed to the other way in this run, with the perk for that. */
+  turnChanged: boolean;
   pathsDone: PathId[];
   maker: MakerId | null;
   makersDone: MakerId[];
@@ -392,6 +394,15 @@ export class PrestigeService {
   readonly currentPath = computed(() => PATHS.find(({ id }) => id === this.path()) ?? null);
   /** Which of the path's two turns the player took, or null while they haven't. */
   readonly turn = signal<number | null>(null);
+  readonly turnChanged = signal(false);
+  /** Whether the player can still change to the other way. With the god of Doors they have both. */
+  readonly canChangeTurn = computed(
+    () =>
+      this.perks.has('secondThoughts') &&
+      this.turn() !== null &&
+      !this.turnChanged() &&
+      !this.divinity.has('doors'),
+  );
   /** The turns that work now: the one that the player took, or both with the god of Doors. */
   readonly currentTurns = computed(() => {
     const turn = this.turn();
@@ -606,7 +617,7 @@ export class PrestigeService {
   shareWords(xp: number): { folios: number; footnotes: number } {
     const factor = this.divinity.has('names') ? MARKED_PAGES : 1;
     const corner = this.keepsake.has('corner') ? CORNER_FOLIOS : 0;
-    const words = factor * wordsFor(xp) + corner;
+    const words = factor * wordsFor(xp, SKILLS.length * xpForLevel(this.levelCap())) + corner;
     // Once the player has enough folios for the whole Index, the rest are worth more as footnotes.
     const folios = Math.min(
       words,
@@ -698,6 +709,7 @@ export class PrestigeService {
     if (path && !this.pathsDone().includes(path)) this.pathsDone.update((done) => [...done, path]);
     this.path.set(null);
     this.turn.set(null);
+    this.turnChanged.set(false);
     const challenge = this.challenge();
     if (challenge && lowestLevel >= CHALLENGE_LEVEL) {
       this.challenges.finish(challenge, this.challengeRank());
@@ -1009,6 +1021,7 @@ export class PrestigeService {
       boosts: this.boosts(),
       path: this.path(),
       turn: this.turn(),
+      turnChanged: this.turnChanged(),
       pathsDone: this.pathsDone(),
       maker: this.maker(),
       makersDone: this.makersDone(),
@@ -1050,6 +1063,7 @@ export class PrestigeService {
     this.path.set(PATHS.find(({ id }) => id === saved?.path)?.id ?? null);
     const turn = saved?.turn;
     this.turn.set(this.path() && (turn === 0 || turn === 1) ? turn : null);
+    this.turnChanged.set(this.turn() !== null && saved?.turnChanged === true);
     this.pathsDone.set(readIds(PATHS, saved?.pathsDone));
     this.maker.set(MAKERS.find(({ id }) => id === saved?.maker)?.id ?? null);
     this.familiars.resting.set(this.maker() === 'beekeeper');

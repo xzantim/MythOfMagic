@@ -80,6 +80,7 @@ export class TesterNoteService {
   private chapter(): string {
     const next = this.story.next();
     if (!next) return 'All of them are written';
+    if (next.waitsFor) return `${next.number}, waits for seal ${next.waitsFor}`;
     return `${next.number}, ${Math.floor((100 * next.have) / next.goal.amount)}% done`;
   }
 

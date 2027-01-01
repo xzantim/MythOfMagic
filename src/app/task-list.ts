@@ -4,6 +4,7 @@ import { AmountPipe, formatRate } from './amount.pipe';
 import { AnimationService } from './animation.service';
 import { Cost } from './cost';
 import { Examined } from './examine.service';
+import { FullNote } from './full-note';
 import {
   FAMILIES,
   LEVELS_PER_RUNE,
@@ -34,6 +35,7 @@ export type TaskArea = 'gather' | 'process' | 'refine' | 'brew' | 'carve';
     AmountPipe,
     Cost,
     DecimalPipe,
+    FullNote,
     InfoButton,
     JumpDown,
     PercentPipe,
@@ -62,6 +64,15 @@ export type TaskArea = 'gather' | 'process' | 'refine' | 'brew' | 'carve';
         grid-column: 2;
         max-width: none;
       }
+    }
+
+    /* The skill of a task that waits learns nothing. */
+    .skill.waiting progress {
+      filter: grayscale(1);
+      opacity: 0.6;
+    }
+    app-full-note {
+      margin-bottom: 0.75rem;
     }
 
     /* A card with the button for the queue right below it, so that they look like one thing. */
@@ -143,6 +154,11 @@ export class TaskList {
       carve: 'runecrafting',
     };
     return this.game.skills.find(({ id }) => id === skills[this.area()])!;
+  });
+  /** What there's no room for, if that keeps this skill waiting. */
+  protected readonly full = computed(() => {
+    const task = this.game.activeTask();
+    return this.game.isWaiting() && task?.skill === this.skill().id ? task.produces : null;
   });
   protected readonly progress = computed(() => this.game.levels()[this.skill().id]);
 

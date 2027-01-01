@@ -41,7 +41,7 @@ export const SEATS: Seat[] = [
     name: 'Hearth',
     text: 'Looks after the fire and the shelves while nobody is at home.',
     gives:
-      'Work goes on at full speed while the game is closed, instead of at 70%, and every store holds three times as much',
+      'Work goes on at full speed while the game is closed, instead of at half speed, and every store holds three times as much',
   },
   {
     id: 'weather',

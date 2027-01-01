@@ -15,6 +15,7 @@ import {
 } from './game.data';
 import { GameService } from './game.service';
 import { UNLOCKS } from './index.data';
+import { ChallengeService } from './challenge.service';
 import { PerkService } from './perk.service';
 import { PrestigeService } from './prestige.service';
 import { SAVE_KEY } from './save.service';
@@ -69,7 +70,7 @@ describe('Storage', () => {
     for (const { id } of RESOURCES) expect(game.caps()[id]).toBeGreaterThanOrEqual(100);
   });
 
-  it('should stop at the cap, but still count what was made and teach the skill', () => {
+  it('should let a task wait at the cap, without XP, until there is room', () => {
     game.owned.update((owned) => ({ ...owned, wisp: 10 }));
     give({ mana: 990, plant1: 399 });
     game.toggleTask(task('gather.plant1'));
@@ -78,9 +79,91 @@ describe('Storage', () => {
     expect(game.amounts().plant1).toBe(400);
     expect(game.isFull('plant1')).toBe(true);
     expect(totals().mana).toBeGreaterThan(290);
-    expect(totals().gathered).toBe(6);
-    expect(game.xp().foraging).toBeGreaterThanOrEqual(60);
+    expect(totals().gathered).toBe(1);
+    const xp = game.xp().foraging;
+    expect(xp).toBeCloseTo(10);
     expect(game.activeTaskId()).toBe('gather.plant1');
+    expect(game.isWaiting()).toBe(true);
+    expect(game.rate('plant1')).toBe(0);
+
+    game.sendToValley('plant1');
+    expect(game.amounts().plant1).toBe(200);
+    expect(game.isWaiting()).toBe(false);
+    vi.advanceTimersByTime(20_000);
+    expect(game.xp().foraging).toBeGreaterThan(xp);
+  });
+
+  it('should use nothing while a task waits, also on the side', () => {
+    give({ log1: 50, woodEssence1: game.caps().woodEssence1, plantEssence1: 1e6, plant1: 50 });
+    TestBed.inject(PrestigeService).seals.set(1);
+    game.toggleTask(task('refine.log1'));
+    game.toggleSideTask(task('refine.plant1'));
+    vi.advanceTimersByTime(60_000);
+    expect(game.amounts()).toMatchObject({ log1: 50, plant1: 50 });
+    expect(game.xp().refining).toBe(0);
+  });
+
+  it('should let the queue go on while a task has no room, and come back to it', () => {
+    give({ plant1: 400 });
+    game.toggleTask(task('gather.plant1'));
+    game.addToQueue(task('refine.plant1'), 3);
+    vi.advanceTimersByTime(1_000);
+    expect(game.activeTaskId()).toBe('refine.plant1');
+    vi.advanceTimersByTime(40_000);
+    expect(game.activeTaskId()).toBe('gather.plant1');
+    expect(totals().gathered).toBeGreaterThan(0);
+  });
+
+  it('should not swap two tasks for ever when other clothes between them make more room', () => {
+    TestBed.inject(ChallengeService).load({ challengesDone: ['bareHands'] });
+    const shoes = ITEMS.filter(
+      ({ tier, line }) => tier === 1 && ['sandals', 'boots'].includes(line),
+    );
+    expect(shoes.map((item) => item.slot)).toEqual(['feet', 'feet']);
+    give(Object.fromEntries(RESOURCES.map(({ id }) => [id, 1e6])) as Amounts);
+    reach(20);
+    game.crafted.set(shoes.map(({ id }) => id));
+    // They only wear these while they do nothing.
+    const sandals = shoes.find(({ line }) => line === 'sandals')!;
+    game.enchanted.set({ [sandals.id]: { id: 'holding', level: 3 } });
+    give({ plant1: 0, log1: 0 });
+    game.toggleTask(task('gather.plant1'));
+    const working = game.caps().plant1;
+    game.toggleTask(task('gather.plant1'));
+    expect(working).toBeLessThan(game.caps().plant1);
+
+    game.addToQueue(task('gather.plant1'), 50);
+    game.addToQueue(task('gather.log1'), null);
+    give({ plant1: working });
+    vi.advanceTimersByTime(60_000);
+    expect(game.activeTaskId()).toBe('gather.log1');
+    expect(game.amounts().log1).toBeGreaterThan(0);
+  });
+
+  it('should show what has no room when nothing in the queue can go on', () => {
+    give({ plant1: 400, log1: 400 });
+    game.repeatQueue.set(true);
+    game.addToQueue(task('gather.plant1'), 5);
+    game.addToQueue(task('gather.log1'), 5);
+    vi.advanceTimersByTime(5_000);
+    expect(game.isWaiting()).toBe(true);
+    expect(game.queue().length).toBe(1);
+    give({ log1: 0 });
+    vi.advanceTimersByTime(15_000);
+    expect(game.activeTaskId()).toBe('gather.log1');
+    expect(game.queue().map(({ taskId }) => taskId)).toEqual(['gather.plant1']);
+  });
+
+  it('should say how long a task waited while the player was away', () => {
+    give({ plant1: 390 });
+    game.toggleTask(task('gather.plant1'));
+    reopenAfter(7_200);
+    const { waited, task: work } = game.awayReport()!;
+    expect(waited!.id).toBe('plant1');
+    expect(waited!.seconds).toBeGreaterThan(6_600);
+    expect(waited!.seconds).toBeLessThanOrEqual(7_200);
+    expect(work!.stillWorking).toBe(true);
+    expect(game.amounts().plant1).toBe(game.caps().plant1);
   });
 
   it(
@@ -155,19 +238,20 @@ describe('Storage', () => {
     game.toggleTask(task('refine.plant1'));
     const xp = game.xp().refining;
     reopenAfter(3_600);
-    expect(game.xp().refining - xp).toBeGreaterThan(500 * 6); // far more loops than 400 herbs allow
+    expect(game.xp().refining - xp).toBeGreaterThan(300 * 6); // far more loops than 400 herbs allow
     expect(game.amounts().plant1).toBeLessThanOrEqual(game.caps().plant1);
     expect(game.amounts().plantEssence1).toBeLessThanOrEqual(game.caps().plantEssence1);
   });
 
-  it('should not let a queued task use more than the task before it could store', () => {
+  it('should take turns in the queue when the first task runs out of room', () => {
     game.toggleTask(task('gather.plant1'));
     game.toggleTask(task('gather.plant1'));
     game.addToQueue(task('gather.plant1'), 1_000);
     game.addToQueue(task('refine.plant1'), null);
     reopenAfter(40_000);
-    // 400 herbs, and the failed loops use them as well.
-    expect(game.xp().refining).toBeLessThan(200 * 12 * 1.5);
+    // All 1,000 herbs, and never more than that.
+    expect(totals().gathered).toBeGreaterThanOrEqual(1_000);
+    expect(game.amounts().plant1).toBe(0);
     expect(game.activeTask()).toBeNull();
   });
 

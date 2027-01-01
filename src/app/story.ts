@@ -25,6 +25,7 @@ import { ListeningService } from './listening.service';
 import { LoreService } from './lore.service';
 import { LostTexts } from './lost-texts';
 import { PageText } from './page-text';
+import { PerkService } from './perk.service';
 import { PrestigeService } from './prestige.service';
 import { Rewrite } from './rewrite';
 import { SecretList } from './secret-list';
@@ -344,6 +345,7 @@ export class Story {
   private readonly secrets = inject(SecretService);
   private readonly waking = inject(WakingService);
   private readonly divinity = inject(DivinityService);
+  private readonly perks = inject(PerkService);
   /** Whether the player's path has come to its turn. */
   private readonly canTurn = computed(() => this.prestige.canTurn(this.game.lowestLevel()));
   /** Whether there's something new to read in the lodge, or a gift to choose. */
@@ -377,7 +379,7 @@ export class Story {
       : []),
     { id: 'deeds', name: this.prestige.hasNewDeeds() ? 'Deeds •' : 'Deeds' },
     { id: 'titles', name: this.titles.hasNew() ? 'Titles •' : 'Titles' },
-    { id: 'rewrite', name: this.canTurn() ? 'Rewrite •' : 'Rewrite' },
+    { id: 'rewrite', name: this.canTurn() || this.perks.choice() ? 'Rewrite •' : 'Rewrite' },
     // There is nothing to do here before the first folios, so a new player has less to take in.
     ...(this.prestige.rewrites() > 0 || this.prestige.foliosEarned() > 0
       ? [{ id: 'index' as const, name: 'Index' }]

@@ -100,6 +100,9 @@ export class GuildPlanner {
 
   update(): void {
     this.openPart();
+    const active = this.guilds.active();
+    const goals = active && this.planner.fitWork(this.guilds.needs(), active.goals);
+    if (goals) this.guilds.active.set({ ...active, goals });
     const now = { open: this.isOpen(), ready: this.isReady() };
     if (this.known) {
       if (now.open && !this.known.open) {

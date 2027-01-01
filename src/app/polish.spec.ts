@@ -8,6 +8,7 @@ import { FeedbackService } from './feedback.service';
 import { RESOURCES, SKILLS, xpForLevel } from './game.data';
 import { GameService } from './game.service';
 import { PrestigeService } from './prestige.service';
+import { StorageService } from './storage.service';
 import { MORNING } from './test-time';
 import { formatTime } from './time.pipe';
 import { TotalsService } from './totals.service';
@@ -189,6 +190,7 @@ describe('Small things that make the game nicer', () => {
       TestBed.inject(FamiliarService).learn('hedgehog', 1e7);
       if (isTravelling) game.sendOnTrip(FAMILIARS[0], PLACES[0], 2);
       game.toggleTask(task('gather.plant1'));
+      TestBed.inject(StorageService).raise('plants', 30);
       vi.setSystemTime(Date.now() + hours * 3_600_000);
       vi.advanceTimersByTime(100);
       return TestBed.inject(TotalsService).totals().gathered;

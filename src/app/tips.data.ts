@@ -194,13 +194,27 @@ const BASICS: Guide = {
           when: ({ game, view }) => view.queueOpen() && game.queue().length > 0,
         },
         {
+          id: 'basics.room',
+          title: 'No more room',
+          text: () => [
+            'Your task waits, because you can’t store what it makes. You get no XP until there’s room.',
+            'Tap here to send half of it to the valley. The people there can use it, and they thank you with a bonus that grows with every gift.',
+          ],
+          target: () => 'valley',
+          when: ({ game }) => {
+            const task = game.activeTask();
+            return game.isWaiting() && !!task && !!game.valleyWorkFor(task.produces);
+          },
+          isDone: ({ game }) => !game.isWaiting(),
+        },
+        {
           id: 'basics.stores',
           title: 'Nearly full',
           text: (now) => {
             const { store, id } = fullStore(now)!;
             return [
-              `You can hardly store any more ${RESOURCE_NAMES[id].toLowerCase()}. Once a store is full, anything more that you make or find yourself is lost.`,
-              `Use some up, or make your ${store.name} bigger under Stores on the Buildings tab.`,
+              `You can hardly store any more ${RESOURCE_NAMES[id].toLowerCase()}. Once the store is full, the task that makes them waits, and you get no XP from it.`,
+              `Use some up, send some to the valley, or make your ${store.name} bigger under Stores on the Buildings tab.`,
             ];
           },
           target: () => 'inventory',
@@ -623,6 +637,9 @@ const ARCHAEOLOGY: Guide = {
             archaeology.leadsToHidden() === 0
               ? `To look for the next one, you only need Archaeology level ${archaeology.hidden()!.level}. Your scraps of map have saved you all the leads.`
               : `To look for the next one, you need Archaeology level ${archaeology.hidden()!.level} and ${archaeology.leadsToHidden() === 1 ? '1 lead' : `${archaeology.leadsToHidden()} leads`}. So keep a few leads once you get close to that level.`,
+            ...(archaeology.waitsForChapter()
+              ? [`This one also waits for chapter ${archaeology.waitsForChapter()} of the story.`]
+              : []),
           ],
           target: () => 'hidden-ruin',
           when: (now) => timesDug(now) > 1 && !!now.archaeology.hidden(),

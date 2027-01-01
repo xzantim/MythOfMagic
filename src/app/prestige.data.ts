@@ -13,7 +13,7 @@ export interface Seal {
   /** The average level of all the skills must be at least this. */
   level: number;
   /**
-   * No skill may be below this. It's the level of the last circle that the story needs before the
+   * No skill may be below this. It's never less than the last circle that the story needs before the
    * seal, so nobody can leave a skill out and then be stuck there.
    */
   lowest: number;
@@ -124,6 +124,13 @@ export const SEALS: Seal[] = [
     rule: 'Wandering wisps bring all their gifts at once, instead of just one.',
   },
 ];
+
+/**
+ * How many seals must be open for a chapter: all those that ask for an earlier one. So each telling has its own
+ * part of the story, and nobody reads about a material long before they can find it.
+ */
+export const sealsForChapter = (number: number): number =>
+  SEALS.filter(({ chapter }) => chapter < number).length;
 
 /** How many seals must be open before a skill can reach this level. */
 export const sealsForLevel = (level: number): number =>

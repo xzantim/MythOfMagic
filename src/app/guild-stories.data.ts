@@ -244,7 +244,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
     {
       title: 'A footnote by Dr Pell',
       lines: [
-        'It’s usually said that the eight makers failed because the Waking was too hard for them. I have now read everything they left behind, and I don’t agree. Every one of them could have done it.',
+        'It’s usually said that the old makers failed because the Waking was too hard for them. I have now read everything they left behind, and I don’t agree. Every one of them could have done it.',
         'One was too shy to ask for help. One had a sick child to look after. One was very nearly there, and got frightened. I think that most of us would have done the same.',
         'I wouldn’t call that failing. They stopped, that’s all.',
       ],
@@ -257,7 +257,7 @@ export const GUILD_STORIES: Record<GuildId, Story[]> = {
         'Things to bring: chalk, a broom, sandwiches.',
         'What it’s for:',
       ],
-      note: 'The rest has been torn off. You and Crewe go through the whole layer twice, and you don’t find it. “Five practice circles,” says Crewe. “Nobody needs that many to get one ritual right. They must have been practising for something that takes much longer.” You ask how the circles can be up here, when the first workshop is under all the buried valleys. “They move,” says Crewe. “Every time a valley was buried, they came up again in the next one. Somebody wants them to be found.”',
+      note: 'The rest has been torn off. You and Crewe go through the whole layer twice, and you don’t find it. “Five practice circles,” says Crewe. “Nobody needs that many to get one ritual right. They must have been practising for something that takes much longer.” You ask how the circles can be up here, when whoever drew them lived before any of the buried valleys. “They move,” says Crewe. “Every time a valley was buried, they came up again in the next one. Somebody wants them to be found.”',
     },
     {
       title: 'Under Professor Crewe’s chair',

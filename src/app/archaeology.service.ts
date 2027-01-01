@@ -53,6 +53,7 @@ import { LostTitle } from './lore.data';
 import { LoreService } from './lore.service';
 import { Effects } from './paths.data';
 import { ViewState } from './view-state';
+import { StoryService } from './story.service';
 import { VoidService } from './void.service';
 
 /** This old broom makes animated tools need less mana. */
@@ -107,6 +108,7 @@ export type DigHelp = Pick<DigPlan, 'helper' | 'second' | 'lit' | 'shown' | 'tra
 @Injectable({ providedIn: 'root' })
 export class ArchaeologyService {
   private readonly lore = inject(LoreService);
+  private readonly story = inject(StoryService);
   private readonly view = inject(ViewState);
   private readonly void = inject(VoidService);
   private readonly xp = signal(0);
@@ -127,6 +129,11 @@ export class ArchaeologyService {
   readonly ruins = computed(() => RUINS.slice(0, this.ruinsFound()));
   /** The next ruin that is still hidden, or null once they are all found. */
   readonly hidden = computed(() => RUINS.at(this.ruinsFound()) ?? null);
+  /** The chapter that has to come before that ruin, or null if nothing in the story is in the way. */
+  readonly waitsForChapter = computed(() => {
+    const chapter = this.hidden()?.chapter ?? 0;
+    return this.story.finished() < chapter ? chapter : null;
+  });
   /** The scraps of map to that ruin. Familiars bring them home from trips. */
   readonly scraps = signal(0);
   /** The leads that finding it takes now, which is fewer with scraps of map. */
@@ -252,6 +259,7 @@ export class ArchaeologyService {
   /** Follows leads to the next hidden ruin. Returns it, or null if the player can't yet. */
   search(): Ruin | null {
     const ruin = this.hidden();
+    if (this.waitsForChapter()) return null;
     if (!ruin || this.level() < ruin.level || !this.takeLeads(this.leadsToHidden())) {
       return null;
     }

@@ -4296,8 +4296,9 @@ export class GameService {
     this.equipped.set(equipped);
     // The player could wear one ring before there were ten fingers, so fill the rest with the best.
     const made = this.items.filter((item) => item.slot === 'finger' && this.isCrafted(item));
-    const worn = data.rings
-      ? made.filter(({ id }) => data.rings?.includes(id))
+    const { rings } = data;
+    const worn = Array.isArray(rings)
+      ? made.filter(({ id }) => rings.includes(id))
       : made.sort((a, b) => b.tier - a.tier);
     this.rings.set(worn.slice(0, RING_FINGERS).map(({ id }) => id));
     const improvements = readNumbers(START_IMPROVEMENTS, data.improvements);

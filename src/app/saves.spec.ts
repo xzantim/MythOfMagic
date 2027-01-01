@@ -75,10 +75,11 @@ describe('Protecting the save', () => {
   });
 
   it('should start whichever part of the save is damaged', () => {
-    const save = JSON.parse(game.backup());
+    // Somebody with a few things, because nothing reads the rings of a player who has none.
+    const save = { ...JSON.parse(game.backup()), crafted: ['ring1', 'ring2', 'staff1'] };
     const nonsense = [null, -1, 'x', [], {}, true, 1e300, [null]];
-    Object.keys(save).forEach((part, at) => {
-      const value = nonsense[at % nonsense.length];
+    const parts = Object.keys(save).flatMap((part) => nonsense.map((value) => ({ part, value })));
+    for (const { part, value } of parts) {
       const what = `${part} is ${JSON.stringify(value)}`;
       localStorage.setItem(SAVE_KEY, JSON.stringify({ ...save, [part]: value }));
       start();
@@ -87,7 +88,7 @@ describe('Protecting the save', () => {
         expect(Number.isFinite(amount) && amount >= 0, `${what}: ${amount} of ${id}`).toBe(true);
       }
       expect(game.restore(game.backup()), what).toBe(true);
-    });
+    }
   }, 60_000);
 
   it('should keep the deeds and tellings in the order that the player did them', () => {

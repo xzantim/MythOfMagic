@@ -299,6 +299,15 @@ describe('Festivals', () => {
       expect(festivals.current()?.festival.id).toBe('flowers');
     });
 
+    it('should not make the player wait longer after the clock is set back', () => {
+      getKnown();
+      haveRewritten();
+      planner.light(festivalOf('lanterns'));
+      vi.setSystemTime(MORNING.getTime() - 5 * 3_600_000);
+      expect(festivals.pass(60)).toEqual([]);
+      expect(festivals.secondsToFind()).toBeLessThanOrEqual(FIND_SECONDS);
+    });
+
     it('should be there after the page loads again, and go out when the player likes', () => {
       getKnown();
       haveRewritten();

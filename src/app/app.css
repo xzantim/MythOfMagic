@@ -221,7 +221,7 @@ aside > app-inventory[bar] {
   position: sticky;
   top: 0;
   z-index: 1;
-  margin: -1rem -1rem 0.75rem;
+  margin: 0 -1rem 0.75rem;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--place) 5%, var(--background));
@@ -232,6 +232,8 @@ main:focus-visible {
 }
 
 aside {
+  /* No room at the top: the bar would stick below it, and cover what comes next. */
+  padding-top: 0;
   /* Below the bar with the inventory. */
   scroll-padding-top: 7rem;
   border-right: 1px solid var(--line);

@@ -5830,11 +5830,26 @@ export class GameService {
     return WORKS.find((work) => work.id === WORK_FOR[id]?.work) ?? null;
   }
 
+  /** How much of something is moored at the step, until there's room for it. */
+  waitingAtStep(id: ResourceId): number {
+    return Math.floor(this.void.moored()[id] ?? 0);
+  }
+
+  /**
+   * What sendToValley() gives: half of what's in the store, and all that waits at the step. Otherwise
+   * that would fill the store again at once, and the task would still have no room.
+   */
+  valleyGift(id: ResourceId): number {
+    return Math.floor(this.amounts()[id] / 2) + this.waitingAtStep(id);
+  }
+
   /** Gives the valley half of something, to make room for more. */
   sendToValley(id: ResourceId): void {
     const work = this.valleyWorkFor(id);
-    const gift = { [id]: Math.floor(this.amounts()[id] / 2) };
-    if (!work || gift[id] < 1 || !this.pay(gift)) return;
+    const gift = { [id]: this.valleyGift(id) };
+    const waiting = this.waitingAtStep(id);
+    if (!work || gift[id] < 1 || !this.pay({ [id]: gift[id] - waiting })) return;
+    if (waiting > 0) this.void.unmoor({ [id]: waiting });
     this.addLog(`Sent to the valley: ${describeAmounts(gift)}, for the ${work.name}.`);
     this.giveToValley(gift);
   }

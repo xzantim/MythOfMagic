@@ -95,6 +95,18 @@ export type TaskArea = 'gather' | 'process' | 'refine' | 'brew' | 'carve';
     .whole {
       white-space: nowrap;
     }
+    /* The bar lies under the words, so that it takes no room from the rest of the row. */
+    .mastery {
+      position: relative;
+      display: inline-block;
+    }
+    .mastery progress {
+      position: absolute;
+      inset: auto 0 -0.125rem;
+      width: 100%;
+      height: 0.25rem;
+      color: var(--accent);
+    }
     /* Every task is a row, with its two buttons at the end. As many fit side by side as there is room
        for. */
     .cards {
@@ -180,7 +192,9 @@ export class TaskList {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
   protected readonly screen = inject(ScreenService);
-  private readonly mastery = inject(MasteryService);
+  protected readonly mastery = inject(MasteryService);
+  protected readonly maxMastery = MAX_MASTERY;
+  protected readonly materialOf = materialOf;
   protected readonly animation = inject(AnimationService);
   protected readonly formatRate = formatRate;
   protected readonly names = RESOURCE_NAMES;
@@ -298,17 +312,24 @@ export class TaskList {
   protected result(task: Task): Examined {
     const { produces: id, rare } = task;
     const nameOf = (id: ResourceId) => ({ id, name: RESOURCE_NAMES[id] });
-    // A wider screen has these on the row itself.
-    const facts = this.screen.phone() && this.game.isUnlocked(task) ? this.factsOf(task) : [];
+    const facts = this.game.isUnlocked(task) ? [this.masteryFact(task)] : [];
+    // A wider screen has the others on the row itself.
+    if (facts.length > 0 && this.screen.phone()) facts.push(...this.factsOf(task));
     return { ...nameOf(id), also: rare && nameOf(rare.id), facts };
   }
 
-  /** What a phone has no room for on the row of a task. */
+  /** The mastery level, and how far it is to the next one. */
+  private masteryFact(task: Task): string {
+    const material = materialOf(task);
+    const level = this.mastery.level(material);
+    const text = `Mastery: level ${level} of ${MAX_MASTERY}`;
+    if (level === MAX_MASTERY) return text;
+    return `${text}, ${Math.floor(this.mastery.progress(material) * 100)}% of the way to ${level + 1}`;
+  }
+
+  /** What a phone has no room for on the row of a task, besides the mastery. */
   protected factsOf(task: Task): string[] {
-    const level = this.mastery.level(materialOf(task));
-    const facts = [
-      this.screen.phone() ? `Mastery: level ${level} of ${MAX_MASTERY}` : `Mastery ${level}`,
-    ];
+    const facts: string[] = [];
     if (task.rare) {
       const percent = Math.round(this.game.rareChance(task) * 1000) / 10;
       const amount = this.game.rareAmount() > 1 ? `${this.game.rareAmount()} ` : '';

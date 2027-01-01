@@ -40,6 +40,14 @@ const LINES_SHOWN = 20;
     p {
       margin: 0;
     }
+    /* Without a mark between them, two messages side by side read like one. */
+    p + p::before {
+      margin-right: 1.5rem;
+      color: var(--muted);
+      content: '◆' / '';
+      font-size: 0.625rem;
+      vertical-align: 0.125rem;
+    }
     /* What happened last is the brightest. */
     p:first-child {
       color: var(--text);
@@ -67,6 +75,9 @@ const LINES_SHOWN = 20;
       }
       p {
         margin-bottom: 0.25rem;
+      }
+      p + p::before {
+        content: none;
       }
     }
   `,

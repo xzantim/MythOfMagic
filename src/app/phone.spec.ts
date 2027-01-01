@@ -68,7 +68,7 @@ describe('The game on a phone', () => {
     expect(textOf('[data-tour="gather.plant1"]')).toMatch(/Forage herbs 0 \+1 · \+\d+ XP · \d/);
     page.querySelector<HTMLButtonElement>('.task app-info-button button')!.click();
     await vi.waitUntil(() => page.querySelector('app-examine-card .inside'), 10_000);
-    expect(textOf('app-examine-card')).toContain('Mastery: level');
+    expect(textOf('app-examine-card')).toMatch(/Mastery: level 0 of \d+, 0% of the way to 1/);
     expect(textOf('app-examine-card')).toContain('chance of');
 
     game.amounts.update((all) => ({ ...all, plant1: 7 }));

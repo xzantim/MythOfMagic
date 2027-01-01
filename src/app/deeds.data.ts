@@ -406,7 +406,7 @@ export const DEEDS: Deed[] = [
   {
     id: 'familiars12', // there were twelve of them once
     name: 'A full house',
-    description: 'Find all 14 familiars',
+    description: 'Find 14 familiars',
     folios: 5,
     goal: 14,
     have: ({ familiars }) => familiars,

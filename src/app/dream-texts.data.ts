@@ -133,7 +133,7 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
   },
   kitchen: {
     looks:
-      'This is your own nightmare. You come downstairs in the morning, and the stove is cold. Hester, Linnet and all your other friends are asleep round your table, and you can’t wake any of them. You were too late.',
+      'This is your own nightmare. You come in from the yard one morning, and the stove is cold. Hester, Linnet and all your other friends are asleep round your table, and you can’t wake any of them. You were too late.',
     hints: {
       potion: 'Lamp oil is on the list in the first workshop. You’d better bring some.',
       word: 'Eight words were carved on stones, and one of them was meant to guide somebody home in the dark.',
@@ -142,7 +142,7 @@ export const DREAM_TEXTS: Record<DreamId, DreamText> = {
     },
     end: [
       'You don’t run away, although you’d like to. You light the stove. You lay the table around them, as quietly as you can, and put the kettle on. Then you sit down with your friends and wait for the morning.',
-      'It gets light. Hester lifts her head and says there’s a draught. Linnet asks if there’s any jam. And then you’re standing in front of your own stove, wide awake. There’s a hot cup of tea beside you, and you’re sure you didn’t make it.',
+      'It gets light. Hester lifts her head and says there’s a draught. Linnet asks if there’s any jam. And then you’re standing in front of your own stove, and it’s over. There’s a hot cup of tea beside you, and you’re sure you didn’t make it.',
     ],
     ...DREAM_DRAWINGS.kitchen,
   },

@@ -99,7 +99,7 @@ export const GOD_TEXTS: Record<SeatId, GodTexts> = {
       'I always thought that Hester and I had been alone in the barn that night. This time I looked in the straw, and there were three cups. {Hearth} had brought the tea.',
     hearsay: {
       person: 'signpost',
-      text: 'My grandmother prayed to {hearth} whenever the bread wouldn’t rise. I never asked her who that was. But I do it too, and people come to this inn for the bread.',
+      text: 'My grandmother prayed to {hearth} whenever the bread wouldn’t rise. I never asked her who that was. But I do it too, and the kitchen’s never been so warm.',
     },
     notes: {
       oil2: 'People in the valley say good night to {hearth} before they blow the lamp out.',

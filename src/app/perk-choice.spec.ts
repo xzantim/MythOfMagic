@@ -19,7 +19,6 @@ import { SWAP_SECONDS, swapsFor } from './swap.data';
 import { MORNING } from './test-time';
 import { WispService } from './wisp.service';
 import { WorksService } from './works.service';
-import { CART_SECONDS } from './works.data';
 
 describe('The free perks', () => {
   let game: GameService;
@@ -376,18 +375,23 @@ describe('The free perks', () => {
     const works = TestBed.inject(WorksService);
     const wisps = TestBed.inject(WispService);
     vi.spyOn(wisps, 'pass').mockImplementation(() => undefined); // only the ones from the carts
-    works.sendCart();
-    wait(CART_SECONDS + 1);
+    // The whole way takes an hour, and works.spec.ts waits for that.
+    const sendCarts = (count: number) => {
+      for (let i = 0; i < count; i++) works.sendCart();
+      works.carts.update((carts) => carts.map(() => 60));
+    };
+    sendCarts(1);
+    wait(61);
     expect(wisps.waiting()).toBe(0); // without the perk
 
     take('cartWisp');
-    works.sendCart();
-    wait(CART_SECONDS - 5);
+    sendCarts(1);
+    wait(55);
     expect(wisps.waiting()).toBe(0);
     wait(6);
     expect(wisps.waiting()).toBe(1);
-    for (let i = 0; i < 9; i++) works.sendCart();
-    wait(CART_SECONDS + 1);
+    sendCarts(9);
+    wait(61);
     expect(wisps.hasRoom()).toBe(false);
     expect(wisps.waiting()).toBeLessThan(9);
   });

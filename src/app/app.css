@@ -1,4 +1,13 @@
 /* :host is the <app-root> element itself. */
+/* Nobody should see the game behind the introduction, also not while that loads. */
+:host(.opening) > :not(app-introduction, .no-introduction) {
+  visibility: hidden;
+}
+.no-introduction {
+  position: fixed;
+  inset: 40% 1rem auto;
+  text-align: center;
+}
 :host {
   display: flex;
   flex-direction: column;
@@ -30,6 +39,14 @@
       url('./sky-stars.svg') calc(100% + 11rem) calc(100% + 9rem) / 84rem no-repeat,
       var(--light);
   }
+}
+
+/* Only there for the keyboard, as the first stop on the page. */
+.skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 3;
 }
 
 header {
@@ -123,33 +140,39 @@ nav .tab {
 
 .new {
   position: absolute;
-  top: 0.375rem;
-  right: 0.375rem;
-  width: 0.5rem;
-  height: 0.5rem;
+  top: 0.4375rem;
+  right: 0.4375rem;
+  width: 0.375rem;
+  height: 0.375rem;
   overflow: hidden;
   border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 6px var(--accent);
+  background: var(--muted);
   text-indent: 1rem;
   white-space: nowrap;
 }
 
-/* How many things wait, on the button that opens the list of them. */
-.count {
-  margin-right: 0.375rem;
-  color: var(--accent);
-  font-weight: 600;
+/* How many things wait on a tab. It's brighter than the dot for something to read, because here
+   something stands still until the player comes. */
+.waits {
+  position: absolute;
+  top: 0.0625rem;
+  right: 0.0625rem;
+  box-sizing: border-box;
+  min-width: 1.125rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.125rem;
+  text-align: center;
 }
 
 /* Takes the player to the Rewrite area. */
 .seal {
   width: 100%;
   margin-bottom: 0.75rem;
-}
-
-.panel-button {
-  display: none;
 }
 
 .tab.active {
@@ -193,36 +216,26 @@ main {
   padding: 1rem;
 }
 
+/* What the player has stays in view while the goals and the lists scroll underneath. */
+aside > app-inventory[bar] {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: -1rem -1rem 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--place) 5%, var(--background));
+}
+
+main:focus-visible {
+  outline-offset: -2px;
+}
+
 aside {
+  /* Below the bar with the inventory. */
+  scroll-padding-top: 7rem;
   border-right: 1px solid var(--line);
   background: #0a131c4d;
-}
-
-footer {
-  display: flex;
-  gap: 1rem;
-  align-items: start;
-  box-sizing: border-box;
-  height: 6.25rem; /* room for three whole lines */
-  padding: 0.5rem 1rem;
-  border-top: 1px solid var(--line);
-  background: var(--well);
-  color: var(--muted);
-}
-
-/* What happened last is the brightest. */
-.lines p:first-child {
-  color: var(--text);
-}
-
-.lines {
-  flex: 1;
-  height: 100%;
-  overflow-y: auto;
-}
-
-footer p {
-  margin: 0 0 0.25rem;
 }
 
 /* Close together, so that all the tabs fit in one row. */
@@ -258,19 +271,32 @@ footer p {
     padding-inline: 0.625rem;
   }
 
-  app-side-task,
-  app-task-queue {
+  .alongside {
     grid-column: 1 / -1;
-  }
-
-  footer {
-    height: 4.5rem;
   }
 }
 
 /* With room to spare, the page itself stays put. The inventory and the game scroll on their own,
    so the inventory, the active task and the log are always in view. */
 @media (min-width: 901px) and (min-height: 501px) {
+  /* These share a row, and only the open queue needs all of it. */
+  .alongside {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  }
+
+  app-side-task {
+    display: contents;
+  }
+
+  :is(app-tool-line, app-task-queue):empty {
+    display: none;
+  }
+
+  app-task-queue:has(app-queue-list) {
+    grid-column: 1 / -1;
+  }
+
   :host {
     height: 100dvh;
   }
@@ -301,8 +327,8 @@ main > * {
   }
 }
 
-/* On phones and narrow windows, put the resources above the tab's content. */
-@media (max-width: 900px) {
+/* On phones and in narrow or low windows, put the resources above the tab's content. */
+@media (max-width: 900px), (max-height: 500px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
@@ -321,21 +347,6 @@ main > * {
 
   .seal {
     margin: 0.75rem 0 0;
-  }
-
-  .panel-button {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    color: var(--muted);
-    font-size: 0.875rem;
-    font-variant-numeric: tabular-nums;
   }
 
   .panel.folded {
@@ -381,41 +392,8 @@ main > * {
     color: var(--accent);
   }
 
-  /* The title is still there for screen readers. */
-  h1.small,
-  .more span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
   h1 {
     font-size: 1.5rem;
-  }
-
-  /* Two short lines on the picture, which shines through a little. */
-  .progress-button {
-    position: relative;
-    display: grid;
-    align-content: center;
-    min-width: 0;
-    height: 44px;
-    margin-left: -0.25rem;
-    padding: 0 0.625rem;
-    border-color: #ffffff2e;
-    background: #0a131cb3;
-    box-shadow: none;
-    font-size: 0.8125rem;
-    line-height: 1.25;
-    text-align: left;
-  }
-
-  .summary {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   nav {
@@ -441,7 +419,8 @@ main > * {
     border-top: 3px solid transparent;
     border-radius: 0;
     box-shadow: none;
-    font-size: clamp(0.6875rem, 3.1vw, 0.8125rem);
+    /* Bigger text makes them bigger too, but only as far as the longest name still fits. */
+    font-size: max(12px, min(3.1vw * var(--text-scale, 1), 3.5vw, 0.8125rem));
   }
 
   nav app-tab-icon {
@@ -460,32 +439,6 @@ main > * {
   main {
     padding: 0.75rem 0.75rem calc(0.75rem + var(--tutorial-room, 0px));
   }
-
-  /* One or two lines of the log are enough here. Drag it to read the rest. */
-  footer {
-    height: 4rem;
-    padding: 0.5rem 0.75rem;
-    gap: 0.5rem;
-    font-size: 0.875rem;
-  }
-
-  /* The news needs the room more than its buttons do. */
-  footer button {
-    padding-inline: 0.625rem;
-  }
-
-  .full {
-    display: none;
-  }
-
-  footer button::first-letter {
-    text-transform: uppercase;
-  }
-
-  /* Two whole lines. With a little more, the tops of the next letters show. */
-  .lines {
-    height: 2.7875rem;
-  }
 }
 
 /* On the narrowest phones the name of the task needs all the room. */
@@ -495,8 +448,8 @@ main > * {
   }
 
   nav .tab {
-    gap: 0.125rem;
-    font-size: 0.65rem;
+    gap: 0;
+    letter-spacing: -0.02em;
   }
 }
 
@@ -509,16 +462,15 @@ main > * {
   h1 {
     font-size: 1.5rem;
   }
+}
 
-  nav {
-    padding-block: 0.25rem;
-  }
-
-  /* All the tabs in one row, without their icons. */
+/* Small tablets and low windows: all the tabs in one row, without their icons. */
+@media (min-width: 601px) and (max-width: 900px), (min-width: 601px) and (max-height: 500px) {
   nav {
     flex-wrap: nowrap;
     gap: 0;
     justify-content: space-between;
+    padding: 0.25rem 0.5rem;
   }
 
   nav .tab {
@@ -529,6 +481,23 @@ main > * {
 
   nav app-tab-icon {
     display: none;
+  }
+}
+
+/* On a phone held sideways the inventory and the active task share a row. */
+@media (min-width: 601px) and (max-height: 500px) {
+  .top-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  nav,
+  .alongside {
+    grid-column: 1 / -1;
+  }
+
+  nav {
+    padding-block: 0;
   }
 }
 

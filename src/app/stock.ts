@@ -13,11 +13,9 @@ import { GameService } from './game.service';
       max-width: 100%;
       color: var(--muted);
     }
-    /* On a phone or a tablet the mana is always at the top of the screen. A computer has room for both. */
-    @media (max-width: 900px) {
-      :host(.mana) {
-        display: none;
-      }
+    /* The mana is always in view on every screen, so a card doesn't repeat it. */
+    :host(.mana) {
+      display: none;
     }
     :host(.full) {
       color: var(--warning);

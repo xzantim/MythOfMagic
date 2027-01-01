@@ -61,6 +61,7 @@ const LONG_LIST = 6;
     }
     small {
       color: var(--muted);
+      font-size: 0.75rem;
     }
   `,
   template: `

@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { AttributeService } from './attribute.service';
 import { AboutGame } from './about-game';
 import { BackupService } from './backup.service';
+import { Fold } from './fold';
 import { GameService } from './game.service';
 import { InstallService } from './install.service';
 import { unpack } from './pack';
@@ -18,14 +19,16 @@ import {
   GUIDE_NAMES,
   GuideId,
   Loudness,
+  TextSize,
   ViewState,
 } from './view-state';
+import { VERSION } from './version';
 import { VoidService } from './void.service';
 import { WakingService } from './waking.service';
 
 /** The Settings tab. Angular creates it when the tab opens and destroys it when the tab closes. */
 @Component({
-  imports: [AboutGame, DatePipe, Switch],
+  imports: [AboutGame, DatePipe, Fold, Switch],
   selector: 'app-settings',
   styleUrl: './settings.css',
   templateUrl: './settings.html',
@@ -66,10 +69,27 @@ export class Settings {
     { id: 'month', name: 'Every month' },
     { id: 'off', name: 'Never' },
   ];
+  protected readonly textSizes: { id: TextSize; name: string }[] = [
+    { id: 'normal', name: 'Normal' },
+    { id: 'large', name: 'Large' },
+    { id: 'larger', name: 'Larger' },
+  ];
   protected readonly effectChoices: { id: 'on' | 'off'; name: string }[] = [
     { id: 'on', name: 'On' },
     { id: 'off', name: 'Off' },
   ];
+  protected readonly version = VERSION;
+
+  constructor() {
+    // The line about a new version leads here. AboutGame scrolls to itself, so it has to be open.
+    if (this.view.wantsNews()) this.view.setFold('settings.about', true);
+  }
+
+  /** What is chosen now, for beside the name of a part that is closed. */
+  protected nameOf(choices: { id: string; name: string }[], id: string): string {
+    return choices.find((each) => each.id === id)?.name ?? 'Off'; // nobody has said yet
+  }
+
   /** True after the first click on Reset, so that one stray tap can't delete the game. */
   protected readonly confirmingReset = signal(false);
 

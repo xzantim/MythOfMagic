@@ -154,7 +154,7 @@ export interface PassedBook {
               >
             </p>
           </div>
-          <button type="button" class="special" (click)="done.emit()">Find the book</button>
+          <button type="button" class="special" (click)="done.emit()">Begin again</button>
         </div>
       }
     </dialog>

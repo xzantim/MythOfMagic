@@ -1,8 +1,7 @@
 import { DecimalPipe, PercentPipe } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { AmountPipe, formatRate } from './amount.pipe';
 import { AnimationService } from './animation.service';
-import { Cost } from './cost';
 import { Examined } from './examine.service';
 import { FullNote } from './full-note';
 import {
@@ -21,6 +20,7 @@ import { JumpDown } from './jump-down';
 import { KindButtons } from './kind-buttons';
 import { MAX_MASTERY, materialOf } from './mastery.data';
 import { MasteryService } from './mastery.service';
+import { OlderButton, foldOlder } from './older-button';
 import { PictureComponent } from './picture';
 import { ScreenService } from './screen.service';
 import { Stock } from './stock';
@@ -36,12 +36,12 @@ export type TaskArea = 'gather' | 'process' | 'refine' | 'brew' | 'carve';
 @Component({
   imports: [
     AmountPipe,
-    Cost,
     DecimalPipe,
     FullNote,
     InfoButton,
     JumpDown,
     KindButtons,
+    OlderButton,
     PercentPipe,
     PictureComponent,
     Stock,
@@ -79,90 +79,96 @@ export type TaskArea = 'gather' | 'process' | 'refine' | 'brew' | 'carve';
       margin-bottom: 0.75rem;
     }
 
-    /* A card with the button for the queue right below it, so that they look like one thing. */
+    /* The older tasks and the newest one share a row. */
+    .above {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 0.5rem;
+      max-width: var(--game-width);
+    }
+    .above app-older-button {
+      flex: 1 1 14rem;
+    }
+    .above app-older-button:empty {
+      display: none;
+    }
+    .whole {
+      white-space: nowrap;
+    }
+    /* Every task is a row, with its two buttons at the end. As many fit side by side as there is room
+       for. */
+    .cards {
+      grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr));
+      gap: 0.5rem 0.75rem;
+    }
     .task {
       display: flex;
-      flex-direction: column;
       min-width: 0;
     }
     .task .card {
+      display: grid;
       flex: 1;
-      border-end-start-radius: 0;
-      border-end-end-radius: 0;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 0.0625rem 0.625rem;
+      align-content: center;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius) 0 0 var(--radius);
     }
-    /* The queue takes the space that the "i" leaves over. Without it, the "i" has the whole row. */
+    .card .well {
+      grid-row: 1 / span 3;
+      align-self: center;
+      width: 3rem;
+      height: 3rem;
+    }
+    .have {
+      align-self: center;
+    }
+    .facts,
+    .costs {
+      position: relative;
+      grid-column: 2 / 4;
+    }
+    .price {
+      margin-right: 0.5rem;
+    }
+    .costs app-picture {
+      display: inline-block;
+      width: 1rem;
+      height: 1rem;
+      vertical-align: -0.1875rem;
+    }
     .foot {
       display: flex;
+      flex: none;
     }
     .queue {
-      flex: 1;
-      min-width: 0;
-      padding: 0.25rem;
-      border-top: none;
-      border-radius: 0 0 0 var(--radius);
-      font-size: 0.875rem;
+      width: 4.5rem;
+      padding: 0.25rem 0.125rem;
+      border-left: none;
+      border-radius: 0;
+      font-size: 0.8125rem;
     }
     app-info-button {
-      flex: 1;
-      border-radius: 0 0 var(--radius) var(--radius);
-    }
-    .queue + app-info-button {
-      flex: none;
-      border-radius: 0 0 var(--radius) 0;
+      --edge-top: 1px solid var(--edge);
+      border-radius: 0 var(--radius) var(--radius) 0;
     }
 
-    /* On a phone every task is a row, with its two buttons at the end. */
     @media (max-width: 600px) {
       .cards {
         grid-template-columns: minmax(0, 1fr);
         gap: 0.375rem;
       }
-      .task {
-        flex-direction: row;
-      }
-      .task .card.row {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        gap: 0.0625rem 0.625rem;
-        align-content: center;
+      .task .card {
         padding: 0.4375rem 0.625rem;
-        border-radius: var(--radius) 0 0 var(--radius);
         font-size: 0.8125rem;
       }
-      .row .well {
-        grid-row: 1 / span 3;
-        align-self: center;
+      .card .well {
         width: 2.5rem;
         height: 2.5rem;
       }
-      .row .have {
-        align-self: center;
-      }
-      .row .facts,
-      .row .costs {
-        grid-column: 2 / 4;
-      }
-      .costs > span {
-        margin-right: 0.375rem;
-      }
-      .costs app-picture {
-        display: inline-block;
-        width: 1rem;
-        height: 1rem;
-        vertical-align: -0.1875rem;
-      }
       .queue {
-        flex: none;
         width: 3.75rem;
-        padding-inline: 0.125rem;
-        border-top: 1px solid var(--edge);
-        border-left: none;
-        border-radius: 0;
         font-size: 0.75rem;
-      }
-      app-info-button,
-      .queue + app-info-button {
-        border-radius: 0 var(--radius) var(--radius) 0;
       }
     }
   `,
@@ -174,11 +180,9 @@ export class TaskList {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
   protected readonly screen = inject(ScreenService);
-  protected readonly mastery = inject(MasteryService);
+  private readonly mastery = inject(MasteryService);
   protected readonly animation = inject(AnimationService);
   protected readonly formatRate = formatRate;
-  protected readonly maxMastery = MAX_MASTERY;
-  protected readonly materialOf = materialOf;
   protected readonly names = RESOURCE_NAMES;
   protected readonly families = FAMILIES;
 
@@ -238,10 +242,32 @@ export class TaskList {
   protected readonly reached = computed(() =>
     this.allTasks().filter((task) => this.game.isUnlocked(task)),
   );
-  /** The tasks that the player has, the lowest level first, and then the next tier to reach. */
+  /**
+   * The tasks that run or are lined up now, and those that did since the player opened this list. So a
+   * tap on Stop can't make a row disappear from under the finger.
+   */
+  private readonly used = linkedSignal<string[], string[]>({
+    source: () => [
+      this.game.activeTaskId() ?? '',
+      ...this.game.sideTasks().map(({ id }) => id),
+      ...this.game.queue().map(({ taskId }) => taskId),
+      ...this.animation.tools().map(({ task }) => task.id),
+    ],
+    computation: (now, previous) => [...new Set([...(previous?.value ?? []), ...now])],
+    equal: (a, b) => a.join() === b.join(),
+  });
+  /** What the player has reached, without the older ones unless they want to see those. */
+  protected readonly folded = computed(() =>
+    foldOlder(this.reached(), this.view.seesOlder(), ({ id }) => this.used().includes(id)),
+  );
+  /** How many of the older ones could start now. Gathering needs nothing, so there it says nothing. */
+  protected readonly olderReady = computed(
+    () => this.folded().older.filter((task) => task.cost && this.game.canStart(task)).length,
+  );
+  /** The tasks to show, the lowest level first, and then the next tier to reach. */
   protected readonly tasks = computed(() => {
     const later = this.allTasks().slice(this.reached().length);
-    return this.reached().concat(later.filter(({ level }) => level === later[0].level));
+    return this.folded().shown.concat(later.filter(({ level }) => level === later[0].level));
   });
   protected readonly newest = computed(() => this.reached().at(-1));
 
@@ -272,17 +298,22 @@ export class TaskList {
   protected result(task: Task): Examined {
     const { produces: id, rare } = task;
     const nameOf = (id: ResourceId) => ({ id, name: RESOURCE_NAMES[id] });
-    return { ...nameOf(id), also: rare && nameOf(rare.id), facts: this.factsOf(task) };
+    // A wider screen has these on the row itself.
+    const facts = this.screen.phone() && this.game.isUnlocked(task) ? this.factsOf(task) : [];
+    return { ...nameOf(id), also: rare && nameOf(rare.id), facts };
   }
 
   /** What a phone has no room for on the row of a task. */
-  private factsOf(task: Task): string[] {
-    if (!this.screen.phone() || !this.game.isUnlocked(task)) return [];
-    const facts = [`Mastery: level ${this.mastery.level(materialOf(task))} of ${MAX_MASTERY}`];
+  protected factsOf(task: Task): string[] {
+    const level = this.mastery.level(materialOf(task));
+    const facts = [
+      this.screen.phone() ? `Mastery: level ${level} of ${MAX_MASTERY}` : `Mastery ${level}`,
+    ];
     if (task.rare) {
       const percent = Math.round(this.game.rareChance(task) * 1000) / 10;
       const amount = this.game.rareAmount() > 1 ? `${this.game.rareAmount()} ` : '';
-      facts.push(`${percent}% chance of ${amount}${RESOURCE_NAMES[task.rare.id]} each time`);
+      const each = this.screen.phone() ? ' each time' : '';
+      facts.push(`${percent}% chance of ${amount}${RESOURCE_NAMES[task.rare.id]}${each}`);
     }
     const levels = this.levelsToRune(task);
     if (levels) facts.push(`One more rune in ${levels} ${levels === 1 ? 'level' : 'levels'}`);
@@ -290,23 +321,10 @@ export class TaskList {
   }
 
   /** How many more levels until a loop carves one more rune, or null at the last one or for other skills. */
-  protected levelsToRune(task: Task): number | null {
+  private levelsToRune(task: Task): number | null {
     const above = this.progress().level - task.level;
     if (task.skill !== 'runecrafting' || above < 0) return null;
     return LEVELS_PER_RUNE - (above % LEVELS_PER_RUNE);
-  }
-
-  /** What tapping a task does, for the bottom of its card. */
-  protected hint(task: Task): string {
-    if (this.forTool()) {
-      return this.game.isAnimated(task.id) ? 'Tap to hang the tool up' : 'Tap to give to a tool';
-    }
-    if (this.aside()) {
-      return this.game.isAside(task.id) ? 'Tap to stop' : 'Tap to run on the side';
-    }
-    if (task.id === this.game.activeTaskId()) return 'Tap to stop';
-    // Once a task is going, the player knows, and the cards are easier to read without it.
-    return this.game.activeTaskId() ? '' : 'Tap to start';
   }
 
   /** A task can always be stopped, but starting needs the level and the materials. */

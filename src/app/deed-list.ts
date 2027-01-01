@@ -1,4 +1,5 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { AnimationService } from './animation.service';
 import { AttributeService } from './attribute.service';
 import { About } from './about';
@@ -8,10 +9,14 @@ import { GameService } from './game.service';
 import { PictureComponent } from './picture';
 import { PictureId } from './pictures.data';
 import { PrestigeService } from './prestige.service';
+import { ScreenService } from './screen.service';
+
+/** How many of the nearest deeds a phone shows before the rest. */
+const NEAREST = 8;
 
 /** The deeds: goals beside the story that give small bonuses or folios. The done ones fold away. */
 @Component({
-  imports: [About, AmountPipe, PictureComponent],
+  imports: [About, AmountPipe, NgTemplateOutlet, PictureComponent],
   selector: 'app-deed-list',
   styles: `
     ul {
@@ -90,21 +95,33 @@ import { PrestigeService } from './prestige.service';
         The ones with a time limit count from your next rewrite.
       }
     </app-about>
-    <ul>
-      @for (deed of toDo(); track deed.id) {
-        <li>
-          <app-picture class="well" [of]="picture(deed)" />
-          <strong>{{ deed.name }}</strong>
-          <span class="count">{{ have(deed) | amount }} / {{ deed.goal | amount: 'round' }}</span>
-          <span class="description">{{ deed.description }}</span>
-          <span class="reward">{{ reward(deed) }}</span>
-          <progress aria-hidden="true" [value]="have(deed)" [max]="deed.goal"></progress>
-        </li>
-      }
-    </ul>
+    <ng-template #cards let-deeds>
+      <ul>
+        @for (deed of deeds; track deed.id) {
+          <li>
+            <app-picture class="well" [of]="picture(deed)" />
+            <strong>{{ deed.name }}</strong>
+            <span class="count">{{ have(deed) | amount }} / {{ deed.goal | amount: 'round' }}</span>
+            <span class="description">{{ deed.description }}</span>
+            <span class="reward">{{ reward(deed) }}</span>
+            <progress aria-hidden="true" [value]="have(deed)" [max]="deed.goal"></progress>
+          </li>
+        }
+      </ul>
+    </ng-template>
+    <ng-container [ngTemplateOutlet]="cards" [ngTemplateOutletContext]="{ $implicit: nearest() }" />
+    @if (further().length > 0) {
+      <details>
+        <summary>Further away ({{ further().length }})</summary>
+        <ng-container
+          [ngTemplateOutlet]="cards"
+          [ngTemplateOutletContext]="{ $implicit: further() }"
+        />
+      </details>
+    }
     @if (done().length > 0) {
       <details [open]="showDone">
-        <summary>Done</summary>
+        <summary>Done ({{ done().length }})</summary>
         <ul>
           @for (deed of done(); track deed.id) {
             <li class="done">
@@ -124,6 +141,7 @@ export class DeedList {
   protected readonly prestige = inject(PrestigeService);
   private readonly attributes = inject(AttributeService);
   private readonly animation = inject(AnimationService);
+  private readonly screen = inject(ScreenService);
   /** Opens the list of done deeds for a player who came to see a new one. */
   protected readonly showDone = this.prestige.hasNewDeeds();
 
@@ -141,6 +159,22 @@ export class DeedList {
         (this.animation.isOpen() || !id.startsWith('tools')),
     ),
   );
+
+  /** How near each deed was when the player came here. It would be hard to read a list that moves. */
+  private readonly nearness = untracked(() => {
+    const state = this.game.deedState();
+    return new Map(DEEDS.map((deed) => [deed.id, deed.have(state) / deed.goal]));
+  });
+  /** A phone has the nearest first, because the whole list is a dozen screens long there. */
+  private readonly inOrder = computed(() =>
+    this.screen.phone()
+      ? [...this.toDo()].sort((a, b) => this.nearness.get(b.id)! - this.nearness.get(a.id)!)
+      : this.toDo(),
+  );
+  protected readonly nearest = computed(() =>
+    this.screen.phone() ? this.inOrder().slice(0, NEAREST) : this.inOrder(),
+  );
+  protected readonly further = computed(() => this.inOrder().slice(this.nearest().length));
 
   constructor() {
     effect(() => this.prestige.deedsSeen.set(this.prestige.deedsDone().length));

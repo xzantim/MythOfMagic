@@ -75,9 +75,9 @@ export class WaitingService {
     },
   );
 
-  /** Whether something waits on a tab. */
-  isOn(tab: Tab): boolean {
-    return this.things().some((each) => each.tab === tab);
+  /** How many things wait on a tab. */
+  countOn(tab: Tab): number {
+    return this.things().filter((each) => each.tab === tab).length;
   }
 
   goTo({ tab, open }: Waiting): void {

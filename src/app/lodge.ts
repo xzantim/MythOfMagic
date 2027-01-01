@@ -34,6 +34,7 @@ import { ListeningService } from './listening.service';
 import { LodgeText, lodgeText } from './lodge-texts.data';
 import { PaintingComponent } from './painting';
 import { SEATS, godName, seatOf } from './pantheon.data';
+import { Introduction } from './introduction';
 import { PassedBook, PassingScene } from './passing-scene';
 import { Drawing, PictureComponent } from './picture';
 import { PictureId } from './pictures.data';
@@ -96,6 +97,7 @@ const KEPT: Row[] = [
     About,
     KeepsakePicture,
     PaintingComponent,
+    Introduction,
     PassingScene,
     PictureComponent,
     ScoreWheel,
@@ -371,6 +373,9 @@ const KEPT: Row[] = [
   `,
   template: `
     <app-passing-scene [book]="passed()" (done)="openBook()" />
+    @if (isOpening()) {
+      <app-introduction [book]="divinity.past().length" (closed)="startBook()" />
+    }
     <h2>The lodge</h2>
     <app-about topic="lodge">
       Once you’ve performed the Waking, you’re a god, and you can pass the book on: take one of the
@@ -603,6 +608,8 @@ export class Lodge {
   protected readonly confirming = signal(false);
   /** The book that has just been passed on, while its scene is on the screen. */
   protected readonly passed = signal<PassedBook | null>(null);
+  /** Whether the opening of the new book is on the screen, after that. */
+  protected readonly isOpening = signal(false);
   protected readonly sides = computed(() => [
     {
       title: 'What starts again',
@@ -749,12 +756,22 @@ export class Lodge {
     this.view.nextTelling.set(null);
   }
 
-  /** Closes the scene, and shows the page about the new book from the top. */
+  /** Closes the scene, and goes on to how the new book begins. Closing calls this a second time. */
   protected openBook(): void {
+    if (!this.passed()) return;
     this.passed.set(null);
+    this.isOpening.set(true);
+  }
+
+  /** Shows the page about the new book from the top. */
+  protected startBook(): void {
+    this.isOpening.set(false);
     // On a wide screen <main> scrolls, and on a small one the page does.
     for (const page of [document.querySelector('main'), document.documentElement]) {
       page?.scrollTo?.({ top: 0 });
     }
+    afterNextRender(() => document.querySelector('main')?.focus({ preventScroll: true }), {
+      injector: this.injector,
+    });
   }
 }

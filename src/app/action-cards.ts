@@ -3,7 +3,7 @@ import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
 import { Action, RESOURCE_NAMES, ResourceId } from './game.data';
 import { GameService } from './game.service';
-import { JumpDown } from './jump-down';
+import { OlderButton, foldOlder } from './older-button';
 import { Stock } from './stock';
 import { Switch } from './switch';
 import { Batch, ViewState } from './view-state';
@@ -11,17 +11,16 @@ import { PictureComponent } from './picture';
 
 /** A card for each action in a list. The Magic tab uses it. */
 @Component({
-  imports: [AmountPipe, Cost, JumpDown, PictureComponent, Stock, Switch],
+  imports: [AmountPipe, Cost, OlderButton, PictureComponent, Stock, Switch],
   selector: 'app-action-cards',
   template: `
     <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
     @for (group of groups(); track group.name) {
       <h2>{{ group.name }}</h2>
       <p class="hint">{{ group.hint }}</p>
-      @let newest = group.actions.at(-1);
-      <app-jump-down [to]="newest?.id" [name]="newest?.name" [count]="group.actions.length" />
+      <app-older-button [count]="group.older.length" [ready]="readyIn(group.older)" />
       <div class="cards">
-        @for (action of group.actions; track action.id) {
+        @for (action of group.shown; track action.id) {
           @let plan = game.planAction(action, times());
           <button
             type="button"
@@ -89,19 +88,28 @@ export class ActionCards {
     // The amounts change all the time, but this list seldom does. Then the page can stay as it is.
     equal: (a, b) => a.length === b.length && a.every((action, index) => action === b[index]),
   });
+  protected readyIn(actions: Action[]): number {
+    return actions.filter(({ cost }) => this.game.canAfford(cost)).length;
+  }
+
   /** Plants to eat, and then essence. In each group the lowest tier comes first. */
   protected readonly groups = computed(() => {
     const unlocked = this.unlocked();
+    const fold = (kind: string) =>
+      foldOlder(
+        unlocked.filter(({ id }) => id.startsWith(kind)),
+        this.view.seesOlder(),
+      );
     return [
       {
         name: 'Consume plants',
         hint: 'Eat your plants. This is the quickest way to get mana.',
-        actions: unlocked.filter(({ id }) => id.startsWith('consume.')),
+        ...fold('consume.'),
       },
       {
         name: 'Channel essence',
         hint: 'Essence gives far more mana than the plants it came from. You make it under Processing on the Crafting tab.',
-        actions: unlocked.filter(({ id }) => id.startsWith('channel.')),
+        ...fold('channel.'),
       },
     ];
   });

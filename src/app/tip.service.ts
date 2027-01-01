@@ -120,7 +120,7 @@ export class TipService {
 
   /** Only one thing explains something at a time, so the tutorial goes first. */
   private isBusy(): boolean {
-    if (this.tutorial.isOffered()) return true;
+    if (this.tutorial.isOpening() || this.tutorial.isOffered()) return true;
     return this.tutorial.isOn() && !this.view.tutorialHidden();
   }
 

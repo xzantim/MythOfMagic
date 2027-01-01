@@ -4447,7 +4447,7 @@ export class GameService {
       this.celebrations.celebrate(
         'story',
         'The story has a new beginning',
-        'To read it, open “The book in the crate” at the bottom of the Story tab.',
+        'To read it, open “The book in the crate” under “Earlier” on the Story tab.',
         true,
       );
     }

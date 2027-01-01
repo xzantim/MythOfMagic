@@ -49,8 +49,8 @@
     </section>
   </div>
   <div class="columns">
-    <section>
-      <h2>Skills</h2>
+    <details class="fold" appFold="character.skills">
+      <summary><h2>Skills</h2></summary>
       <dl>
         @for (skill of game.skills; track skill.id) {
           <div class="fact">
@@ -67,10 +67,13 @@
           <dd>Level {{ crafting.level() }}</dd>
         </div>
       </dl>
-    </section>
+    </details>
 
-    <section>
-      <h2>Wearing</h2>
+    <details class="fold" appFold="character.wearing">
+      <summary>
+        <h2>Wearing</h2>
+        <span>{{ worn().length }}</span>
+      </summary>
       @for (item of worn(); track item.id) {
         @let trait = game.itemBonus(item);
         @let extra = game.enchantmentBonus(item);
@@ -108,7 +111,7 @@
       } @empty {
         <p class="hint">Nothing yet. You can make something under Equipment on the Crafting tab.</p>
       }
-    </section>
+    </details>
   </div>
 
   <h2>All bonuses together</h2>
@@ -118,8 +121,10 @@
   </app-about>
   <div class="columns">
     @for (group of character.groups(); track group.name) {
-      <section>
-        <h3>{{ group.name }}</h3>
+      <details class="fold" [appFold]="'character.' + group.name">
+        <summary>
+          <h3>{{ group.name }}</h3>
+        </summary>
         @for (stat of group.stats; track stat.name) {
           @if (stat.sources.length > 0) {
             <details>
@@ -145,7 +150,7 @@
             </div>
           }
         }
-      </section>
+      </details>
     }
   </div>
   <p class="hint">Mastery of a material adds a little more to the tasks that use it.</p>
@@ -153,8 +158,11 @@
   <h2>Everything you own</h2>
   <div class="columns">
     @for (line of owned(); track line.name) {
-      <section>
-        <h3>{{ line.name }}</h3>
+      <details class="fold" [appFold]="'character.' + line.name">
+        <summary>
+          <h3>{{ line.name }}</h3>
+          <span>{{ line.tiers.length }}</span>
+        </summary>
         <dl>
           @for (upgrade of line.tiers; track upgrade.id) {
             <div class="fact">
@@ -172,13 +180,16 @@
             </div>
           }
         </dl>
-      </section>
+      </details>
     } @empty {
       <p class="hint">Nothing yet. Your first Wisp is on the Magic tab, under Upgrades.</p>
     }
     @if (studied().length > 0) {
-      <section>
-        <h3>Research</h3>
+      <details class="fold" appFold="character.research">
+        <summary>
+          <h3>Research</h3>
+          <span>{{ studied().length }}</span>
+        </summary>
         <dl>
           @for (research of studied(); track research.id) {
             <div class="fact">
@@ -193,7 +204,7 @@
             </div>
           }
         </dl>
-      </section>
+      </details>
     }
   </div>
 }

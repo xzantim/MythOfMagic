@@ -7,6 +7,7 @@ import { ArchaeologyService } from './archaeology.service';
 import { CraftingService } from './crafting.service';
 import { CharacterService, percentText } from './character.service';
 import { BONUS_NAMES, RESOURCE_NAMES, Upgrade } from './game.data';
+import { Fold } from './fold';
 import { GameService } from './game.service';
 import { KeepsakeBench } from './keepsake-bench';
 import { KeepsakeService } from './keepsake.service';
@@ -25,6 +26,7 @@ import { PictureComponent } from './picture';
     About,
     AmountPipe,
     CollectionBook,
+    Fold,
     KeepsakeBench,
     Mirror,
     PictureComponent,

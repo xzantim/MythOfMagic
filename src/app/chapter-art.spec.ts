@@ -7,6 +7,7 @@ import { CHAPTERS } from './story.data';
 describe('chapter art', () => {
   // The titles are the keys, so a new title without a picture would go unnoticed.
   const titles = [
+    'The last lit window',
     'The book in the crate',
     ...CHAPTERS.flatMap(({ title }, index) => [
       ...INTERLUDES.filter(({ before }) => before === index + 1).map((each) => each.title),

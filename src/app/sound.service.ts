@@ -24,6 +24,7 @@ export type SoundId =
   | 'ritual'
   | 'potion'
   | 'moment'
+  | 'lamp'
   | 'circle'
   | 'rewrite'
   | 'warning'

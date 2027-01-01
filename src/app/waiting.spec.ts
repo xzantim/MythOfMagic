@@ -64,7 +64,7 @@ describe('What waits for the player', () => {
     expect(ids()).not.toContain('apprentice');
   });
 
-  it('should take the player there from any tab, and put a dot on that tab', async () => {
+  it('should take the player there from any tab, and put a number on that tab', async () => {
     const fixture = TestBed.createComponent(App);
     const page = fixture.nativeElement as HTMLElement;
     const view = TestBed.inject(ViewState);
@@ -74,7 +74,8 @@ describe('What waits for the player', () => {
     eggs.pass(HATCH_SECONDS);
     fixture.detectChanges();
     const tab = page.querySelector('[data-tour="tab.Equipment"]')!;
-    expect(tab.querySelector('.new')).toBeTruthy();
+    expect(tab.querySelector('.waits')?.textContent).toBe('1 waiting');
+    expect(tab.querySelector('.new')).toBeNull();
     page.querySelector<HTMLButtonElement>('app-waiting-list button')!.click();
     fixture.detectChanges();
     expect(view.activeTab()).toBe('Equipment');

@@ -138,7 +138,12 @@ describe('References to the gods', () => {
     expect(titles()[0]).toBe('A word from Wren');
     page.querySelector<HTMLButtonElement>('article button')!.click();
     fixture.detectChanges();
-    expect(titles().slice(0, 2)).toEqual(['A word from the god of beginnings', 'A word from Wren']);
+    expect(titles().slice(0, 4)).toEqual([
+      'A word from the god of beginnings',
+      'Two lights on the hill',
+      'A word from Wren',
+      'Another lit window',
+    ]);
     expect(story.hasNew()).toBe(false); // it lies open
     // From the next Waking on, they are between that chapter and the ones after it.
     const view = TestBed.inject(ViewState);
@@ -148,8 +153,9 @@ describe('References to the gods', () => {
     view.storyArea.set('chapters');
     fixture.detectChanges();
     expect(titles()[0]).toContain('Chapter 38');
+    // How that book opened is in between.
     expect(titles().indexOf('A word from Wren')).toBe(
-      titles().findIndex((title) => title.endsWith(': The Waking')) - 1,
+      titles().findIndex((title) => title.endsWith(': The Waking')) - 2,
     );
     expect(page.textContent).toContain('(with a note)');
     // The save remembers that the player has seen them.

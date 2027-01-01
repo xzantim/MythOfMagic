@@ -146,8 +146,9 @@ export class FestivalService {
     const { festival, from } = current;
     const missing = festival.finds.map(({ id }) => id).filter((id) => !this.finds().includes(id));
     if (missing.length === 0) return [];
-    // Only the part of the time since it began.
-    let left = this.secondsToFind() - Math.min(seconds, (this.now() - from) / 1_000);
+    // Only the part of the time since it began. That’s in the future if the clock was set back.
+    const sinceStart = Math.max(0, (this.now() - from) / 1_000);
+    let left = this.secondsToFind() - Math.min(seconds, sinceStart);
     const found: string[] = [];
     while (left <= 0 && missing.length > 0) {
       found.push(...missing.splice(Math.floor(Math.random() * missing.length), 1));

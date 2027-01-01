@@ -169,6 +169,18 @@
               <span [class.risky]="chance < 0.5">{{ chance | percent }} success</span>
             }
             @if (!screen.phone()) {
+              @let material = materialOf(task);
+              @let level = mastery.level(material);
+              ·
+              <span class="whole mastery"
+                >Mastery {{ level }}
+                @if (level < maxMastery) {
+                  <progress
+                    aria-label="Progress to the next mastery level"
+                    [value]="mastery.progress(material)"
+                  ></progress>
+                }
+              </span>
               @for (fact of factsOf(task); track $index) {
                 · <span class="whole">{{ fact }}</span>
               }

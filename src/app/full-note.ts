@@ -36,11 +36,17 @@ import { STORES, storeOf } from './storage.data';
       <p class="risky">
         ⏸ <ng-content>{{ text() }}</ng-content>
       </p>
+      @if (waiting()) {
+        <p>
+          {{ waiting() | amount }} more {{ name() }} from the void: waiting at the step, until
+          there’s room.
+        </p>
+      }
       <div class="ways">
         @if (game.valleyWorkFor(of()); as work) {
-          <button type="button" [disabled]="half() < 1" (click)="game.sendToValley(of())">
-            Send half to the valley
-            <small>{{ half() | amount }} {{ name() }}, for the {{ work.name }}</small>
+          <button type="button" [disabled]="gift() < 1" (click)="game.sendToValley(of())">
+            Send half{{ waiting() ? ' and what’s waiting' : '' }} to the valley
+            <small>{{ gift() | amount }} {{ name() }}, for the {{ work.name }}</small>
           </button>
         }
         <button
@@ -65,7 +71,8 @@ export class FullNote {
   /** What is full. */
   readonly of = input.required<ResourceId>();
   protected readonly name = computed(() => RESOURCE_NAMES[this.of()].toLowerCase());
-  protected readonly half = computed(() => Math.floor(this.game.amounts()[this.of()] / 2));
+  protected readonly gift = computed(() => this.game.valleyGift(this.of()));
+  protected readonly waiting = computed(() => this.game.waitingAtStep(this.of()));
   protected readonly store = computed(() => {
     const resource = this.game.resources.find(({ id }) => id === this.of())!;
     return STORES.find(({ id }) => id === storeOf(resource))!;

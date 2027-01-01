@@ -286,6 +286,9 @@ import { ViewState } from './view-state';
               ⏸ No room for more {{ names[task.produces].toLowerCase() }}: no XP
             </span>
             <span class="risky narrow">⏸ Full: no XP</span>
+            @if (game.waitingAtStep(task.produces); as waiting) {
+              · {{ waiting | amount }} more waiting<span class="wide">&nbsp;at the step</span>
+            }
           } @else if (game.secondsToFull(); as seconds) {
             {{ secondsLeft() }}s ·
             <span class="risky">{{ names[task.produces] }}: full in {{ seconds | time }}</span>
@@ -308,11 +311,18 @@ import { ViewState } from './view-state';
               class="special"
               data-tour="valley"
               [attr.aria-label]="
-                'Send half of your ' + names[task.produces].toLowerCase() + ' to the valley'
+                'Send half of your ' +
+                names[task.produces].toLowerCase() +
+                (game.waitingAtStep(task.produces) ? ' and what’s waiting' : '') +
+                ' to the valley'
               "
               (click)="game.sendToValley(task.produces)"
             >
-              Send half<span class="wide">&nbsp;to the valley</span>
+              Send half<span class="wide"
+                >&nbsp;{{
+                  game.waitingAtStep(task.produces) ? 'and what’s waiting' : 'to the valley'
+                }}</span
+              >
             </button>
           }
           @if (hasOthers()) {

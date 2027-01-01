@@ -4,7 +4,7 @@ import { ArchaeologyService } from './archaeology.service';
 import { EggService } from './egg.service';
 import { FAMILIARS } from './familiars.data';
 import { FamiliarService } from './familiar.service';
-import { GameService } from './game.service';
+import { GameService, describeAmounts } from './game.service';
 import { PrestigeService } from './prestige.service';
 import { fixChance } from './test-chance';
 import { MORNING } from './test-time';
@@ -250,6 +250,31 @@ describe('The void', () => {
     vi.advanceTimersByTime(200);
     expect(game.amounts()[id]).toBeGreaterThan(0);
     expect(tide.moored()[id] ?? 0).toBeLessThan(waiting);
+  });
+
+  it('should make room with one gift to the valley, also when more is waiting', () => {
+    openVoid();
+    const cap = game.caps().plant1;
+    game.amounts.update((amounts) => ({ ...amounts, plant1: cap }));
+    game.toggleTask(game.tasks.find(({ id }) => id === 'gather.plant1')!);
+    tide.moor({ plant1: 3 * cap + 0.5, log1: 50 });
+    vi.advanceTimersByTime(1_000);
+    expect(game.isWaiting()).toBe(true);
+    expect(game.waitingAtStep('plant1')).toBe(3 * cap);
+
+    const gift = Math.floor(cap / 2) + 3 * cap;
+    expect(game.valleyGift('plant1')).toBe(gift);
+    game.sendToValley('plant1');
+    expect(
+      game
+        .log()
+        .some((text) => text.includes(`Sent to the valley: ${describeAmounts({ plant1: gift })}`)),
+    ).toBe(true);
+    expect(game.waitingAtStep('plant1')).toBe(0);
+    vi.advanceTimersByTime(1_000);
+    expect(game.isWaiting()).toBe(false);
+    expect(game.amounts().plant1).toBeLessThan(cap * 0.75);
+    expect(game.amounts().log1 + (tide.moored().log1 ?? 0)).toBe(50);
   });
 
   it('should give one page a day for a rewrite, and end what lasts until then', () => {

@@ -220,7 +220,7 @@ export const CHAIN_TEXTS: Record<string, ChainText> = {
     ending: [
       'The envelope says “To whoever has the workshop on the hill now”. The paper’s so old that it cracks when you unfold it. Somebody has scraped the letter out with a knife, one line after another, until there’s nothing left but a rough grey page.',
       'Nessa turns it over, and then she holds it up to the light. “They’ve missed a bit,” she says. Right at the bottom, where the paper was folded, the knife didn’t reach. It says: “so you see you aren’t the first. I left the kettle for you.”',
-      'You’ve had that kettle for as long as you’ve had the workshop. You’ve never wondered where it came from. You put it on, and the two of you drink your tea without saying much. “Seven out of seven,” says Nessa in the end. She hangs her second-best bag on your door, for anything you might want to send. “It doesn’t matter how far down. If it’s got a stamp on, I’ll find a way.”',
+      'You’ve had that kettle for as long as you’ve had the workshop. You’ve never wondered where it came from. You put it on, and the two of you drink your tea without saying much. “Five out of five,” says Nessa in the end. She hangs her second-best bag on your door, for anything you might want to send. “It doesn’t matter how far down. If it’s got a stamp on, I’ll find a way.”',
     ],
   },
   club: {

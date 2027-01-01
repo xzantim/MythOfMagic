@@ -140,6 +140,13 @@ export class PotionService {
     this.secondsLeft.update((all) => ({ ...all, [key]: left + bottles * this.bottleSeconds() }));
   }
 
+  /** Whether any potion that is working can last this much longer, so that none of it is wasted. */
+  canExtend(seconds: number): boolean {
+    return this.active().some(
+      ({ potion, step }) => this.timeLeft(potion, step) + seconds <= MOST_POTION_SECONDS,
+    );
+  }
+
   /** Makes every potion that is working last longer, up to the most that the player can drink ahead. */
   extend(seconds: number): void {
     this.secondsLeft.update((all) =>

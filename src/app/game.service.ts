@@ -3765,9 +3765,25 @@ export class GameService {
     // The same word again only makes sense in better runes.
     const least = current?.id === word.id ? current.tier : 0;
     const paid = TIERS.filter(
-      (tier) => tier > least && tier <= most && this.canAfford(wordCost(word, tier)),
+      (tier) => tier > least && tier <= most && this.canAfford(this.writeCost(item, word, tier)),
     );
     return paid.at(-1) ?? most;
+  }
+
+  /** The fourth rune that stays when the player writes this word, which is the one on the same word. */
+  keptFourth(item: Item, word: Word): FamilyId | undefined {
+    const current = this.written()[item.id];
+    return current?.id === word.id ? current.fourth : undefined;
+  }
+
+  /** What it costs to write a word on an item. The same word in better runes brings its fourth along. */
+  writeCost(item: Item, word: Word, tier: Tier): Amounts {
+    const cost = { ...wordCost(word, tier) };
+    const fourth = this.keptFourth(item, word);
+    for (const { id, amount } of fourth ? listAmounts(fourthCost(fourth, tier)) : []) {
+      cost[id] = (cost[id] ?? 0) + amount;
+    }
+    return cost;
   }
 
   /** Whether the player can write this, and whether it would change anything. */
@@ -3775,15 +3791,17 @@ export class GameService {
     const current = this.written()[item.id];
     const tier = this.tierToWrite(item, word, chosen);
     const isNew = current?.id !== word.id || current.tier < tier;
-    return this.isCrafted(item) && isNew && this.canAfford(wordCost(word, tier));
+    return this.isCrafted(item) && isNew && this.canAfford(this.writeCost(item, word, tier));
   }
 
   /** Writes a word on an item. An item holds one, so it replaces the word that was there. */
   write(item: Item, word: Word, chosen: Tier | null = null): void {
     if (item.slot === 'finger' || !this.canWrite(item, word, chosen)) return;
     const tier = this.tierToWrite(item, word, chosen);
-    if (!this.pay(wordCost(word, tier))) return;
-    this.written.update((all) => ({ ...all, [item.id]: { id: word.id, tier } }));
+    const fourth = this.keptFourth(item, word);
+    if (!this.pay(this.writeCost(item, word, tier))) return;
+    const written = { id: word.id, tier, ...(fourth && { fourth }) };
+    this.written.update((all) => ({ ...all, [item.id]: written }));
     this.book.addWord(word.id);
     this.totals.count('inscribed');
     this.note({ kind: 'write' });

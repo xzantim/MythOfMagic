@@ -1,4 +1,5 @@
 import { Injectable, computed, effect, inject, untracked } from '@angular/core';
+import { AnimationService } from './animation.service';
 import { GameService } from './game.service';
 import { GardenService } from './garden.service';
 import { TotalsService } from './totals.service';
@@ -27,6 +28,7 @@ const AREA_NAMES: Record<string, string> = {
 /** Leads a new player through the game. ViewState remembers how far they are. */
 @Injectable({ providedIn: 'root' })
 export class TutorialService {
+  private readonly animation = inject(AnimationService);
   private readonly game = inject(GameService);
   private readonly garden = inject(GardenService);
   private readonly view = inject(ViewState);
@@ -152,6 +154,14 @@ export class TutorialService {
     this.view.tutorialStep.set((before.at(-1) ?? TUTORIAL[0]).id);
   }
 
+  /** What a tap on a task does here instead of starting it. A mode without its button does nothing. */
+  private modeInTheWay({ areas }: Place): 'side' | 'tool' | null {
+    const mode = this.view.tapMode();
+    if (mode === 'side' && this.game.sidePlaces() > 0) return mode;
+    const isProcess = areas?.processingArea === 'process';
+    return mode === 'tool' && isProcess && this.animation.isOpen() ? mode : null;
+  }
+
   /** Points at the tab or button that leads to the place, if the player isn't there yet. */
   private leadTo(advice: Advice): Advice {
     const { place, progress } = advice;
@@ -164,7 +174,10 @@ export class TutorialService {
       // Without a garden, the Gather tab has nothing to choose.
       if (area === 'gatherArea' && !this.garden.isOpen()) continue;
       if (area === 'tapMode') {
-        return { text: 'Tap Side to switch it off first.', target: 'side', progress };
+        const mode = this.modeInTheWay(place);
+        if (!mode) continue;
+        const name = mode === 'side' ? 'Side' : 'Tool';
+        return { text: `Tap ${name} to switch it off first.`, target: mode, progress };
       }
       return { text: `Choose ${AREA_NAMES[wanted]}.`, target: `area.${wanted}`, progress };
     }

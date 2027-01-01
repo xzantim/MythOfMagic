@@ -22,6 +22,7 @@ import { DivinityService } from './divinity.service';
 import { DreamService } from './dream.service';
 import { DREAMS } from './dreams.data';
 import {
+  Amounts,
   ITEMS,
   MAGIC_UPGRADES,
   ResourceId,
@@ -29,6 +30,7 @@ import {
   SkillId,
   WORDS,
   fourthCost,
+  listAmounts,
   wordCost,
   xpForLevel,
 } from './game.data';
@@ -417,6 +419,44 @@ describe('Passing the book on', () => {
     game.save();
     open();
     expect(game.wordOn(staff)?.fourth).toBe('metals');
+  });
+
+  it('should keep the fourth rune when the same word comes in better runes', () => {
+    seat('names');
+    const staff = ITEMS.find(({ id }) => id === 'staff2')!;
+    const [ken, other] = [
+      WORDS.find(({ id }) => id === 'ken')!,
+      WORDS.find(({ id }) => id !== 'ken')!,
+    ];
+    game.crafted.set([staff.id]);
+    game.xp.update((xp) => ({ ...xp, runecrafting: xpForLevel(50) }));
+    const give = (...costs: Amounts[]) => {
+      game.amounts.update((all) => {
+        const next = { ...all };
+        for (const { id } of costs.flatMap(listAmounts)) next[id] = 0;
+        for (const { id, amount } of costs.flatMap(listAmounts)) next[id] += amount;
+        return next;
+      });
+    };
+    give(wordCost(ken, 1));
+    game.write(staff, ken, 1);
+    give(fourthCost('plants', 1));
+    game.addFourth(staff, 'plants');
+
+    // The fourth rune needs the better runes as well.
+    give(wordCost(ken, 2));
+    expect(game.canWrite(staff, ken, 2)).toBe(false);
+    give(wordCost(ken, 2), fourthCost('plants', 2));
+    game.write(staff, ken, 2);
+    expect(game.wordOn(staff)).toMatchObject({ tier: 2, fourth: 'plants' });
+    for (const { id } of listAmounts(game.writeCost(staff, ken, 2))) {
+      expect(game.amounts()[id]).toBe(0);
+    }
+
+    give(wordCost(other, 2));
+    game.write(staff, other, 2);
+    expect(game.wordOn(staff)?.word).toBe(other);
+    expect(game.wordOn(staff)?.fourth).toBeUndefined();
   });
 
   it('should have one god on each seat, until all of them are taken', () => {

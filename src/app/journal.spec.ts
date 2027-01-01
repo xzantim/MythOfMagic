@@ -67,7 +67,8 @@ describe('the research journal', () => {
         /onlooker|Listening Temple|\bEl\b|First Dream|\bgods?\b|lodge/i,
       );
       if (after < 25) expect(words, id).not.toMatch(/Arden|Nell/);
-      if (after < 28) expect(words, id).not.toMatch(/old maker/);
+      // The others only hear of it in chapter 29.
+      if (after < 29) expect(words, id).not.toMatch(/old maker/);
       if (after < 9) expect(words, id).not.toMatch(/Unwriter/);
       if (after < 4) expect(words, id).not.toMatch(/Hester|Wilf|Linnet/);
       if (after >= 25) expect(words, id).not.toMatch(/Unwriter/);

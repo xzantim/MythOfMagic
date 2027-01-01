@@ -1,10 +1,12 @@
 import { Component, computed, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
+import { AnimationService } from './animation.service';
 import { EggService } from './egg.service';
 import { FamiliarService } from './familiar.service';
 import { RESOURCE_NAMES, Task } from './game.data';
 import { GameService } from './game.service';
 import { PictureComponent } from './picture';
+import { ScreenService } from './screen.service';
 import { TapGuard } from './tap-guard';
 import { TimePipe } from './time.pipe';
 import { ViewState } from './view-state';
@@ -103,8 +105,18 @@ import { ViewState } from './view-state';
       grid-column: 3;
     }
 
-    .narrow {
+    .narrow,
+    .on-phone {
       display: none;
+    }
+
+    /* The side tasks, the tools and the queue, which have no lines of their own on a phone. */
+    .others {
+      min-width: 44px;
+      padding: 0 0.5rem;
+      color: var(--bonus);
+      font-size: 0.875rem;
+      white-space: nowrap;
     }
 
     /* A task that waits stands still, and looks like it. */
@@ -133,6 +145,29 @@ import { ViewState } from './view-state';
         padding: 0.125rem 0.75rem 0.375rem;
         border-top: none;
       }
+      .on-computer {
+        display: none;
+      }
+      .on-phone {
+        display: inline;
+      }
+      .buttons {
+        gap: 0.375rem;
+      }
+      .stop,
+      .buttons .special {
+        padding-inline: 0.75rem;
+      }
+      /* Three buttons leave little room, and the name matters most. */
+      .crowded .companion {
+        display: none;
+      }
+      /* One line, so that the bar stays low. The picture says the rest. */
+      .task-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
     }
 
     /* Words that there is no room for beside two buttons, on a phone or next to the tabs. */
@@ -142,6 +177,16 @@ import { ViewState } from './view-state';
       }
       .narrow {
         display: inline;
+      }
+    }
+
+    @media (max-width: 385px) {
+      .crowded .well {
+        display: none;
+      }
+      .crowded .task-name,
+      .crowded .task-reward {
+        grid-column: 1 / 3;
       }
     }
 
@@ -164,7 +209,12 @@ import { ViewState } from './view-state';
     }
   `,
   template: `
-    <section class="active-task" data-tour="active-task" aria-label="Active task">
+    <section
+      class="active-task"
+      [class.crowded]="canSend()"
+      data-tour="active-task"
+      aria-label="Active task"
+    >
       @if (game.activeTask(); as task) {
         <!-- Each finished loop makes a new picture, which starts its little jump again. -->
         @for (loop of [game.loopsDone()]; track loop) {
@@ -179,13 +229,24 @@ import { ViewState } from './view-state';
             />
           }
           {{ task.name }}
-          @if (game.loopsLeft(); as left) {
-            ({{ left | amount }} left)
-          } @else if (game.untilFull()) {
-            (until full)
-          }
+          <span class="on-computer">
+            @if (game.loopsLeft(); as left) {
+              ({{ left | amount }} left)
+            } @else if (game.untilFull()) {
+              (until full)
+            }
+          </span>
         </span>
         <span class="task-reward">
+          @if (!game.isWaiting()) {
+            <span class="on-phone">
+              @if (game.loopsLeft(); as left) {
+                {{ left | amount }} left ·
+              } @else if (game.untilFull()) {
+                Until full ·
+              }
+            </span>
+          }
           @if (game.isWaiting()) {
             <span class="risky wide">
               ⏸ No room for more {{ names[task.produces].toLowerCase() }}: no XP
@@ -207,7 +268,7 @@ import { ViewState } from './view-state';
           [max]="task.seconds"
         ></progress>
         <span class="buttons">
-          @if (game.isWaiting() && game.valleyWorkFor(task.produces)) {
+          @if (canSend()) {
             <button
               type="button"
               class="special"
@@ -218,6 +279,21 @@ import { ViewState } from './view-state';
               (click)="game.sendToValley(task.produces)"
             >
               Send half<span class="wide">&nbsp;to the valley</span>
+            </button>
+          }
+          @if (hasOthers()) {
+            <button
+              type="button"
+              class="others"
+              data-tour="queue"
+              [class.risky]="hasTrouble()"
+              [attr.aria-expanded]="view.queueOpen()"
+              [attr.aria-label]="
+                others() ? 'Side tasks, tools and the queue: ' + others() + ' more' : 'Queue'
+              "
+              (click)="view.queueOpen.set(!view.queueOpen())"
+            >
+              {{ others() ? '+' + others() : 'Queue' }} {{ view.queueOpen() ? '▴' : '▾' }}
             </button>
           }
           <button type="button" class="stop" (click)="stop($event, task)">Stop</button>
@@ -248,6 +324,33 @@ export class ActiveTask {
   protected readonly familiars = inject(FamiliarService);
   protected readonly eggs = inject(EggService);
   protected readonly names = RESOURCE_NAMES;
+
+  private readonly animation = inject(AnimationService);
+  private readonly screen = inject(ScreenService);
+
+  /** Whether the task waits for room that the valley can make. */
+  protected readonly canSend = computed(() => {
+    const task = this.game.activeTask();
+    return !!task && this.game.isWaiting() && !!this.game.valleyWorkFor(task.produces);
+  });
+
+  /** How many other things are going on or lined up: side tasks, tools and the queue. */
+  protected readonly others = computed(
+    () => this.game.sideTasks().length + this.tools().length + this.game.linedUp().length,
+  );
+  private readonly tools = computed(() => (this.animation.isOpen() ? this.animation.tools() : []));
+  /** Whether a phone needs the button that opens them. A computer always shows them. */
+  protected readonly hasOthers = computed(
+    () =>
+      this.screen.phone() &&
+      (this.others() > 0 || this.game.queue().length > 0 || !this.game.isActiveEndless()),
+  );
+  /** Whether a side task or a tool stands still, which the player can't see while they're folded. */
+  protected readonly hasTrouble = computed(
+    () =>
+      this.game.sideTasks().some((task) => !this.game.canWork(task)) ||
+      this.tools().some((tool) => this.game.toolProblem(tool)),
+  );
 
   private readonly guard = new TapGuard();
 

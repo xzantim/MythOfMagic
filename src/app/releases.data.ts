@@ -19,6 +19,19 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2027-01-01',
+    about: 'This version makes the game calmer on a phone.',
+    changes: [
+      'On a phone, every task is one row. Tap the “i” to see your mastery and the chance of a rare material.',
+      'Your side tasks, tools and queue are behind one button next to Stop, with a number that says how many there are.',
+      'Your chapter and what’s waiting for you are at the top, where the title was. The title is still on the Story tab.',
+      'You choose plants, wood or metals with three pictures next to the skill.',
+      'Cards don’t repeat how much mana you have, because it’s always at the top of a small screen.',
+      'On a phone, the explanations on the Crafting tab start folded. Tap “?” to read them.',
+    ],
+  },
+  {
+    version: '0.101.0',
+    date: '2027-01-01',
     about: 'This version changes the pace of the whole game.',
     changes: [
       'When a store is full, tasks that make something for it now wait. They use nothing and teach you nothing until there’s room. The bar at the bottom tells you, and so do the task cards.',

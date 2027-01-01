@@ -1,8 +1,17 @@
-import { Injectable, computed, Signal, WritableSignal, effect, signal } from '@angular/core';
+import {
+  Injectable,
+  computed,
+  Signal,
+  WritableSignal,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import type { DreamId } from './dreams.data';
 import { FAMILIARS, FamiliarId } from './familiars.data';
 import { BuildingLineId, FamilyId, Item, PotionId } from './game.data';
 import { POTIONS } from './potions.data';
+import { ScreenService } from './screen.service';
 import { Tab } from './tab-icon';
 import { OLD_FIRST_STEPS, TUTORIAL } from './tutorial.data';
 
@@ -191,7 +200,10 @@ export class ViewState {
   readonly tapMode = signal<TapMode>('start');
   /** What a task gets when the player adds it to the queue. They can change it there. */
   readonly queueLoops = this.remember<QueueLoops>('queueLoops', ['100', '10', '1000', 'full']);
-  /** Whether the whole queue is open, and not only the line that says what is next. */
+  /**
+   * Whether the whole queue is open, and not only the line that says what is next. On a phone this
+   * also folds away the lines of the side tasks and the tools.
+   */
   readonly queueOpen = this.remember('queueOpen', [false, true]);
   /** How many times one tap on an action card repeats it. */
   readonly batch = this.remember<Batch>('batch', ['1', '10', 'max']);
@@ -208,8 +220,13 @@ export class ViewState {
   ]);
   /** Whether the goal and the rituals are open. Only small screens fold them away. */
   readonly panelOpen = this.remember('panelOpen', [false, true]);
-  /** Whether the Crafting tab explains the skills that use materials up. */
-  readonly showHelp = this.remember('showHelp', [true, false]);
+  /**
+   * Whether the Crafting tab explains the skills that use materials up. On a phone that would push the
+   * game off the screen, so there it starts folded, and has a memory of its own.
+   */
+  readonly showHelp = inject(ScreenService).phone()
+    ? this.remember('showHelpPhone', [false, true])
+    : this.remember('showHelp', [true, false]);
 
   /** The explanations that the player has seen, so that they start folded. See About. */
   readonly seen = this.rememberList('seen');

@@ -381,6 +381,8 @@ main > * {
     color: var(--accent);
   }
 
+  /* The title is still there for screen readers. */
+  h1.small,
   .more span {
     position: absolute;
     width: 1px;
@@ -391,6 +393,29 @@ main > * {
 
   h1 {
     font-size: 1.5rem;
+  }
+
+  /* Two short lines on the picture, which shines through a little. */
+  .progress-button {
+    position: relative;
+    display: grid;
+    align-content: center;
+    min-width: 0;
+    height: 44px;
+    margin-left: -0.25rem;
+    padding: 0 0.625rem;
+    border-color: #ffffff2e;
+    background: #0a131cb3;
+    box-shadow: none;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    text-align: left;
+  }
+
+  .summary {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   nav {

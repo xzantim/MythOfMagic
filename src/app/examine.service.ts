@@ -10,6 +10,8 @@ export interface Examined {
   text?: string;
   /** What it does for the player, for something that no other list explains, such as an artefact. */
   bonus?: string;
+  /** A few more lines about the task that makes it. */
+  facts?: string[];
   /** Something else that the player can get along with it, now and then. */
   also?: { id: ResourceId; name: string };
 }
@@ -19,8 +21,8 @@ export interface Examined {
 export class ExamineService {
   readonly shown = signal<Examined | null>(null);
 
-  show({ id, name, text, bonus, also }: Examined): void {
-    this.shown.set({ id, name, text, bonus, also });
+  show({ id, name, text, bonus, facts, also }: Examined): void {
+    this.shown.set({ id, name, text, bonus, facts, also });
   }
 
   close(): void {

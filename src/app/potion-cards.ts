@@ -83,13 +83,15 @@ const LONG_LIST = 6;
     @if (inStock().length > longList) {
       <app-switch label="Kind of potion" [options]="kindChoices" [(value)]="view.potionKind" />
     }
-    <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
-    <app-jump-down
-      label="Strongest"
-      [to]="strongest()?.key"
-      [name]="strongest() && potionName(strongest()!.potion, strongest()!.step)"
-      [count]="shown().length"
-    />
+    <div class="amounts">
+      <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
+      <app-jump-down
+        label="Strongest"
+        [to]="strongest()?.key"
+        [name]="strongest() && potionName(strongest()!.potion, strongest()!.step)"
+        [count]="shown().length"
+      />
+    </div>
     <div class="cards">
       @for (bottle of shown(); track bottle.key) {
         @let potion = bottle.potion;

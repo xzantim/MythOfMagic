@@ -6,9 +6,29 @@
     }
   }
   <!-- Takes the player home, as the name of a website does. -->
-  <h1>
+  <h1 [class.small]="hasProgressOnTop()">
     <button type="button" title="Open the story" (click)="openTab('Story')">{{ title() }}</button>
   </h1>
+  <!-- On a phone this takes the place of the title, so that it needs no row of its own. -->
+  @if (hasProgressOnTop()) {
+    <button
+      type="button"
+      class="progress-button"
+      data-tour="progress"
+      [attr.aria-expanded]="view.panelOpen()"
+      (click)="view.panelOpen.set(!view.panelOpen())"
+    >
+      <span class="summary">{{ panelSummary() }}</span>
+      <span>
+        @if (waiting.things().length; as count) {
+          <span class="count">{{ count }} waiting</span>
+        } @else {
+          Goals
+        }
+        <span aria-hidden="true">{{ view.panelOpen() ? '▴' : '▾' }}</span>
+      </span>
+    </button>
+  }
   <div class="more">
     @for (tab of moreTabs; track tab) {
       <button
@@ -54,9 +74,14 @@
 
   <!-- Outside the tab content, so it shows whichever tab is open. -->
   <app-active-task />
-  <app-side-task />
-  <app-tool-line />
-  <app-task-queue />
+  <!-- On a phone these are behind the button with the number, beside the active task. -->
+  @if (!hasFolded()) {
+    <app-side-task />
+    <app-tool-line />
+  }
+  @if (!hasFolded() || isQueuePaused()) {
+    <app-task-queue />
+  }
 </div>
 
 @defer (when game.awayReport() || game.catchUp(); prefetch on idle) {
@@ -77,21 +102,23 @@
       </button>
     }
     <!-- Only on small screens, where the rest of the panel would push the game off the screen. -->
-    <button
-      type="button"
-      class="panel-button"
-      data-tour="progress"
-      [attr.aria-expanded]="view.panelOpen()"
-      (click)="view.panelOpen.set(!view.panelOpen())"
-    >
-      <span>{{ panelSummary() }}</span>
-      <span>
-        @if (waiting.things().length; as count) {
-          <span class="count">{{ count }} waiting</span>
-        }
-        <span aria-hidden="true">{{ view.panelOpen() ? '▴' : '▾' }}</span>
-      </span>
-    </button>
+    @if (!hasProgressOnTop()) {
+      <button
+        type="button"
+        class="panel-button"
+        data-tour="progress"
+        [attr.aria-expanded]="view.panelOpen()"
+        (click)="view.panelOpen.set(!view.panelOpen())"
+      >
+        <span>{{ panelSummary() }}</span>
+        <span>
+          @if (waiting.things().length; as count) {
+            <span class="count">{{ count }} waiting</span>
+          }
+          <span aria-hidden="true">{{ view.panelOpen() ? '▴' : '▾' }}</span>
+        </span>
+      </button>
+    }
     <div class="panel" data-tour="progress" [class.folded]="!view.panelOpen()">
       <app-waiting-list />
       @defer (when view.nextSteps() === 'on') {

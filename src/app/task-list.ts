@@ -12,14 +12,17 @@ import {
   ResourceId,
   SkillId,
   Task,
+  listAmounts,
   nameFor,
 } from './game.data';
 import { GameService } from './game.service';
 import { InfoButton } from './info-button';
 import { JumpDown } from './jump-down';
+import { KindButtons } from './kind-buttons';
 import { MAX_MASTERY, materialOf } from './mastery.data';
 import { MasteryService } from './mastery.service';
 import { PictureComponent } from './picture';
+import { ScreenService } from './screen.service';
 import { Stock } from './stock';
 import { Switch } from './switch';
 import { LOOP_CHOICES, readChoice } from './queue-entries';
@@ -38,6 +41,7 @@ export type TaskArea = 'gather' | 'process' | 'refine' | 'brew' | 'carve';
     FullNote,
     InfoButton,
     JumpDown,
+    KindButtons,
     PercentPipe,
     PictureComponent,
     Stock,
@@ -106,6 +110,61 @@ export type TaskArea = 'gather' | 'process' | 'refine' | 'brew' | 'carve';
       flex: none;
       border-radius: 0 0 var(--radius) 0;
     }
+
+    /* On a phone every task is a row, with its two buttons at the end. */
+    @media (max-width: 600px) {
+      .cards {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.375rem;
+      }
+      .task {
+        flex-direction: row;
+      }
+      .task .card.row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 0.0625rem 0.625rem;
+        align-content: center;
+        padding: 0.4375rem 0.625rem;
+        border-radius: var(--radius) 0 0 var(--radius);
+        font-size: 0.8125rem;
+      }
+      .row .well {
+        grid-row: 1 / span 3;
+        align-self: center;
+        width: 2.5rem;
+        height: 2.5rem;
+      }
+      .row .have {
+        align-self: center;
+      }
+      .row .facts,
+      .row .costs {
+        grid-column: 2 / 4;
+      }
+      .costs > span {
+        margin-right: 0.375rem;
+      }
+      .costs app-picture {
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        vertical-align: -0.1875rem;
+      }
+      .queue {
+        flex: none;
+        width: 3.75rem;
+        padding-inline: 0.125rem;
+        border-top: 1px solid var(--edge);
+        border-left: none;
+        border-radius: 0;
+        font-size: 0.75rem;
+      }
+      app-info-button,
+      .queue + app-info-button {
+        border-radius: 0 var(--radius) var(--radius) 0;
+      }
+    }
   `,
   templateUrl: './task-list.html',
 })
@@ -114,6 +173,7 @@ export class TaskList {
   readonly area = input.required<TaskArea>();
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
+  protected readonly screen = inject(ScreenService);
   protected readonly mastery = inject(MasteryService);
   protected readonly animation = inject(AnimationService);
   protected readonly formatRate = formatRate;
@@ -209,9 +269,24 @@ export class TaskList {
   }
 
   /** What a task makes, for the examine card. */
-  protected result({ produces: id, rare }: Task): Examined {
+  protected result(task: Task): Examined {
+    const { produces: id, rare } = task;
     const nameOf = (id: ResourceId) => ({ id, name: RESOURCE_NAMES[id] });
-    return { ...nameOf(id), also: rare && nameOf(rare.id) };
+    return { ...nameOf(id), also: rare && nameOf(rare.id), facts: this.factsOf(task) };
+  }
+
+  /** What a phone has no room for on the row of a task. */
+  private factsOf(task: Task): string[] {
+    if (!this.screen.phone() || !this.game.isUnlocked(task)) return [];
+    const facts = [`Mastery: level ${this.mastery.level(materialOf(task))} of ${MAX_MASTERY}`];
+    if (task.rare) {
+      const percent = Math.round(this.game.rareChance(task) * 1000) / 10;
+      const amount = this.game.rareAmount() > 1 ? `${this.game.rareAmount()} ` : '';
+      facts.push(`${percent}% chance of ${amount}${RESOURCE_NAMES[task.rare.id]} each time`);
+    }
+    const levels = this.levelsToRune(task);
+    if (levels) facts.push(`One more rune in ${levels} ${levels === 1 ? 'level' : 'levels'}`);
+    return facts;
   }
 
   /** How many more levels until a loop carves one more rune, or null at the last one or for other skills. */
@@ -242,5 +317,6 @@ export class TaskList {
 
   protected readonly levelsPerRune = LEVELS_PER_RUNE;
   protected readonly nameFor = nameFor;
+  protected readonly listAmounts = listAmounts;
   protected readonly floor = Math.floor;
 }

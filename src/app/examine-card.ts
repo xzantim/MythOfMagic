@@ -105,6 +105,9 @@ import { PictureComponent } from './picture';
           @if (shown.bonus) {
             <p class="bonus">{{ shown.bonus }}</p>
           }
+          @for (fact of shown.facts; track fact) {
+            <p class="have">{{ fact }}</p>
+          }
           @if (shown.also; as also) {
             <button type="button" (click)="examine.show(also)">
               You sometimes get {{ also.name }} too. See what that’s for

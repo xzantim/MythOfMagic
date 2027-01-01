@@ -163,6 +163,18 @@ export class App {
   protected readonly view = inject(ViewState);
   protected readonly examine = inject(ExamineService);
   protected readonly activeTab = this.view.activeTab;
+  /** Whether the button for the progress is in the title's place. The title only shows on Story then. */
+  protected readonly hasProgressOnTop = computed(
+    () => this.screen.phone() && this.activeTab() !== 'Story',
+  );
+  /** Whether the lines of the side tasks, the tools and the queue are behind the button in ActiveTask. */
+  protected readonly hasFolded = computed(
+    () => this.screen.phone() && !this.view.queueOpen() && !!this.game.activeTask(),
+  );
+  /** A paused queue waits for the player, so its line always shows. */
+  protected readonly isQueuePaused = computed(
+    () => this.game.queuePaused() && this.game.queue().length > 0,
+  );
   protected readonly wantsSound = computed(() => !['new', 'off'].includes(this.view.sound()));
 
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');

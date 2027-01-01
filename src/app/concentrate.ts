@@ -6,6 +6,7 @@ import { FAMILIES, scaleAmounts } from './game.data';
 import { GameService } from './game.service';
 import { InfoButton } from './info-button';
 import { JumpDown } from './jump-down';
+import { KindButtons } from './kind-buttons';
 import { PictureComponent } from './picture';
 import { PotionEffects } from './potion-effects';
 import { PotionService } from './potion.service';
@@ -21,6 +22,7 @@ import {
   weakerBottles,
 } from './potions.data';
 import { PrestigeService } from './prestige.service';
+import { ScreenService } from './screen.service';
 import { Switch } from './switch';
 import { Batch, StepChoice, ViewState } from './view-state';
 
@@ -31,6 +33,7 @@ import { Batch, StepChoice, ViewState } from './view-state';
     Cost,
     InfoButton,
     JumpDown,
+    KindButtons,
     PercentPipe,
     PictureComponent,
     PotionEffects,
@@ -58,6 +61,7 @@ import { Batch, StepChoice, ViewState } from './view-state';
     }
   `,
   template: `
+    @let newest = open().at(-1);
     <div class="skill">
       <app-picture class="well" of="alchemy" />
       <div>
@@ -66,6 +70,14 @@ import { Batch, StepChoice, ViewState } from './view-state';
         </h2>
         <span>{{ furthest() }}</span>
       </div>
+      @if (screen.phone()) {
+        <app-kind-buttons [options]="families" [(value)]="view.family" />
+        <app-jump-down
+          [to]="newest && 'boil.' + newest.id"
+          [name]="newest && potionName(newest, step())"
+          [count]="open().length"
+        />
+      }
       <button
         type="button"
         [class.active]="view.showHelp()"
@@ -91,18 +103,21 @@ import { Batch, StepChoice, ViewState } from './view-state';
       </p>
     }
 
-    <app-switch label="Kind of material" [options]="families" [(value)]="view.family" />
+    @if (!screen.phone()) {
+      <app-switch label="Kind of material" [options]="families" [(value)]="view.family" />
+    }
     <div class="steps" data-tour="steps">
       <app-switch label="How strong" [options]="steps" [(value)]="view.step" />
     </div>
     <app-switch label="How many at once" [options]="batches" [(value)]="view.batch" />
 
-    @let newest = open().at(-1);
-    <app-jump-down
-      [to]="newest && 'boil.' + newest.id"
-      [name]="newest && potionName(newest, step())"
-      [count]="open().length"
-    />
+    @if (!screen.phone()) {
+      <app-jump-down
+        [to]="newest && 'boil.' + newest.id"
+        [name]="newest && potionName(newest, step())"
+        [count]="open().length"
+      />
+    }
     <div class="cards">
       @for (potion of list(); track potion.id) {
         @let level = stepLevel(potion, step());
@@ -171,6 +186,7 @@ export class Concentrate {
   protected readonly potions = inject(PotionService);
   protected readonly prestige = inject(PrestigeService);
   protected readonly view = inject(ViewState);
+  protected readonly screen = inject(ScreenService);
   protected readonly families = [
     { id: 'plants', name: 'Tonics' },
     { id: 'wood', name: 'Oils' },

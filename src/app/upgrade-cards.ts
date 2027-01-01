@@ -81,13 +81,20 @@ const READY_SHOWN = 4;
       </div>
     }
 
-    <app-switch label="How many to buy" [options]="buyAmounts" [(value)]="view.buyAmount" />
-    @if (game.knowsShortcuts()) {
-      <button type="button" class="all" [disabled]="!canBuyAny()" (click)="game.buyAll(upgrades())">
-        Buy all you can
-      </button>
-    }
-    <app-jump-down [to]="newest()?.id" [name]="newest()?.name" [count]="newest()?.tier ?? 0" />
+    <div class="amounts">
+      <app-switch label="How many to buy" [options]="buyAmounts" [(value)]="view.buyAmount" />
+      @if (game.knowsShortcuts()) {
+        <button
+          type="button"
+          class="all"
+          [disabled]="!canBuyAny()"
+          (click)="game.buyAll(upgrades())"
+        >
+          Buy all you can
+        </button>
+      }
+      <app-jump-down [to]="newest()?.id" [name]="newest()?.name" [count]="newest()?.tier ?? 0" />
+    </div>
     <div class="cards">
       @for (upgrade of visible(); track upgrade.id) {
         @let asked = wanted(upgrade);

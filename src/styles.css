@@ -771,6 +771,53 @@ details[open] > summary {
     font-size: 1.0625rem;
   }
 
+  /* The kinds of material go beside the name of the skill. The button to the newest starts a second
+     row, which the other buttons share. */
+  .skill > app-kind-buttons {
+    flex: none;
+  }
+
+  .skill:has(> app-kind-buttons) > .well {
+    display: none;
+  }
+
+  .skill > app-jump-down:not(:has(button)) {
+    display: none;
+  }
+
+  .skill > app-jump-down {
+    flex: 1 1 7rem;
+    min-width: 0;
+  }
+
+  .skill:has(> app-jump-down button) > div {
+    flex-basis: calc(100% - 4rem);
+  }
+
+  .skill:has(> app-kind-buttons):has(> app-jump-down button) > div {
+    flex-basis: calc(100% - 9.5rem);
+  }
+
+  .skill:has(> app-jump-down button) > button:not(:first-of-type) {
+    flex: none;
+  }
+
+  /* How many to buy, and the button to the newest, in one row. */
+  .amounts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    align-items: start;
+  }
+
+  .amounts > app-switch {
+    flex: 1;
+  }
+
+  .amounts > .all {
+    order: 1;
+  }
+
   /* Three buttons don't fit beside the name of a skill, so they get a row of their own. */
   .skill:has(> button:nth-of-type(3)) > div {
     flex-basis: calc(100% - 4rem);

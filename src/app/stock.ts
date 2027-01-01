@@ -13,12 +13,18 @@ import { GameService } from './game.service';
       max-width: 100%;
       color: var(--muted);
     }
+    /* On a phone or a tablet the mana is always at the top of the screen. A computer has room for both. */
+    @media (max-width: 900px) {
+      :host(.mana) {
+        display: none;
+      }
+    }
     :host(.full) {
       color: var(--warning);
     }
   `,
   template: `({{ have() }}<wbr />{{ limit() }})`,
-  host: { '[class.full]': 'game.isFull(of())' },
+  host: { '[class.full]': 'game.isFull(of())', '[class.mana]': "of() === 'mana'" },
 })
 export class Stock {
   protected readonly game = inject(GameService);

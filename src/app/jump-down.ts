@@ -33,10 +33,31 @@ export function scrollToCard(name: string): void {
     button::after {
       content: var(--arrow-down);
     }
+    /* On a phone it shares a row with other buttons: below a skill, or beside how many to buy. */
+    @media (max-width: 600px) {
+      :host-context(:is(.skill, .amounts)) button {
+        width: 100%;
+        margin: 0;
+        padding-inline: 0.75rem;
+        white-space: nowrap;
+      }
+      :host-context(.skill) .label {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      :host-context(.amounts) .name {
+        display: none;
+      }
+    }
   `,
   template: `
     @if (isNeeded()) {
-      <button type="button" (click)="jump()">{{ label() }}: {{ name() }}</button>
+      <button type="button" (click)="jump()">
+        <span class="label"
+          >{{ label() }}<span class="name">: {{ name() }}</span></span
+        >
+      </button>
     }
   `,
 })

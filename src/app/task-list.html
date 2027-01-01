@@ -1,4 +1,4 @@
-@if (!isPooled()) {
+@if (!isPooled() && !screen.phone()) {
   <app-switch label="Kind of material" [options]="families" [(value)]="view.family" />
 }
 
@@ -19,6 +19,12 @@
       }
     </span>
   </div>
+  @if (screen.phone()) {
+    @if (!isPooled()) {
+      <app-kind-buttons [(value)]="view.family" />
+    }
+    <app-jump-down [to]="newest()?.id" [name]="newest()?.name" [count]="reached().length" />
+  }
   @if (area() !== 'gather') {
     <button
       type="button"
@@ -103,84 +109,134 @@
     {{ formatRate(game.toolUpkeep()) }} of your mana, and the price of the task.
   </p>
 }
-<app-jump-down [to]="newest()?.id" [name]="newest()?.name" [count]="reached().length" />
+@if (!screen.phone()) {
+  <app-jump-down [to]="newest()?.id" [name]="newest()?.name" [count]="reached().length" />
+}
 <div class="cards">
   @for (task of tasks(); track task.id) {
     <div class="task">
       <button
         type="button"
         class="card"
+        [class.row]="screen.phone()"
         [attr.data-tour]="task.id"
         [class.active]="isChosen(task)"
         [attr.aria-pressed]="isChosen(task)"
         [disabled]="!canTap(task)"
         (click)="tap($event, task)"
       >
-        <span class="card-top">
+        @if (screen.phone()) {
+          <!-- One row: the rest is behind the "i". -->
           <app-picture class="well" [of]="task.produces" />
           <span class="card-name">{{ task.name }}</span>
-        </span>
-        @let isUnlocked = game.isUnlocked(task);
-        @if (!isUnlocked) {
-          <span class="risky">Needs level {{ task.level }}</span>
-        }
-        <span class="gives">
-          <span class="caption">You get</span>
-          <span>
-            +{{ game.taskYield(task) | amount }}
-            {{ nameFor(names[task.produces], game.taskYield(task)) }}
-            <app-stock [of]="task.produces" />
+          <span class="have" [class.risky]="game.isFull(task.produces)">
+            {{
+              game.isFull(task.produces) ? 'Full' : (floor(game.amounts()[task.produces]) | amount)
+            }}
           </span>
-          <span>+{{ game.taskXp(task) | amount }} XP</span>
-          @if (task.rare; as rare) {
-            <span class="now">
-              {{ game.rareChance(task) | percent: '1.0-1' }} chance of
-              {{ game.rareAmount() > 1 ? game.rareAmount() + ' ' : '' }}{{ names[rare.id] }}
-              <app-stock [of]="rare.id" />
+          @let isReached = game.isUnlocked(task);
+          <span class="facts">
+            @if (!isReached) {
+              <span class="risky">Needs level {{ task.level }}</span> ·
+            }
+            <span class="bonus"
+              >+{{ game.taskYield(task) | amount }}
+              @if (area() !== 'gather') {
+                <!-- "Forage herbs" says it already. -->
+                {{ nameFor(names[task.produces], game.taskYield(task)) }}
+              }
             </span>
-          }
-        </span>
-        @if (isUnlocked) {
-          @let success = game.successChance(task);
-          <span class="fact">
-            <span>Time</span>
-            <span>{{ game.loopSeconds(task) | number: '1.0-1' }}s</span>
-          </span>
-          @if (success < 1) {
-            <span class="fact">
-              <span>Success</span>
-              <span [class.risky]="success < 0.5">{{ success | percent }}</span>
-            </span>
-          }
-          @if (levelsToRune(task); as levels) {
-            <span class="fact">
-              <span>+1 rune</span>
-              <span>in {{ levels }} {{ levels === 1 ? 'level' : 'levels' }}</span>
-            </span>
-          }
-          @if (game.isFull(task.produces)) {
-            <span class="fact">
-              <span>Store</span>
-              <span class="risky">Full, so no XP</span>
-            </span>
-          }
-          <span class="mastery">
-            @let material = materialOf(task);
-            @let level = mastery.level(material);
-            Mastery {{ level }}
-            @if (level < maxMastery) {
-              <progress
-                aria-label="Progress to the next mastery level"
-                [value]="mastery.progress(material)"
-              ></progress>
+            · +{{ game.taskXp(task) | amount }} XP
+            @if (isReached) {
+              @let chance = game.successChance(task);
+              · {{ game.loopSeconds(task) | number: '1.0-1' }}s
+              @if (chance < 1) {
+                ·
+                <span [class.risky]="chance < 0.5">{{ chance | percent }} success</span>
+              }
             }
           </span>
-          @if (hint(task); as text) {
-            <span class="tap">{{ text }}</span>
+          @if (task.cost; as cost) {
+            <span class="costs">
+              Cost:
+              @for (line of listAmounts(cost); track line.id) {
+                <span [class.risky]="floor(game.amounts()[line.id]) < line.amount">
+                  <app-picture [of]="line.id" />
+                  {{ line.amount | amount: 'round' }} {{ nameFor(line.name, line.amount) }}
+                  @if (line.id !== 'mana') {
+                    ({{ floor(game.amounts()[line.id]) | amount }})
+                  }
+                </span>
+              }
+            </span>
           }
-        }
-        @if (task.cost; as cost) {
-          <app-cost [cost]="cost" />
+        } @else {
+          <span class="card-top">
+            <app-picture class="well" [of]="task.produces" />
+            <span class="card-name">{{ task.name }}</span>
+          </span>
+          @let isUnlocked = game.isUnlocked(task);
+          @if (!isUnlocked) {
+            <span class="risky">Needs level {{ task.level }}</span>
+          }
+          <span class="gives">
+            <span class="caption">You get</span>
+            <span>
+              +{{ game.taskYield(task) | amount }}
+              {{ nameFor(names[task.produces], game.taskYield(task)) }}
+              <app-stock [of]="task.produces" />
+            </span>
+            <span>+{{ game.taskXp(task) | amount }} XP</span>
+            @if (task.rare; as rare) {
+              <span class="now">
+                {{ game.rareChance(task) | percent: '1.0-1' }} chance of
+                {{ game.rareAmount() > 1 ? game.rareAmount() + ' ' : '' }}{{ names[rare.id] }}
+                <app-stock [of]="rare.id" />
+              </span>
+            }
+          </span>
+          @if (isUnlocked) {
+            @let success = game.successChance(task);
+            <span class="fact">
+              <span>Time</span>
+              <span>{{ game.loopSeconds(task) | number: '1.0-1' }}s</span>
+            </span>
+            @if (success < 1) {
+              <span class="fact">
+                <span>Success</span>
+                <span [class.risky]="success < 0.5">{{ success | percent }}</span>
+              </span>
+            }
+            @if (levelsToRune(task); as levels) {
+              <span class="fact">
+                <span>+1 rune</span>
+                <span>in {{ levels }} {{ levels === 1 ? 'level' : 'levels' }}</span>
+              </span>
+            }
+            @if (game.isFull(task.produces)) {
+              <span class="fact">
+                <span>Store</span>
+                <span class="risky">Full, so no XP</span>
+              </span>
+            }
+            <span class="mastery">
+              @let material = materialOf(task);
+              @let level = mastery.level(material);
+              Mastery {{ level }}
+              @if (level < maxMastery) {
+                <progress
+                  aria-label="Progress to the next mastery level"
+                  [value]="mastery.progress(material)"
+                ></progress>
+              }
+            </span>
+            @if (hint(task); as text) {
+              <span class="tap">{{ text }}</span>
+            }
+          }
+          @if (task.cost; as cost) {
+            <app-cost [cost]="cost" />
+          }
         }
       </button>
       <div class="foot">

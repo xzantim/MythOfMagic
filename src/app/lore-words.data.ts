@@ -301,7 +301,7 @@ const WORDS: Record<string, Omit<LostText, keyof LostTitle>> = {
     lines: [
       'Aldery’s No. 4, for the nerves. One spoonful at bedtime. Take two if you’ve been drawing circles.',
     ],
-    note: 'You bought a box of old bottles at the market, and this one must have come from the turf house. You wash it and put it at the front of the shelf.',
+    note: 'You bought a box of old bottles at the market. This one smells of honey and smoke, so it must have come from the turf house. You wash it and put it at the front of the shelf.',
   },
   drawing: {
     lines: [

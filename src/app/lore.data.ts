@@ -294,6 +294,7 @@ export const STRAY_TEXTS: StrayText[] = [
     id: 'label',
     title: 'A label under a label',
     goal: { total: 'brewed', amount: 50 },
+    ruin: 'house',
   },
   {
     id: 'drawing',
@@ -314,5 +315,6 @@ export const STRAY_TEXTS: StrayText[] = [
     id: 'boundary',
     title: 'Under the foundations',
     goal: { total: 'bought', amount: 500 },
+    ruin: 'milestone',
   },
 ];

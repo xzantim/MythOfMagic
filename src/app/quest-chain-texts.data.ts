@@ -178,7 +178,7 @@ export const CHAIN_TEXTS: Record<string, ChainText> = {
   letters: {
     quests: [
       {
-        ask: 'My bag’s had a false bottom all these years, and I never knew! It gave way this morning, and seven letters fell out. They’re older than the post office. I need some cloth to mend the bag. And would you catch a wisp for me, so I can make out the addresses?',
+        ask: 'My bag’s had a false bottom all these years, and I never knew! It gave way this morning, and five letters fell out. They’re older than the post office. I need some cloth to mend the bag. And would you catch a wisp for me, so I can make out the addresses?',
         thanks:
           'I can read them now, and I don’t know a single one of these places. But they’ve got stamps on. If it’s got a stamp on, it gets delivered. That’s the job.',
       },

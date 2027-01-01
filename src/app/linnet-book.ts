@@ -107,7 +107,9 @@ import { ViewState } from './view-state';
     <app-about topic="linnet">
       Linnet tells the Myth her own way, and it’s never quite the same twice. Each of her tellings
       is a rewrite with a path, a challenge and an earlier maker, all at the same time. Finish one,
-      and she writes a page about it. A full book makes you a little faster, permanently.
+      and she writes a page about it. She’ll be writing in it all her life, so many of its pages
+      come from years that are still ahead of you. A full book makes you a little faster,
+      permanently.
     </app-about>
     <div class="painting"><app-chapter-painting of="The child with the book" /></div>
     @if (!canTell()) {

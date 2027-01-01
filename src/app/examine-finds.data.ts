@@ -42,7 +42,7 @@ export const ARTEFACT_NOTES: Record<string, string> = {
   stone:
     'There’s a second distance on the side that was under the ground. It says “nine”, without a name or a unit. Perrin Holloway must have been counting circles.',
   compass:
-    'Inside the lid it says: “To P.H., so that all of you come home to the same place.” The needle always points at the spot where her front door used to be. Eight hundred years later, your house stands there.',
+    'Inside the lid it says: “To P.H., so that all of you come home to the same place.” The needle always points at the spot where her front door used to be. Five hundred years later, your house stands there.',
 
   // The weavers’ hall
   weight:

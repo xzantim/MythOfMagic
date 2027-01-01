@@ -105,7 +105,7 @@ export const TEMPLE_PAGES: string[][] = [
   [
     'Every morning, before she says anything to you, El looks at the almanac for this year. She goes down the row of tiny lamps at the edge of the page, one after the other. You used to think she was checking the date.',
     'Today she stops, goes back to the top, and counts them again. Then she does it a third time. “There’s one more than yesterday,” she says. You ask if that’s bad. “It’s never happened before,” says El.',
-    'You try to think of anything you did differently. You only got here yesterday. You found a book in a crate, went home, and couldn’t sleep. So you lit the lamp on your kitchen table. That’s all.',
+    'You try to think of anything you did differently. You only began again yesterday. You found a book in a crate, went home, and couldn’t sleep. So you lit the lamp on your kitchen table. That’s all.',
   ],
   // The Kitchen.
   [

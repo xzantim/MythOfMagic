@@ -83,7 +83,7 @@ import { QueueLoops, ViewState } from './view-state';
             <span class="name">
               {{ task.name }}
               <small class="going">
-                doing now,
+                {{ game.isWaiting() ? 'waiting for room in the store,' : 'doing now,' }}
                 @if (game.loopsLeft(); as left) {
                   {{ left | amount }} left
                 } @else {

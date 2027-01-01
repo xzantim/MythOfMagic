@@ -3,7 +3,7 @@
 }
 
 @let current = progress();
-<div class="skill" data-tour="skill">
+<div class="skill" data-tour="skill" [class.waiting]="full()">
   <app-picture class="well" [of]="skill().id" />
   <div>
     <h2>
@@ -11,7 +11,9 @@
     </h2>
     <span>
       @if (current.xpNeeded; as needed) {
-        {{ floor(current.xpIntoLevel) | amount }} / {{ needed | amount }} XP
+        {{ floor(current.xpIntoLevel) | amount }} / {{ needed | amount }} XP{{
+          full() ? ' ⏸ waiting' : ''
+        }}
       } @else {
         {{ game.moreSeals() ? 'Highest level before the next seal' : 'Highest level' }}
       }
@@ -58,6 +60,9 @@
     ></progress>
   }
 </div>
+@if (full(); as id) {
+  <app-full-note [of]="id" />
+}
 @if (view.showHelp() && area() === 'refine') {
   <p class="hint">
     Refining fails a lot at first, and uses up the materials when it does. It fails less and gets
@@ -87,7 +92,7 @@
   <p class="hint">
     Tap a task to run it alongside your main one{{
       game.sidePlaces() > 1 ? '. You can have ' + game.sidePlaces() + ' of these' : ''
-    }}. It waits when it runs out of materials.
+    }}. It waits when it runs out of materials, or has no room for what it makes.
   </p>
 }
 @if (forTool()) {
@@ -156,7 +161,7 @@
           @if (game.isFull(task.produces)) {
             <span class="fact">
               <span>Store</span>
-              <span class="risky">Full</span>
+              <span class="risky">Full, so no XP</span>
             </span>
           }
           <span class="mastery">

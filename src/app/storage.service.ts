@@ -1,10 +1,13 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { SWAP_SECONDS } from './swap.data';
 import { MOST_WARD_SECONDS, STORES, StoreId, WARD_FACTOR, WARD_SECONDS } from './storage.data';
 
 /** What a save holds about storage. */
 export interface StorageData {
   levels: Record<StoreId, number>;
   wardSeconds: number;
+  /** How long until the next swap with the perk for it. */
+  swapSeconds: number;
 }
 
 export type StoreLevels = Record<StoreId, number>;
@@ -19,6 +22,10 @@ export class StorageService {
   readonly levels = signal(NO_STORES);
   /** How much longer the ward lasts. */
   readonly wardSeconds = signal(0);
+  /** How long until the player can swap again, with the perk A fair swap. */
+  readonly swapSeconds = signal(0);
+  /** The same as a yes or no, which changes far less often. */
+  readonly isSwapReady = computed(() => this.swapSeconds() === 0);
   /**
    * The seconds change ten times a second, but this only changes when a ward starts or ends. So
    * Angular doesn't work out again what every store holds each time.
@@ -48,11 +55,17 @@ export class StorageService {
 
   /** Lets some time go by. */
   pass(seconds: number): void {
-    if (this.wardSeconds() > 0) this.wardSeconds.update((left) => Math.max(0, left - seconds));
+    for (const clock of [this.wardSeconds, this.swapSeconds]) {
+      if (clock() > 0) clock.update((left) => Math.max(0, left - seconds));
+    }
   }
 
   save(): StorageData {
-    return { levels: this.levels(), wardSeconds: this.wardSeconds() };
+    return {
+      levels: this.levels(),
+      wardSeconds: this.wardSeconds(),
+      swapSeconds: this.swapSeconds(),
+    };
   }
 
   load(saved: Partial<StorageData> | null | undefined): void {
@@ -60,6 +73,7 @@ export class StorageService {
     for (const { id } of STORES) levels[id] = Math.floor(read(saved?.levels?.[id], MOST_LEVELS));
     this.levels.set(levels);
     this.wardSeconds.set(read(saved?.wardSeconds, MOST_WARD_SECONDS));
+    this.swapSeconds.set(read(saved?.swapSeconds, SWAP_SECONDS));
   }
 }
 

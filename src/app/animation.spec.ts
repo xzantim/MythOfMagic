@@ -354,7 +354,8 @@ describe('The animated tools', () => {
       const seconds = 2 * 3_600;
       closeFor(seconds);
       const { plank1 } = game.amounts();
-      expect(plank1 / (planks * seconds * AWAY_SPEED)).toBeCloseTo(1, 1);
+      // Mastery makes the later planks a little better.
+      expect(Math.abs(plank1 / (planks * seconds * AWAY_SPEED) - 1)).toBeLessThan(0.1);
       if (!game.isFull('mana')) {
         const gained = game.amounts().mana - before;
         expect(gained / (mana * seconds * AWAY_SPEED)).toBeCloseTo(1, 1);

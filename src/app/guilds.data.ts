@@ -93,17 +93,17 @@ interface Pace {
 /**
  * One for each number of open seals. The levels are what a player has after about 12, 24, 36, 48
  * and 60% of the telling, so whoever does the parts as they come is done after about 70%. The
- * numbers come from a simulation of the whole game, so change them when the XP changes.
+ * numbers come from pacing.spec.ts, so change them when the XP changes.
  */
 export const PACES: Pace[] = [
-  { hours: 6.3, opens: [60, 80, 130, 185, 245] },
-  { hours: 5.3, opens: [160, 300, 430, 535, 585] },
-  { hours: 4.3, opens: [370, 580, 660, 690, 715] },
-  { hours: 4, opens: [635, 755, 800, 845, 865] },
-  { hours: 5.7, opens: [790, 855, 905, 935, 955] },
-  { hours: 7.2, opens: [835, 905, 945, 980, 1_015] },
-  { hours: 8.3, opens: [870, 945, 1_000, 1_055, 1_095] },
-  { hours: 10, opens: [945, 1_045, 1_115, 1_170, 1_220] },
+  { hours: 4.2, opens: [60, 75, 95, 120, 140] },
+  { hours: 3.5, opens: [135, 220, 320, 425, 525] },
+  { hours: 3.3, opens: [215, 380, 520, 635, 720] },
+  { hours: 2.5, opens: [255, 415, 560, 675, 780] },
+  { hours: 2.5, opens: [400, 590, 760, 875, 950] },
+  { hours: 2.5, opens: [410, 615, 775, 880, 965] },
+  { hours: 3, opens: [650, 900, 1_030, 1_140, 1_235] },
+  { hours: 4, opens: [700, 950, 1_090, 1_200, 1_300] },
 ];
 /** The minutes in the list of parts are for a telling of this many hours. */
 const LISTED_HOURS = 5;
@@ -348,5 +348,10 @@ export const PARTS = 6;
 /** The ids of what the guilds have to tell. The words are in guild-stories.data.ts. */
 export const storyId = (guild: GuildId, part: number): string => `guild.${guild}.${part}`;
 export const ALL_GUILDS_STORY_ID = 'guild.all';
+/**
+ * That story says that the one who woke the world is getting tired, so it waits for the chapter in which
+ * the player meets them: “Whose dream it is”.
+ */
+export const ALL_GUILDS_CHAPTER = 28;
 export const topicId = (guild: GuildId, topic: string): string => `talk.${guild}.${topic}`;
 export const guildOf = (id: GuildId): Guild => GUILDS.find((guild) => guild.id === id)!;

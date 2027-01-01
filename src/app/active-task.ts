@@ -6,11 +6,12 @@ import { RESOURCE_NAMES, Task } from './game.data';
 import { GameService } from './game.service';
 import { PictureComponent } from './picture';
 import { TapGuard } from './tap-guard';
+import { TimePipe } from './time.pipe';
 import { ViewState } from './view-state';
 
 /** What the player is doing now, with how far it is and a button to stop. It's on every tab. */
 @Component({
-  imports: [AmountPipe, PictureComponent],
+  imports: [AmountPipe, PictureComponent, TimePipe],
   selector: 'app-active-task',
   styles: `
     :host {
@@ -95,9 +96,21 @@ import { ViewState } from './view-state';
       grid-column: 1 / 3;
     }
 
-    button {
+    .buttons {
+      display: flex;
+      gap: 0.5rem;
       grid-row: 1 / 3;
       grid-column: 3;
+    }
+
+    .narrow {
+      display: none;
+    }
+
+    /* A task that waits stands still, and looks like it. */
+    progress.waiting {
+      filter: grayscale(1);
+      opacity: 0.6;
     }
 
     /* Beside the tabs, where there is less room. */
@@ -119,6 +132,16 @@ import { ViewState } from './view-state';
         column-gap: 0.625rem;
         padding: 0.125rem 0.75rem 0.375rem;
         border-top: none;
+      }
+    }
+
+    /* Words that there is no room for beside two buttons, on a phone or next to the tabs. */
+    @media (max-width: 600px), (min-width: 1280px) and (max-width: 1599px) {
+      .wide {
+        display: none;
+      }
+      .narrow {
+        display: inline;
       }
     }
 
@@ -163,9 +186,14 @@ import { ViewState } from './view-state';
           }
         </span>
         <span class="task-reward">
-          {{ secondsLeft() }}s ·
-          @if (game.isFull(task.produces)) {
-            <span class="risky">{{ names[task.produces] }} full, still earning XP</span>
+          @if (game.isWaiting()) {
+            <span class="risky wide">
+              ⏸ No room for more {{ names[task.produces].toLowerCase() }}: no XP
+            </span>
+            <span class="risky narrow">⏸ Full: no XP</span>
+          } @else if (game.secondsToFull(); as seconds) {
+            {{ secondsLeft() }}s ·
+            <span class="risky">{{ names[task.produces] }}: full in {{ seconds | time }}</span>
           } @else if (game.lastResult(); as result) {
             <span [class.risky]="result === 'failed'">{{ result }}</span>
           } @else {
@@ -173,11 +201,27 @@ import { ViewState } from './view-state';
           }
         </span>
         <progress
+          [class.waiting]="game.isWaiting()"
           aria-label="Active task progress"
           [value]="game.taskElapsed()"
           [max]="task.seconds"
         ></progress>
-        <button type="button" (click)="stop($event, task)">Stop</button>
+        <span class="buttons">
+          @if (game.isWaiting() && game.valleyWorkFor(task.produces)) {
+            <button
+              type="button"
+              class="special"
+              data-tour="valley"
+              [attr.aria-label]="
+                'Send half of your ' + names[task.produces].toLowerCase() + ' to the valley'
+              "
+              (click)="game.sendToValley(task.produces)"
+            >
+              Send half<span class="wide">&nbsp;to the valley</span>
+            </button>
+          }
+          <button type="button" class="stop" (click)="stop($event, task)">Stop</button>
+        </span>
       } @else {
         @let last = game.lastTask();
         <span class="idle">

@@ -4,6 +4,7 @@ import { ArchaeologyService } from './archaeology.service';
 import { RUINS } from './archaeology.data';
 import {
   BOOST_PER_GOD,
+  xpNeededWith,
   DEEP_SHELVES,
   FULL_SCORE,
   GOOD_WEATHER,
@@ -51,7 +52,7 @@ import { MORNING } from './test-time';
 import { TotalsService } from './totals.service';
 import { ValleyService } from './valley.service';
 import { DECORATIONS } from './valley.data';
-import { GIFTS, WAKING_LEVEL } from './waking.data';
+import { CIRCLES, GIFTS, WAKING_LEVEL } from './waking.data';
 import { WakingService } from './waking.service';
 
 describe('Passing the book on', () => {
@@ -234,7 +235,7 @@ describe('Passing the book on', () => {
     const space = game.spaceBonus();
     seat('hearth');
     expect(game.spaceBonus()).toBeCloseTo(space * DEEP_SHELVES);
-    expect(prestige.effects().xp).toBeCloseTo(before.xp * BOOST_PER_GOD);
+    expect(prestige.effects().xp).toBeCloseTo((before.xp * BOOST_PER_GOD) / xpNeededWith(1));
     expect(prestige.effects().taskSpeed).toBeCloseTo(before.taskSpeed * BOOST_PER_GOD);
 
     expect(prestige.hasRule('sweepCandles')).toBe(false);
@@ -264,6 +265,48 @@ describe('Passing the book on', () => {
     expect(divinity.giftsFor(3)).toBe(6);
   });
 
+  it('should ask for more XP in the second book, and for less with each god after that', () => {
+    const needed = Array.from({ length: SEAT_IDS.length + 1 }, (_, gods) => xpNeededWith(gods));
+    expect(needed[0]).toBe(1);
+    expect(needed[1]).toBeGreaterThan(1);
+    expect(needed.at(-1)).toBe(1);
+    expect(needed.slice(1)).toEqual(needed.slice(1).sort((a, b) => b - a));
+    expect(xpNeededWith(SEAT_IDS.length + 1)).toBe(1);
+  });
+
+  it('should let the gods bring what their circle needs, and one gift each', () => {
+    seat('breath');
+    seat('names');
+    prestige.seals.set(SEALS.length);
+    setLevels(WAKING_LEVEL);
+    game.amounts.update(
+      (amounts) => Object.fromEntries(Object.keys(amounts).map((id) => [id, 0])) as typeof amounts,
+    );
+    expect(game.circleMana()).toBe(0);
+    expect(game.drawCircle()).toBe(true);
+    // Nobody sits on the seat of the second one.
+    expect(game.circleMana()).toBe(CIRCLES[1].cost.mana);
+    expect(game.drawCircle()).toBe(false);
+    waking.drawn.set(2);
+    expect(game.drawCircle()).toBe(true);
+
+    waking.drawn.set(CIRCLES.length);
+    expect(GIFTS.filter((gift) => game.canGive(gift))).toEqual(GIFTS.slice(0, 2));
+    for (const gift of GIFTS) game.give(gift);
+    expect(waking.given()).toEqual(GIFTS.slice(0, 2).map(({ id }) => id));
+  });
+
+  it('should still ask for the level and the seals of a circle that a god helps with', () => {
+    seat('breath');
+    expect(game.canDraw()).toBe(false);
+    setLevels(CIRCLES[0].level);
+    expect(game.canDraw()).toBe(true);
+    waking.drawn.set(2);
+    seat('names');
+    setLevels(WAKING_LEVEL);
+    expect(game.canDraw()).toBe(false);
+  });
+
   it('should give twice as much from the skill that the weather suits', () => {
     const [plants, wood] = ['foraging', 'woodcutting'].map((skill) =>
       game.tasks.find((task) => task.skill === skill)!,
@@ -274,9 +317,10 @@ describe('Passing the book on', () => {
     seat('weather');
     const [herbs, herbXp, logs, logXp] = each();
     expect(herbs).toBeCloseTo(before[0] * BOOST_PER_GOD);
-    expect(herbXp).toBeCloseTo(before[1] * BOOST_PER_GOD);
+    const learned = BOOST_PER_GOD / xpNeededWith(1);
+    expect(herbXp).toBeCloseTo(before[1] * learned);
     expect(logs).toBeCloseTo(before[2] * BOOST_PER_GOD * GOOD_WEATHER);
-    expect(logXp).toBeCloseTo(before[3] * BOOST_PER_GOD * GOOD_WEATHER);
+    expect(logXp).toBeCloseTo(before[3] * learned * GOOD_WEATHER);
 
     game.save();
     open();

@@ -62,6 +62,17 @@ export class FestivalPlanner {
     const { festival, key } = current;
     const round = this.festivals.round();
     if (!round || round.isStale) this.open(festival, key);
+    else {
+      const fitted = round.quests.map((quest, index) => {
+        const goals = quest.isDone
+          ? null
+          : this.planner.fitWork(festival.quests[index].needs, quest.goals);
+        return goals ? { ...quest, goals } : quest;
+      });
+      if (fitted.some((quest, index) => quest !== round.quests[index])) {
+        this.festivals.setRound(festival, { ...round, quests: fitted });
+      }
+    }
     // The tutorial goes first. After that the player still hears about it.
     const isBusy = this.view.inTutorial() || this.view.waitingNews() !== 'none';
     if (this.festivals.heard() === key || isBusy) return;

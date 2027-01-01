@@ -225,6 +225,8 @@ describe('Quests', () => {
         .filter(({ produces }) => kind === 'train' || !/^(berry|timber|stone)/.test(produces))
         .at(-1)!;
       if (game.activeTask() !== task) game.toggleTask(task);
+      // It needs room for what it makes, such as after giving some to the valley.
+      game.amounts.update((amounts) => ({ ...amounts, [task.produces]: 0 }));
       vi.setSystemTime(Date.now() + 600_000);
       vi.advanceTimersByTime(200);
       stock();
@@ -763,6 +765,60 @@ describe('Quests', () => {
         expect(amount / before[index]).toBeLessThan((fullAfter[index] / full[index]) * 0.75);
       });
       expect(Math.max(...after)).toBeLessThan(150);
+    });
+
+    it('should never ask for more work than fits in an empty store', () => {
+      reach(60, 1);
+      strengthen(1e6);
+      const needs: Need[] = [
+        { kind: 'work', skill: 'foraging', family: 'plants', minutes: 8 },
+        { kind: 'work', skill: 'processing', family: 'metals', minutes: 12 },
+      ];
+      for (const { amount, resource } of [
+        ...planner.goalsOf({ needs }),
+        ...planner.questGoals(needs),
+      ]) {
+        expect(amount).toBeGreaterThan(0.5 * game.caps()[resource!]);
+        expect(amount).toBeLessThanOrEqual(game.caps()[resource!]);
+      }
+    });
+
+    it('should make work from an older save fit in its store', () => {
+      reach(60, 1);
+      const needs: Need[] = [
+        { kind: 'work', skill: 'foraging', family: 'plants', minutes: 8 },
+        { kind: 'give', family: 'wood', form: 'raw', minutes: 8 },
+      ];
+      const goals = planner.goalsOf({ needs });
+      expect(planner.fitWork(needs, goals)).toBeNull();
+      const space = game.caps()[goals[0].resource!];
+      const [work, goods] = planner.fitWork(needs, [
+        { ...goals[0], amount: 30 * space, done: 5 },
+        goals[1],
+      ])!;
+      expect(work.amount).toBeLessThanOrEqual(space);
+      expect(work.done).toBe(5);
+      expect(goods).toBe(goals[1]);
+      // Whoever has made more than that by now is done.
+      const [done] = planner.fitWork(needs.slice(0, 1), [
+        { ...goals[0], amount: 30 * space, done: 2 * space },
+      ])!;
+      expect(done.done).toBe(done.amount);
+
+      const guilds = TestBed.inject(GuildService);
+      const guildPlanner = TestBed.inject(GuildPlanner);
+      guilds.join('farmers');
+      guildPlanner.update();
+      const index = guilds.needs().findIndex(({ kind }) => kind === 'work');
+      const active = guilds.active()!;
+      expect(index).toBeGreaterThanOrEqual(0);
+      guilds.active.set({
+        ...active,
+        goals: active.goals.map((goal) => ({ ...goal, amount: goal.amount * 1e6 })),
+      });
+      guildPlanner.update();
+      const { amount, resource } = guilds.active()!.goals[index];
+      expect(amount).toBeLessThanOrEqual(game.caps()[resource!]);
     });
 
     it('should ask for older materials after the first ones', () => {

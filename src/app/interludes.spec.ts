@@ -13,7 +13,7 @@ import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
 import { MORNING } from './test-time';
 import { TotalsService } from './totals.service';
-import { CIRCLES, GIFTS } from './waking.data';
+import { CIRCLES, GIFTS, GIFT_SEALS } from './waking.data';
 import { WakingService } from './waking.service';
 
 describe('The scenes between the chapters', () => {
@@ -137,6 +137,7 @@ describe('The scenes between the chapters', () => {
     const waking = TestBed.inject(WakingService);
     const story = TestBed.inject(StoryService);
     story.load(33);
+    TestBed.inject(PrestigeService).seals.set(GIFT_SEALS);
     vi.advanceTimersByTime(1_000);
     const gifts = GIFTS.map(({ id }) => id).reverse(); // any order will do
     for (const id of gifts) {

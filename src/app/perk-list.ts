@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { AnimationService } from './animation.service';
 import { AttributeService } from './attribute.service';
 import { About } from './about';
@@ -31,13 +31,14 @@ import { Price } from './price';
     <app-about topic="perks">
       You earn a point of wisdom for every {{ levels }} mastery levels, with
       {{ perks.levelsToNext() }} to go until the next. Challenges give wisdom too. Perks are
-      permanent. After each rewrite you can take your wisdom back once and choose again.
+      permanent. After each rewrite you can take your wisdom back once and choose again. A perk that
+      you got for free then goes back on the table too, on the Story tab under Rewrite.
       @if (challenges.wisdom() % 1 > 0) {
         You also have half a point from a challenge. One more rank makes it whole.
       }
     </app-about>
     <div class="cards">
-      @for (perk of all; track perk.id) {
+      @for (perk of all(); track perk.id) {
         @let learned = perks.has(perk.id);
         <button
           type="button"
@@ -62,7 +63,7 @@ import { Price } from './price';
         </button>
       }
     </div>
-    @if (perks.canForget() && perks.learned().length > 0) {
+    @if (perks.canForget() && perks.all().length > 0) {
       <div class="buttons">
         @if (confirming()) {
           <button type="button" (click)="confirming.set(false)">Keep my perks</button>
@@ -80,10 +81,13 @@ export class PerkList {
   private readonly attributes = inject(AttributeService);
   private readonly animation = inject(AnimationService);
   /** The ones for the Long Stair and for the tools wait until the player has those. */
-  protected readonly all = PERKS.filter(
-    ({ id }) =>
-      (id !== 'fifthSpell' || this.attributes.isOpen()) &&
-      (id !== 'lightTouch' || this.animation.isOpen()),
+  protected readonly all = computed(() =>
+    PERKS.filter(
+      ({ id }) =>
+        this.perks.isListed(id) &&
+        (id !== 'fifthSpell' || this.attributes.isOpen()) &&
+        (id !== 'lightTouch' || this.animation.isOpen()),
+    ),
   );
   protected readonly levels = LEVELS_PER_WISDOM;
   /** True after the first tap, because choosing again works only once in each telling. */

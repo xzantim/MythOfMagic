@@ -184,6 +184,9 @@ export class QuestService {
     ),
   );
 
+  /** Whoever the player has just said no to. */
+  private declined: string | null = null;
+
   /** What the needs ask for, to find out quickly that something doesn't count for anyone. */
   private readonly wanted = computed(
     () => new Set(this.active().flatMap(({ id }) => questOf(id).needs.map(({ kind }) => kind))),
@@ -233,6 +236,19 @@ export class QuestService {
     }
   }
 
+  /**
+   * Makes sure that somebody has a quest on the board, if they have one that the player can do. Someone
+   * else makes room for it. After a "Not now" they stay away until another quest has gone.
+   */
+  invite(guest: string, isPossible: (quest: Quest) => boolean): void {
+    const person = PEOPLE.find(({ id }) => id === guest);
+    if (!person || this.declined === guest) return;
+    const all = [...this.active().map(({ id }) => id), ...this.board()];
+    if (all.some((id) => questOf(id).person === person)) return;
+    const quest = this.nextOf(person, isPossible) ?? makeUp(person, isPossible);
+    if (quest) this.board.update((board) => [...board.slice(0, OFFERS - 1), quest.id]);
+  }
+
   /** The first quest on someone's list that the player can do and hasn't done yet. */
   private nextOf(person: Person, isPossible: (quest: Quest) => boolean): Quest | undefined {
     const done = this.done();
@@ -261,15 +277,17 @@ export class QuestService {
   }
 
   /** Takes someone off the board. They come back later. */
-  turnAway(id: string): void {
+  turnAway(id: string, byPlayer = true): void {
     this.board.update((board) => board.filter((each) => each !== id));
     this.remember(id);
+    if (byPlayer) this.declined = questOf(id).person.id;
   }
 
   /** Gives up on a quest. What the player did for it is lost. */
   giveUp(id: string): void {
     this.active.update((active) => active.filter((each) => each.id !== id));
     this.remember(id);
+    this.declined = questOf(id).person.id;
   }
 
   finish(id: string): void {
@@ -281,6 +299,7 @@ export class QuestService {
   }
 
   private remember(id: string): void {
+    this.declined = null;
     // At most half of the people, so that there is always somebody else.
     const others = this.recent.filter((each) => each !== questOf(id).person.id);
     this.recent = [...others, questOf(id).person.id].slice(-Math.floor(PEOPLE.length / 2));
@@ -325,6 +344,7 @@ export class QuestService {
 
   load(saved: Partial<QuestData> | null | undefined, old?: OldRequestData | null): void {
     this.recent = [];
+    this.declined = null;
     this.chains.load(saved?.chains);
     const active = saved ? readList(saved.active).flatMap(readActive) : readOld(old);
     this.active.set(active.slice(0, MOST_QUESTS));

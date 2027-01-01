@@ -177,7 +177,7 @@ export const GUILD_TEXTS: Record<GuildId, GuildText> = {
       {
         ask: 'Pell says that whoever performed the Waking first got it right the first time. I say that nobody could. Complete two ranks of research, and carve some runes from wood that I can check my notes against. I want to be quite sure before I print it.',
         thanks:
-          'Now I’m sure. In the first workshop, there’s old chalk under the new chalk. Somebody practised there and corrected their mistakes. I’d love to know where else they practised.',
+          'Now I’m sure. I’ve got a piece of slate here that’s older than all the ruins, and there’s old chalk under the new chalk. Somebody practised on it and corrected their mistakes. I’d love to know where else they practised.',
       },
       {
         ask: 'There’s a page missing from the first maker’s notes, and I know which layer it’s in. Find everything in one dig, so we can be certain we haven’t missed it. And bring me some runes carved from wood. The page will be in that alphabet.',

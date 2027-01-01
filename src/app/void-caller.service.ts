@@ -6,7 +6,7 @@ import { EggService } from './egg.service';
 import { FAMILIARS, MAX_FAMILIAR_LEVEL } from './familiars.data';
 import { FamiliarService } from './familiar.service';
 import { FeedbackService } from './feedback.service';
-import { Amounts, FAMILIES, Item, SkillId, TASKS, Task } from './game.data';
+import { Amounts, FAMILIES, Item, MOST_VOID_LEVELS, SkillId, TASKS, Task } from './game.data';
 import { GameService, describeAmounts } from './game.service';
 import { ListeningService } from './listening.service';
 import { PrestigeService, countOf } from './prestige.service';
@@ -228,16 +228,18 @@ export class VoidCaller {
 
   /** Gives the player a prize, and says what they got. */
   private give(prize: Prize): string {
-    const { id, gives } = prize;
+    const { id, gives, tier } = prize;
+    // Only a gold boat can teach more than this.
+    const mostLevels = tier === GOLD ? Infinity : MOST_VOID_LEVELS;
     // Before it's added, because the next one can count for less.
     const text = this.void.textOf(prize);
     switch (gives.kind) {
       case 'mana':
         return this.giveMana(gives.minutes);
       case 'work':
-        return this.giveWork(gives.minutes, gives.in);
+        return this.giveWork(gives.minutes, mostLevels, gives.in);
       case 'xp':
-        return this.game.teachLowest(gives.skills, gives.minutes * 60);
+        return this.game.teachLowest(gives.skills, gives.minutes * 60, mostLevels);
       case 'rares':
         return this.giveGoods(this.game.findsOf({ goal: { kind: 'rares' } }, gives.hours));
       case 'shards': {
@@ -289,7 +291,7 @@ export class VoidCaller {
       case 'levels': {
         const skill = this.game.lowestSkill();
         const { level } = this.game.levels()[skill];
-        const to = Math.min(this.prestige.levelCap(), level + gives.count);
+        const to = Math.min(this.prestige.levelCap(), level + Math.min(gives.count, mostLevels));
         this.game.raiseTo(skill, to);
         return `${this.game.skillName(skill)} is now level ${to}`;
       }
@@ -327,13 +329,14 @@ export class VoidCaller {
     return this.giveGoods({ mana });
   }
 
-  private giveWork(minutes: number, where?: string): string {
+  private giveWork(minutes: number, mostLevels: number, where?: string): string {
     const skills =
       where === undefined ? [null] : where === 'gathering' ? GATHERING : [where as SkillId];
     const goods: Amounts = {};
     const lessons: { skill: SkillId; xp: number }[] = [];
+    const seconds = (minutes * 60) / skills.length;
     for (const each of skills) {
-      const { made, xp, skill } = this.game.workFor(each, (minutes * 60) / skills.length);
+      const { made, xp, skill } = this.game.workFor(each, seconds);
       for (const [id, amount] of Object.entries(made) as [keyof Amounts, number][]) {
         goods[id] = (goods[id] ?? 0) + amount;
       }
@@ -341,10 +344,12 @@ export class VoidCaller {
     }
     // The goods first, because the XP can raise a level, and that changes what the next one makes.
     const text = this.giveGoods(goods);
-    for (const { skill, xp } of lessons) this.game.addXp(skill, xp);
-    const learned = lessons.map(
-      ({ skill, xp }) => `+${formatAmount(xp)} ${this.game.skillName(skill)} XP`,
-    );
+    const learned = lessons.map(({ skill, xp }) => {
+      const lesson = this.game.lessonFor(skill, xp, seconds, mostLevels);
+      const told = this.game.lessonText(lesson);
+      this.game.teach(lesson);
+      return told;
+    });
     return [text, ...learned].join(', ');
   }
 

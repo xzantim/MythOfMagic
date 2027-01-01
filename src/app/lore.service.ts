@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import type { Ruin, RuinId } from './archaeology.data';
 import { GuildService } from './guild.service';
-import { ALL_GUILDS_STORY_ID, GUILDS, storyId, topicId } from './guilds.data';
+import { ALL_GUILDS_CHAPTER, ALL_GUILDS_STORY_ID, GUILDS, storyId, topicId } from './guilds.data';
 import {
   DIGS_PER_TEXT,
   LostTitle,
@@ -12,6 +12,7 @@ import {
   TOOL_TEXTS,
 } from './lore.data';
 import { MAKERS } from './makers.data';
+import { StoryService } from './story.service';
 import { TotalsService } from './totals.service';
 
 /** What a save holds about the lost texts. The strays follow from the totals. */
@@ -43,6 +44,7 @@ const READABLE_IDS = [
 export class LoreService {
   private readonly totals = inject(TotalsService).totals;
   private readonly guilds = inject(GuildService);
+  private readonly story = inject(StoryService);
 
   /** How many texts the player has dug up in each ruin. They come in order. */
   private readonly dug = signal<Partial<Record<RuinId, number>>>({});
@@ -73,11 +75,14 @@ export class LoreService {
   readonly guildStories = computed(() => {
     const ranks = this.guilds.ranks();
     const isAllDone = Object.values(this.guilds.lines()).every((lines) => lines > 0);
+    // Whoever has read it before it had to wait keeps it.
+    const isTold =
+      this.story.finished() >= ALL_GUILDS_CHAPTER || !this.isNew({ id: ALL_GUILDS_STORY_ID });
     return [
       ...GUILDS.flatMap(({ id }) =>
         ranks[id].flatMap((times, index) => (times > 0 ? [storyId(id, index)] : [])),
       ),
-      ...(isAllDone ? [ALL_GUILDS_STORY_ID] : []),
+      ...(isAllDone && isTold ? [ALL_GUILDS_STORY_ID] : []),
     ];
   });
   /** How many of those that the collection book wants the player has. */

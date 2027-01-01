@@ -41,12 +41,12 @@ describe('Time while the game is closed', () => {
     return { mana: made('mana') - before.mana, gathered: made('gathered') - before.gathered };
   }
 
-  it('should work at 70% speed', () => {
+  it('should work at half speed', () => {
     const perSecond = game.output(game.upgrades[0]);
     const { mana, gathered } = makeWhileClosed(HOUR);
-    expect(AWAY_SPEED).toBe(0.7);
-    expect(mana).toBeCloseTo(0.7 * HOUR * perSecond);
-    expect(gathered).toBe(Math.floor((0.7 * HOUR) / game.tasks[0].seconds));
+    expect(AWAY_SPEED).toBe(0.5);
+    expect(mana).toBeCloseTo(AWAY_SPEED * HOUR * perSecond);
+    expect(gathered).toBe(Math.floor((AWAY_SPEED * HOUR) / game.tasks[0].seconds));
   });
 
   it('should not slow down for a short break', () => {

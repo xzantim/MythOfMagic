@@ -7,6 +7,7 @@ import {
   AWAKE,
   CIRCLES,
   DOORS,
+  GIFT_SEALS,
   GIFTS,
   GIFT_REWARD_TEXT,
   Gift,
@@ -14,6 +15,7 @@ import {
   WAKING_COST,
   WAKING_LEVEL,
 } from './waking.data';
+import { SEAT_IDS } from './divinity.data';
 import { Need, Needs } from './needs';
 import { sealsForLevel } from './prestige.data';
 import { PrestigeService } from './prestige.service';
@@ -139,7 +141,13 @@ import { PictureComponent } from './picture';
             <app-needs [needs]="needs()">
               <small>Your Crafting and Archaeology levels don’t count here.</small>
             </app-needs>
-            <app-cost [cost]="circle.cost" />
+            @if (game.godDraws()) {
+              <p class="hint">
+                Everything that it takes is there already. {{ helper() }} has left it for you.
+              </p>
+            } @else {
+              <app-cost [cost]="circle.cost" />
+            }
             <p class="gives">
               <span class="caption">You get</span>
               <span>{{ circle.rewardText }}, kept through every rewrite</span>
@@ -158,6 +166,10 @@ import { PictureComponent } from './picture';
           <p class="hint">
             Give them in any order. They come from the materials of tiers {{ firstTier }} to
             {{ lastTier }}.
+            @if (prestige.seals() < giftSeals) {
+              The valleys ask for them once all {{ giftSeals }} seals are open, and you have opened
+              {{ prestige.seals() }}.
+            }
           </p>
           <div class="cards">
             @for (gift of gifts; track gift.id) {
@@ -181,7 +193,11 @@ import { PictureComponent } from './picture';
                     <span class="caption">You get</span>
                     <span>{{ giftReward }}, kept through every rewrite</span>
                   </span>
-                  <app-cost [cost]="gift.cost" />
+                  @if (isFromGod(gift)) {
+                    <span class="hint">One of your gods has left this for you.</span>
+                  } @else {
+                    <app-cost [cost]="gift.cost" />
+                  }
                 }
               </button>
             }
@@ -280,7 +296,7 @@ export class WakingPanel {
   protected readonly waking = inject(WakingService);
   protected readonly view = inject(ViewState);
   protected readonly divinity = inject(DivinityService);
-  private readonly prestige = inject(PrestigeService);
+  protected readonly prestige = inject(PrestigeService);
   /** The name in the last circle, without spaces around it. */
   protected readonly name = computed(() => this.waking.name().trim());
   protected readonly circles = CIRCLES;
@@ -288,10 +304,24 @@ export class WakingPanel {
   protected readonly gifts = GIFTS;
   protected readonly giftReward = GIFT_REWARD_TEXT;
   protected readonly awake = AWAKE;
-  /** The gifts come from the last four tiers. */
-  protected readonly firstTier = TIERS.length - 3;
+  protected readonly giftSeals = GIFT_SEALS;
+  /** The first tier that a gift is made of. */
+  protected readonly firstTier = Math.min(
+    ...GIFTS.map(({ cost }) => Number(/\d+$/.exec(Object.keys(cost)[0])![0])),
+  );
   protected readonly lastTier = TIERS.length;
   protected readonly wakingCost = WAKING_COST;
+
+  /** The god who has left the materials for the next circle, at the start of a sentence. */
+  protected readonly helper = computed(() => {
+    const seat = SEAT_IDS[this.waking.drawn()];
+    const name = seat ? this.divinity.nameOf(seat) : '';
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  });
+  /** Whether the player gets a gift from a god, and only has to hand it over. */
+  protected isFromGod(gift: Gift): boolean {
+    return Object.keys(this.game.giftCost(gift)).length === 0;
+  }
 
   /** What a gift is mostly made of. */
   protected giftPicture({ cost }: Gift): ResourceId {
@@ -308,14 +338,17 @@ export class WakingPanel {
       have: this.game.levels()[id].level,
       need: level,
     }));
-    const seals = sealsForLevel(level);
+    const seals = Math.max(sealsForLevel(level), this.waking.nextCircle()?.seals ?? 0);
     if (seals > 0) {
       needs.push({
         name: 'Seals open',
         picture: 'researchDiscount',
         have: this.prestige.seals(),
         need: seals,
-        help: `Your skills can’t go past level ${this.prestige.levelCap()} until you open the next seal. You open seals by rewriting the myth.`,
+        help:
+          level > this.prestige.levelCap()
+            ? `Your skills can’t go past level ${this.prestige.levelCap()} until you open the next seal. You open seals by rewriting the myth.`
+            : 'This circle belongs to a later telling. You open seals by rewriting the myth.',
       });
     }
     return needs;

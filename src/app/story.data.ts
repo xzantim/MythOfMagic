@@ -36,7 +36,9 @@ export const PROLOGUE = [
 /**
  * The chapters in order. The comments say in which telling the player gets to each. Its total is more
  * than most players have at the end of the telling before, so that the chapters come one at a time,
- * and less than they have at the end of its own, so that no seal has to wait for the story.
+ * and less than they have at the end of its own, so that no seal has to wait for the story. Players
+ * differ a lot, so a chapter also waits for its telling: see sealsForChapter() in prestige.data.ts. The
+ * numbers come from pacing.spec.ts, so change them when the XP changes.
  */
 export const CHAPTERS: Chapter[] = [
   // The first telling.
@@ -95,17 +97,18 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'The first alphabet',
-    goal: { total: 'carved', amount: 1_500 },
+    goal: { total: 'carved', amount: 1_900 },
     goalBefore: { total: 'carved', amount: 400 },
   },
   {
     title: 'Whose hand',
-    goal: { total: 'refined', amount: 2_500 },
+    goal: { total: 'refined', amount: 2_300 },
     goalBefore: { total: 'refined', amount: 2_000 },
   },
   {
     title: 'What the others left',
-    goal: { total: 'dug', amount: 60 },
+    goal: { total: 'dug', amount: 75 },
+    goalBefore: { total: 'dug', amount: 60 },
   },
   {
     title: 'Something like a cat',
@@ -114,7 +117,7 @@ export const CHAPTERS: Chapter[] = [
   // The third telling.
   {
     title: 'A thistle that dreams',
-    goal: { total: 'gathered', amount: 800_000 },
+    goal: { total: 'gathered', amount: 2_500_000 },
     goalBefore: { total: 'gathered', amount: 1_000_000 },
   },
   {
@@ -123,13 +126,13 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'The workshop at the end',
-    goal: { total: 'processed', amount: 35_000 },
+    goal: { total: 'processed', amount: 17_000 },
     goalBefore: { total: 'processed', amount: 20_000 },
   },
   // The fourth telling.
   {
     title: 'What people keep',
-    goal: { total: 'bought', amount: 2_000 },
+    goal: { total: 'bought', amount: 2_300 },
     goalBefore: { total: 'bought', amount: 1_600 },
   },
   {
@@ -138,18 +141,19 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'The eight',
-    goal: { total: 'refined', amount: 30_000 },
+    goal: { total: 'refined', amount: 14_500 },
     goalBefore: { total: 'refined', amount: 9_000 },
   },
   // The fifth telling.
   {
     title: 'Mythwood',
-    goal: { total: 'gathered', amount: 55_000_000 },
+    goal: { total: 'gathered', amount: 60_000_000 },
     goalBefore: { total: 'gathered', amount: 15_000_000 },
   },
   {
     title: 'The light in the trench',
-    goal: { total: 'dug', amount: 150 },
+    goal: { total: 'dug', amount: 160 },
+    goalBefore: { total: 'dug', amount: 150 },
   },
   {
     title: 'More than two sides',
@@ -157,13 +161,13 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'The missing chapter',
-    goal: { total: 'refined', amount: 90_000 },
+    goal: { total: 'refined', amount: 21_000 },
     goalBefore: { total: 'refined', amount: 15_000 },
   },
   // The sixth telling.
   {
     title: 'Nine lamps',
-    goal: { total: 'crafted', amount: 600 },
+    goal: { total: 'crafted', amount: 175 },
     goalBefore: { total: 'crafted', amount: 500 },
   },
   {
@@ -172,18 +176,19 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'Whose dream it is',
-    goal: { total: 'bought', amount: 4_500 },
+    goal: { total: 'bought', amount: 5_300 },
     goalBefore: { total: 'bought', amount: 3_500 },
   },
   // The seventh telling.
   {
     title: 'Practice',
-    goal: { total: 'processed', amount: 1_400_000 },
+    goal: { total: 'processed', amount: 175_000 },
     goalBefore: { total: 'processed', amount: 450_000 },
   },
   {
     title: 'The bottom of the trench',
-    goal: { total: 'dug', amount: 300 },
+    goal: { total: 'dug', amount: 230 },
+    goalBefore: { total: 'dug', amount: 300 },
   },
   {
     title: 'The Circle of the Name',
@@ -191,13 +196,13 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'Good advice',
-    goal: { total: 'refined', amount: 450_000 },
+    goal: { total: 'refined', amount: 60_000 },
     goalBefore: { total: 'refined', amount: 75_000 },
   },
   // The last telling.
   {
     title: 'The first things',
-    goal: { total: 'gathered', amount: 1_450_000_000 },
+    goal: { total: 'gathered', amount: 1_200_000_000 },
     goalBefore: { total: 'gathered', amount: 220_000_000 },
   },
   {

@@ -238,10 +238,14 @@ describe('App', () => {
       visit: null,
       hadSideTask: false,
       tools: [],
+      cartLoads: 2,
+      waited: { id: 'log1', seconds: 7_800 },
       task: null,
     });
     await fixture.whenStable();
     expect(dialog().textContent).toContain('Hedgehog is back from a trip');
+    expect(dialog().textContent).toContain('Your carts took 2 loads to the valley');
+    expect(dialog().textContent).toContain('waited for 2h 10m');
     dialog().querySelector<HTMLButtonElement>('.end button')!.click();
     await fixture.whenStable();
     expect(dialog().textContent!.trim()).toBe('');

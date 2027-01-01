@@ -24,6 +24,7 @@ import {
 import { GameService } from './game.service';
 import { MomentumService } from './momentum.service';
 import { PLACES } from './wayfaring.data';
+import { PerkService } from './perk.service';
 import { PrestigeService } from './prestige.service';
 import { QuestChainService } from './quest-chain.service';
 import { QuestChain, chainOf, mementoText, partOf } from './quest-chains.data';
@@ -39,6 +40,7 @@ import {
   LONG_LESSON_SECONDS,
   MOST_MINUTES,
   MOST_OF_STORE,
+  MOST_WORK_IN_STORE,
   MOST_TIERS_BELOW,
   Need,
   QUEST_REWARDS,
@@ -77,9 +79,16 @@ export interface FinishedQuest {
   ending?: { chain: QuestChain; gained: string };
 }
 
+/** Some time's worth of XP for a skill. */
+interface LessonIdea {
+  skill: SkillId;
+  seconds: number;
+}
+
 /** Something for the player: what the board says about it, and how to hand it over. */
 interface Reward {
   text: string;
+  lesson?: LessonIdea;
   /** The resources in it, which may not all fit. */
   goods?: Amounts;
   /** The rewards that it's made of, if there are several. */
@@ -105,6 +114,7 @@ export class QuestPlanner {
   private readonly quests = inject(QuestService);
   private readonly attributes = inject(AttributeService);
   private readonly chains = inject(QuestChainService);
+  private readonly perks = inject(PerkService);
   private readonly prestige = inject(PrestigeService);
   private readonly familiars = inject(FamiliarService);
   private readonly wayfaring = inject(WayfaringService);
@@ -168,6 +178,13 @@ export class QuestPlanner {
   /** Keeps the board and the goals in step with the game. */
   update(): void {
     if (this.quests.isStale()) this.regrade();
+    const fitted = this.quests.active().map((quest) => {
+      const goals = this.fitWork(questOf(quest.id).needs, quest.goals);
+      return goals ? { ...quest, goals } : quest;
+    });
+    if (fitted.some((quest, index) => quest !== this.quests.active()[index])) {
+      this.quests.active.set(fitted);
+    }
     if (this.isOpen()) this.fillBoard();
     this.tellOfReady();
     this.tellOfStudied();
@@ -199,13 +216,17 @@ export class QuestPlanner {
     const isOpening = this.quests.board().length + this.quests.done().length === 0;
     // Something can get in the way while a quest waits, such as a familiar that goes to rest.
     for (const id of this.quests.board()) {
-      if (!this.isPossible(questOf(id))) this.quests.turnAway(id);
+      if (!this.isPossible(questOf(id))) this.quests.turnAway(id, false);
     }
     if (this.isFirst()) {
       this.quests.fill((quest) => FIRST_QUESTS.includes(quest.id) && this.isPossible(quest));
     }
     // If the player has turned those away, everybody else can come.
     this.quests.fill((quest) => this.isPossible(quest));
+    const { guest } = this.perks.settings();
+    if (guest && this.perks.has('invitation') && !this.isFirst()) {
+      this.quests.invite(guest, (quest) => this.isPossible(quest));
+    }
     if (!isOpening || this.quests.board().length === 0) return;
     const text = 'See Quests on the Explore tab.';
     this.game.addLog(`People from the valleys have heard about you, and they need help. ${text}`);
@@ -485,7 +506,8 @@ export class QuestPlanner {
       (seconds / this.plainSeconds(task)) * plainEach,
     );
     const resource = isRare ? task.rare!.id : task.produces;
-    const most = need.kind === 'give' ? this.game.caps()[resource] * MOST_OF_STORE : Infinity;
+    const share = need.kind === 'give' ? MOST_OF_STORE : MOST_WORK_IN_STORE;
+    const most = this.game.caps()[resource] * share;
     return { amount: roundUp(Math.min(wanted, most)), done: 0, resource };
   }
 
@@ -513,7 +535,8 @@ export class QuestPlanner {
         const wanted = { family: need.family, form: formOf(need.skill) };
         const task = this.bestGoods(wanted.family, wanted.form) ?? this.firstGoods(wanted);
         const loops = (need.minutes * 60) / this.secondsWithMaterials(task);
-        return goal(roundUp(loops * this.yieldOf(task)), task.produces);
+        const most = this.game.caps()[task.produces] * MOST_WORK_IN_STORE;
+        return goal(roundUp(Math.min(loops * this.yieldOf(task), most)), task.produces);
       }
       case 'train':
         return goal(roundUp(this.xpFor(need.skill, need.minutes * 60)));
@@ -531,6 +554,23 @@ export class QuestPlanner {
       default:
         return goal(need.count);
     }
+  }
+
+  /**
+   * Makes work smaller that no longer fits in its store. A save can be from before there was a limit, and
+   * work in a full store doesn't count. Returns null if all of it fits.
+   */
+  fitWork(needs: (Need | null)[], goals: Goal[]): Goal[] | null {
+    let hasChanged = false;
+    const next = goals.map((goal, index) => {
+      if (needs[index]?.kind !== 'work' || !goal.resource || goal.done >= goal.amount) return goal;
+      const space = this.game.caps()[goal.resource];
+      if (goal.amount <= space) return goal;
+      hasChanged = true;
+      const amount = roundUp(space * MOST_WORK_IN_STORE);
+      return { ...goal, amount, done: Math.min(goal.done, amount) };
+    });
+    return hasChanged ? next : null;
   }
 
   /** The first goods of a kind, for a player who can't make them yet. */
@@ -708,7 +748,7 @@ export class QuestPlanner {
     const reward = this.rewardOf(quest.reward, QUEST_REWARDS[size], isTaken);
     if (size < 2) return reward;
     const seconds = LONG_LESSON_SECONDS * this.more();
-    return both([reward, this.lesson(seconds, skillIn(quest.needs))]);
+    return this.both([reward, this.lesson(seconds, skillIn(quest.needs))]);
   }
 
   festivalRewardFor(quest: QuestIdea, isTaken = false): Reward {
@@ -722,10 +762,10 @@ export class QuestPlanner {
     isTaken = false,
   ): Reward {
     const given = rewards.map((reward) => this.rewardOf(reward, CHAIN_REWARD, isTaken));
-    if (!isNew) return both(given);
+    if (!isNew) return this.both(given);
     const text = `${memento.name}: ${mementoText(memento)}, permanently`;
     // Finishing the chain is what brings the memento, so there is nothing to take here.
-    return both([...given, { text, take: () => undefined }]);
+    return this.both([...given, { text, take: () => undefined }]);
   }
 
   /** What makes every reward larger. */
@@ -814,19 +854,45 @@ export class QuestPlanner {
     };
   }
 
+  /** One lesson, with no more in it than a reward can teach. */
+  private lessonOf({ skill, seconds }: LessonIdea): Reward {
+    const lesson = this.game.lessonFor(skill, roundUp(this.xpFor(skill, seconds)), seconds);
+    return {
+      text: this.game.lessonText(lesson),
+      lesson: { skill, seconds },
+      take: () => this.game.teach(lesson),
+    };
+  }
+
+  /**
+   * Several rewards together. Lessons for the same skill become one, or each of them could bring as
+   * many levels as a reward can.
+   */
+  private both(parts: Reward[]): Reward {
+    const lessons = new Map<SkillId, number>();
+    for (const { lesson } of parts) {
+      if (lesson) lessons.set(lesson.skill, (lessons.get(lesson.skill) ?? 0) + lesson.seconds);
+    }
+    const all = [
+      ...parts.filter(({ lesson }) => !lesson),
+      ...[...lessons].map(([skill, seconds]) => this.lessonOf({ skill, seconds })),
+    ];
+    return {
+      text: all.map(({ text }) => text).join('; '),
+      parts: all,
+      take: () => all.forEach(({ take }) => take()),
+    };
+  }
+
   /** Some XP for a skill, or for the one that the player is worst at. */
   private lesson(seconds: number, skill?: SkillId): Reward {
     const levels = this.game.levels();
-    const { id, name } =
+    const { id } =
       this.game.skills.find((each) => each.id === skill) ??
       this.game.skills.reduce((worst, each) =>
         levels[each.id].level < levels[worst.id].level ? each : worst,
       );
-    const xp = roundUp(this.xpFor(id, seconds));
-    return {
-      text: `+${formatAmount(xp, 'round')} ${name} XP`,
-      take: () => this.game.addXp(id, xp),
-    };
+    return this.lessonOf({ skill: id, seconds });
   }
 }
 
@@ -862,13 +928,6 @@ function pieces(amount: number, name: string, isTaken: boolean): { count: number
     text: isTaken || chance === 0 ? text : `${text} (${chance}% chance of one more)`,
   };
 }
-
-/** Several rewards at once. */
-const both = (parts: Reward[]): Reward => ({
-  text: parts.map(({ text }) => text).join('; '),
-  parts,
-  take: () => parts.forEach(({ take }) => take()),
-});
 
 /** The skill that a quest needs first, if it needs any. */
 function skillIn(needs: Need[]): SkillId | undefined {

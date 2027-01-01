@@ -203,7 +203,7 @@ export const CHAPTER_TEXTS: Record<string, string[]> = {
     'You’re sure they can, and you tell her so. Her tea has gone cold while she was talking, so you warm it up for her from the other side of the room.',
   ],
   'The first things': [
-    'The gifts have to be made from the first things that ever existed: wakeflower, firstwood and primordium. You’ve never heard of them, and you expect a long search. But when you step outside, they’re growing in fields you’ve crossed a thousand times. The circles have changed your eyes, and you can see them now.',
+    'The last gifts on the list have to be made from the oldest things in the world. You’ve never heard of any of them, and you expect a long search. But when you step outside, wakeflower, firstwood and primordium are growing in fields you’ve crossed a thousand times. The circles have changed your eyes, and you can see them now.',
     'They were here before the first morning. The wakeflowers never close, by day or by night. The firstwood has a single ring, from the only year there had ever been. When you ask the primordium for its name, it tells you that nobody has ever given it one.',
     'You ask it what it was like, before there was anything. “Dark,” it says. “Something used to look at us. It came very close, and looked for a long time. We didn’t mind it. There was nothing here it could put out.”',
     'It’s quiet for a while. Then it asks if you would give it a name. You think about it for a long time, because it will keep that name as long as the world lasts, and then you give it the best one you know.',

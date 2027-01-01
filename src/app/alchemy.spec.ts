@@ -240,7 +240,8 @@ describe('Alchemy and Runecrafting', () => {
 
   describe('with a save from before', () => {
     const levels = (level: number) => {
-      const xp = xpForLevel(level);
+      // Every level up to 99 needed 10% more than the last in those versions.
+      const xp = 80 * ((1.1 ** (level - 1) - 1) / 0.1) + 50;
       return { foraging: xp * 3, woodcutting: xp, mining: xp, refining: xp * 2, processing: xp };
     };
     const totals = {

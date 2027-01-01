@@ -1,7 +1,13 @@
 import { Injectable, signal } from '@angular/core';
 
-/** GitHub Pages games by the same author share one storage area, so the key names this game. */
-export const SAVE_KEY = 'myth-of-magic.save';
+/**
+ * GitHub Pages games by the same author share one storage area, so the key names this game. The number is
+ * the version of the save. It gets a new key each time, because a tab that is still open with an older
+ * version of the game goes on from any save that it finds here, and it would ruin one that it doesn't know.
+ */
+export const SAVE_KEY = 'myth-of-magic.save.6';
+/** Where versions 1 to 5 are. It stays as it is once the game has gone on from it. */
+export const OLD_SAVE_KEY = 'myth-of-magic.save';
 /** Where the earlier copies of the save are. */
 export const COPIES_KEY = 'myth-of-magic.copies';
 /** Which window the player is playing in, and when it last said so. */
@@ -83,7 +89,7 @@ export class SaveService {
   load(): unknown {
     this.wasDamaged = false;
     try {
-      this.known = localStorage.getItem(SAVE_KEY);
+      this.known = localStorage.getItem(SAVE_KEY) ?? localStorage.getItem(OLD_SAVE_KEY);
     } catch {
       return null;
     }

@@ -70,7 +70,7 @@ export class ReadinessService {
         have: this.prestige.makersDone().length,
         goal: MAKERS.length,
       },
-      { name: 'Perks', have: this.perks.learned().length, goal: PERKS.length },
+      { name: 'Perks', have: this.perks.all().length, goal: PERKS.length },
       { name: 'Things in your valley', have: this.valley.owned().length, goal: DECORATIONS.length },
     ].map(({ name, have, goal }) => {
       const needed = goal - (CAME_LATER[name] ?? 0);

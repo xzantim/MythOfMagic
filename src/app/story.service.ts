@@ -1,6 +1,8 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, Injector, computed, inject, signal } from '@angular/core';
 import { DivinityService } from './divinity.service';
 import { InterludeService } from './interlude.service';
+import { sealsForChapter } from './prestige.data';
+import { PrestigeService } from './prestige.service';
 import { CHAPTERS, Goal } from './story.data';
 import { TotalsService } from './totals.service';
 import { WakingService } from './waking.service';
@@ -25,6 +27,9 @@ export class StoryService {
   private readonly waking = inject(WakingService);
   private readonly interludes = inject(InterludeService);
   private readonly divinity = inject(DivinityService);
+  private readonly injector = inject(Injector);
+  /** The open seals. That service needs this one too, so it can't be here from the start. */
+  private readonly seals = computed(() => this.injector.get(PrestigeService).seals());
 
   /** Everything that a chapter's goal can ask for. */
   private readonly counts = computed<Record<Goal['total'], number>>(() => ({
@@ -42,8 +47,10 @@ export class StoryService {
   readonly finished = computed(() => {
     const counts = this.counts();
     const kept = this.kept();
+    const seals = this.seals();
     const next = CHAPTERS.findIndex(
-      ({ goal }, index) => index >= kept && counts[goal.total] < goal.amount,
+      ({ goal }, index) =>
+        index >= kept && (counts[goal.total] < goal.amount || seals < sealsForChapter(index + 1)),
     );
     return next === -1 ? CHAPTERS.length : next;
   });
@@ -53,7 +60,10 @@ export class StoryService {
     const chapter = CHAPTERS.at(this.finished());
     if (!chapter) return null;
     const have = Math.floor(this.counts()[chapter.goal.total]);
-    return { ...chapter, number: this.finished() + 1, have };
+    const number = this.finished() + 1;
+    /** The seal that has to be open first, or null if the player is in the right telling. */
+    const seal = sealsForChapter(number);
+    return { ...chapter, number, have, waitsFor: this.seals() < seal ? seal : null };
   });
 
   /**

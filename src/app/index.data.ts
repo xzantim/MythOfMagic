@@ -90,13 +90,18 @@ export const UNLOCKS: Unlock[] = [
   },
 ];
 
-/** With seven skills. When there were five, this was 100,000, which gave as much. */
-const WORDS_XP = 140_000;
+/** With seven skills. This and the power give about as much for each level as the older, longer levels did. */
+const WORDS_XP = 115_000;
+const WORDS_POWER = 0.63;
+/** XP that no longer brings levels is worth much less. */
+const WORDS_POWER_PAST_CAP = 0.35;
 
 /**
  * How many words a telling is worth, from the XP of all its skills together. The power below 1
- * makes a longer telling worth more in total, but less for each hour.
+ * makes a longer telling worth more in total, but less for each hour. `most` is the XP of a player
+ * with every skill at the highest level they can reach now.
  */
-export function wordsFor(xp: number): number {
-  return Math.floor(5 * (xp / WORDS_XP) ** 0.35);
+export function wordsFor(xp: number, most = Infinity): number {
+  const useful = 5 * (Math.min(xp, most) / WORDS_XP) ** WORDS_POWER;
+  return Math.floor(useful * Math.max(1, xp / most) ** WORDS_POWER_PAST_CAP);
 }

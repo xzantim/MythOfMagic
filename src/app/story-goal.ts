@@ -24,6 +24,11 @@ import { TOTALS } from './totals.service';
       <div>
         @if (next.goal.total === 'ended') {
           <span>Chapter {{ next.number }} waits behind the tenth circle.</span>
+        } @else if (next.waitsFor) {
+          <span>
+            Chapter {{ next.number }} belongs to a later telling. Rewrite the myth to open seal
+            {{ next.waitsFor }}.
+          </span>
         } @else {
           <span>
             Chapter {{ next.number }}: {{ floor(next.have) | amount }} /

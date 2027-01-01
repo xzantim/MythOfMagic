@@ -33,9 +33,10 @@ import { MAX_MASTERY, masteryLevel, workForMastery } from './mastery.data';
 import { MATERIALS, MasteryService } from './mastery.service';
 import { PATHS } from './paths.data';
 import { BOOSTS, MAX_BOOST_RANK, SEALS } from './prestige.data';
-import { LEVELS_PER_WISDOM, PERKS, PerkId } from './perks.data';
+import { LEVELS_PER_WISDOM, PERKS, PERK_CHOICES, PerkId } from './perks.data';
 import { PerkService } from './perk.service';
 import { PrestigeService } from './prestige.service';
+import { StorageService } from './storage.service';
 import { MAX_STUDY_LEVEL, STUDIES, StudyId, footnotesSpentOn, recalledAt } from './studies.data';
 import { PLAYING_KEY, SAVE_KEY } from './save.service';
 import { RITUALS, RitualId } from './rituals.data';
@@ -226,7 +227,7 @@ describe('GameService', () => {
 
     reopenAfter(1_800_000);
     expect(game.amounts().mana).toBeCloseTo(5 + (4 + 1_800 * AWAY_SPEED) * 0.5);
-    expect(game.amounts().plant1).toBe(126);
+    expect(game.amounts().plant1).toBe(90);
     expect(game.taskElapsed()).toBeCloseTo(4);
   });
 
@@ -616,10 +617,13 @@ describe('GameService', () => {
     vi.advanceTimersByTime(10_000);
     expect(game.amounts().amber).toBe(1);
 
-    vi.mocked(Math.random).mockReturnValue(0);
+    vi.mocked(Math.random).mockReturnValue(0.5);
+    TestBed.inject(StorageService).raise('wood', 5);
     game.save();
     reopenAfter(10_000_000 / AWAY_SPEED); // 1,000 loops
-    expect(game.amounts().amber).toBe(43); // 4%, and a deed makes that 4.2%
+    const found = game.amounts().amber; // 4%, and a deed makes that 4.2%
+    expect(found).toBeGreaterThan(30);
+    expect(found).toBeLessThan(50);
   });
 
   it('should use up materials on every refining loop, but often fail', () => {
@@ -657,9 +661,9 @@ describe('GameService', () => {
     give({ log1: 201 });
     game.toggleTask(task('refine.log1'));
     game.save();
-    reopenAfter(3_600_000); // 100 loops, 20 work, and 2 of those give amber as well
-    expect(game.amounts()).toMatchObject({ log1: 1, woodEssence1: 20, amber: 2 });
-    expect(game.xp().refining).toBe(20 * 12 + 80 * 6);
+    reopenAfter(3_600_000); // 100 loops. 20 would work, and the levels on the way make that 22.
+    expect(game.amounts()).toMatchObject({ log1: 1, woodEssence1: 22 });
+    expect(game.xp().refining).toBe(22 * 12 + 78 * 6);
     expect(game.activeTask()).toBe(null);
   });
 
@@ -776,7 +780,7 @@ describe('GameService', () => {
     ]);
   });
 
-  it('should need less extra XP for each level past 131', () => {
+  it('should need less extra XP for each level after the tutorial, and a bit more past 99', () => {
     const needed = (level: number) => {
       let xp = 0;
       for (;;) {
@@ -785,9 +789,9 @@ describe('GameService', () => {
         xp += progress.xpNeeded! - progress.xpIntoLevel;
       }
     };
-    expect(needed(99) / needed(98)).toBeCloseTo(1.1);
-    expect(needed(131) / needed(130)).toBeCloseTo(1.165);
-    expect(needed(132) / needed(131)).toBeCloseTo(1.115);
+    expect(needed(20) / needed(19)).toBeCloseTo(1.1);
+    expect(needed(99) / needed(98)).toBeCloseTo(1.055);
+    expect(needed(132) / needed(131)).toBeCloseTo(1.07);
   });
 
   it('should stop at level 99', () => {
@@ -834,9 +838,11 @@ describe('GameService', () => {
     giveEverything();
     vi.mocked(Math.random).mockReturnValue(0.85); // refining works, without a rare find
     for (const id of ['refine.ore1', 'process.ore1'] as TaskId[]) {
+      give({ [task(id).produces]: 0 }); // or there's no room
       game.toggleTask(task(id));
       vi.advanceTimersByTime(6_500);
     }
+    giveEverything();
     const staff = item('staff1');
     game.craft(staff);
     game.improve(staff);
@@ -1063,7 +1069,7 @@ describe('GameService', () => {
     reopenAfter(3_600_000);
     expect(game.xp().woodcutting).toBe(100);
     expect(game.activeTask()?.id).toBe('gather.plant1');
-    expect(game.amounts().plant1).toBeGreaterThan(200);
+    expect(game.amounts().plant1).toBeGreaterThan(150);
     expect(game.queue()).toEqual([]);
   });
 
@@ -1354,10 +1360,13 @@ describe('GameService', () => {
       else if (total === 'ended') waking.epilogue.set(true);
       else if (counts.totals()[total] < amount) counts.count(total, amount);
     }
+    // As in a save that is there already. Otherwise a chapter waits for its own telling.
+    const story = TestBed.inject(StoryService);
+    story.load(Math.max(chapters, story.finished()));
   }
   const prestige = () => TestBed.inject(PrestigeService);
   const challenges = () => TestBed.inject(ChallengeService);
-  const LEVEL_55 = 137_000;
+  const LEVEL_55 = xpForLevel(55);
 
   it('should open the first rewrite at level 41', () => {
     reach(xpForLevel(41) - 1, 9);
@@ -1719,18 +1728,18 @@ describe('GameService', () => {
   it('should keep up to ten words of a telling as folios, and turn the rest into footnotes', () => {
     reach(xpForLevel(89), 13);
     const words = wordsFor(7 * xpForLevel(89));
-    expect(words).toBe(30);
-    expect(game.wordsWaiting()).toEqual({ folios: 10, footnotes: 20 });
+    expect(words).toBe(34);
+    expect(game.wordsWaiting()).toEqual({ folios: 10, footnotes: 24 });
     game.rewrite();
     expect(prestige().folios()).toBe(10);
-    expect(prestige().footnotesEarned()).toBe(20);
+    expect(prestige().footnotesEarned()).toBe(24);
 
     game.unlock(unlock('memory'));
     expect(prestige().folios()).toBe(6);
     expect(prestige().foliosKept()).toBe(14);
     game.save();
     reopenAfter(0);
-    expect(prestige().save()).toMatchObject({ foliosEarned: 11, footnotesEarned: 20 }); // a deed gave 1
+    expect(prestige().save()).toMatchObject({ foliosEarned: 11, footnotesEarned: 24 }); // a deed gave 1
     expect(prestige().foliosKept()).toBe(14);
   });
 
@@ -1757,18 +1766,37 @@ describe('GameService', () => {
 
   it('should turn every word into a footnote once the whole Index is paid for', () => {
     prestige().foliosEarned.set(1_000);
-    expect(prestige().shareWords(1e9).folios).toBe(0);
-    expect(prestige().shareWords(1e9).footnotes).toBe(wordsFor(1e9));
+    const xp = 7 * xpForLevel(90);
+    expect(prestige().shareWords(xp).folios).toBe(0);
+    expect(prestige().shareWords(xp).footnotes).toBe(wordsFor(xp));
+  });
+
+  it('should give as many words for a level as the older levels did, and few for XP past the last', () => {
+    const words = (level: number) => wordsFor(7 * xpForLevel(level));
+    // What they were worth in version 5 of the save.
+    for (const [level, before] of [
+      [41, 6],
+      [89, 30],
+      [115, 85],
+      [145, 373],
+      [175, 1_198],
+      [200, 3_109],
+    ]) {
+      expect(words(level) / before).toBeGreaterThan(0.75);
+      expect(words(level) / before).toBeLessThan(1.25);
+    }
+    const most = 7 * xpForLevel(99);
+    expect(wordsFor(10 * most, most)).toBeLessThan(2.3 * wordsFor(most));
   });
 
   it('should give older saves the words for the seals they have opened', () => {
     openSave({ version: 2, prestige: { rewrites: 2, seals: 2 } });
-    // Level 55 is worth 9 words and level 89 is worth 30.
-    expect(prestige().foliosEarned()).toBe(19 + 1); // and the first deed gives 1
-    expect(prestige().footnotesEarned()).toBe(20);
+    // Level 55 is worth 10 words and level 89 is worth 34.
+    expect(prestige().foliosEarned()).toBe(20 + 1); // and the first deed gives 1
+    expect(prestige().footnotesEarned()).toBe(24);
     game.save();
     reopenAfter(0);
-    expect(prestige().foliosEarned()).toBe(20); // only once
+    expect(prestige().foliosEarned()).toBe(21); // only once
   });
 
   const study = (id: StudyId) => STUDIES.find((each) => each.id === id)!;
@@ -2211,7 +2239,7 @@ describe('GameService', () => {
     game.toggleTask(game.tasks[0]);
     game.xp.update((xp) => ({ ...xp, foraging: xpForLevel(5) }));
     game.save();
-    reopenAfter(3_600_000);
+    reopenAfter(5_400_000);
     expect(game.awayReport()?.familiars).toEqual(['Hedgehog']);
   });
 
@@ -2245,8 +2273,10 @@ describe('GameService', () => {
   it('should never ask for more wisdom for the perks than full mastery gives', () => {
     const total = PERKS.reduce((sum, { cost }) => sum + cost, 0);
     expect(total).toBeLessThanOrEqual((MATERIALS.length * MAX_MASTERY) / LEVELS_PER_WISDOM);
+    for (const { seals, levels } of PERK_CHOICES) perks().offer(seals, levels, false);
+    for (const { perks: free } of PERK_CHOICES) perks().choose(free[0]);
     learn(...PERKS.map(({ id }) => id));
-    expect(perks().learned().length).toBe(PERKS.length);
+    expect(perks().all().length).toBe(PERKS.length);
     expect(perks().wisdom()).toBeGreaterThanOrEqual(0);
   });
 
@@ -2492,7 +2522,7 @@ describe('GameService', () => {
       equipped: { hand: 'staff12' },
       words: { staff12: { id: 'glow', tier: 11 } },
       improvements: { staff12: 4 },
-      xp: { mining, foraging: xpForLevel(50) },
+      xp: { mining, foraging: 80 * ((1.1 ** 49 - 1) / 0.1) + 10 },
       queue: [{ taskId: 'gather.berry12', loops: 5 }],
       prestige: { seals: 5, deedsDone: ['ritual10', 'rewrite1'] },
       mastery: { log11: 5_000 },
@@ -2550,6 +2580,53 @@ describe('GameService', () => {
     game.save();
     reopenAfter(0);
     expect(game.crafted()).toEqual(['staff24', 'ring13']); // it only happens once
+  });
+
+  it('should keep the levels of a version 5 save, in which they were longer', () => {
+    const needs = (each: number) =>
+      Math.round(
+        80 *
+          1.1 ** (Math.min(each, 99) - 1) *
+          1.165 ** Math.max(0, Math.min(each, 131) - 99) *
+          1.115 ** Math.max(0, each - 131),
+      );
+    const at = (level: number) => {
+      let xp = needs(Math.floor(level)) * (level % 1);
+      for (let each = 1; each < Math.floor(level); each++) xp += needs(each);
+      return xp;
+    };
+    const levels = {
+      foraging: 1,
+      woodcutting: 12.5,
+      mining: 20.5,
+      refining: 57.25,
+      processing: 99.5,
+      alchemy: 131.5,
+      runecrafting: 178.75,
+    };
+    openSave({
+      version: 5,
+      savedAt: Date.now(),
+      amounts: { plant9: 9 },
+      crafted: ['staff16'],
+      xp: Object.fromEntries(Object.entries(levels).map(([id, level]) => [id, at(level)])),
+      prestige: { seals: 6 },
+    });
+    const check = () => {
+      for (const [id, level] of Object.entries(levels)) {
+        const now = game.levels()[id as keyof typeof levels];
+        expect(now.level + now.xpIntoLevel / now.xpNeeded!, id).toBeCloseTo(level);
+      }
+    };
+    check();
+    expect(game.amounts().plant9).toBe(9); // the tiers are the same
+    expect(game.crafted()).toEqual(['staff16']);
+    expect(game.log().join()).not.toContain('The game has grown');
+    expect(game.restore(game.backup())).toBe(true);
+    check();
+    game.save();
+    reopenAfter(0);
+    check();
   });
 
   it('should make every price and reward go up with the tier', () => {

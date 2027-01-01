@@ -7,6 +7,7 @@ import { GainText } from './gain-text';
 import { GOD_TEXTS } from './god-texts.data';
 import { rumourAt } from './listening-world.data';
 import { ListeningService } from './listening.service';
+import { PerkSettingsPanel } from './perk-settings';
 import { Portrait } from './portrait';
 import { PORTRAITS, portraitOf } from './portraits.data';
 import { QuestNeeds } from './quest-needs';
@@ -31,6 +32,7 @@ import { QuietPlaceComponent } from './quiet-place';
     About,
     AmountPipe,
     GainText,
+    PerkSettingsPanel,
     NgTemplateOutlet,
     Portrait,
     QuestNeeds,
@@ -286,6 +288,7 @@ import { QuietPlaceComponent } from './quiet-place';
           Your first quest is a short one. Once you’ve finished it, people ask for more.
         </p>
       }
+      <app-perk-settings only="invitation" />
       <div class="quests" data-tour="quest-offers">
         @for (each of planner.offers(); track each.quest.id) {
           <ng-container *ngTemplateOutlet="offer; context: { $implicit: each }" />

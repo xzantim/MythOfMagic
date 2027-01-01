@@ -32,7 +32,7 @@ export const MILL_SIDE_SPEED = 1.5;
 export const WEAVER_RITUALS = 2;
 /** Hale Marrin's task speed with the game open, and while the player is away. */
 export const SHEPHERD_HERE = 1.15;
-export const SHEPHERD_AWAY = 0.5;
+export const SHEPHERD_AWAY = 0.7;
 /** Aldous Finch's good time: the first part of every hour, and the task speed in it and after it. */
 export const GOOD_PERIOD = 60 * 60;
 export const GOOD_SECONDS = 15 * 60;
@@ -122,7 +122,7 @@ export const MAKERS: Maker[] = [
     name: 'Hale Marrin',
     ruin: 'barrow',
     description:
-      'He had no nights to spare. While you’re away, your tasks run at half their usual speed.',
+      'He had no nights to spare. While you’re away, your tasks run about a third slower than usual.',
     rule: 'While the game is open, your tasks are 15% faster.',
     effects: {},
     reward: { xp: 1.02 },

@@ -18,6 +18,8 @@ import { PARTS } from './guilds.data';
 import { ItemQuality } from './item-quality';
 import { MAKER_LEVEL, MakerId } from './makers.data';
 import { PathTurn } from './path-turn';
+import { PerkChoiceCards } from './perk-choice';
+import { PerkSettingsPanel } from './perk-settings';
 import { RaceList } from './race-list';
 import { PATHS, PATHS_CHAPTER, PathId } from './paths.data';
 import { BOOSTS, MAX_BOOST_RANK, SEALS } from './prestige.data';
@@ -40,6 +42,8 @@ import { VoidService } from './void.service';
     ChoiceCards,
     ItemQuality,
     PathTurn,
+    PerkChoiceCards,
+    PerkSettingsPanel,
     PictureComponent,
     Price,
     RaceList,

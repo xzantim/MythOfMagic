@@ -15,6 +15,11 @@
     @for (turn of prestige.currentTurns(); track turn.name) {
       <p class="bonus">{{ turn.name }}: {{ turn.text }}.</p>
     }
+    @if (prestige.canChangeTurn()) {
+      @let other = path.turns[prestige.turn() === 0 ? 1 : 0];
+      <p>You can still change to {{ other.name }}, once in this telling: {{ other.text }}.</p>
+      <button type="button" (click)="game.changeTurn()">Change to {{ other.name }}</button>
+    }
     @if (prestige.turn() === null && !prestige.canTurn(game.lowestLevel())) {
       <p>
         @if (divinity.has('doors')) {
@@ -29,6 +34,8 @@
   </div>
   <app-path-turn />
 }
+<app-perk-choice />
+<app-perk-settings />
 @if (prestige.currentTelling(); as telling) {
   <div class="note">
     <strong>Linnet’s telling: {{ telling.name }}</strong>
@@ -154,6 +161,9 @@
           <li>The bad dreams you’ve seen off</li>
           <li>Your quests, and the thanks from the valleys</li>
           <li>Archaeology, blueprints, shards and everything you’ve dug up</li>
+          @if (perks.has('bookmark') && perks.settings().store) {
+            <li>A quarter of what’s in the store with your bookmark</li>
+          }
           @if (perks.has('standingOrders')) {
             <li>Your tasks and the queue</li>
           }

@@ -13,6 +13,7 @@ import {
   WEATHER_SKILLS,
   WeatherSkill,
   pantheonEffects,
+  xpNeededWith,
   strengthFrom,
 } from './divinity.data';
 import { SkillId } from './game.data';
@@ -115,6 +116,14 @@ export class DivinityService {
     if (gods.length === 0) return [];
     return [
       { name: 'Your pantheon', effects: pantheonEffects(gods.length) },
+      ...(xpNeededWith(gods.length) > 1
+        ? [
+            {
+              name: 'Levels need more in this book',
+              effects: { xp: 1 / xpNeededWith(gods.length) },
+            },
+          ]
+        : []),
       ...gods.flatMap(({ seat, name }) => {
         const effects = SEAT_EFFECTS[seat];
         return effects ? [{ name: name || 'One of your gods', effects }] : [];

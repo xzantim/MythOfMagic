@@ -2,6 +2,8 @@ import { Component, ElementRef, computed, effect, inject, viewChild } from '@ang
 import { PercentPipe } from '@angular/common';
 import { AmountPipe } from './amount.pipe';
 import { AWAY_SPEED } from './away.data';
+import { FullNote } from './full-note';
+import { RESOURCE_NAMES } from './game.data';
 import { GainText } from './gain-text';
 import { GameService } from './game.service';
 import { TimePipe } from './time.pipe';
@@ -15,7 +17,7 @@ const MATERIALS_SHOWN = 4;
  * If the game needs a while to work that out, the dialog shows how far it is.
  */
 @Component({
-  imports: [AmountPipe, GainText, PercentPipe, TimePipe, VisitWeek],
+  imports: [FullNote, AmountPipe, GainText, PercentPipe, TimePipe, VisitWeek],
   selector: 'app-welcome-back',
   styles: `
     dialog {
@@ -158,6 +160,12 @@ const MATERIALS_SHOWN = 4;
               Your tools made {{ each.made | amount }} {{ each.name.toLowerCase() }}.
             </p>
           }
+          @if (report.cartLoads > 0) {
+            <p class="bonus">
+              Your carts took {{ report.cartLoads | amount }}
+              {{ report.cartLoads === 1 ? 'load' : 'loads' }} to the valley, to make room.
+            </p>
+          }
           @for (name of report.travellers; track name) {
             <p class="bonus">{{ name }} is back from a trip and waiting on the Explore tab.</p>
           }
@@ -204,9 +212,15 @@ const MATERIALS_SHOWN = 4;
           }
           @if (anyFull()) {
             <p class="hint">
-              Some of your stores filled up, and the rest didn’t fit. You can make them bigger under
-              Stores on the Buildings tab.
+              Some of your stores filled up. You can make them bigger under Stores on the Buildings
+              tab.
             </p>
+          }
+          @if (report.waited; as waited) {
+            <app-full-note [of]="waited.id">
+              Your work waited for {{ waited.seconds | time }}, because you had no room for more
+              {{ names[waited.id].toLowerCase() }}.
+            </app-full-note>
           }
           @if (report.task; as task) {
             @if (!task.stillWorking) {
@@ -234,6 +248,7 @@ const MATERIALS_SHOWN = 4;
 export class WelcomeBack {
   protected readonly game = inject(GameService);
   protected readonly speed = AWAY_SPEED;
+  protected readonly names = RESOURCE_NAMES;
   protected readonly mostHours = computed(() => this.game.mostAwaySeconds() / 3_600);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly materials = computed(() => this.game.awayReport()?.materials ?? []);

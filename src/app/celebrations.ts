@@ -41,6 +41,7 @@ const PICTURES: Record<string, PictureId | Drawing> = {
   lore: 'leads',
   blueprint: 'leads',
   wisdom: 'learning',
+  perk: 'learning',
   title: 'crown',
   guilds: 'words',
   visit: 'candles',

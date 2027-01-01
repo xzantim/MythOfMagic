@@ -104,6 +104,15 @@ export const GODS_TO_READ = 3;
  */
 export const BOOST_PER_GOD = 1.23;
 
+/**
+ * How many times as much XP the levels need in a book with so many gods in the lodge. The player brings so
+ * much along from the first book that the next ones would be over in half the time. By the end the gods
+ * are only just quick enough by themselves. The numbers come from pacing.spec.ts, where each book should
+ * take about 1.3 times less than the one before it.
+ */
+const XP_NEEDED = [1, 13, 13, 11, 9, 3, 2, 1, 1, 1];
+export const xpNeededWith = (gods: number): number => XP_NEEDED[gods] ?? 1;
+
 /** How many times as many folios and footnotes a rewrite gives with the god of Names. */
 export const MARKED_PAGES = 2;
 /** How much more every store holds with the god of the Hearth. */

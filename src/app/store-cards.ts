@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { AmountPipe } from './amount.pipe';
 import { Cost } from './cost';
+import { FairSwap } from './fair-swap';
 import { GameService } from './game.service';
 import { STORES, WARD_SECONDS } from './storage.data';
 import { StorageService } from './storage.service';
@@ -9,13 +10,14 @@ import { PictureComponent } from './picture';
 
 /** The Stores area of the Buildings tab: a card for each store, and the ward. */
 @Component({
-  imports: [AmountPipe, Cost, PictureComponent, TimePipe],
+  imports: [AmountPipe, Cost, FairSwap, PictureComponent, TimePipe],
   selector: 'app-store-cards',
   template: `
     <p class="hint">
-      Once a store is full, anything more you make, find or are given is lost. You still get XP,
-      mastery and rare finds from your tasks. What your gardens, camps and mines can’t store isn’t
-      wasted: it helps the valley, as you can see above those buildings.
+      When a store is full, tasks that make something for it wait. They use nothing and teach you
+      nothing until there’s room. Use some up, make the store bigger, or send some to the valley.
+      What your gardens, camps and mines can’t store goes there by itself. Anything else that you
+      find or are given is lost when it doesn’t fit.
     </p>
     <div class="cards">
       @for (store of stores; track store.id) {
@@ -39,6 +41,8 @@ import { PictureComponent } from './picture';
         </button>
       }
     </div>
+
+    <app-fair-swap />
 
     <h2>Ward</h2>
     <p class="hint">

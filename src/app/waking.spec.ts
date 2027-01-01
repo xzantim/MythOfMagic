@@ -66,10 +66,12 @@ describe('The Waking', () => {
     expect(lines()).toContain('Foraging ✓ Level 15');
     expect(lines()).toContain('Mining Level 12 / 15');
 
-    waking.drawn.set(4);
+    waking.drawn.set(8);
     TestBed.inject(PrestigeService).seals.set(1);
     expect(lines()).toHaveLength(SKILLS.length + 1);
-    expect(lines().at(-1)).toMatch(/^Seals open 1 \/ 2 Your skills can’t go past level 99/);
+    expect(lines().at(-1)).toMatch(/^Seals open 1 \/ 6 Your skills can’t go past level 99/);
+    waking.drawn.set(4);
+    expect(lines().at(-1)).toMatch(/^Seals open 1 \/ 2 This circle belongs to a later telling/);
     TestBed.inject(PrestigeService).seals.set(2);
     expect(lines().at(-1)).toBe('Seals open ✓ 2');
   });
@@ -119,6 +121,35 @@ describe('The Waking', () => {
       endings: [],
       settled: false,
     });
+  });
+
+  it('should keep each circle and the gifts for their own telling', () => {
+    const { seals } = TestBed.inject(PrestigeService);
+    const drawAll = () => {
+      for (let i = 0; i < 20; i++) game.drawCircle();
+      return waking.drawn();
+    };
+    seals.set(SEALS.length); // so that the levels are allowed
+    reachLevel(WAKING_LEVEL - 1);
+    giveEverything(1e21);
+    const drawn = SEALS.map((_, open) => {
+      seals.set(open);
+      reachLevel(Math.min(WAKING_LEVEL, TestBed.inject(PrestigeService).levelCap()));
+      return drawAll();
+    });
+    expect(drawn).toEqual([2, 4, 5, 6, 7, 8, 9]);
+    // The same circles that the story needs before each seal, so nobody waits for one.
+    expect(drawn).toEqual(
+      SEALS.map(
+        ({ chapter }) =>
+          CHAPTERS.slice(0, chapter).filter(({ goal }) => goal.total === 'drawn').length,
+      ),
+    );
+    game.give(GIFTS[0]);
+    expect(waking.given()).toEqual([]);
+    seals.set(SEALS.length);
+    game.give(GIFTS[0]);
+    expect(waking.given()).toEqual([GIFTS[0].id]);
   });
 
   it('should keep the circles through a rewrite', () => {
@@ -198,8 +229,9 @@ describe('The Waking', () => {
     const prestige = { rewrites: 5, seals: 5 };
     open({ version: 3, savedAt: Date.now(), amounts: {}, totals, prestige, chaptersRead: 13 });
     expect(waking.drawn()).toBe(7);
-    // The story is as far as the old one was, with five chapters about newer skills, and all of it is new.
-    expect(TestBed.inject(StoryService).finished()).toBe(25);
+    // The story is as far as the old one was, with five chapters about newer skills, and all of it is
+    // new. The next chapter asks for fewer items than this player has made, so it's finished too.
+    expect(TestBed.inject(StoryService).finished()).toBe(26);
     expect(TestBed.inject(StoryService).hasNew()).toBe(true);
     expect(game.maxTier()).toBe(20);
     expect(game.log().join()).toContain('You have 7 of its nine circles already.');

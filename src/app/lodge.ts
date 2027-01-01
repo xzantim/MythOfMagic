@@ -11,6 +11,8 @@ import {
 import { About } from './about';
 import {
   BOOST_PER_GOD,
+  SEAT_IDS,
+  xpNeededWith,
   FULL_SCORE,
   GODS_TO_READ,
   SCORE_LINES,
@@ -453,6 +455,17 @@ const KEPT: Row[] = [
           This goes back further than a rewrite does, to the day you found the book. The Waking is
           at the end again, and you’ll get there faster than last time.
         </p>
+        @if (xpNeededNext() > 1) {
+          <p class="hint">
+            Levels take {{ xpNeededNext() }} times as much XP there as in a first book, because you
+            bring so much with you. That gets less with more gods. Each god also leaves you
+            everything for the circle of their seat, and one of the nine gifts.
+          </p>
+        } @else {
+          <p class="hint">
+            Each god leaves you everything for the circle of their seat, and one of the nine gifts.
+          </p>
+        }
         <div class="seating">
           <h3>{{ divinity.isFull() ? 'Choose a god to join' : 'Choose your seat' }}</h3>
           <p>
@@ -504,6 +517,12 @@ const KEPT: Row[] = [
           <span>Speed, XP and everything you make</span>
           <span class="bonus">×{{ boost() }}</span>
         </p>
+        @if (xpNeeded() > 1) {
+          <p class="fact">
+            <span>XP that a level takes in this book</span>
+            <span>×{{ xpNeeded() }}</span>
+          </p>
+        }
         <p class="fact">
           <span>Strength of your pantheon{{ waking.woken() ? ', with you' : '' }}</span>
           <span>{{ strength() }}{{ canRead() ? ' of ' + needed : '' }}</span>
@@ -661,6 +680,12 @@ export class Lodge {
   protected readonly canRead = computed(() => this.gods().length >= GODS_TO_READ);
   protected readonly each = Math.round(100 * (BOOST_PER_GOD - 1));
   protected readonly boost = computed(() => (BOOST_PER_GOD ** this.gods().length).toFixed(2));
+
+  protected readonly xpNeeded = computed(() => xpNeededWith(this.gods().length));
+  /** The same for the next book, where the player is one of the gods. */
+  protected readonly xpNeededNext = computed(() =>
+    xpNeededWith(Math.min(SEAT_IDS.length, this.gods().length + 1)),
+  );
 
   /** The seat that the player has tapped, and the name that they have written. */
   protected readonly seat = signal<SeatId | null>(null);

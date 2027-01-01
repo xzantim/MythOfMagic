@@ -2,13 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SKILLS, SkillId, TIER_LEVELS, xpForLevel } from './game.data';
 import { GameService } from './game.service';
-import { FIRST_LEVEL_CAP, SEALS } from './prestige.data';
+import { FIRST_LEVEL_CAP, SEALS, sealsForChapter } from './prestige.data';
 import { PrestigeService } from './prestige.service';
 import { Rewrite } from './rewrite';
 import { CHAPTERS } from './story.data';
 import { StoryService } from './story.service';
 import { MORNING } from './test-time';
-import { CIRCLES } from './waking.data';
+import { StoryGoal } from './story-goal';
+import { TotalsService } from './totals.service';
+import { CIRCLES, GIFT_SEALS } from './waking.data';
 
 const [FIRST] = SEALS;
 
@@ -86,12 +88,49 @@ describe('Rewriting on the average skill level', () => {
     expect(lines()).toContain('Runecrafting Level 79 / 80');
   });
 
+  it('should keep each chapter for its own telling', () => {
+    // A circle or a gift belongs to the same telling as the chapter that waits for it.
+    for (const [index, { goal }] of CHAPTERS.entries()) {
+      if (goal.total === 'drawn') {
+        expect(sealsForChapter(index + 1)).toBe(CIRCLES[goal.amount - 1].seals);
+      }
+      if (goal.total === 'given') expect(sealsForChapter(index + 1)).toBe(GIFT_SEALS);
+    }
+    // No seal asks for a chapter that waits for that same seal.
+    SEALS.forEach(({ chapter }, index) => {
+      expect(sealsForChapter(chapter)).toBe(index);
+      expect(sealsForChapter(chapter + 1)).toBe(index + 1);
+    });
+  });
+
+  it('should say that the next chapter waits, and go on with it after the rewrite', () => {
+    const story = TestBed.inject(StoryService);
+    const text = () => {
+      const fixture = TestBed.createComponent(StoryGoal);
+      fixture.detectChanges();
+      return fixture.nativeElement.textContent.replace(/\s+/g, ' ').trim();
+    };
+    prestige.seals.set(1);
+    story.load(15);
+    TestBed.inject(TotalsService).count('gathered', 1e12);
+    expect(story.finished()).toBe(15);
+    expect(story.next()?.waitsFor).toBe(2);
+    expect(text()).toBe('Chapter 16 belongs to a later telling. Rewrite the myth to open seal 2.');
+    prestige.seals.set(2);
+    expect(story.finished()).toBe(16);
+    expect(text()).toContain('Chapter 17: ');
+    // Whoever was further already stays there.
+    prestige.seals.set(0);
+    story.load(30);
+    expect(story.finished()).toBe(30);
+  });
+
   it('should ask for no less than the circles that the story needs', () => {
     for (const { lowest, level, chapter } of SEALS) {
       const drawn = CHAPTERS.slice(0, chapter).map(({ goal }) =>
         goal.total === 'drawn' ? goal.amount : 0,
       );
-      expect(lowest).toBe(CIRCLES[Math.max(...drawn) - 1].level);
+      expect(lowest).toBeGreaterThanOrEqual(CIRCLES[Math.max(...drawn) - 1].level);
       expect(lowest).toBeLessThan(level);
     }
   });

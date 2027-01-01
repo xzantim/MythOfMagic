@@ -441,23 +441,23 @@ After the good ending, El has left by the fifth door, so there she only sits in 
 The Temple is optional, so the main story shows the Onlooker as well, but **never by its name** and never with an
 explanation before the endings. It's "the piece of sky without any stars", "the dark" or "it".
 
-| Where                                | What the player sees                                                                                                |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| Chapter 4                            | A piece of sky in the north without a star. They take it for a cloud.                                               |
-| Chapter 9                            | The Unwriter draws the curtain on the north window.                                                                 |
-| Scene after 10, "A gap in the stars" | A whole constellation, the Goose, has gone.                                                                         |
-| Chapter 14                           | The earth over the valleys was laid neatly, as if somebody had tucked them in.                                      |
-| Scene after 14, "The last evening"   | How the first valley fell. The stars went out from the north.                                                       |
-| Scene after 18, "Market day"         | Everybody gets heavy for a minute. It goes when they all talk.                                                      |
-| Chapter 21                           | Something bends over the page. The curtain has come open.                                                           |
-| Scene after 21, "Ten past three"     | The sleepers turn their faces to the north. "It's looking in."                                                      |
-| Chapter 28                           | The old maker: "Don't let it see that there's only one."                                                            |
-| Chapter 29                           | It wasn't Arden's fault. Hester lights a second lamp.                                                               |
-| Scene after 28, "The north window"   | The old maker has their back to it. Arden opens the curtain.                                                        |
-| Chapters 32, 34                      | The world is running down: the sun comes up late, there are stars at noon and the river stops.                      |
+| Where                                | What the player sees                                                                                                               |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Chapter 4                            | A piece of sky in the north without a star. They take it for a cloud.                                                              |
+| Chapter 9                            | The Unwriter draws the curtain on the north window.                                                                                |
+| Scene after 10, "A gap in the stars" | A whole constellation, the Goose, has gone.                                                                                        |
+| Chapter 14                           | The earth over the valleys was laid neatly, as if somebody had tucked them in.                                                     |
+| Scene after 14, "The last evening"   | How the first valley fell. The stars went out from the north.                                                                      |
+| Scene after 18, "Market day"         | Everybody gets heavy for a minute. It goes when they all talk.                                                                     |
+| Chapter 21                           | Something bends over the page. The curtain has come open.                                                                          |
+| Scene after 21, "Ten past three"     | The sleepers turn their faces to the north. "It's looking in."                                                                     |
+| Chapter 28                           | The old maker: "Don't let it see that there's only one."                                                                           |
+| Chapter 29                           | It wasn't Arden's fault. Hester lights a second lamp.                                                                              |
+| Scene after 28, "The north window"   | The old maker has their back to it. Arden opens the curtain.                                                                       |
+| Chapters 32, 34                      | The world is running down: the sun comes up late, there are stars at noon and the river stops.                                     |
 | Chapters 31, 33, 35, 36              | The lamps lean over for the name. The primordium remembers it. It hangs over the hill, and then it pulls, and the player holds on. |
-| The gate, in three endings           | The First Dream points at it. You can't hurt it, but you can stop being the last light, and it's held off.          |
-| After the endings                    | It's still there and still comes. In the two best ones it's held off, and nobody gets heavy.                        |
+| The gate, in three endings           | The First Dream points at it. You can't hurt it, but you can stop being the last light, and it's held off.                         |
+| After the endings                    | It's still there and still comes. In the two best ones it's held off, and nobody gets heavy.                                       |
 
 What this settles:
 

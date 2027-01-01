@@ -191,6 +191,32 @@ describe('The scenes between the chapters', () => {
     expect(prestige.candles()).toBe(2);
   });
 
+  it('should only tell Arden about the old maker once the others have heard of it', () => {
+    interludes.notice(28, 1_000);
+    expect(interludes.has('watch')).toBe(false);
+    expect(interludes.notice(29, 1_000).map(({ id }) => id)).toEqual(['watch']);
+    expect(interludes.afterChapter(29).map(({ id }) => id)).toEqual(['watch']);
+  });
+
+  it('should keep a scene that has moved to a later chapter since the player read it', () => {
+    const shown = [
+      { id: 'bees', chapter: 4 },
+      { id: 'watch', chapter: 28 },
+    ] as const;
+    interludes.load({ shown: [...shown], read: 2 });
+    expect(interludes.save()).toEqual({
+      shown: [
+        { id: 'bees', chapter: 4 },
+        { id: 'watch', chapter: 29 },
+      ],
+      read: 2,
+    });
+    // Nobody has to look for a new page that isn’t there yet.
+    interludes.load({ shown: [...shown], read: 1 });
+    expect(ids()).toEqual(['bees']);
+    expect(interludes.hasNew()).toBe(false);
+  });
+
   it('should save them, and survive a bad save', () => {
     interludes.notice(4, INTERLUDES[1].level);
     interludes.markRead('broom');

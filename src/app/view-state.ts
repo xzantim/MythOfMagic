@@ -366,6 +366,7 @@ export class ViewState {
   resetTips(): void {
     this.nextSteps.set('off');
     this.newAreas.set([]);
+    this.tapMode.set('start');
     this.magicArea.set('actions');
     this.craftingArea.set('processing');
     this.processingArea.set('process');

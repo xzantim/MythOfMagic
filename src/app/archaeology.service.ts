@@ -47,6 +47,7 @@ import {
   shareFound,
   showFinds,
   strike,
+  unknownFinds,
   wholeFinds,
 } from './dig';
 import { LostTitle } from './lore.data';
@@ -289,6 +290,11 @@ export class ArchaeologyService {
     this.dig.set(this.plan(ruin, true, luck, { ...help, trail: true }));
     this.lastRuin.set(ruin.id);
     return true;
+  }
+
+  /** Whether the dig has something in it that the player doesn't know about yet. */
+  hasUnknownFinds(): boolean {
+    return this.isDigging() && unknownFinds(this.dig()!).length > 0;
   }
 
   /** Shows the player some tiles of the dig that have something in them. */

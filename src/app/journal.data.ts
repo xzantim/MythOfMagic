@@ -40,7 +40,7 @@ export const JOURNAL_PAGES: JournalPage[] = [
   { id: 'names', title: 'Asking politely', percent: 50, after: 18 },
   { id: 'scales', title: 'What heaviness weighs', percent: 60, after: 21 },
   { id: 'springs', title: 'Eight last springs', percent: 70, after: 25 },
-  { id: 'dream', title: 'What you’ve been studying', percent: 80, after: 28 },
+  { id: 'dream', title: 'What you’ve been studying', percent: 80, after: 29 },
   { id: 'columns', title: 'Two columns', percent: 90, after: 32 },
   { id: 'known', title: 'What you know about it', percent: 100, after: 33 },
 ];

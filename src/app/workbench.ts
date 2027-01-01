@@ -18,7 +18,6 @@ import {
   TIERS,
   Tier,
   fourthCost,
-  wordCost,
 } from './game.data';
 import { DivinityService } from './divinity.service';
 import { GameService } from './game.service';
@@ -122,7 +121,6 @@ export class Workbench {
   );
   /** The tier of runes to write with, or null for the best that the player has enough of. */
   protected readonly runes = signal<Tier | null>(null);
-  protected readonly wordCost = wordCost;
   protected readonly fourthCost = fourthCost;
   protected readonly fourthRunes = FAMILIES.map(({ id, name }) => ({
     id,

@@ -90,7 +90,7 @@ export const INTERLUDES: Interlude[] = [
   { id: 'market', title: 'Market day', after: 18, before: 20, level: 600 },
   { id: 'north', title: 'Ten past three', after: 21, before: 24, level: 700 },
   { id: 'moonwell', title: 'Moonwell Pass', after: 24, before: 27, level: 780 },
-  { id: 'watch', title: 'The north window', after: 28, before: 31, level: 880 },
+  { id: 'watch', title: 'The north window', after: 29, before: 31, level: 880 },
   {
     id: 'tools',
     title: 'A spare pair of hands',
@@ -101,7 +101,7 @@ export const INTERLUDES: Interlude[] = [
     asks: true,
     opens: 'You can wake a tool now, under Processing on the Crafting tab.',
   },
-  { id: 'hook', title: 'The hook by the window', after: 28, before: 31, level: 0, asks: true },
+  { id: 'hook', title: 'The hook by the window', after: 29, before: 31, level: 0, asks: true },
   { id: 'telling.3', title: 'Don’t tell me', after: 15, before: 18, level: 0, asks: true },
   { id: 'telling.4', title: 'A knot in an apron', after: 18, before: 21, level: 0, asks: true },
   { id: 'telling.5', title: 'Halfway up the hill', after: 21, before: 25, level: 0, asks: true },

@@ -187,12 +187,15 @@ function draw<T>(list: T[], count: number, random: () => number): T[] {
   return drawn;
 }
 
-/** Shows the player some more tiles that have something in them. */
-export function showFinds(dig: Dig, count: number, random: () => number = Math.random): Dig {
-  const tiles = dig.finds
+/** The tiles that have something in them, and that the player doesn't know about yet. */
+export const unknownFinds = (dig: Dig): number[] =>
+  dig.finds
     .flatMap((find) => find.tiles)
     .filter((tile) => !dig.open.includes(tile) && !dig.known.includes(tile));
-  return { ...dig, known: [...dig.known, ...draw(tiles, count, random)] };
+
+/** Shows the player some more tiles that have something in them. */
+export function showFinds(dig: Dig, count: number, random: () => number = Math.random): Dig {
+  return { ...dig, known: [...dig.known, ...draw(unknownFinds(dig), count, random)] };
 }
 
 /** What the cat likes best. A wonder isn't here, because it shines through the ground already. */

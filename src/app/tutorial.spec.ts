@@ -7,6 +7,7 @@ import { GameService } from './game.service';
 import { GardenService } from './garden.service';
 import { ArchaeologyService } from './archaeology.service';
 import { isOver } from './dig';
+import { InterludeService } from './interlude.service';
 import { MomentService } from './moment.service';
 import { Notices } from './notices';
 import { PrestigeService } from './prestige.service';
@@ -116,6 +117,40 @@ describe('New player screens', () => {
         }
       }
     }
+  });
+
+  it('should only ask to switch off a mode that is in the way, by its own name', () => {
+    const tutorial = TestBed.inject(TutorialService);
+    const view = TestBed.inject(ViewState);
+    const game = TestBed.inject(GameService);
+    tutorial.start();
+    view.activeTab.set('Gather');
+    // Without a second pair of hands there is no Side button, and the mode does nothing.
+    view.tapMode.set('side');
+    expect(tutorial.advice()?.target).toBe('gather.plant1');
+    TestBed.inject(PrestigeService).maker.set('surveyor');
+    expect(game.sidePlaces()).toBeGreaterThan(0);
+    expect(tutorial.advice()).toMatchObject({
+      target: 'side',
+      text: 'Tap Side to switch it off first.',
+    });
+    // Tools only work on what Process makes.
+    view.tapMode.set('tool');
+    expect(tutorial.advice()?.target).toBe('gather.plant1');
+
+    view.tutorialStep.set('planks');
+    view.activeTab.set('Crafting');
+    view.family.set('wood');
+    game.amounts.update((amounts) => ({ ...amounts, log1: 100, mana: 100 }));
+    expect(tutorial.advice()?.target).toBe('process.log1');
+    TestBed.inject(InterludeService).load({ shown: [{ id: 'tools', chapter: 1 }] } as never);
+    expect(tutorial.advice()).toMatchObject({
+      target: 'tool',
+      text: 'Tap Tool to switch it off first.',
+    });
+
+    view.resetTips();
+    expect(view.tapMode()).toBe('start');
   });
 
   it('should lead to the button that turns herbs into mana', async () => {

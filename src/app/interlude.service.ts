@@ -87,20 +87,25 @@ export class InterludeService {
   /** Reads a save. Older ones have nothing here, and notice() brings what the player should have. */
   load(saved: Partial<InterludeData> | null | undefined): void {
     const list: unknown[] = Array.isArray(saved?.shown) ? saved.shown : [];
-    const shown = list.filter(isShown);
+    const read = Math.max(0, Math.floor(Number(saved?.read)) || 0);
+    // A scene can move to a later chapter in an update. Whoever has read it keeps it, in its new place.
+    // For everybody else it comes again when its time has come.
+    const shown = list
+      .filter(isShown)
+      .filter(({ id, chapter }, at) => at < read || chapter >= firstChapter(id))
+      .map(({ id, chapter }) => ({ id, chapter: Math.max(chapter, firstChapter(id)) }));
     this.shown.set(shown.filter(({ id }, at) => shown.findIndex((each) => each.id === id) === at));
-    const read = Number(saved?.read);
-    this.read.set(read > 0 ? Math.min(Math.floor(read), this.shown().length) : 0);
+    this.read.set(Math.min(read, this.shown().length));
   }
+}
+
+/** How many chapters have to be finished before this scene can come. */
+function firstChapter(id: InterludeId): number {
+  return INTERLUDES.find((each) => each.id === id)!.after;
 }
 
 function isShown(value: unknown): value is Shown {
   const { id, chapter } = (value ?? {}) as Partial<Shown>;
   const interlude = INTERLUDES.find((each) => each.id === id);
-  return (
-    !!interlude &&
-    typeof chapter === 'number' &&
-    chapter >= interlude.after &&
-    chapter < interlude.before
-  );
+  return !!interlude && typeof chapter === 'number' && chapter >= 0 && chapter < interlude.before;
 }

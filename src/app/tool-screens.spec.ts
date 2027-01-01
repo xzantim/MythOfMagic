@@ -26,7 +26,7 @@ describe('The screens for the animated tools', () => {
   const task = (id: TaskId) => TASKS.find((each) => each.id === id)!;
   const show = (...ids: InterludeId[]) =>
     TestBed.inject(InterludeService).load({
-      shown: ids.map((id) => ({ id, chapter: id === 'hook' ? 28 : 4 })),
+      shown: ids.map((id) => ({ id, chapter: id === 'hook' ? 29 : 4 })),
       read: ids.length,
     });
   const give = (amounts: Partial<Record<ResourceId, number>>) =>

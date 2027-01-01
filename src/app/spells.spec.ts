@@ -7,6 +7,8 @@ import { GameService } from './game.service';
 import { MomentService } from './moment.service';
 import { MomentumService } from './momentum.service';
 import { pictureOf } from './pictures.data';
+import { PotionService } from './potion.service';
+import { MOST_POTION_SECONDS, POTIONS, potionKey } from './potions.data';
 import { PrestigeService } from './prestige.service';
 import { SpellBook } from './spell-book';
 import { SpellCaster } from './spell-caster.service';
@@ -25,6 +27,7 @@ import { MORNING } from './test-time';
 import { TitleService } from './title.service';
 import { StorageService } from './storage.service';
 import { TITLES } from './titles.data';
+import { ViewState } from './view-state';
 import { WispService } from './wisp.service';
 
 describe('Spells', () => {
@@ -225,6 +228,52 @@ describe('Spells', () => {
     const text = game.log().join();
     expect(text).toContain('Good soil');
     expect(text).toContain('Windfall');
+  });
+
+  it('should never take runes for a spell that would do nothing', () => {
+    const refuses = (id: SpellId, reason: string) => {
+      spells.rest.set(0);
+      const before = game.amounts();
+      caster.cast(spell(id));
+      expect(game.amounts(), id).toEqual(before);
+      expect(spells.rest(), id).toBe(0);
+      expect(caster.describe(spell(id))).toContain(reason);
+    };
+    // There's no other spell, and then only one that can't be cast either.
+    spells.load({ known: ['surprise'] });
+    refuses('surprise', 'None of your other spells');
+    spells.load({ known: ['surprise', 'quickHands'] });
+    refuses('surprise', 'None of your other spells');
+
+    knowAll();
+    game.startDig(RUINS[0], false);
+    TestBed.inject(ArchaeologyService).showFinds(1_000);
+    refuses('softGround', 'everything in your dig');
+
+    const potions = TestBed.inject(PotionService);
+    const [potion] = POTIONS;
+    potions.drink(potion, 0, 1);
+    expect(caster.canCast(spell('deepBottle'))).toBe(true);
+    // A second of room would be as much of a waste as none.
+    for (const room of [0, 1]) {
+      potions.secondsLeft.set({ [potionKey(potion, 0)]: MOST_POTION_SECONDS - room });
+      refuses('deepBottle', 'any longer');
+    }
+
+    const view = TestBed.inject(ViewState);
+    view.tutorial.set('on');
+    refuses('knock', 'until the tutorial is over');
+    view.tutorial.set('off');
+    expect(caster.canCast(spell('knock'))).toBe(true);
+  });
+
+  it('should still let the player try a row when no spells are left, for the secrets', () => {
+    knowAll();
+    for (const row of ['PPP', 'PWMWP']) {
+      expect(caster.attempt(row)).toMatchObject({ runes: row, found: null });
+      expect(spells.tried()).toContain(row);
+      expect(caster.attempt(row)).toBe(null);
+    }
   });
 
   it('should let one spell cast itself once the player knows enough', () => {

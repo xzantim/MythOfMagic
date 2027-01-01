@@ -46,6 +46,7 @@ import {
 import { WARD_SECONDS } from './storage.data';
 import { StorageService } from './storage.service';
 import { TotalsService } from './totals.service';
+import { ViewState } from './view-state';
 import { WayfaringService } from './wayfaring.service';
 import { WispService } from './wisp.service';
 
@@ -91,6 +92,7 @@ export class SpellCaster {
   private readonly prestige = inject(PrestigeService);
   private readonly storage = inject(StorageService);
   private readonly totals = inject(TotalsService);
+  private readonly view = inject(ViewState);
   private readonly wayfaring = inject(WayfaringService);
   private readonly wisps = inject(WispService);
 
@@ -229,9 +231,11 @@ export class SpellCaster {
     work();
   }
 
-  /** Tries a row of runes. Discovering a spell also casts it, without a rest before or after. */
+  /**
+   * Tries a row of runes. Discovering a spell also casts it, without a rest before or after. It still
+   * works once there are no more spells to discover, because two of the secrets start with a wrong row.
+   */
   attempt(runes: string): Attempt | null {
-    if (this.spells.hidden(runes.length).length === 0) return null;
     if (runes.length > this.spells.longest()) return null;
     const tier = this.tierFor(runes);
     if (this.whyNot(runes) || !this.game.pay(this.cost(runes, tier))) return null;
@@ -352,12 +356,13 @@ export class SpellCaster {
 
   /** Casts some of the other spells that can do something now. */
   private surprise(tier: Tier): Deed {
+    const castable = () =>
+      this.spells.known().filter((spell) => spell.id !== 'surprise' && this.deed(spell, tier).work);
+    if (castable().length === 0) return blocked('None of your other spells can do anything now');
     return {
       text: `Casts ${SPELL_SURPRISES} of your other spells, picked at random`,
       work: () => {
-        const others = this.spells
-          .known()
-          .filter((spell) => spell.id !== 'surprise' && this.deed(spell, tier).work);
+        const others = castable();
         for (let count = 0; count < SPELL_SURPRISES && others.length > 0; count++) {
           const [spell] = others.splice(Math.floor(Math.random() * others.length), 1);
           // The one before can have used up the last chance for this one.
@@ -422,6 +427,9 @@ export class SpellCaster {
       case 'softGround': {
         const tiles = Math.round(SPELL_TILES * power);
         if (!this.archaeology.isDigging()) return blocked('You need to be on a dig');
+        if (!this.archaeology.hasUnknownFinds()) {
+          return blocked('You know where everything in your dig is already');
+        }
         return {
           text:
             tiles === 1
@@ -438,14 +446,19 @@ export class SpellCaster {
           text: `Takes ${minutes(SPELL_TRIP_SECONDS * power)} off every trip`,
           work: () => game.passTrips(SPELL_TRIP_SECONDS * power),
         };
-      case 'deepBottle':
+      case 'deepBottle': {
+        const longer = SPELL_POTION_SECONDS * power;
         if (this.potions.active().length === 0) {
           return blocked('You need a potion that’s working');
         }
+        if (!this.potions.canExtend(longer)) {
+          return blocked('Your potions can’t last any longer than they do now');
+        }
         return {
-          text: `Every potion that’s working lasts ${minutes(SPELL_POTION_SECONDS * power)} longer`,
-          work: () => this.potions.extend(SPELL_POTION_SECONDS * power),
+          text: `Every potion that’s working lasts ${minutes(longer)} longer`,
+          work: () => this.potions.extend(longer),
         };
+      }
       case 'knock':
         if (!this.moments.hasRoom()) {
           return blocked(
@@ -454,6 +467,7 @@ export class SpellCaster {
               : 'Small events are off in Settings',
           );
         }
+        if (this.view.inTutorial()) return blocked('Small events wait until the tutorial is over');
         return {
           text: 'A small event happens now',
           work: () => this.moments.pass(Infinity, active?.skill ?? 'foraging'),

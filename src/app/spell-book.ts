@@ -130,21 +130,26 @@ import { TotalsService } from './totals.service';
                 </button>
               }
             </div>
-            @if (hiddenLeft() === 0) {
-              <p>You’ve discovered every spell with {{ length }} runes.</p>
-            } @else if (whyNot(); as why) {
+            @if (whyNot(); as why) {
               <p role="status">{{ why }}</p>
             } @else {
-              <p>
-                {{ hiddenLeft() }} {{ hiddenLeft() === 1 ? 'spell' : 'spells' }} with
-                {{ length }} runes left to discover.
-              </p>
+              @if (hiddenLeft() === 0) {
+                <p>
+                  You’ve discovered every spell with {{ length }} runes. You can still try other
+                  rows, but they won’t be spells.
+                </p>
+              } @else {
+                <p>
+                  {{ hiddenLeft() }} {{ hiddenLeft() === 1 ? 'spell' : 'spells' }} with
+                  {{ length }} runes left to discover.
+                </p>
+              }
               <app-cost [cost]="cost()" />
             }
             <button
               type="button"
               class="special"
-              [disabled]="hiddenLeft() === 0 || whyNot() || !game.canAfford(cost())"
+              [disabled]="whyNot() || !game.canAfford(cost())"
               (click)="attempt()"
             >
               Try these runes

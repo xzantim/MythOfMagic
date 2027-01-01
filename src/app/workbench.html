@@ -226,7 +226,8 @@
       <h3>A fourth rune for “{{ current.word.name }}”</h3>
       <p class="hint">
         @if (current.fourth) {
-          You can swap the fourth rune for another kind. Writing another word takes it off.
+          You can swap the fourth rune for another kind. It stays if you write the same word in
+          better runes, for a few more runes. Writing another word takes it off.
         } @else {
           Choose the kind of rune. Writing another word takes it off again.
         }
@@ -286,7 +287,10 @@
           <span>{{ word.meaning }}</span>
           <span class="gives">
             <span class="caption">You get</span>
-            @for (bonus of game.wordBonuses(word, tier); track bonus.id) {
+            @for (
+              bonus of game.wordBonuses(word, tier, game.keptFourth(item, word));
+              track bonus.id
+            ) {
               <span>+{{ bonus.amount | percent: '1.0-1' }} {{ bonusNames[bonus.id] }}</span>
             }
           </span>
@@ -299,7 +303,7 @@
               }}
             </span>
           } @else {
-            <app-cost [cost]="wordCost(word, tier)" />
+            <app-cost [cost]="game.writeCost(item, word, tier)" />
           }
         </button>
       }

@@ -42,9 +42,9 @@ describe('What the player has, beside what a card gives and costs', () => {
   it('should be on the cards for tasks, for making mana and for upgrades', async () => {
     game.amounts.update((all) => ({ ...all, mana: 7, cloth1: 3 }));
     const weave = (await render(TaskList, { area: 'process' })).page;
-    expect(weave.querySelector('[data-tour="process.plant1"] .gives')!.textContent).toMatch(
-      /\+1\s+Herb cloth\s+\(3\/[\d,]+\)/,
-    );
+    const row = weave.querySelector('[data-tour="process.plant1"]')!;
+    expect(row.querySelector('.have')!.textContent).toMatch(/\(3\/[\d,]+\)/);
+    expect(row.querySelector('.facts')!.textContent).toMatch(/\+1\s+Herb cloth/);
     const eat = (await render(ActionCards, { actions: game.actions })).page;
     expect(eat.querySelector('.gives')!.textContent).toMatch(/Mana\s+\(7\/[\d,]+\)/);
     const wisp = (await render(UpgradeCards, { upgrades: game.upgrades })).page;

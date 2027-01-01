@@ -477,6 +477,17 @@ export const SOUNDS: Record<SoundId, Recipe> = {
     loud: 0.035,
     echo: 0.4,
   },
+  // Somebody lights a lamp a long way off, in the quiet before the story begins.
+  lamp: {
+    layers: [
+      { kind: 'air', from: 300, to: 460, narrow: 1.2, rise: 1.6, lasts: 4.5, loud: 0.25 },
+      { kind: 'air', from: 1800, to: 700, narrow: 1, at: 0.9, rise: 0.05, lasts: 0.5, loud: 0.3 },
+      { kind: 'swell', pitch: pitchOf('D3'), at: 1, rise: 1.4, lasts: 5, loud: 0.7, bright: 0.5 },
+      ...notes('bowl', 'D4 A4', 0.9, 4, 1.1, 0.5),
+    ],
+    loud: 0.04,
+    echo: 0.7,
+  },
   // The notes of a circle come from the theme in music.data.ts. This is the ground closing.
   circle: {
     layers: [

@@ -365,7 +365,7 @@ describe('Protecting the save', () => {
       TestBed.inject(InstallService);
       const { fixture, page, tap } = show(Settings);
       expect(page.textContent).not.toContain('Install the game now');
-      const section = [...page.querySelectorAll('section')].find(
+      const section = [...page.querySelectorAll('.fold')].find(
         (each) => each.querySelector('h2')!.textContent === 'Install the game',
       )!;
       expect(section.querySelector('button')).toBeNull();

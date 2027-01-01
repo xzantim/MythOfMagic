@@ -44,7 +44,8 @@
   margin-bottom: 0.75rem;
 }
 
-section {
+section,
+.fold {
   padding: 0.75rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -54,8 +55,21 @@ section {
   font-variant-numeric: tabular-nums;
 }
 
-h3 {
-  margin: 0 0 0.375rem;
+.fold {
+  padding-block: 0.125rem;
+}
+
+.fold[open] {
+  padding-bottom: 0.75rem;
+}
+
+:is(h2, h3) {
+  margin: 0;
+}
+
+/* How many there are. */
+.fold > summary > span {
+  color: var(--muted);
 }
 
 dl,
@@ -127,7 +141,7 @@ summary {
 }
 
 /* The value goes to the right, whatever comes before it. */
-summary > :last-child,
+summary > :last-child:not(:first-child),
 .nothing > :last-child {
   margin-left: auto;
 }

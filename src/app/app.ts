@@ -1,4 +1,15 @@
-import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+  untracked,
+} from '@angular/core';
 import { ActiveTask } from './active-task';
 import { AreaService } from './area.service';
 import { ApprenticeWorker } from './apprentice-worker.service';
@@ -21,6 +32,7 @@ import { FestivalService } from './festival.service';
 import { FloatingNotes } from './floating-notes';
 import { GameService } from './game.service';
 import { Gather } from './gather';
+import { Introduction } from './introduction';
 import { Inventory } from './inventory';
 import { LogView } from './log-view';
 import { JournalService } from './journal.service';
@@ -29,6 +41,7 @@ import { Magic } from './magic';
 import { MomentumLine } from './momentum-line';
 import { MomentCard } from './moment-card';
 import { InstallService } from './install.service';
+import { NewsLine } from './news-line';
 import { NextSteps } from './next-steps';
 import { Notices } from './notices';
 import { PlaceScene, placeColour } from './place-scene';
@@ -40,6 +53,7 @@ import { Settings } from './settings';
 import { SpellCaster } from './spell-caster.service';
 import { SideTask } from './side-task';
 import { ToolLine } from './tool-line';
+import { ProgressButton } from './progress-button';
 import { QuestLine } from './quest-line';
 import { ResearchTab } from './research';
 import { RitualBar } from './ritual-bar';
@@ -64,9 +78,6 @@ import { WakingScene } from './waking-scene';
 import { WakingService } from './waking.service';
 import { WelcomeBack } from './welcome-back';
 
-/** How many lines of the log are at the bottom of the page. The Log screen has them all. */
-const LINES_SHOWN = 20;
-
 @Component({
   imports: [
     ActiveTask,
@@ -81,14 +92,17 @@ const LINES_SHOWN = 20;
     FestivalDecorations,
     FloatingNotes,
     Gather,
+    Introduction,
     Inventory,
     LogView,
     Magic,
     MomentumLine,
+    NewsLine,
     NextSteps,
     Notices,
     MomentCard,
     PlaceScene,
+    ProgressButton,
     QuestLine,
     Settings,
     ResearchTab,
@@ -114,7 +128,10 @@ const LINES_SHOWN = 20;
   styleUrl: './app.css',
   templateUrl: './app.html',
   // A style that starts with -- is a variable. Everything on the page can use this one.
-  host: { '[style.--place]': 'placeColour(activeTab())' },
+  host: {
+    '[style.--place]': 'placeColour(activeTab())',
+    '[class.opening]': 'tutorial.isOpening()',
+  },
 })
 export class App {
   protected readonly game = inject(GameService);
@@ -145,7 +162,6 @@ export class App {
   private readonly titles = inject(TitleService);
   protected readonly title = signal('Myth of Magic');
 
-  protected readonly linesShown = LINES_SHOWN;
   protected readonly screen = inject(ScreenService);
 
   /** The tabs in the bar. The others have a button beside the title instead, to leave room. */
@@ -167,9 +183,12 @@ export class App {
   protected readonly hasProgressOnTop = computed(
     () => this.screen.phone() && this.activeTab() !== 'Story',
   );
-  /** Whether the lines of the side tasks, the tools and the queue are behind the button in ActiveTask. */
+  /**
+   * Whether the lines of the side tasks, the tools and the queue are behind the button in ActiveTask.
+   * Without room for the inventory beside the game, they would take too much of its height.
+   */
   protected readonly hasFolded = computed(
-    () => this.screen.phone() && !this.view.queueOpen() && !!this.game.activeTask(),
+    () => !this.screen.wide() && !this.view.queueOpen() && !!this.game.activeTask(),
   );
   /** A paused queue waits for the player, so its line always shows. */
   protected readonly isQueuePaused = computed(
@@ -177,6 +196,7 @@ export class App {
   );
   protected readonly wantsSound = computed(() => !['new', 'off'].includes(this.view.sound()));
 
+  private readonly injector = inject(Injector);
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   constructor() {
@@ -188,12 +208,27 @@ export class App {
       last = tab;
       this.main().nativeElement.scrollTop = 0;
       document.documentElement.scrollTop = 0;
+      // Above the game the open goals would push the new tab out of sight, as if the tap did nothing.
+      if (!untracked(this.screen.wide)) this.view.panelOpen.set(false);
     });
   }
 
   protected openRewrite(): void {
     this.view.storyArea.set('rewrite');
     this.activeTab.set('Story');
+  }
+
+  /** For the keyboard: goes past the tabs and everything that the player has. */
+  protected skipToGame(): void {
+    this.main().nativeElement.focus();
+  }
+
+  /** After the introduction. The game has to be in sight before the keyboard can go there. */
+  protected enterGame(): void {
+    this.tutorial.closeIntroduction();
+    afterNextRender(() => this.main().nativeElement.focus({ preventScroll: true }), {
+      injector: this.injector,
+    });
   }
 
   /** Goes to a tab, or back to the top of the one that is open. */
@@ -209,9 +244,9 @@ export class App {
     document.documentElement.scrollTo?.(top);
   }
 
-  /** The tabs that have something new for the player, or something that waits for them. */
+  /** The tabs that have something new to read or look at. What waits for the player has a number instead. */
   protected isNew(tab: Tab): boolean {
-    if (this.waiting.isOn(tab) || this.areas.hasNewOn(tab)) return true;
+    if (this.areas.hasNewOn(tab)) return true;
     if (tab === 'Story') {
       const canRead = this.story.hasNew() || this.lore.hasNew() || this.secrets.hasNew();
       const hasEarned =
@@ -223,22 +258,6 @@ export class App {
     if (tab === 'Research') return this.apprentice.isNew() || this.journal.hasNew();
     return tab === 'Equipment' && this.familiars.hasNew();
   }
-
-  /** What the folded panel on a phone says about what is inside. */
-  protected readonly panelSummary = computed(() => {
-    const parts: string[] = [];
-    const next = this.story.next();
-    if (next && next.goal.total !== 'ended') {
-      const percent = Math.floor((100 * next.have) / next.goal.amount);
-      const isLater = next.waitsFor !== null;
-      parts.push(`Chapter ${next.number}: ${isLater ? 'a later telling' : `${percent}%`}`);
-    }
-    if (this.prestige.hasRituals()) {
-      const candles = Math.floor(this.prestige.candles());
-      parts.push(`Candles: ${candles}/${this.prestige.maxCandles()}`);
-    }
-    return parts.join(' · ') || 'Progress';
-  });
 
   protected readonly placeColour = placeColour;
 }

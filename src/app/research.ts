@@ -8,6 +8,7 @@ import { GameService } from './game.service';
 import { Journal } from './journal';
 import { JournalService } from './journal.service';
 import { PictureComponent } from './picture';
+import { ScreenService } from './screen.service';
 import { Switch } from './switch';
 import { ResearchArea, ViewState } from './view-state';
 
@@ -15,6 +16,25 @@ import { ResearchArea, ViewState } from './view-state';
 @Component({
   imports: [ApprenticePanel, Cost, Journal, PercentPipe, PictureComponent, Switch],
   selector: 'app-research',
+  styles: `
+    .top {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .top .all {
+      min-width: 0;
+    }
+    .about {
+      flex: none;
+      min-width: 44px;
+      margin-left: auto;
+      margin-bottom: 0.75rem;
+    }
+    .about.active {
+      border-color: var(--accent);
+      background: var(--chosen);
+    }
+  `,
   template: `
     @if (areas().length > 1) {
       <app-switch
@@ -35,16 +55,32 @@ import { ResearchArea, ViewState } from './view-state';
         <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else {
-      @if (game.knowsShortcuts()) {
-        <button
-          type="button"
-          class="all"
-          [disabled]="game.learnable().length === 0"
-          (click)="game.learnAll()"
-        >
-          Research all you can
-        </button>
-      }
+      <div class="top">
+        @if (game.knowsShortcuts()) {
+          <button
+            type="button"
+            class="all"
+            [disabled]="game.learnable().length === 0"
+            (click)="game.learnAll()"
+          >
+            Research all you can
+          </button>
+        }
+        @if (screen.phone()) {
+          <!-- On a phone the descriptions make the list twice as long. -->
+          <button
+            type="button"
+            class="about"
+            aria-label="What each research is about"
+            title="What each research is about"
+            [class.active]="view.showResearch()"
+            [attr.aria-expanded]="view.showResearch()"
+            (click)="view.showResearch.set(!view.showResearch())"
+          >
+            ?
+          </button>
+        }
+      </div>
       <div class="cards">
         @for (research of game.openResearch(); track research.id) {
           @let cost = game.researchCost(research);
@@ -62,7 +98,9 @@ import { ResearchArea, ViewState } from './view-state';
                 {{ research.name }} ({{ game.ranks()[research.id] }}/{{ research.costs.length }})
               </span>
             </span>
-            <span>{{ research.text }}</span>
+            @if (!screen.phone() || view.showResearch()) {
+              <span>{{ research.text }}</span>
+            }
             <span class="gives">
               <span class="caption">You get</span>
               <span>
@@ -95,6 +133,7 @@ import { ResearchArea, ViewState } from './view-state';
 export class ResearchTab {
   protected readonly game = inject(GameService);
   protected readonly view = inject(ViewState);
+  protected readonly screen = inject(ScreenService);
   protected readonly apprentice = inject(ApprenticeService);
   protected readonly journal = inject(JournalService);
   protected readonly bonusNames = BONUS_NAMES;

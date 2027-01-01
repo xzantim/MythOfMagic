@@ -4,12 +4,22 @@ import { SEAT_DRAWINGS } from './lodge-drawings.data';
 import { dot } from './night-scene';
 import { Drawing, PictureComponent } from './picture';
 import { Part, PictureId } from './pictures.data';
+import { INTRODUCTION_NAME, OPENING_NAMES } from './story.data';
 import { TOOL_DRAWINGS } from './tool-drawings.data';
 
 const drawing = (tint: string, ...parts: Part[]): Drawing => ({ tint, parts });
 
 /** What the title of each chapter makes you think of. Some of it is in the game already. */
 export const CHAPTER_ART: Record<string, PictureId | Drawing> = {
+  'The last lit window': drawing(
+    '#4a5f9e',
+    ['dark', 'M2 45C10 33 22 29 46 31v14z'],
+    ['tint', 'M12 18h24v17H12z'],
+    ['bark', 'M7 19L16 6h16l9 13z'],
+    ['gold', 'M18 21h11v10H18z'],
+    ['bark line', 'M23.5 21v10M18 26h11'],
+    ['light', dot(8, 8, 2.5)],
+  ),
   'The book in the crate': drawing(
     '#5f7fb8',
     ['bark', 'M4 26h40v18H4z'],
@@ -449,6 +459,7 @@ export class ChapterArt {
     () =>
       (this.of().startsWith('temple.') ? TEMPLE_ART : CHAPTER_ART[this.of()]) ??
       SEAT_DRAWINGS[this.of() as SeatId] ??
+      (OPENING_NAMES.includes(this.of()) ? CHAPTER_ART[INTRODUCTION_NAME] : null) ??
       'leads',
   );
 }

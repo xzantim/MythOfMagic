@@ -41,10 +41,16 @@ export class TutorialService {
     ),
   );
   readonly isOn = computed(() => this.view.tutorial() === 'on');
-  /** Whether to ask if the player wants the tutorial. Someone who has bought things knows the way. */
-  readonly isOffered = computed(
+  /** Someone who has bought things knows the way. */
+  private readonly isNewPlayer = computed(
     () => this.view.tutorial() === 'new' && this.totals().bought + this.totals().crafted === 0,
   );
+  /** Whether the introduction is open. Nobody gets it in the middle of a game, and all else waits for it. */
+  readonly isOpening = computed(
+    () => this.view.introduction() === 'new' && this.isNewPlayer() && this.totals().gathered === 0,
+  );
+  /** Whether to ask if the player wants the tutorial. */
+  readonly isOffered = computed(() => this.isNewPlayer() && !this.isOpening());
   readonly step = computed(() => TUTORIAL[this.index()]);
   readonly parts = TUTORIAL_PARTS;
   /** The number of the part that the player is in, from 0. */
@@ -107,8 +113,16 @@ export class TutorialService {
     this.view.tutorial.set('off');
   }
 
-  /** Asks again, for a new game. */
+  /** Goes from the introduction to the first page of the story. */
+  closeIntroduction(): void {
+    this.view.introduction.set('read');
+    this.view.storyArea.set('chapters');
+    this.view.activeTab.set('Story');
+  }
+
+  /** Opens with the introduction and asks again, for a new game. */
   offer(): void {
+    this.view.introduction.set('new');
     this.view.tutorialStep.set(TUTORIAL[0].id);
     this.view.tutorial.set('new');
   }

@@ -19,6 +19,24 @@ export const RELEASES: Release[] = [
   {
     version: VERSION,
     date: '2027-01-01',
+    about:
+      'This version gives the story a beginning, and makes every screen easier to look through.',
+    changes: [
+      'A new game opens with a picture and a short introduction. If you’re playing already, it’s the first page on the Story tab.',
+      'Every later telling has a short opening of its own. You see it when you begin again, and it stays on the Story tab.',
+      'Every task is one row now, on a computer too, so you see more of them at once.',
+      'Long lists show your newest materials. The others are behind “Older materials”, which tells you how many of them you can make now. Tasks that you’re doing or have in the queue always show.',
+      'On a computer, your mana and the inventory buttons stay in view while you scroll. You choose which lists are open, and long lists hide what you have none of.',
+      'The tabs show how many things are waiting for you there.',
+      'You can make the text bigger under Settings.',
+      'The parts of Settings and of your character page open and close, and Settings shows what you’ve chosen next to each name. The Feedback button is at the top of Settings now.',
+      'On a phone, the story comes first on the Story tab until you can draw a circle. Deeds start with the ones you’re closest to, and “?” on the Research tab shows what each subject is about.',
+      'The game is easier to use with a keyboard or a screen reader, and it has less to load when it starts.',
+    ],
+  },
+  {
+    version: '0.102.0',
+    date: '2027-01-01',
     about: 'This version makes the game calmer on a phone.',
     changes: [
       'On a phone, every task is one row. Tap the “i” to see your mastery and the chance of a rare material.',

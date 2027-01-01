@@ -5,6 +5,7 @@ import { DelveService } from './delve.service';
 import { DivinityService } from './divinity.service';
 import { GOD_TEXTS } from './god-texts.data';
 import { INTERLUDE_TEXTS, PLANE_WITH_BROOM } from './interlude-texts.data';
+import { OPENINGS } from './introduction.data';
 import { InterludeService } from './interlude.service';
 import type { InterludeId } from './interludes.data';
 import { tellKeepsake, withLegend } from './keepsake-story.data';
@@ -13,7 +14,7 @@ import { TEMPLE_PAGES, withTemple } from './listening-world.data';
 import { ListeningService } from './listening.service';
 import { QuestChainService } from './quest-chain.service';
 import { SideStoryId, withSideStories } from './side-stories.data';
-import { CHAPTERS } from './story.data';
+import { CHAPTERS, OPENING_NAMES } from './story.data';
 import { TotalsService } from './totals.service';
 import { WakingService } from './waking.service';
 import { WorksService } from './works.service';
@@ -84,6 +85,7 @@ export class PageText {
     const templePage = this.templePage();
     if (templePage !== undefined) return TEMPLE_PAGES[templePage];
     const title = this.of();
+    if (OPENING_NAMES.includes(title)) return OPENINGS[OPENING_NAMES.indexOf(title)];
     const text = withTemple(
       title,
       withSideStories(title, CHAPTER_TEXTS[title], this.sideStories()),

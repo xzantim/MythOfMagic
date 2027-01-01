@@ -37,6 +37,7 @@ import { GuildService } from './guild.service';
 import { GUILDS } from './guilds.data';
 import { LinnetBook } from './linnet-book';
 import { Lodge } from './lodge';
+import { OPENING_NAMES } from './story.data';
 import { TIMES, lodgeText } from './lodge-texts.data';
 import { PATHS } from './paths.data';
 import { PerkService } from './perk.service';
@@ -604,6 +605,11 @@ describe('Passing the book on', () => {
     special()!.click();
     lodge.detectChanges();
     expect(scene()).toBeNull();
+    // Then comes how the new book opens.
+    expect(page.querySelector('app-introduction')!.textContent).toContain(OPENING_NAMES[1]);
+    special()!.click();
+    lodge.detectChanges();
+    expect(page.querySelector('app-introduction')).toBeNull();
     expect(special()).toBeNull();
     expect(page.textContent).toContain('Wren, Shadow: strength 65');
     expect(page.textContent).toContain(TIMES[0].title);

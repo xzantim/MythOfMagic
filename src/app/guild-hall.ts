@@ -75,7 +75,6 @@ interface PartLine {
       background: linear-gradient(160deg, #f4bd581f, transparent 60%), var(--surface);
     }
     h3,
-    h4,
     p,
     blockquote {
       margin: 0;
@@ -86,7 +85,8 @@ interface PartLine {
     .guilds h3 {
       margin: 0;
     }
-    h4 {
+    h3.title {
+      margin: 0;
       font-family: var(--story-font);
       font-size: 1.125rem;
       line-height: 1.25;
@@ -175,7 +175,7 @@ interface PartLine {
           <div class="card-top">
             <app-picture class="well" [of]="done.guild.picture" />
             <div>
-              <h4>{{ done.part.title }}</h4>
+              <h3 class="title">{{ done.part.title }}</h3>
               <p class="who">Done, for {{ done.guild.speaker }}</p>
             </div>
           </div>
@@ -203,7 +203,7 @@ interface PartLine {
             <div class="card-top">
               <app-guild-crest [guild]="guild" />
               <div>
-                <h4>{{ part.title }}</h4>
+                <h3 class="title">{{ part.title }}</h3>
                 <p class="who">{{ guild.speaker }}, {{ guild.about }}</p>
               </div>
             </div>

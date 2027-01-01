@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, ElementRef, afterRenderEffect, inject, signal } from '@angular/core';
 import { RELEASES } from './releases.data';
 import { Switch } from './switch';
-import { BUILD, VERSION } from './version';
+import { BUILD } from './version';
 import { ViewState } from './view-state';
 
 /** The version of the game, what's new in it, and who made it. It's the last part of Settings. */
@@ -13,12 +13,12 @@ import { ViewState } from './view-state';
     :host {
       display: block;
       /* The tabs stay at the top of the screen, and mustn't lie over the heading. */
-      scroll-margin-top: 8rem;
+      scroll-margin-top: 12rem;
     }
     /* Here only the part below the tabs scrolls. */
     @media (min-width: 901px) {
       :host {
-        scroll-margin-top: 2rem;
+        scroll-margin-top: 5rem;
       }
     }
     p,
@@ -63,8 +63,9 @@ import { ViewState } from './view-state';
     }
   `,
   template: `
-    <h2>About the game</h2>
-    <p class="version">Version {{ version }}{{ build && ', build ' + build }}</p>
+    @if (build) {
+      <p class="version">Build {{ build }}</p>
+    }
     <app-switch label="About the game" [options]="pages" [(value)]="page" />
     <div class="open">
       @if (page() === 'news') {
@@ -118,7 +119,6 @@ import { ViewState } from './view-state';
 })
 export class AboutGame {
   private readonly view = inject(ViewState);
-  protected readonly version = VERSION;
   protected readonly build = BUILD;
   protected readonly releases = RELEASES;
   protected readonly page = signal<'news' | 'credits'>('news');

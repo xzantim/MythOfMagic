@@ -85,6 +85,7 @@ export class Notices {
       this.view.sound() === 'new' &&
       this.view.waitingNews() !== 'all' &&
       !this.tutorial.isOn() &&
+      !this.tutorial.isOpening() &&
       !this.tutorial.isOffered(),
   );
   protected readonly version = VERSION;

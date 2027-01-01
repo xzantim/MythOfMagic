@@ -46,14 +46,27 @@ export function scrollToCard(name: string): void {
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      :host-context(.amounts) .name {
+      :host-context(:is(.amounts, .packed)) .name {
         display: none;
+      }
+      /* Only the arrow. Screen readers still say the words. */
+      :host-context(.tight) button {
+        justify-content: center;
+        min-width: 44px;
+        padding: 0;
+      }
+      :host-context(.tight) .label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
       }
     }
   `,
   template: `
     @if (isNeeded()) {
-      <button type="button" (click)="jump()">
+      <button type="button" [title]="label() + ': ' + name()" (click)="jump()">
         <span class="label"
           >{{ label() }}<span class="name">: {{ name() }}</span></span
         >

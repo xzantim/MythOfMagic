@@ -23,7 +23,24 @@ export interface Chapter {
   goalBefore?: Goal;
 }
 
-/** What a new player reads before the first chapter. */
+/**
+ * What each book opens with: the evenings before the player finds the book. The first one is for a new
+ * game, and the last one is for every book after the others. The words are in introduction.data.ts.
+ */
+export const OPENING_NAMES = [
+  'The last lit window',
+  'Another lit window',
+  'Two lights on the hill',
+  'Boots in the morning',
+  'The lost umbrella',
+  'A light at the bottom',
+];
+export const INTRODUCTION_NAME = OPENING_NAMES[0];
+/** Which of them a book opens with, after so many that the player has passed on. */
+export const openingAfter = (booksPassedOn: number): number =>
+  Math.min(booksPassedOn, OPENING_NAMES.length - 1);
+
+/** How the book came to the player, before the first chapter. */
 export const PROLOGUE = [
   'You found the book at the bottom of a crate of unsold almanacs. Every page was blank except for two in the middle. A wisp, a small living light, was asleep between them.',
   'Those two pages describe a ritual. The left one shows nine circles, one inside another. The right one is a list of everything the ritual needs, but the writing is too faint to read. Only the title is clear: the Waking.',

@@ -1,3 +1,17 @@
+<!-- What a new game opens with. The rest of the page is hidden for as long as it's there. -->
+@defer (when tutorial.isOpening()) {
+  @if (tutorial.isOpening()) {
+    <app-introduction (closed)="enterGame()" />
+  }
+} @error {
+  @if (tutorial.isOpening()) {
+    <p class="no-introduction">
+      The introduction didn’t load.
+      <button type="button" (click)="tutorial.closeIntroduction()">Start the game</button>
+    </p>
+  }
+}
+<button type="button" class="skip" (click)="skipToGame()">Skip to the game</button>
 <header>
   <app-place-scene [tab]="activeTab()" />
   @if (festivals.round()) {
@@ -6,28 +20,12 @@
     }
   }
   <!-- Takes the player home, as the name of a website does. -->
-  <h1 [class.small]="hasProgressOnTop()">
+  <h1 [class.unseen]="hasProgressOnTop()">
     <button type="button" title="Open the story" (click)="openTab('Story')">{{ title() }}</button>
   </h1>
   <!-- On a phone this takes the place of the title, so that it needs no row of its own. -->
   @if (hasProgressOnTop()) {
-    <button
-      type="button"
-      class="progress-button"
-      data-tour="progress"
-      [attr.aria-expanded]="view.panelOpen()"
-      (click)="view.panelOpen.set(!view.panelOpen())"
-    >
-      <span class="summary">{{ panelSummary() }}</span>
-      <span>
-        @if (waiting.things().length; as count) {
-          <span class="count">{{ count }} waiting</span>
-        } @else {
-          Goals
-        }
-        <span aria-hidden="true">{{ view.panelOpen() ? '▴' : '▾' }}</span>
-      </span>
-    </button>
+    <app-progress-button top />
   }
   <div class="more">
     @for (tab of moreTabs; track tab) {
@@ -40,7 +38,7 @@
         (click)="openTab(tab)"
       >
         <app-tab-icon [tab]="tab" />
-        <span>{{ tab }}</span>
+        <span [class.unseen]="screen.phone()">{{ tab }}</span>
       </button>
     }
   </div>
@@ -48,7 +46,7 @@
 
 <!-- Stays at the top of the screen while the page scrolls. -->
 <div class="top-bar">
-  <nav data-tour="tabs">
+  <nav data-tour="tabs" aria-label="Tabs">
     @for (tab of tabs; track tab) {
       <button
         type="button"
@@ -60,7 +58,9 @@
       >
         <app-tab-icon [tab]="tab" />
         <span>{{ tab }}</span>
-        @if (isNew(tab)) {
+        @if (waiting.countOn(tab); as count) {
+          <span class="waits">{{ count }}<span class="unseen"> waiting</span></span>
+        } @else if (isNew(tab)) {
           <span class="new">New</span>
         }
       </button>
@@ -74,14 +74,16 @@
 
   <!-- Outside the tab content, so it shows whichever tab is open. -->
   <app-active-task />
-  <!-- On a phone these are behind the button with the number, beside the active task. -->
-  @if (!hasFolded()) {
-    <app-side-task />
-    <app-tool-line />
-  }
-  @if (!hasFolded() || isQueuePaused()) {
-    <app-task-queue />
-  }
+  <!-- On a small screen these are behind the button with the number, beside the active task. -->
+  <div class="alongside">
+    @if (!hasFolded()) {
+      <app-side-task />
+      <app-tool-line />
+    }
+    @if (!hasFolded() || isQueuePaused()) {
+      <app-task-queue />
+    }
+  </div>
 </div>
 
 @defer (when game.awayReport() || game.catchUp(); prefetch on idle) {
@@ -96,28 +98,18 @@
 
 <div class="layout">
   <aside>
+    @if (screen.wide()) {
+      <!-- Stays at the top while the rest scrolls. -->
+      <app-inventory bar role="region" aria-label="Inventory" data-tour="inventory" />
+    }
     @if (game.sealsReady() > 0) {
       <button type="button" class="special seal" (click)="openRewrite()">
         A seal is ready to open
       </button>
     }
     <!-- Only on small screens, where the rest of the panel would push the game off the screen. -->
-    @if (!hasProgressOnTop()) {
-      <button
-        type="button"
-        class="panel-button"
-        data-tour="progress"
-        [attr.aria-expanded]="view.panelOpen()"
-        (click)="view.panelOpen.set(!view.panelOpen())"
-      >
-        <span>{{ panelSummary() }}</span>
-        <span>
-          @if (waiting.things().length; as count) {
-            <span class="count">{{ count }} waiting</span>
-          }
-          <span aria-hidden="true">{{ view.panelOpen() ? '▴' : '▾' }}</span>
-        </span>
-      </button>
+    @if (!screen.wide() && !hasProgressOnTop()) {
+      <app-progress-button />
     }
     <div class="panel" data-tour="progress" [class.folded]="!view.panelOpen()">
       <app-waiting-list />
@@ -132,11 +124,11 @@
       <app-ritual-bar />
     </div>
     @if (screen.wide()) {
-      <app-inventory data-tour="inventory" />
+      <app-inventory />
     }
   </aside>
 
-  <main #main>
+  <main #main tabindex="-1">
     <!-- Most tabs load late, so that the game itself starts sooner. -->
     @if (activeTab() === 'Magic') {
       @defer (on immediate) {
@@ -147,7 +139,13 @@
         <p class="hint">This part didn’t load. Reload the page and try again.</p>
       }
     } @else if (activeTab() === 'Gather') {
-      <app-gather />
+      @defer (on immediate) {
+        <app-gather />
+      } @placeholder {
+        <p class="hint">Loading…</p>
+      } @error {
+        <p class="hint">This part didn’t load. Reload the page and try again.</p>
+      }
     } @else if (activeTab() === 'Crafting') {
       @defer (on immediate) {
         <app-crafting />
@@ -220,18 +218,14 @@
 
 <!-- The Log screen has all of it already. -->
 @if (activeTab() !== 'Log') {
-  <footer>
-    <!-- On the left, because news pops up on the right. -->
-    <button type="button" (click)="activeTab.set('Log')"><span class="full">Full </span>log</button>
-    <button type="button" (click)="view.noteOpen.set(true)">Feedback</button>
-    <div class="lines" role="region" aria-label="Latest news" tabindex="0">
-      @for (entry of game.logEntries().slice(0, linesShown); track entry) {
-        <p>{{ entry.text }}{{ entry.count > 1 ? ' ×' + entry.count : '' }}</p>
-      }
-    </div>
-  </footer>
+  <app-news-line />
 }
 
+<!-- Never shows anything. It only has the browser fetch the Gather tab ahead of time, because that's
+     where a new player goes first. -->
+@defer (when false; prefetch on idle) {
+  <app-gather />
+}
 <app-celebrations />
 <!-- These could cover the buttons of a fight, where every second counts. -->
 @if (!isFighting()) {

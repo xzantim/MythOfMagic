@@ -9,9 +9,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ChapterArt } from './chapter-art';
 import { ChapterPainting } from './chapter-painting';
-import { CHAPTERS, PROLOGUE } from './story.data';
+import { CHAPTERS, INTRODUCTION_NAME, OPENING_NAMES, PROLOGUE, openingAfter } from './story.data';
 import { DeedList } from './deed-list';
 import { SEAT_IDS, SeatId } from './divinity.data';
 import { DivinityService } from './divinity.service';
@@ -76,6 +77,7 @@ const WAKING_CHAPTER = 'The Waking';
     LinnetBook,
     Lodge,
     LostTexts,
+    NgTemplateOutlet,
     PageText,
     Rewrite,
     SecretList,
@@ -248,11 +250,17 @@ const WAKING_CHAPTER = 'The Waking';
       }
     } @else {
       <div class="halves">
-        <div class="summary" data-tour="waking">
-          @defer (on immediate) {
-            <app-waking-summary />
-          }
-        </div>
+        <ng-template #summary>
+          <div class="summary" data-tour="waking">
+            @defer (on immediate) {
+              <app-waking-summary />
+            }
+          </div>
+        </ng-template>
+        <!-- Until there's a circle to draw, the story comes first. Only a narrow screen shows this. -->
+        @if (hasCircle()) {
+          <ng-container [ngTemplateOutlet]="summary" />
+        }
         @let page = front();
         <article #article class="page framed" data-tour="chapter">
           <div class="painting">
@@ -283,6 +291,9 @@ const WAKING_CHAPTER = 'The Waking';
             <button type="button" class="special" (click)="turnPage()">Turn the page</button>
           }
         </article>
+        @if (!hasCircle()) {
+          <ng-container [ngTemplateOutlet]="summary" />
+        }
         <div>
           @if (earlier().length > 0) {
             <h2>Earlier</h2>
@@ -346,6 +357,8 @@ export class Story {
   private readonly waking = inject(WakingService);
   private readonly divinity = inject(DivinityService);
   private readonly perks = inject(PerkService);
+  /** Whether the player has drawn a circle in this book, or can draw the first one. */
+  protected readonly hasCircle = computed(() => this.waking.drawn() > 0 || this.game.canDraw());
   /** Whether the player's path has come to its turn. */
   private readonly canTurn = computed(() => this.prestige.canTurn(this.game.lowestLevel()));
   /** Whether there's something new to read in the lodge, or a gift to choose. */
@@ -388,13 +401,15 @@ export class Story {
   ]);
 
   /**
-   * What the player can read, oldest first. The first one is how the book came to them. A god writes a
+   * What the player can read, oldest first. It starts with the page that opens a new game, and with
+   * how the book came to the player. A god writes a
    * page for the next book, and so does the Temple once its rooms are standing. Those come first, until
    * the player has performed the Waking again. From then on they are in their own place, between that
    * chapter and what comes after it.
    */
   private readonly pages = computed<Page[]>(() => {
     const pages: Page[] = [
+      { name: INTRODUCTION_NAME, title: INTRODUCTION_NAME },
       { name: PROLOGUE_NAME, title: PROLOGUE_NAME, text: PROLOGUE },
       ...CHAPTERS.slice(0, this.story.finished()).flatMap(({ title, goal }, index) => [
         {
@@ -409,7 +424,13 @@ export class Story {
     const gods = this.divinity.joined();
     const booksPassed = this.divinity.past().length;
     const templePages = Math.min(booksPassed, this.temple.rooms());
-    const later = Array.from({ length: Math.max(gods.length, templePages) }, (_, index): Page[] => [
+    // How each later book begins comes first, and then who wrote something in it.
+    const openings = openingAfter(booksPassed);
+    const count = Math.max(gods.length, templePages, openings);
+    const later = Array.from({ length: count }, (_, index): Page[] => [
+      ...(index < openings
+        ? [{ name: OPENING_NAMES[index + 1], title: OPENING_NAMES[index + 1] }]
+        : []),
       ...(index < templePages
         ? [
             {

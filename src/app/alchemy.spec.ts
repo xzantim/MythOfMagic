@@ -349,7 +349,6 @@ describe('Alchemy and Runecrafting', () => {
     }
     expect(page.querySelector('[aria-label="Kind of material"]')).toBeNull();
     const brewCard = page.querySelector('[data-tour="brew.plant1"]')!.textContent!;
-    expect(brewCard).toContain('You get');
     expect(brewCard).toMatch(/\+1\s+Herb tonic/);
     expect(brewCard).toMatch(/\+[\d.]+ XP/);
     expect(brewCard).toContain('Cost');

@@ -77,8 +77,9 @@
   /* Tells the browser to draw its own parts, such as the select list, in dark colours. */
   color-scheme: dark;
   /* On a big screen everything grows along: 16px up to 1920 by 1080, 20px at 2560 by 1440. It needs
-     both the width and the height, so a very wide but low screen keeps more of the game in view. */
-  font-size: clamp(100%, 25% + min(0.625vw, 1.25vh), 150%);
+     both the width and the height, so a very wide but low screen keeps more of the game in view. The
+     player can make it bigger still in Settings. */
+  font-size: calc(clamp(100%, 25% + min(0.625vw, 1.25vh), 150%) * var(--text-scale, 1));
 }
 
 /* More room for the game on a screen wider than 1920. */
@@ -129,7 +130,7 @@ main h2 {
 }
 
 /* These have an edge of their own, or a picture beside them. */
-main :is(.skill, .page, .plain, app-ruin-scene) h2 {
+main :is(.skill, .page, .plain, summary, app-ruin-scene) h2 {
   padding-bottom: 0;
   background: none;
 }
@@ -713,27 +714,39 @@ details[open] > summary {
   animation: point 1.2s ease-in-out infinite alternate;
 }
 
-/* When the page scrolls to one of these, it stays clear of the bars at the top and the card. */
+/* When the page scrolls to one of these, there's some room around it, and it's clear of the card. */
 [data-tour] {
   scroll-margin-block: 1rem calc(1rem + var(--tutorial-room, 0px));
+}
+
+/* Whatever the keyboard goes to, or the page scrolls to, stays clear of the bars. On a wide screen the
+   page itself doesn't scroll. */
+@media (max-width: 900px), (max-height: 500px) {
+  html {
+    scroll-padding-top: 7.5rem;
+  }
+}
+@media (max-width: 600px) {
+  html {
+    scroll-padding-bottom: calc(var(--tabs-height) + 0.5rem);
+  }
+}
+
+/* For screen readers only, and a button that only the keyboard finds. */
+.unseen,
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 @keyframes point {
   to {
     outline-color: var(--bonus);
-  }
-}
-
-@media (max-width: 900px) {
-  [data-tour] {
-    scroll-margin-block: 8rem calc(4.5rem + var(--tutorial-room, 0px));
-  }
-}
-
-/* Here the tabs lie at the bottom too, below the card. */
-@media (max-width: 600px) {
-  [data-tour] {
-    scroll-margin-bottom: calc(var(--tabs-height) + 0.5rem + var(--tutorial-room, 0px));
   }
 }
 
@@ -781,7 +794,7 @@ details[open] > summary {
     display: none;
   }
 
-  .skill > app-jump-down:not(:has(button)) {
+  .skill > :is(app-jump-down, app-older-button):not(:has(button)) {
     display: none;
   }
 
@@ -802,6 +815,47 @@ details[open] > summary {
     flex: none;
   }
 
+  /* With more buttons than that, the name and its "?" have the first row, and all the others share the
+     second. See TaskList. */
+  .skill.packed > div {
+    flex-basis: calc(100% - 4rem);
+  }
+
+  /* The older materials fit there too, if the picture makes room. */
+  .skill.packed:has(> app-older-button button) > .well {
+    display: none;
+  }
+
+  .skill.packed:has(> app-older-button button) > div {
+    flex-basis: calc(100% - 9.75rem);
+  }
+
+  .skill.packed > :is(app-kind-buttons, app-jump-down, button, progress) {
+    order: 1;
+  }
+
+  .skill.packed > button.help {
+    flex: none;
+    order: 0;
+  }
+
+  .skill.packed > button:not(.help) {
+    flex: 1 1 auto;
+    padding-inline: 0.5rem;
+  }
+
+  .skill.packed > app-jump-down {
+    flex: 1 1 5rem;
+  }
+
+  .skill.tight > app-jump-down {
+    flex: none;
+  }
+
+  .skill.packed {
+    gap: 0.5rem 0.375rem;
+  }
+
   /* How many to buy, and the button to the newest, in one row. */
   .amounts {
     display: flex;
@@ -816,15 +870,6 @@ details[open] > summary {
 
   .amounts > .all {
     order: 1;
-  }
-
-  /* Three buttons don't fit beside the name of a skill, so they get a row of their own. */
-  .skill:has(> button:nth-of-type(3)) > div {
-    flex-basis: calc(100% - 4rem);
-  }
-
-  .skill:has(> button:nth-of-type(3)) > button:not(:first-of-type) {
-    flex: 1;
   }
 
   .cards .hint {
@@ -844,6 +889,8 @@ details[open] > summary {
   }
 
   .switch.areas {
+    /* Only bigger text needs a second line. */
+    flex-wrap: wrap;
     margin-top: -0.5rem;
   }
 
@@ -856,7 +903,7 @@ details[open] > summary {
 
   /* So many areas only fit in small letters. */
   .switch.areas:has(> button:nth-child(6)) button {
-    font-size: clamp(0.6875rem, 3.2vw, 0.8125rem);
+    font-size: clamp(0.75rem, 3.2vw, 0.8125rem);
   }
 
   /* Above the name, where it takes no room. */

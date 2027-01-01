@@ -206,7 +206,7 @@ describe('The screens for the animated tools', () => {
     fixture.detectChanges();
     page.querySelector<HTMLButtonElement>('[data-tour=tool]')!.click();
     fixture.detectChanges();
-    expect(textOf(page)).toContain('Tap to give to a tool');
+    expect(textOf(page)).toContain('Tap a task to give it to a tool that sleeps');
     page.querySelector<HTMLButtonElement>('[data-tour="process.log1"]')!.click();
     fixture.detectChanges();
     expect(animation.tools()).toHaveLength(1);

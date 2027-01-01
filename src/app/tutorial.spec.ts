@@ -21,7 +21,10 @@ import { VIEW_KEY, ViewState } from './view-state';
 import { WispService } from './wisp.service';
 
 describe('New player screens', () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem(VIEW_KEY, JSON.stringify({ introduction: 'read' }));
+  });
 
   const open = async () => {
     const fixture = TestBed.createComponent(App);
@@ -524,7 +527,8 @@ describe('New player screens', () => {
 
   it('should always show the inventory, and the whole log on its own screen', async () => {
     const { fixture, page, button } = await open();
-    expect(page.querySelector('app-inventory')?.textContent).toContain('Herbs');
+    expect(page.querySelector('app-inventory[bar]')?.textContent).toContain('Mana');
+    expect(page.querySelector('aside')?.textContent).toContain('Herbs');
     button('Log', 'header').click();
     await fixture.whenStable();
     expect(page.querySelector('app-log-view')?.textContent).toContain('A wisp drifts in');

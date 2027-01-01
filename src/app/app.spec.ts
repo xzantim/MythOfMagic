@@ -138,13 +138,16 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const game = TestBed.inject(GameService);
     game.xp.update((xp) => ({ ...xp, foraging: 2_000 })); // level 14, so tiers 1 to 3
+    const view = TestBed.inject(ViewState);
+    view.openGroups.set(['plants', 'wood', 'metals', 'rare']);
+    view.showEmpty.set(true);
     await fixture.whenStable();
     const page: HTMLElement = fixture.nativeElement;
     const names = [...page.querySelectorAll('app-inventory app-resource-line')].map((line) =>
       line.textContent?.trim(),
     );
     const place = (name: string) => names.findIndex((text) => text?.startsWith(name));
-    expect(place('Emberroots')).toBeGreaterThan(0);
+    expect(place('Emberroots')).toBeGreaterThan(-1);
     expect(place('Moonpetals')).toBeGreaterThan(place('Emberroots'));
     for (const name of ['Herbs', 'Fieldcaps', 'Herb cloth', 'Herb essence', 'Pine logs', 'Amber']) {
       expect(place(name), name).toBeGreaterThan(0);

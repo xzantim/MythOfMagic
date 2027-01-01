@@ -25,43 +25,76 @@
   font-size: 0.8125rem;
 }
 
-summary {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  font-family: var(--story-font);
+.list {
+  margin-bottom: 1rem;
+  scroll-margin-top: 0.5rem;
+}
+
+.list h2 {
+  margin-bottom: 0.25rem;
   font-size: 1.125rem;
-  font-weight: 700;
-  cursor: pointer;
 }
 
-summary app-picture {
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-right: 0.5rem;
+/* Shows what the player has none of. */
+.empties {
+  width: 100%;
+  border-color: var(--line);
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
-/* The arrow that shows whether a group is open. */
-summary::before {
-  content: var(--arrow-right);
-  width: 1.25rem;
-}
-
-details[open] > summary::before {
-  content: var(--arrow-down);
-}
-
-/* Mana on the left and the other groups beside it, in one row. */
-:host([compact]) {
+/* Beside the game: mana, and the groups below it. */
+:host([bar]) {
   display: grid;
-  grid-template-columns: 9.75rem minmax(0, 1fr);
+  gap: 0.375rem;
+}
+
+:host([bar]) .mana-line {
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 0.25rem 0.5rem 0.4375rem;
+}
+
+:host([bar]) .mana-line app-picture {
+  grid-row: auto;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+:host([bar]) .mana-line strong {
+  font-size: 1.0625rem;
+}
+
+:host([bar]) .mana-line .have {
+  height: auto;
+}
+
+:host([bar]) :is(.mana-line .cap, .rate) {
+  font-size: 0.8125rem;
+}
+
+/* Mana on the left and the other groups beside it, in one row. With bigger text the groups get a row
+   of their own. */
+:host([compact]) {
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.375rem;
   padding: 0.25rem 0.75rem;
 }
 
+:host([compact]) .mana-line {
+  flex: 1 1 var(--mana-width, 9.75rem);
+}
+
+:host([compact]) .groups {
+  flex: 999 1 11.5rem;
+}
+
 /* At the very start there is only mana. */
-:host([compact]):not(:has(.groups button)) {
-  grid-template-columns: minmax(0, 1fr);
+.groups:not(:has(button)) {
+  display: none;
 }
 
 .mana-line,
@@ -150,7 +183,7 @@ details[open] > summary::before {
 
 /* With four groups the picture stands above the number, and only screen readers say the name. */
 .groups:has(> :nth-child(4)) button {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   grid-template-columns: auto;
   justify-items: center;
 }
@@ -186,7 +219,7 @@ details[open] > summary::before {
 /* On narrow phones what fits in the store is only in the bar. */
 @media (max-width: 380px) {
   :host([compact]) {
-    grid-template-columns: 7.25rem minmax(0, 1fr);
+    --mana-width: 7.25rem;
   }
 
   .mana-line .cap {
@@ -196,10 +229,6 @@ details[open] > summary::before {
   /* Small enough for the longest numbers of the late game, such as 888.88Qa. */
   .mana-line strong {
     font-size: 0.875rem;
-  }
-
-  .mana-line .rate {
-    font-size: 0.6875rem;
   }
 
   /* The picture says it too. Screen readers still say the word. */
@@ -215,7 +244,7 @@ details[open] > summary::before {
 /* On the narrowest ones every bit of room goes to the numbers. */
 @media (max-width: 350px) {
   :host([compact]) {
-    grid-template-columns: 5.75rem minmax(0, 1fr);
+    --mana-width: 5.75rem;
     padding-inline: 0.5rem;
   }
 
@@ -233,13 +262,13 @@ details[open] > summary::before {
   }
 
   .groups button {
-    font-size: 0.6875rem;
+    letter-spacing: -0.03em;
   }
 }
 
 /* A long list scrolls by itself, so it can never push the game off the screen. */
 .open {
-  grid-column: 1 / -1;
+  flex: 1 0 100%;
   max-height: 35dvh;
   overflow-y: auto;
 }

@@ -119,11 +119,9 @@ const LOOK_MS = 200;
       <section aria-label="Tutorial">
         <h2>Welcome to Myth of Magic</h2>
         <p>
-          People in your valley are falling asleep, and nobody can wake them. All you have is an old
-          book with a forgotten ritual in it, and the small, bright wisp that slept between its
-          pages.
+          The wisp that slept in your book is small, bright and wide awake. It can show you around.
+          It takes about five minutes.
         </p>
-        <p>The wisp can show you around. It takes about five minutes.</p>
         <div class="buttons">
           <button type="button" (click)="tutorial.stop()">Skip</button>
           <button type="button" class="special" (click)="tutorial.start()">Show me around</button>

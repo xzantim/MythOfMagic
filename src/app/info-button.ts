@@ -15,7 +15,8 @@ import { Examined, ExamineService } from './examine.service';
       min-width: 44px;
       height: 100%;
       padding: 0;
-      border-top: none;
+      /* A list of rows gives it a top edge too. */
+      border-top: var(--edge-top, none);
       border-radius: inherit;
     }
     span {

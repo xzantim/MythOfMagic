@@ -110,7 +110,7 @@ import { ViewState } from './view-state';
       display: none;
     }
 
-    /* The side tasks, the tools and the queue, which have no lines of their own on a phone. */
+    /* The side tasks, the tools and the queue, which have no lines of their own on a small screen. */
     .others {
       min-width: 44px;
       padding: 0 0.5rem;
@@ -196,6 +196,40 @@ import { ViewState } from './view-state';
         display: none;
       }
 
+      .task-name,
+      .task-reward {
+        grid-column: 1 / 3;
+      }
+    }
+
+    /* On a phone held sideways it shares a row with the inventory. */
+    @media (max-height: 500px) {
+      section {
+        column-gap: 0.5rem;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 0.125rem 0.75rem 0.25rem 0.25rem;
+        border-top: none;
+      }
+      .task-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .companion {
+        display: none;
+      }
+      .wide {
+        display: none;
+      }
+      .narrow {
+        display: inline;
+      }
+    }
+    @media (max-height: 500px) and (max-width: 760px) {
+      .well {
+        display: none;
+      }
       .task-name,
       .task-reward {
         grid-column: 1 / 3;
@@ -339,10 +373,10 @@ export class ActiveTask {
     () => this.game.sideTasks().length + this.tools().length + this.game.linedUp().length,
   );
   private readonly tools = computed(() => (this.animation.isOpen() ? this.animation.tools() : []));
-  /** Whether a phone needs the button that opens them. A computer always shows them. */
+  /** Whether the button that opens them is there. A screen with room for them always shows them. */
   protected readonly hasOthers = computed(
     () =>
-      this.screen.phone() &&
+      !this.screen.wide() &&
       (this.others() > 0 || this.game.queue().length > 0 || !this.game.isActiveEndless()),
   );
   /** Whether a side task or a tool stands still, which the player can't see while they're folded. */

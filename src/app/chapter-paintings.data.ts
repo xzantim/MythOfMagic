@@ -2,6 +2,7 @@ import type { EndingId } from './endings.data';
 import type { KeepsakeLook } from './keepsake.data';
 import { BURNT_STICK, greatTree, keepsake, youngTree } from './keepsake-props';
 import { starless } from './hill-props';
+import { openingPainting } from './introduction.data';
 import { Light, Painting, Stroke } from './painting';
 import {
   LOOKS,
@@ -336,6 +337,8 @@ export const CHAPTER_PAINTINGS: Record<
   string,
   (look?: KeepsakeLook, ending?: EndingId | null) => Painting
 > = {
+  'The last lit window': () => openingPainting(),
+
   'The book in the crate': () =>
     paint(
       [

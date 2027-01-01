@@ -60,6 +60,9 @@ const NEWS_WAIT_MS = 105_000;
 export type CelebrationChoice = 'all' | 'big' | 'off';
 /** How many loops a task in the queue does, or until its store is full. */
 export type QueueLoops = '10' | '100' | '1000' | 'full';
+export type TextSize = 'normal' | 'large' | 'larger';
+/** How much bigger than normal each size is. */
+const TEXT_SCALES: Record<TextSize, number> = { normal: 1, large: 1.15, larger: 1.3 };
 export type InventoryGroup = FamilyId | 'rare';
 /** 'new' means that the player hasn't said yet whether they want it. */
 export type TutorialChoice = 'new' | 'on' | 'off';
@@ -218,6 +221,18 @@ export class ViewState {
     'metals',
     'rare',
   ]);
+  /** The groups of the inventory that are open beside the game, where several can be. */
+  readonly openGroups = this.rememberList('openGroups', ['plants']);
+  /** Whether the inventory also lists what the player has none of. */
+  readonly showEmpty = this.remember('showEmpty', [false, true]);
+  /** The parts of Character and Settings that are open. See Fold. */
+  readonly openFolds = this.rememberList('openFolds', ['character.skills', 'character.wearing']);
+  /** Whether long lists also show the older materials. See OlderButton. */
+  readonly showOlder = this.remember('showOlder', [false, true]);
+  /** Whether a phone also shows what each research is about. */
+  readonly showResearch = this.remember('showResearch', [false, true]);
+  /** How big all the letters are, and everything that grows with them. */
+  readonly textSize = this.remember<TextSize>('textSize', ['normal', 'large', 'larger']);
   /** Whether the goal and the rituals are open. Only small screens fold them away. */
   readonly panelOpen = this.remember('panelOpen', [false, true]);
   /**
@@ -253,6 +268,8 @@ export class ViewState {
   /** Whether small things happen while the player works. */
   readonly moments = this.remember<'on' | 'off'>('moments', ['on', 'off']);
 
+  /** Whether the player has read what a new game opens with. */
+  readonly introduction = this.remember<'new' | 'read'>('introduction', ['new', 'read']);
   readonly tutorial = this.remember<TutorialChoice>('tutorial', ['new', 'on', 'off']);
   readonly tutorialStep = this.remember<string>(
     'tutorialStep',
@@ -260,6 +277,8 @@ export class ViewState {
   );
   /** Whether the tutorial is folded into a small button. */
   readonly tutorialHidden = this.remember('tutorialHidden', [false, true]);
+  /** Whether long lists show everything. The tutorial points at the very first tasks, so they have to be there. */
+  readonly seesOlder = computed(() => this.showOlder() || this.inTutorial());
   /** Whether the tutorial's card is open. Other news waits for that, so that it covers nothing. */
   readonly inTutorial = computed(() => this.tutorial() === 'on' && !this.tutorialHidden());
   /** What still waits after the tutorial, so that not everything comes at once. Not remembered. */
@@ -294,6 +313,10 @@ export class ViewState {
     if (step && step !== this.tutorialStep() && !OLD_FIRST_STEPS.includes(String(step))) {
       this.tutorialStep.set(TUTORIAL.at(-1)!.id);
     }
+    effect(() => {
+      const scale = TEXT_SCALES[this.textSize()];
+      document.documentElement.style.setProperty('--text-scale', String(scale)); // see styles.css
+    });
     // An effect runs again whenever a signal that it reads changes, so this saves every change.
     effect(() => {
       const values = Object.entries(this.remembered).map(([name, value]) => [name, value()]);
@@ -312,6 +335,13 @@ export class ViewState {
     setTimeout(() => this.waitingNews.set('none'), NEWS_WAIT_MS);
   }
 
+  setFold(name: string, isOpen: boolean): void {
+    this.openFolds.update((open) => {
+      const others = open.filter((each) => each !== name);
+      return isOpen ? [...others, name] : others;
+    });
+  }
+
   markSeen(topic: string): void {
     if (!this.seen().includes(topic)) this.seen.update((topics) => [...topics, topic]);
   }
@@ -324,10 +354,10 @@ export class ViewState {
     return value;
   }
 
-  /** The same for a list of ids, which starts empty. */
-  private rememberList(name: string): WritableSignal<string[]> {
+  /** The same for a list of ids, which starts empty unless it says otherwise. */
+  private rememberList(name: string, start: string[] = []): WritableSignal<string[]> {
     const saved = this.saved[name];
-    const value = signal<string[]>(Array.isArray(saved) ? saved.map(String) : []);
+    const value = signal<string[]>(Array.isArray(saved) ? saved.map(String) : start);
     this.remembered[name] = value;
     return value;
   }

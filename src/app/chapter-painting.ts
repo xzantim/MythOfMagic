@@ -1,9 +1,11 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { CHAPTER_PAINTINGS } from './chapter-paintings.data';
 import { GOD_PAINTINGS } from './god-paintings.data';
+import { openingPainting } from './introduction.data';
 import { KeepsakeService } from './keepsake.service';
 import { templePainting } from './listening-props';
 import { PaintingComponent } from './painting';
+import { OPENING_NAMES } from './story.data';
 import { WakingService } from './waking.service';
 
 /**
@@ -32,7 +34,8 @@ export class ChapterPainting {
     if (name === 'temple') return templePainting(Number(page));
     return (
       CHAPTER_PAINTINGS[this.of()]?.(this.keepsake.look(), this.waking.bestEnding()) ??
-      GOD_PAINTINGS[this.of()]?.()
+      GOD_PAINTINGS[this.of()]?.() ??
+      (OPENING_NAMES.includes(this.of()) ? openingPainting(OPENING_NAMES.indexOf(this.of())) : null)
     );
   });
 }

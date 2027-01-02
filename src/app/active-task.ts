@@ -219,6 +219,13 @@ import { ViewState } from './view-state';
       .companion {
         display: none;
       }
+      /* Bigger text mustn't push Stop off the screen. */
+      .buttons {
+        gap: 0.25rem;
+      }
+      .buttons button {
+        padding-inline: 0.5rem;
+      }
       .wide {
         display: none;
       }
@@ -227,6 +234,9 @@ import { ViewState } from './view-state';
       }
     }
     @media (max-height: 500px) and (max-width: 760px) {
+      section {
+        column-gap: 0.25rem;
+      }
       .well {
         display: none;
       }

@@ -25,10 +25,10 @@ export interface BoatKind {
 }
 
 export const BOATS: BoatKind[] = [
-  { tier: 0, name: 'Driftwood', one: 'a driftwood boat', per1000: 459, push: 40 },
-  { tier: 1, name: 'Firefly', one: 'a firefly boat', per1000: 280, push: 32 },
-  { tier: 2, name: 'Moonlit', one: 'a moonlit boat', per1000: 160, push: 24 },
-  { tier: 3, name: 'Starlit', one: 'a starlit boat', per1000: 80, push: 16, within: 18 },
+  { tier: 0, name: 'Driftwood', one: 'a driftwood boat', per1000: 459, push: 50 },
+  { tier: 1, name: 'Firefly', one: 'a firefly boat', per1000: 280, push: 25 },
+  { tier: 2, name: 'Moonlit', one: 'a moonlit boat', per1000: 160, push: 15 },
+  { tier: 3, name: 'Starlit', one: 'a starlit boat', per1000: 80, push: 5, within: 18 },
   { tier: 4, name: 'Ember', one: 'an ember boat', per1000: 20, push: 0.8, within: 48 },
   { tier: 5, name: 'First morning', one: 'a first morning', per1000: 1, push: 0 },
 ];

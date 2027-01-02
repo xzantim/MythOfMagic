@@ -4,7 +4,8 @@ import { AnimationService } from './animation.service';
 import { AttributeService } from './attribute.service';
 import { About } from './about';
 import { AmountPipe } from './amount.pipe';
-import { DEEDS, Deed } from './deeds.data';
+import { DEEDS, Deed, isAboutGods } from './deeds.data';
+import { DivinityService } from './divinity.service';
 import { GameService } from './game.service';
 import { PictureComponent } from './picture';
 import { PictureId } from './pictures.data';
@@ -141,6 +142,7 @@ export class DeedList {
   protected readonly prestige = inject(PrestigeService);
   private readonly attributes = inject(AttributeService);
   private readonly animation = inject(AnimationService);
+  private readonly divinity = inject(DivinityService);
   private readonly screen = inject(ScreenService);
   /** Opens the list of done deeds for a player who came to see a new one. */
   protected readonly showDone = this.prestige.hasNewDeeds();
@@ -151,13 +153,16 @@ export class DeedList {
   );
   /** The deeds with folios wait for the first rewrite, because folios are no use before it. */
   protected readonly toDo = computed(() =>
-    DEEDS.filter(
-      ({ id, bonus }) =>
+    DEEDS.filter((deed) => {
+      const { id, bonus } = deed;
+      return (
         !this.prestige.deedsDone().includes(id) &&
         (bonus || this.prestige.rewrites() > 0) &&
         (this.attributes.isOpen() || !id.startsWith('stair')) &&
-        (this.animation.isOpen() || !id.startsWith('tools')),
-    ),
+        (this.animation.isOpen() || !id.startsWith('tools')) &&
+        (this.divinity.isLater() || !isAboutGods(deed))
+      );
+    }),
   );
 
   /** How near each deed was when the player came here. It would be hard to read a list that moves. */

@@ -6,7 +6,13 @@ import { CelebrationService } from './celebration.service';
 import { ChallengeService } from './challenge.service';
 import { CHALLENGES, MAX_CHALLENGE_RANK, WISDOM_PER_RANK } from './challenges.data';
 import { DelveService } from './delve.service';
+import { MAX_CRAFTING } from './crafting.data';
 import { DEEDS } from './deeds.data';
+import { SEAT_IDS } from './divinity.data';
+import { FESTIVAL_FINDS } from './festivals.data';
+import { JOURNAL_PAGES } from './journal.data';
+import { TEXT_COUNT } from './lore.service';
+import { CHAINS } from './quest-chains.data';
 import { FAMILIARS, MAX_FAMILIAR_LEVEL, familiarLevel, travelForLevel } from './familiars.data';
 import { FamiliarService } from './familiar.service';
 import {
@@ -2898,6 +2904,17 @@ describe('GameService', () => {
       cleanLandings: 1,
       stairEnded: 1,
       laurels: 10,
+      voidCalls: 250,
+      storiesTold: CHAINS.length,
+      bestWork: 30,
+      craftingLevel: MAX_CRAFTING,
+      journalPages: JOURNAL_PAGES.length,
+      texts: TEXT_COUNT,
+      festivalFinds: FESTIVAL_FINDS.length,
+      mastered: MATERIALS.length,
+      newLinesWorn: game.slots.length,
+      finishedItems: game.slots.length,
+      gods: SEAT_IDS.length,
       runSeconds: 0,
     };
     for (const deed of DEEDS) expect(deed.have(everything)).toBeGreaterThanOrEqual(deed.goal);

@@ -1,7 +1,11 @@
 import type { DeedState } from './deeds.data';
+import { SEAT_IDS } from './divinity.data';
 import { CROSSES } from './garden.data';
+import { SLOTS } from './game.data';
 import { FAMILIARS } from './familiars.data';
 import { GUILDS, GuildId } from './guilds.data';
+import { JOURNAL_PAGES } from './journal.data';
+import { CHAINS } from './quest-chains.data';
 import type { EndingId } from './endings.data';
 import type { Effects } from './paths.data';
 
@@ -370,6 +374,74 @@ export const TOOLS_TITLE: Title = {
   goal: 250_000,
   have: ({ totals }) => totals.animated,
 };
+/** These came after the collection book too, so they aren't in it either. */
+export const NEWER_TITLES: Title[] = [
+  {
+    id: 'everyValley',
+    name: 'A Friend in Every Valley',
+    description: 'Complete 100 quests',
+    effects: { gathering: 1.03 },
+    rewardText: '+3% materials gathered',
+    goal: 100,
+    have: ({ totals }) => totals.helped,
+  },
+  {
+    id: 'lastStitch',
+    name: 'Finished to the Last Stitch',
+    description:
+      'Wear something in all six slots, each improved to +10 and enchanted to the highest level your seals allow',
+    effects: { equipment: 1.03 },
+    rewardText: '+3% equipment strength',
+    goal: SLOTS.length,
+    have: ({ finishedItems }) => finishedItems,
+  },
+  {
+    id: 'finder',
+    name: 'The One Who Looked It Up',
+    description: 'Write every page of your research journal',
+    effects: { researchCost: 0.97 },
+    rewardText: '−3% research costs',
+    goal: JOURNAL_PAGES.length,
+    have: ({ journalPages }) => journalPages,
+  },
+  {
+    id: 'listener',
+    name: 'Keeper of Other People’s Stories',
+    description: 'Finish all seven of the longer stories from quests',
+    effects: { xp: 1.02 },
+    rewardText: '+2% skill XP',
+    goal: CHAINS.length,
+    have: ({ storiesTold }) => storiesTold,
+  },
+  {
+    id: 'village',
+    name: 'Pillar of the Village',
+    description: 'Raise the apothecary, the log road or the mana channels to level 35',
+    effects: { buildings: 1.05 },
+    rewardText: '+5% building output',
+    goal: 35,
+    have: ({ bestWork }) => bestWork,
+  },
+  {
+    id: 'oldHand',
+    name: 'The Old Hand',
+    description: 'Raise your mastery of 100 materials to level 50',
+    effects: { taskSpeed: 1.02 },
+    rewardText: '+2% task speed',
+    goal: 100,
+    have: ({ mastered }) => mastered,
+  },
+];
+/** The one for a full pantheon, which would give away the end of the first book. */
+export const GODS_TITLE: Title = {
+  id: 'nineChairs',
+  name: 'Head of a Long Table',
+  description: 'Have all 9 gods in your pantheon',
+  effects: { magic: 1.05, herbalism: 1.05 },
+  rewardText: '+5% mana from Magic, herbs and essence',
+  goal: SEAT_IDS.length,
+  have: ({ gods }) => gods,
+};
 /** The titles that the collection book doesn't count. */
-export const EXTRA_TITLES: Title[] = [...LAST_TITLES, TOOLS_TITLE];
+export const EXTRA_TITLES: Title[] = [...LAST_TITLES, TOOLS_TITLE, ...NEWER_TITLES, GODS_TITLE];
 export const ALL_TITLES: Title[] = [...TITLES, ...EXTRA_TITLES];

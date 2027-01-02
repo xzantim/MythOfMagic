@@ -13,7 +13,7 @@ export interface TitleData {
 export class TitleService {
   /** The ids, the newest last. */
   readonly earned = signal<string[]>([]);
-  /** How many count for the collection book: all but the ones for the endings and for the tools. */
+  /** How many count for the collection book: all but the ones that came after it. */
   readonly counted = computed(
     () => this.earned().filter((id) => !EXTRA_TITLES.some((title) => title.id === id)).length,
   );

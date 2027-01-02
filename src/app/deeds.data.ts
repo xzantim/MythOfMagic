@@ -67,6 +67,26 @@ export interface DeedState {
   stairEnded: number;
   /** How many trophies have a laurel. */
   laurels: number;
+  /** How many times the player has called to the void. Never what came of it, which is luck. */
+  voidCalls: number;
+  /** How many of the longer stories in quests the player has ever finished. */
+  storiesTold: number;
+  /** The level of the best of the works, and that of Crafting. */
+  bestWork: number;
+  craftingLevel: number;
+  /** How many pages the research journal has. */
+  journalPages: number;
+  /** How many lost texts and things from the festivals the player has for the collection book. */
+  texts: number;
+  festivalFinds: number;
+  /** How many materials have the highest mastery level. */
+  mastered: number;
+  /** How many slots have something from one of the spare lines in them. */
+  newLinesWorn: number;
+  /** How many slots have an item that is improved and enchanted as far as it goes. */
+  finishedItems: number;
+  /** How many gods there are in the player's pantheon. */
+  gods: number;
   /** How long this run has lasted, or Infinity if that isn't known. */
   runSeconds: number;
 }
@@ -172,6 +192,47 @@ const EARLY_DEEDS: Deed[] = [
   earlyDeed('outfit5', 'Dressed for a legend', 'Wear items of tier 5 or higher on hand, head, body, back, feet and neck', 5, ({ outfitTier }) => outfitTier, 'xp', 2, 'skill XP'),
   earlyDeed('tools100', 'Many hands', 'Make 100 goods with animated tools', 100, total('animated'), 'toolUpkeep', 3, 'mana for your tools'),
   earlyDeed('tools5000', 'Nobody asked them', 'Make 5,000 goods with animated tools', 5_000, total('animated'), 'toolUpkeep', 4, 'mana for your tools'),
+];
+
+/** Makes a deed that gives folios. */
+const newerDeed = (
+  id: string,
+  name: string,
+  description: string,
+  folios: number,
+  goal: number,
+  have: Deed['have'],
+): Deed => ({ id, name, description, folios, goal, have });
+
+/**
+ * These came long after the others. They count towards the last ritual, but nobody needs them for it:
+ * whoever was ready before still is. None of them gives anything that helps with the void.
+ */
+// prettier-ignore
+export const NEWER_DEEDS: Deed[] = [
+  newerDeed('void25', 'Is anybody there?', 'Call to the void 25 times', 2, 25, ({ voidCalls }) => voidCalls),
+  newerDeed('void250', 'A regular at the step', 'Call to the void 250 times', 4, 250, ({ voidCalls }) => voidCalls),
+  newerDeed('errands10', 'While you’re up', 'Do 10 errands', 1, 10, total('errands')),
+  newerDeed('errands50', 'It’s no trouble', 'Do 50 errands', 3, 50, total('errands')),
+  newerDeed('story1', 'And then what happened?', 'Finish one of the longer stories that people tell in quests', 2, 1, ({ storiesTold }) => storiesTold),
+  newerDeed('story5', 'A good listener', 'Finish five different longer stories from quests', 4, 5, ({ storiesTold }) => storiesTold),
+  newerDeed('work10', 'Something for the village', 'Raise the apothecary, the log road or the mana channels to level 10', 1, 10, ({ bestWork }) => bestWork),
+  newerDeed('work30', 'They named it after you', 'Raise the apothecary, the log road or the mana channels to level 30', 3, 30, ({ bestWork }) => bestWork),
+  newerDeed('cast50', 'Said out loud', 'Cast 50 spells', 2, 50, total('cast')),
+  newerDeed('cast500', 'Hoarse', 'Cast 500 spells', 4, 500, total('cast')),
+  newerDeed('journal1', 'For the record', 'Write the first page of your research journal', 1, 1, ({ journalPages }) => journalPages),
+  newerDeed('journal6', 'Notes in the margin', 'Write 6 pages of your research journal', 3, 6, ({ journalPages }) => journalPages),
+  newerDeed('texts25', 'Other people’s handwriting', 'Find 25 lost texts', 2, 25, ({ texts }) => texts),
+  newerDeed('texts60', 'A shelf of lost things', 'Find 60 lost texts', 3, 60, ({ texts }) => texts),
+  newerDeed('festival4', 'Home with full pockets', 'Bring home 4 different things from the festivals', 2, 4, ({ festivalFinds }) => festivalFinds),
+  newerDeed('festival12', 'Last to leave', 'Bring home 12 different things from the festivals', 3, 12, ({ festivalFinds }) => festivalFinds),
+  newerDeed('craft20', 'Measure twice', 'Reach Crafting level 20', 2, 20, ({ craftingLevel }) => craftingLevel),
+  newerDeed('craft40', 'Cut once', 'Reach Crafting level 40', 4, 40, ({ craftingLevel }) => craftingLevel),
+  newerDeed('known1', 'You could do it asleep', 'Raise your mastery of one material to level 50', 2, 1, ({ mastered }) => mastered),
+  newerDeed('known25', 'An old friend of everything', 'Raise your mastery of 25 materials to level 50', 4, 25, ({ mastered }) => mastered),
+  newerDeed('newLines6', 'Nobody else has one', 'Wear a lantern, spectacles, a coat, shoes and a bell, with anything on your back', 3, 6, ({ newLinesWorn }) => newLinesWorn),
+  newerDeed('gods3', 'Three at the table', 'Have 3 gods in your pantheon', 4, 3, ({ gods }) => gods),
+  newerDeed('gods9', 'No empty chairs', 'Have all 9 gods in your pantheon', 8, 9, ({ gods }) => gods),
 ];
 
 export const DEEDS: Deed[] = [
@@ -566,8 +627,12 @@ export const DEEDS: Deed[] = [
     goal: 5,
     have: ({ laurels }) => laurels,
   },
+  ...NEWER_DEEDS,
 ];
 
+/** The deeds about the pantheon. They would give away the end of the first book. */
+export const isAboutGods = ({ id }: Deed): boolean => id.startsWith('gods');
+export const isNewer = ({ id }: Deed): boolean => NEWER_DEEDS.some((deed) => deed.id === id);
 /** The deeds on the Long Stair, which only players who have found it get to see. */
 export const isOnStair = ({ id }: Deed): boolean => id.startsWith('stair');
 /** The deeds for the animated tools, which wait until the player can wake one. */

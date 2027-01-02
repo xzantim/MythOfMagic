@@ -18,6 +18,24 @@ export interface Release {
 export const RELEASES: Release[] = [
   {
     version: VERSION,
+    date: '2027-01-02',
+    about: 'This version gives you more to wear, more to master and more to be proud of.',
+    changes: [
+      'You can wear something on your back now: a cape, a pack or a cloak. It also counts in dreams and for deeds about a full outfit, so it’s worth making one soon.',
+      'There are five more kinds of equipment: lanterns, spectacles, coats, shoes and bells. Shoes and bells turn up once you’ve met a familiar. Each new kind has two bonuses, for things like rare finds, research costs and trips.',
+      'Mastery does more. Tasks with a material get 5% faster at level 5, fail half as often at level 15, sometimes use no materials from level 35, and give 40% more at level 40 instead of 20%.',
+      'The Mastery tab on your character page shows every material you’ve worked with, how far you are and what comes next.',
+      'After your first few quests, people also come by with errands. They ask for something simple that you’ve long known how to make, and you hand it over straight from the board. An errand takes up none of your three quest places.',
+      'There are more than twenty new deeds, for errands, spells, lost texts, festivals, your research journal and more.',
+      'There are new titles too. One is for 100 quests, and one is for an outfit that’s improved and enchanted as far as it goes.',
+      'Pushing a boat back out to the void works more often with driftwood, at 50%. It works less often with firefly, moonlit and starlit boats: 25%, 15% and 5%.',
+      'The ring in the Call to the Void is red, and the circles on the Waking tab glow more with each one you finish.',
+      'You can’t waste a spell any more when it would do nothing.',
+      'Each task shows how close you are to the next mastery level, and Send half makes room even when more is waiting at the step.',
+    ],
+  },
+  {
+    version: '0.103.0',
     date: '2027-01-01',
     about:
       'This version gives the story a beginning, and makes every screen easier to look through.',

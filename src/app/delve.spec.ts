@@ -12,7 +12,7 @@ import { PLANT_BY_ID } from './garden.data';
 import { GardenData, GardenService } from './garden.service';
 import { PerkService } from './perk.service';
 import { ALL_TITLES } from './titles.data';
-import { DEEDS } from './deeds.data';
+import { DEEDS, NEWER_DEEDS } from './deeds.data';
 import { combineEffects } from './paths.data';
 import { SpellService } from './spell.service';
 import { ShapingService } from './shaping.service';
@@ -783,7 +783,7 @@ describe('The Long Stair', () => {
   it('should not ask for anything from the Stair before the tenth circle', () => {
     const goals = () => TestBed.inject(ReadinessService).lasting();
     const goalOf = (name: string) => goals().find((each) => each.name === name)!.goal;
-    expect(goalOf('Deeds')).toBe(DEEDS.length - 8); // two are for the tools
+    expect(goalOf('Deeds')).toBe(DEEDS.length - 8 - NEWER_DEEDS.length); // two are for the tools
     expect(goalOf('Perks')).toBe(PERKS.length - 2); // and the one for the tools
     expect(goalOf('Familiars')).toBe(FAMILIARS.length - 1);
     expect(goalOf('Rare colours')).toBe(FAMILIARS.length - 1);

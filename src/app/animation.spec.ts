@@ -4,7 +4,7 @@ import { FIRST_TOOL_WAIT, FIRST_UPKEEP, LEAST_UPKEEP, canAnimate } from './anima
 import { AnimatedTool, AnimationService } from './animation.service';
 import { ArchaeologyService } from './archaeology.service';
 import { AWAY_SPEED } from './away.data';
-import { DEEDS, isForTools, isOnStair } from './deeds.data';
+import { DEEDS, isForTools, isNewer, isOnStair } from './deeds.data';
 import { FamiliarService } from './familiar.service';
 import { ResourceId, TASKS, TaskId, UPGRADES, xpForLevel } from './game.data';
 import { GameService } from './game.service';
@@ -320,7 +320,7 @@ describe('The animated tools', () => {
       const ready = TestBed.inject(ReadinessService);
       const goal = (name: string) => ready.lasting().find((each) => each.name === name)!.goal;
       expect(goal('Deeds')).toBe(
-        DEEDS.filter((deed) => !isOnStair(deed) && !isForTools(deed)).length,
+        DEEDS.filter((deed) => !isOnStair(deed) && !isForTools(deed) && !isNewer(deed)).length,
       );
       const lore = TestBed.inject(LoreService);
       const before = lore.count();

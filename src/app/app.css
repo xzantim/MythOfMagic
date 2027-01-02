@@ -216,6 +216,11 @@ main {
   padding: 1rem;
 }
 
+main {
+  /* So that the page can scroll everything out from under the tutorial's card. */
+  padding-bottom: calc(1rem + var(--tutorial-room, 0px));
+}
+
 /* What the player has stays in view while the goals and the lists scroll underneath. */
 aside > app-inventory[bar] {
   position: sticky;
@@ -240,10 +245,9 @@ aside {
   background: #0a131c4d;
 }
 
-/* Close together, so that all the tabs fit in one row. */
+/* Close together, so that all the tabs fit in one row. Only bigger text can need a second one. */
 @media (min-width: 901px) {
   nav {
-    flex-wrap: nowrap;
     gap: 0;
     padding: 0.375rem 0.5rem;
   }
@@ -254,7 +258,8 @@ aside {
   }
 }
 
-/* With a lot of room, the active task goes beside the tabs, and only the others have a line. */
+/* With a lot of room, the active task goes beside the tabs, and only the others have a line. Bigger
+   text makes the tabs wider, and then the task moves to a row of its own. */
 @media (min-width: 1280px) and (min-height: 501px) {
   header {
     height: 4rem;
@@ -265,8 +270,12 @@ aside {
   }
 
   .top-bar {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  app-active-task {
+    flex: 1 1 20rem;
   }
 
   nav .tab {
@@ -274,7 +283,7 @@ aside {
   }
 
   .alongside {
-    grid-column: 1 / -1;
+    width: 100%;
   }
 }
 
@@ -311,10 +320,6 @@ aside {
   main {
     overflow-y: auto;
   }
-
-  main {
-    padding-bottom: calc(1rem + var(--tutorial-room, 0px));
-  }
 }
 
 /* What the player has just opened comes up out of the dark. */
@@ -331,14 +336,14 @@ main > * {
 
 /* On phones and in narrow or low windows, put the resources above the tab's content. */
 @media (max-width: 900px), (max-height: 500px) {
+  /* Bigger text mustn't push the buttons beside the title off the screen. */
+  h1 {
+    font-size: min(2.625rem, 7vw / var(--text-scale, 1));
+  }
+
   .layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-  }
-
-  main {
-    /* So that the page can scroll everything out from under the tutorial's card. */
-    padding-bottom: calc(1rem + var(--tutorial-room, 0px));
   }
 
   aside {
@@ -395,7 +400,7 @@ main > * {
   }
 
   h1 {
-    font-size: 1.5rem;
+    font-size: min(1.5rem, 7.5vw);
   }
 
   nav {
@@ -446,7 +451,7 @@ main > * {
 /* On the narrowest phones the name of the task needs all the room. */
 @media (max-width: 350px) {
   h1 {
-    font-size: 1.25rem;
+    font-size: min(1.25rem, 6.25vw);
   }
 
   nav .tab {
@@ -466,10 +471,10 @@ main > * {
   }
 }
 
-/* Small tablets and low windows: all the tabs in one row, without their icons. */
+/* Small tablets and low windows: all the tabs in one row, without their icons. Those beside
+   the title have none either, so that it stays on one line. */
 @media (min-width: 601px) and (max-width: 900px), (min-width: 601px) and (max-height: 500px) {
   nav {
-    flex-wrap: nowrap;
     gap: 0;
     justify-content: space-between;
     padding: 0.25rem 0.5rem;
@@ -481,7 +486,12 @@ main > * {
     font-size: 0.875rem;
   }
 
-  nav app-tab-icon {
+  .more .tab {
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .tab app-tab-icon {
     display: none;
   }
 }

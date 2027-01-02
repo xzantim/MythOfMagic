@@ -219,6 +219,7 @@ import {
 } from './qualities.data';
 import { convertSave } from './save-conversion';
 import { SaveService } from './save.service';
+import { QuestChainService } from './quest-chain.service';
 import { Doing, OldRequestData, QuestData, QuestService } from './quest.service';
 import { MOONWELL_TRIPS, RITUALS, Ritual, RitualId, THIRD_EYE_TILES } from './rituals.data';
 import {
@@ -631,6 +632,7 @@ export class GameService {
   private readonly potions = inject(PotionService);
   private readonly archaeology = inject(ArchaeologyService);
   private readonly journal = inject(JournalService);
+  private readonly chains = inject(QuestChainService);
   private readonly lore = inject(LoreService);
   private readonly moments = inject(MomentService);
   private readonly spells = inject(SpellService);
@@ -817,6 +819,11 @@ export class GameService {
   });
   /** What rewriting the myth now would give in folios and footnotes. */
   readonly wordsWaiting = computed(() => this.prestige.shareWords(this.runXp()));
+  /** Whether an item is improved and enchanted as far as it goes. Pushing it with shards isn't needed. */
+  private isFinished({ id }: Item): boolean {
+    const level = this.enchanted()[id]?.level ?? 0;
+    return this.improvements()[id] >= MAX_IMPROVEMENTS && level >= this.maxTier();
+  }
   /** What the deeds look at on the player's items. */
   private readonly itemState = computed(() => {
     const worn = this.wornInSlots();
@@ -828,6 +835,8 @@ export class GameService {
       slotsFilled: worn.length,
       outfitTier: worn.length === this.slots.length ? Math.min(...worn.map(({ tier }) => tier)) : 0,
       wordsWorn: this.workingWords().length,
+      newLinesWorn: worn.filter(({ line }) => SPARE_LINES.includes(line)).length,
+      finishedItems: worn.filter((item) => this.isFinished(item)).length,
       ringsWorn: rings.length,
       ringTier: rings.length === RING_FINGERS ? Math.min(...rings) : 0,
     };
@@ -873,6 +882,15 @@ export class GameService {
       cleanLandings: this.delve.hasCleanLanding() ? 1 : 0,
       stairEnded: this.delve.ending() ? 1 : 0,
       laurels: this.delve.laurels().length,
+      voidCalls: this.void.calls(),
+      storiesTold: this.chains.finished().length,
+      bestWork: Math.max(...Object.values(this.works.levels())),
+      craftingLevel: this.crafting.level(),
+      journalPages: this.journal.pages().length,
+      texts: this.lore.count(),
+      festivalFinds: this.festivals.finds().length,
+      mastered: this.mastery.countForSpeed(),
+      gods: this.divinity.gods().length,
       runSeconds: this.prestige.knowsRunStart() ? this.prestige.runSeconds() : Infinity,
     };
   });
@@ -889,13 +907,11 @@ export class GameService {
   readonly bookState = computed<BookState>(() => ({
     ...this.titleState(),
     plants: this.garden.known().length,
-    texts: this.lore.count(),
     words: this.book.words().length,
     legends: this.book.legends().length,
     pairs: this.prestige.pairsFound().length,
     titles: this.titles.counted(),
     secrets: this.secrets.found().length,
-    festivalFinds: this.festivals.finds().length,
     tellings: this.prestige.tellingsDone().length,
   }));
 

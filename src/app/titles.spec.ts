@@ -52,10 +52,10 @@ describe('Titles', () => {
     TestBed.inject(TotalsService).count('helped', 150);
     tick();
     tick();
-    expect(titles.earned()).toEqual(['valleys']);
+    expect(titles.earned()).toEqual(['valleys', 'everyValley']);
     expect(titles.hasNew()).toBe(true);
     // The 150 quests bring the thanks of the valleys too.
-    const thanks = effects().gathering / 1.05 / before;
+    const thanks = effects().gathering / 1.05 / 1.03 / before;
     expect(thanks).toBeCloseTo(1.06);
     expect(game.log().filter((line) => line.includes('Pride of the Valleys')).length).toBe(1);
 
@@ -63,7 +63,7 @@ describe('Titles', () => {
     game.reset();
     expect(titles.earned()).toEqual([]);
     game.restore(saved);
-    expect(titles.earned()).toEqual(['valleys']);
+    expect(titles.earned()).toEqual(['valleys', 'everyValley']);
     expect(titles.worn()).toBe('valleys');
   });
 

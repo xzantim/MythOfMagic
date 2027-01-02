@@ -2,7 +2,7 @@ import { Injectable, computed, inject } from '@angular/core';
 import { BOOK_PAGES } from './book.data';
 import { ChallengeService } from './challenge.service';
 import { CHALLENGES, MAX_CHALLENGE_RANK } from './challenges.data';
-import { DEEDS, isForTools, isOnStair } from './deeds.data';
+import { DEEDS, isForTools, isNewer, isOnStair } from './deeds.data';
 import { DivinityService } from './divinity.service';
 import { EndingId } from './endings.data';
 import { DreamService } from './dream.service';
@@ -27,13 +27,13 @@ export interface Lasting {
 }
 
 /**
- * What came with the Long Stair and with the animated tools. It counts, but nobody needs it to be ready:
+ * What came with the Long Stair, with the animated tools and later. It counts, but nobody needs it to be ready:
  * whoever had everything before there was a Stair still has everything.
  */
 const CAME_LATER: Record<string, number> = {
   Familiars: 1,
   'Rare colours': 1,
-  Deeds: DEEDS.filter((deed) => isOnStair(deed) || isForTools(deed)).length,
+  Deeds: DEEDS.filter((deed) => isOnStair(deed) || isForTools(deed) || isNewer(deed)).length,
   Perks: 2,
 };
 

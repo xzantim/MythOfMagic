@@ -745,7 +745,7 @@ const EQUIPMENT: Guide = {
           id: 'equipment.worn',
           title: 'What you’re wearing',
           text: () => [
-            `You can wear one thing in your hand, on your head, on your body, on your feet and round your neck, and ${RING_FINGERS} rings.`,
+            `You can wear one thing in your hand, on your head, on your body, on your back, on your feet and round your neck, and ${RING_FINGERS} rings.`,
             'Everything you wear helps you all the time, whatever you’re doing.',
           ],
           target: () => 'worn',

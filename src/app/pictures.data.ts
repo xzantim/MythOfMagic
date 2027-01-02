@@ -1175,10 +1175,24 @@ export interface Picture {
 const FINISHES: [Finish, Shape[]][] = [
   [
     'metal',
-    ['bar', 'coin', 'ring', 'signet', 'circlet', 'crown', 'greaves', 'tools', 'chest', 'everyKey'],
+    [
+      'bar',
+      'coin',
+      'ring',
+      'signet',
+      'circlet',
+      'crown',
+      'greaves',
+      'tools',
+      'chest',
+      'everyKey',
+      'handLantern',
+      'spectacles',
+      'handBell',
+    ],
   ],
   ['gem', ['stone', 'roughGems', 'amber', 'amulet', 'locket', 'star']],
-  ['cloth', ['cloth', 'hood', 'robe', 'apron', 'mantle', 'camp']],
+  ['cloth', ['cloth', 'hood', 'robe', 'apron', 'mantle', 'camp', 'coat', 'cape', 'pack', 'cloak']],
   [
     'wood',
     [
@@ -1192,6 +1206,7 @@ const FINISHES: [Finish, Shape[]][] = [
       'plank',
       'staff',
       'sandals',
+      'shoes',
       'crook',
       'talisman',
       'wheel',
@@ -1228,14 +1243,14 @@ const tintsOf = (list: string): string[] => list.split(' ');
 /** The colours for the start of an id, such as 'log' in 'log3'. */
 const TINTS: Record<string, string[]> = {
   ...forEach(['plant', 'cloth', 'plantEssence', 'tonic', 'plantRune', 'garden'], PLANT_TINTS),
-  ...forEach(['hood', 'mask', 'robe', 'apron', 'mantle'], PLANT_TINTS),
+  ...forEach(['hood', 'mask', 'robe', 'apron', 'mantle', 'coat', 'cape', 'cloak'], PLANT_TINTS),
   ...forEach(['berry'], SECOND_PLANT_TINTS),
   ...forEach(['log', 'plank', 'woodEssence', 'oil', 'woodRune', 'camp'], WOOD_TINTS),
-  ...forEach(['staff', 'band', 'sandals', 'talisman', 'crook'], WOOD_TINTS),
+  ...forEach(['staff', 'band', 'sandals', 'talisman', 'crook', 'shoes', 'pack'], WOOD_TINTS),
   ...forEach(['timber'], SECOND_WOOD_TINTS),
   ...forEach(['ore', 'bar', 'metalEssence', 'tincture', 'metalRune', 'mine', 'tower'], METAL_TINTS),
   ...forEach(['tools', 'boots', 'circlet', 'amulet', 'ring', 'signet'], METAL_TINTS),
-  ...forEach(['greaves', 'crown', 'locket'], METAL_TINTS),
+  ...forEach(['greaves', 'crown', 'locket', 'lantern', 'spectacles', 'bell'], METAL_TINTS),
   ...forEach(['stone'], SECOND_METAL_TINTS),
 };
 
@@ -1309,6 +1324,9 @@ const SHAPES: Record<string, Shape> = {
   plantEssence: 'essence',
   woodEssence: 'essence',
   metalEssence: 'essence',
+  // One of these is also the Magic upgrade, and the other is a flower.
+  lantern: 'handLantern',
+  bell: 'handBell',
 };
 
 /** Everything without a tier: its drawing and its one colour. */

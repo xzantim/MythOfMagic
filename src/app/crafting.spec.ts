@@ -143,7 +143,7 @@ describe('Crafting', () => {
         cards: cards.querySelectorAll('.card').length,
       }));
     };
-    const slots = ['Hand', 'Head', 'Body', 'Feet', 'Neck'];
+    const slots = ['Hand', 'Head', 'Body', 'Back', 'Feet', 'Neck'];
 
     view.benchArea.set('make');
     expect(groups().map(({ name }) => name)).toEqual([...slots, 'Rings']);

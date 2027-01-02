@@ -1,3 +1,4 @@
+import { EQUIPMENT_DRAWINGS } from './equipment-drawings.data';
 import { FAMILIAR_DRAWINGS } from './familiar-pictures.data';
 import { GARDEN_DRAWINGS } from './garden-drawings.data';
 import type { Drawing } from './picture-paint';
@@ -7,10 +8,11 @@ import { RUNE_DRAWINGS } from './rune-signs.data';
 import { TOWER_DRAWINGS } from './tower-drawings.data';
 
 /**
- * The familiars, and the magic that a player builds in the later books, on the same grid as the others.
+ * The familiars, some of the equipment, and the magic that a player builds in the later books, on the same grid as the others.
  * A new player doesn't need them for hours, so picture.ts fetches them the first time one is shown.
  */
 export const LATER_DRAWINGS = {
+  ...EQUIPMENT_DRAWINGS,
   ...FAMILIAR_DRAWINGS,
   ...RUNE_DRAWINGS,
   ...TOWER_DRAWINGS,

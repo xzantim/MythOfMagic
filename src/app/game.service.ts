@@ -117,7 +117,9 @@ import {
   IMPROVEMENT_STEP,
   LEVELS_PER_RUNE,
   ITEMS,
+  FAMILIAR_LINES,
   ITEM_LINES,
+  SPARE_LINES,
   Item,
   ItemId,
   ItemLineId,
@@ -568,6 +570,7 @@ const START_XP = zeroForEach(SKILLS);
 const START_RANKS = zeroForEach(RESEARCH);
 const isStudied = (id: BonusId): boolean => STUDIED_EFFECTS.some((each) => each === id);
 const START_EQUIPPED: Equipped = {
+  back: null,
   hand: null,
   head: null,
   body: null,
@@ -816,7 +819,7 @@ export class GameService {
   readonly wordsWaiting = computed(() => this.prestige.shareWords(this.runXp()));
   /** What the deeds look at on the player's items. */
   private readonly itemState = computed(() => {
-    const worn = this.items.filter((item) => item.slot !== 'finger' && this.isEquipped(item));
+    const worn = this.wornInSlots();
     const rings = this.wornRings().map(({ tier }) => tier);
     const enchanted = Object.values(this.enchanted()).map(({ id }) => id);
     return {
@@ -951,7 +954,8 @@ export class GameService {
   readonly bonusSources = computed<BonusSource[]>(() => {
     const strength = this.prestige.effects().equipment;
     const research = this.research
-      .filter(({ id }) => this.ranks()[id] > 0)
+      // What research does for potions, words, candles and familiars goes through the prestige effects.
+      .filter(({ id, bonus }) => this.ranks()[id] > 0 && !isStudied(bonus.id))
       .map((each) => ({
         name: `${each.name} ${this.ranks()[each.id]}`,
         bonus: this.researchBonus(each),
@@ -3436,8 +3440,12 @@ export class GameService {
     );
   }
 
-  /** Whether the player knows how to make a kind of item. Ancient ones take a blueprint. */
+  /**
+   * Whether the player knows how to make a kind of item. Ancient ones take a blueprint, and some are
+   * only of use with a familiar.
+   */
   private isKnown(line: ItemLineId): boolean {
+    if (FAMILIAR_LINES.includes(line)) return this.familiars.found().length > 0;
     return !isAncientLine(line) || this.archaeology.knows(line);
   }
 
@@ -4040,7 +4048,7 @@ export class GameService {
     // The first half of the reward only looks after the hands.
     const slots = reward === 1 ? this.slots.filter(({ id }) => id === 'hand') : this.slots;
     const skill = this.activeTask()?.skill;
-    const lines: Record<SlotId, ItemLineId> = {
+    const lines: Partial<Record<SlotId, ItemLineId>> = {
       hand: skill ? 'tools' : 'staff',
       head: skill === 'refining' ? 'circlet' : skill === 'alchemy' ? 'mask' : 'hood',
       body: skill === 'processing' ? 'apron' : 'robe',
@@ -4051,9 +4059,11 @@ export class GameService {
       const next = { ...equipped };
       let hasChanged = false;
       for (const { id } of slots) {
-        // The player chose to wear something ancient, and it has traits for every kind of work.
+        // The player chose to wear something ancient, which has traits for every kind of work, or
+        // something for another purpose than a task. What is on their back stays there too.
         const worn = this.items.find((item) => item.id === equipped[id]);
-        if (worn && isAncientLine(worn.line)) continue;
+        if (!lines[id]) continue;
+        if (worn && (isAncientLine(worn.line) || SPARE_LINES.includes(worn.line))) continue;
         const made = this.items.filter((item) => item.line === lines[id] && this.isCrafted(item));
         next[id] = made.at(-1)?.id ?? equipped[id];
         hasChanged ||= next[id] !== equipped[id];
@@ -5528,7 +5538,9 @@ export class GameService {
     const grown =
       aside && this.activeTask()
         ? []
-        : this.familiars.travel(seconds * this.prestige.effects().learning);
+        : this.familiars.travel(
+            seconds * this.prestige.effects().learning * this.multipliers().learning,
+          );
     for (const { id, name, traits } of grown) {
       const level = this.familiars.level(id);
       const text = level === SECOND_TRAIT_LEVEL ? `It now helps with ${traits[1].text} too.` : '';

@@ -141,6 +141,72 @@ const WORN: Record<WornLine, Part[]> = {
     ['dark hair', 'M82 50q18-7 36 0M84 44l-2-8M116 44l2-8M100 40V28'],
     ['shine', dot(99, 46, 1) + dot(74, 27, 1) + dot(124, 27, 1) + dot(99, 19, 1.2)],
   ],
+  spectacles: [
+    ['haze', dot(94, 68, 7) + dot(106, 68, 7)],
+    ['tint line', dot(94, 68, 5) + dot(106, 68, 5) + 'M99 67q1-1.5 2 0M89 67l-3-2M111 67l3-2'],
+    ['light hair', 'M91 66l3-2.5M103 66l3-2.5'],
+  ],
+  coat: [
+    ['dark', 'M116 86c14 4 19 14 23 36l8 78q-19 5-38 6l-3-94z'],
+    ['tint', 'M84 86C70 90 65 100 61 122l-8 78q19 5 38 6l3-94z'],
+    ['light', 'M84 86l-9 4 12 32 9-12zM116 86l9 4-12 32-9-12z'],
+    ['leaf', 'M66 150l14 1-1 15-15-1z'],
+    ['gold', 'M118 134l13-1 2 13-14 2z'],
+    ['paper', 'M121 174l14-2 2 14-15 2z'],
+    ['wood', 'M69 184l13 1-1 13-13-2z'],
+    [
+      'bark hair',
+      'M68 148v4M73 148.5v4M78 149v4M66 163v4M72 164v4M77 164v4M120 132v4M126 131.5v4M130 144v4M123 145v4M124 171v4M131 170v4M126 185v4M134 184v4M71 182v4M78 183v4',
+    ],
+    ['dark fine', 'M90 126l-3 78M110 126l3 78'],
+    ['gold', dot(90, 134, 2) + dot(89.5, 146, 2) + dot(89, 158, 2)],
+  ],
+  // Behind the player. What holds it on is in BACK_STRAPS.
+  cape: [
+    ['dark', 'M78 88C52 100 36 152 30 207q16 8 34 3h72q18 5 34-3C164 152 148 100 122 88z'],
+    ['tint', 'M78 88C52 100 36 152 30 207q16 8 34 3h36V88z'],
+    [
+      'dark fine',
+      'M70 100q-22 46-28 106M130 100q22 46 28 106M62 120q-10 42-10 86M138 120q10 42 10 86',
+    ],
+    ['light hair', 'M72 100q-22 46-28 106M132 100q22 46 28 106'],
+    ['gold line', 'M31 203q16 7 33 2M169 203q-16 7-33 2'],
+  ],
+  pack: [
+    ['dark', 'M46 104q0-8 8-8h92q8 0 8 8l4 66q-58 12-116 0z'],
+    ['tint', 'M46 104q0-8 8-8h46v80q-30 0-58-6z'],
+    ['light', 'M44 92c0-12 112-12 112 0s-4 12-10 12H54c-6 0-10 0-10-12z'],
+    ['dark fine', 'M54 84v19M146 84v19M44 150q56 10 112 0'],
+    ['gold', 'M49 118h6v8h-6zM145 118h6v8h-6z'],
+  ],
+  cloak: [
+    ['dark', 'M76 84C48 98 34 150 26 211q20 5 40 1h68q20 4 40-1C166 150 152 98 124 84z'],
+    ['tint', 'M76 84C48 98 34 150 26 211q20 5 40 1h34V84z'],
+    [
+      'dark fine',
+      'M68 98q-24 48-32 112M132 98q24 48 32 112M60 124q-12 42-12 88M140 124q12 42 12 88',
+    ],
+    [
+      'light',
+      dot(42, 180, 1.5) +
+        dot(50, 158, 1.2) +
+        dot(36, 200, 1.2) +
+        dot(158, 176, 1.5) +
+        dot(151, 155, 1.2) +
+        dot(164, 198, 1.2),
+    ],
+    ['gold hair', 'M27 206q20 5 39 1M173 206q-20 5-39 1'],
+  ],
+  lantern: [
+    ['haze', dot(51, 176, 30)],
+    ['dark line', 'M42 160q0-18 9-18t9 18'],
+    ['dark', 'M43 156h16l5 8H38z'],
+    ['night', 'M40 164h22l1 24H39z'],
+    ['gold', 'M51 185c-6 0-8-5-5-10 2-3 5-5 5-9 5 4 8 7 7 12 0 4-3 7-7 7z'],
+    ['light', dot(51, 180, 3)],
+    ['tint line', 'M40 164l-1 24M62 164l1 24'],
+    ['tint', 'M36 188h30l2 6H34zM43 156h8v8H38z'],
+  ],
   staff: [
     ['dark', 'M49 72h5v144h-5z'],
     ['tint', 'M48 72h4v144h-4z'],
@@ -182,6 +248,12 @@ const WORN: Record<WornLine, Part[]> = {
     ['light', 'M72 208q-12 0-16-9 9 0 18 5zM128 208q12 0 16-9-9 0-18 5z'],
     SOLES,
   ],
+  shoes: [
+    ['tint', SHOES],
+    ['light', 'M75 203h20v3H74zM105 203h20v3h-20z'],
+    ['gold fine', 'M80 209q-5-5-6-1t6 1q5-5 6-1t-6 1zM120 209q5-5 6-1t-6 1q-5-5-6-1t6 1z'],
+    SOLES,
+  ],
   amulet: [
     ['gold line', 'M85 90c2 11 8 16 15 19 7-3 13-8 15-19'],
     ['dark', dot(100, 116, 8.5)],
@@ -194,10 +266,33 @@ const WORN: Record<WornLine, Part[]> = {
     ['tint', 'M92 107h8v21l-11-11z'],
     ['gold', dot(100, 107, 2.5)],
   ],
+  bell: [
+    ['bark line', 'M85 90c3 10 9 14 15 17 6-3 12-7 15-17'],
+    ['dark', 'M100 106c7 0 8 6 9 11l3 5H88l3-5c1-5 2-11 9-11z'],
+    ['tint', 'M100 106v16H88l3-5c1-5 2-11 9-11z'],
+    ['light hair', 'M91 119h18'],
+    ['gold', dot(100, 124.5, 2.5)],
+  ],
   locket: [
     ['gold line', 'M85 90c2 11 8 14 15 17 7-3 13-6 15-17'],
     ['dark', 'M100 127c-8-5-11-9-10-13 1-6 8-6 10-1 2-5 9-5 10 1 1 4-2 8-10 13z'],
     ['tint', 'M100 127c-8-5-11-9-10-13 1-6 8-6 10-1z'],
+  ],
+};
+
+/** What holds the things on the player's back, seen from the front. */
+const BACK_STRAPS: Partial<Record<WornLine, Part[]>> = {
+  cape: [
+    ['gold line', 'M82 95q18 12 36 0'],
+    ['gold', dot(82, 95, 4) + dot(118, 95, 4)],
+  ],
+  pack: [
+    ['bark', 'M76 92l7-3q5 26 1 52l-7 2q4-26-1-51zM124 92l-7-3q-5 26-1 52l7 2q-4-26 1-51z'],
+    ['gold', 'M79 118h7v5h-7zM114 118h7v5h-7z'],
+  ],
+  cloak: [
+    ['tint', 'M72 84q28 16 56 0l4 12q-32 17-64 0z'],
+    ['gold', 'M106 98a6.5 6.5 0 1 1-8-5 5.5 5.5 0 0 0 8 5z'],
   ],
 };
 
@@ -216,6 +311,13 @@ const FINISH: Partial<Record<WornLine, Finish>> = {
   amulet: 'gem',
   talisman: 'gem',
   locket: 'metal',
+  lantern: 'metal',
+  spectacles: 'metal',
+  coat: 'cloth',
+  cape: 'cloth',
+  pack: 'cloth',
+  cloak: 'cloth',
+  bell: 'metal',
 };
 
 /** The places for ten rings: small sockets round the top of the frame. */
@@ -435,9 +537,12 @@ export class Mirror {
       isLarge: true,
     });
     const body = this.worn().find(({ slot }) => slot === 'body');
-    const cloth = body?.line === 'robe' ? pictureOf(body.id).tint : WOOL;
+    const cloth = body && ['robe', 'coat'].includes(body.line) ? pictureOf(body.id).tint : WOOL;
     const { form, steps, wood, metal, signs, isAwake } = this.keepsake;
+    const back = this.worn().find(({ slot }) => slot === 'back');
+    const straps = back && BACK_STRAPS[back.line as WornLine];
     return [
+      drawn('back'),
       drawn('feet') ?? plain([['bark', SHOES]]),
       ...(body?.line === 'robe' ? [] : [plain(PLAIN_ROBE)]),
       drawn('body'),
@@ -445,6 +550,7 @@ export class Mirror {
       ...(form() ? keepsakeDrawings(form(), steps(), wood(), metal(), signs(), isAwake()) : []),
       { ...plain(ARMS), tint: cloth },
       plain(PLAIN_COWL),
+      back && straps ? { ...plain(straps), tint: pictureOf(back.id).tint } : null,
       drawn('charm'),
       drawn('head'),
     ].filter((layer) => layer !== null);

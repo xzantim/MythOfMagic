@@ -101,23 +101,34 @@ export const STAMINA_SECONDS = 20 * 60;
 
 // --- Equipment -----------------------------------------------------------------------------------
 
-/** What each kind of item is good for. Rings do nothing here, because the player wears ten. */
+/**
+ * What each kind of item is good for. Rings do nothing here, because the player wears
+ * ten.
+ */
 export const ATTRIBUTE_OF: Partial<Record<ItemLineId, AttributeId>> = {
   staff: 'will',
   tools: 'might',
+  lantern: 'wits',
   crook: 'will',
   hood: 'wits',
   circlet: 'wits',
   mask: 'will',
+  spectacles: 'wits',
   crown: 'wits',
   robe: 'wits',
   apron: 'grit',
+  coat: 'grit',
+  cape: 'grace',
+  pack: 'might',
+  cloak: 'wits',
   mantle: 'grit',
   boots: 'grace',
   sandals: 'grace',
+  shoes: 'grace',
   greaves: 'grace',
   amulet: 'will',
   talisman: 'might',
+  bell: 'will',
   locket: 'will',
 };
 /** The points for each tier of an item. A better quality gives more. */

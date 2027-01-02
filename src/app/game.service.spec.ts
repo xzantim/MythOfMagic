@@ -773,7 +773,7 @@ describe('GameService', () => {
     ]) {
       expect(list.length).toBe(TIER_LEVELS.length);
     }
-    expect(game.items.length).toBe(19 * 27);
+    expect(game.items.length).toBe(27 * 27);
     expect(game.tasks.length).toBe(6 * 3 * 27); // two to gather, and one each to refine, process, brew and carve
     const gaps = TIER_LEVELS.slice(1).map((level, index) => level - TIER_LEVELS[index]);
     expect(gaps).toEqual([
@@ -804,11 +804,17 @@ describe('GameService', () => {
     expect(game.nextItems().map(({ id }) => id)).toEqual([
       'staff2',
       'tools1',
+      'lantern1',
       'hood1',
       'circlet1',
       'mask1',
+      'spectacles1',
       'robe1',
       'apron1',
+      'coat1',
+      'cape1',
+      'pack1',
+      'cloak1',
       'boots1',
       'sandals1',
       'amulet4',
@@ -1960,13 +1966,15 @@ describe('GameService', () => {
     expect(game.deedState()).toMatchObject({ slotsFilled: 4, outfitTier: 0 });
     game.craft(item('amulet1'));
     game.enchant(item('amulet1'), enchantment('power'));
-    expect(game.deedState()).toMatchObject({ slotsFilled: 5, outfitTier: 1, enchantmentKinds: 1 });
+    expect(game.deedState()).toMatchObject({ slotsFilled: 5, outfitTier: 0, enchantmentKinds: 1 });
+    game.craft(item('cape1'));
+    expect(game.deedState()).toMatchObject({ slotsFilled: 6, outfitTier: 1 });
     expect(game.deedState()).toMatchObject({ ringsWorn: 0, ringTier: 0 });
     for (const tier of [2, 3, 4, 5, 6] as const) {
       game.craft(item(`ring${tier}`));
       game.craft(item(`signet${tier}`));
     }
-    expect(game.deedState()).toMatchObject({ slotsFilled: 5, ringsWorn: 10, ringTier: 2 });
+    expect(game.deedState()).toMatchObject({ slotsFilled: 6, ringsWorn: 10, ringTier: 2 });
   });
 
   it('should wear up to ten rings beside the amulet', () => {

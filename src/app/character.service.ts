@@ -111,7 +111,7 @@ const STATS: { name: string; stats: StatData[] }[] = [
       { name: 'How fast leads come', bonuses: [], effect: 'leads' },
       { name: 'Luck in digs', bonuses: ['digLuck'], effect: 'digLuck' },
       { name: 'How fast candles come', bonuses: [], effect: 'candles' },
-      { name: 'How fast familiars learn', bonuses: [], effect: 'learning' },
+      { name: 'How fast familiars learn', bonuses: ['learning'], effect: 'learning' },
     ],
   },
 ];

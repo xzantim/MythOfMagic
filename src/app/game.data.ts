@@ -100,7 +100,7 @@ export type ResearchId =
   | 'penmanship'
   | 'chandlery'
   | 'fireside';
-export type SlotId = 'hand' | 'head' | 'body' | 'feet' | 'charm';
+export type SlotId = 'hand' | 'head' | 'body' | 'back' | 'feet' | 'charm';
 export type ItemLineId =
   | 'staff'
   | 'tools'
@@ -113,8 +113,12 @@ export type ItemLineId =
   | 'sandals'
   | 'amulet'
   | 'talisman'
+  | SpareLineId
   | AncientLineId
   | RingLineId;
+/** Equipment for what the other lines leave out. It has a second, smaller trait. */
+export type SpareLineId =
+  'lantern' | 'spectacles' | 'coat' | 'shoes' | 'bell' | 'cape' | 'pack' | 'cloak';
 export type RingLineId = 'ring' | 'band' | 'signet';
 export type ItemId = `${ItemLineId}${Tier}`;
 export type EnchantmentId =
@@ -156,7 +160,7 @@ export type BonusId =
   | 'storage'
   | 'attributes' // the points that one item gives, for the Long Stair
   | 'toolUpkeep' // taken off the mana that animated tools need
-  | 'trips' // how fast familiars travel. Only research gives this and the next one.
+  | 'trips' // how fast familiars travel. Only research and a few items give this and the next one.
   | 'digLuck'
   | StudiedEffect;
 
@@ -328,7 +332,7 @@ export interface Item {
   improvedWith: SecondId;
   /** The base trait. Improving the item makes it stronger. */
   bonus: Bonus;
-  /** The second trait of ancient equipment. Improving the item makes this stronger too. */
+  /** The second trait of ancient equipment and of the spare lines. Improving the item makes this stronger too. */
   secondBonus?: Bonus;
   /**
    * What a signet takes away. The amount is negative, and multiplies the finished total: -0.05
@@ -610,6 +614,7 @@ export const SLOTS: Slot[] = [
   { id: 'hand', name: 'Hand' },
   { id: 'head', name: 'Head' },
   { id: 'body', name: 'Body' },
+  { id: 'back', name: 'Back' },
   { id: 'feet', name: 'Feet' },
   { id: 'charm', name: 'Neck' },
 ];
@@ -1680,6 +1685,105 @@ const ANCIENT_ITEMS: Item[] = [
   ),
 ];
 
+/** The traits of these lines grow as steadily as those of an apron or a mask. */
+const STEADY: PerTier<number> = [
+  0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48, 0.52, 0.55, 0.58, 0.62, 0.66, 0.68, 0.7, 0.72,
+  0.74, 0.78, 0.8, 0.82, 0.86, 0.88, 0.91, 0.95, 0.98, 1, 1.02,
+];
+
+/** A share of those, in whole percent like the first trait of every other item. */
+const steady = (share: number) =>
+  STEADY.map((amount) => Math.round(100 * share * amount) / 100) as PerTier<number>;
+/** Discounts grow slowly, from 2% to 28%, because all of them together stop at MAX_DISCOUNT. */
+const DISCOUNTS = TIERS.map((tier) => (1 + tier) / 100) as PerTier<number>;
+
+/** Makes every tier of one of the spare lines. The second trait is a share of the steady ones. */
+function spareLine(
+  line: SpareLineId,
+  slot: SlotId,
+  family: Family,
+  first: { id: BonusId; amounts: PerTier<number> },
+  second: { id: BonusId; share: number },
+  materials: (tier: Tier) => Amounts,
+): Item[] {
+  return itemLine(line, slot, family, first.id, first.amounts, materials).map((item) => ({
+    ...item,
+    secondBonus: {
+      id: second.id,
+      amount: Math.round(1_000 * second.share * STEADY[item.tier - 1]) / 1_000,
+    },
+  }));
+}
+
+// These are for what the ordinary lines leave out. The things for the back come on top of a full
+// outfit, so they are weaker than what goes in the other slots.
+const SPARE_ITEMS: Item[] = [
+  ...spareLine(
+    'lantern',
+    'hand',
+    METALS,
+    { id: 'rareFinds', amounts: steady(2) },
+    { id: 'taskSpeed', share: 0.5 },
+    (tier) => ({ [processedId(METALS, tier)]: 3 + tier, [potionId(WOOD, tier)]: 2 + tier }),
+  ),
+  ...spareLine(
+    'spectacles',
+    'head',
+    METALS,
+    { id: 'researchDiscount', amounts: DISCOUNTS },
+    { id: 'xp', share: 0.5 },
+    (tier) => ({ [processedId(METALS, tier)]: 3 + tier, roughGems: tier }),
+  ),
+  ...spareLine(
+    'coat',
+    'body',
+    PLANTS,
+    { id: 'itemDiscount', amounts: DISCOUNTS },
+    { id: 'gathering', share: 0.25 },
+    (tier) => ({ [processedId(PLANTS, tier)]: 5 + 2 * tier }),
+  ),
+  ...spareLine(
+    'shoes',
+    'feet',
+    WOOD,
+    { id: 'trips', amounts: steady(0.6) },
+    { id: 'digLuck', share: 0.5 },
+    (tier) => ({ [processedId(PLANTS, tier)]: 2 + tier, [processedId(WOOD, tier)]: 2 + tier }),
+  ),
+  ...spareLine(
+    'bell',
+    'charm',
+    METALS,
+    { id: 'learning', amounts: steady(0.6) },
+    { id: 'xp', share: 0.4 },
+    (tier) => ({ [processedId(METALS, tier)]: 4 + tier }),
+  ),
+  ...spareLine(
+    'cape',
+    'back',
+    PLANTS,
+    { id: 'taskSpeed', amounts: steady(0.6) },
+    { id: 'xp', share: 0.25 },
+    (tier) => ({ [processedId(PLANTS, tier)]: 5 + tier }),
+  ),
+  ...spareLine(
+    'pack',
+    'back',
+    WOOD,
+    { id: 'storage', amounts: steady(0.5) },
+    { id: 'gathering', share: 0.15 },
+    (tier) => ({ [processedId(PLANTS, tier)]: 3 + tier, [processedId(WOOD, tier)]: 2 + tier }),
+  ),
+  ...spareLine(
+    'cloak',
+    'back',
+    PLANTS,
+    { id: 'rareFinds', amounts: steady(1) },
+    { id: 'trips', share: 0.25 },
+    (tier) => ({ [processedId(PLANTS, tier)]: 4 + tier, feyDew: tier }),
+  ),
+];
+
 // Every slot has at least two kinds of item, so the player always has a choice to make.
 export const ITEMS: Item[] = [
   ...itemLine(
@@ -1809,21 +1913,30 @@ export const ITEMS: Item[] = [
     ],
     (tier) => ({ [processedId(WOOD, tier)]: 3 + tier, [runeId(PLANTS, tier)]: 2 + tier }),
   ),
+  ...SPARE_ITEMS,
   ...ANCIENT_ITEMS,
   ...RINGS,
 ];
 export const ITEM_LINES: ItemLineId[] = [
   'staff',
   'tools',
+  'lantern',
   'hood',
   'circlet',
   'mask',
+  'spectacles',
   'robe',
   'apron',
+  'coat',
+  'cape',
+  'pack',
+  'cloak',
   'boots',
   'sandals',
+  'shoes',
   'amulet',
   'talisman',
+  'bell',
   'crook',
   'greaves',
   'mantle',
@@ -1833,6 +1946,11 @@ export const ITEM_LINES: ItemLineId[] = [
   'band',
   'signet',
 ];
+
+/** Equipment that only helps familiars, which nobody needs before they have one. */
+export const FAMILIAR_LINES: ItemLineId[] = ['shoes', 'bell'];
+/** What the automatic outfits leave alone, because the player chose it for something else than the task. */
+export const SPARE_LINES: ItemLineId[] = [...new Set(SPARE_ITEMS.map(({ line }) => line))];
 
 /** Makes an enchantment. Level 1 uses essence from tier 1, level 2 from tier 2, and so on. */
 function enchantment(

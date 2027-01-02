@@ -1,16 +1,11 @@
 import { DecimalPipe, PercentPipe, formatPercent } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import {
-  EXTRA_MASTERY,
-  MASTERY_EXTRA,
-  MASTERY_SPEED,
-  MASTERY_XP,
-  MAX_MASTERY,
-  XP_MASTERY,
-} from './mastery.data';
+import { MASTERY_STEPS, MAX_MASTERY } from './mastery.data';
 import { PerkList } from './perk-list';
 import { PerkService } from './perk.service';
 import { MATERIALS, MasteryService } from './mastery.service';
+import { SPACE_PER_MASTERY } from './storage.data';
+import { ViewState } from './view-state';
 
 /** Explains mastery under the tasks, and shows what it adds up to. */
 @Component({
@@ -54,10 +49,16 @@ import { MATERIALS, MasteryService } from './mastery.service';
         mastery, even when you rewrite the myth.
       </p>
       <ul>
-        <li>Level {{ extraLevel }}: tasks with that material give {{ extra | percent }} more.</li>
-        <li>Level {{ xpLevel }}: +{{ xp | percent }} XP in every skill.</li>
-        <li>Level {{ max }}: +{{ speed | percent }} speed for every task.</li>
+        <li>Every level: {{ space | percent }} more room for it, and for what you make from it.</li>
+        @for (step of steps; track step.level) {
+          <li>Level {{ step.level }}: {{ step.text }}.</li>
+        }
       </ul>
+      @if (mastery.total() > 0) {
+        <p>
+          <button type="button" (click)="openList()">See every material you know</button>
+        </p>
+      }
       @defer (when wasOpened()) {
         <app-perk-list />
       } @placeholder {
@@ -83,9 +84,13 @@ export class MasteryPanel {
   });
   protected readonly materials = MATERIALS.length;
   protected readonly max = MAX_MASTERY;
-  protected readonly extraLevel = EXTRA_MASTERY;
-  protected readonly extra = MASTERY_EXTRA;
-  protected readonly xpLevel = XP_MASTERY;
-  protected readonly xp = MASTERY_XP;
-  protected readonly speed = MASTERY_SPEED;
+  protected readonly steps = MASTERY_STEPS;
+  protected readonly space = SPACE_PER_MASTERY;
+  private readonly view = inject(ViewState);
+
+  /** Goes to the list on the Character tab. */
+  protected openList(): void {
+    this.view.characterArea.set('mastery');
+    this.view.activeTab.set('Character');
+  }
 }

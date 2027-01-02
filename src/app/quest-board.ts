@@ -13,6 +13,8 @@ import { PORTRAITS, portraitOf } from './portraits.data';
 import { QuestNeeds } from './quest-needs';
 import { FinishedQuest, QuestPlanner } from './quest-planner.service';
 import { endlessText } from './endless-texts.data';
+import { ERRAND_TEXTS } from './errand-texts.data';
+import { isErrand } from './errands.data';
 import { JournalService } from './journal.service';
 import { QuestChainService } from './quest-chain.service';
 import { CHAIN_TEXTS } from './quest-chain-texts.data';
@@ -154,7 +156,8 @@ import { QuietPlaceComponent } from './quiet-place';
         with you when you rewrite the myth. You have done {{ quests.done().length }} of the
         {{ all }} stories from the valleys. When there are none left you can do, people come with
         other jobs, and those never run out. Now and then somebody has a longer story, told in five
-        to ten quests, with more for you at the end of it.
+        to ten quests, with more for you at the end of it. An errand is a small job for older goods.
+        It takes up none of your three places, and it doesn’t count as a quest.
       </app-about>
       @if (last(); as finished) {
         <article class="ready thanks" role="status">
@@ -293,6 +296,35 @@ import { QuietPlaceComponent } from './quiet-place';
         @for (each of planner.offers(); track each.quest.id) {
           <ng-container *ngTemplateOutlet="offer; context: { $implicit: each }" />
         }
+        @if (planner.errand(); as errand) {
+          <article [class.ready]="errand.isReady">
+            <div class="card-top">
+              <app-portrait [of]="faceOf(errand.quest.person.id)" />
+              <div>
+                <h4>{{ errand.quest.title }}</h4>
+                <p class="who">{{ errand.quest.person.name }}, {{ errand.quest.person.about }}</p>
+                <p class="who">{{ kindOf(errand.quest) }}</p>
+              </div>
+            </div>
+            <blockquote>“{{ textOf(errand.quest).ask }}”</blockquote>
+            <app-quest-needs active [quest]="errand.quest" [goals]="errand.goals" />
+            <div class="gives">
+              <span class="caption">You get</span>
+              <app-gain-text [text]="errand.reward" />
+            </div>
+            <div class="buttons">
+              <button
+                type="button"
+                class="special"
+                [disabled]="!errand.isReady"
+                (click)="last.set(planner.finishErrand())"
+              >
+                Hand it over
+              </button>
+              <button type="button" (click)="planner.refuseErrand()">Not now</button>
+            </div>
+          </article>
+        }
       </div>
 
       @if (chains.finished().length > 0) {
@@ -420,6 +452,7 @@ export class QuestBoard {
   );
 
   protected textOf(quest: Quest): QuestText {
+    if (isErrand(quest)) return ERRAND_TEXTS[quest.id];
     const chain = chainOf(quest.id);
     if (chain) return CHAIN_TEXTS[chain.id].quests[partOf(quest.id) - 1];
     return QUEST_TEXTS[quest.id] ?? endlessText(quest);
@@ -427,6 +460,7 @@ export class QuestBoard {
 
   /** How long a quest is, and its place in a longer story: "Standard quest, part 2 of 5 of ...". */
   protected kindOf(quest: Quest): string {
+    if (isErrand(quest)) return 'Errand';
     const size = `${SIZE_NAMES[sizeOf(quest)]} quest`;
     const chain = chainOf(quest.id);
     if (!chain) return size;

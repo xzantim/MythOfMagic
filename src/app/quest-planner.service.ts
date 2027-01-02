@@ -1,6 +1,16 @@
 import { DestroyRef, Injectable, computed, inject } from '@angular/core';
 import { AttributeService } from './attribute.service';
 import { DelveService } from './delve.service';
+import { ErrandService } from './errand.service';
+import {
+  ERRANDS,
+  ERRAND_BY_ID,
+  ERRAND_MINUTES,
+  ERRAND_SHARE,
+  ERRAND_TIERS_BELOW,
+  ErrandIdea,
+  QUESTS_BEFORE_ERRANDS,
+} from './errands.data';
 import { formatAmount } from './amount.pipe';
 import { RUINS, potShards } from './archaeology.data';
 import { ArchaeologyService, inText } from './archaeology.service';
@@ -114,6 +124,7 @@ export class QuestPlanner {
   private readonly quests = inject(QuestService);
   private readonly attributes = inject(AttributeService);
   private readonly chains = inject(QuestChainService);
+  private readonly errands = inject(ErrandService);
   private readonly perks = inject(PerkService);
   private readonly prestige = inject(PrestigeService);
   private readonly familiars = inject(FamiliarService);
@@ -156,6 +167,17 @@ export class QuestPlanner {
       .map((id) => this.offerOf(id));
   });
 
+  /** The small job beside the board, if there is one now. */
+  readonly errand = computed(() => {
+    const now = this.errands.now();
+    if (!now) return null;
+    const quest = ERRAND_BY_ID.get(now.id)!;
+    const goals: Goal[] = [{ amount: now.amount, done: 0, resource: now.resource }];
+    const isReady = this.isDone(quest.needs, goals);
+    const reward = this.errandRewardFor(quest);
+    return { quest, goals, isReady, reward: isReady ? this.textNow(reward) : reward.text };
+  });
+
   private offerOf(id: string) {
     const quest = questOf(id);
     return { quest, goals: this.startGoals(quest), reward: this.rewardFor(quest).text };
@@ -186,6 +208,7 @@ export class QuestPlanner {
       this.quests.active.set(fitted);
     }
     if (this.isOpen()) this.fillBoard();
+    this.bringErrand();
     this.tellOfReady();
     this.tellOfStudied();
   }
@@ -233,6 +256,48 @@ export class QuestPlanner {
     // The tutorial goes to the quests itself.
     if (!this.view.inTutorial())
       this.game.celebrate('quest', 'The valleys need your help', text, true);
+  }
+
+  /** Now and then somebody has a small job. It goes again if the player can no longer do it. */
+  private bringErrand(): void {
+    const now = this.errands.now();
+    if (now) {
+      const isHere = this.game.amounts()[now.resource] >= now.amount;
+      if (!isHere && !this.canGet(now.resource)) this.errands.clear();
+      return;
+    }
+    if (!this.isOpen() || this.quests.finished() < QUESTS_BEFORE_ERRANDS) return;
+    if (!this.errands.isDue()) return;
+    const busy = [...this.quests.active().map(({ id }) => id), ...this.quests.board()].map(
+      (id) => questOf(id).person,
+    );
+    const possible = ERRANDS.filter(
+      (each) =>
+        each.id !== this.errands.last &&
+        !busy.includes(each.person) &&
+        this.tiersBelow(each).length > 0,
+    );
+    if (possible.length === 0) return;
+    const quest = pickOne(possible);
+    const [need] = quest.needs;
+    const [least, most] = ERRAND_MINUTES;
+    const minutes = least + Math.random() * (most - least);
+    const { amount, resource } = this.softGoal(
+      { ...need, minutes },
+      pickOne(this.tiersBelow(quest)),
+    );
+    this.errands.bring({ id: quest.id, amount, resource: resource! });
+    const text = 'See Quests on the Explore tab.';
+    this.game.addLog(`An errand for ${inText(quest.person.name)}: ${quest.title}. ${text}`);
+  }
+
+  /** How many tiers below the best an errand can go for this player. At first there is nothing older. */
+  private tiersBelow({ needs: [{ family, form }] }: ErrandIdea): number[] {
+    const best = this.goodsBelow(family, form, 0);
+    return ERRAND_TIERS_BELOW.filter((below) => {
+      const task = this.goodsBelow(family, form, below);
+      return !!task && !!best && this.goodsBelow(family, form, below - 1) !== task;
+    });
   }
 
   private tellOfReady(): void {
@@ -706,6 +771,33 @@ export class QuestPlanner {
     return ending ? { quest, gained, ending } : { quest, gained };
   }
 
+  /**
+   * Hands in the errand. It's too small to count as a quest: it brings no gift, chain, wisp or momentum,
+   * or the quickest way to all of those would be errands.
+   */
+  finishErrand(): FinishedQuest | null {
+    const errand = this.errand();
+    if (!errand?.isReady || !this.game.pay(this.goodsOf(errand.quest.needs, errand.goals))) {
+      return null;
+    }
+    const { quest } = errand;
+    const reward = this.errandRewardFor(quest);
+    const gained = this.textNow(reward);
+    this.errands.clear();
+    reward.take();
+    this.totals.count('errands');
+    this.feedback.gained(gained);
+    this.game.addLog(`Errand done: ${quest.title}. ${gained}.`);
+    this.game.save();
+    return { quest, gained };
+  }
+
+  /** Sends the errand away. The next one comes after the usual wait. */
+  refuseErrand(): void {
+    this.errands.clear();
+    this.game.save();
+  }
+
   /** Gives the player what they get for a whole chain. */
   private endChain(chain: QuestChain, isNew: boolean): string {
     const reward = this.chainRewardFor(chain, isNew, true);
@@ -749,6 +841,11 @@ export class QuestPlanner {
     if (size < 2) return reward;
     const seconds = LONG_LESSON_SECONDS * this.more();
     return this.both([reward, this.lesson(seconds, skillIn(quest.needs))]);
+  }
+
+  /** An errand gives a share of what a quick quest does. */
+  private errandRewardFor({ reward }: ErrandIdea): Reward {
+    return this.rewardOf(reward, larger(QUEST_REWARDS[0], ERRAND_SHARE), true);
   }
 
   festivalRewardFor(quest: QuestIdea, isTaken = false): Reward {
@@ -899,6 +996,8 @@ export class QuestPlanner {
 /** Between what somebody makes with all their bonuses, and what they would make without any. */
 const soften = (now: number, plain: number): number =>
   now > plain ? plain * (now / plain) ** SOFTNESS : now;
+
+const pickOne = <T>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
 
 /** The same reward, with this many times as much of everything. */
 const larger = (size: RewardSize, times: number): RewardSize =>

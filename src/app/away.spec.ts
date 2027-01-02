@@ -46,7 +46,8 @@ describe('Time while the game is closed', () => {
     const { mana, gathered } = makeWhileClosed(HOUR);
     expect(AWAY_SPEED).toBe(0.5);
     expect(mana).toBeCloseTo(AWAY_SPEED * HOUR * perSecond);
-    expect(gathered).toBe(Math.floor((AWAY_SPEED * HOUR) / game.tasks[0].seconds));
+    // One more, because the work brings mastery 5 on the way, and that makes it 5% faster.
+    expect(gathered).toBe(Math.floor((AWAY_SPEED * HOUR) / game.tasks[0].seconds) + 1);
   });
 
   it('should not slow down for a short break', () => {

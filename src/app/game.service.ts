@@ -170,7 +170,7 @@ import {
 } from './game.data';
 import { LEVELS_PER_HEAD_START, Unlock } from './index.data';
 import { LEARNED_FROM_DIG } from './knacks.data';
-import { EXTRA_MASTERY, MAX_MASTERY, MaterialId, XP_MASTERY, materialOf } from './mastery.data';
+import { MASTERY_STEPS, MAX_MASTERY, MaterialId, materialOf } from './mastery.data';
 import { MATERIALS, MasteryData, MasteryService } from './mastery.service';
 import {
   BUILDINGS_PER_PERCENT,
@@ -2689,7 +2689,8 @@ export class GameService {
     const amount = task.cost?.[id] ?? 0;
     if (amount === 0) return 0;
     const failing = this.perks.has('nothingWasted') ? 1 - this.successChance(task) : 0;
-    return (amount * (1 - failing * WASTE_RETURNED)) / this.loopSeconds(task);
+    const spared = id === 'mana' ? 0 : this.mastery.spared(task);
+    return (amount * (1 - spared) * (1 - failing * WASTE_RETURNED)) / this.loopSeconds(task);
   }
 
   /** How much a task makes each second on average, without the side task's slowness. */
@@ -3136,7 +3137,7 @@ export class GameService {
 
   private bareSpeed(task: Task): number {
     const fromLevel = task.cost ? 1 + SPEED_PER_LEVEL * this.levelsAbove(task) : 1;
-    return fromLevel * this.multipliers().taskSpeed;
+    return fromLevel * this.multipliers().taskSpeed * this.mastery.quickness(task);
   }
 
   /** Whether a task goes faster because another one trains the same skill at the same time. */
@@ -3165,12 +3166,15 @@ export class GameService {
     const chance = task.successChance + SUCCESS_PER_LEVEL * this.levelsAbove(task);
     if (task.skill === 'refining') {
       const fromLevel = REFINE_SUCCESS_PER_LEVEL * (this.levels().refining.level - 1);
-      const total = (chance + fromLevel) * this.multipliers().refineSuccess;
+      const bare = Math.min(1, (chance + fromLevel) * this.multipliers().refineSuccess);
+      // Mastery comes before the limit, so that the limit stays worth raising.
+      const total = 1 - (1 - bare) * this.mastery.failures(task);
       const best = BEST_REFINE_SUCCESS[this.challenges.rewardRank('brittleGlass')];
       return Math.min(1, Math.min(best, total) * this.prestige.effects().refineSuccess);
     }
     // Steadiness makes failing rarer: at +100%, half as many loops fail.
-    return 1 - Math.max(0, 1 - chance) / this.multipliers().steadiness;
+    const failing = Math.max(0, 1 - chance) / this.multipliers().steadiness;
+    return 1 - failing * this.mastery.failures(task);
   }
 
   /** How much a loop that works makes on average. 1.35 means a 35% chance of an extra one. */
@@ -5553,8 +5557,10 @@ export class GameService {
     if (task.cost) this.pay(scaleAmounts(task.cost, loops));
     const worked = roll(loops * this.successChance(task));
     if (task.cost && loops > worked && this.perks.has('nothingWasted')) {
-      this.giveBack(task.cost, loops - worked);
+      // A loop that used nothing has nothing to give back either.
+      this.giveBack(task.cost, (loops - worked) * (1 - this.mastery.spared(task)) * WASTE_RETURNED);
     }
+    if (task.cost) this.spare(task, loops);
     const rares = roll(worked * this.rareChance(task)) * this.rareAmount();
     const made: Amounts = { [task.produces]: roll(worked * this.taskYield(task)) };
     if (task.rare) made[task.rare.id] = rares;
@@ -5608,11 +5614,18 @@ export class GameService {
     return eating ? this.actionOutput(eating) * PICKED_MANA : 0;
   }
 
-  /** Gives back a part of what some failed loops used. It doesn't count as something made. */
-  private giveBack(cost: Amounts, failed: number): void {
+  /** Gives back the materials of the loops that mastery makes free. The mana is gone. */
+  private spare(task: Task, loops: number): void {
+    const share = this.mastery.spared(task);
+    const free = share > 0 ? roll(loops * share) : 0;
+    if (free > 0) this.giveBack({ ...task.cost, mana: 0 }, free);
+  }
+
+  /** Gives back what this many loops used. It doesn't count as something made. */
+  private giveBack(cost: Amounts, loops: number): void {
     const back: Amounts = {};
     for (const { id, amount } of listAmounts(cost)) {
-      back[id] = roll(amount * failed * WASTE_RETURNED);
+      back[id] = roll(amount * loops);
     }
     this.add(back);
   }
@@ -5646,31 +5659,11 @@ export class GameService {
       this.celebrate('wisdom', 'You are a little wiser', text, true);
     }
     const name = RESOURCE_NAMES[id];
-    const reached = (level: number) => before < level && after >= level;
-    if (reached(EXTRA_MASTERY)) {
-      this.addLog(`${name}: mastery ${EXTRA_MASTERY}. Tasks with this material give more now.`);
-      this.celebrate(
-        `mastery.${id}`,
-        `${name}: mastery ${EXTRA_MASTERY}`,
-        'Tasks with this material give more now.',
-      );
-    }
-    if (reached(XP_MASTERY)) {
-      this.addLog(`${name}: mastery ${XP_MASTERY}. Every skill gains XP faster now.`);
-      this.celebrate(
-        `mastery.${id}`,
-        `${name}: mastery ${XP_MASTERY}`,
-        'Every skill gains XP faster now.',
-      );
-    }
-    if (reached(MAX_MASTERY)) {
-      this.addLog(`${name}: mastery ${MAX_MASTERY}, the highest. Every task is faster now.`);
-      this.celebrate(
-        `mastery.${id}`,
-        `${name}: mastery ${MAX_MASTERY}`,
-        'Every task is faster now.',
-        true,
-      );
+    for (const { level, news, isBig } of MASTERY_STEPS) {
+      if (before >= level || after < level) continue;
+      const isHighest = level === MAX_MASTERY;
+      this.addLog(`${name}: mastery ${level}${isHighest ? ', the highest' : ''}. ${news}`);
+      if (isBig) this.celebrate(`mastery.${id}`, `${name}: mastery ${level}`, news, isHighest);
     }
   }
 

@@ -17,6 +17,8 @@ import { CharacterArea, ViewState } from './view-state';
 import { TitleService } from './title.service';
 import { VisitWeek } from './visit-week';
 import { WakingService } from './waking.service';
+import { MasteryList } from './mastery-list';
+import { MasteryService } from './mastery.service';
 import { Mirror } from './mirror';
 import { PictureComponent } from './picture';
 
@@ -28,6 +30,7 @@ import { PictureComponent } from './picture';
     CollectionBook,
     Fold,
     KeepsakeBench,
+    MasteryList,
     Mirror,
     PictureComponent,
     Switch,
@@ -48,6 +51,9 @@ export class Character {
   protected readonly view = inject(ViewState);
   protected readonly keepsake = inject(KeepsakeService);
   private readonly attributes = inject(AttributeService);
+  private readonly mastery = inject(MasteryService);
+  /** Before the first level there is nothing to show yet. */
+  protected readonly hasMastery = computed(() => this.mastery.total() > 0);
   protected readonly canTrain = this.attributes.isOpen;
   /** The keepsake is a surprise until the first rewrite. */
   protected readonly hasKeepsake = computed(
@@ -55,6 +61,7 @@ export class Character {
   );
   protected readonly areas = computed<{ id: CharacterArea; name: string }[]>(() => [
     { id: 'you', name: 'Character' },
+    ...(this.hasMastery() ? [{ id: 'mastery' as const, name: 'Mastery' }] : []),
     ...(this.attributes.isOpen() ? [{ id: 'training' as const, name: 'Training' }] : []),
     ...(this.hasKeepsake() ? [{ id: 'keepsake' as const, name: 'Keepsake' }] : []),
     { id: 'book', name: 'Collection book' },

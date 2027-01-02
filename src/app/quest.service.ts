@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { RESOURCES, ResourceId, SkillId } from './game.data';
 import { makeUp, readEndless } from './endless-quests';
+import { ErrandData, ErrandService } from './errand.service';
 import type { Effects } from './paths.data';
 import { QuestChainData, QuestChainService } from './quest-chain.service';
 import { CHAIN_QUESTS } from './quest-chains.data';
@@ -49,6 +50,8 @@ export interface QuestData {
   isStale: boolean;
   /** Older saves have no chains. */
   chains?: QuestChainData;
+  /** Older saves have no errands. */
+  errands?: ErrandData;
 }
 
 /** What a save had before there were quests: people whom the player was helping. */
@@ -140,6 +143,7 @@ const isWanted = (made: ResourceId, wanted: ResourceId | undefined): boolean =>
 export class QuestService {
   private readonly totals = inject(TotalsService);
   private readonly chains = inject(QuestChainService);
+  private readonly errands = inject(ErrandService);
 
   readonly active = signal<ActiveQuest[]>([]);
   /** The ids of the quests that the player can choose from. */
@@ -328,6 +332,7 @@ export class QuestService {
   startTelling(): void {
     this.boons.set({});
     this.chains.startTelling();
+    this.errands.startTelling();
     this.isStale.set(true);
   }
 
@@ -339,6 +344,7 @@ export class QuestService {
       boons: this.boons(),
       isStale: this.isStale(),
       chains: this.chains.save(),
+      errands: this.errands.save(),
     };
   }
 
@@ -346,6 +352,7 @@ export class QuestService {
     this.recent = [];
     this.declined = null;
     this.chains.load(saved?.chains);
+    this.errands.load(saved?.errands);
     const active = saved ? readList(saved.active).flatMap(readActive) : readOld(old);
     this.active.set(active.slice(0, MOST_QUESTS));
     const isOpen = (id: string) => this.active().some((each) => each.id === id);

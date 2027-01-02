@@ -3,10 +3,18 @@ import { RESOURCES, Task } from './game.data';
 import {
   EXTRA_MASTERY,
   MASTERY_EXTRA,
+  MASTERY_FAILURES,
+  MASTERY_MORE,
+  MASTERY_QUICK,
+  MASTERY_SPARED,
   MASTERY_SPEED,
   MASTERY_XP,
   MAX_MASTERY,
+  MORE_MASTERY,
   MaterialId,
+  QUICK_MASTERY,
+  SPARING_MASTERY,
+  STEADY_MASTERY,
   XP_MASTERY,
   masteryLevel,
   materialOf,
@@ -55,7 +63,24 @@ export class MasteryService {
 
   /** What a task's output is multiplied by. */
   extra(task: Task): number {
-    return this.level(materialOf(task)) >= EXTRA_MASTERY ? 1 + MASTERY_EXTRA : 1;
+    const level = this.level(materialOf(task));
+    if (level >= MORE_MASTERY) return 1 + MASTERY_MORE;
+    return level >= EXTRA_MASTERY ? 1 + MASTERY_EXTRA : 1;
+  }
+
+  /** What a task's speed is multiplied by, besides what helps every task. */
+  quickness(task: Task): number {
+    return this.level(materialOf(task)) >= QUICK_MASTERY ? 1 + MASTERY_QUICK : 1;
+  }
+
+  /** What a task's chance of failing is multiplied by. */
+  failures(task: Task): number {
+    return this.level(materialOf(task)) >= STEADY_MASTERY ? MASTERY_FAILURES : 1;
+  }
+
+  /** The share of a task's loops that use no materials. */
+  spared(task: Task): number {
+    return this.level(materialOf(task)) >= SPARING_MASTERY ? MASTERY_SPARED : 0;
   }
 
   /** Counts some work on a material, in seconds before any bonus to speed. */

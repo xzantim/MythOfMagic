@@ -236,7 +236,7 @@ describe('GameService', () => {
     game.save();
     reopenAfter(3_590_000);
     expect(game.awayReport()).toBeNull();
-    expect(game.amounts().plant1).toBe(Math.floor(359 * AWAY_SPEED));
+    expect(game.amounts().plant1).toBe(Math.floor(359 * AWAY_SPEED) + 1); // mastery 5 brings one more
     expect(game.logEntries()[0].text).toBe('You were away for 59m.');
 
     game.amounts.update((amounts) => ({ ...amounts, plant1: 0 })); // or the store would fill up
@@ -413,7 +413,8 @@ describe('GameService', () => {
     expect(game.isEquipped(item('staff1'))).toBe(true);
     expect(game.itemName(item('staff1'))).toBe('Pine staff +1');
     expect(game.enchantmentName(item('staff1'))).toBe('Power 1');
-    expect(game.xp().woodcutting).toBeCloseTo((20 + 3_600 * AWAY_SPEED) * 1.01 ** 2); // two deeds add 1% each
+    // Mastery 5 brings one more loop, of 10 XP. Two deeds add 1% each.
+    expect(game.xp().woodcutting).toBeCloseTo((20 + 3_600 * AWAY_SPEED + 10) * 1.01 ** 2);
     expect(game.awayReport()?.levels[0].name).toBe('Woodcutting');
   });
 
@@ -661,9 +662,9 @@ describe('GameService', () => {
     give({ log1: 201 });
     game.toggleTask(task('refine.log1'));
     game.save();
-    reopenAfter(3_600_000); // 100 loops. 20 would work, and the levels on the way make that 22.
-    expect(game.amounts()).toMatchObject({ log1: 1, woodEssence1: 22 });
-    expect(game.xp().refining).toBe(22 * 12 + 78 * 6);
+    reopenAfter(3_600_000); // 100 loops. 20 would work, and the levels on the way make that 21.
+    expect(game.amounts()).toMatchObject({ log1: 1, woodEssence1: 21 });
+    expect(game.xp().refining).toBe(21 * 12 + 79 * 6);
     expect(game.activeTask()).toBe(null);
   });
 
@@ -878,6 +879,7 @@ describe('GameService', () => {
       refined: 3,
       dug: 0,
       helped: 0,
+      errands: 0,
       brewed: 0,
       carved: 0,
       inscribed: 0,
@@ -2044,7 +2046,50 @@ describe('GameService', () => {
     expect(mastery.progress('plant1')).toBeGreaterThan(before);
   });
 
-  it('should reward mastery at three levels, and keep it when the myth is rewritten', () => {
+  it('should help the tasks with a material more at each step of its mastery', () => {
+    const mastery = TestBed.inject(MasteryService);
+    const at = (level: number) => mastery.load({ ore1: workForMastery(level) });
+    const mine = task('gather.ore1');
+    const refine = task('refine.ore1');
+    const seconds = game.loopSeconds(mine);
+    at(5);
+    expect(game.loopSeconds(mine)).toBeCloseTo(seconds / 1.05);
+    expect(game.loopSeconds(task('gather.log1'))).toBe(task('gather.log1').seconds);
+    at(14);
+    const failing = [mine, refine].map((each) => 1 - game.successChance(each));
+    expect(Math.min(...failing)).toBeGreaterThan(0);
+    at(15);
+    [mine, refine].forEach((each, index) =>
+      expect(1 - game.successChance(each)).toBeCloseTo(failing[index] / 2),
+    );
+    at(39);
+    expect(game.taskYield(mine)).toBeCloseTo(1.2);
+    at(40);
+    expect(game.taskYield(mine)).toBeCloseTo(1.4);
+  });
+
+  it('should use no materials for one loop in ten from mastery 35, but still their mana', () => {
+    const mastery = TestBed.inject(MasteryService);
+    const refine = task('refine.plant1');
+    const each = refine.cost!.plant1!;
+    const used = (level: number) => {
+      mastery.load({ plant1: workForMastery(level) });
+      give({ mana: 1_000, plant1: 100 });
+      const mana = game.amounts().mana;
+      // 0 makes nothing extra, so only whole loops are free.
+      vi.spyOn(Math, 'random').mockReturnValue(0);
+      (game as unknown as { makeLoops(of: typeof refine, loops: number): void }).makeLoops(
+        refine,
+        10,
+      );
+      expect(mana - game.amounts().mana).toBeCloseTo(10 * (refine.cost!.mana ?? 0));
+      return 100 - game.amounts().plant1;
+    };
+    expect(used(34)).toBe(10 * each);
+    expect(used(35)).toBe(9 * each);
+  });
+
+  it('should reward mastery for every task too, and keep it when the myth is rewritten', () => {
     const mastery = () => TestBed.inject(MasteryService);
     const herbs = task('gather.plant1');
     mastery().load({ plant1: workForMastery(10) });
@@ -2327,6 +2372,7 @@ describe('GameService', () => {
     game.toggleTask(task('refine.plant1'));
 
     learn('nothingWasted');
+    mastery().load({ ...mastery().save(), plant1: 0 }); // or some loops would use nothing
     give({ plant1: used });
     game.toggleTask(task('refine.plant1'));
     vi.advanceTimersByTime(task('refine.plant1').seconds * 1_000 + 500);

@@ -32,6 +32,41 @@ const RIPPLES = scatter(150, 23).map(([x, y, size]) => {
   };
 });
 
+/** The ring that the player draws on the page. It stays open at the top. */
+const RING = 'M794 259.500a15 5.500 0 1 0 10-.3';
+/** How long it takes to draw. The ritual lasts a little longer, so that the ring can glow for a moment. */
+const RING_SECONDS = 1.6;
+const RITE_SECONDS = 2;
+/** The strokes of the ring: a soft glow, and then the line itself. */
+const RING_STROKES = [
+  { colour: '#ff2a1a', width: 13, opacity: 0.1 },
+  { colour: '#ff2a1a', width: 9.5, opacity: 0.14 },
+  { colour: '#ff2a1a', width: 6.5, opacity: 0.2 },
+  { colour: '#ff3b24', width: 4, opacity: 0.4 },
+  { colour: '#c80f12', width: 1.9, opacity: 1 },
+];
+/** Sparks that come off the ring right where it is being drawn, and rise into the dark. */
+const SPARKS = scatter(54, 97).map(([side, high, size], index, { length }) => {
+  // The line starts and stops gently (ease-in-out), so work out when it gets to each place.
+  const t = (index + 0.5) / length;
+  const time = 3 * (1 - t) ** 2 * t * 0.42 + 3 * (1 - t) * t ** 2 * 0.58 + t ** 3;
+  const share = 3 * (1 - t) * t ** 2 + t ** 3;
+  // It goes round to the left, from just before the top to just after it.
+  const angle = -1.91 - share * (2 * Math.PI - 0.68);
+  const delay = time * RING_SECONDS;
+  return {
+    x: 799 + 15 * Math.cos(angle),
+    y: 264.7 + 5.5 * Math.sin(angle),
+    r: 0.6 + size * 0.8,
+    colour: ['#ffd9a0', '#ff8a4a', '#ff4a30'][index % 3],
+    sideways: `${Math.round((side - 0.5) * 44)}px`,
+    up: `${-Math.round(12 + high * 42)}px`,
+    delay,
+    // All of them are gone by the end of the ritual.
+    seconds: Math.min(0.6 + size * 0.4, RITE_SECONDS - delay),
+  };
+});
+
 /**
  * The night past the player's doorstep: the sky, the water, and the step with a lamp and a page on it.
  * The boats go in between, as its content.
@@ -152,13 +187,46 @@ const RIPPLES = scatter(150, 23).map(([x, y, size]) => {
         linear-gradient(transparent 72%, #03070dcc);
       pointer-events: none;
     }
+    /* After the ritual the ring fades together with the page, and only then goes back to the start. */
+    .ring,
+    .tip {
+      opacity: 0;
+      transition:
+        opacity 0.9s,
+        stroke-dashoffset 0s 0.9s;
+    }
     .ring {
       stroke-dasharray: 100;
       stroke-dashoffset: 100;
     }
-    :host(.rite) .ring {
+    /* The white-hot point where the line is being drawn. */
+    .tip {
+      stroke-dasharray: 1 200;
       stroke-dashoffset: 0;
-      transition: stroke-dashoffset 1.9s ease-in-out;
+    }
+    :host(.rite) .ring,
+    :host(.rite) .tip {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1.6s ease-in-out;
+    }
+    :host(.rite) .tip {
+      stroke-dashoffset: -99;
+    }
+    /* Red light on the stone around the page. */
+    .embers {
+      opacity: 0;
+      transition: opacity 0.9s;
+    }
+    :host(.rite) .embers {
+      opacity: 1;
+      transition-duration: 1.6s;
+    }
+    .spark {
+      opacity: 0;
+    }
+    :host(.rite) .spark {
+      animation: fly 1s ease-out;
     }
     .flame {
       transform-box: fill-box;
@@ -173,6 +241,18 @@ const RIPPLES = scatter(150, 23).map(([x, y, size]) => {
     }
     .page {
       transition: opacity 0.9s;
+    }
+    @keyframes fly {
+      0% {
+        opacity: 1;
+      }
+      60% {
+        opacity: 0.8;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--sideways), var(--up));
+      }
     }
     @keyframes twinkle {
       50% {
@@ -266,6 +346,10 @@ const RIPPLES = scatter(150, 23).map(([x, y, size]) => {
           <stop offset="0" stop-color="#ffd27a" stop-opacity=".75" />
           <stop offset="1" stop-color="#ff9d3c" stop-opacity="0" />
         </radialGradient>
+        <radialGradient id="void-embers">
+          <stop offset="0" stop-color="#ff2a1a" stop-opacity=".7" />
+          <stop offset="1" stop-color="#ff2a1a" stop-opacity="0" />
+        </radialGradient>
       </defs>
       <!-- The step: slabs of worn stone, with a front edge. -->
       <path d="M640 276l26-22h268l26 22z" fill="url(#void-stone)" />
@@ -283,6 +367,7 @@ const RIPPLES = scatter(150, 23).map(([x, y, size]) => {
       <path d="M690 271h44v4h-43z" fill="#ecdcb4" />
       <path d="M690 275h44v2h-45z" fill="#5c2823" />
       <path d="M703 262h28M701 265h20" stroke="#f4bd58" stroke-opacity=".7" />
+      <ellipse class="embers" cx="799" cy="264" rx="95" ry="42" fill="url(#void-embers)" />
       <g class="page" [style.opacity]="hasPage() ? 1 : 0">
         <path d="M762 273l9-16h58l9 16z" fill="#fff6df" />
         <path
@@ -291,24 +376,40 @@ const RIPPLES = scatter(150, 23).map(([x, y, size]) => {
           stroke-opacity=".4"
           stroke-width=".9"
         />
+        @for (stroke of ringStrokes; track $index) {
+          <path
+            class="ring"
+            pathLength="100"
+            fill="none"
+            [attr.d]="ring"
+            [attr.stroke]="stroke.colour"
+            [attr.stroke-opacity]="stroke.opacity"
+            [attr.stroke-width]="stroke.width"
+          />
+        }
         <path
-          class="ring"
+          class="tip"
           pathLength="100"
-          d="M794 259.500a15 5.500 0 1 0 10-.3"
           fill="none"
-          stroke="#8fb2ff"
-          stroke-opacity=".45"
-          stroke-width="5"
-        />
-        <path
-          class="ring"
-          pathLength="100"
-          d="M794 259.500a15 5.500 0 1 0 10-.3"
-          fill="none"
-          stroke="#2f64e0"
-          stroke-width="1.8"
+          stroke="#fff3d0"
+          stroke-width="3.4"
+          stroke-linecap="round"
+          [attr.d]="ring"
         />
       </g>
+      @for (spark of sparks; track $index) {
+        <circle
+          class="spark"
+          [attr.cx]="spark.x"
+          [attr.cy]="spark.y"
+          [attr.r]="spark.r"
+          [attr.fill]="spark.colour"
+          [style.--sideways]="spark.sideways"
+          [style.--up]="spark.up"
+          [style.animation-delay.s]="spark.delay"
+          [style.animation-duration.s]="spark.seconds"
+        />
+      }
       <!-- The lamp. -->
       <circle class="lamplight" cx="893" cy="246" r="62" fill="url(#void-lantern)" />
       <path d="M884 222a9 10 0 0 1 18 0" fill="none" stroke="#c9864a" stroke-width="2" />
@@ -340,6 +441,9 @@ export class VoidWater {
   /** How many times the player has called today. The flame leans further towards the dark each time. */
   readonly asked = input(0);
   protected readonly lean = computed(() => `skewX(${Math.min(this.asked(), 6) * -7}deg)`);
+  protected readonly ring = RING;
+  protected readonly ringStrokes = RING_STROKES;
+  protected readonly sparks = SPARKS;
   protected readonly stars = STARS;
   protected readonly lamps = LAMPS;
   protected readonly ripples = RIPPLES;

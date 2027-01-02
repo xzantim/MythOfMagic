@@ -14,6 +14,17 @@ export const OUTSIDE = -1;
 /** Each one is finer than the one around it. */
 export const widthOf = (index: number): number => 3 - 0.2 * index;
 
+/** How much wider than a finished circle the lines of its glow are. The gaps stay dark, so that each circle can still be seen. */
+export const GLOWS = [4.6, 3.4, 2.3, 1.3];
+/** How strong each of those lines is. One circle hardly glows, and each further one makes all of them brighter. */
+export const glowOf = (done: number): number =>
+  0.02 + (0.16 * (Math.min(Math.max(done, 1), CIRCLES.length) - 1)) / (CIRCLES.length - 1);
+
+/** The light outside the outermost circle: how far it goes, next to that circle, and how strong it is. */
+export const AURA = 1.17;
+export const auraOf = (done: number): number =>
+  (Math.min(done, CIRCLES.length) / CIRCLES.length) ** 1.4;
+
 /** A place on a circle, where 0 is the top and 1 is once all the way round. */
 function placeOn(radius: number, share: number): { x: number; y: number } {
   const angle = 2 * Math.PI * share - Math.PI / 2;
@@ -51,9 +62,13 @@ export const LAMPS_AT = Array.from({ length: LAMPS }, (_, index) =>
       stroke: none;
       fill: url(#waking-glow);
     }
-    .drawn {
+    .aura {
+      stroke: none;
+      fill: url(#waking-aura);
+    }
+    .drawn,
+    .shine {
       stroke: var(--accent);
-      filter: drop-shadow(0 0 3px #f4bd58b3);
     }
     /*
      * Small marks between the two outermost circles, like those on a clock. They turn in a picture
@@ -131,6 +146,12 @@ export const LAMPS_AT = Array.from({ length: LAMPS }, (_, index) =>
           <stop offset="0" stop-color="#f4bd58" stop-opacity="0.4" />
           <stop offset="1" stop-color="#f4bd58" stop-opacity="0" />
         </radialGradient>
+        <radialGradient id="waking-aura">
+          <stop offset="0.84" stop-color="#f4bd58" stop-opacity="0" />
+          <stop offset="0.855" stop-color="#f4bd58" stop-opacity="0.75" />
+          <stop offset="0.91" stop-color="#f4bd58" stop-opacity="0.28" />
+          <stop offset="1" stop-color="#f4bd58" stop-opacity="0" />
+        </radialGradient>
       </defs>
       <!-- The more there is, the brighter it gets. -->
       <circle
@@ -140,6 +161,27 @@ export const LAMPS_AT = Array.from({ length: LAMPS }, (_, index) =>
         [attr.r]="middle"
         [attr.opacity]="0.25 + (0.75 * waking.drawn()) / circles.length"
       />
+      @if (waking.drawn() > 0) {
+        <circle
+          class="aura"
+          [attr.cx]="middle"
+          [attr.cy]="middle"
+          [attr.r]="auraRadius()"
+          [attr.opacity]="aura()"
+        />
+      }
+      @for (circle of shining(); track circle.radius) {
+        @for (wider of glows; track wider) {
+          <circle
+            class="shine"
+            [attr.cx]="middle"
+            [attr.cy]="middle"
+            [attr.r]="circle.radius"
+            [attr.stroke-width]="circle.width + wider"
+            [attr.opacity]="shine()"
+          />
+        }
+      }
       @for (circle of circles; track circle.radius) {
         <circle
           [attr.cx]="middle"
@@ -210,6 +252,17 @@ export class WakingCircles {
     radius: WIDEST - STEP * index,
     width: widthOf(index),
   }));
+  protected readonly glows = GLOWS;
+  protected readonly shine = computed(() => glowOf(this.waking.drawn()));
+  protected readonly aura = computed(() => auraOf(this.waking.drawn()));
+  protected readonly auraRadius = computed(
+    () => AURA * (this.showsTenth() && this.waking.tenth() ? this.tenthRadius : WIDEST),
+  );
+  /** The circles that glow: all the finished ones, and the tenth if it's in the picture. */
+  protected readonly shining = computed(() => [
+    ...this.circles.slice(0, this.waking.drawn()),
+    ...(this.showsTenth() && this.waking.tenth() ? [{ radius: this.tenthRadius, width: 1 }] : []),
+  ]);
   /** The gifts stand on the outermost circle, evenly spaced from the top. */
   protected readonly lights = computed(() =>
     this.waking.given().map((_, index) => placeOn(WIDEST, index / GIFTS.length)),

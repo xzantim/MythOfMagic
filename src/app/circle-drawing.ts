@@ -14,6 +14,8 @@ import { GameService } from './game.service';
 import { ViewState } from './view-state';
 import { CIRCLES, Circle, TENTH_CIRCLE } from './waking.data';
 import {
+  AURA,
+  GLOWS,
   LAMPS_AT,
   LAMP_GLASS,
   LAMP_SHAPE,
@@ -21,6 +23,8 @@ import {
   OUTSIDE,
   STEP,
   WIDEST,
+  auraOf,
+  glowOf,
   widthOf,
 } from './waking-circles';
 import { LONGEST_NAME, WakingService } from './waking.service';
@@ -35,6 +39,16 @@ const REACH_STEP = 2;
 const LONGEST_JUMP = 12;
 /** How long it takes when the player lets the hand do it by itself. */
 const BY_ITSELF_MS = 3_000;
+
+/** How wide the glow of the line is while it is drawn, next to the line itself. Together these fade out softly. */
+const LINE_GLOWS = [10, 8.6, 7.4, 6.3, 5.3, 4.4, 3.6, 2.9, 2.3];
+/** How many sparks each piece of the line throws. */
+const SPARKS = 3;
+/** A number from 0 up to 1 that looks random, but is always the same for the same spark. */
+const scatter = (seed: number): number => {
+  const long = Math.sin(seed * 12.9898 + 4.1) * 43_758.5453;
+  return long - Math.floor(long);
+};
 
 /** Where a point is, seen from the middle of the circle. */
 interface Spot {
@@ -101,17 +115,88 @@ interface Spot {
       user-select: none;
       -webkit-user-select: none;
     }
+    /* All the circles fit in by then, and the glow and the sparks may go past the edge. */
+    svg.closed {
+      overflow: visible;
+    }
     .before {
       stroke: var(--accent);
       opacity: 0.45;
+      transition: opacity 1.4s;
+    }
+    .closed .before {
+      opacity: 0.85;
     }
     .guide {
       stroke: var(--bonus);
       stroke-dasharray: 1 4;
       opacity: 0.8;
     }
-    .line {
+    .aura {
+      fill: url(#drawing-aura);
+      animation: dawn 1.4s ease-out;
+    }
+    @keyframes dawn {
+      from {
+        opacity: 0;
+      }
+    }
+    .line,
+    .shine {
       stroke: var(--accent);
+    }
+    /* Wide, faint lines under it. A blur would be much more work for the browser with every new piece. */
+    .glow {
+      stroke: var(--accent);
+      opacity: 0.05;
+      animation: smoulder 1.6s ease-in-out infinite alternate;
+    }
+    /* After that it only glows as much as the other finished circles. */
+    .closed .glow {
+      opacity: 0;
+      animation: settle 1.4s ease-out;
+    }
+    @keyframes settle {
+      from {
+        opacity: 0.11;
+      }
+    }
+    @keyframes smoulder {
+      to {
+        opacity: 0.09;
+      }
+    }
+    /* Each piece of the line throws its sparks once, when it appears, and again when the circle closes. */
+    .spark {
+      stroke: none;
+      fill: #fff0c2;
+      opacity: 0;
+      pointer-events: none;
+      animation: fly 0.9s ease-out;
+    }
+    .spark:nth-of-type(even) {
+      fill: #ffc95e;
+    }
+    .closed .spark {
+      animation: burst 1.5s ease-out;
+    }
+    @keyframes fly {
+      0% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--x), var(--y));
+      }
+    }
+    @keyframes burst {
+      0% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(1.6 * var(--x)), calc(1.6 * var(--y)));
+      }
     }
     .tip {
       stroke: none;
@@ -169,8 +254,13 @@ interface Spot {
       text-align: center;
     }
     @media (prefers-reduced-motion: reduce) {
-      .closed .line {
+      .closed .line,
+      .aura,
+      .glow {
         animation: none;
+      }
+      .spark {
+        display: none;
       }
     }
   `,
@@ -192,6 +282,35 @@ interface Spot {
             (pointerup)="lift()"
             (pointercancel)="lift()"
           >
+            <defs>
+              <radialGradient id="drawing-aura">
+                <stop offset="0.84" stop-color="#f4bd58" stop-opacity="0" />
+                <stop offset="0.855" stop-color="#f4bd58" stop-opacity="0.75" />
+                <stop offset="0.91" stop-color="#f4bd58" stop-opacity="0.28" />
+                <stop offset="1" stop-color="#f4bd58" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            @if (closed()) {
+              <circle
+                class="aura"
+                [attr.cx]="middle"
+                [attr.cy]="middle"
+                [attr.r]="auraRadius()"
+                [attr.opacity]="aura()"
+              />
+            }
+            @for (ring of finished(); track ring.radius) {
+              @for (wider of glows; track wider) {
+                <circle
+                  class="shine"
+                  [attr.cx]="middle"
+                  [attr.cy]="middle"
+                  [attr.r]="ring.radius"
+                  [attr.stroke-width]="ring.width + wider"
+                  [attr.opacity]="shine()"
+                />
+              }
+            }
             @for (ring of before(); track ring.radius) {
               <circle
                 class="before"
@@ -208,6 +327,9 @@ interface Spot {
               [attr.r]="radius()"
               [attr.stroke-width]="width()"
             />
+            @for (wide of lineGlows; track wide) {
+              <path class="glow" [attr.d]="line()" [attr.stroke-width]="width() * wide" />
+            }
             <path class="line" [attr.d]="line()" [attr.stroke-width]="width() * 1.4" />
             @if (isTenth()) {
               @for (lamp of lamps; track $index) {
@@ -216,6 +338,16 @@ interface Spot {
                   <path class="glass" [attr.d]="lampGlass" />
                 </g>
               }
+            }
+            @for (spark of sparks(); track spark.id) {
+              <circle
+                class="spark"
+                [attr.cx]="spark.at.x"
+                [attr.cy]="spark.at.y"
+                [attr.r]="spark.size"
+                [style.--x]="spark.x"
+                [style.--y]="spark.y"
+              />
             }
             @if (tip(); as at) {
               <circle class="tip" [attr.cx]="at.x" [attr.cy]="at.y" [attr.r]="width() * 1.3" />
@@ -266,6 +398,8 @@ export class CircleDrawing {
 
   protected readonly middle = MIDDLE;
   protected readonly pieces = PIECES;
+  protected readonly lineGlows = LINE_GLOWS;
+  protected readonly glows = GLOWS;
   protected readonly lamps = LAMPS_AT;
   protected readonly lampShape = LAMP_SHAPE;
   protected readonly lampGlass = LAMP_GLASS;
@@ -307,6 +441,15 @@ export class CircleDrawing {
       width: widthOf(each),
     })),
   );
+  /** All the finished circles, with this one once it's closed. They glow more the more there are. */
+  protected readonly finished = computed(() =>
+    this.closed()
+      ? [...this.before(), { radius: this.radius(), width: this.width() }]
+      : this.before(),
+  );
+  protected readonly shine = computed(() => glowOf(this.finished().length));
+  protected readonly aura = computed(() => auraOf(this.finished().length));
+  protected readonly auraRadius = computed(() => AURA * Math.max(WIDEST, this.radius()));
   protected readonly line = computed(() => {
     const radius = this.radius();
     const at = (piece: number) => {
@@ -316,6 +459,27 @@ export class CircleDrawing {
     return [...this.drawn()]
       .map((piece) => `M${at(piece)}A${radius} ${radius} 0 0 1 ${at(piece + 1)}`)
       .join('');
+  });
+  /** The sparks of all pieces that are there. Each one flies once and can't be seen after that. */
+  protected readonly sparks = computed(() => {
+    if (this.view.effects() === 'off') return [];
+    // The picture comes closer for the smaller circles, so their sparks are smaller too.
+    const scale = this.radius() / WIDEST;
+    return [...this.drawn()].flatMap((piece) =>
+      Array.from({ length: SPARKS }, (_, each) => {
+        const id = piece * SPARKS + each;
+        const angle = 2 * Math.PI * scatter(id);
+        const far = scale * (5 + 13 * scatter(id + 0.5));
+        return {
+          id,
+          at: this.pointAt(piece + each / SPARKS),
+          size: scale * (0.5 + 0.7 * scatter(id + 0.25)),
+          x: `${(far * Math.cos(angle)).toFixed(2)}px`,
+          // They rise a little, like those of a fire.
+          y: `${(far * Math.sin(angle) - 4 * scale).toFixed(2)}px`,
+        };
+      }),
+    );
   });
   protected readonly tip = computed(() => {
     const last = this.last();
